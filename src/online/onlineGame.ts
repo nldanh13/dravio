@@ -1,9 +1,9 @@
 import { ApiError } from './onlineApi';
-import type { AuthSession, Lease, OnlineApi, Wallet, CareAction } from './onlineApi';
+import type { AuthSession, Lease, OnlineApi, Wallet, CareAction, OriginAction, OriginHabitat, DiscoverableHabitat } from './onlineApi';
 
 export type OnlinePhase = 'login' | 'checking' | 'occupied' | 'ready' | 'reconnecting' | 'sessionEnded' | 'unavailable';
 export interface OnlineView { phase: OnlinePhase; wallet: Wallet | null; busy: boolean; error: boolean; actionError: boolean; receivedAt: number }
-type Pending = { generation: number; revision: number; id: string } & ({ kind: 'collect' } | { kind: 'rename'; dragon: string; name: string | null } | { kind: 'care'; dragon: string; action: CareAction });
+type Pending = { generation: number; revision: number; id: string } & ({ kind: 'collect' } | { kind: 'rename'; dragon: string; name: string | null } | { kind: 'care'; dragon: string; action: CareAction } | { kind: 'place'; dragon: string; habitat: OriginHabitat | null; producing: boolean }) | { kind: 'origin'; generation: number; action: OriginAction; habitat: DiscoverableHabitat };
 
 // No GameState mutation, local save, optimistic gold, or automatic reclaim.
 // All actions are serialized; an uncertain collect is reconciled against the server.
@@ -59,13 +59,15 @@ export class OnlineGame {
       if (p.generation !== generation) { this.ended(); return; }
       // Same revision: previous attempt did not change the wallet. Replay the same id.
       // Advanced revision: trust server state, never repeat a possibly committed action.
-      const revision = p.kind === 'collect' ? wallet.revision : wallet.dragons.find(d => d.id === p.dragon)?.revision;
-      if (revision === p.revision) {
-        const result = p.kind === 'collect' ? await this.api.collect(s, p.generation, p.revision, p.id)
+      const retry = p.kind === 'origin' || (p.kind === 'collect' ? wallet.revision : wallet.dragons.find(d => d.id === p.dragon)?.revision) === p.revision;
+      if (retry) {
+        const result = p.kind === 'origin' ? await this.api.originAction(s, p.generation, p.action, p.habitat)
+          : p.kind === 'collect' ? await this.api.collect(s, p.generation, p.revision, p.id)
           : p.kind === 'rename' ? await this.api.rename(s, p.generation, p.dragon, p.revision, p.id, p.name)
+          : p.kind === 'place' ? await this.api.place(s, p.generation, p.dragon, p.revision, p.id, p.habitat, p.producing)
           : await this.api.care(s, p.generation, p.dragon, p.revision, p.id, p.action);
         if (result.status === 'session_conflict') { this.ended(); return; }
-        if (result.status === 'invalid' || result.status === 'not_found' || result.status === 'conflict' || result.status === 'cooldown') this.set({ actionError: true });
+        if (!['ok','placed','renamed','cared','collected','empty'].includes(result.status)) this.set({ actionError: true });
         wallet = await this.api.open(s, generation);
         if (!wallet) { this.ended(); return; }
       }
@@ -150,7 +152,7 @@ export class OnlineGame {
   async care(dragon: string, action: CareAction) {
     if (this.view.phase !== 'ready' || !this.view.wallet || this.lease?.status !== 'active' || this.locked) return;
     const d = this.view.wallet.dragons.find(item => item.id === dragon);
-    if (!d || d.speciesId !== 'emberling') return;
+    if (!d || d.speciesId !== 'emberling' || d.habitatId === null) return;
     const p = { kind: 'care' as const, generation: this.lease.generation, revision: d.revision, id: this.id(), dragon, action };
     await this.run(async () => {
       this.pending = p;
@@ -158,6 +160,34 @@ export class OnlineGame {
       const r = await this.api.care(s, p.generation, p.dragon, p.revision, p.id, p.action);
       if (r.status === 'session_conflict') { this.ended(); return; }
       if (r.status !== 'cared') this.set({ actionError: true });
+      this.pending = null;
+      await this.load(s, p.generation);
+    });
+  }
+  async originAction(action: OriginAction, habitat: DiscoverableHabitat) {
+    if (this.view.phase !== 'ready' || this.lease?.status !== 'active' || this.locked) return;
+    const p = { kind: 'origin' as const, generation: this.lease.generation, action, habitat };
+    await this.run(async () => {
+      this.pending = p;
+      const s = await this.auth();
+      const r = await this.api.originAction(s, p.generation, p.action, p.habitat);
+      if (r.status === 'session_conflict') { this.ended(); return; }
+      if (r.status !== 'ok') this.set({ actionError: true });
+      this.pending = null;
+      await this.load(s, p.generation);
+    });
+  }
+  async place(dragon: string, habitat: OriginHabitat | null, producing: boolean) {
+    if (this.view.phase !== 'ready' || !this.view.wallet || this.lease?.status !== 'active' || this.locked) return;
+    const d = this.view.wallet.dragons.find(item => item.id === dragon);
+    if (!d || d.speciesId !== 'emberling' || (habitat === null && producing)) return;
+    const p = { kind: 'place' as const, generation: this.lease.generation, revision: d.revision, id: this.id(), dragon, habitat, producing };
+    await this.run(async () => {
+      this.pending = p;
+      const s = await this.auth();
+      const r = await this.api.place(s, p.generation, p.dragon, p.revision, p.id, p.habitat, p.producing);
+      if (r.status === 'session_conflict') { this.ended(); return; }
+      if (r.status !== 'placed') this.set({ actionError: true });
       this.pending = null;
       await this.load(s, p.generation);
     });

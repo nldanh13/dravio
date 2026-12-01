@@ -1,6 +1,28 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'net.origin': "Origin zone",
+  'net.capacity': "Capacity: {n}/{max}",
+  'net.budget': "Production slots: {n}/{max}",
+  'net.origin_meadow': "Meadow",
+  'net.origin_warm_rocks': "Warm rocks",
+  'net.origin_pondbank': "Pond bank",
+  'net.unlocked': "Unlocked",
+  'net.locked': "Locked",
+  'net.emberProfile': "Emberling breathes air and lives on land; meadow and warm rocks are suitable, pond bank is not.",
+  'net.readProfile': "Read Emberling profile",
+  'net.survey': "Survey",
+  'net.unlock': "Unlock free",
+  'net.location': "Location",
+  'net.storage': "Safe storage",
+  'net.producing': "Producing",
+  'net.notProducing': "Not producing",
+  'net.moveMeadow': "Move to meadow",
+  'net.moveWarm': "Move to warm rocks",
+  'net.toStorage': "Move to storage",
+  'net.startProduction': "Enable production",
+  'net.stopProduction': "Stop production",
+
   'net.growth': "Growth XP: {xp}/{max}",
   'net.dailyBond': "Today's bond: {n}/10",
   'net.feed': "Feed fruit",

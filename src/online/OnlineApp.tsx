@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
-import type { OnlineDragon } from './onlineApi';
+import type { OnlineDragon, OriginState } from './onlineApi';
 import { RestOnlineApi } from './onlineApi';
 import { OnlineGame } from './onlineGame';
 import { MICRO_PER_G } from '../data/economy';
@@ -55,8 +55,9 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
     </>}
     {view.actionError && <p role="alert">{t('net.actionError')}</p>}
     {view.wallet && <>
+      <OriginPanel origin={view.wallet.origin} game={game} disabled={view.phase !== 'ready' || view.busy} />
       <h3>{t('net.dragons')}</h3>
-      {view.wallet.dragons.map(d => <DragonRow key={d.id + ':' + d.revision} dragon={d} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} game={game} />)}
+      {view.wallet.dragons.map(d => <DragonRow key={d.id + ':' + d.revision} dragon={d} origin={view.wallet.origin} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} game={game} />)}
       <p>{t('net.gold', { n: n(view.wallet.gold / MICRO_PER_G) })}</p>
       <p>{t('net.availableGold', { n: n(view.wallet.available / MICRO_PER_G) })}</p>
       <button type="button" disabled={view.phase !== 'ready' || view.busy || view.wallet.available === 0} onClick={() => { void game.collect(); }}>{t('net.collect')}</button>
@@ -67,7 +68,7 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
   </section>;
 }
 
-function DragonRow({ dragon, disabled, game, elapsedMs }: { dragon: OnlineDragon; disabled: boolean; game: OnlineGame; elapsedMs: number }) {
+function DragonRow({ dragon, origin, disabled, game, elapsedMs }: { dragon: OnlineDragon; origin: OriginState; disabled: boolean; game: OnlineGame; elapsedMs: number }) {
   const { t, n } = useTranslation();
   const [name, setName] = useState(dragon.nickname ?? '');
   function rename(e: FormEvent<HTMLFormElement>) {
@@ -84,13 +85,45 @@ function DragonRow({ dragon, disabled, game, elapsedMs }: { dragon: OnlineDragon
     <p>{t('stage.' + stage)} · {t('net.growth', { xp: n(dragon.xpSec), max: n(dragon.growthSec) })}</p>
     <progress value={dragon.xpSec} max={dragon.growthSec} aria-label={t('net.growth', { xp: n(dragon.xpSec), max: n(dragon.growthSec) })} />
     <p>{t('net.dailyBond', { n: n(dragon.bondDaily) })}</p>
-    {dragon.speciesId === 'emberling' && <div className="row">
+    {dragon.speciesId === 'emberling' && dragon.habitatId !== null && <div className="row">
       <button type="button" disabled={disabled || feedWait > 0} onClick={() => { void game.care(dragon.id, 'feed'); }}>{feedWait > 0 ? t('net.feedWait', { n: feedWait }) : t('net.feed')}</button>
       <button type="button" disabled={disabled || petWait > 0} onClick={() => { void game.care(dragon.id, 'pet'); }}>{petWait > 0 ? t('net.petWait', { n: petWait }) : t('net.pet')}</button>
+    </div>}
+    <p>{t('net.location')}: {dragon.habitatId ? t('net.' + dragon.habitatId) : t('net.storage')} · {t(dragon.producing ? 'net.producing' : 'net.notProducing')}</p>
+    {dragon.speciesId === 'emberling' && <div className="row">
+      {dragon.habitatId !== 'origin_meadow' && <button type="button" disabled={disabled || (dragon.habitatId === null && origin.occupied >= origin.capacity)} onClick={() => { void game.place(dragon.id, 'origin_meadow', dragon.producing); }}>{t('net.moveMeadow')}</button>}
+      {origin.warmUnlocked && dragon.habitatId !== 'origin_warm_rocks' && <button type="button" disabled={disabled || (dragon.habitatId === null && origin.occupied >= origin.capacity)} onClick={() => { void game.place(dragon.id, 'origin_warm_rocks', dragon.producing); }}>{t('net.moveWarm')}</button>}
+      {dragon.habitatId !== null && <>
+        <button type="button" disabled={disabled} onClick={() => { void game.place(dragon.id, null, false); }}>{t('net.toStorage')}</button>
+        <button type="button" disabled={disabled || (!dragon.producing && origin.producing >= origin.budget)} onClick={() => { void game.place(dragon.id, dragon.habitatId, !dragon.producing); }}>{t(dragon.producing ? 'net.stopProduction' : 'net.startProduction')}</button>
+      </>}
     </div>}
     <form onSubmit={rename}>
       <label>{t('net.nickname')} <input value={name} disabled={disabled} maxLength={48} onChange={e => setName(e.target.value)} /></label>
       <button type="submit" disabled={disabled || name.trim() === (dragon.nickname ?? '') || [...name.normalize('NFC').trim()].length > 24}>{t('net.rename')}</button>
     </form>
   </article>;
+}
+
+function OriginPanel({ origin, game, disabled }: { origin: OriginState; game: OnlineGame; disabled: boolean }) {
+  const { t, n } = useTranslation();
+  return <section aria-label={t('net.origin')}>
+    <h3>{t('net.origin')}</h3>
+    <p>{t('net.capacity', { n: n(origin.occupied), max: n(origin.capacity) })} · {t('net.budget', { n: n(origin.producing), max: n(origin.budget) })}</p>
+    <p>{t('net.origin_meadow')} — {t('net.unlocked')}</p>
+    <div>
+      <p>{t('net.origin_warm_rocks')} — {t(origin.warmUnlocked ? 'net.unlocked' : 'net.locked')}</p>
+      {!origin.emberProfile && <>
+        <p>{t('net.emberProfile')}</p>
+        <button disabled={disabled} onClick={() => { void game.originAction('profile', 'origin_warm_rocks'); }}>{t('net.readProfile')}</button>
+      </>}
+      {!origin.thermalDiscovered && <button disabled={disabled || !origin.emberProfile} onClick={() => { void game.originAction('survey', 'origin_warm_rocks'); }}>{t('net.survey')}</button>}
+      {!origin.warmUnlocked && <button disabled={disabled || !origin.thermalDiscovered} onClick={() => { void game.originAction('unlock', 'origin_warm_rocks'); }}>{t('net.unlock')}</button>}
+    </div>
+    <div>
+      <p>{t('net.origin_pondbank')} — {t(origin.pondUnlocked ? 'net.unlocked' : 'net.locked')}</p>
+      {!origin.aquaticDiscovered && <button disabled={disabled} onClick={() => { void game.originAction('survey', 'origin_pondbank'); }}>{t('net.survey')}</button>}
+      {!origin.pondUnlocked && <button disabled={disabled || !origin.aquaticDiscovered} onClick={() => { void game.originAction('unlock', 'origin_pondbank'); }}>{t('net.unlock')}</button>}
+    </div>
+  </section>;
 }

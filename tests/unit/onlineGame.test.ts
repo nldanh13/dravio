@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { OnlineGame } from '../../src/online/onlineGame';
-import { ApiError, parseWallet, parseDragon } from '../../src/online/onlineApi';
-import type { AuthSession, OnlineApi, Lease, Wallet, CollectResult, RenameResult, OnlineDragon, CareResult } from '../../src/online/onlineApi';
+import { ApiError, parseWallet, parseDragon, parseOrigin } from '../../src/online/onlineApi';
+import type { AuthSession, OnlineApi, Lease, Wallet, CollectResult, RenameResult, OnlineDragon, CareResult, PlaceResult, OriginResult, OriginState } from '../../src/online/onlineApi';
 const auth: AuthSession = { access: 'a', refresh: 'r', expiresAt: 1000000 };
-const dragon: OnlineDragon = { id: 'f3412f08-1718-4972-91bd-41de18000701', speciesId: 'emberling', nickname: null, mutation: 'normal', xpSec: 0, bond: 0, revision: 0, growthSec: 300, feedWaitMs: 0, petWaitMs: 0, bondDaily: 0 };
-const wallet: Wallet = { revision: 0, gold: 150000000, available: 5000000, dragons: [dragon] };
+const dragon: OnlineDragon = { id: 'f3412f08-1718-4972-91bd-41de18000701', speciesId: 'emberling', nickname: null, mutation: 'normal', xpSec: 0, bond: 0, revision: 0, growthSec: 300, feedWaitMs: 0, petWaitMs: 0, bondDaily: 0, habitatId: 'origin_meadow', producing: true };
+const origin: OriginState = { emberProfile: false, thermalDiscovered: false, aquaticDiscovered: false, warmUnlocked: false, pondUnlocked: false, occupied: 1, capacity: 5, producing: 1, budget: 5 };
+const wallet: Wallet = { origin, revision: 0, gold: 150000000, available: 5000000, dragons: [dragon] };
 function setup() {
   const api = {
     login: vi.fn<OnlineApi['login']>().mockResolvedValue(auth),
@@ -16,6 +17,8 @@ function setup() {
     collect: vi.fn<OnlineApi['collect']>().mockResolvedValue({ status: 'collected' } satisfies CollectResult),
     rename: vi.fn<OnlineApi['rename']>().mockResolvedValue({ status: 'renamed' } satisfies RenameResult),
     care: vi.fn<OnlineApi['care']>().mockResolvedValue({ status: 'cared' } satisfies CareResult),
+    place: vi.fn<OnlineApi['place']>().mockResolvedValue({ status: 'placed' } satisfies PlaceResult),
+    originAction: vi.fn<OnlineApi['originAction']>().mockResolvedValue({ status: 'ok' } satisfies OriginResult),
   };
   const game = new OnlineGame(api, () => 0, () => 'request-1');
   return { api, game };
@@ -82,7 +85,7 @@ describe('online-only session', () => {
     expect(api.rename).not.toHaveBeenCalled();
   });
   it('parses only valid roster data', () => {
-    const r = { id: dragon.id, species_id: 'emberling', nickname: null, mutation: 'normal', xp_sec: 0, bond: 0, revision: 0, growth_sec: 300, feed_wait_ms: 0, pet_wait_ms: 0, bond_daily: 0 };
+    const r = { id: dragon.id, species_id: 'emberling', nickname: null, mutation: 'normal', xp_sec: 0, bond: 0, revision: 0, growth_sec: 300, feed_wait_ms: 0, pet_wait_ms: 0, bond_daily: 0, habitat_id: 'origin_meadow', producing: true };
     expect(parseDragon(r)).toEqual(dragon);
     expect(() => parseDragon({ ...r, species_id: 'unknown' })).toThrow();
     expect(() => parseDragon({ ...r, bond: 101 })).toThrow();
@@ -104,6 +107,34 @@ describe('online-only session', () => {
     await game.care(dragon.id, 'pet');
     expect(api.care).not.toHaveBeenCalled();
     expect(game.snapshot().wallet?.dragons[0]?.xpSec).toBe(0);
+  });
+  it('reconciles lost placement response and keeps stored dragon out of care', async () => {
+    const { api, game } = setup();
+    await game.login('a@example.invalid', 'test');
+    api.place.mockRejectedValueOnce(new ApiError('network'));
+    await game.place(dragon.id, null, false);
+    api.open.mockResolvedValue({ ...wallet, origin: { ...origin, occupied: 0, producing: 0 }, dragons: [{ ...dragon, revision: 1, habitatId: null, producing: false }] });
+    await game.check(true);
+    expect(api.place).toHaveBeenCalledTimes(1);
+    expect(game.snapshot().wallet?.dragons[0]?.habitatId).toBeNull();
+    await game.care(dragon.id, 'feed');
+    expect(api.care).not.toHaveBeenCalled();
+  });
+  it('retries monotonic discovery without a new request and blocks offline actions', async () => {
+    const { api, game } = setup();
+    await game.login('a@example.invalid', 'test');
+    api.originAction.mockRejectedValueOnce(new ApiError('network'));
+    await game.originAction('survey', 'origin_pondbank');
+    await game.check(true);
+    expect(api.originAction.mock.calls[0]).toEqual(api.originAction.mock.calls[1]);
+    game.disconnected();
+    await game.originAction('unlock', 'origin_pondbank');
+    await game.place(dragon.id, null, false);
+    expect(api.originAction).toHaveBeenCalledTimes(2);
+    expect(api.place).not.toHaveBeenCalled();
+  });
+  it('rejects invalid occupancy and production data', () => {
+    expect(() => parseOrigin({ ember_profile: false, thermal_discovered: false, aquatic_discovered: false, warm_unlocked: true, pond_unlocked: false, occupied: 1, capacity: 5, producing: 1, budget: 5 })).toThrow();
   });
   it('rejects untrusted wallet response', () => {
     expect(parseWallet({ status: 'session_conflict' })).toBeNull();
