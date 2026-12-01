@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from '../i18n';
 import { MICRO_PER_G } from '../data/economy';
 import { OnlineClient, OnlineError, onlineConfig } from '../platform/onlineClient';
+import { CloudBackupPanel } from './CloudBackupPanel';
 import type { PlaySnapshot, PilotWallet } from '../platform/onlineClient';
 
 const config = onlineConfig(import.meta.env.VITE_DRAVIO_SUPABASE_URL, import.meta.env.VITE_DRAVIO_SUPABASE_PUBLISHABLE_KEY);
@@ -113,6 +114,7 @@ export function OnlineSessionPanel() {
     </form> : <>
       <p role="status">{t('online.' + (snapshot?.status ?? 'unknown'))}</p>
       {snapshot?.status === 'active' && <p>{wallet ? t('online.wallet', { n: n(wallet.goldMicro / MICRO_PER_G) }) : t('online.noWallet')}</p>}
+      {snapshot?.status === 'active' && <CloudBackupPanel key={snapshot.generation} client={api} token={token} generation={snapshot.generation} disabled={busy} />}
       <div className="row">
         {snapshot?.status === 'available' && <button disabled={busy} onClick={() => { void claim(); }}>{t('online.claim')}</button>}
         {snapshot?.status === 'occupied' && !confirm && <button disabled={busy} onClick={() => setConfirm(true)}>{t('online.takeover')}</button>}
