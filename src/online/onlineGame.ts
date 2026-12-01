@@ -18,6 +18,9 @@ export class OnlineGame {
   private delay = 2000;
   private nextPoll = 0;
   private networkDown = false;
+  private startup = false;
+  private startupExpected: number | null = null;
+  private leaseLost = false;
   constructor(private readonly api: OnlineApi, private readonly now = Date.now, private readonly id: () => string = () => crypto.randomUUID()) {}
   subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
   snapshot = () => this.view;
@@ -38,6 +41,7 @@ export class OnlineGame {
         this.set({ phase: this.session ? 'reconnecting' : 'login', rateUntil });
       } else if (e instanceof ApiError && e.kind === 'auth') {
         this.session = null; this.lease = null; this.pending = null;
+        this.startup = false; this.startupExpected = null; this.leaseLost = false;
         this.set({ phase: 'login', wallet: null, error: true });
       } else if (this.session) {
         this.retryAt = this.now() + this.delay;
@@ -46,16 +50,23 @@ export class OnlineGame {
       } else this.set({ phase: 'login', wallet: null, error: true });
     } finally { this.locked = false; this.set({ busy: false }); }
   }
+  private requireNetwork() {
+    if (this.networkDown) throw new ApiError('network');
+  }
   private async auth(): Promise<AuthSession> {
+    this.requireNetwork();
     if (!this.session) throw new ApiError('auth');
     if (this.session.expiresAt <= this.now() + 60000) this.session = await this.api.refresh(this.session);
+    this.requireNetwork();
     return this.session;
   }
   private ended() {
+    this.startup = false; this.startupExpected = null; this.leaseLost = true;
     this.pending = null;
     this.set({ phase: 'sessionEnded', wallet: null });
   }
   private async load(s: AuthSession, generation: number) {
+    this.requireNetwork();
     let wallet = await this.api.open(s, generation);
     if (!wallet) { this.ended(); return; }
     const p = this.pending;
@@ -70,6 +81,7 @@ export class OnlineGame {
         : p.kind === 'claimEgg' ? wallet.starterEgg.status === 'incubating' && wallet.starterEgg.id === p.egg
         : (p.kind === 'collect' ? wallet.revision : wallet.dragons.find(d => d.id === p.dragon)?.revision) === p.revision;
       if (retry) {
+        this.requireNetwork();
         const result = p.kind === 'origin' ? await this.api.originAction(s, p.generation, p.action, p.habitat)
           : p.kind === 'breed' ? await this.api.startBreed(s, p.generation, p.a, p.b, p.revision, p.id)
           : p.kind === 'claimBreed' ? await this.api.claimBreed(s, p.generation, p.egg, p.id, p.habitat)
@@ -81,6 +93,9 @@ export class OnlineGame {
           : await this.api.care(s, p.generation, p.dragon, p.revision, p.id, p.action);
         if (result.status === 'session_conflict') { this.ended(); return; }
         if (!['ok','placed','renamed','cared','collected','empty','bought','hatched','started'].includes(result.status)) this.set({ actionError: true });
+        // The acknowledged operation is no longer uncertain, even if refresh fails.
+        this.pending = null;
+        this.requireNetwork();
         wallet = await this.api.open(s, generation);
         if (!wallet) { this.ended(); return; }
       }
@@ -88,20 +103,30 @@ export class OnlineGame {
     }
     this.set({ phase: this.networkDown ? 'reconnecting' : 'ready', wallet, receivedAt: this.now() });
   }
+  /** Complete only the initial, availability-based claim. Never reclaim a lost lease. */
+  private async finishStartup(s: AuthSession, next: Lease) {
+    this.lease = next;
+    if (next.status === 'available' && (this.startupExpected === null || this.startupExpected === next.generation)) {
+      this.startupExpected = next.generation;
+      this.requireNetwork();
+      this.lease = await this.api.claim(s, next.generation);
+    }
+    this.startup = false; this.startupExpected = null;
+    if (this.lease.status === 'active') await this.load(s, this.lease.generation);
+    else this.set({ phase: 'occupied', wallet: null });
+  }
   async login(email: string, password: string) {
-    if (this.view.phase !== 'login' || this.now() < this.view.rateUntil) return;
+    if (this.view.phase !== 'login' || this.networkDown || this.now() < this.view.rateUntil) return;
     await this.run(async () => {
       this.set({ phase: 'checking', wallet: null, logoutUnconfirmed: false });
       this.session = await this.api.login(email, password);
+      this.startup = true; this.startupExpected = null; this.leaseLost = false;
       const s = await this.auth();
-      this.lease = await this.api.status(s);
-      if (this.lease.status === 'available') this.lease = await this.api.claim(s, this.lease.generation);
-      if (this.lease.status === 'active') await this.load(s, this.lease.generation);
-      else this.set({ phase: 'occupied', wallet: null });
+      await this.finishStartup(s, await this.api.status(s));
     });
   }
   async takeover() {
-    if ((this.view.phase !== 'occupied' && this.view.phase !== 'sessionEnded') || !this.lease || this.now() < this.view.rateUntil) return;
+    if ((this.view.phase !== 'occupied' && this.view.phase !== 'sessionEnded') || !this.lease || this.networkDown || this.now() < this.view.rateUntil) return;
     await this.run(async () => {
       const expected = this.lease?.generation;
       if (expected === undefined) return;
@@ -109,8 +134,12 @@ export class OnlineGame {
       this.pending = null;
       const next = await this.api.claim(s, expected);
       this.lease = next;
-      if (next.status === 'active') await this.load(s, next.generation);
-      else this.set({ phase: 'occupied', wallet: null });
+      if (next.status === 'active') {
+        this.leaseLost = false;
+        await this.load(s, next.generation);
+      } else {
+        this.set({ phase: this.leaseLost ? 'sessionEnded' : 'occupied', wallet: null, actionError: true });
+      }
     });
   }
   async check(force = false) {
@@ -121,13 +150,16 @@ export class OnlineGame {
       const old = this.lease;
       const next = await this.api.status(s);
       this.lease = next;
-      if (next.status !== 'active' || (old?.status === 'active' && old.generation !== next.generation)) {
-        this.pending = null;
-        this.set({ phase: old?.status === 'active' ? 'sessionEnded' : 'occupied', wallet: null });
+      if (this.startup) { await this.finishStartup(s, next); return; }
+      if (this.leaseLost || (old?.status === 'active' && (next.status !== 'active' || old.generation !== next.generation))) {
+        this.ended();
         return;
       }
-      // Do not silently regain an ended session; require explicit takeover.
-      if (this.view.phase === 'sessionEnded') return;
+      if (next.status !== 'active') {
+        this.pending = null;
+        this.set({ phase: 'occupied', wallet: null });
+        return;
+      }
       await this.load(s, next.generation);
     });
   }
@@ -267,6 +299,7 @@ export class OnlineGame {
     await this.run(async () => {
       let s = this.session;
       this.session = null; this.lease = null; this.pending = null;
+      this.startup = false; this.startupExpected = null; this.leaseLost = false;
       // Lock local gameplay immediately; a failed remote revoke must not be reported as success.
       this.set({ phase: 'login', wallet: null, logoutUnconfirmed: !!s });
       if (s) {

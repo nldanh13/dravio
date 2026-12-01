@@ -38,6 +38,7 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
     const tick = () => { if (!document.hidden) { setNow(Date.now()); if (navigator.onLine) void game.check(); } };
     const reconnect = () => { if (!document.hidden && navigator.onLine) void game.check(true); };
     const disconnect = () => game.disconnected();
+    if (!navigator.onLine) game.disconnected();
     const timer = window.setInterval(tick, 1000);
     window.addEventListener('online', reconnect);
     window.addEventListener('offline', disconnect);

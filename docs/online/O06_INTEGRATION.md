@@ -14,3 +14,6 @@
 4. Use `docs/online/O05_LOAD_VALIDATION.md` for bounded HTTP tests. Record p95/5xx/429 and actual overlap; not player capacity based on the sequential SQL smoke.
 5. Replay all archived migrations in order on an isolated local Supabase instance before releasing. Do not rerun on staging. Verify permissions and SQL smoke after replay.
 6. Only merge to main after review and explicit readiness decision. Preserve the older prototype source; do not enable its local saves in online entrypoint. No deployment configured by this integration PR. Rollback of client alone is not safe because obsolete RPCs have been revoked; coordinate server compatibility and version checks before release.
+
+## O07A — Reconnect regression pass
+PR #33 baseline CI run 46702092959 passed, including migration archive checks. Fix initial availability-only claim recovery (no new login when Auth session exists), sticky lease loss until explicit takeover, guard commands/replay after disconnect during async status/token refresh, and clear acknowledged pending action before refresh. Eight regression cases added; no database or deployment changes. These are mock transport/client state-machine tests, not live Auth, real browser or two-device testing. Staging currently requires a confirmed dedicated account; email delivery and concurrent load remain blocked until provisioned. No paid upgrade.

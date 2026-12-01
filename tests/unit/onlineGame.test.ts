@@ -274,6 +274,97 @@ describe('online-only session', () => {
     await game.check(true);
     expect(api.status).toHaveBeenCalledTimes(1);
   });
+  it('resumes initial available claim after status transport failure', async () => {
+    const {api,game} = setup();
+    api.status.mockRejectedValueOnce(new ApiError('network')).mockResolvedValueOnce({status:'available',generation:0});
+    await game.login('a@example.invalid','test');
+    expect(game.snapshot().phase).toBe('reconnecting');
+    await game.check(true);
+    expect(api.login).toHaveBeenCalledTimes(1);
+    expect(api.claim).toHaveBeenCalledWith(auth,0);
+    expect(game.snapshot().phase).toBe('ready');
+  });
+  it('resumes uncertain initial claim only for the same available generation', async () => {
+    const {api,game} = setup();
+    api.status.mockResolvedValue({status:'available',generation:0});
+    api.claim.mockRejectedValueOnce(new ApiError('network'));
+    await game.login('a@example.invalid','test');
+    await game.check(true);
+    expect(api.claim).toHaveBeenCalledTimes(2);
+    expect(api.claim.mock.calls[0]).toEqual(api.claim.mock.calls[1]);
+    expect(game.snapshot().phase).toBe('ready');
+  });
+  it('does not silently reclaim when initial claim response is lost and generation advanced', async () => {
+    const {api,game} = setup();
+    api.status.mockResolvedValueOnce({status:'available',generation:0}).mockResolvedValueOnce({status:'available',generation:2});
+    api.claim.mockRejectedValueOnce(new ApiError('network'));
+    await game.login('a@example.invalid','test');
+    await game.check(true);
+    expect(api.claim).toHaveBeenCalledTimes(1);
+    expect(game.snapshot().phase).toBe('occupied');
+    await game.takeover();
+    expect(api.claim).toHaveBeenLastCalledWith(auth,2);
+  });
+  it('recovers a committed initial claim without sending another claim', async () => {
+    const {api,game} = setup();
+    api.status.mockResolvedValueOnce({status:'available',generation:0});
+    api.claim.mockRejectedValueOnce(new ApiError('network'));
+    await game.login('a@example.invalid','test');
+    await game.check(true);
+    expect(api.claim).toHaveBeenCalledTimes(1);
+    expect(game.snapshot().phase).toBe('ready');
+  });
+  it('keeps lost lease locked across repeated polls, even active status, until explicit takeover', async () => {
+    const {api,game} = setup();
+    await game.login('a@example.invalid','test');
+    api.status.mockResolvedValueOnce({status:'occupied',generation:2}).mockResolvedValueOnce({status:'available',generation:3}).mockResolvedValueOnce({status:'active',generation:4});
+    await game.check(true);
+    await game.check(true);
+    await game.check(true);
+    expect(game.snapshot().phase).toBe('sessionEnded');
+    expect(game.snapshot().wallet).toBeNull();
+    expect(api.open).toHaveBeenCalledTimes(1);
+    expect(api.claim).not.toHaveBeenCalled();
+    api.claim.mockResolvedValueOnce({status:'active',generation:4});
+    await game.takeover();
+    expect(game.snapshot().phase).toBe('ready');
+  });
+  it('does not start initial claim after disconnect during status request', async () => {
+    const {api,game} = setup();
+    api.status.mockImplementationOnce(async () => { game.disconnected(); return {status:'available',generation:0}; });
+    await game.login('a@example.invalid','test');
+    expect(api.claim).not.toHaveBeenCalled();
+    expect(game.snapshot().phase).toBe('reconnecting');
+    api.status.mockResolvedValueOnce({status:'available',generation:0});
+    await game.check(true);
+    expect(api.claim).toHaveBeenCalledTimes(1);
+    expect(game.snapshot().phase).toBe('ready');
+  });
+  it('does not send gameplay mutation if network drops during token refresh', async () => {
+    let now = 0;
+    const {api,game} = setup(() => now);
+    await game.login('a@example.invalid','test');
+    now = 950000;
+    api.refresh.mockImplementationOnce(async () => {game.disconnected();return {...auth,expiresAt:2000000};});
+    await game.collect();
+    expect(api.collect).not.toHaveBeenCalled();
+    expect(game.snapshot().phase).toBe('reconnecting');
+    await game.check(true);
+    expect(api.collect).toHaveBeenCalledTimes(1);
+    expect(game.snapshot().phase).toBe('ready');
+  });
+  it('does not replay acknowledged no-revision action after snapshot failure', async () => {
+    const {api,game} = setup();
+    await game.login('a@example.invalid','test');
+    api.originAction.mockRejectedValueOnce(new ApiError('network'));
+    await game.originAction('survey','origin_pondbank');
+    api.open.mockResolvedValueOnce(wallet).mockRejectedValueOnce(new ApiError('network'));
+    await game.check(true);
+    expect(api.originAction).toHaveBeenCalledTimes(2);
+    await game.check(true);
+    expect(api.originAction).toHaveBeenCalledTimes(2);
+    expect(game.snapshot().phase).toBe('ready');
+  });
   it('rejects untrusted wallet response', () => {
     expect(parseWallet({ status: 'session_conflict' })).toBeNull();
     expect(() => parseWallet({ status: 'ready', revision: 0, gold_micro: -1, habitats: [] })).toThrow();
