@@ -1,6 +1,16 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'cloud.storageRequired': "IndexedDB is required to preserve pending requests. Reload or check storage permissions if unavailable.",
+  'cloud.pending': "A backup is pending on this device.",
+  'cloud.review': "The play session changed. Download the pending file, discard the queue entry, then check the cloud backup and confirm again if you want to upload.",
+  'cloud.retry': "Check and retry",
+  'cloud.downloadPending': "Download pending backup",
+  'cloud.discard': "Discard pending request",
+  'cloud.discardConfirm': "Discard this local pending backup? An already transmitted request may have reached the server.",
+  'cloud.recoveryError': "Backup outcome is unverified. A pending backup is kept if it was durably stored.",
+  'cloud.conflictPending': "The cloud backup changed. No automatic overwrite. Download the pending backup and confirm again after checking the cloud.",
+
   'cloud.title': "Account backup",
   'cloud.note': "Back up an offline file you select. No gold merging or automatic local save replacement. Use the existing import feature to restore a downloaded file.",
   'cloud.read': "Check server backup",
@@ -10,7 +20,7 @@ export const en: Record<TranslationKey, string> = {
   'cloud.file': "Choose Dravio save (.json)",
   'cloud.preview': "{dragons} dragons · Save ID: {id}",
   'cloud.prepare': "Prepare upload",
-  'cloud.confirmText': "The selected file will replace the signed-in account's existing backup. Download the old one first if you need to keep it.",
+  'cloud.confirmText': "The selected file will replace the existing backup. If disconnected, the same request may be retried automatically while the session and cloud revision remain valid. Download the old backup first if needed.",
   'cloud.confirm': "Confirm backup",
   'cloud.saved': "Saved. Check again to see the new revision.",
   'cloud.conflict': "The backup changed. Check again before continuing.",

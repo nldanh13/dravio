@@ -4,14 +4,15 @@ import { useTranslation } from '../i18n';
 import { MICRO_PER_G } from '../data/economy';
 import { OnlineClient, OnlineError, onlineConfig } from '../platform/onlineClient';
 import { CloudBackupPanel } from './CloudBackupPanel';
-import type { PlaySnapshot, PilotWallet } from '../platform/onlineClient';
+import type { PlaySnapshot, PilotWallet, OnlineIdentity } from '../platform/onlineClient';
 
 const config = onlineConfig(import.meta.env.VITE_DRAVIO_SUPABASE_URL, import.meta.env.VITE_DRAVIO_SUPABASE_PUBLISHABLE_KEY);
 
 export function OnlineSessionPanel() {
   const { t, n } = useTranslation();
   const client = useMemo(() => config ? new OnlineClient(config) : null, []);
-  const [token, setToken] = useState<string | null>(null);
+  const [identity, setIdentity] = useState<OnlineIdentity | null>(null);
+  const token = identity?.token ?? null;
   const [snapshot, setSnapshot] = useState<PlaySnapshot | null>(null);
   const [wallet, setWallet] = useState<PilotWallet | null>(null);
   const [busy, setBusy] = useState(false);
@@ -34,7 +35,7 @@ export function OnlineSessionPanel() {
       } catch (e) {
         if (!cancelled) {
           setSnapshot(null); setWallet(null); setConfirm(false);
-          if (e instanceof OnlineError && e.code === 'auth') setToken(null);
+          if (e instanceof OnlineError && e.code === 'auth') setIdentity(null);
           setError('online.unavailable');
         }
       } finally {
@@ -45,7 +46,8 @@ export function OnlineSessionPanel() {
     const timer = window.setInterval(() => { void refresh(); }, 60000);
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('focus', refresh);
-    return () => { cancelled = true; window.clearInterval(timer); document.removeEventListener('visibilitychange', refresh); window.removeEventListener('focus', refresh); };
+    window.addEventListener('online', refresh);
+    return () => { cancelled = true; window.clearInterval(timer); document.removeEventListener('visibilitychange', refresh); window.removeEventListener('focus', refresh); window.removeEventListener('online', refresh); };
   }, [client, token]);
 
   if (!client) return null;
@@ -57,7 +59,7 @@ export function OnlineSessionPanel() {
     try { await task(); }
     catch (e) {
       setSnapshot(null); setWallet(null); setConfirm(false);
-      if (e instanceof OnlineError && e.code === 'auth') setToken(null);
+      if (e instanceof OnlineError && e.code === 'auth') setIdentity(null);
       setError('online.unavailable');
     } finally { locked.current = false; setBusy(false); }
   }
@@ -69,10 +71,11 @@ export function OnlineSessionPanel() {
     const password = String(data.get('password') ?? '');
     event.currentTarget.reset();
     await run(async () => {
-      const nextToken = await api.login(email, password);
+      const nextIdentity = await api.login(email, password);
+      const nextToken = nextIdentity.token;
       const next = await api.status(nextToken);
       const nextWallet = next.status === 'active' ? await api.wallet(nextToken) : null;
-      setSnapshot(next); setWallet(nextWallet); setToken(nextToken);
+      setSnapshot(next); setWallet(nextWallet); setIdentity(nextIdentity);
     });
   }
   async function refresh() {
@@ -100,7 +103,7 @@ export function OnlineSessionPanel() {
     if (!token) return;
     await run(async () => {
       try { await api.logout(token); }
-      finally { setToken(null); setSnapshot(null); setWallet(null); setConfirm(false); }
+      finally { setIdentity(null); setSnapshot(null); setWallet(null); setConfirm(false); }
     });
   }
   return <section aria-labelledby="online-session-heading">
@@ -114,7 +117,7 @@ export function OnlineSessionPanel() {
     </form> : <>
       <p role="status">{t('online.' + (snapshot?.status ?? 'unknown'))}</p>
       {snapshot?.status === 'active' && <p>{wallet ? t('online.wallet', { n: n(wallet.goldMicro / MICRO_PER_G) }) : t('online.noWallet')}</p>}
-      {snapshot?.status === 'active' && <CloudBackupPanel key={snapshot.generation} client={api} token={token} generation={snapshot.generation} disabled={busy} />}
+      {snapshot?.status === 'active' && identity && <CloudBackupPanel key={identity.userId + ':' + snapshot.generation} scope={api.accountScope(identity.userId)} client={api} token={token} generation={snapshot.generation} disabled={busy} />}
       <div className="row">
         {snapshot?.status === 'available' && <button disabled={busy} onClick={() => { void claim(); }}>{t('online.claim')}</button>}
         {snapshot?.status === 'occupied' && !confirm && <button disabled={busy} onClick={() => setConfirm(true)}>{t('online.takeover')}</button>}

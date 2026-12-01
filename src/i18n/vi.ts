@@ -1,4 +1,14 @@
 export const vi = {
+  'cloud.storageRequired': "Cần kho lưu trữ IndexedDB để bảo toàn yêu cầu đang gửi. Nếu không mở được, tải lại trang hoặc kiểm tra quyền lưu trữ.",
+  'cloud.pending': "Có bản sao lưu đang chờ xử lý trên thiết bị này.",
+  'cloud.review': "Phiên chơi đã đổi. Hãy tải file đang chờ về, xóa hàng đợi rồi kiểm tra bản cloud và xác nhận lại nếu muốn gửi.",
+  'cloud.retry': "Kiểm tra và gửi lại",
+  'cloud.downloadPending': "Tải bản đang chờ",
+  'cloud.discard': "Bỏ yêu cầu đang chờ",
+  'cloud.discardConfirm': "Bỏ bản sao lưu đang chờ trên thiết bị này? Yêu cầu đã gửi có thể đã được máy chủ xử lý.",
+  'cloud.recoveryError': "Chưa xác định được kết quả sao lưu. Bản đang chờ được giữ nếu đã lưu thành công trên thiết bị.",
+  'cloud.conflictPending': "Bản cloud đã thay đổi. Không tự ghi đè. Tải bản đang chờ về và xác nhận lại sau khi kiểm tra cloud.",
+
   'cloud.title': "Sao lưu tài khoản",
   'cloud.note': "Chỉ sao lưu file offline bạn tự chọn. Không hợp nhất vàng, không tự thay save trên thiết bị. Dùng chức năng nhập save hiện có để khôi phục file tải về.",
   'cloud.read': "Kiểm tra bản sao lưu máy chủ",
@@ -8,7 +18,7 @@ export const vi = {
   'cloud.file': "Chọn file save Dravio (.json)",
   'cloud.preview': "{dragons} rồng · Save ID: {id}",
   'cloud.prepare': "Chuẩn bị tải lên",
-  'cloud.confirmText': "File đã chọn sẽ thay thế bản sao lưu hiện tại của tài khoản đang đăng nhập. Hãy tải bản cũ về nếu cần giữ lại.",
+  'cloud.confirmText': "File đã chọn sẽ thay thế bản sao lưu hiện tại. Nếu mất mạng, hệ thống có thể tự gửi lại cùng yêu cầu khi phiên và phiên bản cloud còn hợp lệ. Hãy tải bản cũ về nếu cần giữ lại.",
   'cloud.confirm': "Xác nhận sao lưu",
   'cloud.saved': "Đã lưu. Kiểm tra lại để xem phiên bản mới.",
   'cloud.conflict': "Bản sao lưu đã thay đổi. Kiểm tra lại trước khi tiếp tục.",
