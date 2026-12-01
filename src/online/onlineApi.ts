@@ -148,7 +148,7 @@ export interface AccountApi {
   logout(session: AuthSession, scope?: 'local' | 'global'): Promise<void>;
 }
 export class RestOnlineApi implements OnlineApi, AccountApi {
-  constructor(private readonly url: string, private readonly key: string, private readonly send: typeof fetch = fetch) {}
+  constructor(private readonly url: string, private readonly key: string, private readonly send: typeof fetch = (...args) => globalThis.fetch(...args)) {}
   static configured(url: unknown, key: unknown, localTest = false): RestOnlineApi | null {
     // The explicit local-e2e build can only target the disposable loopback API.
     if (typeof url !== 'string' || (localTest ? url !== 'http://127.0.0.1:54321' : !/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url)) || typeof key !== 'string' || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return null;
