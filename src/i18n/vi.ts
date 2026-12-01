@@ -1,4 +1,16 @@
 export const vi = {
+  'inspect3d.open': "Quan sát 3D",
+  'inspect3d.close': "Đóng quan sát 3D",
+  'inspect3d.title': "Quan sát Emberling 360°",
+  'inspect3d.prototype': "Mô hình thử nghiệm Baby Normal, chưa thể hiện kiểu hình, độ tuổi hay biến thể của cá thể đang chọn. Kéo ngang để xoay; camera cố định.",
+  'inspect3d.canvas': "Mô hình 3D Emberling. Dùng thanh góc xoay hoặc nút bên dưới nếu không kéo được.",
+  'inspect3d.unavailable': "Thiết bị không hỗ trợ WebGL hoặc ngữ cảnh đồ họa bị mất. Đang hiển thị sprite 2D.",
+  'inspect3d.left': "Xoay trái 30 độ",
+  'inspect3d.right': "Xoay phải 30 độ",
+  'inspect3d.angle': "Góc xoay: {n}°",
+  'inspect3d.reset': "Về góc đầu",
+  'inspect3d.loading': "Đang tải mô hình tham chiếu 3D…",
+
   'world.nav': 'Sinh cảnh',
   'world.prev': 'Sinh cảnh phía tây',
   'world.next': 'Sinh cảnh phía đông',

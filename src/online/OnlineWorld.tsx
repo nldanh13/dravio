@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getSpecies } from '../data/dragons';
 import { growthStage } from '../engine/economy/rates';
 import { systemClock } from '../engine/core/clock';
@@ -16,6 +16,18 @@ import type { CareAction, OnlineDragon, Wallet } from './onlineApi';
 import { LAND_BREED_SPECIES } from './onlineApi';
 import type { OnlineGame } from './onlineGame';
 import { projectOnlineWorld, unlockedOrigin } from './worldProjection';
+
+// The WebGL viewer is a separate lazy-loaded, read-only species reference.
+const LazyDragonInspection = lazy(() => import('../ui/DragonInspection').then(m => ({default:m.DragonInspection})));
+
+function SpeciesInspection() {
+  const {t} = useTranslation();
+  const [open,setOpen] = useState(false);
+  return <div className="online-inspection">
+    <button type="button" aria-expanded={open} onClick={() => setOpen(v => !v)}>{t(open ? 'inspect3d.close' : 'inspect3d.open')}</button>
+    {open && <Suspense fallback={<p role="status">{t('inspect3d.loading')}</p>}><LazyDragonInspection /></Suspense>}
+  </div>;
+}
 
 export function OnlineWorld({ wallet, game, disabled, elapsedMs }: { wallet: Wallet; game: OnlineGame; disabled: boolean; elapsedMs: number }) {
   const { t, n } = useTranslation();
@@ -129,6 +141,7 @@ export function OnlineWorld({ wallet, game, disabled, elapsedMs }: { wallet: Wal
           <label>{t('net.growth', { xp: n(dragon.xpSec), max: n(dragon.growthSec) })}<progress value={dragon.xpSec} max={dragon.growthSec} /></label>
         </div>
         <p className="muted">{getSpecies(dragon.speciesId).anatomy.dietIds.map(d => t('diet.' + d)).join(' · ')}</p>
+        {dragon.speciesId === 'emberling' && <SpeciesInspection key={dragon.id} />}
         <div className="dragon-actions">
           <button className="action-feed" type="button" disabled={!canCare || feedWait > 0} onClick={() => care(dragon.id,'feed')}>{feedWait > 0 ? t('net.feedWait',{n:feedWait}) : t(dragon.speciesId === 'magma' ? 'net.feedAether' : 'net.feed')}</button>
           <button className="action-pet" type="button" disabled={!canCare || petWait > 0} onClick={() => care(dragon.id,'pet')}>{petWait > 0 ? t('net.petWait',{n:petWait}) : t('net.pet')}</button>
