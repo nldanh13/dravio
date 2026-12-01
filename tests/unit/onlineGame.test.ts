@@ -365,6 +365,14 @@ describe('online-only session', () => {
     expect(api.originAction).toHaveBeenCalledTimes(2);
     expect(game.snapshot().phase).toBe('ready');
   });
+  it('restricts the local test build to the disposable loopback project', () => {
+    const key='sb_publishable_test';
+    expect(RestOnlineApi.configured('http://127.0.0.1:54321',key)).toBeNull();
+    expect(RestOnlineApi.configured('http://127.0.0.1:54321',key,true)).not.toBeNull();
+    expect(RestOnlineApi.configured('https://ecyszmbcymvuftfdwiyk.supabase.co',key,true)).toBeNull();
+    expect(RestOnlineApi.configured('http://127.0.0.1:54321','sb_secret_test',true)).toBeNull();
+    expect(RestOnlineApi.configured('http://localhost:54321',key,true)).toBeNull();
+  });
   it('rejects untrusted wallet response', () => {
     expect(parseWallet({ status: 'session_conflict' })).toBeNull();
     expect(() => parseWallet({ status: 'ready', revision: 0, gold_micro: -1, habitats: [] })).toThrow();

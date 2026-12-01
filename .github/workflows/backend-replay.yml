@@ -4,6 +4,8 @@ on:
     paths:
       - 'docs/online/sql/**'
       - 'scripts/backend/**'
+      - 'src/online/**'
+      - 'src/rendering/**'
       - '.github/workflows/backend-replay.yml'
   workflow_dispatch:
 permissions:
@@ -44,6 +46,13 @@ jobs:
           supabase status -o json > "$DRAVIO_REPLAY_DIR/local-status.json"
       - name: Real local Auth and PostgREST integration
         run: node scripts/backend/local-auth-smoke.mjs "$DRAVIO_REPLAY_DIR/local-status.json"
+      - run: npm ci
+      - name: Install pinned isolated browser driver
+        run: npm install --prefix "$RUNNER_TEMP/dravio-browser" --no-package-lock --no-audit --no-fund playwright-core@1.58.0
+      - name: Chromium against real local Auth and PostgREST
+        timeout-minutes: 5
+        run: |
+          DRAVIO_PLAYWRIGHT_CORE="$RUNNER_TEMP/dravio-browser/node_modules/playwright-core/index.mjs" node scripts/backend/local-browser-smoke.mjs "$DRAVIO_REPLAY_DIR/local-status.json"
       - name: Stop disposable stack
         if: always()
         run: |

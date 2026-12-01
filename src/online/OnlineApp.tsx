@@ -13,7 +13,7 @@ import { LanguageContext, useTranslation } from '../i18n';
 import type { LanguageCode } from '../types/game';
 
 const emailFlows = import.meta.env.VITE_DRAVIO_EMAIL_OTP_ENABLED === 'true';
-const api = RestOnlineApi.configured(import.meta.env.VITE_DRAVIO_SUPABASE_URL, import.meta.env.VITE_DRAVIO_SUPABASE_PUBLISHABLE_KEY);
+const api = RestOnlineApi.configured(import.meta.env.VITE_DRAVIO_SUPABASE_URL, import.meta.env.VITE_DRAVIO_SUPABASE_PUBLISHABLE_KEY, import.meta.env.MODE === 'local-e2e');
 export function OnlineApp() {
   const [lang, setLang] = useState<LanguageCode>('vi');
   const game = useMemo(() => api ? new OnlineGame(api) : null, []);
