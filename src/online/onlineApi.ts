@@ -1,9 +1,11 @@
 // Online-only staging transport. Only public project key and in-memory user credentials.
 export interface AuthSession { access: string; refresh: string; expiresAt: number }
 export interface OnlineDragon {
-  id: string; speciesId: string; nickname: string | null; mutation: string; xpSec: number; bond: number; revision: number;
+  id: string; speciesId: string; nickname: string | null; mutation: string; xpSec: number; bond: number; revision: number; growthSec: number; feedWaitMs: number; petWaitMs: number; bondDaily: number;
 }
 export interface Wallet { revision: number; gold: number; available: number; dragons: OnlineDragon[] }
+export type CareAction = 'feed' | 'pet';
+export type CareResult = { status: 'cared' | 'cooldown' | 'conflict' | 'session_conflict' | 'invalid' | 'not_found' };
 export type RenameResult = { status: 'renamed' | 'conflict' | 'session_conflict' | 'invalid' | 'not_found' };
 export interface Lease { status: 'available' | 'active' | 'occupied' | 'conflict'; generation: number }
 export type CollectResult = { status: 'collected' | 'empty' | 'conflict' | 'session_conflict' | 'wallet_full' };
@@ -26,8 +28,9 @@ export function parseDragon(v: unknown): OnlineDragon {
       (r.nickname !== null && (typeof r.nickname !== 'string' || [...r.nickname].length < 1 || [...r.nickname].length > 24)) ||
       typeof r.mutation !== 'string' || !['normal','crystal','golden','prismatic'].includes(r.mutation)) throw new ApiError('protocol');
   const bond = integer(r.bond);
-  if (bond > 100) throw new ApiError('protocol');
-  return { id: r.id, speciesId: r.species_id, nickname: r.nickname, mutation: r.mutation, xpSec: integer(r.xp_sec), bond, revision: integer(r.revision) };
+  const growthSec = integer(r.growth_sec), xpSec = integer(r.xp_sec), bondDaily = integer(r.bond_daily);
+  if (bond > 100 || growthSec === 0 || xpSec > growthSec || bondDaily > 10) throw new ApiError('protocol');
+  return { id: r.id, speciesId: r.species_id, nickname: r.nickname, mutation: r.mutation, xpSec, growthSec, bondDaily, feedWaitMs: integer(r.feed_wait_ms), petWaitMs: integer(r.pet_wait_ms), bond, revision: integer(r.revision) };
 }
 export function parseWallet(v: unknown): Wallet | null {
   const r = obj(v);
@@ -57,6 +60,7 @@ export interface OnlineApi {
   claim(session: AuthSession, generation: number): Promise<Lease>;
   open(session: AuthSession, generation: number): Promise<Wallet | null>;
   collect(session: AuthSession, generation: number, revision: number, id: string): Promise<CollectResult>;
+  care(session: AuthSession, generation: number, dragon: string, revision: number, id: string, action: CareAction): Promise<CareResult>;
   rename(session: AuthSession, generation: number, dragon: string, revision: number, id: string, name: string | null): Promise<RenameResult>;
 }
 export class RestOnlineApi implements OnlineApi {
@@ -90,7 +94,12 @@ export class RestOnlineApi implements OnlineApi {
     return parseLease(await this.post('/rest/v1/rpc/dravio_play_claim', { p_expected: generation }, session));
   }
   async open(session: AuthSession, generation: number): Promise<Wallet | null> {
-    return parseWallet(await this.post('/rest/v1/rpc/dravio_world_open', { p_generation: generation }, session));
+    return parseWallet(await this.post('/rest/v1/rpc/dravio_world_open_v2', { p_generation: generation }, session));
+  }
+  async care(session: AuthSession, generation: number, dragon: string, revision: number, id: string, action: CareAction): Promise<CareResult> {
+    const r = obj(await this.post('/rest/v1/rpc/dravio_dragon_care', { p_generation: generation, p_dragon: dragon, p_expected: revision, p_request: id, p_action: action }, session));
+    if (r.status !== 'cared' && r.status !== 'cooldown' && r.status !== 'conflict' && r.status !== 'session_conflict' && r.status !== 'invalid' && r.status !== 'not_found') throw new ApiError('protocol');
+    return { status: r.status };
   }
   async rename(session: AuthSession, generation: number, dragon: string, revision: number, id: string, name: string | null): Promise<RenameResult> {
     const r = obj(await this.post('/rest/v1/rpc/dravio_dragon_rename', { p_generation: generation, p_dragon: dragon, p_expected: revision, p_request: id, p_name: name }, session));

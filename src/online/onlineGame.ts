@@ -1,14 +1,14 @@
 import { ApiError } from './onlineApi';
-import type { AuthSession, Lease, OnlineApi, Wallet } from './onlineApi';
+import type { AuthSession, Lease, OnlineApi, Wallet, CareAction } from './onlineApi';
 
 export type OnlinePhase = 'login' | 'checking' | 'occupied' | 'ready' | 'reconnecting' | 'sessionEnded' | 'unavailable';
-export interface OnlineView { phase: OnlinePhase; wallet: Wallet | null; busy: boolean; error: boolean; actionError: boolean }
-type Pending = { generation: number; revision: number; id: string } & ({ kind: 'collect' } | { kind: 'rename'; dragon: string; name: string | null });
+export interface OnlineView { phase: OnlinePhase; wallet: Wallet | null; busy: boolean; error: boolean; actionError: boolean; receivedAt: number }
+type Pending = { generation: number; revision: number; id: string } & ({ kind: 'collect' } | { kind: 'rename'; dragon: string; name: string | null } | { kind: 'care'; dragon: string; action: CareAction });
 
 // No GameState mutation, local save, optimistic gold, or automatic reclaim.
 // All actions are serialized; an uncertain collect is reconciled against the server.
 export class OnlineGame {
-  private view: OnlineView = { phase: 'login', wallet: null, busy: false, error: false, actionError: false };
+  private view: OnlineView = { phase: 'login', wallet: null, busy: false, error: false, actionError: false, receivedAt: 0 };
   private listeners = new Set<() => void>();
   private session: AuthSession | null = null;
   private lease: Lease | null = null;
@@ -17,6 +17,7 @@ export class OnlineGame {
   private retryAt = 0;
   private delay = 2000;
   private nextPoll = 0;
+  private networkDown = false;
   constructor(private readonly api: OnlineApi, private readonly now = Date.now, private readonly id: () => string = () => crypto.randomUUID()) {}
   subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
   snapshot = () => this.view;
@@ -60,15 +61,17 @@ export class OnlineGame {
       // Advanced revision: trust server state, never repeat a possibly committed action.
       const revision = p.kind === 'collect' ? wallet.revision : wallet.dragons.find(d => d.id === p.dragon)?.revision;
       if (revision === p.revision) {
-        const result = p.kind === 'collect' ? await this.api.collect(s, p.generation, p.revision, p.id) : await this.api.rename(s, p.generation, p.dragon, p.revision, p.id, p.name);
+        const result = p.kind === 'collect' ? await this.api.collect(s, p.generation, p.revision, p.id)
+          : p.kind === 'rename' ? await this.api.rename(s, p.generation, p.dragon, p.revision, p.id, p.name)
+          : await this.api.care(s, p.generation, p.dragon, p.revision, p.id, p.action);
         if (result.status === 'session_conflict') { this.ended(); return; }
-        if (result.status === 'invalid' || result.status === 'not_found' || result.status === 'conflict') this.set({ actionError: true });
+        if (result.status === 'invalid' || result.status === 'not_found' || result.status === 'conflict' || result.status === 'cooldown') this.set({ actionError: true });
         wallet = await this.api.open(s, generation);
         if (!wallet) { this.ended(); return; }
       }
       this.pending = null;
     }
-    this.set({ phase: 'ready', wallet });
+    this.set({ phase: this.networkDown ? 'reconnecting' : 'ready', wallet, receivedAt: this.now() });
   }
   async login(email: string, password: string) {
     if (this.view.phase !== 'login') return;
@@ -96,6 +99,7 @@ export class OnlineGame {
     });
   }
   async check(force = false) {
+    this.networkDown = false;
     if (!this.session || this.locked || (!force && (this.now() < this.retryAt || (this.view.phase !== 'reconnecting' && this.now() < this.nextPoll)))) return;
     await this.run(async () => {
       const s = await this.auth();
@@ -113,6 +117,7 @@ export class OnlineGame {
     });
   }
   disconnected() {
+    this.networkDown = true;
     if (this.session && this.view.phase === 'ready') this.set({ phase: 'reconnecting' });
   }
   async collect() {
@@ -138,6 +143,21 @@ export class OnlineGame {
       const r = await this.api.rename(s, p.generation, p.dragon, p.revision, p.id, p.name);
       if (r.status === 'session_conflict') { this.ended(); return; }
       if (r.status !== 'renamed') this.set({ actionError: true });
+      this.pending = null;
+      await this.load(s, p.generation);
+    });
+  }
+  async care(dragon: string, action: CareAction) {
+    if (this.view.phase !== 'ready' || !this.view.wallet || this.lease?.status !== 'active' || this.locked) return;
+    const d = this.view.wallet.dragons.find(item => item.id === dragon);
+    if (!d || d.speciesId !== 'emberling') return;
+    const p = { kind: 'care' as const, generation: this.lease.generation, revision: d.revision, id: this.id(), dragon, action };
+    await this.run(async () => {
+      this.pending = p;
+      const s = await this.auth();
+      const r = await this.api.care(s, p.generation, p.dragon, p.revision, p.id, p.action);
+      if (r.status === 'session_conflict') { this.ended(); return; }
+      if (r.status !== 'cared') this.set({ actionError: true });
       this.pending = null;
       await this.load(s, p.generation);
     });

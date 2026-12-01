@@ -25,11 +25,12 @@ function Unavailable() {
 function OnlineScreen({ game }: { game: OnlineGame }) {
   const { t, n } = useTranslation();
   const view = useSyncExternalStore(game.subscribe, game.snapshot);
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const tick = () => { if (!document.hidden && navigator.onLine) void game.check(); };
+    const tick = () => { if (!document.hidden) { setNow(Date.now()); if (navigator.onLine) void game.check(); } };
     const reconnect = () => { if (!document.hidden && navigator.onLine) void game.check(true); };
     const disconnect = () => game.disconnected();
-    const timer = window.setInterval(tick, 2000);
+    const timer = window.setInterval(tick, 1000);
     window.addEventListener('online', reconnect);
     window.addEventListener('offline', disconnect);
     document.addEventListener('visibilitychange', reconnect);
@@ -55,7 +56,7 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
     {view.actionError && <p role="alert">{t('net.actionError')}</p>}
     {view.wallet && <>
       <h3>{t('net.dragons')}</h3>
-      {view.wallet.dragons.map(d => <DragonRow key={d.id + ':' + d.revision} dragon={d} disabled={view.phase !== 'ready' || view.busy} game={game} />)}
+      {view.wallet.dragons.map(d => <DragonRow key={d.id + ':' + d.revision} dragon={d} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} game={game} />)}
       <p>{t('net.gold', { n: n(view.wallet.gold / MICRO_PER_G) })}</p>
       <p>{t('net.availableGold', { n: n(view.wallet.available / MICRO_PER_G) })}</p>
       <button type="button" disabled={view.phase !== 'ready' || view.busy || view.wallet.available === 0} onClick={() => { void game.collect(); }}>{t('net.collect')}</button>
@@ -66,7 +67,7 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
   </section>;
 }
 
-function DragonRow({ dragon, disabled, game }: { dragon: OnlineDragon; disabled: boolean; game: OnlineGame }) {
+function DragonRow({ dragon, disabled, game, elapsedMs }: { dragon: OnlineDragon; disabled: boolean; game: OnlineGame; elapsedMs: number }) {
   const { t, n } = useTranslation();
   const [name, setName] = useState(dragon.nickname ?? '');
   function rename(e: FormEvent<HTMLFormElement>) {
@@ -74,9 +75,19 @@ function DragonRow({ dragon, disabled, game }: { dragon: OnlineDragon; disabled:
     const clean = name.normalize('NFC').trim();
     void game.rename(dragon.id, clean || null);
   }
+  const stage = dragon.xpSec >= dragon.growthSec ? 'adult' : dragon.xpSec * 100 >= dragon.growthSec * 35 ? 'juvenile' : 'baby';
+  const feedWait = Math.max(0, Math.ceil((dragon.feedWaitMs - elapsedMs) / 1000));
+  const petWait = Math.max(0, Math.ceil((dragon.petWaitMs - elapsedMs) / 1000));
   return <article>
     <h4>{dragon.nickname ?? t('species.' + dragon.speciesId)}</h4>
     <p>{t('species.' + dragon.speciesId)} · {t('net.bond', { n: n(dragon.bond) })}</p>
+    <p>{t('stage.' + stage)} · {t('net.growth', { xp: n(dragon.xpSec), max: n(dragon.growthSec) })}</p>
+    <progress value={dragon.xpSec} max={dragon.growthSec} aria-label={t('net.growth', { xp: n(dragon.xpSec), max: n(dragon.growthSec) })} />
+    <p>{t('net.dailyBond', { n: n(dragon.bondDaily) })}</p>
+    {dragon.speciesId === 'emberling' && <div className="row">
+      <button type="button" disabled={disabled || feedWait > 0} onClick={() => { void game.care(dragon.id, 'feed'); }}>{feedWait > 0 ? t('net.feedWait', { n: feedWait }) : t('net.feed')}</button>
+      <button type="button" disabled={disabled || petWait > 0} onClick={() => { void game.care(dragon.id, 'pet'); }}>{petWait > 0 ? t('net.petWait', { n: petWait }) : t('net.pet')}</button>
+    </div>}
     <form onSubmit={rename}>
       <label>{t('net.nickname')} <input value={name} disabled={disabled} maxLength={48} onChange={e => setName(e.target.value)} /></label>
       <button type="submit" disabled={disabled || name.trim() === (dragon.nickname ?? '') || [...name.normalize('NFC').trim()].length > 24}>{t('net.rename')}</button>
