@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { OnlineGame } from '../../src/online/onlineGame';
 import { ApiError, parseWallet, parseDragon, parseOrigin, parseStarterEgg } from '../../src/online/onlineApi';
-import type { AuthSession, OnlineApi, Lease, Wallet, CollectResult, RenameResult, OnlineDragon, CareResult, PlaceResult, OriginResult, OriginState, EggResult } from '../../src/online/onlineApi';
+import type { AuthSession, OnlineApi, Lease, Wallet, CollectResult, RenameResult, OnlineDragon, CareResult, PlaceResult, OriginResult, OriginState, EggResult, BreedResult } from '../../src/online/onlineApi';
 const auth: AuthSession = { access: 'a', refresh: 'r', expiresAt: 1000000 };
-const dragon: OnlineDragon = { id: 'f3412f08-1718-4972-91bd-41de18000701', speciesId: 'emberling', nickname: null, mutation: 'normal', xpSec: 0, bond: 0, revision: 0, growthSec: 300, feedWaitMs: 0, petWaitMs: 0, bondDaily: 0, habitatId: 'origin_meadow', producing: true };
+const dragon: OnlineDragon = { id: 'f3412f08-1718-4972-91bd-41de18000701', speciesId: 'emberling', nickname: null, mutation: 'normal', xpSec: 0, bond: 0, revision: 0, growthSec: 300, feedWaitMs: 0, petWaitMs: 0, bondDaily: 0, habitatId: 'origin_meadow', producing: true, genotype: {pigment:['R','r'], pattern:['P','p'], eye:['B','b']}, parentIds: [], grandparentIds: [], lineageGeneration: 1, breedWaitMs: 0 };
 const origin: OriginState = { emberProfile: false, thermalDiscovered: false, aquaticDiscovered: false, warmUnlocked: false, pondUnlocked: false, occupied: 1, capacity: 5, producing: 1, budget: 5 };
-const wallet: Wallet = { starterEgg: { status: 'available' }, origin, revision: 0, gold: 150000000, available: 5000000, dragons: [dragon] };
+const wallet: Wallet = { breedEgg: null, starterEgg: { status: 'available' }, origin, revision: 0, gold: 150000000, available: 5000000, dragons: [dragon] };
 function setup() {
   const api = {
     login: vi.fn<OnlineApi['login']>().mockResolvedValue(auth),
@@ -16,6 +16,8 @@ function setup() {
     open: vi.fn<OnlineApi['open']>().mockResolvedValue(wallet),
     collect: vi.fn<OnlineApi['collect']>().mockResolvedValue({ status: 'collected' } satisfies CollectResult),
     rename: vi.fn<OnlineApi['rename']>().mockResolvedValue({ status: 'renamed' } satisfies RenameResult),
+    startBreed: vi.fn<OnlineApi['startBreed']>().mockResolvedValue({ status: 'started' } satisfies BreedResult),
+    claimBreed: vi.fn<OnlineApi['claimBreed']>().mockResolvedValue({ status: 'hatched' } satisfies BreedResult),
     care: vi.fn<OnlineApi['care']>().mockResolvedValue({ status: 'cared' } satisfies CareResult),
     buyEgg: vi.fn<OnlineApi['buyEgg']>().mockResolvedValue({ status: 'bought' } satisfies EggResult),
     claimEgg: vi.fn<OnlineApi['claimEgg']>().mockResolvedValue({ status: 'hatched' } satisfies EggResult),
@@ -87,7 +89,7 @@ describe('online-only session', () => {
     expect(api.rename).not.toHaveBeenCalled();
   });
   it('parses only valid roster data', () => {
-    const r = { id: dragon.id, species_id: 'emberling', nickname: null, mutation: 'normal', xp_sec: 0, bond: 0, revision: 0, growth_sec: 300, feed_wait_ms: 0, pet_wait_ms: 0, bond_daily: 0, habitat_id: 'origin_meadow', producing: true };
+    const r = { id: dragon.id, species_id: 'emberling', nickname: null, mutation: 'normal', xp_sec: 0, bond: 0, revision: 0, growth_sec: 300, feed_wait_ms: 0, pet_wait_ms: 0, bond_daily: 0, habitat_id: 'origin_meadow', producing: true, genotype: dragon.genotype, parent_ids: [], grandparent_ids: [], lineage_generation: 1, breed_wait_ms: 0 };
     expect(parseDragon(r)).toEqual(dragon);
     expect(() => parseDragon({ ...r, species_id: 'unknown' })).toThrow();
     expect(() => parseDragon({ ...r, bond: 101 })).toThrow();
@@ -167,6 +169,27 @@ describe('online-only session', () => {
     await game.buyEgg();
     expect(api.buyEgg).not.toHaveBeenCalled();
     expect(() => parseStarterEgg({ status: 'incubating', id: dragon.id, wait_ms: -1 })).toThrow();
+  });
+  it('reconciles committed breeding after a lost response', async () => {
+    const { api, game } = setup();
+    const b = {...dragon, id: 'f3412f08-1718-4972-91bd-41de18002101', speciesId:'sprout', producing:false, habitatId:null };
+    const before = {...wallet, dragons:[dragon,b]};
+    api.open.mockResolvedValue(before);
+    await game.login('a@example.invalid','test');
+    api.startBreed.mockRejectedValueOnce(new ApiError('network'));
+    await game.startBreed(dragon.id,b.id);
+    api.open.mockResolvedValue({...before, revision:1, gold:70000000, breedEgg:{id:b.id,speciesId:'magma',waitMs:900000}});
+    await game.check(true);
+    expect(api.startBreed).toHaveBeenCalledTimes(1);
+    expect(game.snapshot().wallet?.breedEgg?.speciesId).toBe('magma');
+  });
+  it('blocks offline breeding and identical parents', async () => {
+    const { api, game } = setup();
+    await game.login('a@example.invalid','test');
+    await game.startBreed(dragon.id,dragon.id);
+    game.disconnected();
+    await game.startBreed(dragon.id,'other');
+    expect(api.startBreed).not.toHaveBeenCalled();
   });
   it('rejects untrusted wallet response', () => {
     expect(parseWallet({ status: 'session_conflict' })).toBeNull();
