@@ -29,7 +29,7 @@ export function OnlineSessionPanel() {
       try {
         const next = await client.status(token);
         const nextWallet = next.status === 'active' ? await client.wallet(token) : null;
-        if (!cancelled) { setSnapshot(next); setWallet(nextWallet); setError(null); }
+        if (!cancelled) { setSnapshot(next); setWallet(nextWallet); setError(null); setConfirm(false); }
       } catch (e) {
         if (!cancelled) {
           setSnapshot(null); setWallet(null); setConfirm(false);
