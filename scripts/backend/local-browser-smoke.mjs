@@ -25,9 +25,12 @@ async function adminRequest(path,method,body){
   const text=await r.text();return text?JSON.parse(text):null;
 }
 let browser,server,userId,failed=false;
-const errors=[];
+const errors=[],trace=[];
+let stage='initialize';
 async function context(viewport,mobile=false){
   const c=await browser.newContext({viewport,hasTouch:mobile,isMobile:mobile,serviceWorkers:'block'});
+  c.on('response',r=>{const u=new URL(r.url());if(u.origin===api)trace.push(r.request().method()+' '+u.pathname+' '+r.status());});
+  c.on('requestfailed',r=>{const u=new URL(r.url());if(u.origin===api)trace.push(r.method()+' '+u.pathname+' failed: '+(r.failure()?.errorText??'unknown'));});
   await c.route('**/*',async route=>{
     const origin=new URL(route.request().url()).origin;
     if(origin===local||origin===api){await route.continue();return;}
@@ -63,8 +66,10 @@ try{
   }
   browser=await chromium.launch({channel:'chrome',headless:true});
   const desktop=await context({width:1366,height:768});
+  stage='desktop initial sign-in';
   const p=await page(desktop);await login(p);await ready(p);
   await p.getByText('Saved gold: 150 G',{exact:true}).waitFor();
+  stage='desktop care and discovery';
   await p.getByRole('button',{name:'Emberling',exact:true}).click();
   await p.getByRole('button',{name:'Pet',exact:true}).click();
   await p.getByText('Open Origin zone, read the Emberling profile, survey and unlock Warm rocks.',{exact:true}).first().waitFor();
@@ -80,10 +85,12 @@ try{
   await p.getByRole('button',{name:'Buy and incubate'}).click();
   await p.getByText('Saved gold: 50 G',{exact:true}).waitFor();
   assert.equal(await p.getByRole('button',{name:'Hatch in meadow'}).count(),0,'Real incubation must not be skipped');
+  stage='desktop reconnect';
   await desktop.setOffline(true);
   await p.getByText('Connection lost. Reconnecting…',{exact:true}).waitFor();
   assert.ok(await p.locator('.action-pet').isDisabled());
   await desktop.setOffline(false);await ready(p);
+  stage='mobile takeover';
   const mobile=await context({width:390,height:844},true);
   const q=await page(mobile);await login(q);
   await q.getByRole('button',{name:'Play on this device'}).click();await ready(q);
@@ -95,6 +102,7 @@ try{
   await q.bringToFront();
   await q.getByRole('button',{name:'Sign out all devices',exact:true}).click();
   await q.getByRole('button',{name:'Sign in',exact:true}).waitFor();
+  stage='mobile sign-in after global revocation';
   // Fresh login after actual Auth global revocation, state survives.
   await login(q);await ready(q);
   await q.getByText('Saved gold: 50 G',{exact:true}).waitFor();
@@ -103,7 +111,9 @@ try{
   assert.deepEqual(errors,[]);
   console.log('Real local browser integration passed: desktop + mobile, real Auth, CORS/REST, care, unlocks, purchase, reconnect, takeover, global logout and persisted wallet.');
 }catch(e){
-  console.error('Real local browser scenario failed:',e.message.replaceAll(email,'[test email]').replaceAll(password,'[redacted]'));failed=true;
+  console.error('Real local browser scenario failed at:',stage,e.message.replaceAll(email,'[test email]').replaceAll(password,'[redacted]'));
+  console.error('Local API method/path/status only:',trace.join(' | '));
+  failed=true;
 }finally{
   await browser?.close();server?.kill();
   if(userId){try{await adminRequest('/auth/v1/admin/users/'+userId,'DELETE');}catch{failed=true;console.error('Disposable account cleanup failed');}}

@@ -44,8 +44,10 @@ jobs:
           supabase status --help
           umask 077
           supabase status -o json > "$DRAVIO_REPLAY_DIR/local-status.json"
-      - name: Real local Auth and PostgREST integration
-        run: node scripts/backend/local-auth-smoke.mjs "$DRAVIO_REPLAY_DIR/local-status.json"
+      - name: Real local Auth, PostgREST and lifecycle integration
+        run: |
+          psql --version
+          node scripts/backend/local-auth-smoke.mjs "$DRAVIO_REPLAY_DIR/local-status.json"
       - run: npm ci
       - name: Install pinned isolated browser driver
         run: npm install --prefix "$RUNNER_TEMP/dravio-browser" --no-package-lock --no-audit --no-fund playwright-core@1.58.0

@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { fixtureClock } from './fixture-clock.mjs';
+import { lifecycle } from './local-lifecycle.mjs';
 const config=JSON.parse(readFileSync(process.argv[2],'utf8'));
 const base=config.API_URL;
 assert.ok(base==='http://127.0.0.1:54321'||base==='http://localhost:54321','Refusing non-local URL');
@@ -83,6 +85,7 @@ try{
   const stale=await rpc('online_collect',t,{p_generation:g,p_expected:after.revision,p_request:randomUUID()});
   assert.equal(stale.status,'session_conflict');
   assert.equal((await open(foreign,fg)).gold_micro,150000000);
+  await lifecycle({rpc,open,wave,clock:fixtureClock(config,process.argv[2],ids[0]),token:winner,generation:g+1,initial:after});
   await rpc('world_open_v4',winner,{p_generation:g+1},true);
   await request('/auth/v1/logout?scope=global',{token:winner});
   await rpc('play_status',winner,{},true);

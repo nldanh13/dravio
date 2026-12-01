@@ -373,6 +373,18 @@ describe('online-only session', () => {
     expect(RestOnlineApi.configured('http://127.0.0.1:54321','sb_secret_test',true)).toBeNull();
     expect(RestOnlineApi.configured('http://localhost:54321',key,true)).toBeNull();
   });
+  it('invokes native browser fetch with its global receiver', async () => {
+    const previous = globalThis.fetch;
+    const nativeLike = function(this: unknown) {
+      if (this !== globalThis) throw new TypeError('Illegal invocation');
+      return Promise.resolve(new Response(JSON.stringify({status:'available',generation:0})));
+    };
+    try {
+      globalThis.fetch = nativeLike as typeof fetch;
+      const api = new RestOnlineApi('https://example.supabase.co','sb_publishable_test');
+      await expect(api.status(auth)).resolves.toEqual({status:'available',generation:0});
+    } finally { globalThis.fetch = previous; }
+  });
   it('rejects untrusted wallet response', () => {
     expect(parseWallet({ status: 'session_conflict' })).toBeNull();
     expect(() => parseWallet({ status: 'ready', revision: 0, gold_micro: -1, habitats: [] })).toThrow();
