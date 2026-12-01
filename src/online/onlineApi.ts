@@ -28,7 +28,7 @@ export type RenameResult = { status: 'renamed' | 'conflict' | 'session_conflict'
 export interface Lease { status: 'available' | 'active' | 'occupied' | 'conflict'; generation: number }
 export type CollectResult = { status: 'collected' | 'empty' | 'conflict' | 'session_conflict' | 'wallet_full' };
 export class ApiError extends Error {
-  constructor(readonly kind: 'network' | 'auth' | 'protocol') { super(kind); }
+  constructor(readonly kind: 'network' | 'auth' | 'protocol' | 'rate', readonly retryAfterMs = 10000) { super(kind); }
 }
 function obj(v: unknown): Record<string, unknown> {
   if (!v || typeof v !== 'object' || Array.isArray(v)) throw new ApiError('protocol');
@@ -154,6 +154,11 @@ export class RestOnlineApi implements OnlineApi {
         signal: AbortSignal.timeout(12000),
       });
     } catch { throw new ApiError('network'); }
+    if (response.status === 429) {
+      const header = response.headers.get('Retry-After');
+      const seconds = header && /^\d+$/.test(header) ? Number(header) : 10;
+      throw new ApiError('rate', Math.max(10000, Math.min(300000, seconds * 1000)));
+    }
     if (!response.ok) throw new ApiError(response.status === 401 || response.status === 403 || (path.startsWith('/auth/v1/token') && response.status === 400) ? 'auth' : 'network');
     if (response.status === 204 || path.startsWith('/auth/v1/logout')) return null;
     try { return await response.json() as unknown; } catch { throw new ApiError('protocol'); }

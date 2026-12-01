@@ -30,6 +30,7 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
   const view = useSyncExternalStore(game.subscribe, game.snapshot);
   const wallet = view.wallet;
   const [now, setNow] = useState(() => Date.now());
+  const rateWait = Math.max(0, Math.ceil((view.rateUntil - now) / 1000));
   useEffect(() => {
     const tick = () => { if (!document.hidden) { setNow(Date.now()); if (navigator.onLine) void game.check(); } };
     const reconnect = () => { if (!document.hidden && navigator.onLine) void game.check(true); };
@@ -48,13 +49,13 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
   }
   return <section className="online-shell-content" aria-label={t('net.title')}>
     <h2>{t('net.title')}</h2>
-    <p role="status">{t('net.' + view.phase)}</p>
+    <p role="status">{rateWait > 0 ? t('net.rateLimit', {n:n(rateWait)}) : t('net.' + view.phase)}</p>
     {view.phase === 'login' && <>
       {view.error && <p role="alert">{t('net.loginError')}</p>}
       <form onSubmit={login}>
         <label>{t('net.email')} <input type="email" name="email" autoComplete="username" required disabled={view.busy} /></label>
         <label>{t('net.password')} <input type="password" name="password" autoComplete="current-password" required disabled={view.busy} /></label>
-        <button type="submit" disabled={view.busy}>{t('net.signIn')}</button>
+        <button type="submit" disabled={view.busy || rateWait > 0}>{t('net.signIn')}</button>
       </form>
     </>}
     {view.actionError && <p role="alert">{t('net.actionError')}</p>}

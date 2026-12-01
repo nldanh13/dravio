@@ -2,13 +2,13 @@ import { ApiError, LAND_BREED_SPECIES } from './onlineApi';
 import type { AuthSession, Lease, OnlineApi, Wallet, CareAction, OriginAction, OriginHabitat, DiscoverableHabitat, EggHabitat } from './onlineApi';
 
 export type OnlinePhase = 'login' | 'checking' | 'occupied' | 'ready' | 'reconnecting' | 'sessionEnded' | 'unavailable';
-export interface OnlineView { phase: OnlinePhase; wallet: Wallet | null; busy: boolean; error: boolean; actionError: boolean; receivedAt: number }
+export interface OnlineView { phase: OnlinePhase; wallet: Wallet | null; busy: boolean; error: boolean; actionError: boolean; receivedAt: number; rateUntil: number }
 type Pending = { generation: number; revision: number; id: string } & ({ kind: 'collect' } | { kind: 'buyEgg' } | { kind: 'breed'; a: string; b: string } | { kind: 'rename'; dragon: string; name: string | null } | { kind: 'care'; dragon: string; action: CareAction } | { kind: 'place'; dragon: string; habitat: OriginHabitat | null; producing: boolean }) | { kind: 'origin'; generation: number; action: OriginAction; habitat: DiscoverableHabitat } | { kind: 'claimEgg'; generation: number; egg: string; id: string; habitat: EggHabitat } | { kind: 'claimBreed'; generation: number; egg: string; id: string; habitat: OriginHabitat | null };
 
 // No GameState mutation, local save, optimistic gold, or automatic reclaim.
 // All actions are serialized; an uncertain collect is reconciled against the server.
 export class OnlineGame {
-  private view: OnlineView = { phase: 'login', wallet: null, busy: false, error: false, actionError: false, receivedAt: 0 };
+  private view: OnlineView = { phase: 'login', wallet: null, busy: false, error: false, actionError: false, receivedAt: 0, rateUntil: 0 };
   private listeners = new Set<() => void>();
   private session: AuthSession | null = null;
   private lease: Lease | null = null;
@@ -27,12 +27,16 @@ export class OnlineGame {
   }
   private async run(task: () => Promise<void>) {
     if (this.locked) return;
-    this.locked = true; this.set({ busy: true, error: false, actionError: false });
+    this.locked = true; this.set({ busy: true, error: false, actionError: false, rateUntil: this.now() >= this.view.rateUntil ? 0 : this.view.rateUntil });
     try {
       await task();
       this.delay = 2000; this.retryAt = 0; this.nextPoll = this.now() + 30000;
     } catch (e) {
-      if (e instanceof ApiError && e.kind === 'auth') {
+      if (e instanceof ApiError && e.kind === 'rate') {
+        const rateUntil = this.now() + e.retryAfterMs;
+        this.retryAt = rateUntil;
+        this.set({ phase: this.session ? 'reconnecting' : 'login', rateUntil });
+      } else if (e instanceof ApiError && e.kind === 'auth') {
         this.session = null; this.lease = null; this.pending = null;
         this.set({ phase: 'login', wallet: null, error: true });
       } else if (this.session) {
@@ -85,7 +89,7 @@ export class OnlineGame {
     this.set({ phase: this.networkDown ? 'reconnecting' : 'ready', wallet, receivedAt: this.now() });
   }
   async login(email: string, password: string) {
-    if (this.view.phase !== 'login') return;
+    if (this.view.phase !== 'login' || this.now() < this.view.rateUntil) return;
     await this.run(async () => {
       this.set({ phase: 'checking', wallet: null });
       this.session = await this.api.login(email, password);
@@ -97,7 +101,7 @@ export class OnlineGame {
     });
   }
   async takeover() {
-    if ((this.view.phase !== 'occupied' && this.view.phase !== 'sessionEnded') || !this.lease) return;
+    if ((this.view.phase !== 'occupied' && this.view.phase !== 'sessionEnded') || !this.lease || this.now() < this.view.rateUntil) return;
     await this.run(async () => {
       const expected = this.lease?.generation;
       if (expected === undefined) return;
@@ -111,7 +115,7 @@ export class OnlineGame {
   }
   async check(force = false) {
     this.networkDown = false;
-    if (!this.session || this.locked || (!force && (this.now() < this.retryAt || (this.view.phase !== 'reconnecting' && this.now() < this.nextPoll)))) return;
+    if (!this.session || this.locked || this.now() < this.view.rateUntil || (!force && (this.now() < this.retryAt || (this.view.phase !== 'reconnecting' && this.now() < this.nextPoll)))) return;
     await this.run(async () => {
       const s = await this.auth();
       const old = this.lease;
@@ -139,6 +143,7 @@ export class OnlineGame {
       const s = await this.auth();
       const r = await this.api.collect(s, p.generation, p.revision, p.id);
       if (r.status === 'session_conflict') { this.ended(); return; }
+      if (r.status !== 'collected' && r.status !== 'empty') this.set({ actionError: true });
       this.pending = null;
       await this.load(s, p.generation);
     });
@@ -192,7 +197,7 @@ export class OnlineGame {
   async place(dragon: string, habitat: OriginHabitat | null, producing: boolean) {
     if (this.view.phase !== 'ready' || !this.view.wallet || this.lease?.status !== 'active' || this.locked) return;
     const d = this.view.wallet.dragons.find(item => item.id === dragon);
-    if (!d || d.speciesId !== 'emberling' || (habitat === null && producing)) return;
+    if (!d || !LAND_BREED_SPECIES.some(s => s === d.speciesId) || (habitat === null && producing)) return;
     const p = { kind: 'place' as const, generation: this.lease.generation, revision: d.revision, id: this.id(), dragon, habitat, producing };
     await this.run(async () => {
       this.pending = p;
