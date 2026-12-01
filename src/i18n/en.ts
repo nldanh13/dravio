@@ -1,6 +1,27 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'net.title': "Dravio world — Online",
+  'net.config': "Server is not configured. Offline play is unavailable.",
+  'net.login': "Sign in to begin.",
+  'net.checking': "Verifying play session…",
+  'net.occupied': "Another play session exists or the session changed.",
+  'net.ready': "Connected · progress saved on server",
+  'net.reconnecting': "Connection lost. Reconnecting…",
+  'net.sessionEnded': "Play session transferred to another device.",
+  'net.unavailable': "Server unavailable.",
+  'net.loginError': "Sign-in failed or session expired.",
+  'net.email': "Email",
+  'net.password': "Password",
+  'net.signIn': "Sign in",
+  'net.gold': "Saved gold: {n} G",
+  'net.availableGold': "Available gold: {n} G",
+  'net.collect': "Collect gold",
+  'net.takeover': "Play on this device",
+  'net.takeoverConfirm': "Transfer play to this device?",
+  'net.logout': "Sign out",
+  'net.pilot': "Online pilot: wallet and passive income. Dragon gameplay will move to server APIs in successive slices.",
+
   'app.title': 'Dravio',
   'app.tagline': 'Different Worlds. Connected by Life.',
   'app.status': 'G1 PR5 build — 2.5D living world and the three-habitat tutorial of the Origin Zone; habitat art is still temporary.',

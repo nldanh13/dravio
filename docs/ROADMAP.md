@@ -2,6 +2,10 @@
 
 Cập nhật: 25/11/2026 (G0 được tác giả xác nhận; G1 PR1–PR3 đã merge; G1 PR4 phần A — sửa lỗi, phần B — renderer). Nguồn: GDD 3.1 trang 21 (giai đoạn) và trang 23 (epic TD-01…TD-09).
 
+## Chuyển hướng Online-only (01/12/2026)
+
+[ADR Online-only](online/ONLINE_ONLY.md) là quyết định mới, ưu tiên hơn mô tả offline-first bên dưới. O04A: phiên online + ví + nhận vàng máy chủ. O04B: trạng thái rồng và command API. O04C: renderer + gameplay online; O05: kiểm thử đa thiết bị và tải. Các mốc offline lịch sử không còn là mục tiêu phát hành.
+
 ## Hiện trạng so với GDD
 
 | Epic | Phạm vi P0 trong GDD | Đã có | Còn thiếu |
@@ -43,7 +47,7 @@ Thứ tự PR đề xuất, mỗi PR một lát cắt có test:
 6. Một ca chăm sóc dựng sẵn (Forecast → … → Closed rút gọn)
 7. Xuất PNG Dragon Passport
 
-### G2 — MVP offline
+### G2 — MVP (phạm vi gameplay lịch sử; chuyển sang online)
 3 realm, 16 loài, tổ ấp, 3 thiên tai, 4 loại chăm sóc, thám hiểm, nghiên cứu, Codex, achievement, kinh tế đầy đủ, offline receipt.
 - Art: hoạt ảnh đào hang (burrow) cho Sproutling — clip đề xuất 1.800 ms, tư thế đào riêng, hiệu ứng bụi đất; chỉ làm cùng cơ chế hang G2 (ADR 0102 mục 4).
 
