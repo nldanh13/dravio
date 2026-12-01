@@ -1,4 +1,11 @@
 export const vi = {
+  'net.growth': "XP tăng trưởng: {xp}/{max}",
+  'net.dailyBond': "Gắn kết hôm nay: {n}/10",
+  'net.feed': "Cho ăn trái cây",
+  'net.pet': "Vuốt ve",
+  'net.feedWait': "Cho ăn ({n}s)",
+  'net.petWait': "Vuốt ve ({n}s)",
+
   'net.dragons': "Rồng của bạn",
   'net.bond': "Gắn kết: {n}",
   'net.nickname': "Tên rồng",
@@ -24,7 +31,7 @@ export const vi = {
   'net.takeover': "Chơi trên thiết bị này",
   'net.takeoverConfirm': "Chuyển quyền chơi sang thiết bị này?",
   'net.logout': "Đăng xuất",
-  'net.pilot': "Bản thử nghiệm online: ví, thu nhập thụ động, danh sách và tên rồng. Chăm sóc và tăng trưởng chưa được kết nối.",
+  'net.pilot': "Bản thử nghiệm online: ví, danh sách, tên và chăm sóc Emberling. Chỉ số tăng trưởng cập nhật từ máy chủ.",
 
   'app.title': 'Dravio',
   'app.tagline': 'Những thế giới khác nhau, kết nối bằng sự sống.',

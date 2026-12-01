@@ -1,6 +1,13 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'net.growth': "Growth XP: {xp}/{max}",
+  'net.dailyBond': "Today's bond: {n}/10",
+  'net.feed': "Feed fruit",
+  'net.pet': "Pet",
+  'net.feedWait': "Feed ({n}s)",
+  'net.petWait': "Pet ({n}s)",
+
   'net.dragons': "Your dragons",
   'net.bond': "Bond: {n}",
   'net.nickname': "Dragon name",
@@ -26,7 +33,7 @@ export const en: Record<TranslationKey, string> = {
   'net.takeover': "Play on this device",
   'net.takeoverConfirm': "Transfer play to this device?",
   'net.logout': "Sign out",
-  'net.pilot': "Online pilot: wallet, passive income, dragon roster and names. Care and growth are not connected yet.",
+  'net.pilot': "Online pilot: wallet, roster, names and Emberling care. Growth is refreshed from the server.",
 
   'app.title': 'Dravio',
   'app.tagline': 'Different Worlds. Connected by Life.',
