@@ -2,6 +2,7 @@
 export type PlayStatus = 'available' | 'occupied' | 'active' | 'conflict' | 'released' | 'not_owner';
 export interface PlaySnapshot { status: PlayStatus; generation: number }
 export interface PilotWallet { goldMicro: number; revision: number }
+export interface OnlineIdentity { token: string; userId: string }
 export interface OnlineConfig { url: string; key: string }
 export class OnlineError extends Error {
   constructor(public readonly code: 'auth' | 'network' | 'protocol') { super(code); }
@@ -59,11 +60,14 @@ export class OnlineClient {
     if (response.status === 204 || path.startsWith('/auth/v1/logout')) return null;
     try { return await response.json() as unknown; } catch { throw new OnlineError('protocol'); }
   }
-  async login(email: string, password: string): Promise<string> {
+  async login(email: string, password: string): Promise<OnlineIdentity> {
     const r = record(await this.post('/auth/v1/token?grant_type=password', { email, password }));
     if (typeof r.access_token !== 'string' || !r.access_token) throw new OnlineError('protocol');
-    return r.access_token;
+    const user = record(r.user);
+    if (typeof user.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user.id)) throw new OnlineError('protocol');
+    return { token: r.access_token, userId: user.id.toLowerCase() };
   }
+  accountScope(userId: string): string { return this.config.url + ':' + userId; }
   async logout(token: string): Promise<void> { await this.post('/auth/v1/logout?scope=local', {}, token); }
   async status(token: string): Promise<PlaySnapshot> {
     return decodePlay(await this.post('/rest/v1/rpc/dravio_play_status', {}, token));
