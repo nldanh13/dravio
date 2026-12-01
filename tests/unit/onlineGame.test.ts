@@ -218,6 +218,12 @@ describe('online-only session', () => {
     game.disconnected();
     expect(await game.care(dragon.id,'feed')).toBe(false);
   });
+  it('renders unsupported rare dragon safely without inventing sprites', () => {
+    const world = new LivingWorld({ consume: () => 'rejected' });
+    world.sync(projectOnlineWorld({...wallet, origin:{...wallet.origin,warmUnlocked:true,thermalDiscovered:true},dragons:[{...dragon,speciesId:'magma',habitatId:'origin_warm_rocks'}]}));
+    expect(() => world.step(1000,1000)).not.toThrow();
+    expect(world.agents.get(dragon.id)?.speciesId).toBe('magma');
+  });
   it('rejects untrusted wallet response', () => {
     expect(parseWallet({ status: 'session_conflict' })).toBeNull();
     expect(() => parseWallet({ status: 'ready', revision: 0, gold_micro: -1, habitats: [] })).toThrow();

@@ -15,8 +15,8 @@ export function OnlineApp() {
   const [lang, setLang] = useState<LanguageCode>('vi');
   const game = useMemo(() => api ? new OnlineGame(api) : null, []);
   return <LanguageContext.Provider value={lang}>
-    <main>
-      <header><h1>Dravio</h1><button type="button" onClick={() => setLang(l => l === 'vi' ? 'en' : 'vi')}>{lang === 'vi' ? 'English' : 'Tiếng Việt'}</button></header>
+    <main className="sanctuary-shell">
+      <header className="sanctuary-hud"><div className="sanctuary-brand"><span className="brand-crest" aria-hidden="true">✦</span><h1>Dravio</h1></div><button type="button" onClick={() => setLang(l => l === 'vi' ? 'en' : 'vi')}>{lang === 'vi' ? 'English' : 'Tiếng Việt'}</button></header>
       {game ? <OnlineScreen game={game} /> : <Unavailable />}
     </main>
   </LanguageContext.Provider>;
@@ -46,7 +46,7 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
     e.currentTarget.reset();
     void game.login(String(data.get('email') ?? '').trim(), String(data.get('password') ?? ''));
   }
-  return <section aria-label={t('net.title')}>
+  return <section className="online-shell-content" aria-label={t('net.title')}>
     <h2>{t('net.title')}</h2>
     <p role="status">{t('net.' + view.phase)}</p>
     {view.phase === 'login' && <>
@@ -59,17 +59,19 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
     </>}
     {view.actionError && <p role="alert">{t('net.actionError')}</p>}
     {wallet && <>
-      <div className="online-wallet-bar">
-        <strong>{t('net.gold', { n: n(wallet.gold / MICRO_PER_G) })}</strong>
+      <div className="online-wallet-bar sanctuary-hud">
+        <div className="resource-medallion"><span className="resource-coin" aria-hidden="true">G</span><strong>{t('net.gold', { n: n(wallet.gold / MICRO_PER_G) })}</strong></div>
+        <div className="resource-medallion"><span className="resource-leaf" aria-hidden="true">✦</span><strong>{t('net.capacity',{n:n(wallet.origin.occupied),max:n(wallet.origin.capacity)})}</strong></div>
         <span>{t('net.availableGold', { n: n(wallet.available / MICRO_PER_G) })}</span>
         <button type="button" disabled={view.phase !== 'ready' || view.busy || wallet.available === 0} onClick={() => { void game.collect(); }}>{t('net.collect')}</button>
       </div>
       <OnlineWorld wallet={wallet} game={game} disabled={view.phase !== 'ready' || view.busy} elapsedMs={Math.max(0, now - view.receivedAt)} />
-      <OriginPanel origin={wallet.origin} game={game} disabled={view.phase !== 'ready' || view.busy} />
-      <EggPanel wallet={wallet} game={game} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} />
-      <BreedPanel wallet={wallet} game={game} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} />
-      <h3>{t('net.dragons')}</h3>
+      <details className="sanctuary-drawer"><summary>{t('net.origin')}</summary><OriginPanel origin={wallet.origin} game={game} disabled={view.phase !== 'ready' || view.busy} /></details>
+      <details className="sanctuary-drawer"><summary>{t('net.incubator')}</summary><EggPanel wallet={wallet} game={game} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} /></details>
+      <details className="sanctuary-drawer"><summary>{t('net.breed')}</summary><BreedPanel wallet={wallet} game={game} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} /></details>
+      <details className="sanctuary-drawer"><summary>{t('net.dragons')}</summary><section className="online-roster">
       {wallet.dragons.map(d => <DragonRow key={d.id + ':' + d.revision} dragon={d} origin={wallet.origin} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} game={game} />)}
+      </section></details>
     </>}
     {(view.phase === 'occupied' || view.phase === 'sessionEnded') && <button type="button" disabled={view.busy} onClick={() => { if (window.confirm(t('net.takeoverConfirm'))) void game.takeover(); }}>{t('net.takeover')}</button>}
     {view.phase !== 'login' && <button type="button" disabled={view.busy} onClick={() => { void game.logout(); }}>{t('net.logout')}</button>}

@@ -1,6 +1,26 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'world.nav': 'Habitat',
+  'world.prev': 'Habitat to the west',
+  'world.next': 'Habitat to the east',
+  'world.lockedTag': '(locked)',
+  'world.timeMode': 'Time of day',
+  'timeMode.auto': 'Device clock (night 20:00–06:00)',
+  'timeMode.day': 'Day',
+  'timeMode.sunset': 'Sunset',
+  'timeMode.night': 'Night',
+  'world.dragonCount': '({n})',
+  'world.camera': 'Camera',
+  'world.overview': 'Overview',
+  'world.focus': 'Follow dragon ({x}×)',
+  'world.zoomIn': 'Zoom in',
+  'world.zoomOut': 'Zoom out',
+  'world.zoomLevel': 'Zoom {x}×',
+  'world.feedAction': 'Feed',
+  'world.growthMeter': 'Growth: {n}%',
+  'net.onlineCanvas': "{habitat} scene. Select a dragon on the map or from the list.",
+
   'net.frameRate': "Frame rate",
   'net.reducedMotion': "Reduced motion",
   'net.worldHint': "Select a dragon on the map or list to care for it. All progress is confirmed by the server.",
