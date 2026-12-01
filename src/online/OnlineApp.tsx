@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
+import type { OnlineDragon } from './onlineApi';
 import { RestOnlineApi } from './onlineApi';
 import { OnlineGame } from './onlineGame';
 import { MICRO_PER_G } from '../data/economy';
@@ -51,7 +52,10 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
         <button type="submit" disabled={view.busy}>{t('net.signIn')}</button>
       </form>
     </>}
+    {view.actionError && <p role="alert">{t('net.actionError')}</p>}
     {view.wallet && <>
+      <h3>{t('net.dragons')}</h3>
+      {view.wallet.dragons.map(d => <DragonRow key={d.id + ':' + d.revision} dragon={d} disabled={view.phase !== 'ready' || view.busy} game={game} />)}
       <p>{t('net.gold', { n: n(view.wallet.gold / MICRO_PER_G) })}</p>
       <p>{t('net.availableGold', { n: n(view.wallet.available / MICRO_PER_G) })}</p>
       <button type="button" disabled={view.phase !== 'ready' || view.busy || view.wallet.available === 0} onClick={() => { void game.collect(); }}>{t('net.collect')}</button>
@@ -60,4 +64,22 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
     {view.phase !== 'login' && <button type="button" disabled={view.busy} onClick={() => { void game.logout(); }}>{t('net.logout')}</button>}
     <p className="muted">{t('net.pilot')}</p>
   </section>;
+}
+
+function DragonRow({ dragon, disabled, game }: { dragon: OnlineDragon; disabled: boolean; game: OnlineGame }) {
+  const { t, n } = useTranslation();
+  const [name, setName] = useState(dragon.nickname ?? '');
+  function rename(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const clean = name.normalize('NFC').trim();
+    void game.rename(dragon.id, clean || null);
+  }
+  return <article>
+    <h4>{dragon.nickname ?? t('species.' + dragon.speciesId)}</h4>
+    <p>{t('species.' + dragon.speciesId)} · {t('net.bond', { n: n(dragon.bond) })}</p>
+    <form onSubmit={rename}>
+      <label>{t('net.nickname')} <input value={name} disabled={disabled} maxLength={48} onChange={e => setName(e.target.value)} /></label>
+      <button type="submit" disabled={disabled || name.trim() === (dragon.nickname ?? '') || [...name.normalize('NFC').trim()].length > 24}>{t('net.rename')}</button>
+    </form>
+  </article>;
 }

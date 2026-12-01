@@ -1,6 +1,10 @@
 // Online-only staging transport. Only public project key and in-memory user credentials.
 export interface AuthSession { access: string; refresh: string; expiresAt: number }
-export interface Wallet { revision: number; gold: number; available: number }
+export interface OnlineDragon {
+  id: string; speciesId: string; nickname: string | null; mutation: string; xpSec: number; bond: number; revision: number;
+}
+export interface Wallet { revision: number; gold: number; available: number; dragons: OnlineDragon[] }
+export type RenameResult = { status: 'renamed' | 'conflict' | 'session_conflict' | 'invalid' | 'not_found' };
 export interface Lease { status: 'available' | 'active' | 'occupied' | 'conflict'; generation: number }
 export type CollectResult = { status: 'collected' | 'empty' | 'conflict' | 'session_conflict' | 'wallet_full' };
 export class ApiError extends Error {
@@ -14,11 +18,24 @@ function integer(v: unknown): number {
   if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0) throw new ApiError('protocol');
   return v;
 }
+const SPECIES = new Set(['emberling','droplet','sprout','zephyr','steamdrake','magma','sparkwing','frostfin','mossback','blossom','solaris','leviathan','amberhorn','aurorawing','celestia','gaia']);
+export function parseDragon(v: unknown): OnlineDragon {
+  const r = obj(v);
+  if (typeof r.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(r.id) ||
+      typeof r.species_id !== 'string' || !SPECIES.has(r.species_id) ||
+      (r.nickname !== null && (typeof r.nickname !== 'string' || [...r.nickname].length < 1 || [...r.nickname].length > 24)) ||
+      typeof r.mutation !== 'string' || !['normal','crystal','golden','prismatic'].includes(r.mutation)) throw new ApiError('protocol');
+  const bond = integer(r.bond);
+  if (bond > 100) throw new ApiError('protocol');
+  return { id: r.id, speciesId: r.species_id, nickname: r.nickname, mutation: r.mutation, xpSec: integer(r.xp_sec), bond, revision: integer(r.revision) };
+}
 export function parseWallet(v: unknown): Wallet | null {
   const r = obj(v);
   if (r.status === 'session_conflict') return null;
-  if (r.status !== 'ready' || !Array.isArray(r.habitats)) throw new ApiError('protocol');
-  return { revision: integer(r.revision), gold: integer(r.gold_micro), available: integer(r.habitats.reduce((sum: number, h: unknown) => sum + integer(obj(h).available), 0)) };
+  if (r.status !== 'ready' || !Array.isArray(r.habitats) || !Array.isArray(r.dragons)) throw new ApiError('protocol');
+  const dragons = r.dragons.map(parseDragon);
+  if (new Set(dragons.map(d => d.id)).size !== dragons.length) throw new ApiError('protocol');
+  return { dragons, revision: integer(r.revision), gold: integer(r.gold_micro), available: integer(r.habitats.reduce((sum: number, h: unknown) => sum + integer(obj(h).available), 0)) };
 }
 function parseLease(v: unknown): Lease {
   const r = obj(v);
@@ -40,6 +57,7 @@ export interface OnlineApi {
   claim(session: AuthSession, generation: number): Promise<Lease>;
   open(session: AuthSession, generation: number): Promise<Wallet | null>;
   collect(session: AuthSession, generation: number, revision: number, id: string): Promise<CollectResult>;
+  rename(session: AuthSession, generation: number, dragon: string, revision: number, id: string, name: string | null): Promise<RenameResult>;
 }
 export class RestOnlineApi implements OnlineApi {
   constructor(private readonly url: string, private readonly key: string, private readonly send: typeof fetch = fetch) {}
@@ -72,7 +90,12 @@ export class RestOnlineApi implements OnlineApi {
     return parseLease(await this.post('/rest/v1/rpc/dravio_play_claim', { p_expected: generation }, session));
   }
   async open(session: AuthSession, generation: number): Promise<Wallet | null> {
-    return parseWallet(await this.post('/rest/v1/rpc/dravio_online_open', { p_generation: generation }, session));
+    return parseWallet(await this.post('/rest/v1/rpc/dravio_world_open', { p_generation: generation }, session));
+  }
+  async rename(session: AuthSession, generation: number, dragon: string, revision: number, id: string, name: string | null): Promise<RenameResult> {
+    const r = obj(await this.post('/rest/v1/rpc/dravio_dragon_rename', { p_generation: generation, p_dragon: dragon, p_expected: revision, p_request: id, p_name: name }, session));
+    if (r.status !== 'renamed' && r.status !== 'conflict' && r.status !== 'session_conflict' && r.status !== 'invalid' && r.status !== 'not_found') throw new ApiError('protocol');
+    return { status: r.status };
   }
   async collect(session: AuthSession, generation: number, revision: number, id: string): Promise<CollectResult> {
     const r = obj(await this.post('/rest/v1/rpc/dravio_online_collect', { p_generation: generation, p_expected: revision, p_request: id }, session));
