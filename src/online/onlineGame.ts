@@ -2,13 +2,13 @@ import { ApiError, LAND_BREED_SPECIES } from './onlineApi';
 import type { AuthSession, Lease, OnlineApi, Wallet, CareAction, OriginAction, OriginHabitat, DiscoverableHabitat, EggHabitat } from './onlineApi';
 
 export type OnlinePhase = 'login' | 'checking' | 'occupied' | 'ready' | 'reconnecting' | 'sessionEnded' | 'unavailable';
-export interface OnlineView { phase: OnlinePhase; wallet: Wallet | null; busy: boolean; error: boolean; actionError: boolean; receivedAt: number; rateUntil: number }
+export interface OnlineView { phase: OnlinePhase; wallet: Wallet | null; busy: boolean; error: boolean; actionError: boolean; receivedAt: number; rateUntil: number; logoutUnconfirmed: boolean }
 type Pending = { generation: number; revision: number; id: string } & ({ kind: 'collect' } | { kind: 'buyEgg' } | { kind: 'breed'; a: string; b: string } | { kind: 'rename'; dragon: string; name: string | null } | { kind: 'care'; dragon: string; action: CareAction } | { kind: 'place'; dragon: string; habitat: OriginHabitat | null; producing: boolean }) | { kind: 'origin'; generation: number; action: OriginAction; habitat: DiscoverableHabitat } | { kind: 'claimEgg'; generation: number; egg: string; id: string; habitat: EggHabitat } | { kind: 'claimBreed'; generation: number; egg: string; id: string; habitat: OriginHabitat | null };
 
 // No GameState mutation, local save, optimistic gold, or automatic reclaim.
 // All actions are serialized; an uncertain collect is reconciled against the server.
 export class OnlineGame {
-  private view: OnlineView = { phase: 'login', wallet: null, busy: false, error: false, actionError: false, receivedAt: 0, rateUntil: 0 };
+  private view: OnlineView = { phase: 'login', wallet: null, busy: false, error: false, actionError: false, receivedAt: 0, rateUntil: 0, logoutUnconfirmed: false };
   private listeners = new Set<() => void>();
   private session: AuthSession | null = null;
   private lease: Lease | null = null;
@@ -91,7 +91,7 @@ export class OnlineGame {
   async login(email: string, password: string) {
     if (this.view.phase !== 'login' || this.now() < this.view.rateUntil) return;
     await this.run(async () => {
-      this.set({ phase: 'checking', wallet: null });
+      this.set({ phase: 'checking', wallet: null, logoutUnconfirmed: false });
       this.session = await this.api.login(email, password);
       const s = await this.auth();
       this.lease = await this.api.status(s);
@@ -262,13 +262,18 @@ export class OnlineGame {
       await this.load(s, p.generation);
     });
   }
-  async logout() {
+  async logout(scope: 'local' | 'global' = 'local') {
     if (this.locked) return;
     await this.run(async () => {
-      const s = this.session;
+      let s = this.session;
       this.session = null; this.lease = null; this.pending = null;
-      this.set({ phase: 'login', wallet: null });
-      if (s) await this.api.logout(s);
+      // Lock local gameplay immediately; a failed remote revoke must not be reported as success.
+      this.set({ phase: 'login', wallet: null, logoutUnconfirmed: !!s });
+      if (s) {
+        if (s.expiresAt <= this.now() + 60000) s = await this.api.refresh(s);
+        await this.api.logout(s,scope);
+      }
+      this.set({ logoutUnconfirmed: false });
     });
   }
 }

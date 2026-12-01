@@ -4,12 +4,14 @@ import type { OnlineDragon, OriginState, Wallet } from './onlineApi';
 import { RestOnlineApi, LAND_BREED_SPECIES } from './onlineApi';
 import { OnlineGame } from './onlineGame';
 import { OnlineWorld } from './OnlineWorld';
+import { AccountPanel } from './AccountPanel';
 import { getSpecies } from '../data/dragons';
 import { speciesDistribution, breedFeeG } from '../engine/genetics/breeding';
 import { MICRO_PER_G } from '../data/economy';
 import { LanguageContext, useTranslation } from '../i18n';
 import type { LanguageCode } from '../types/game';
 
+const emailFlows = import.meta.env.VITE_DRAVIO_EMAIL_OTP_ENABLED === 'true';
 const api = RestOnlineApi.configured(import.meta.env.VITE_DRAVIO_SUPABASE_URL, import.meta.env.VITE_DRAVIO_SUPABASE_PUBLISHABLE_KEY);
 export function OnlineApp() {
   const [lang, setLang] = useState<LanguageCode>('vi');
@@ -29,6 +31,7 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
   const { t, n } = useTranslation();
   const view = useSyncExternalStore(game.subscribe, game.snapshot);
   const wallet = view.wallet;
+  const [accountOpen,setAccountOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const rateWait = Math.max(0, Math.ceil((view.rateUntil - now) / 1000));
   useEffect(() => {
@@ -50,13 +53,16 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
   return <section className="online-shell-content" aria-label={t('net.title')}>
     <h2>{t('net.title')}</h2>
     <p role="status">{rateWait > 0 ? t('net.rateLimit', {n:n(rateWait)}) : t('net.' + view.phase)}</p>
-    {view.phase === 'login' && <>
+    {view.phase === 'login' && view.logoutUnconfirmed && <p role="alert">{t('account.logoutUnconfirmed')}</p>}
+    {view.phase === 'login' && accountOpen && emailFlows && api && <AccountPanel api={api} now={now} close={()=>setAccountOpen(false)} />}
+    {view.phase === 'login' && !accountOpen && <>
       {view.error && <p role="alert">{t('net.loginError')}</p>}
       <form onSubmit={login}>
         <label>{t('net.email')} <input type="email" name="email" autoComplete="username" required disabled={view.busy} /></label>
         <label>{t('net.password')} <input type="password" name="password" autoComplete="current-password" required disabled={view.busy} /></label>
         <button type="submit" disabled={view.busy || rateWait > 0}>{t('net.signIn')}</button>
       </form>
+      {emailFlows && <button type="button" disabled={view.busy || rateWait > 0} onClick={()=>setAccountOpen(true)}>{t('account.title')}</button>}
     </>}
     {view.actionError && <p role="alert">{t('net.actionError')}</p>}
     {wallet && <>
@@ -75,7 +81,7 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
       </section></details>
     </>}
     {(view.phase === 'occupied' || view.phase === 'sessionEnded') && <button type="button" disabled={view.busy} onClick={() => { if (window.confirm(t('net.takeoverConfirm'))) void game.takeover(); }}>{t('net.takeover')}</button>}
-    {view.phase !== 'login' && <button type="button" disabled={view.busy} onClick={() => { void game.logout(); }}>{t('net.logout')}</button>}
+    {view.phase !== 'login' && <div className="row"><button type="button" disabled={view.busy} onClick={() => { void game.logout(); }}>{t('net.logout')}</button><button type="button" disabled={view.busy} onClick={()=>{if(window.confirm(t('account.logoutAllConfirm')))void game.logout('global');}}>{t('account.logoutAll')}</button></div>}
     <p className="muted">{t('net.pilot')}</p>
   </section>;
 }

@@ -1,6 +1,30 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'account.title': "Register / Forgot password",
+  'account.signup': "Register",
+  'account.recover': "Forgot password",
+  'account.newPassword': "New password",
+  'account.confirmPassword': "Confirm password",
+  'account.passwordRule': "Use at least 12 characters and at most 72 UTF-8 bytes; both passwords must match.",
+  'account.send': "Send request",
+  'account.emailHint': "If the address is eligible and email delivery is available, check your email for the six-digit code. Never share it.",
+  'account.code': "Verification code",
+  'account.verify': "Verify code",
+  'account.reset': "Reset password",
+  'account.restart': "Enter email again",
+  'account.failed': "Unable to complete the request. Check your details or try again later.",
+  'account.revoking': "Finalizing session revocation. Sign-out is not yet confirmed.",
+  'account.revokeFailed': "Session revocation is unconfirmed. Retry or return to sign-in to sign out all devices.",
+  'account.retryRevoke': "Retry session revocation",
+  'account.done': "Verification or password reset completed. Sign in to continue.",
+  'account.back': "Back to sign-in",
+  'account.abandon': "Exit verification",
+  'account.abandonConfirm': "Exiting discards this device's verification session. Server-side revocation may be incomplete. Continue?",
+  'account.logoutAll': "Sign out all devices",
+  'account.logoutAllConfirm': "Revoke sign-in sessions on every device? Game progress is preserved.",
+  'account.logoutUnconfirmed': "Game is locked on this device, but server session revocation is unconfirmed. Sign in again and retry sign-out of all devices.",
+
   'net.rateLimit': "Too many requests. Retry in {n} seconds.",
 
   'inspect3d.open': "Inspect 3D",
