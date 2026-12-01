@@ -4,7 +4,7 @@ Cập nhật: 25/11/2026 (G0 được tác giả xác nhận; G1 PR1–PR3 đã 
 
 ## Chuyển hướng Online-only (01/12/2026)
 
-[ADR Online-only](online/ONLINE_ONLY.md) là quyết định mới, ưu tiên hơn mô tả offline-first bên dưới. O04A: phiên online + ví + nhận vàng máy chủ. O04B: trạng thái rồng và command API. O04C: renderer + gameplay online; O05: kiểm thử đa thiết bị và tải. Các mốc offline lịch sử không còn là mục tiêu phát hành.
+[ADR Online-only](online/ONLINE_ONLY.md) là quyết định mới, ưu tiên hơn mô tả offline-first bên dưới. O04A: phiên online + ví + nhận vàng máy chủ. O04B: roster rồng có chủ sở hữu, cấp Emberling một lần, đổi tên qua command API; tăng trưởng và chăm sóc tiếp theo. O04C: renderer + gameplay online; O05: kiểm thử đa thiết bị và tải. Các mốc offline lịch sử không còn là mục tiêu phát hành.
 
 ## Hiện trạng so với GDD
 

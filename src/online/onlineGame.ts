@@ -2,13 +2,13 @@ import { ApiError } from './onlineApi';
 import type { AuthSession, Lease, OnlineApi, Wallet } from './onlineApi';
 
 export type OnlinePhase = 'login' | 'checking' | 'occupied' | 'ready' | 'reconnecting' | 'sessionEnded' | 'unavailable';
-export interface OnlineView { phase: OnlinePhase; wallet: Wallet | null; busy: boolean; error: boolean }
-type Pending = { generation: number; revision: number; id: string };
+export interface OnlineView { phase: OnlinePhase; wallet: Wallet | null; busy: boolean; error: boolean; actionError: boolean }
+type Pending = { generation: number; revision: number; id: string } & ({ kind: 'collect' } | { kind: 'rename'; dragon: string; name: string | null });
 
 // No GameState mutation, local save, optimistic gold, or automatic reclaim.
 // All actions are serialized; an uncertain collect is reconciled against the server.
 export class OnlineGame {
-  private view: OnlineView = { phase: 'login', wallet: null, busy: false, error: false };
+  private view: OnlineView = { phase: 'login', wallet: null, busy: false, error: false, actionError: false };
   private listeners = new Set<() => void>();
   private session: AuthSession | null = null;
   private lease: Lease | null = null;
@@ -26,7 +26,7 @@ export class OnlineGame {
   }
   private async run(task: () => Promise<void>) {
     if (this.locked) return;
-    this.locked = true; this.set({ busy: true, error: false });
+    this.locked = true; this.set({ busy: true, error: false, actionError: false });
     try {
       await task();
       this.delay = 2000; this.retryAt = 0; this.nextPoll = this.now() + 30000;
@@ -58,9 +58,11 @@ export class OnlineGame {
       if (p.generation !== generation) { this.ended(); return; }
       // Same revision: previous attempt did not change the wallet. Replay the same id.
       // Advanced revision: trust server state, never repeat a possibly committed action.
-      if (wallet.revision === p.revision) {
-        const result = await this.api.collect(s, p.generation, p.revision, p.id);
+      const revision = p.kind === 'collect' ? wallet.revision : wallet.dragons.find(d => d.id === p.dragon)?.revision;
+      if (revision === p.revision) {
+        const result = p.kind === 'collect' ? await this.api.collect(s, p.generation, p.revision, p.id) : await this.api.rename(s, p.generation, p.dragon, p.revision, p.id, p.name);
         if (result.status === 'session_conflict') { this.ended(); return; }
+        if (result.status === 'invalid' || result.status === 'not_found' || result.status === 'conflict') this.set({ actionError: true });
         wallet = await this.api.open(s, generation);
         if (!wallet) { this.ended(); return; }
       }
@@ -115,12 +117,27 @@ export class OnlineGame {
   }
   async collect() {
     if (this.view.phase !== 'ready' || !this.view.wallet || this.lease?.status !== 'active' || this.locked) return;
-    const p = { generation: this.lease.generation, revision: this.view.wallet.revision, id: this.id() };
+    const p = { kind: 'collect' as const, generation: this.lease.generation, revision: this.view.wallet.revision, id: this.id() };
     await this.run(async () => {
       this.pending = p;
       const s = await this.auth();
       const r = await this.api.collect(s, p.generation, p.revision, p.id);
       if (r.status === 'session_conflict') { this.ended(); return; }
+      this.pending = null;
+      await this.load(s, p.generation);
+    });
+  }
+  async rename(dragon: string, name: string | null) {
+    if (this.view.phase !== 'ready' || !this.view.wallet || this.lease?.status !== 'active' || this.locked) return;
+    const d = this.view.wallet.dragons.find(item => item.id === dragon);
+    if (!d) return;
+    const p = { kind: 'rename' as const, generation: this.lease.generation, revision: d.revision, id: this.id(), dragon, name };
+    await this.run(async () => {
+      this.pending = p;
+      const s = await this.auth();
+      const r = await this.api.rename(s, p.generation, p.dragon, p.revision, p.id, p.name);
+      if (r.status === 'session_conflict') { this.ended(); return; }
+      if (r.status !== 'renamed') this.set({ actionError: true });
       this.pending = null;
       await this.load(s, p.generation);
     });

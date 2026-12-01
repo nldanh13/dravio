@@ -1,4 +1,10 @@
 export const vi = {
+  'net.dragons': "Rồng của bạn",
+  'net.bond': "Gắn kết: {n}",
+  'net.nickname': "Tên rồng",
+  'net.rename': "Đổi tên",
+  'net.actionError': "Thao tác chưa được chấp nhận. Tiến trình đã được cập nhật từ máy chủ.",
+
   'net.title': "Thế giới Dravio — Online",
   'net.config': "Chưa cấu hình máy chủ. Không thể chơi offline.",
   'net.login': "Đăng nhập để bắt đầu.",
@@ -18,7 +24,7 @@ export const vi = {
   'net.takeover': "Chơi trên thiết bị này",
   'net.takeoverConfirm': "Chuyển quyền chơi sang thiết bị này?",
   'net.logout': "Đăng xuất",
-  'net.pilot': "Bản thử nghiệm online: ví và thu nhập thụ động. Gameplay rồng sẽ được chuyển sang API máy chủ theo từng bước.",
+  'net.pilot': "Bản thử nghiệm online: ví, thu nhập thụ động, danh sách và tên rồng. Chăm sóc và tăng trưởng chưa được kết nối.",
 
   'app.title': 'Dravio',
   'app.tagline': 'Những thế giới khác nhau, kết nối bằng sự sống.',

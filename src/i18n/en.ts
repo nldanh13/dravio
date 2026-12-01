@@ -1,6 +1,12 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'net.dragons': "Your dragons",
+  'net.bond': "Bond: {n}",
+  'net.nickname': "Dragon name",
+  'net.rename': "Rename",
+  'net.actionError': "Action was not accepted. Progress has been refreshed from the server.",
+
   'net.title': "Dravio world — Online",
   'net.config': "Server is not configured. Offline play is unavailable.",
   'net.login': "Sign in to begin.",
@@ -20,7 +26,7 @@ export const en: Record<TranslationKey, string> = {
   'net.takeover': "Play on this device",
   'net.takeoverConfirm': "Transfer play to this device?",
   'net.logout': "Sign out",
-  'net.pilot': "Online pilot: wallet and passive income. Dragon gameplay will move to server APIs in successive slices.",
+  'net.pilot': "Online pilot: wallet, passive income, dragon roster and names. Care and growth are not connected yet.",
 
   'app.title': 'Dravio',
   'app.tagline': 'Different Worlds. Connected by Life.',

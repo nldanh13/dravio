@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { OnlineGame } from '../../src/online/onlineGame';
-import { ApiError, parseWallet } from '../../src/online/onlineApi';
-import type { AuthSession, OnlineApi, Lease, Wallet, CollectResult } from '../../src/online/onlineApi';
+import { ApiError, parseWallet, parseDragon } from '../../src/online/onlineApi';
+import type { AuthSession, OnlineApi, Lease, Wallet, CollectResult, RenameResult, OnlineDragon } from '../../src/online/onlineApi';
 const auth: AuthSession = { access: 'a', refresh: 'r', expiresAt: 1000000 };
-const wallet: Wallet = { revision: 0, gold: 150000000, available: 5000000 };
+const dragon: OnlineDragon = { id: 'f3412f08-1718-4972-91bd-41de18000701', speciesId: 'emberling', nickname: null, mutation: 'normal', xpSec: 0, bond: 0, revision: 0 };
+const wallet: Wallet = { revision: 0, gold: 150000000, available: 5000000, dragons: [dragon] };
 function setup() {
   const api = {
     login: vi.fn<OnlineApi['login']>().mockResolvedValue(auth),
@@ -13,6 +14,7 @@ function setup() {
     claim: vi.fn<OnlineApi['claim']>().mockResolvedValue({ status: 'active', generation: 1 } satisfies Lease),
     open: vi.fn<OnlineApi['open']>().mockResolvedValue(wallet),
     collect: vi.fn<OnlineApi['collect']>().mockResolvedValue({ status: 'collected' } satisfies CollectResult),
+    rename: vi.fn<OnlineApi['rename']>().mockResolvedValue({ status: 'renamed' } satisfies RenameResult),
   };
   const game = new OnlineGame(api, () => 0, () => 'request-1');
   return { api, game };
@@ -59,6 +61,30 @@ describe('online-only session', () => {
     expect(api.claim).not.toHaveBeenCalled();
     await game.collect();
     expect(api.collect).not.toHaveBeenCalled();
+  });
+  it('loads committed nickname after lost response without replay', async () => {
+    const { api, game } = setup();
+    await game.login('a@example.invalid', 'test');
+    api.rename.mockRejectedValueOnce(new ApiError('network'));
+    await game.rename(dragon.id, 'Lửa');
+    api.open.mockResolvedValue({ ...wallet, dragons: [{ ...dragon, nickname: 'Lửa', revision: 1 }] });
+    await game.check(true);
+    expect(api.rename).toHaveBeenCalledTimes(1);
+    expect(game.snapshot().wallet?.dragons[0]?.nickname).toBe('Lửa');
+  });
+  it('rejects offline rename and unknown dragon ids', async () => {
+    const { api, game } = setup();
+    await game.login('a@example.invalid', 'test');
+    await game.rename('foreign', 'X');
+    game.disconnected();
+    await game.rename(dragon.id, 'X');
+    expect(api.rename).not.toHaveBeenCalled();
+  });
+  it('parses only valid roster data', () => {
+    const r = { id: dragon.id, species_id: 'emberling', nickname: null, mutation: 'normal', xp_sec: 0, bond: 0, revision: 0 };
+    expect(parseDragon(r)).toEqual(dragon);
+    expect(() => parseDragon({ ...r, species_id: 'unknown' })).toThrow();
+    expect(() => parseDragon({ ...r, bond: 101 })).toThrow();
   });
   it('rejects untrusted wallet response', () => {
     expect(parseWallet({ status: 'session_conflict' })).toBeNull();
