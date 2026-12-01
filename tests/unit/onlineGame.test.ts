@@ -263,6 +263,17 @@ describe('online-only session', () => {
     await game.place(dragon.id,null,false);
     expect(api.place).toHaveBeenCalledTimes(1);
   });
+  it('clears local state and reports an unconfirmed global sign-out', async () => {
+    const {api,game} = setup();
+    await game.login('a@example.invalid','test');
+    api.logout.mockRejectedValueOnce(new ApiError('network'));
+    await game.logout('global');
+    expect(api.logout).toHaveBeenCalledWith(auth,'global');
+    expect(game.snapshot().wallet).toBeNull();
+    expect(game.snapshot().logoutUnconfirmed).toBe(true);
+    await game.check(true);
+    expect(api.status).toHaveBeenCalledTimes(1);
+  });
   it('rejects untrusted wallet response', () => {
     expect(parseWallet({ status: 'session_conflict' })).toBeNull();
     expect(() => parseWallet({ status: 'ready', revision: 0, gold_micro: -1, habitats: [] })).toThrow();

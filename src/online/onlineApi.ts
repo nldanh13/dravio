@@ -125,7 +125,7 @@ export function parseAuth(v: unknown, now: number): AuthSession {
 export interface OnlineApi {
   login(email: string, password: string): Promise<AuthSession>;
   refresh(session: AuthSession): Promise<AuthSession>;
-  logout(session: AuthSession): Promise<void>;
+  logout(session: AuthSession, scope?: 'local' | 'global'): Promise<void>;
   status(session: AuthSession): Promise<Lease>;
   claim(session: AuthSession, generation: number): Promise<Lease>;
   open(session: AuthSession, generation: number): Promise<Wallet | null>;
@@ -139,17 +139,25 @@ export interface OnlineApi {
   care(session: AuthSession, generation: number, dragon: string, revision: number, id: string, action: CareAction): Promise<CareResult>;
   rename(session: AuthSession, generation: number, dragon: string, revision: number, id: string, name: string | null): Promise<RenameResult>;
 }
-export class RestOnlineApi implements OnlineApi {
+export type EmailPurpose = 'signup' | 'recovery';
+export interface AccountApi {
+  requestSignup(email: string, password: string): Promise<void>;
+  requestRecovery(email: string): Promise<void>;
+  verifyEmail(email: string, token: string, purpose: EmailPurpose): Promise<AuthSession>;
+  updatePassword(session: AuthSession, password: string): Promise<void>;
+  logout(session: AuthSession, scope?: 'local' | 'global'): Promise<void>;
+}
+export class RestOnlineApi implements OnlineApi, AccountApi {
   constructor(private readonly url: string, private readonly key: string, private readonly send: typeof fetch = fetch) {}
   static configured(url: unknown, key: unknown): RestOnlineApi | null {
     if (typeof url !== 'string' || !/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url) || typeof key !== 'string' || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return null;
     return new RestOnlineApi(url.replace(/\/$/, ''), key);
   }
-  private async post(path: string, body: object, session?: AuthSession): Promise<unknown> {
+  private async post(path: string, body: object, session?: AuthSession, method: 'POST' | 'PUT' = 'POST'): Promise<unknown> {
     let response: Response;
     try {
       response = await this.send(this.url + path, {
-        method: 'POST', body: JSON.stringify(body), cache: 'no-store', redirect: 'error',
+        method, body: JSON.stringify(body), cache: 'no-store', redirect: 'error',
         headers: { apikey: this.key, 'Content-Type': 'application/json', ...(session ? { Authorization: 'Bearer ' + session.access } : {}) },
         signal: AbortSignal.timeout(12000),
       });
@@ -159,7 +167,7 @@ export class RestOnlineApi implements OnlineApi {
       const seconds = header && /^\d+$/.test(header) ? Number(header) : 10;
       throw new ApiError('rate', Math.max(10000, Math.min(300000, seconds * 1000)));
     }
-    if (!response.ok) throw new ApiError(response.status === 401 || response.status === 403 || (path.startsWith('/auth/v1/token') && response.status === 400) ? 'auth' : 'network');
+    if (!response.ok) throw new ApiError(response.status === 401 || response.status === 403 || (path.startsWith('/auth/v1/') && (response.status === 400 || response.status === 422)) ? 'auth' : 'network');
     if (response.status === 204 || path.startsWith('/auth/v1/logout')) return null;
     try { return await response.json() as unknown; } catch { throw new ApiError('protocol'); }
   }
@@ -169,7 +177,24 @@ export class RestOnlineApi implements OnlineApi {
   async refresh(session: AuthSession): Promise<AuthSession> {
     return parseAuth(await this.post('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh }), Date.now());
   }
-  async logout(session: AuthSession): Promise<void> { await this.post('/auth/v1/logout?scope=local', {}, session); }
+  async logout(session: AuthSession, scope: 'local' | 'global' = 'local'): Promise<void> { await this.post('/auth/v1/logout?scope=' + scope, {}, session); }
+  async requestSignup(email: string, password: string): Promise<void> {
+    const r = obj(await this.post('/auth/v1/signup', {email,password}));
+    // If confirmations were disabled, do not start a play session from the response.
+    if (typeof r.access_token === 'string') {
+      await this.logout(parseAuth(r, Date.now()), 'local');
+      throw new ApiError('protocol');
+    }
+  }
+  async requestRecovery(email: string): Promise<void> {
+    await this.post('/auth/v1/recover', {email});
+  }
+  async verifyEmail(email: string, token: string, purpose: EmailPurpose): Promise<AuthSession> {
+    return parseAuth(await this.post('/auth/v1/verify', {email, token, type: purpose === 'signup' ? 'email' : 'recovery'}), Date.now());
+  }
+  async updatePassword(session: AuthSession, password: string): Promise<void> {
+    await this.post('/auth/v1/user', {password}, session, 'PUT');
+  }
   async status(session: AuthSession): Promise<Lease> { return parseLease(await this.post('/rest/v1/rpc/dravio_play_status', {}, session)); }
   async claim(session: AuthSession, generation: number): Promise<Lease> {
     return parseLease(await this.post('/rest/v1/rpc/dravio_play_claim', { p_expected: generation }, session));
