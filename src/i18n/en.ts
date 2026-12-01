@@ -1,6 +1,14 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'net.frameRate': "Frame rate",
+  'net.reducedMotion': "Reduced motion",
+  'net.worldHint': "Select a dragon on the map or list to care for it. All progress is confirmed by the server.",
+  'net.worldReadOnly': "Interaction locked · Processing or reconnecting",
+  'net.canvasUnavailable': "Canvas 2D is unavailable. Select a dragon from the list.",
+  'net.missingSpeciesArt': "Species without official sprites display a missing-asset marker.",
+  'net.closeInspector': "Close",
+
   'net.breed': "Breeding",
   'net.breedRules': "Choose two adult group T dragons without close ancestry and with expired cooldowns. One breeding nest per account.",
   'net.parentA': "Parent A",

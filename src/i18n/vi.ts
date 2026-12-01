@@ -1,4 +1,12 @@
 export const vi = {
+  'net.frameRate': "Tốc độ khung hình",
+  'net.reducedMotion': "Giảm chuyển động",
+  'net.worldHint': "Chọn rồng trên bản đồ hoặc danh sách để chăm sóc. Mọi tiến trình được máy chủ xác nhận.",
+  'net.worldReadOnly': "Tạm khóa tương tác · Đang xử lý hoặc kết nối lại",
+  'net.canvasUnavailable': "Thiết bị không hỗ trợ Canvas 2D. Có thể chọn rồng từ danh sách.",
+  'net.missingSpeciesArt': "Loài chưa có sprite chính thức hiện dùng dấu hiệu thiếu tài nguyên.",
+  'net.closeInspector': "Đóng",
+
   'net.breed': "Lai tạo",
   'net.breedRules': "Chọn hai rồng trưởng thành nhóm T, không có huyết thống gần và đã hết thời gian hồi. Một tổ lai hoạt động mỗi tài khoản.",
   'net.parentA': "Rồng bố/mẹ A",

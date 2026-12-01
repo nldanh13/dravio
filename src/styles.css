@@ -78,3 +78,13 @@ button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0
 .tutorial-steps li.done { color: var(--muted, inherit); }
 .tutorial-steps li.current { font-weight: 600; }
 .achievements { padding-left: 1.2em; }
+
+/* Online renderer: actual world is mounted only after an authenticated snapshot. */
+.online-wallet-bar { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; padding:12px; border:1px solid var(--line); background:var(--card); border-radius:8px; }
+.online-wallet-bar button { margin-left:auto; }
+.online-world-heading { align-items:center; }
+.online-world-heading h2 { margin-right:auto; }
+.online-world-frame { position:relative; }
+.online-world-overlay { position:absolute; top:8px; left:8px; right:8px; padding:8px 12px; border-radius:6px; background:rgba(23,22,26,.86); color:#fff; pointer-events:none; text-align:center; }
+.online-world input[type=checkbox] { min-height:0; }
+@media (max-width:600px) { .online-wallet-bar button { margin-left:0; } .online-world-heading h2 { flex-basis:100%; } }
