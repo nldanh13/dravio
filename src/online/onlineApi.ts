@@ -1,3 +1,5 @@
+import type { Genotype } from '../types/game';
+import { isValidGenotype } from '../engine/genetics/alleles';
 // Online-only staging transport. Only public project key and in-memory user credentials.
 export interface AuthSession { access: string; refresh: string; expiresAt: number }
 export type OriginHabitat = 'origin_meadow' | 'origin_warm_rocks' | 'origin_pondbank';
@@ -10,13 +12,16 @@ export interface OriginState {
 }
 export type OriginResult = { status: 'ok' | 'requirements' | 'invalid' | 'session_conflict' };
 export type PlaceResult = { status: 'placed' | 'conflict' | 'invalid' | 'not_found' | 'locked' | 'unsuitable' | 'full' | 'budget' | 'session_conflict' };
+export const LAND_BREED_SPECIES = ['emberling','sprout','magma','amberhorn'] as const;
 export interface OnlineDragon {
-  id: string; speciesId: string; nickname: string | null; mutation: string; xpSec: number; bond: number; revision: number; growthSec: number; feedWaitMs: number; petWaitMs: number; bondDaily: number; habitatId: OriginHabitat | null; producing: boolean;
+  id: string; speciesId: string; nickname: string | null; mutation: string; xpSec: number; bond: number; revision: number; growthSec: number; feedWaitMs: number; petWaitMs: number; bondDaily: number; habitatId: OriginHabitat | null; producing: boolean; genotype: Genotype; parentIds: string[]; grandparentIds: string[]; lineageGeneration: number; breedWaitMs: number;
 }
 export type StarterEgg = { status: 'available' } | { status: 'incubating'; id: string; waitMs: number } | { status: 'hatched'; id: string };
 export type EggHabitat = 'origin_meadow' | 'origin_pondbank' | null;
 export type EggResult = { status: 'bought' | 'hatched' | 'used' | 'invalid' | 'conflict' | 'insufficient' | 'early' | 'locked' | 'full' | 'not_found' | 'session_conflict' };
-export interface Wallet { revision: number; gold: number; available: number; dragons: OnlineDragon[]; origin: OriginState; starterEgg: StarterEgg }
+export interface BreedEgg { id: string; speciesId: string; waitMs: number }
+export type BreedResult = { status: 'started' | 'hatched' | 'invalid' | 'conflict' | 'busy' | 'not_found' | 'unsupported' | 'not_adult' | 'cooldown' | 'related' | 'insufficient' | 'early' | 'used' | 'unsuitable' | 'locked' | 'full' | 'session_conflict' };
+export interface Wallet { revision: number; gold: number; available: number; dragons: OnlineDragon[]; origin: OriginState; starterEgg: StarterEgg; breedEgg: BreedEgg | null }
 export type CareAction = 'feed' | 'pet';
 export type CareResult = { status: 'cared' | 'cooldown' | 'conflict' | 'session_conflict' | 'invalid' | 'not_found' };
 export type RenameResult = { status: 'renamed' | 'conflict' | 'session_conflict' | 'invalid' | 'not_found' };
@@ -50,6 +55,10 @@ export function parseOrigin(v: unknown): OriginState {
       (origin.warmUnlocked && !origin.thermalDiscovered) || (origin.pondUnlocked && !origin.aquaticDiscovered)) throw new ApiError('protocol');
   return origin;
 }
+function ids(v: unknown, max: number): string[] {
+  if (!Array.isArray(v) || v.length > max || !v.every(x => typeof x === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x)) || new Set(v).size !== v.length) throw new ApiError('protocol');
+  return v as string[];
+}
 export function parseDragon(v: unknown): OnlineDragon {
   const r = obj(v);
   if (typeof r.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(r.id) ||
@@ -61,7 +70,9 @@ export function parseDragon(v: unknown): OnlineDragon {
   if (bond > 100 || growthSec === 0 || xpSec > growthSec || bondDaily > 10) throw new ApiError('protocol');
   const habitatId = habitat(r.habitat_id), producing = bool(r.producing);
   if (producing && habitatId === null) throw new ApiError('protocol');
-  return { habitatId, producing, id: r.id, speciesId: r.species_id, nickname: r.nickname, mutation: r.mutation, xpSec, growthSec, bondDaily, feedWaitMs: integer(r.feed_wait_ms), petWaitMs: integer(r.pet_wait_ms), bond, revision: integer(r.revision) };
+  const parentIds = ids(r.parent_ids, 2), grandparentIds = ids(r.grandparent_ids, 4), lineageGeneration = integer(r.lineage_generation);
+  if (!isValidGenotype(r.genotype, ['pigment','pattern','eye']) || lineageGeneration < 1 || (parentIds.length !== 0 && parentIds.length !== 2)) throw new ApiError('protocol');
+  return { genotype: r.genotype, parentIds, grandparentIds, lineageGeneration, breedWaitMs: integer(r.breed_wait_ms), habitatId, producing, id: r.id, speciesId: r.species_id, nickname: r.nickname, mutation: r.mutation, xpSec, growthSec, bondDaily, feedWaitMs: integer(r.feed_wait_ms), petWaitMs: integer(r.pet_wait_ms), bond, revision: integer(r.revision) };
 }
 export function parseStarterEgg(v: unknown): StarterEgg {
   const r = obj(v);
@@ -76,6 +87,17 @@ function eggResult(v: unknown): EggResult {
   if (s !== 'bought' && s !== 'hatched' && s !== 'used' && s !== 'invalid' && s !== 'conflict' && s !== 'insufficient' && s !== 'early' && s !== 'locked' && s !== 'full' && s !== 'not_found' && s !== 'session_conflict') throw new ApiError('protocol');
   return { status: s };
 }
+export function parseBreedEgg(v: unknown): BreedEgg | null {
+  if (v === null) return null;
+  const r = obj(v);
+  if (typeof r.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(r.id) || typeof r.species_id !== 'string' || !LAND_BREED_SPECIES.some(s => s === r.species_id)) throw new ApiError('protocol');
+  return { id: r.id, speciesId: r.species_id, waitMs: integer(r.wait_ms) };
+}
+function breedResult(v: unknown): BreedResult {
+  const s = obj(v).status;
+  if (s !== 'started' && s !== 'hatched' && s !== 'invalid' && s !== 'conflict' && s !== 'busy' && s !== 'not_found' && s !== 'unsupported' && s !== 'not_adult' && s !== 'cooldown' && s !== 'related' && s !== 'insufficient' && s !== 'early' && s !== 'used' && s !== 'unsuitable' && s !== 'locked' && s !== 'full' && s !== 'session_conflict') throw new ApiError('protocol');
+  return { status: s };
+}
 export function parseWallet(v: unknown): Wallet | null {
   const r = obj(v);
   if (r.status === 'session_conflict') return null;
@@ -86,7 +108,7 @@ export function parseWallet(v: unknown): Wallet | null {
   if (origin.occupied !== dragons.filter(d => d.habitatId !== null).length || origin.producing !== dragons.filter(d => d.producing).length) throw new ApiError('protocol');
   const starterEgg = parseStarterEgg(r.starter_egg);
   if (starterEgg.status === 'hatched' && !dragons.some(d => d.id === starterEgg.id && d.speciesId === 'sprout')) throw new ApiError('protocol');
-  return { starterEgg, origin, dragons, revision: integer(r.revision), gold: integer(r.gold_micro), available: integer(r.habitats.reduce((sum: number, h: unknown) => sum + integer(obj(h).available), 0)) };
+  return { breedEgg: parseBreedEgg(r.breed_egg), starterEgg, origin, dragons, revision: integer(r.revision), gold: integer(r.gold_micro), available: integer(r.habitats.reduce((sum: number, h: unknown) => sum + integer(obj(h).available), 0)) };
 }
 function parseLease(v: unknown): Lease {
   const r = obj(v);
@@ -112,6 +134,8 @@ export interface OnlineApi {
   place(session: AuthSession, generation: number, dragon: string, revision: number, id: string, habitat: OriginHabitat | null, producing: boolean): Promise<PlaceResult>;
   buyEgg(session: AuthSession, generation: number, revision: number, id: string): Promise<EggResult>;
   claimEgg(session: AuthSession, generation: number, egg: string, id: string, habitat: EggHabitat): Promise<EggResult>;
+  startBreed(session: AuthSession, generation: number, a: string, b: string, revision: number, id: string): Promise<BreedResult>;
+  claimBreed(session: AuthSession, generation: number, egg: string, id: string, habitat: OriginHabitat | null): Promise<BreedResult>;
   care(session: AuthSession, generation: number, dragon: string, revision: number, id: string, action: CareAction): Promise<CareResult>;
   rename(session: AuthSession, generation: number, dragon: string, revision: number, id: string, name: string | null): Promise<RenameResult>;
 }
@@ -146,7 +170,7 @@ export class RestOnlineApi implements OnlineApi {
     return parseLease(await this.post('/rest/v1/rpc/dravio_play_claim', { p_expected: generation }, session));
   }
   async open(session: AuthSession, generation: number): Promise<Wallet | null> {
-    return parseWallet(await this.post('/rest/v1/rpc/dravio_world_open_v4', { p_generation: generation }, session));
+    return parseWallet(await this.post('/rest/v1/rpc/dravio_world_open_v5', { p_generation: generation }, session));
   }
   async originAction(session: AuthSession, generation: number, action: OriginAction, habitat: DiscoverableHabitat): Promise<OriginResult> {
     const r = obj(await this.post('/rest/v1/rpc/dravio_origin_action', { p_generation: generation, p_action: action, p_habitat: habitat }, session));
@@ -164,6 +188,12 @@ export class RestOnlineApi implements OnlineApi {
   }
   async claimEgg(session: AuthSession, generation: number, egg: string, id: string, habitat: EggHabitat): Promise<EggResult> {
     return eggResult(await this.post('/rest/v1/rpc/dravio_starter_egg_claim', { p_generation: generation, p_egg: egg, p_request: id, p_habitat: habitat }, session));
+  }
+  async startBreed(session: AuthSession, generation: number, a: string, b: string, revision: number, id: string): Promise<BreedResult> {
+    return breedResult(await this.post('/rest/v1/rpc/dravio_breed_start', { p_generation: generation, p_a: a, p_b: b, p_expected: revision, p_request: id }, session));
+  }
+  async claimBreed(session: AuthSession, generation: number, egg: string, id: string, habitat: OriginHabitat | null): Promise<BreedResult> {
+    return breedResult(await this.post('/rest/v1/rpc/dravio_breed_claim', { p_generation: generation, p_egg: egg, p_request: id, p_habitat: habitat }, session));
   }
   async care(session: AuthSession, generation: number, dragon: string, revision: number, id: string, action: CareAction): Promise<CareResult> {
     const r = obj(await this.post('/rest/v1/rpc/dravio_dragon_care', { p_generation: generation, p_dragon: dragon, p_expected: revision, p_request: id, p_action: action }, session));

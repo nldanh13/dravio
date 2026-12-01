@@ -1,6 +1,18 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'net.breed': "Breeding",
+  'net.breedRules': "Choose two adult group T dragons without close ancestry and with expired cooldowns. One breeding nest per account.",
+  'net.parentA': "Parent A",
+  'net.parentB': "Parent B",
+  'net.choose': "Choose dragon",
+  'net.related': "These dragons are closely related.",
+  'net.breedFee': "Breeding fee: {n} gold",
+  'net.startBreed': "Start breeding",
+  'net.hatchWarm': "Hatch at warm rocks",
+  'net.lineage': "Generation {n}",
+  'net.feedAether': "Feed aether",
+
   'net.incubator': "Incubator",
   'net.starterEgg': "Starter egg — Normal Sproutling",
   'net.eggTerms': "100 gold · 5-minute incubation · once per account.",

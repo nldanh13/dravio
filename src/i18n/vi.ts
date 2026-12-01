@@ -1,4 +1,16 @@
 export const vi = {
+  'net.breed': "Lai tạo",
+  'net.breedRules': "Chọn hai rồng trưởng thành nhóm T, không có huyết thống gần và đã hết thời gian hồi. Một tổ lai hoạt động mỗi tài khoản.",
+  'net.parentA': "Rồng bố/mẹ A",
+  'net.parentB': "Rồng bố/mẹ B",
+  'net.choose': "Chọn rồng",
+  'net.related': "Hai rồng có huyết thống gần.",
+  'net.breedFee': "Phí lai: {n} vàng",
+  'net.startBreed': "Bắt đầu lai",
+  'net.hatchWarm': "Nở tại đá ấm",
+  'net.lineage': "Thế hệ {n}",
+  'net.feedAether': "Cho ăn aether",
+
   'net.incubator': "Tổ ấp",
   'net.starterEgg': "Trứng Starter — Sproutling Normal",
   'net.eggTerms': "100 vàng · ấp 5 phút · chỉ mua một lần mỗi tài khoản.",
