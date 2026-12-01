@@ -1,0 +1,7 @@
+# O03B — Online session pilot
+Opt-in for Dravio staging only. No dependencies, no save schema changes, no local economy changes.
+Set VITE_DRAVIO_SUPABASE_URL and VITE_DRAVIO_SUPABASE_PUBLISHABLE_KEY in .env.local, using the staging project URL and a publishable key (sb_publishable_...). Never use service-role/secret keys. Unconfigured builds hide the panel.
+Existing email/password test accounts only. Access token is held in React memory; no refresh or persistent auth yet. Reload/expiry requires login. Logout uses Supabase local scope; ending play explicitly releases its generation.
+Explicit confirmation before takeover; stale generation returns conflict; no automatic reclaim. Poll every 60 seconds only while visible, and on focus/visibility return. On network error status becomes unknown, and user must refresh before claiming/releasing. Database is authoritative for writes.
+Pilot wallet read only, never merged into local GameState. Existing offline save continues independently; no claim that offline gold or all economic writes are secure. O03A protects enrolled cloud backup and idle collection; full server-authoritative game API, account-scoped save sync, device-bound auth, refresh flow, and real device concurrency tests remain pending.
+CI: typecheck/lint/unit/build. Manual: sign in with two independent browser profiles; A claims, B sees occupied, B explicitly takes over, A refreshes and sees occupied. A does not reclaim automatically. Test offline and sign out. No staging secrets in git.

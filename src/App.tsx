@@ -6,6 +6,7 @@ import { queryBreedPreview } from './engine/genetics/breeding';
 import { SPRITES } from './assets/manifest';
 import { LanguageContext, useTranslation } from './i18n';
 import type { GameSession } from './platform/gameSession';
+import { OnlineSessionPanel } from './ui/OnlineSessionPanel';
 import { SavePanel } from './ui/SavePanel';
 import { TutorialPanel } from './ui/TutorialPanel';
 import { WorldView } from './ui/WorldView';
@@ -180,6 +181,7 @@ function Shell({ session, onToggle }: { session: GameSession; onToggle: () => vo
       <WorldView session={session} />
       <ZonePanel session={session} />
       <SavePanel session={session} />
+      <OnlineSessionPanel />
       <Catalog />
       <EmberlingGallery />
       <BreedingPreview />
