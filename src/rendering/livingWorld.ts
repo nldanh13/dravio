@@ -3,7 +3,11 @@ import { getSpecies } from '../data/dragons';
 import { createRng, hashSeed, type Rng } from '../engine/core/rng';
 import { growthStage } from '../engine/economy/rates';
 import type { DragonInstance, GrowthStage, MutationType, Personality } from '../types/game';
-import type { GameState } from '../types/state';
+import type { FoodDrop } from '../types/state';
+
+/** Read-only rendering input; deliberately excludes economy, persistence and commands. */
+export type RenderDragon = Pick<DragonInstance, 'uid' | 'speciesId' | 'location' | 'xpSec' | 'mutation' | 'personality' | 'lastFeedXpAtMs'>;
+export interface RenderWorldSnapshot { readonly dragons: readonly RenderDragon[]; readonly food: { readonly drops: readonly FoodDrop[] } }
 import { regionOf, inWater, type HabitatRegion, type Obstacle, type Vec } from './originLayout';
 import { add, arrive, avoid, contain, len, limit, resolve, scale, separate, sub } from './steering';
 
@@ -159,7 +163,7 @@ export class LivingWorld {
   }
 
   /** Đồng bộ với GameState (gọi khi state đổi, ~1 Hz). Không sửa state. */
-  sync(state: GameState): void {
+  sync(state: RenderWorldSnapshot): void {
     const present = new Set<string>();
     for (const d of state.dragons) {
       if (d.location.kind !== 'zone' || d.location.zoneId !== 'origin' || !d.location.habitatId) continue;
@@ -194,7 +198,7 @@ export class LivingWorld {
     }
   }
 
-  private refresh(a: Agent, d: DragonInstance): void {
+  private refresh(a: Agent, d: RenderDragon): void {
     const sp = getSpecies(d.speciesId);
     a.stage = growthStage(d.xpSec, sp);
     a.mutation = d.mutation;
@@ -202,7 +206,7 @@ export class LivingWorld {
     a.lastFeedXpAtMs = d.lastFeedXpAtMs;
   }
 
-  private spawn(d: DragonInstance, region: HabitatRegion): Agent {
+  private spawn(d: RenderDragon, region: HabitatRegion): Agent {
     const sp = getSpecies(d.speciesId);
     const rng = createRng(hashSeed(this.seed, 'agent', d.uid, region.habitatId));
     const mobility = mobilityOf(d.speciesId);
@@ -241,6 +245,18 @@ export class LivingWorld {
     if (!a) return;
     a.state = 'pet';
     a.stateUntil = this.simMs + PET_MS;
+    a.target = null;
+    a.foodId = null;
+    a.vel = { x: 0, y: 0 };
+    a.airborne = false;
+  }
+
+  /** Cosmetic reaction only, called after a server-confirmed feed. */
+  feedReact(uid: string): void {
+    const a = this.agents.get(uid);
+    if (!a) return;
+    a.state = 'eat';
+    a.stateUntil = this.simMs + EAT_MS;
     a.target = null;
     a.foodId = null;
     a.vel = { x: 0, y: 0 };

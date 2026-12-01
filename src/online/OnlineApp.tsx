@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import type { OnlineDragon, OriginState, Wallet } from './onlineApi';
 import { RestOnlineApi, LAND_BREED_SPECIES } from './onlineApi';
 import { OnlineGame } from './onlineGame';
+import { OnlineWorld } from './OnlineWorld';
 import { getSpecies } from '../data/dragons';
 import { speciesDistribution, breedFeeG } from '../engine/genetics/breeding';
 import { MICRO_PER_G } from '../data/economy';
@@ -58,14 +59,17 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
     </>}
     {view.actionError && <p role="alert">{t('net.actionError')}</p>}
     {wallet && <>
+      <div className="online-wallet-bar">
+        <strong>{t('net.gold', { n: n(wallet.gold / MICRO_PER_G) })}</strong>
+        <span>{t('net.availableGold', { n: n(wallet.available / MICRO_PER_G) })}</span>
+        <button type="button" disabled={view.phase !== 'ready' || view.busy || wallet.available === 0} onClick={() => { void game.collect(); }}>{t('net.collect')}</button>
+      </div>
+      <OnlineWorld wallet={wallet} game={game} disabled={view.phase !== 'ready' || view.busy} elapsedMs={Math.max(0, now - view.receivedAt)} />
       <OriginPanel origin={wallet.origin} game={game} disabled={view.phase !== 'ready' || view.busy} />
       <EggPanel wallet={wallet} game={game} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} />
       <BreedPanel wallet={wallet} game={game} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} />
       <h3>{t('net.dragons')}</h3>
       {wallet.dragons.map(d => <DragonRow key={d.id + ':' + d.revision} dragon={d} origin={wallet.origin} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} game={game} />)}
-      <p>{t('net.gold', { n: n(wallet.gold / MICRO_PER_G) })}</p>
-      <p>{t('net.availableGold', { n: n(wallet.available / MICRO_PER_G) })}</p>
-      <button type="button" disabled={view.phase !== 'ready' || view.busy || wallet.available === 0} onClick={() => { void game.collect(); }}>{t('net.collect')}</button>
     </>}
     {(view.phase === 'occupied' || view.phase === 'sessionEnded') && <button type="button" disabled={view.busy} onClick={() => { if (window.confirm(t('net.takeoverConfirm'))) void game.takeover(); }}>{t('net.takeover')}</button>}
     {view.phase !== 'login' && <button type="button" disabled={view.busy} onClick={() => { void game.logout(); }}>{t('net.logout')}</button>}

@@ -158,11 +158,12 @@ export class OnlineGame {
       await this.load(s, p.generation);
     });
   }
-  async care(dragon: string, action: CareAction) {
-    if (this.view.phase !== 'ready' || !this.view.wallet || this.lease?.status !== 'active' || this.locked) return;
+  async care(dragon: string, action: CareAction): Promise<boolean> {
+    if (this.view.phase !== 'ready' || !this.view.wallet || this.lease?.status !== 'active' || this.locked) return false;
     const d = this.view.wallet.dragons.find(item => item.id === dragon);
-    if (!d || !LAND_BREED_SPECIES.some(s => s === d.speciesId) || d.habitatId === null) return;
+    if (!d || !LAND_BREED_SPECIES.some(s => s === d.speciesId) || d.habitatId === null) return false;
     const p = { kind: 'care' as const, generation: this.lease.generation, revision: d.revision, id: this.id(), dragon, action };
+    let confirmed = false;
     await this.run(async () => {
       this.pending = p;
       const s = await this.auth();
@@ -171,7 +172,9 @@ export class OnlineGame {
       if (r.status !== 'cared') this.set({ actionError: true });
       this.pending = null;
       await this.load(s, p.generation);
+      confirmed = r.status === 'cared' && this.snapshot().phase === 'ready';
     });
+    return confirmed;
   }
   async originAction(action: OriginAction, habitat: DiscoverableHabitat) {
     if (this.view.phase !== 'ready' || this.lease?.status !== 'active' || this.locked) return;

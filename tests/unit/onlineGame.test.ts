@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { projectOnlineWorld } from '../../src/online/worldProjection';
+import { LivingWorld } from '../../src/rendering/livingWorld';
 import { OnlineGame } from '../../src/online/onlineGame';
 import { ApiError, parseWallet, parseDragon, parseOrigin, parseStarterEgg } from '../../src/online/onlineApi';
 import type { AuthSession, OnlineApi, Lease, Wallet, CollectResult, RenameResult, OnlineDragon, CareResult, PlaceResult, OriginResult, OriginState, EggResult, BreedResult } from '../../src/online/onlineApi';
@@ -190,6 +192,31 @@ describe('online-only session', () => {
     game.disconnected();
     await game.startBreed(dragon.id,'other');
     expect(api.startBreed).not.toHaveBeenCalled();
+  });
+  it('projects server roster without local economy, food or save fields', () => {
+    const input = {...wallet, dragons: [dragon, {...dragon, id:'stored', habitatId:null, producing:false}, {...dragon, id:'locked', habitatId:'origin_warm_rocks' as const}]};
+    const p = projectOnlineWorld(input);
+    expect(p.dragons.map(d => d.uid)).toEqual([dragon.id]);
+    expect(p.food.drops).toEqual([]);
+    expect(Object.keys(p).sort()).toEqual(['dragons','food']);
+    const consume = vi.fn(() => 'rejected' as const);
+    const world = new LivingWorld({ consume });
+    world.sync(p);
+    world.step(1000,1000);
+    expect(consume).not.toHaveBeenCalled();
+    expect(world.agents.has(dragon.id)).toBe(true);
+    world.sync(projectOnlineWorld({...wallet, dragons:[]}));
+    expect(world.agents.size).toBe(0);
+    expect(input.gold).toBe(wallet.gold);
+  });
+  it('only confirms visual care after accepted server response and world refresh', async () => {
+    const {api,game} = setup();
+    await game.login('a@example.invalid','test');
+    api.care.mockResolvedValueOnce({status:'cooldown'});
+    expect(await game.care(dragon.id,'pet')).toBe(false);
+    expect(await game.care(dragon.id,'pet')).toBe(true);
+    game.disconnected();
+    expect(await game.care(dragon.id,'feed')).toBe(false);
   });
   it('rejects untrusted wallet response', () => {
     expect(parseWallet({ status: 'session_conflict' })).toBeNull();
