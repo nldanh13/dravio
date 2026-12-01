@@ -11,3 +11,6 @@ coverage/
 
 # Generated prototype model exports
 art-exports/
+
+# Local synthetic browser screenshots
+browser-artifacts/

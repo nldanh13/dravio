@@ -18,7 +18,11 @@
     "test:load": "node --test scripts/load/smoke.test.mjs",
     "test:sql-archive": "node scripts/load/check-sql-archive.mjs",
     "load:staging": "node scripts/load/smoke.mjs",
-    "art:export:emberling": "node scripts/art/export-emberling-glb.mjs"
+    "art:export:emberling": "node scripts/art/export-emberling-glb.mjs",
+    "test:alpha": "node --test scripts/alpha/preflight.test.mjs",
+    "alpha:check": "node scripts/alpha/preflight.mjs",
+    "alpha:dev": "npm run alpha:check && vite --mode alpha --host 127.0.0.1 --strictPort",
+    "alpha:build": "npm run alpha:check && tsc -b && vite build --mode alpha"
   },
   "dependencies": {
     "react": "^19.3.1",

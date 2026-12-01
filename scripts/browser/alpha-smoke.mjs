@@ -51,22 +51,40 @@ function mock(){
 const errors=[];
 async function contextFor(browser,viewport,server,mobile=false){
   const context=await browser.newContext({viewport,hasTouch:mobile,isMobile:mobile,serviceWorkers:'block'});
+  // No real external network traffic, including the fake project.
   await context.route('**/*',async route=>{
-    const request=route.request(),url=new URL(request.url());
+    const url=new URL(route.request().url());
     if(url.origin===local){await route.continue();return;}
-    if(url.origin!==fake){errors.push('Unexpected external request');await route.abort();return;}
-    const headers={'access-control-allow-origin':local,'access-control-allow-headers':'authorization,apikey,content-type','access-control-allow-methods':'POST, OPTIONS'};
-    if(request.method()==='OPTIONS'){await route.fulfill({status:204,headers});return;}
-    try{
-      const result=server.handle(url,request.postDataJSON()??{},(request.headers().authorization??'').replace(/^Bearer /,''));
-      await route.fulfill({status:result===null?204:200,headers,...(result===null?{}:{json:result})});
-    }catch(e){errors.push(String(e));await route.fulfill({status:500,headers,json:{error:'mock assertion'}});}
+    errors.push('Unexpected external network request: '+url.origin);
+    await route.abort();
   });
+  await context.exposeBinding('__dravioTestRpc',async (_source, request)=>{
+    try{
+      const url=new URL(request.url);
+      assert.equal(url.origin,fake);
+      assert.equal(request.method,'POST');
+      const result=server.handle(url,JSON.parse(request.body??'{}'),(request.authorization??'').replace(/^Bearer /,''));
+      return {status:result===null?204:200,result};
+    }catch(e){errors.push(String(e));return {status:500,result:{error:'mock assertion'}};}
+  });
+  await context.addInitScript(({origin})=>{
+    const nativeFetch=window.fetch.bind(window);
+    window.fetch=async (input,init)=>{
+      const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url,location.href);
+      if(url.origin!==origin)return nativeFetch(input,init);
+      const headers=new Headers(init?.headers);
+      if(init?.signal?.aborted)throw new DOMException('Aborted','AbortError');
+      const r=await window.__dravioTestRpc({url:url.href,method:init?.method??'GET',body:init?.body,authorization:headers.get('Authorization')});
+      if(init?.signal?.aborted)throw new DOMException('Aborted','AbortError');
+      return new Response(r.status===204?null:JSON.stringify(r.result),{status:r.status,headers:{'Content-Type':'application/json'}});
+    };
+  },{origin:fake});
   return context;
 }
 async function openPage(context){
   const p=await context.newPage();
   p.on('pageerror',e=>errors.push(e.message));
+  p.on('requestfailed',r=>{if(new URL(r.url()).origin!==local)errors.push('Network failure outside localhost');});
   p.on('dialog',d=>d.accept());
   await p.goto(local);
   await p.getByRole('button',{name:'English',exact:true}).click();
@@ -86,8 +104,9 @@ async function layout(p,name){
 }
 async function scenario(browser,viewport,mobile,name){
   const s=mock(),ctx=await contextFor(browser,viewport,s,mobile);
+  let p;
   try{
-    const p=await openPage(ctx);await login(p);await ready(p);
+    p=await openPage(ctx);await login(p);await ready(p);
     await p.getByTestId('online-world-canvas').waitFor();
     await p.getByRole('button',{name:'Emberling',exact:true}).click();
     await p.getByRole('button',{name:'Pet',exact:true}).click();
@@ -114,17 +133,18 @@ async function scenario(browser,viewport,mobile,name){
     await p.getByRole('button',{name:'Sproutling',exact:true}).waitFor();
     await layout(p,name+'-hatch');
     const before=s.calls.filter(x=>x==='dravio_dragon_care').length;
-    await p.evaluate(()=>window.dispatchEvent(new Event('offline')));
+    await ctx.setOffline(true);
     await p.getByText('Connection lost. Reconnecting…',{exact:true}).waitFor();
     assert.ok(await p.locator('.action-pet').isDisabled());
     assert.equal(s.calls.filter(x=>x==='dravio_dragon_care').length,before);
-    await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+    await ctx.setOffline(false);
     await ready(p);
     if(!mobile){
       const other=await contextFor(browser,viewport,s);
       try{
         const q=await openPage(other);await login(q);
         await q.getByRole('button',{name:'Play on this device'}).click();await ready(q);
+        await p.bringToFront();
         await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
         await p.getByText('Play session transferred to another device.',{exact:true}).waitFor();
         assert.equal(await p.getByTestId('online-world-canvas').count(),0);
@@ -133,6 +153,10 @@ async function scenario(browser,viewport,mobile,name){
         await q.getByRole('button',{name:'Sign in',exact:true}).waitFor();
       }finally{await other.close();}
     }
+  }catch(e){
+    console.error('Scenario failed:',name,'RPC sequence:',s.calls.join(', '),'mock/page errors:',errors);
+    if(p){try{await p.screenshot({path:'browser-artifacts/'+name+'-failure.png',fullPage:true,timeout:5000});}catch{/* retain original error */}}
+    throw e;
   }finally{await ctx.close();}
 }
 await mkdir('browser-artifacts',{recursive:true});
