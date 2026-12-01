@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {starterSteps} from '../../src/online/starterGuide';
+import {starterSteps} from '../../src/online/starterSteps';
 import type {Wallet, OnlineDragon, OriginState} from '../../src/online/onlineApi';
 const origin:OriginState={emberProfile:false,thermalDiscovered:false,aquaticDiscovered:false,warmUnlocked:false,pondUnlocked:false,occupied:1,capacity:5,producing:1,budget:5};
 const dragon:OnlineDragon={id:'f3412f08-1718-4972-91bd-41de18000701',speciesId:'emberling',nickname:null,mutation:'normal',xpSec:0,bond:0,revision:0,growthSec:300,feedWaitMs:0,petWaitMs:0,bondDaily:0,habitatId:'origin_meadow',producing:true,genotype:{pigment:['R','r'],pattern:['P','p'],eye:['B','b']},parentIds:[],grandparentIds:[],lineageGeneration:1,breedWaitMs:0};

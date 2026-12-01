@@ -1,6 +1,6 @@
 import { useTranslation } from '../i18n';
 import type { Wallet } from './onlineApi';
-import { starterSteps } from './starterGuide';
+import { starterSteps } from './starterSteps';
 
 export function StarterGuide({wallet}:{wallet:Wallet}) {
   const {t,n}=useTranslation();
