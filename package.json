@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:load": "node --test scripts/load/smoke.test.mjs",
+    "test:sql-archive": "node scripts/load/check-sql-archive.mjs",
     "load:staging": "node scripts/load/smoke.mjs",
     "art:export:emberling": "node scripts/art/export-emberling-glb.mjs"
   },

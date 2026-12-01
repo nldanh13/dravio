@@ -19,4 +19,5 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run test:load
+      - run: npm run test:sql-archive
       - run: npm run build
