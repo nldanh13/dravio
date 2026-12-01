@@ -1,6 +1,24 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'cloud.title': "Account backup",
+  'cloud.note': "Back up an offline file you select. No gold merging or automatic local save replacement. Use the existing import feature to restore a downloaded file.",
+  'cloud.read': "Check server backup",
+  'cloud.empty': "No backup for this account.",
+  'cloud.revision': "Cloud revision: {n}",
+  'cloud.download': "Download for restoration",
+  'cloud.file': "Choose Dravio save (.json)",
+  'cloud.preview': "{dragons} dragons · Save ID: {id}",
+  'cloud.prepare': "Prepare upload",
+  'cloud.confirmText': "The selected file will replace the signed-in account's existing backup. Download the old one first if you need to keep it.",
+  'cloud.confirm': "Confirm backup",
+  'cloud.saved': "Saved. Check again to see the new revision.",
+  'cloud.conflict': "The backup changed. Check again before continuing.",
+  'cloud.sessionConflict': "Play session no longer valid. Check your account.",
+  'cloud.invalidFile': "Invalid file or unsupported version.",
+  'cloud.invalidRemote': "This game version cannot read the server backup. Replacement blocked.",
+  'cloud.error': "Outcome unverified. Check again before uploading.",
+
   'online.title': "Online account (pilot)",
   'online.note': "Separate from offline saves. The online session and server wallet do not control local gameplay. Sign in again on expiry or reload.",
   'online.email': "Email",

@@ -30,6 +30,21 @@ export function decodeWallet(value: unknown): PilotWallet | null {
   if (r.status !== 'ready' || !nonnegative(r.gold_micro) || !nonnegative(r.revision)) throw new OnlineError('protocol');
   return { goldMicro: r.gold_micro, revision: r.revision };
 }
+export type CloudBackup = { status: 'empty'; revision: 0 } | { status: 'ready'; revision: number; payload: string } | { status: 'session_conflict' };
+export type CloudWrite = { status: 'saved' | 'conflict'; revision: number } | { status: 'session_conflict' | 'invalid' };
+export function decodeCloudBackup(value: unknown): CloudBackup {
+  const r = record(value);
+  if (r.status === 'session_conflict') return { status: 'session_conflict' };
+  if (r.status === 'empty' && r.revision === 0) return { status: 'empty', revision: 0 };
+  if (r.status === 'ready' && nonnegative(r.revision) && r.revision > 0 && typeof r.payload === 'string' && r.payload.length > 0 && r.payload.length <= 5 * 1024 * 1024) return { status: 'ready', revision: r.revision, payload: r.payload };
+  throw new OnlineError('protocol');
+}
+export function decodeCloudWrite(value: unknown): CloudWrite {
+  const r = record(value);
+  if (r.status === 'session_conflict' || r.status === 'invalid') return { status: r.status };
+  if ((r.status === 'saved' || r.status === 'conflict') && nonnegative(r.revision) && (r.status !== 'saved' || r.revision > 0)) return { status: r.status, revision: r.revision };
+  throw new OnlineError('protocol');
+}
 export class OnlineClient {
   constructor(private readonly config: OnlineConfig, private readonly send: typeof fetch = fetch) {}
   private async post(path: string, body: object, token?: string): Promise<unknown> {
@@ -58,6 +73,12 @@ export class OnlineClient {
   }
   async release(token: string, generation: number): Promise<PlaySnapshot> {
     return decodePlay(await this.post('/rest/v1/rpc/dravio_play_release', { p_expected: generation }, token));
+  }
+  async cloudRead(token: string, generation: number): Promise<CloudBackup> {
+    return decodeCloudBackup(await this.post('/rest/v1/rpc/dravio_cloud_read', { p_generation: generation }, token));
+  }
+  async cloudWrite(token: string, generation: number, revision: number, requestId: string, payload: string): Promise<CloudWrite> {
+    return decodeCloudWrite(await this.post('/rest/v1/rpc/dravio_cloud_write', { p_generation: generation, p_expected: revision, p_request: requestId, p_payload: payload }, token));
   }
   async wallet(token: string): Promise<PilotWallet | null> {
     return decodeWallet(await this.post('/rest/v1/rpc/dravio_idle_read', {}, token));
