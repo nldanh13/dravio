@@ -1,6 +1,18 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'inspect3d.open': "Inspect 3D",
+  'inspect3d.close': "Close 3D inspection",
+  'inspect3d.title': "Emberling 360° inspection",
+  'inspect3d.prototype': "Baby Normal prototype, not a rendering of the selected individual's phenotype, age or mutation. Drag horizontally to rotate; the camera is fixed.",
+  'inspect3d.canvas': "Emberling 3D model. Use the angle slider or buttons below if dragging is unavailable.",
+  'inspect3d.unavailable': "WebGL is unavailable or the graphics context was lost. Showing a 2D sprite instead.",
+  'inspect3d.left': "Rotate left 30 degrees",
+  'inspect3d.right': "Rotate right 30 degrees",
+  'inspect3d.angle': "Rotation: {n}°",
+  'inspect3d.reset': "Reset rotation",
+  'inspect3d.loading': "Loading 3D reference model…",
+
   'world.nav': 'Habitat',
   'world.prev': 'Habitat to the west',
   'world.next': 'Habitat to the east',
