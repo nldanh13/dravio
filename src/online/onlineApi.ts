@@ -13,7 +13,10 @@ export type PlaceResult = { status: 'placed' | 'conflict' | 'invalid' | 'not_fou
 export interface OnlineDragon {
   id: string; speciesId: string; nickname: string | null; mutation: string; xpSec: number; bond: number; revision: number; growthSec: number; feedWaitMs: number; petWaitMs: number; bondDaily: number; habitatId: OriginHabitat | null; producing: boolean;
 }
-export interface Wallet { revision: number; gold: number; available: number; dragons: OnlineDragon[]; origin: OriginState }
+export type StarterEgg = { status: 'available' } | { status: 'incubating'; id: string; waitMs: number } | { status: 'hatched'; id: string };
+export type EggHabitat = 'origin_meadow' | 'origin_pondbank' | null;
+export type EggResult = { status: 'bought' | 'hatched' | 'used' | 'invalid' | 'conflict' | 'insufficient' | 'early' | 'locked' | 'full' | 'not_found' | 'session_conflict' };
+export interface Wallet { revision: number; gold: number; available: number; dragons: OnlineDragon[]; origin: OriginState; starterEgg: StarterEgg }
 export type CareAction = 'feed' | 'pet';
 export type CareResult = { status: 'cared' | 'cooldown' | 'conflict' | 'session_conflict' | 'invalid' | 'not_found' };
 export type RenameResult = { status: 'renamed' | 'conflict' | 'session_conflict' | 'invalid' | 'not_found' };
@@ -60,6 +63,19 @@ export function parseDragon(v: unknown): OnlineDragon {
   if (producing && habitatId === null) throw new ApiError('protocol');
   return { habitatId, producing, id: r.id, speciesId: r.species_id, nickname: r.nickname, mutation: r.mutation, xpSec, growthSec, bondDaily, feedWaitMs: integer(r.feed_wait_ms), petWaitMs: integer(r.pet_wait_ms), bond, revision: integer(r.revision) };
 }
+export function parseStarterEgg(v: unknown): StarterEgg {
+  const r = obj(v);
+  if (r.status === 'available') return { status: 'available' };
+  if (typeof r.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(r.id)) throw new ApiError('protocol');
+  if (r.status === 'hatched') return { status: 'hatched', id: r.id };
+  if (r.status === 'incubating') return { status: 'incubating', id: r.id, waitMs: integer(r.wait_ms) };
+  throw new ApiError('protocol');
+}
+function eggResult(v: unknown): EggResult {
+  const s = obj(v).status;
+  if (s !== 'bought' && s !== 'hatched' && s !== 'used' && s !== 'invalid' && s !== 'conflict' && s !== 'insufficient' && s !== 'early' && s !== 'locked' && s !== 'full' && s !== 'not_found' && s !== 'session_conflict') throw new ApiError('protocol');
+  return { status: s };
+}
 export function parseWallet(v: unknown): Wallet | null {
   const r = obj(v);
   if (r.status === 'session_conflict') return null;
@@ -68,7 +84,9 @@ export function parseWallet(v: unknown): Wallet | null {
   if (new Set(dragons.map(d => d.id)).size !== dragons.length) throw new ApiError('protocol');
   const origin = parseOrigin(r.origin);
   if (origin.occupied !== dragons.filter(d => d.habitatId !== null).length || origin.producing !== dragons.filter(d => d.producing).length) throw new ApiError('protocol');
-  return { origin, dragons, revision: integer(r.revision), gold: integer(r.gold_micro), available: integer(r.habitats.reduce((sum: number, h: unknown) => sum + integer(obj(h).available), 0)) };
+  const starterEgg = parseStarterEgg(r.starter_egg);
+  if (starterEgg.status === 'hatched' && !dragons.some(d => d.id === starterEgg.id && d.speciesId === 'sprout')) throw new ApiError('protocol');
+  return { starterEgg, origin, dragons, revision: integer(r.revision), gold: integer(r.gold_micro), available: integer(r.habitats.reduce((sum: number, h: unknown) => sum + integer(obj(h).available), 0)) };
 }
 function parseLease(v: unknown): Lease {
   const r = obj(v);
@@ -92,6 +110,8 @@ export interface OnlineApi {
   collect(session: AuthSession, generation: number, revision: number, id: string): Promise<CollectResult>;
   originAction(session: AuthSession, generation: number, action: OriginAction, habitat: DiscoverableHabitat): Promise<OriginResult>;
   place(session: AuthSession, generation: number, dragon: string, revision: number, id: string, habitat: OriginHabitat | null, producing: boolean): Promise<PlaceResult>;
+  buyEgg(session: AuthSession, generation: number, revision: number, id: string): Promise<EggResult>;
+  claimEgg(session: AuthSession, generation: number, egg: string, id: string, habitat: EggHabitat): Promise<EggResult>;
   care(session: AuthSession, generation: number, dragon: string, revision: number, id: string, action: CareAction): Promise<CareResult>;
   rename(session: AuthSession, generation: number, dragon: string, revision: number, id: string, name: string | null): Promise<RenameResult>;
 }
@@ -126,7 +146,7 @@ export class RestOnlineApi implements OnlineApi {
     return parseLease(await this.post('/rest/v1/rpc/dravio_play_claim', { p_expected: generation }, session));
   }
   async open(session: AuthSession, generation: number): Promise<Wallet | null> {
-    return parseWallet(await this.post('/rest/v1/rpc/dravio_world_open_v3', { p_generation: generation }, session));
+    return parseWallet(await this.post('/rest/v1/rpc/dravio_world_open_v4', { p_generation: generation }, session));
   }
   async originAction(session: AuthSession, generation: number, action: OriginAction, habitat: DiscoverableHabitat): Promise<OriginResult> {
     const r = obj(await this.post('/rest/v1/rpc/dravio_origin_action', { p_generation: generation, p_action: action, p_habitat: habitat }, session));
@@ -138,6 +158,12 @@ export class RestOnlineApi implements OnlineApi {
     const s = r.status;
     if (s !== 'placed' && s !== 'conflict' && s !== 'invalid' && s !== 'not_found' && s !== 'locked' && s !== 'unsuitable' && s !== 'full' && s !== 'budget' && s !== 'session_conflict') throw new ApiError('protocol');
     return { status: s };
+  }
+  async buyEgg(session: AuthSession, generation: number, revision: number, id: string): Promise<EggResult> {
+    return eggResult(await this.post('/rest/v1/rpc/dravio_starter_egg_buy', { p_generation: generation, p_expected: revision, p_request: id }, session));
+  }
+  async claimEgg(session: AuthSession, generation: number, egg: string, id: string, habitat: EggHabitat): Promise<EggResult> {
+    return eggResult(await this.post('/rest/v1/rpc/dravio_starter_egg_claim', { p_generation: generation, p_egg: egg, p_request: id, p_habitat: habitat }, session));
   }
   async care(session: AuthSession, generation: number, dragon: string, revision: number, id: string, action: CareAction): Promise<CareResult> {
     const r = obj(await this.post('/rest/v1/rpc/dravio_dragon_care', { p_generation: generation, p_dragon: dragon, p_expected: revision, p_request: id, p_action: action }, session));

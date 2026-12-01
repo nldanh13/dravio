@@ -1,9 +1,9 @@
 import { ApiError } from './onlineApi';
-import type { AuthSession, Lease, OnlineApi, Wallet, CareAction, OriginAction, OriginHabitat, DiscoverableHabitat } from './onlineApi';
+import type { AuthSession, Lease, OnlineApi, Wallet, CareAction, OriginAction, OriginHabitat, DiscoverableHabitat, EggHabitat } from './onlineApi';
 
 export type OnlinePhase = 'login' | 'checking' | 'occupied' | 'ready' | 'reconnecting' | 'sessionEnded' | 'unavailable';
 export interface OnlineView { phase: OnlinePhase; wallet: Wallet | null; busy: boolean; error: boolean; actionError: boolean; receivedAt: number }
-type Pending = { generation: number; revision: number; id: string } & ({ kind: 'collect' } | { kind: 'rename'; dragon: string; name: string | null } | { kind: 'care'; dragon: string; action: CareAction } | { kind: 'place'; dragon: string; habitat: OriginHabitat | null; producing: boolean }) | { kind: 'origin'; generation: number; action: OriginAction; habitat: DiscoverableHabitat };
+type Pending = { generation: number; revision: number; id: string } & ({ kind: 'collect' } | { kind: 'buyEgg' } | { kind: 'rename'; dragon: string; name: string | null } | { kind: 'care'; dragon: string; action: CareAction } | { kind: 'place'; dragon: string; habitat: OriginHabitat | null; producing: boolean }) | { kind: 'origin'; generation: number; action: OriginAction; habitat: DiscoverableHabitat } | { kind: 'claimEgg'; generation: number; egg: string; id: string; habitat: EggHabitat };
 
 // No GameState mutation, local save, optimistic gold, or automatic reclaim.
 // All actions are serialized; an uncertain collect is reconciled against the server.
@@ -59,15 +59,20 @@ export class OnlineGame {
       if (p.generation !== generation) { this.ended(); return; }
       // Same revision: previous attempt did not change the wallet. Replay the same id.
       // Advanced revision: trust server state, never repeat a possibly committed action.
-      const retry = p.kind === 'origin' || (p.kind === 'collect' ? wallet.revision : wallet.dragons.find(d => d.id === p.dragon)?.revision) === p.revision;
+      const retry = p.kind === 'origin' ? true
+        : p.kind === 'buyEgg' ? wallet.starterEgg.status === 'available' && wallet.revision === p.revision
+        : p.kind === 'claimEgg' ? wallet.starterEgg.status === 'incubating' && wallet.starterEgg.id === p.egg
+        : (p.kind === 'collect' ? wallet.revision : wallet.dragons.find(d => d.id === p.dragon)?.revision) === p.revision;
       if (retry) {
         const result = p.kind === 'origin' ? await this.api.originAction(s, p.generation, p.action, p.habitat)
+          : p.kind === 'buyEgg' ? await this.api.buyEgg(s, p.generation, p.revision, p.id)
+          : p.kind === 'claimEgg' ? await this.api.claimEgg(s, p.generation, p.egg, p.id, p.habitat)
           : p.kind === 'collect' ? await this.api.collect(s, p.generation, p.revision, p.id)
           : p.kind === 'rename' ? await this.api.rename(s, p.generation, p.dragon, p.revision, p.id, p.name)
           : p.kind === 'place' ? await this.api.place(s, p.generation, p.dragon, p.revision, p.id, p.habitat, p.producing)
           : await this.api.care(s, p.generation, p.dragon, p.revision, p.id, p.action);
         if (result.status === 'session_conflict') { this.ended(); return; }
-        if (!['ok','placed','renamed','cared','collected','empty'].includes(result.status)) this.set({ actionError: true });
+        if (!['ok','placed','renamed','cared','collected','empty','bought','hatched'].includes(result.status)) this.set({ actionError: true });
         wallet = await this.api.open(s, generation);
         if (!wallet) { this.ended(); return; }
       }
@@ -152,7 +157,7 @@ export class OnlineGame {
   async care(dragon: string, action: CareAction) {
     if (this.view.phase !== 'ready' || !this.view.wallet || this.lease?.status !== 'active' || this.locked) return;
     const d = this.view.wallet.dragons.find(item => item.id === dragon);
-    if (!d || d.speciesId !== 'emberling' || d.habitatId === null) return;
+    if (!d || !['emberling','sprout'].includes(d.speciesId) || d.habitatId === null) return;
     const p = { kind: 'care' as const, generation: this.lease.generation, revision: d.revision, id: this.id(), dragon, action };
     await this.run(async () => {
       this.pending = p;
@@ -188,6 +193,32 @@ export class OnlineGame {
       const r = await this.api.place(s, p.generation, p.dragon, p.revision, p.id, p.habitat, p.producing);
       if (r.status === 'session_conflict') { this.ended(); return; }
       if (r.status !== 'placed') this.set({ actionError: true });
+      this.pending = null;
+      await this.load(s, p.generation);
+    });
+  }
+  async buyEgg() {
+    if (this.view.phase !== 'ready' || !this.view.wallet || this.lease?.status !== 'active' || this.locked || this.view.wallet.starterEgg.status !== 'available') return;
+    const p = { kind: 'buyEgg' as const, generation: this.lease.generation, revision: this.view.wallet.revision, id: this.id() };
+    await this.run(async () => {
+      this.pending = p;
+      const s = await this.auth();
+      const r = await this.api.buyEgg(s, p.generation, p.revision, p.id);
+      if (r.status === 'session_conflict') { this.ended(); return; }
+      if (r.status !== 'bought') this.set({ actionError: true });
+      this.pending = null;
+      await this.load(s, p.generation);
+    });
+  }
+  async claimEgg(habitat: EggHabitat) {
+    if (this.view.phase !== 'ready' || !this.view.wallet || this.lease?.status !== 'active' || this.locked || this.view.wallet.starterEgg.status !== 'incubating') return;
+    const p = { kind: 'claimEgg' as const, generation: this.lease.generation, egg: this.view.wallet.starterEgg.id, id: this.id(), habitat };
+    await this.run(async () => {
+      this.pending = p;
+      const s = await this.auth();
+      const r = await this.api.claimEgg(s, p.generation, p.egg, p.id, p.habitat);
+      if (r.status === 'session_conflict') { this.ended(); return; }
+      if (r.status !== 'hatched') this.set({ actionError: true });
       this.pending = null;
       await this.load(s, p.generation);
     });

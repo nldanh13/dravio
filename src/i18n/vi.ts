@@ -1,4 +1,16 @@
 export const vi = {
+  'net.incubator': "Tổ ấp",
+  'net.starterEgg': "Trứng Starter — Sproutling Normal",
+  'net.eggTerms': "100 vàng · ấp 5 phút · chỉ mua một lần mỗi tài khoản.",
+  'net.buyEgg': "Mua và ấp trứng",
+  'net.eggWait': "Còn {n} giây",
+  'net.eggReady': "Trứng đã sẵn sàng nở",
+  'net.hatchMeadow': "Nở tại đồng cỏ",
+  'net.hatchPond': "Nở tại bờ hồ",
+  'net.hatchStorage': "Nở vào kho an toàn",
+  'net.eggHatched': "Đã nhận rồng Sproutling",
+  'net.movePond': "Đến bờ hồ",
+
   'net.origin': "Khu Khởi Nguyên",
   'net.capacity': "Sức chứa: {n}/{max}",
   'net.budget': "Sản xuất: {n}/{max}",
