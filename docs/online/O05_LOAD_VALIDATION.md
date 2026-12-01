@@ -1,0 +1,18 @@
+# O05 — Bounded staging load validation
+## Observed database smoke (2026-12-01 UTC, Seoul)
+20 synthetic confirmed accounts, 140 sequential RPC invocations inside one database call, 158.85 ms total including fixture creation. All fixture writes rolled back and verified counts 0. Not network or parallel load measurements.
+| RPC | Samples | p50 ms | p95 ms | max ms |
+|---|---:|---:|---:|---:|
+| world | 40 | 1.523 | 2.798 | 19.116 |
+| claim | 20 | 0.308 | 0.907 | 8.083 |
+| purchase | 20 | 0.429 | 0.758 | 2.911 |
+| purchase retry | 20 | 0.256 | 0.352 | 0.715 |
+| rename | 20 | 0.432 | 0.824 | 3.164 |
+| care | 20 | 0.490 | 0.809 | 2.213 |
+Invariants: independent 150 G starting wallets, one 100 G debit, same-request purchase replay, rename, care and snapshot state. Performance Advisor returned no lints. PostgreSQL max_connections=60 is a configuration value, not supported players.
+Two separately submitted takeover requests and two duplicate purchase requests returned one winner + one conflict, two bought receipts, 50 G/revision 1 and stale generation denied. Tool timestamps showed serialization rather than overlap; therefore these are multi-connection ordering assertions, NOT demonstrated concurrent lock contention. Temporary dedicated fixture removed; related auth, dragon, egg and budget counts 0.
+## Real HTTP test (not yet executed)
+Node 20+, npm run test:load (mock-only CI) and npm run load:staging (manual, explicit). No secrets committed, no email delivery or account creation in runner. Provision 1–10 confirmed disposable test users with email local parts dravio-load-... via authorized admin workflow. Use a separate JSON file outside repository with array of {email,password}. Set DRAVIO_LOAD_URL=https://ecyszmbcymvuftfdwiyk.supabase.co, DRAVIO_LOAD_KEY to project publishable key, DRAVIO_LOAD_ACCOUNTS_FILE to external file path, DRAVIO_LOAD_CONFIRM=staging-test-accounts-only. Defaults: poll mode, 2 rounds, 30s interval, 1–3 rounds permitted. Start with 2 accounts, then 5, then at most 10. Refuses occupied accounts, does not auto-takeover, stops on any failed wave or HTTP error (including 429). Actual login/claim/bootstrap may create initial game rows for dedicated test accounts. Local logout at end; cleanup failure marks report failed. No automated retries. Reports aggregate p50/p95/max and HTTP errors, no credential output. Node process starts concurrent request waves; mocked tests verify concurrency and cleanup.
+Optional DRAVIO_LOAD_MODE=race and DRAVIO_LOAD_RACE_CONFIRM=spend-100-test-gold with exactly one fresh dedicated account. Creates three Auth sessions, concurrently claims from two contenders, then concurrently repeats one starter purchase UUID, checks exactly one 100 G debit and stale-generation denial; permanently changes disposable account only. No real money. Test fresh account only, remove manually when done. 
+## Capacity gate
+Real HTTP test requires confirmed test accounts, no such accounts currently exist. Do not infer CCU from single-transaction timings or database max_connections. Observe end-to-end latency, HTTP 429/5xx, connection pool, CPU, RAM and egress; stop at first error wave. Proposed initial gate p95 < 1s reads/< 1.5s commands, zero unexpected errors and no invariants broken; verify under real device and network conditions before higher load. Poll rate: one status + one world read per 30s/user = N/15 RPC/s in steady idle (e.g. 100 -> 6.67/s, 1000 -> 66.67/s), excluding actions/auth/reconnect. No upgrade or load beyond budget. CI tests only mocked network; live capacity, contention and deployment validation still pending.

@@ -2,6 +2,18 @@
 
 Cập nhật: 25/11/2026 (G0 được tác giả xác nhận; G1 PR1–PR3 đã merge; G1 PR4 phần A — sửa lỗi, phần B — renderer). Nguồn: GDD 3.1 trang 21 (giai đoạn) và trang 23 (epic TD-01…TD-09).
 
+## Chuyển hướng Online-only (01/12/2026)
+
+[ADR Online-only](online/ONLINE_ONLY.md) là quyết định mới, ưu tiên hơn mô tả offline-first bên dưới. O04A: phiên online + ví + nhận vàng máy chủ. O04B: roster rồng có chủ sở hữu, cấp Emberling một lần, đổi tên qua command API; tăng trưởng và chăm sóc tiếp theo. O04C: chăm sóc và tăng trưởng server; O04D1: Khởi Nguyên, khám phá, di chuyển, kho và sản xuất; O04D2: trứng Starter và ấp theo đồng hồ server; O04D3: lai tạo/di truyền; O04E: renderer + gameplay online; O05: kiểm thử đa thiết bị và tải. Các mốc offline lịch sử không còn là mục tiêu phát hành.
+
+## Online integration candidate — 02/12/2026 (Vietnam time)
+- Branch: `integration/dravio-online`, based on PR #32 head `b812b4135f2837e3cc91716139c134c4a8a8f1dd`, all PRs #21–32 in its ancestry. Prior main `b33ec7a3dc98b4a74857fe92d143475028fc0d96` is preserved. No production merge; #18–20 superseded.
+- CI #32 run 46700900604: install/typecheck/lint/Vitest/mock HTTP load/build passed. Integration changes require their own CI.
+- Seoul staging schema: 13 applied migrations, archived in `docs/online/sql/` with manifest checks. Archive integrity is not a fresh-instance replay test.
+- Features: verified account/one active play generation, server-owned wallet, four land species, care, origin habitats, starter incubator, land breeding, Ancient Fantasy 2.5D and Emberling 3D prototype.
+- Unfinished: live Auth and real two-device HTTP/browser tests; full email delivery (OTP feature disabled), real simultaneous load and capacity; fresh schema replay; bounded roster, persistent action receipts, economy/food/genetics/tutorial parity and final art/mobile checks.
+- **Not a public release.** No paid service upgrade, no credentials or test player data committed.
+
 ## Hiện trạng so với GDD
 
 | Epic | Phạm vi P0 trong GDD | Đã có | Còn thiếu |
@@ -43,7 +55,7 @@ Thứ tự PR đề xuất, mỗi PR một lát cắt có test:
 6. Một ca chăm sóc dựng sẵn (Forecast → … → Closed rút gọn)
 7. Xuất PNG Dragon Passport
 
-### G2 — MVP offline
+### G2 — MVP (phạm vi gameplay lịch sử; chuyển sang online)
 3 realm, 16 loài, tổ ấp, 3 thiên tai, 4 loại chăm sóc, thám hiểm, nghiên cứu, Codex, achievement, kinh tế đầy đủ, offline receipt.
 - Art: hoạt ảnh đào hang (burrow) cho Sproutling — clip đề xuất 1.800 ms, tư thế đào riêng, hiệu ứng bụi đất; chỉ làm cùng cơ chế hang G2 (ADR 0102 mục 4).
 

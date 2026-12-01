@@ -1,0 +1,93 @@
+[
+  {
+    "version": "20261201034338",
+    "name": "dravio_o01_private_cloud_backup",
+    "chars": 4322,
+    "md5": "6c79528daf6596c903c107fdf9a8cba8",
+    "path": "20261201034338_o01_private_cloud_backup.sql"
+  },
+  {
+    "version": "20261201140740",
+    "name": "dravio_o02a_authoritative_idle_pilot",
+    "chars": 7213,
+    "md5": "1f920f9e1edd9fcc00ec76e7773bffaf",
+    "path": "20261201140740_o02a_authoritative_idle_pilot.sql"
+  },
+  {
+    "version": "20261201142029",
+    "name": "dravio_o02b_private_server_state",
+    "chars": 2964,
+    "md5": "9037feb6ec1c3fae1aadb2d193a8d256",
+    "path": "20261201142029_o02b_private_server_state.sql"
+  },
+  {
+    "version": "20261201153352",
+    "name": "dravio_o03a_single_play_session",
+    "chars": 5578,
+    "md5": "3e9582387a68aec16e00c313a2c90a07",
+    "path": "20261201153352_o03a_single_play_session.sql"
+  },
+  {
+    "version": "20261201154435",
+    "name": "dravio_o03c_generation_bound_cloud_backup",
+    "chars": 2399,
+    "md5": "b29e4aeff16745ef0fc709d896bc23b7",
+    "path": "20261201154435_o03c_generation_bound_cloud_backup.sql"
+  },
+  {
+    "version": "20261201161029",
+    "name": "dravio_o04a_online_wallet_bootstrap",
+    "chars": 2413,
+    "md5": "518d09ed135fd668698cacf71f29f9dd",
+    "path": "20261201161029_o04a_online_wallet_bootstrap.sql"
+  },
+  {
+    "version": "20261201161742",
+    "name": "dravio_o04b_authoritative_dragon_roster",
+    "chars": 4844,
+    "md5": "5cbf9202c03476247ffbb44605bc7d3c",
+    "path": "20261201161742_o04b_authoritative_dragon_roster.sql"
+  },
+  {
+    "version": "20261201162124",
+    "name": "dravio_o04c_authoritative_dragon_care",
+    "chars": 5635,
+    "md5": "6d9cb0a3eff25ef4e6717535b8cc3bdd",
+    "path": "20261201162124_o04c_authoritative_dragon_care.sql"
+  },
+  {
+    "version": "20261201162734",
+    "name": "dravio_o04d1_origin_placement",
+    "chars": 10122,
+    "md5": "f733c1dd7af422613ac6f67ce3b359e7",
+    "path": "20261201162734_o04d1_origin_placement.sql"
+  },
+  {
+    "version": "20261201163617",
+    "name": "dravio_o04d2_starter_incubator",
+    "chars": 7493,
+    "md5": "aeb89a67ceb43b3757f110ab3755709c",
+    "path": "20261201163617_o04d2_starter_incubator.sql"
+  },
+  {
+    "version": "20261201164645",
+    "name": "dravio_o04d3_land_breeding",
+    "chars": 14792,
+    "md5": "4b75e28dd3bf1a13c98d6743c28c10e5",
+    "path": "20261201164645_o04d3_land_breeding.sql"
+  },
+  {
+    "version": "20261201170242",
+    "name": "dravio_o04f1_api_budget_and_retirement",
+    "chars": 4137,
+    "md5": "7ca6d3d22b92ad995a242c5461dde121",
+    "path": "20261201170242_api_budget_and_retirement.sql"
+  },
+  {
+    "version": "20261201170723",
+    "name": "dravio_o04f2_verified_email_sessions",
+    "chars": 1548,
+    "md5": "e99f5d7f5bc1dfd89eb7104ba1823e69",
+    "path": "20261201170723_verified_email_sessions.sql"
+  }
+]

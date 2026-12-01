@@ -356,6 +356,8 @@ const OVERRIDES: Readonly<Partial<Record<CommonSpeciesId, Partial<Record<DragonA
 
 /** Clip đã áp đè theo loài; null khi loài không có khả năng vận động tương ứng (catalog sinh học). */
 export function resolveDragonClip(speciesId: CommonSpeciesId, state: DragonAnimState): DragonClip | null {
+  // Rare/epic species may exist online before their art is ready.
+  if (!Object.prototype.hasOwnProperty.call(SPECIES_BIOLOGY, speciesId)) return null;
   const clip: DragonClip = { ...BASE_CLIPS[state], ...(OVERRIDES[speciesId]?.[state] ?? {}) };
   if (clip.requires) {
     const loco = SPECIES_BIOLOGY[speciesId].locomotion as readonly string[];

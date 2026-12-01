@@ -1,0 +1,65 @@
+name: Local backend replay
+on:
+  pull_request:
+    paths:
+      - 'docs/online/sql/**'
+      - 'scripts/backend/**'
+      - 'src/online/**'
+      - 'src/rendering/**'
+      - '.github/workflows/backend-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: backend-replay-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Verify archived SQL and initialize disposable local project
+        run: |
+          node scripts/load/check-sql-archive.mjs
+          d="$RUNNER_TEMP/dravio-replay-$GITHUB_RUN_ID"
+          mkdir "$d"
+          echo "DRAVIO_REPLAY_DIR=$d" >> "$GITHUB_ENV"
+          cd "$d"
+          supabase --version
+          supabase init --help
+          supabase init
+      - name: Replay migrations on a fresh local Supabase
+        run: |
+          node scripts/backend/copy-migrations.mjs "$DRAVIO_REPLAY_DIR"
+          cd "$DRAVIO_REPLAY_DIR"
+          supabase start --help
+          supabase start
+          supabase status --help
+          umask 077
+          supabase status -o json > "$DRAVIO_REPLAY_DIR/local-status.json"
+      - name: Real local Auth, PostgREST and lifecycle integration
+        run: |
+          psql --version
+          node scripts/backend/local-auth-smoke.mjs "$DRAVIO_REPLAY_DIR/local-status.json"
+      - run: npm ci
+      - name: Install pinned isolated browser driver
+        run: npm install --prefix "$RUNNER_TEMP/dravio-browser" --no-package-lock --no-audit --no-fund playwright-core@1.58.0
+      - name: Chromium against real local Auth and PostgREST
+        timeout-minutes: 5
+        run: |
+          DRAVIO_PLAYWRIGHT_CORE="$RUNNER_TEMP/dravio-browser/node_modules/playwright-core/index.mjs" node scripts/backend/local-browser-smoke.mjs "$DRAVIO_REPLAY_DIR/local-status.json"
+      - name: Stop disposable stack
+        if: always()
+        run: |
+          if [ -n "${DRAVIO_REPLAY_DIR:-}" ] && [ -d "$DRAVIO_REPLAY_DIR" ]; then
+            cd "$DRAVIO_REPLAY_DIR"
+            supabase stop --no-backup
+            rm -f local-status.json
+          fi

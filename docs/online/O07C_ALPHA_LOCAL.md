@@ -1,0 +1,8 @@
+# O07C — Local Alpha setup (not public release)
+1. Check out integration/dravio-online. Use Node 22 and npm ci.
+2. Copy docs/online/alpha.env.example to .env.alpha.local (gitignored). Fill the actual **publishable** key from the designated Seoul project's API Keys dashboard. Never use a secret/service-role key.
+3. Run npm run alpha:check, then npm run alpha:dev. Opens a dev server on 127.0.0.1 (default Vite port 5173); no public tunnel or deployment. npm run alpha:build makes a local production bundle only.
+4. A confirmed dedicated staging account is required. Provision through authorized Supabase Auth administration; do not directly create password hashes or insert users into auth tables. No accounts created by this work. OTP registration/recovery remain disabled until approved mail delivery configuration.
+5. Validate login, initial 150 G + starter dragon, care, production, discovery, purchase, real five-minute hatch, placement, breeding, switching devices, reconnect and sign-out. Use only dedicated test accounts. Do not claim public readiness or capacity based on mocks.
+6. Use the bounded load harness after verified accounts are available. Check fresh migration replay separately. No paid project/SMTP upgrade without approval.
+The preflight is an offline configuration check, not proof of valid API credentials or actual hosted connectivity. The staging project's management status is healthy; real Auth/browser/network tests remain pending.
