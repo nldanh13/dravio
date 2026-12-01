@@ -44,7 +44,7 @@ export function CloudBackupPanel({ client, token, generation, disabled, scope }:
   useEffect(() => {
     let cancelled = false;
     async function recover() {
-      if (lock.current || document.hidden) return;
+      if (cancelled || lock.current || document.hidden) return;
       lock.current = true;
       setBusy(true);
       try {
@@ -54,8 +54,9 @@ export function CloudBackupPanel({ client, token, generation, disabled, scope }:
         if (!current) return;
         const result = await resumePending(client, token, generation, current);
         if (result === 'saved') await cloudOutbox.remove(scope, current.requestId);
+        const remaining = await cloudOutbox.get(scope);
         if (!cancelled) {
-          setPending(await cloudOutbox.get(scope));
+          setPending(remaining);
           setRemote(null); setRemoteSave(null); setConfirm(false);
           setNotice(resultKey(result));
         }
@@ -66,7 +67,7 @@ export function CloudBackupPanel({ client, token, generation, disabled, scope }:
         if (!cancelled) setBusy(false);
       }
     }
-    void recover();
+    void Promise.resolve().then(recover);
     window.addEventListener('online', recover);
     document.addEventListener('visibilitychange', recover);
     return () => {
