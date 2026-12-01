@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { OnlineGame } from '../../src/online/onlineGame';
-import { ApiError, parseWallet, parseDragon, parseOrigin } from '../../src/online/onlineApi';
-import type { AuthSession, OnlineApi, Lease, Wallet, CollectResult, RenameResult, OnlineDragon, CareResult, PlaceResult, OriginResult, OriginState } from '../../src/online/onlineApi';
+import { ApiError, parseWallet, parseDragon, parseOrigin, parseStarterEgg } from '../../src/online/onlineApi';
+import type { AuthSession, OnlineApi, Lease, Wallet, CollectResult, RenameResult, OnlineDragon, CareResult, PlaceResult, OriginResult, OriginState, EggResult } from '../../src/online/onlineApi';
 const auth: AuthSession = { access: 'a', refresh: 'r', expiresAt: 1000000 };
 const dragon: OnlineDragon = { id: 'f3412f08-1718-4972-91bd-41de18000701', speciesId: 'emberling', nickname: null, mutation: 'normal', xpSec: 0, bond: 0, revision: 0, growthSec: 300, feedWaitMs: 0, petWaitMs: 0, bondDaily: 0, habitatId: 'origin_meadow', producing: true };
 const origin: OriginState = { emberProfile: false, thermalDiscovered: false, aquaticDiscovered: false, warmUnlocked: false, pondUnlocked: false, occupied: 1, capacity: 5, producing: 1, budget: 5 };
-const wallet: Wallet = { origin, revision: 0, gold: 150000000, available: 5000000, dragons: [dragon] };
+const wallet: Wallet = { starterEgg: { status: 'available' }, origin, revision: 0, gold: 150000000, available: 5000000, dragons: [dragon] };
 function setup() {
   const api = {
     login: vi.fn<OnlineApi['login']>().mockResolvedValue(auth),
@@ -17,6 +17,8 @@ function setup() {
     collect: vi.fn<OnlineApi['collect']>().mockResolvedValue({ status: 'collected' } satisfies CollectResult),
     rename: vi.fn<OnlineApi['rename']>().mockResolvedValue({ status: 'renamed' } satisfies RenameResult),
     care: vi.fn<OnlineApi['care']>().mockResolvedValue({ status: 'cared' } satisfies CareResult),
+    buyEgg: vi.fn<OnlineApi['buyEgg']>().mockResolvedValue({ status: 'bought' } satisfies EggResult),
+    claimEgg: vi.fn<OnlineApi['claimEgg']>().mockResolvedValue({ status: 'hatched' } satisfies EggResult),
     place: vi.fn<OnlineApi['place']>().mockResolvedValue({ status: 'placed' } satisfies PlaceResult),
     originAction: vi.fn<OnlineApi['originAction']>().mockResolvedValue({ status: 'ok' } satisfies OriginResult),
   };
@@ -135,6 +137,36 @@ describe('online-only session', () => {
   });
   it('rejects invalid occupancy and production data', () => {
     expect(() => parseOrigin({ ember_profile: false, thermal_discovered: false, aquatic_discovered: false, warm_unlocked: true, pond_unlocked: false, occupied: 1, capacity: 5, producing: 1, budget: 5 })).toThrow();
+  });
+  it('does not repeat a committed egg purchase after a lost response', async () => {
+    const { api, game } = setup();
+    await game.login('a@example.invalid', 'test');
+    api.buyEgg.mockRejectedValueOnce(new ApiError('network'));
+    await game.buyEgg();
+    api.open.mockResolvedValue({ ...wallet, revision: 1, gold: 50000000, starterEgg: { status: 'incubating', id: dragon.id, waitMs: 299000 } });
+    await game.check(true);
+    expect(api.buyEgg).toHaveBeenCalledTimes(1);
+    expect(game.snapshot().wallet?.gold).toBe(50000000);
+  });
+  it('does not repeat a committed hatch after reconnect', async () => {
+    const { api, game } = setup();
+    const id = 'f3412f08-1718-4972-91bd-41de18001701';
+    api.open.mockResolvedValue({ ...wallet, starterEgg: { status: 'incubating', id, waitMs: 0 } });
+    await game.login('a@example.invalid', 'test');
+    api.claimEgg.mockRejectedValueOnce(new ApiError('network'));
+    await game.claimEgg(null);
+    api.open.mockResolvedValue({ ...wallet, starterEgg: { status: 'hatched', id }, dragons: [...wallet.dragons, { ...dragon, id, speciesId: 'sprout', habitatId: null, producing: false }] });
+    await game.check(true);
+    expect(api.claimEgg).toHaveBeenCalledTimes(1);
+    expect(game.snapshot().wallet?.dragons).toHaveLength(2);
+  });
+  it('blocks purchases offline and invalid egg snapshots', async () => {
+    const { api, game } = setup();
+    await game.login('a@example.invalid', 'test');
+    game.disconnected();
+    await game.buyEgg();
+    expect(api.buyEgg).not.toHaveBeenCalled();
+    expect(() => parseStarterEgg({ status: 'incubating', id: dragon.id, wait_ms: -1 })).toThrow();
   });
   it('rejects untrusted wallet response', () => {
     expect(parseWallet({ status: 'session_conflict' })).toBeNull();

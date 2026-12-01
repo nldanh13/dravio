@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
-import type { OnlineDragon, OriginState } from './onlineApi';
+import type { OnlineDragon, OriginState, Wallet } from './onlineApi';
 import { RestOnlineApi } from './onlineApi';
 import { OnlineGame } from './onlineGame';
 import { MICRO_PER_G } from '../data/economy';
@@ -57,6 +57,7 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
     {view.actionError && <p role="alert">{t('net.actionError')}</p>}
     {wallet && <>
       <OriginPanel origin={wallet.origin} game={game} disabled={view.phase !== 'ready' || view.busy} />
+      <EggPanel wallet={wallet} game={game} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} />
       <h3>{t('net.dragons')}</h3>
       {wallet.dragons.map(d => <DragonRow key={d.id + ':' + d.revision} dragon={d} origin={wallet.origin} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} game={game} />)}
       <p>{t('net.gold', { n: n(wallet.gold / MICRO_PER_G) })}</p>
@@ -86,14 +87,15 @@ function DragonRow({ dragon, origin, disabled, game, elapsedMs }: { dragon: Onli
     <p>{t('stage.' + stage)} · {t('net.growth', { xp: n(dragon.xpSec), max: n(dragon.growthSec) })}</p>
     <progress value={dragon.xpSec} max={dragon.growthSec} aria-label={t('net.growth', { xp: n(dragon.xpSec), max: n(dragon.growthSec) })} />
     <p>{t('net.dailyBond', { n: n(dragon.bondDaily) })}</p>
-    {dragon.speciesId === 'emberling' && dragon.habitatId !== null && <div className="row">
+    {['emberling','sprout'].includes(dragon.speciesId) && dragon.habitatId !== null && <div className="row">
       <button type="button" disabled={disabled || feedWait > 0} onClick={() => { void game.care(dragon.id, 'feed'); }}>{feedWait > 0 ? t('net.feedWait', { n: feedWait }) : t('net.feed')}</button>
       <button type="button" disabled={disabled || petWait > 0} onClick={() => { void game.care(dragon.id, 'pet'); }}>{petWait > 0 ? t('net.petWait', { n: petWait }) : t('net.pet')}</button>
     </div>}
     <p>{t('net.location')}: {dragon.habitatId ? t('net.' + dragon.habitatId) : t('net.storage')} · {t(dragon.producing ? 'net.producing' : 'net.notProducing')}</p>
-    {dragon.speciesId === 'emberling' && <div className="row">
+    {['emberling','sprout'].includes(dragon.speciesId) && <div className="row">
       {dragon.habitatId !== 'origin_meadow' && <button type="button" disabled={disabled || (dragon.habitatId === null && origin.occupied >= origin.capacity)} onClick={() => { void game.place(dragon.id, 'origin_meadow', dragon.producing); }}>{t('net.moveMeadow')}</button>}
-      {origin.warmUnlocked && dragon.habitatId !== 'origin_warm_rocks' && <button type="button" disabled={disabled || (dragon.habitatId === null && origin.occupied >= origin.capacity)} onClick={() => { void game.place(dragon.id, 'origin_warm_rocks', dragon.producing); }}>{t('net.moveWarm')}</button>}
+      {dragon.speciesId === 'emberling' && origin.warmUnlocked && dragon.habitatId !== 'origin_warm_rocks' && <button type="button" disabled={disabled || (dragon.habitatId === null && origin.occupied >= origin.capacity)} onClick={() => { void game.place(dragon.id, 'origin_warm_rocks', dragon.producing); }}>{t('net.moveWarm')}</button>}
+      {dragon.speciesId === 'sprout' && origin.pondUnlocked && dragon.habitatId !== 'origin_pondbank' && <button type="button" disabled={disabled || (dragon.habitatId === null && origin.occupied >= origin.capacity)} onClick={() => { void game.place(dragon.id, 'origin_pondbank', dragon.producing); }}>{t('net.movePond')}</button>}
       {dragon.habitatId !== null && <>
         <button type="button" disabled={disabled} onClick={() => { void game.place(dragon.id, null, false); }}>{t('net.toStorage')}</button>
         <button type="button" disabled={disabled || (!dragon.producing && origin.producing >= origin.budget)} onClick={() => { void game.place(dragon.id, dragon.habitatId, !dragon.producing); }}>{t(dragon.producing ? 'net.stopProduction' : 'net.startProduction')}</button>
@@ -126,5 +128,30 @@ function OriginPanel({ origin, game, disabled }: { origin: OriginState; game: On
       {!origin.aquaticDiscovered && <button disabled={disabled} onClick={() => { void game.originAction('survey', 'origin_pondbank'); }}>{t('net.survey')}</button>}
       {!origin.pondUnlocked && <button disabled={disabled || !origin.aquaticDiscovered} onClick={() => { void game.originAction('unlock', 'origin_pondbank'); }}>{t('net.unlock')}</button>}
     </div>
+  </section>;
+}
+
+function EggPanel({ wallet, game, elapsedMs, disabled }: { wallet: Wallet; game: OnlineGame; elapsedMs: number; disabled: boolean }) {
+  const { t, n } = useTranslation();
+  const egg = wallet.starterEgg;
+  const wait = egg.status === 'incubating' ? Math.max(0, Math.ceil((egg.waitMs - elapsedMs) / 1000)) : 0;
+  const full = wallet.origin.occupied >= wallet.origin.capacity;
+  return <section aria-label={t('net.incubator')}>
+    <h3>{t('net.incubator')}</h3>
+    <p>{t('net.starterEgg')}</p>
+    {egg.status === 'available' && <>
+      <p>{t('net.eggTerms')}</p>
+      <button type="button" disabled={disabled || wallet.gold < 100 * MICRO_PER_G} onClick={() => { if (window.confirm(t('net.eggTerms'))) void game.buyEgg(); }}>{t('net.buyEgg')}</button>
+    </>}
+    {egg.status === 'incubating' && <>
+      <p role="status">{wait > 0 ? t('net.eggWait', { n: n(wait) }) : t('net.eggReady')}</p>
+      <progress value={Math.max(0, 300 - wait)} max={300} aria-label={t('net.incubator')} />
+      {wait === 0 && <div className="row">
+        <button type="button" disabled={disabled || full} onClick={() => { void game.claimEgg('origin_meadow'); }}>{t('net.hatchMeadow')}</button>
+        {wallet.origin.pondUnlocked && <button type="button" disabled={disabled || full} onClick={() => { void game.claimEgg('origin_pondbank'); }}>{t('net.hatchPond')}</button>}
+        <button type="button" disabled={disabled} onClick={() => { void game.claimEgg(null); }}>{t('net.hatchStorage')}</button>
+      </div>}
+    </>}
+    {egg.status === 'hatched' && <p>{t('net.eggHatched')}</p>}
   </section>;
 }

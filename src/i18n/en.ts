@@ -1,6 +1,18 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'net.incubator': "Incubator",
+  'net.starterEgg': "Starter egg — Normal Sproutling",
+  'net.eggTerms': "100 gold · 5-minute incubation · once per account.",
+  'net.buyEgg': "Buy and incubate",
+  'net.eggWait': "{n} seconds remaining",
+  'net.eggReady': "Ready to hatch",
+  'net.hatchMeadow': "Hatch in meadow",
+  'net.hatchPond': "Hatch at pond bank",
+  'net.hatchStorage': "Hatch into safe storage",
+  'net.eggHatched': "Sproutling claimed",
+  'net.movePond': "Move to pond bank",
+
   'net.origin': "Origin zone",
   'net.capacity': "Capacity: {n}/{max}",
   'net.budget': "Production slots: {n}/{max}",
