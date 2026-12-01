@@ -1,6 +1,8 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'net.rateLimit': "Too many requests. Retry in {n} seconds.",
+
   'inspect3d.open': "Inspect 3D",
   'inspect3d.close': "Close 3D inspection",
   'inspect3d.title': "Emberling 360° inspection",

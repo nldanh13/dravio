@@ -1,4 +1,6 @@
 export const vi = {
+  'net.rateLimit': "Quá nhiều yêu cầu. Thử lại sau {n} giây.",
+
   'inspect3d.open': "Quan sát 3D",
   'inspect3d.close': "Đóng quan sát 3D",
   'inspect3d.title': "Quan sát Emberling 360°",

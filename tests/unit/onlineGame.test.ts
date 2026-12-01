@@ -2,13 +2,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { projectOnlineWorld } from '../../src/online/worldProjection';
 import { LivingWorld } from '../../src/rendering/livingWorld';
 import { OnlineGame } from '../../src/online/onlineGame';
-import { ApiError, parseWallet, parseDragon, parseOrigin, parseStarterEgg } from '../../src/online/onlineApi';
+import { ApiError, RestOnlineApi, parseWallet, parseDragon, parseOrigin, parseStarterEgg } from '../../src/online/onlineApi';
 import type { AuthSession, OnlineApi, Lease, Wallet, CollectResult, RenameResult, OnlineDragon, CareResult, PlaceResult, OriginResult, OriginState, EggResult, BreedResult } from '../../src/online/onlineApi';
 const auth: AuthSession = { access: 'a', refresh: 'r', expiresAt: 1000000 };
 const dragon: OnlineDragon = { id: 'f3412f08-1718-4972-91bd-41de18000701', speciesId: 'emberling', nickname: null, mutation: 'normal', xpSec: 0, bond: 0, revision: 0, growthSec: 300, feedWaitMs: 0, petWaitMs: 0, bondDaily: 0, habitatId: 'origin_meadow', producing: true, genotype: {pigment:['R','r'], pattern:['P','p'], eye:['B','b']}, parentIds: [], grandparentIds: [], lineageGeneration: 1, breedWaitMs: 0 };
 const origin: OriginState = { emberProfile: false, thermalDiscovered: false, aquaticDiscovered: false, warmUnlocked: false, pondUnlocked: false, occupied: 1, capacity: 5, producing: 1, budget: 5 };
 const wallet: Wallet = { breedEgg: null, starterEgg: { status: 'available' }, origin, revision: 0, gold: 150000000, available: 5000000, dragons: [dragon] };
-function setup() {
+function setup(now = () => 0) {
   const api = {
     login: vi.fn<OnlineApi['login']>().mockResolvedValue(auth),
     refresh: vi.fn<OnlineApi['refresh']>().mockResolvedValue(auth),
@@ -26,7 +26,7 @@ function setup() {
     place: vi.fn<OnlineApi['place']>().mockResolvedValue({ status: 'placed' } satisfies PlaceResult),
     originAction: vi.fn<OnlineApi['originAction']>().mockResolvedValue({ status: 'ok' } satisfies OriginResult),
   };
-  const game = new OnlineGame(api, () => 0, () => 'request-1');
+  const game = new OnlineGame(api, now, () => 'request-1');
   return { api, game };
 }
 describe('online-only session', () => {
@@ -223,6 +223,45 @@ describe('online-only session', () => {
     world.sync(projectOnlineWorld({...wallet, origin:{...wallet.origin,warmUnlocked:true,thermalDiscovered:true},dragons:[{...dragon,speciesId:'magma',habitatId:'origin_warm_rocks'}]}));
     expect(() => world.step(1000,1000)).not.toThrow();
     expect(world.agents.get(dragon.id)?.speciesId).toBe('magma');
+  });
+  it('maps HTTP 429 to bounded rate-limit backoff', async () => {
+    const send = vi.fn<typeof fetch>().mockResolvedValue(new Response('{}', {status:429,headers:{'Retry-After':'15'}}));
+    const api = new RestOnlineApi('https://example.supabase.co','sb_publishable_test',send);
+    await expect(api.status(auth)).rejects.toMatchObject({kind:'rate',retryAfterMs:15000});
+  });
+  it('respects rate backoff even on forced reconnect, then reconciles once', async () => {
+    let now = 0;
+    const {api,game} = setup(() => now);
+    await game.login('a@example.invalid','test');
+    api.collect.mockRejectedValueOnce(new ApiError('rate',10000));
+    await game.collect();
+    expect(game.snapshot().phase).toBe('reconnecting');
+    expect(game.snapshot().rateUntil).toBe(10000);
+    await game.check(true);
+    expect(api.status).toHaveBeenCalledTimes(1);
+    now = 10000;
+    await game.check(true);
+    expect(api.collect).toHaveBeenCalledTimes(2);
+    expect(api.collect.mock.calls[0]).toEqual(api.collect.mock.calls[1]);
+    expect(game.snapshot().phase).toBe('ready');
+  });
+  it('blocks login retries during rate backoff', async () => {
+    let now = 0;
+    const {api,game} = setup(() => now);
+    api.login.mockRejectedValueOnce(new ApiError('rate',10000));
+    await game.login('a@example.invalid','test');
+    await game.login('a@example.invalid','test');
+    expect(api.login).toHaveBeenCalledTimes(1);
+    now = 10000;
+    await game.login('a@example.invalid','test');
+    expect(game.snapshot().phase).toBe('ready');
+  });
+  it('allows placement for supported non-starter dragons', async () => {
+    const {api,game} = setup();
+    api.open.mockResolvedValue({...wallet,dragons:[{...dragon,speciesId:'sprout'}]});
+    await game.login('a@example.invalid','test');
+    await game.place(dragon.id,null,false);
+    expect(api.place).toHaveBeenCalledTimes(1);
   });
   it('rejects untrusted wallet response', () => {
     expect(parseWallet({ status: 'session_conflict' })).toBeNull();
