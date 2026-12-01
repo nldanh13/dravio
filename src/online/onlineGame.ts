@@ -17,7 +17,7 @@ export class OnlineGame {
   private retryAt = 0;
   private delay = 2000;
   private nextPoll = 0;
-  constructor(private readonly api: OnlineApi, private readonly now = Date.now, private readonly id = () => crypto.randomUUID()) {}
+  constructor(private readonly api: OnlineApi, private readonly now = Date.now, private readonly id: () => string = () => crypto.randomUUID()) {}
   subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
   snapshot = () => this.view;
   private set(patch: Partial<OnlineView>) {
