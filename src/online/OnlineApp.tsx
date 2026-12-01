@@ -25,6 +25,7 @@ function Unavailable() {
 function OnlineScreen({ game }: { game: OnlineGame }) {
   const { t, n } = useTranslation();
   const view = useSyncExternalStore(game.subscribe, game.snapshot);
+  const wallet = view.wallet;
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const tick = () => { if (!document.hidden) { setNow(Date.now()); if (navigator.onLine) void game.check(); } };
@@ -54,13 +55,13 @@ function OnlineScreen({ game }: { game: OnlineGame }) {
       </form>
     </>}
     {view.actionError && <p role="alert">{t('net.actionError')}</p>}
-    {view.wallet && <>
-      <OriginPanel origin={view.wallet.origin} game={game} disabled={view.phase !== 'ready' || view.busy} />
+    {wallet && <>
+      <OriginPanel origin={wallet.origin} game={game} disabled={view.phase !== 'ready' || view.busy} />
       <h3>{t('net.dragons')}</h3>
-      {view.wallet.dragons.map(d => <DragonRow key={d.id + ':' + d.revision} dragon={d} origin={view.wallet.origin} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} game={game} />)}
-      <p>{t('net.gold', { n: n(view.wallet.gold / MICRO_PER_G) })}</p>
-      <p>{t('net.availableGold', { n: n(view.wallet.available / MICRO_PER_G) })}</p>
-      <button type="button" disabled={view.phase !== 'ready' || view.busy || view.wallet.available === 0} onClick={() => { void game.collect(); }}>{t('net.collect')}</button>
+      {wallet.dragons.map(d => <DragonRow key={d.id + ':' + d.revision} dragon={d} origin={wallet.origin} elapsedMs={Math.max(0, now - view.receivedAt)} disabled={view.phase !== 'ready' || view.busy} game={game} />)}
+      <p>{t('net.gold', { n: n(wallet.gold / MICRO_PER_G) })}</p>
+      <p>{t('net.availableGold', { n: n(wallet.available / MICRO_PER_G) })}</p>
+      <button type="button" disabled={view.phase !== 'ready' || view.busy || wallet.available === 0} onClick={() => { void game.collect(); }}>{t('net.collect')}</button>
     </>}
     {(view.phase === 'occupied' || view.phase === 'sessionEnded') && <button type="button" disabled={view.busy} onClick={() => { if (window.confirm(t('net.takeoverConfirm'))) void game.takeover(); }}>{t('net.takeover')}</button>}
     {view.phase !== 'login' && <button type="button" disabled={view.busy} onClick={() => { void game.logout(); }}>{t('net.logout')}</button>}
