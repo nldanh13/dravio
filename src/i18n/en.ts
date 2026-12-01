@@ -1,6 +1,16 @@
 import type { TranslationKey } from './vi';
 
 export const en: Record<TranslationKey, string> = {
+  'guide.title': "Origin starter guide",
+  'guide.care': "Select Emberling, then feed or pet it to build a bond.",
+  'guide.warm': "Open Origin zone, read the Emberling profile, survey and unlock Warm rocks.",
+  'guide.pond': "Survey and unlock Pond bank in Origin zone.",
+  'guide.egg': "Open Incubator and buy the Starter egg for 100 gold.",
+  'guide.hatch': "Wait until the egg is ready, then choose where Sproutling hatches.",
+  'guide.all': "Show all steps",
+  'guide.done': "Completed",
+  'net.offlineLogin': "Device is offline. Connect to the internet to sign in.",
+
   'account.title': "Register / Forgot password",
   'account.signup': "Register",
   'account.recover': "Forgot password",

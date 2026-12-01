@@ -1,4 +1,14 @@
 export const vi = {
+  'guide.title': "Hướng dẫn Khởi Nguyên",
+  'guide.care': "Chọn Emberling rồi cho ăn hoặc vuốt ve để tăng gắn kết.",
+  'guide.warm': "Mở mục Khu Khởi Nguyên, xem hồ sơ Emberling, khảo sát và mở Đá ấm.",
+  'guide.pond': "Khảo sát và mở Bờ hồ trong mục Khu Khởi Nguyên.",
+  'guide.egg': "Mở Tổ ấp và mua trứng Starter bằng 100 vàng.",
+  'guide.hatch': "Đợi trứng sẵn sàng rồi chọn nơi nở Sproutling.",
+  'guide.all': "Xem các bước",
+  'guide.done': "Đã hoàn thành",
+  'net.offlineLogin': "Thiết bị chưa có mạng. Kết nối Internet để đăng nhập.",
+
   'account.title': "Đăng ký / Quên mật khẩu",
   'account.signup': "Đăng ký",
   'account.recover': "Quên mật khẩu",

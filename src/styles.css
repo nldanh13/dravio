@@ -213,3 +213,27 @@ body {
 .online-roster input {max-width:100%;}
 .online-world .world-controls select {max-width:100%;}
 .online-world .inspector progress {width:100%;accent-color:var(--moss);}
+
+/* Alpha starter guidance and narrow-screen containment. */
+.starter-guide {margin:12px 0;padding:12px 16px;background:var(--parchment);border:1px solid #b59a63;border-radius:14px;min-width:0;}
+.starter-guide-head {display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.starter-guide h3 {margin:0;color:var(--forest);font:700 1.05rem Georgia,serif;}
+.starter-guide progress {width:100%;accent-color:var(--moss);margin-top:8px;}
+.starter-guide p {margin:6px 0;}
+.starter-guide summary {cursor:pointer;color:var(--forest);padding-block:8px;}
+.starter-guide ol {padding-left:1.4rem;}
+.starter-guide li.done {color:var(--muted);}
+.online-shell-content,.online-world,.sanctuary-drawer,.sanctuary-dragon-panel {min-width:0;overflow-wrap:anywhere;}
+.online-shell-content form label,.online-shell-content .row > * {min-width:0;max-width:100%;}
+.online-shell-content form input,.online-shell-content select {max-width:100%;min-width:0;}
+.online-world .dragon-portrait img,.online-world .inspection-fallback img {max-width:100%;height:auto;}
+.online-world .world-canvas {display:block;width:100%;max-width:100%;}
+.online-shell-content button {white-space:normal;overflow-wrap:anywhere;}
+@media(max-width:450px) {
+ .sanctuary-world .habitat-nav {grid-template-columns:minmax(0,28px) repeat(3,minmax(0,1fr)) minmax(0,28px);}
+ .sanctuary-world .habitat-nav button {min-height:44px;overflow-wrap:anywhere;}
+ .online-world .world-controls {gap:8px;}
+ .online-world .world-controls label {max-width:100%;}
+ .online-wallet-bar .resource-medallion {max-width:100%;overflow-wrap:anywhere;}
+ .starter-guide {padding:10px 12px;}
+}
