@@ -1,0 +1,137 @@
+import { ApiError } from './onlineApi';
+import type { AuthSession, Lease, OnlineApi, Wallet } from './onlineApi';
+
+export type OnlinePhase = 'login' | 'checking' | 'occupied' | 'ready' | 'reconnecting' | 'sessionEnded' | 'unavailable';
+export interface OnlineView { phase: OnlinePhase; wallet: Wallet | null; busy: boolean; error: boolean }
+type Pending = { generation: number; revision: number; id: string };
+
+// No GameState mutation, local save, optimistic gold, or automatic reclaim.
+// All actions are serialized; an uncertain collect is reconciled against the server.
+export class OnlineGame {
+  private view: OnlineView = { phase: 'login', wallet: null, busy: false, error: false };
+  private listeners = new Set<() => void>();
+  private session: AuthSession | null = null;
+  private lease: Lease | null = null;
+  private pending: Pending | null = null;
+  private locked = false;
+  private retryAt = 0;
+  private delay = 2000;
+  private nextPoll = 0;
+  constructor(private readonly api: OnlineApi, private readonly now = Date.now, private readonly id: () => string = () => crypto.randomUUID()) {}
+  subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
+  snapshot = () => this.view;
+  private set(patch: Partial<OnlineView>) {
+    this.view = { ...this.view, ...patch };
+    this.listeners.forEach(f => f());
+  }
+  private async run(task: () => Promise<void>) {
+    if (this.locked) return;
+    this.locked = true; this.set({ busy: true, error: false });
+    try {
+      await task();
+      this.delay = 2000; this.retryAt = 0; this.nextPoll = this.now() + 30000;
+    } catch (e) {
+      if (e instanceof ApiError && e.kind === 'auth') {
+        this.session = null; this.lease = null; this.pending = null;
+        this.set({ phase: 'login', wallet: null, error: true });
+      } else if (this.session) {
+        this.retryAt = this.now() + this.delay;
+        this.delay = Math.min(30000, this.delay * 2);
+        this.set({ phase: 'reconnecting', error: true });
+      } else this.set({ phase: 'login', wallet: null, error: true });
+    } finally { this.locked = false; this.set({ busy: false }); }
+  }
+  private async auth(): Promise<AuthSession> {
+    if (!this.session) throw new ApiError('auth');
+    if (this.session.expiresAt <= this.now() + 60000) this.session = await this.api.refresh(this.session);
+    return this.session;
+  }
+  private ended() {
+    this.pending = null;
+    this.set({ phase: 'sessionEnded', wallet: null });
+  }
+  private async load(s: AuthSession, generation: number) {
+    let wallet = await this.api.open(s, generation);
+    if (!wallet) { this.ended(); return; }
+    const p = this.pending;
+    if (p) {
+      if (p.generation !== generation) { this.ended(); return; }
+      // Same revision: previous attempt did not change the wallet. Replay the same id.
+      // Advanced revision: trust server state, never repeat a possibly committed action.
+      if (wallet.revision === p.revision) {
+        const result = await this.api.collect(s, p.generation, p.revision, p.id);
+        if (result.status === 'session_conflict') { this.ended(); return; }
+        wallet = await this.api.open(s, generation);
+        if (!wallet) { this.ended(); return; }
+      }
+      this.pending = null;
+    }
+    this.set({ phase: 'ready', wallet });
+  }
+  async login(email: string, password: string) {
+    if (this.view.phase !== 'login') return;
+    await this.run(async () => {
+      this.set({ phase: 'checking', wallet: null });
+      this.session = await this.api.login(email, password);
+      const s = await this.auth();
+      this.lease = await this.api.status(s);
+      if (this.lease.status === 'available') this.lease = await this.api.claim(s, this.lease.generation);
+      if (this.lease.status === 'active') await this.load(s, this.lease.generation);
+      else this.set({ phase: 'occupied', wallet: null });
+    });
+  }
+  async takeover() {
+    if ((this.view.phase !== 'occupied' && this.view.phase !== 'sessionEnded') || !this.lease) return;
+    await this.run(async () => {
+      const expected = this.lease?.generation;
+      if (expected === undefined) return;
+      const s = await this.auth();
+      this.pending = null;
+      const next = await this.api.claim(s, expected);
+      this.lease = next;
+      if (next.status === 'active') await this.load(s, next.generation);
+      else this.set({ phase: 'occupied', wallet: null });
+    });
+  }
+  async check(force = false) {
+    if (!this.session || this.locked || (!force && (this.now() < this.retryAt || (this.view.phase !== 'reconnecting' && this.now() < this.nextPoll)))) return;
+    await this.run(async () => {
+      const s = await this.auth();
+      const old = this.lease;
+      const next = await this.api.status(s);
+      this.lease = next;
+      if (next.status !== 'active' || (old?.status === 'active' && old.generation !== next.generation)) {
+        this.pending = null;
+        this.set({ phase: old?.status === 'active' ? 'sessionEnded' : 'occupied', wallet: null });
+        return;
+      }
+      // Do not silently regain an ended session; require explicit takeover.
+      if (this.view.phase === 'sessionEnded') return;
+      await this.load(s, next.generation);
+    });
+  }
+  disconnected() {
+    if (this.session && this.view.phase === 'ready') this.set({ phase: 'reconnecting' });
+  }
+  async collect() {
+    if (this.view.phase !== 'ready' || !this.view.wallet || this.lease?.status !== 'active' || this.locked) return;
+    const p = { generation: this.lease.generation, revision: this.view.wallet.revision, id: this.id() };
+    await this.run(async () => {
+      this.pending = p;
+      const s = await this.auth();
+      const r = await this.api.collect(s, p.generation, p.revision, p.id);
+      if (r.status === 'session_conflict') { this.ended(); return; }
+      this.pending = null;
+      await this.load(s, p.generation);
+    });
+  }
+  async logout() {
+    if (this.locked) return;
+    await this.run(async () => {
+      const s = this.session;
+      this.session = null; this.lease = null; this.pending = null;
+      this.set({ phase: 'login', wallet: null });
+      if (s) await this.api.logout(s);
+    });
+  }
+}

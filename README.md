@@ -2,11 +2,13 @@
 
 > Different Worlds. Connected by Life. — Những thế giới khác nhau, kết nối bằng sự sống.
 
-Cozy Dragon Ecosystem & Sanctuary Simulation: mô phỏng hệ sinh thái rồng, di truyền, chăm sóc, cứu hộ, bảo tồn và kết nối cộng đồng. Chơi đơn offline-first; Web → Steam → Android/iOS trên cùng một lõi.
+Cozy Dragon Ecosystem & Sanctuary Simulation: mô phỏng hệ sinh thái rồng, di truyền, chăm sóc, cứu hộ, bảo tồn và kết nối cộng đồng. Định hướng đã chốt: Online-only, server-authoritative; Web → Steam → Android/iOS trên cùng một lõi. Xem [ADR Online-only](docs/online/ONLINE_ONLY.md).
 
 Tài liệu thiết kế nguồn: [`docs/gdd/Dravio_GDD_3.1.docx`](docs/gdd/Dravio_GDD_3.1.docx). Lộ trình và hiện trạng: [`docs/ROADMAP.md`](docs/ROADMAP.md). Quyết định G0: [`docs/adr/0003-g0-decisions.md`](docs/adr/0003-g0-decisions.md), [`docs/g0/`](docs/g0/).
 
 ## Trạng thái
+
+**Nhánh online thử nghiệm:** điểm vào ứng dụng là màn hình online, yêu cầu Supabase staging. G1 offline bên dưới là lịch sử prototype và engine phát triển, chưa phải gameplay online hoàn chỉnh. Cấu hình VITE_DRAVIO_SUPABASE_URL và VITE_DRAVIO_SUPABASE_PUBLISHABLE_KEY; không dùng secret/service-role key.
 
 Giai đoạn **G1 — Vertical slice** (xem [`docs/ROADMAP.md`](docs/ROADMAP.md)). Đã có: engine thuần TypeScript (16 loài, sinh học G0, suitability, di truyền P0, kinh tế, RNG/clock), `GameState` + command bus, save IndexedDB (Dravio Save Schema v4, 2 backup, import/export checksum, migration), zone Khởi Nguyên với 3 microhabitat và mở khóa theo khám phá, quy tắc thời gian online/offline theo vòng đời trang, chống ghi đè save giữa nhiều tab, world graph dữ liệu. Cảnh 2.5D Canvas của Khu Khởi Nguyên: rồng sống theo FSM và steering, thả thức ăn, chọn, vuốt ve, đổi tên (G1 PR4); nền sinh cảnh còn tạm thời, chờ asset của AI 2. Hướng dẫn ba sinh cảnh TUT_01–TUT_08 với hồ sơ sinh học, khảo sát sinh cảnh, gói Starter Sproutling và hai thành tựu đầu (G1 PR5, ADR 0013). Chưa có ca chăm sóc (PR6), hộ chiếu (PR7). Kiểm thử trình duyệt: Chromium headless trên Linux; **Windows + Chromium trên thiết bị thật chưa kiểm thử**.
 
