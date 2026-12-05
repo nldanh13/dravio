@@ -12,6 +12,7 @@ Người dùng chốt 8 định hướng, thắng mọi đặc tả khác khi m�
 - **Nguyên tố:** tối đa 3 mỗi rồng (1 chủ đạo, 2 phụ).
 - **Kiếm tiền:** quyết định sau; bản đầu không bán bằng tiền thật.
 - **Máy chủ:** Supabase miễn phí đến alpha; từ beta được dùng gói Pro khoảng 25 USD/tháng có spend cap.
+- **Vòng 2:** mỗi cấp công trình 2 bậc, thời gian gắn với nhà chính (thợ luôn có việc); giá nhà chính cuối game gắn với thu nhập (giảm tài nguyên dư); kim cương chỉ xong ngay khi còn ≤ 48 giờ; Tháp Thử thách PvE lặp có trần 5 trận thưởng/ngày.
 
 ## 1. Tầm nhìn sản phẩm
 Dravio là game chiến thuật nuôi rồng, xây dựng hòn đảo và phát triển vương quốc trên quần đảo chung. Người chơi trực tiếp điều khiển vương quốc; thủ lĩnh là hình ảnh đại diện, bắt đầu từ đảo hoang với trứng cổ; Rồng Mộc dẫn dắt vòng lặp đầu tiên. Hòn đảo mang cảm giác sinh sống, chăm sóc và phát triển lâu dài. Thế giới bên ngoài có khám phá, chiến đấu, liên minh, giao thương. Rồng là cá thể có danh tính, sinh học, gen, huyết thống, tiến hóa và vai trò, không phải quân tiêu hao.

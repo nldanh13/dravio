@@ -31,14 +31,14 @@ Giả định: mọi công trình kinh tế cùng cấp với nhà chính; ngư�
 | 5 | 5.570 | 8.350 | 4.630 | 3.720 | | 1.210 | 0,22 |
 | 8 | 9.170 | 13.800 | 7.630 | 6.100 | | 2.790 | 0,30 |
 | 10 | 12.800 | 38.300 (2 nông trại) | 10.600 | 8.500 | 528 | 4.870 | 0,38 |
-| 13 | 21.000 | 62.900 | 17.500 | 14.000 | 864 | 11.200 | 0,53 |
-| 15 | 29.200 | 87.600 | 24.300 | 19.500 | 1.200 | 19.500 | 0,67 |
-| 18 | 96.000 (2 mỏ) | 144.000 | 40.000 | 32.000 | 1.990 | 44.900 | 0,47 |
-| 20 | 134.000 | 201.000 | 55.700 | 44.600 | 2.780 | 78.200 | 0,58 |
-| 22 | 186.000 | 279.000 | 77.600 | 62.000 | 3.860 | 136.000 | 0,73 |
-| 24 | 259.000 | 389.000 | 108.000 | 86.400 | 5.400 | 237.000 | 0,92 |
+| 13 | 21.000 | 62.900 | 17.500 | 14.000 | 864 | 34.600 | 1,65 |
+| 15 | 29.200 | 87.600 | 24.300 | 19.500 | 1.200 | 96.400 | 3,30 |
+| 18 | 96.000 (2 mỏ) | 144.000 | 40.000 | 32.000 | 1.990 | 739.000 | 7,70 |
+| 20 | 134.000 | 201.000 | 55.700 | 44.600 | 2.780 | 1.320.000 | 9,87 |
+| 22 | 186.000 | 279.000 | 77.600 | 62.000 | 3.860 | 2.250.000 | 12,09 |
+| 24 | 259.000 | 389.000 | 108.000 | 86.400 | 5.400 | 4.280.000 | 16,51 |
 
-"Ngày vàng để nâng" chỉ tính tiền nâng nhà chính. Người chơi còn nâng 6–9 công trình khác (mỗi cái khoảng nửa giá nhà chính), nghiên cứu và lai giống, nên tổng thời gian thực mỗi cấp nhà chính khoảng **3–4 lần** cột này, **Định hướng DIR.05:** thời gian nâng nhà chính giờ là sàn cứng (5 phút → 30 ngày, tổng khoảng 180 ngày), dài hơn nhiều so với thời gian kiếm tài nguyên; simulator phải kiểm tra sink để tài nguyên dư không vượt ngưỡng bảo vệ quá lớn. D24.16 yêu cầu cân theo một ngày chơi thường: bảng này là đầu vào cho simulator D24.
+Giá nhà chính từ cấp 12 theo DIR.10 (gắn với thu nhập cửa sổ), xem [bảng gốc §2, §9](../Appendix/NUMBERS_BASELINE.md). "Ngày vàng để nâng" chỉ tính tiền nâng nhà chính. Người chơi còn nâng 6–9 công trình khác (mỗi cái khoảng nửa giá nhà chính), nghiên cứu và lai giống, nên tổng thời gian thực mỗi cấp nhà chính khoảng **3–4 lần** cột này, **Định hướng DIR.05:** thời gian nâng nhà chính giờ là sàn cứng (5 phút → 30 ngày, tổng khoảng 180 ngày), dài hơn nhiều so với thời gian kiếm tài nguyên; simulator phải kiểm tra sink để tài nguyên dư không vượt ngưỡng bảo vệ quá lớn. D24.16 yêu cầu cân theo một ngày chơi thường: bảng này là đầu vào cho simulator D24.
 
 ### 2.1 Phân bổ chi tiêu mục tiêu (người chơi đều đặn, thời đại III)
 | Hạng mục | Tỷ lệ thu nhập vàng + gỗ + đá |

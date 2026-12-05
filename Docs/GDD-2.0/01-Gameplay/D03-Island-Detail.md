@@ -14,7 +14,7 @@
 | 3 | 56 × 56 | +832 | Nhà chính 18 | 44.900 vàng, 35.900 gỗ, 26.900 đá, 897 tinh thể | 12 giờ | 1 |
 | 4 | 64 × 64 | +960 | Nhà chính 25 | 313.000 vàng, 250.000 gỗ, 188.000 đá, 6.260 tinh thể | 24 giờ | 1 |
 
-- Chi phí mỗi lần mở rộng bằng chi phí nâng nhà chính ở cấp vừa đạt (bảng gốc §2; cấp 25 dùng công thức `400 × 1,32^24`), để mở rộng là phần thưởng có giá trị nhưng không vượt mặt nhà chính.
+- Chi phí mỗi lần mở rộng bằng công thức gốc của nhà chính ở cấp vừa đạt: vàng `400 × 1,32^(n−1)`, gỗ 80%, đá 60% (không áp phần tăng giá cuối game DIR.10), để mở rộng là phần thưởng có giá trị nhưng không vượt mặt nhà chính.
 - Đang mở rộng: vùng mới hiện viền nhấp nháy nhẹ; vẫn xây và đặt trong vùng cũ bình thường.
 - Tâm và tọa độ cũ giữ nguyên (D03.04). Tọa độ lưu theo tâm: ô (0, 0) là tâm đảo, phạm vi từ −16..15 đến −32..31.
 

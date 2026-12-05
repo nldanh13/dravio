@@ -28,18 +28,18 @@
 - Cấp tối đa của mọi công trình không vượt cấp nhà chính (D04.10).
 
 ### 1.1 Chi phí nâng cấp (D24.11)
-`giá(cấp đích L) = giá cấp 1 × 1,32^(L−1)`; `thời gian(L) = thời gian cấp 1 × 1,25^(L−1)`. Chỉnh tay ở mốc, không áp máy móc cho tân thủ. Tổ rồng cấp 1 có sẵn; giá gốc dùng để nâng: 150 vàng, 150 thức ăn, 2 phút (đề xuất). Công trình tinh thể và kho tinh thể thêm tinh thể bằng 2% giá vàng từ cấp 2.
+**DIR.09:** từ cấp 2, mỗi cấp gồm **2 bậc**; bậc đầu cho nửa mức tăng của cấp, bậc sau hoàn tất cấp. Mỗi bậc: `giá = 0,55 × giá cấp 1 × 1,32^(L−1)`; `thời gian = max(thời gian cấp 1 × 1,25^(L−1), 8% thời gian nâng nhà chính ở cấp L)`. Bảng dưới là giá và thời gian **mỗi bậc**. Chỉnh tay ở mốc, không áp máy móc cho tân thủ. Tổ rồng cấp 1 có sẵn; giá gốc dùng để nâng: 150 vàng, 150 thức ăn, 2 phút (đề xuất). Công trình tinh thể và kho tinh thể thêm tinh thể bằng 2% giá vàng từ cấp 2.
 
-| Cấp đích | Nông trại: vàng | Học viện: vàng / gỗ / đá | Tổ rồng: vàng / thức ăn | Công trình tinh thể: vàng / đá | Thời gian (cấp 1 = 2 phút) | (cấp 1 = 5 phút) |
+| Cấp đích | Nông trại: vàng | Học viện: vàng / gỗ / đá | Tổ rồng: vàng / thức ăn | Công trình tinh thể: vàng / đá | Thời gian mỗi bậc (cấp 1 = 2 phút) | (cấp 1 = 5 phút) |
 |---:|---:|---|---|---|---|---|
-| 2 | 264 | 528 / 396 / 264 | 198 / 198 | 1.980 / 1.980 | 2 phút | 6 phút |
-| 5 | 607 | 1.210 / 911 / 607 | 455 / 455 | 4.550 / 4.550 | 5 phút | 12 phút |
-| 10 | 2.430 | 4.870 / 3.650 / 2.430 | 1.820 / 1.820 | 18.200 / 18.200 | 15 phút | 37 phút |
-| 15 | 9.750 | 19.500 / 14.600 / 9.750 | 7.310 / 7.310 | 73.100 / 73.100 | 45 phút | 1 giờ 54 phút |
-| 20 | 39.100 | 78.200 / 58.600 / 39.100 | 29.300 / 29.300 | 293.000 / 293.000 | 2 giờ 19 phút | 5 giờ 47 phút |
-| 25 | 157.000 | 313.000 / 235.000 / 157.000 | 117.000 / 117.000 | 1.170.000 / 1.170.000 | 7 giờ 4 phút | 17 giờ 39 phút |
+| 2 | 145 | 290 / 218 / 145 | 109 / 109 | 1.090 / 1.090 | 2 phút | 6 phút |
+| 5 | 334 | 668 / 501 / 334 | 250 / 250 | 2.500 / 2.500 | 5 phút | 12 phút |
+| 10 | 1.340 | 2.680 / 2.010 / 1.340 | 1.000 / 1.000 | 10.000 / 10.000 | 1 giờ 55 phút | 1 giờ 55 phút |
+| 15 | 5.360 | 10.700 / 8.040 / 5.360 | 4.020 / 4.020 | 40.200 / 40.200 | 11 giờ 31 phút | 11 giờ 31 phút |
+| 20 | 21.500 | 43.000 / 32.200 / 21.500 | 16.100 / 16.100 | 161.000 / 161.000 | 34 giờ 34 phút | 34 giờ 34 phút |
+| 25 | 86.100 | 172.000 / 129.000 / 86.100 | 64.600 / 64.600 | 646.000 / 646.000 | 2 ngày 9 giờ | 2 ngày 9 giờ |
 
-Nhà chính dùng bảng riêng (bảng gốc §2), thời gian 5 phút đến 30 ngày, tổng khoảng 180 ngày (D24.12, DIR.05). So với nhà chính, nâng công trình rẻ hơn khoảng một nửa và nhanh hơn nhiều, nên thợ thường bận với nhà chính ở cuối game.
+Nhà chính dùng bảng riêng (bảng gốc §2), thời gian 5 phút đến 30 ngày, tổng khoảng 180 ngày (D24.12, DIR.05). Thời gian mỗi bậc gắn 8% thời gian nâng nhà chính, nên với 8 công trình × 2 bậc, hai thợ còn lại bận khoảng 70–80% mỗi cửa sổ nhà chính (bảng gốc §9); không còn cảnh thợ rảnh hàng tuần.
 
 ---
 
@@ -94,7 +94,7 @@ Hiệu suất biên mỗi thợ thêm: 100/65/45/30/20% so với thợ đầu (D
 | Thời gian còn lại | 1 phút | 15 phút | 1 giờ | 3 giờ | 8 giờ | 24 giờ | 48 giờ |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Kim cương | 1 | 8 | 20 | 45 | 90 | 200 | 340 |
-Giữa các mốc thì nội suy tuyến tính, làm tròn lên. Mỗi lần dùng kim cương có hộp xác nhận nếu giá ≥ 50.
+Giữa các mốc thì nội suy tuyến tính, làm tròn lên. **DIR.11:** chỉ dùng kim cương để xong ngay khi thời gian còn lại ≤ 48 giờ, nên giá tối đa mỗi lần là 340 kim cương; còn dài hơn thì nút hiện "Xong ngay khi còn 48 giờ" và người chơi chờ hoặc dùng vật phẩm tăng tốc. Mỗi lần dùng kim cương có hộp xác nhận nếu giá ≥ 50.
 
 ### 3.3 Vật phẩm tăng tốc (dùng chung với nghiên cứu, D12.40)
 | Vật phẩm | Giảm | Nguồn chính |

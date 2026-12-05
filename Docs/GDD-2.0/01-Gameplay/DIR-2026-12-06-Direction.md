@@ -12,6 +12,10 @@
 | DIR.06 | Số nguyên tố mỗi rồng | A | Tối đa 3: 1 chủ đạo, 2 phụ |
 | DIR.07 | Kiếm tiền | C | Quyết định sau |
 | DIR.08 | Chi phí máy chủ | B | Cho phép Supabase Pro khoảng 25 USD/tháng từ beta |
+| DIR.09 | Thợ rảnh cuối game (vòng 2) | Đề xuất | Mỗi cấp công trình 2 bậc; thời gian bậc gắn 8% thời gian nâng nhà chính |
+| DIR.10 | Tài nguyên dư cuối game (vòng 2) | Đề xuất | Giá nhà chính từ cấp 11 gắn với thu nhập cửa sổ |
+| DIR.11 | Tăng tốc thời gian dài (vòng 2) | Đề xuất | Kim cương chỉ xong ngay khi còn ≤ 48 giờ |
+| DIR.12 | PvE hết nội dung (vòng 2) | Đề xuất | Thêm Tháp Thử thách lặp vô hạn, trần thưởng ngày |
 
 ---
 
@@ -78,3 +82,35 @@ Không đổi D13/D14: thắng cướp tối đa 10% phần vượt ngưỡng b�
 - Từ beta: được phép nâng project Seoul lên **gói Pro (khoảng 25 USD/tháng)**, bật giới hạn chi tiêu (spend cap) để không phát sinh vượt mức. Chi phí ngoài gói Pro vẫn phải duyệt riêng.
 - Gate tải (D24) đo trên gói Pro cho beta; PvP/market vẫn tắt nếu gói Pro không đạt.
 - Thay D23.01 và các gate "không trả phí" trong D24.
+
+---
+
+# Vòng 2 (2026-12-06): người dùng duyệt "làm theo đề xuất"
+
+Sinh ra từ nhịp 6 tháng (DIR.05). Kiểm tra bằng [bảng gốc §9](../Appendix/NUMBERS_BASELINE.md).
+
+## DIR.09 — Mỗi cấp công trình gồm 2 bậc
+- Từ cấp 2, mỗi cấp công trình được nâng qua **2 bậc**. Bậc đầu cho nửa mức tăng của cấp (sản lượng, ngưỡng bảo vệ, hiệu ứng tính theo `cấp − 0,5`); bậc sau hoàn tất cấp. Giữ D04.10: cấp công trình không vượt cấp nhà chính.
+- Giá mỗi bậc = 55% giá cấp cũ (2 bậc ≈ 110% giá một cấp cũ).
+- Thời gian mỗi bậc = `max(công thức cũ, 8% thời gian nâng nhà chính ở cấp đó)`. Ví dụ ở nhà chính 20 (cửa sổ 18 ngày): mỗi bậc khoảng 35 giờ.
+- Kết quả: hai thợ ngoài thợ nâng nhà chính bận khoảng 70–80% mỗi cửa sổ, mỗi phiên 5–10 phút có bậc mới để xếp hàng (DIR.03).
+- UI: thẻ công trình hiện "Cấp 12 · bậc 1/2"; thanh tiến độ cấp chia đôi.
+- Kiểm thử: không nâng bậc vượt cấp nhà chính; hủy bậc hoàn 50% đúng bậc đó; chỉ số ở bậc 1/2 bằng công thức `cấp − 0,5`.
+
+## DIR.10 — Giá nhà chính cuối game gắn với thu nhập
+- Từ cấp 11, mỗi tài nguyên của giá nâng nhà chính lấy giá trị lớn hơn giữa công thức cũ và `α(n) × thu nhập cả cửa sổ` của tài nguyên đó, với `α(n) = 0,55 × min(1, (n−10)/4)` (tăng dần từ 0 ở cấp 10 lên 0,55 ở cấp 14).
+- Mục tiêu: cuối game phần dư trước nghiên cứu khoảng 1× ngưỡng bảo vệ thay vì khoảng 5×; nghiên cứu thời đại IV–V hút phần còn lại. Người chơi giữ tài nguyên chủ yếu trong ngưỡng, giảm rủi ro bị cướp (DIR.02).
+- Giữa game (11–17) hơi thiếu vàng/đá: chờ thêm khoảng 1–2 ngày mỗi cấp hoặc bù bằng khai thác, nhiệm vụ, PvE.
+- Chi phí mở rộng đảo vẫn dùng công thức cũ, không áp phần tăng này.
+
+## DIR.11 — Kim cương chỉ xong ngay khi còn ≤ 48 giờ
+- Giữ bảng giá D04-Detail §3.2 đến 48 giờ (tối đa 340 kim cương mỗi lần). Việc còn hơn 48 giờ không bấm xong ngay được; nút hiện "Xong ngay khi còn 48 giờ".
+- Vật phẩm tăng tốc vẫn dùng bất kỳ lúc nào.
+- Mục đích: người nạp tiền rút ngắn tối đa khoảng 2 ngày mỗi cấp nhà chính, giữ mục tiêu 6 tháng có ý nghĩa cho mọi người chơi. Mô hình kiếm tiền vẫn quyết định sau (DIR.07).
+
+## DIR.12 — Tháp Thử thách (PvE lặp)
+- Mở sau khi hoàn thành chuỗi PvE quanh đảo (DIR.04). Tầng không giới hạn; sức mạnh địch tăng 5% mỗi tầng, cứ 10 tầng thêm một cơ chế mới (khiên, khống chế, kháng nguyên tố).
+- Dùng engine một lần gọi (DIR.01); mỗi tầng 30–90 giây thời gian trận.
+- Thưởng: lần đầu qua mỗi tầng có thưởng cố định (EXP rồng, tài nguyên, sách kỹ năng, mảnh Tinh hoa). Mỗi ngày nhận thưởng tối đa **5 trận thắng**; đánh thêm vẫn được nhưng không có thưởng. Tầng cao nhất đạt được mở rương tuần.
+- Không bảng xếp hạng ở bản đầu; không ảnh hưởng PvP.
+- Kiểm thử: không nhận thưởng lần đầu hai lần cho cùng tầng; trần 5 trận/ngày đúng theo giờ máy chủ; retry không cộng thưởng.
