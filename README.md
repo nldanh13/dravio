@@ -1,49 +1,10 @@
-# Dravio
+# Dravio — Game Design Document
 
-> Different Worlds. Connected by Life. — Những thế giới khác nhau, kết nối bằng sự sống.
+Kho tài liệu thiết kế Dravio, bản GDD 2.0.
 
-Cozy Dragon Ecosystem & Sanctuary Simulation: mô phỏng hệ sinh thái rồng, di truyền, chăm sóc, cứu hộ, bảo tồn và kết nối cộng đồng. Chơi đơn offline-first; Web → Steam → Android/iOS trên cùng một lõi.
+- [Mục lục GDD 2.0](Docs/GDD-2.0/README.md)
+- [Thiết kế tổng thể](Docs/GDD-2.0/MASTER_GDD.md)
+- [Sổ quyết định](Docs/GDD-2.0/DESIGN_DECISIONS.md)
+- [Nhật ký thay đổi](Docs/GDD-2.0/CHANGELOG.md)
 
-Tài liệu thiết kế nguồn: [`docs/gdd/Dravio_GDD_3.1.docx`](docs/gdd/Dravio_GDD_3.1.docx). Lộ trình và hiện trạng: [`docs/ROADMAP.md`](docs/ROADMAP.md). Quyết định G0: [`docs/adr/0003-g0-decisions.md`](docs/adr/0003-g0-decisions.md), [`docs/g0/`](docs/g0/).
-
-## Trạng thái
-
-Giai đoạn **G1 — Vertical slice** (xem [`docs/ROADMAP.md`](docs/ROADMAP.md)). Đã có: engine thuần TypeScript (16 loài, sinh học G0, suitability, di truyền P0, kinh tế, RNG/clock), `GameState` + command bus, save IndexedDB (Dravio Save Schema v4, 2 backup, import/export checksum, migration), zone Khởi Nguyên với 3 microhabitat và mở khóa theo khám phá, quy tắc thời gian online/offline theo vòng đời trang, chống ghi đè save giữa nhiều tab, world graph dữ liệu. Cảnh 2.5D Canvas của Khu Khởi Nguyên: rồng sống theo FSM và steering, thả thức ăn, chọn, vuốt ve, đổi tên (G1 PR4); nền sinh cảnh còn tạm thời, chờ asset của AI 2. Hướng dẫn ba sinh cảnh TUT_01–TUT_08 với hồ sơ sinh học, khảo sát sinh cảnh, gói Starter Sproutling và hai thành tựu đầu (G1 PR5, ADR 0013). Chưa có ca chăm sóc (PR6), hộ chiếu (PR7). Kiểm thử trình duyệt: Chromium headless trên Linux; **Windows + Chromium trên thiết bị thật chưa kiểm thử**.
-
-## Lệnh
-
-| Lệnh | Mô tả |
-| --- | --- |
-| `npm run dev` | Chạy Vite dev server |
-| `npm run build` | Typecheck + build production vào `dist/` |
-| `npm run typecheck` | `tsc` strict |
-| `npm run lint` | ESLint |
-| `npm test` | Vitest (domain invariants) |
-
-Các lệnh mục tiêu khác trong GDD (`test:e2e`, `simulate:economy`, `cap:sync`, `electron:*`) sẽ được thêm khi tới epic tương ứng.
-
-## Cấu trúc
-
-```
-src/
-  types/        hợp đồng kiểu dữ liệu (Phụ lục C), GameState
-  data/         catalog bất biến: loài, sinh học G0, locus, gói, nâng cấp, chăm sóc, mở khóa sinh cảnh, world graph
-  engine/
-    core/       RNG có seed, clock, command bus, lỗi có kiểu, domain events, validate runtime
-    genetics/   allele, kiểu hình, luật tương thích, preview/roll lai
-    economy/    tốc độ vàng, giá bán, biến thể + pity, gói trứng
-    world/      suitability, zone, bố trí, ngân sách sản xuất, mở khóa sinh cảnh
-    biology/    bond (vuốt ve)
-    inventory/  tên rồng
-    progression/ tăng trưởng, stage
-  persistence/  envelope + checksum, migration, IndexedDB 3 slot, autosave, import/export
-  platform/     GameSession (nối engine + save cho trình duyệt), vòng đời trang, khóa người ghi
-  rendering/    thế giới sống (FSM, steering), Canvas 2.5D, hợp đồng asset cho AI 2
-  ui/           React: cảnh thế giới, zone, save
-  i18n/         VI/EN cùng bộ key
-tests/unit/     test các bất biến domain
-tests/fixtures/ save thật của schema cũ cho test migration
-docs/           GDD, roadmap, ADR
-```
-
-Nguyên tắc: engine thuần, UI chỉ gửi lệnh/đọc kết quả; không `Math.random` trong engine; không hardcode chuỗi hiển thị; giá trị dẫn xuất (stage, kiểu hình, vàng/s) không lưu trong save.
+Bộ GDD được chuyển nguyên trạng từ `nldanh13/dravio-unity`, snapshot `ffd91fe43cbc26254219f1ff5e23be882b18391b`. Repo này dành cho tài liệu thiết kế; mã nguồn cũ lưu trong lịch sử Git và nhánh `backup/pre-gdd-migration-2026-12-05`.
