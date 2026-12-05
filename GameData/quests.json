@@ -1,0 +1,1423 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "Q_SPEC_DRG004",
+      "name": "Khám phá Rồng Rêu",
+      "kind": "once",
+      "unlock_hq": 2,
+      "event": "hq_reached",
+      "target": 2,
+      "reward": {
+        "egg_species": "DRG004"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG005",
+      "name": "Khám phá Rồng Ngọc",
+      "kind": "once",
+      "unlock_hq": 3,
+      "event": "hq_reached",
+      "target": 3,
+      "reward": {
+        "egg_species": "DRG005"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG006",
+      "name": "Khám phá Rồng Gió",
+      "kind": "once",
+      "unlock_hq": 3,
+      "event": "hq_reached",
+      "target": 3,
+      "reward": {
+        "egg_species": "DRG006"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG007",
+      "name": "Khám phá Rồng Tàn Tro",
+      "kind": "once",
+      "unlock_hq": 4,
+      "event": "hq_reached",
+      "target": 4,
+      "reward": {
+        "egg_species": "DRG007"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG008",
+      "name": "Khám phá Rồng Sét",
+      "kind": "once",
+      "unlock_hq": 5,
+      "event": "hq_reached",
+      "target": 5,
+      "reward": {
+        "egg_species": "DRG008"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG009",
+      "name": "Khám phá Rồng Băng",
+      "kind": "once",
+      "unlock_hq": 6,
+      "event": "hq_reached",
+      "target": 6,
+      "reward": {
+        "egg_species": "DRG009"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG010",
+      "name": "Khám phá Rồng Dạ Vũ",
+      "kind": "once",
+      "unlock_hq": 8,
+      "event": "hq_reached",
+      "target": 8,
+      "reward": {
+        "egg_species": "DRG010"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG011",
+      "name": "Khám phá Rồng Đá",
+      "kind": "once",
+      "unlock_hq": 2,
+      "event": "hq_reached",
+      "target": 2,
+      "reward": {
+        "egg_species": "DRG011"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG012",
+      "name": "Khám phá Rồng Cát",
+      "kind": "once",
+      "unlock_hq": 4,
+      "event": "hq_reached",
+      "target": 4,
+      "reward": {
+        "egg_species": "DRG012"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG013",
+      "name": "Khám phá Rồng Than Đá",
+      "kind": "once",
+      "unlock_hq": 5,
+      "event": "hq_reached",
+      "target": 5,
+      "reward": {
+        "egg_species": "DRG013"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG014",
+      "name": "Khám phá Rồng Tinh Thạch",
+      "kind": "once",
+      "unlock_hq": 10,
+      "event": "hq_reached",
+      "target": 10,
+      "reward": {
+        "egg_species": "DRG014"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG015",
+      "name": "Khám phá Rồng Nham",
+      "kind": "once",
+      "unlock_hq": 13,
+      "event": "hq_reached",
+      "target": 13,
+      "reward": {
+        "egg_species": "DRG015"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG016",
+      "name": "Khám phá Rồng San Hô",
+      "kind": "once",
+      "unlock_hq": 3,
+      "event": "hq_reached",
+      "target": 3,
+      "reward": {
+        "egg_species": "DRG016"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG017",
+      "name": "Khám phá Rồng Bùn",
+      "kind": "once",
+      "unlock_hq": 5,
+      "event": "hq_reached",
+      "target": 5,
+      "reward": {
+        "egg_species": "DRG017"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG018",
+      "name": "Khám phá Rồng Sóng",
+      "kind": "once",
+      "unlock_hq": 7,
+      "event": "hq_reached",
+      "target": 7,
+      "reward": {
+        "egg_species": "DRG018"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG019",
+      "name": "Khám phá Rồng Hàn Hải",
+      "kind": "once",
+      "unlock_hq": 11,
+      "event": "hq_reached",
+      "target": 11,
+      "reward": {
+        "egg_species": "DRG019"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG020",
+      "name": "Khám phá Rồng Hải Uyên",
+      "kind": "once",
+      "unlock_hq": 15,
+      "event": "hq_reached",
+      "target": 15,
+      "reward": {
+        "egg_species": "DRG020"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG021",
+      "name": "Khám phá Rồng Mây",
+      "kind": "once",
+      "unlock_hq": 4,
+      "event": "hq_reached",
+      "target": 4,
+      "reward": {
+        "egg_species": "DRG021"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG022",
+      "name": "Khám phá Rồng Lân Quang",
+      "kind": "once",
+      "unlock_hq": 6,
+      "event": "hq_reached",
+      "target": 6,
+      "reward": {
+        "egg_species": "DRG022"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG023",
+      "name": "Khám phá Rồng Trúc",
+      "kind": "once",
+      "unlock_hq": 8,
+      "event": "hq_reached",
+      "target": 8,
+      "reward": {
+        "egg_species": "DRG023"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG024",
+      "name": "Khám phá Rồng Ngân Lôi",
+      "kind": "once",
+      "unlock_hq": 12,
+      "event": "hq_reached",
+      "target": 12,
+      "reward": {
+        "egg_species": "DRG024"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG025",
+      "name": "Khám phá Rồng Huyền Dạ",
+      "kind": "once",
+      "unlock_hq": 18,
+      "event": "hq_reached",
+      "target": 18,
+      "reward": {
+        "egg_species": "DRG025"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG026",
+      "name": "Khám phá Rồng Lông Mềm",
+      "kind": "once",
+      "unlock_hq": 3,
+      "event": "hq_reached",
+      "target": 3,
+      "reward": {
+        "egg_species": "DRG026"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG027",
+      "name": "Khám phá Rồng Tuyết",
+      "kind": "once",
+      "unlock_hq": 6,
+      "event": "hq_reached",
+      "target": 6,
+      "reward": {
+        "egg_species": "DRG027"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG028",
+      "name": "Khám phá Rồng Bình Minh",
+      "kind": "once",
+      "unlock_hq": 9,
+      "event": "hq_reached",
+      "target": 9,
+      "reward": {
+        "egg_species": "DRG028"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG029",
+      "name": "Khám phá Rồng Vũ Bão",
+      "kind": "once",
+      "unlock_hq": 14,
+      "event": "hq_reached",
+      "target": 14,
+      "reward": {
+        "egg_species": "DRG029"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG030",
+      "name": "Khám phá Rồng Nhật Miện",
+      "kind": "once",
+      "unlock_hq": 20,
+      "event": "hq_reached",
+      "target": 20,
+      "reward": {
+        "egg_species": "DRG030"
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK001",
+      "name": "Bí quyết Hơi thở rực",
+      "kind": "once",
+      "unlock_hq": 1,
+      "event": "pve_first_clear_count",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT101": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK002",
+      "name": "Bí quyết Vảy cứng",
+      "kind": "once",
+      "unlock_hq": 1,
+      "event": "pve_first_clear_count",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT102": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK003",
+      "name": "Bí quyết Tiếng gầm",
+      "kind": "once",
+      "unlock_hq": 1,
+      "event": "pve_first_clear_count",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT103": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK004",
+      "name": "Bí quyết Nhựa sống",
+      "kind": "once",
+      "unlock_hq": 2,
+      "event": "pve_first_clear_count",
+      "target": 2,
+      "reward": {
+        "items": {
+          "IT104": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK005",
+      "name": "Bí quyết Phản đòn",
+      "kind": "once",
+      "unlock_hq": 2,
+      "event": "pve_first_clear_count",
+      "target": 2,
+      "reward": {
+        "items": {
+          "IT105": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK006",
+      "name": "Bí quyết Cần mẫn",
+      "kind": "once",
+      "unlock_hq": 2,
+      "event": "pve_first_clear_count",
+      "target": 2,
+      "reward": {
+        "items": {
+          "IT106": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK007",
+      "name": "Bí quyết Tay thợ",
+      "kind": "once",
+      "unlock_hq": 3,
+      "event": "pve_first_clear_count",
+      "target": 3,
+      "reward": {
+        "items": {
+          "IT107": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK008",
+      "name": "Bí quyết Lưng rộng",
+      "kind": "once",
+      "unlock_hq": 3,
+      "event": "pve_first_clear_count",
+      "target": 3,
+      "reward": {
+        "items": {
+          "IT108": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK009",
+      "name": "Bí quyết Vuốt xé",
+      "kind": "once",
+      "unlock_hq": 3,
+      "event": "pve_first_clear_count",
+      "target": 3,
+      "reward": {
+        "items": {
+          "IT109": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK010",
+      "name": "Bí quyết Húc sừng",
+      "kind": "once",
+      "unlock_hq": 4,
+      "event": "pve_first_clear_count",
+      "target": 4,
+      "reward": {
+        "items": {
+          "IT110": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK011",
+      "name": "Bí quyết Quật đuôi",
+      "kind": "once",
+      "unlock_hq": 4,
+      "event": "pve_first_clear_count",
+      "target": 4,
+      "reward": {
+        "items": {
+          "IT111": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK012",
+      "name": "Bí quyết Nanh sắc",
+      "kind": "once",
+      "unlock_hq": 4,
+      "event": "pve_first_clear_count",
+      "target": 4,
+      "reward": {
+        "items": {
+          "IT112": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK013",
+      "name": "Bí quyết Đâm bổ",
+      "kind": "once",
+      "unlock_hq": 5,
+      "event": "pve_first_clear_count",
+      "target": 5,
+      "reward": {
+        "items": {
+          "IT113": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK014",
+      "name": "Bí quyết Chém cánh",
+      "kind": "once",
+      "unlock_hq": 5,
+      "event": "pve_first_clear_count",
+      "target": 5,
+      "reward": {
+        "items": {
+          "IT114": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK015",
+      "name": "Bí quyết Đòn xuyên",
+      "kind": "once",
+      "unlock_hq": 5,
+      "event": "pve_first_clear_count",
+      "target": 5,
+      "reward": {
+        "items": {
+          "IT115": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK016",
+      "name": "Bí quyết Móng xoáy",
+      "kind": "once",
+      "unlock_hq": 6,
+      "event": "pve_first_clear_count",
+      "target": 6,
+      "reward": {
+        "items": {
+          "IT116": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK017",
+      "name": "Bí quyết Đòn phản kích",
+      "kind": "once",
+      "unlock_hq": 6,
+      "event": "pve_first_clear_count",
+      "target": 6,
+      "reward": {
+        "items": {
+          "IT117": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK018",
+      "name": "Bí quyết Cắn chớp",
+      "kind": "once",
+      "unlock_hq": 6,
+      "event": "pve_first_clear_count",
+      "target": 6,
+      "reward": {
+        "items": {
+          "IT118": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK019",
+      "name": "Bí quyết Vẫy cánh",
+      "kind": "once",
+      "unlock_hq": 7,
+      "event": "pve_first_clear_count",
+      "target": 7,
+      "reward": {
+        "items": {
+          "IT119": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK020",
+      "name": "Bí quyết Địa chấn",
+      "kind": "once",
+      "unlock_hq": 7,
+      "event": "pve_first_clear_count",
+      "target": 7,
+      "reward": {
+        "items": {
+          "IT120": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK021",
+      "name": "Bí quyết Sóng xung kích",
+      "kind": "once",
+      "unlock_hq": 7,
+      "event": "pve_first_clear_count",
+      "target": 7,
+      "reward": {
+        "items": {
+          "IT121": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK022",
+      "name": "Bí quyết Vòng móng",
+      "kind": "once",
+      "unlock_hq": 8,
+      "event": "pve_first_clear_count",
+      "target": 8,
+      "reward": {
+        "items": {
+          "IT122": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK023",
+      "name": "Bí quyết Mưa gai",
+      "kind": "once",
+      "unlock_hq": 8,
+      "event": "pve_first_clear_count",
+      "target": 8,
+      "reward": {
+        "items": {
+          "IT123": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK024",
+      "name": "Bí quyết Lốc bụi",
+      "kind": "once",
+      "unlock_hq": 8,
+      "event": "pve_first_clear_count",
+      "target": 8,
+      "reward": {
+        "items": {
+          "IT124": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK025",
+      "name": "Bí quyết Dậm đất",
+      "kind": "once",
+      "unlock_hq": 9,
+      "event": "pve_first_clear_count",
+      "target": 9,
+      "reward": {
+        "items": {
+          "IT125": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK026",
+      "name": "Bí quyết Cung đuôi",
+      "kind": "once",
+      "unlock_hq": 9,
+      "event": "pve_first_clear_count",
+      "target": 9,
+      "reward": {
+        "items": {
+          "IT126": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK027",
+      "name": "Bí quyết Hồi sức",
+      "kind": "once",
+      "unlock_hq": 9,
+      "event": "pve_first_clear_count",
+      "target": 9,
+      "reward": {
+        "items": {
+          "IT127": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK028",
+      "name": "Bí quyết Tiếp sức",
+      "kind": "once",
+      "unlock_hq": 10,
+      "event": "pve_first_clear_count",
+      "target": 10,
+      "reward": {
+        "items": {
+          "IT128": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK029",
+      "name": "Bí quyết Dưỡng thương",
+      "kind": "once",
+      "unlock_hq": 10,
+      "event": "pve_first_clear_count",
+      "target": 10,
+      "reward": {
+        "items": {
+          "IT129": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK030",
+      "name": "Bí quyết Khúc hồi sinh",
+      "kind": "once",
+      "unlock_hq": 10,
+      "event": "pve_first_clear_count",
+      "target": 10,
+      "reward": {
+        "items": {
+          "IT130": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK031",
+      "name": "Bí quyết Lá chắn",
+      "kind": "once",
+      "unlock_hq": 11,
+      "event": "pve_first_clear_count",
+      "target": 11,
+      "reward": {
+        "items": {
+          "IT131": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK032",
+      "name": "Bí quyết Vòm bảo hộ",
+      "kind": "once",
+      "unlock_hq": 11,
+      "event": "pve_first_clear_count",
+      "target": 11,
+      "reward": {
+        "items": {
+          "IT132": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK033",
+      "name": "Bí quyết Giáp linh",
+      "kind": "once",
+      "unlock_hq": 11,
+      "event": "pve_first_clear_count",
+      "target": 11,
+      "reward": {
+        "items": {
+          "IT133": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK034",
+      "name": "Bí quyết Màng che",
+      "kind": "once",
+      "unlock_hq": 12,
+      "event": "pve_first_clear_count",
+      "target": 12,
+      "reward": {
+        "items": {
+          "IT134": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK035",
+      "name": "Bí quyết Áp chế",
+      "kind": "once",
+      "unlock_hq": 12,
+      "event": "pve_first_clear_count",
+      "target": 12,
+      "reward": {
+        "items": {
+          "IT135": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK036",
+      "name": "Bí quyết Ghìm chân",
+      "kind": "once",
+      "unlock_hq": 12,
+      "event": "pve_first_clear_count",
+      "target": 12,
+      "reward": {
+        "items": {
+          "IT136": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK037",
+      "name": "Bí quyết Quét chân",
+      "kind": "once",
+      "unlock_hq": 13,
+      "event": "pve_first_clear_count",
+      "target": 13,
+      "reward": {
+        "items": {
+          "IT137": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK038",
+      "name": "Bí quyết Tiếng rít",
+      "kind": "once",
+      "unlock_hq": 13,
+      "event": "pve_first_clear_count",
+      "target": 13,
+      "reward": {
+        "items": {
+          "IT138": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK039",
+      "name": "Bí quyết Móng cứng",
+      "kind": "once",
+      "unlock_hq": 13,
+      "event": "pve_first_clear_count",
+      "target": 13,
+      "reward": {
+        "items": {
+          "IT139": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK040",
+      "name": "Bí quyết Hơi thở sâu",
+      "kind": "once",
+      "unlock_hq": 14,
+      "event": "pve_first_clear_count",
+      "target": 14,
+      "reward": {
+        "items": {
+          "IT140": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK041",
+      "name": "Bí quyết Tinh chuẩn",
+      "kind": "once",
+      "unlock_hq": 14,
+      "event": "pve_first_clear_count",
+      "target": 14,
+      "reward": {
+        "items": {
+          "IT141": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK042",
+      "name": "Bí quyết Sức bật",
+      "kind": "once",
+      "unlock_hq": 14,
+      "event": "pve_first_clear_count",
+      "target": 14,
+      "reward": {
+        "items": {
+          "IT142": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK043",
+      "name": "Bí quyết Thể lực",
+      "kind": "once",
+      "unlock_hq": 15,
+      "event": "pve_first_clear_count",
+      "target": 15,
+      "reward": {
+        "items": {
+          "IT143": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK044",
+      "name": "Bí quyết Huyết mạch bền",
+      "kind": "once",
+      "unlock_hq": 15,
+      "event": "pve_first_clear_count",
+      "target": 15,
+      "reward": {
+        "items": {
+          "IT144": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK045",
+      "name": "Bí quyết Tim khỏe",
+      "kind": "once",
+      "unlock_hq": 15,
+      "event": "pve_first_clear_count",
+      "target": 15,
+      "reward": {
+        "items": {
+          "IT145": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK046",
+      "name": "Bí quyết Da dày",
+      "kind": "once",
+      "unlock_hq": 16,
+      "event": "pve_first_clear_count",
+      "target": 16,
+      "reward": {
+        "items": {
+          "IT146": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK047",
+      "name": "Bí quyết Nhanh nhẹn",
+      "kind": "once",
+      "unlock_hq": 16,
+      "event": "pve_first_clear_count",
+      "target": 16,
+      "reward": {
+        "items": {
+          "IT147": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK048",
+      "name": "Bí quyết Bước nhẹ",
+      "kind": "once",
+      "unlock_hq": 16,
+      "event": "pve_first_clear_count",
+      "target": 16,
+      "reward": {
+        "items": {
+          "IT148": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK049",
+      "name": "Bí quyết Sải cánh",
+      "kind": "once",
+      "unlock_hq": 17,
+      "event": "pve_first_clear_count",
+      "target": 17,
+      "reward": {
+        "items": {
+          "IT149": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK050",
+      "name": "Bí quyết Phản xạ",
+      "kind": "once",
+      "unlock_hq": 17,
+      "event": "pve_first_clear_count",
+      "target": 17,
+      "reward": {
+        "items": {
+          "IT150": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK051",
+      "name": "Bí quyết Hồi phục khi nguy",
+      "kind": "once",
+      "unlock_hq": 17,
+      "event": "pve_first_clear_count",
+      "target": 17,
+      "reward": {
+        "items": {
+          "IT151": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK052",
+      "name": "Bí quyết Sức sống",
+      "kind": "once",
+      "unlock_hq": 18,
+      "event": "pve_first_clear_count",
+      "target": 18,
+      "reward": {
+        "items": {
+          "IT152": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK053",
+      "name": "Bí quyết Bền bỉ",
+      "kind": "once",
+      "unlock_hq": 18,
+      "event": "pve_first_clear_count",
+      "target": 18,
+      "reward": {
+        "items": {
+          "IT153": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK054",
+      "name": "Bí quyết Giữ nhịp",
+      "kind": "once",
+      "unlock_hq": 18,
+      "event": "pve_first_clear_count",
+      "target": 18,
+      "reward": {
+        "items": {
+          "IT154": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK055",
+      "name": "Bí quyết Đào sâu",
+      "kind": "once",
+      "unlock_hq": 19,
+      "event": "pve_first_clear_count",
+      "target": 19,
+      "reward": {
+        "items": {
+          "IT155": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK056",
+      "name": "Bí quyết Tìm mạch",
+      "kind": "once",
+      "unlock_hq": 19,
+      "event": "pve_first_clear_count",
+      "target": 19,
+      "reward": {
+        "items": {
+          "IT156": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK057",
+      "name": "Bí quyết Thu gom",
+      "kind": "once",
+      "unlock_hq": 19,
+      "event": "pve_first_clear_count",
+      "target": 19,
+      "reward": {
+        "items": {
+          "IT157": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK058",
+      "name": "Bí quyết Khai thác khéo",
+      "kind": "once",
+      "unlock_hq": 20,
+      "event": "pve_first_clear_count",
+      "target": 20,
+      "reward": {
+        "items": {
+          "IT158": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK059",
+      "name": "Bí quyết Thanh tẩy",
+      "kind": "once",
+      "unlock_hq": 20,
+      "event": "pve_first_clear_count",
+      "target": 20,
+      "reward": {
+        "items": {
+          "IT159": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK060",
+      "name": "Bí quyết Gột rửa",
+      "kind": "once",
+      "unlock_hq": 20,
+      "event": "pve_first_clear_count",
+      "target": 20,
+      "reward": {
+        "items": {
+          "IT160": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK061",
+      "name": "Bí quyết Trấn an",
+      "kind": "once",
+      "unlock_hq": 21,
+      "event": "pve_first_clear_count",
+      "target": 20,
+      "reward": {
+        "items": {
+          "IT161": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SK_SK062",
+      "name": "Bí quyết Xua nhiễu",
+      "kind": "once",
+      "unlock_hq": 21,
+      "event": "pve_first_clear_count",
+      "target": 20,
+      "reward": {
+        "items": {
+          "IT162": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "QDAY001",
+      "name": "Thu hoạch",
+      "kind": "daily",
+      "unlock_hq": 1,
+      "event": "harvest_count",
+      "target": 3,
+      "reward": {
+        "gold": 100
+      },
+      "claim_once_per_utc_day": true,
+      "feature": "P2"
+    },
+    {
+      "id": "QDAY002",
+      "name": "Chăm sóc",
+      "kind": "daily",
+      "unlock_hq": 1,
+      "event": "feed_count",
+      "target": 2,
+      "reward": {
+        "food": 100
+      },
+      "claim_once_per_utc_day": true,
+      "feature": "P2"
+    },
+    {
+      "id": "QDAY003",
+      "name": "Công trình",
+      "kind": "daily",
+      "unlock_hq": 1,
+      "event": "building_start",
+      "target": 1,
+      "reward": {
+        "wood": 100
+      },
+      "claim_once_per_utc_day": true,
+      "feature": "P2"
+    },
+    {
+      "id": "QDAY004",
+      "name": "Chiến thắng",
+      "kind": "daily",
+      "unlock_hq": 2,
+      "event": "pve_win",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT005": 1
+        }
+      },
+      "claim_once_per_utc_day": true,
+      "feature": "P2"
+    },
+    {
+      "id": "QDAY005",
+      "name": "Ấp trứng",
+      "kind": "daily",
+      "unlock_hq": 3,
+      "event": "hatch",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT003": 1
+        }
+      },
+      "claim_once_per_utc_day": true,
+      "feature": "P2"
+    },
+    {
+      "id": "QDAY006",
+      "name": "Lai tạo",
+      "kind": "daily",
+      "unlock_hq": 3,
+      "event": "breed_start",
+      "target": 1,
+      "reward": {
+        "food": 200
+      },
+      "claim_once_per_utc_day": true,
+      "feature": "P2"
+    },
+    {
+      "id": "QDAY007",
+      "name": "Nâng cấp kỹ năng",
+      "kind": "daily",
+      "unlock_hq": 1,
+      "event": "skill_upgrade",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT005": 1
+        }
+      },
+      "claim_once_per_utc_day": true,
+      "feature": "P2"
+    },
+    {
+      "id": "QDAY008",
+      "name": "Giao việc",
+      "kind": "daily",
+      "unlock_hq": 1,
+      "event": "assign_work",
+      "target": 2,
+      "reward": {
+        "gold": 100
+      },
+      "claim_once_per_utc_day": true,
+      "feature": "P2"
+    },
+    {
+      "id": "QDAY009",
+      "name": "Dọn đảo",
+      "kind": "daily",
+      "unlock_hq": 1,
+      "event": "clear_obstacle",
+      "target": 1,
+      "reward": {
+        "wood": 50
+      },
+      "claim_once_per_utc_day": true,
+      "feature": "P2"
+    },
+    {
+      "id": "QDAY010",
+      "name": "Hoàn thành xây",
+      "kind": "daily",
+      "unlock_hq": 1,
+      "event": "building_complete",
+      "target": 1,
+      "reward": {
+        "stone": 100
+      },
+      "claim_once_per_utc_day": true,
+      "feature": "P2"
+    }
+  ]
+}

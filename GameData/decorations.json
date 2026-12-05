@@ -1,0 +1,456 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "DEC001",
+      "name": "Đá cuội",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 1,
+      "cost": {
+        "gold": 100
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_1",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC002",
+      "name": "Bụi hoa",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 1,
+      "cost": {
+        "gold": 150
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_2",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC003",
+      "name": "Cây non",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 2,
+      "cost": {
+        "gold": 200
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_3",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC004",
+      "name": "Cây cổ",
+      "footprint": [
+        2,
+        2
+      ],
+      "unlock_hq": 2,
+      "cost": {
+        "gold": 250
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_4",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC005",
+      "name": "Ghế gỗ",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 3,
+      "cost": {
+        "gold": 300
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_5",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC006",
+      "name": "Đèn đá",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 3,
+      "cost": {
+        "gold": 350
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_6",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC007",
+      "name": "Đèn lồng",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 4,
+      "cost": {
+        "gold": 400
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_7",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC008",
+      "name": "Tượng rồng",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 4,
+      "cost": {
+        "gold": 450
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_8",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC009",
+      "name": "Đài nước",
+      "footprint": [
+        2,
+        2
+      ],
+      "unlock_hq": 5,
+      "cost": {
+        "gold": 500
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_9",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC010",
+      "name": "Bồn hoa",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 5,
+      "cost": {
+        "gold": 550
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_10",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC011",
+      "name": "Cỏ lau",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 6,
+      "cost": {
+        "gold": 600
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_11",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC012",
+      "name": "Giỏ hoa",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 6,
+      "cost": {
+        "gold": 650
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_12",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC013",
+      "name": "Cờ vương quốc",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 7,
+      "cost": {
+        "gold": 700
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_13",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC014",
+      "name": "Cột đá",
+      "footprint": [
+        2,
+        2
+      ],
+      "unlock_hq": 7,
+      "cost": {
+        "gold": 750
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_14",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC015",
+      "name": "Tượng chim",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 8,
+      "cost": {
+        "gold": 800
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_15",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC016",
+      "name": "Cầu cảnh",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 8,
+      "cost": {
+        "gold": 850
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_16",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC017",
+      "name": "Lều cảnh",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 9,
+      "cost": {
+        "gold": 900
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_17",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC018",
+      "name": "Cây san hô",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 9,
+      "cost": {
+        "gold": 950
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_18",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC019",
+      "name": "Hòn non bộ",
+      "footprint": [
+        2,
+        2
+      ],
+      "unlock_hq": 10,
+      "cost": {
+        "gold": 1000
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_19",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC020",
+      "name": "Bậc đá",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 10,
+      "cost": {
+        "gold": 1050
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_20",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC021",
+      "name": "Gốc cây",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 11,
+      "cost": {
+        "gold": 1100
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_21",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC022",
+      "name": "Đèn nấm",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 11,
+      "cost": {
+        "gold": 1150
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_22",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC023",
+      "name": "Bình gốm",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 12,
+      "cost": {
+        "gold": 1200
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_23",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC024",
+      "name": "Tượng trứng",
+      "footprint": [
+        2,
+        2
+      ],
+      "unlock_hq": 12,
+      "cost": {
+        "gold": 1250
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_24",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC025",
+      "name": "Bia cổ",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 13,
+      "cost": {
+        "gold": 1300
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_25",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC026",
+      "name": "Vòng hoa",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 13,
+      "cost": {
+        "gold": 1350
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_26",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC027",
+      "name": "Cây tuyết",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 14,
+      "cost": {
+        "gold": 1400
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_27",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC028",
+      "name": "Tượng mây",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 14,
+      "cost": {
+        "gold": 1450
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_28",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC029",
+      "name": "Đá phát sáng",
+      "footprint": [
+        2,
+        2
+      ],
+      "unlock_hq": 15,
+      "cost": {
+        "gold": 1500
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_29",
+      "feature": "P4"
+    },
+    {
+      "id": "DEC030",
+      "name": "Cổng cảnh",
+      "footprint": [
+        1,
+        1
+      ],
+      "unlock_hq": 15,
+      "cost": {
+        "gold": 1550
+      },
+      "effect": "cosmetic_only",
+      "asset_id": "decor_30",
+      "feature": "P4"
+    }
+  ]
+}

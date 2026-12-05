@@ -1,0 +1,2238 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "SK001",
+      "name": "Hơi thở rực",
+      "type": "active",
+      "target": "cone",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        150,
+        165,
+        180,
+        195,
+        215
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        11,
+        11,
+        10
+      ],
+      "range_tiles": 3,
+      "max_targets": 3,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT101",
+        "min_dragon_level": 1,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk001",
+      "description": "Hơi thở rực: damage_atk_pct, mục tiêu cone, tối đa 3; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK002",
+      "name": "Vảy cứng",
+      "type": "passive",
+      "target": "self",
+      "effect": "def_pct",
+      "domain": "combat",
+      "level_values": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT102",
+        "min_dragon_level": 1,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk002",
+      "description": "Vảy cứng: def_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK003",
+      "name": "Tiếng gầm",
+      "type": "active",
+      "target": "area",
+      "effect": "slow_duration_s",
+      "domain": "combat",
+      "level_values": [
+        2,
+        2.25,
+        2.5,
+        2.75,
+        3
+      ],
+      "cooldown_seconds": [
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "range_tiles": 2,
+      "max_targets": 3,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": 30,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT103",
+        "min_dragon_level": 1,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk003",
+      "description": "Tiếng gầm: slow_duration_s, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK004",
+      "name": "Nhựa sống",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "heal_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        12,
+        13.5,
+        15,
+        16.5,
+        18
+      ],
+      "cooldown_seconds": [
+        20,
+        19,
+        18,
+        17,
+        16
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT104",
+        "min_dragon_level": 1,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk004",
+      "description": "Nhựa sống: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK005",
+      "name": "Phản đòn",
+      "type": "trigger",
+      "target": "attacker",
+      "effect": "reflect_damage_pct",
+      "domain": "combat",
+      "level_values": [
+        20,
+        22,
+        24,
+        27,
+        30
+      ],
+      "cooldown_seconds": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": 15,
+      "trigger_event": "on_hit_received",
+      "learn": {
+        "scroll_id": "IT105",
+        "min_dragon_level": 1,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk005",
+      "description": "Phản đòn: reflect_damage_pct, mục tiêu attacker, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK006",
+      "name": "Cần mẫn",
+      "type": "passive",
+      "target": "self",
+      "effect": "produce_bonus_pct",
+      "domain": "work",
+      "level_values": [
+        5,
+        6,
+        7,
+        8,
+        10
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT106",
+        "min_dragon_level": 1,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk006",
+      "description": "Cần mẫn: produce_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK007",
+      "name": "Tay thợ",
+      "type": "passive",
+      "target": "self",
+      "effect": "build_bonus_pct",
+      "domain": "work",
+      "level_values": [
+        5,
+        6,
+        7,
+        8,
+        10
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT107",
+        "min_dragon_level": 1,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk007",
+      "description": "Tay thợ: build_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK008",
+      "name": "Lưng rộng",
+      "type": "passive",
+      "target": "self",
+      "effect": "cargo_bonus_pct",
+      "domain": "work",
+      "level_values": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT108",
+        "min_dragon_level": 1,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk008",
+      "description": "Lưng rộng: cargo_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK009",
+      "name": "Vuốt xé",
+      "type": "active",
+      "target": "enemy",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        145,
+        159.5,
+        174,
+        188.5,
+        203
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT109",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk009",
+      "description": "Vuốt xé: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK010",
+      "name": "Húc sừng",
+      "type": "active",
+      "target": "enemy",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        145,
+        159.5,
+        174,
+        188.5,
+        203
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        12,
+        11,
+        11
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT110",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk010",
+      "description": "Húc sừng: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK011",
+      "name": "Quật đuôi",
+      "type": "active",
+      "target": "enemy",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        145,
+        159.5,
+        174,
+        188.5,
+        203
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        11,
+        11,
+        10
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT111",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk011",
+      "description": "Quật đuôi: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK012",
+      "name": "Nanh sắc",
+      "type": "active",
+      "target": "enemy",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        145,
+        159.5,
+        174,
+        188.5,
+        203
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT112",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk012",
+      "description": "Nanh sắc: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK013",
+      "name": "Đâm bổ",
+      "type": "active",
+      "target": "enemy",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        145,
+        159.5,
+        174,
+        188.5,
+        203
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        12,
+        11,
+        11
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT113",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk013",
+      "description": "Đâm bổ: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK014",
+      "name": "Chém cánh",
+      "type": "active",
+      "target": "enemy",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        145,
+        159.5,
+        174,
+        188.5,
+        203
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        11,
+        11,
+        10
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT114",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk014",
+      "description": "Chém cánh: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK015",
+      "name": "Đòn xuyên",
+      "type": "active",
+      "target": "enemy",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        145,
+        159.5,
+        174,
+        188.5,
+        203
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT115",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk015",
+      "description": "Đòn xuyên: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK016",
+      "name": "Móng xoáy",
+      "type": "active",
+      "target": "enemy",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        145,
+        159.5,
+        174,
+        188.5,
+        203
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        12,
+        11,
+        11
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT116",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk016",
+      "description": "Móng xoáy: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK017",
+      "name": "Đòn phản kích",
+      "type": "active",
+      "target": "enemy",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        145,
+        159.5,
+        174,
+        188.5,
+        203
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        11,
+        11,
+        10
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT117",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk017",
+      "description": "Đòn phản kích: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK018",
+      "name": "Cắn chớp",
+      "type": "active",
+      "target": "enemy",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        145,
+        159.5,
+        174,
+        188.5,
+        203
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT118",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk018",
+      "description": "Cắn chớp: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK019",
+      "name": "Vẫy cánh",
+      "type": "active",
+      "target": "area",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        80,
+        88,
+        96,
+        104,
+        112
+      ],
+      "cooldown_seconds": [
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "range_tiles": 2,
+      "max_targets": 3,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT119",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk019",
+      "description": "Vẫy cánh: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK020",
+      "name": "Địa chấn",
+      "type": "active",
+      "target": "area",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        80,
+        88,
+        96,
+        104,
+        112
+      ],
+      "cooldown_seconds": [
+        18,
+        18,
+        18,
+        17,
+        17
+      ],
+      "range_tiles": 2,
+      "max_targets": 3,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT120",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk020",
+      "description": "Địa chấn: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK021",
+      "name": "Sóng xung kích",
+      "type": "active",
+      "target": "area",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        80,
+        88,
+        96,
+        104,
+        112
+      ],
+      "cooldown_seconds": [
+        18,
+        18,
+        17,
+        17,
+        16
+      ],
+      "range_tiles": 2,
+      "max_targets": 3,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT121",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk021",
+      "description": "Sóng xung kích: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK022",
+      "name": "Vòng móng",
+      "type": "active",
+      "target": "area",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        80,
+        88,
+        96,
+        104,
+        112
+      ],
+      "cooldown_seconds": [
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "range_tiles": 2,
+      "max_targets": 3,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT122",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk022",
+      "description": "Vòng móng: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK023",
+      "name": "Mưa gai",
+      "type": "active",
+      "target": "area",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        80,
+        88,
+        96,
+        104,
+        112
+      ],
+      "cooldown_seconds": [
+        18,
+        18,
+        18,
+        17,
+        17
+      ],
+      "range_tiles": 2,
+      "max_targets": 3,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT123",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk023",
+      "description": "Mưa gai: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK024",
+      "name": "Lốc bụi",
+      "type": "active",
+      "target": "area",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        80,
+        88,
+        96,
+        104,
+        112
+      ],
+      "cooldown_seconds": [
+        18,
+        18,
+        17,
+        17,
+        16
+      ],
+      "range_tiles": 2,
+      "max_targets": 3,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT124",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk024",
+      "description": "Lốc bụi: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK025",
+      "name": "Dậm đất",
+      "type": "active",
+      "target": "area",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        80,
+        88,
+        96,
+        104,
+        112
+      ],
+      "cooldown_seconds": [
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "range_tiles": 2,
+      "max_targets": 3,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT125",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk025",
+      "description": "Dậm đất: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK026",
+      "name": "Cung đuôi",
+      "type": "active",
+      "target": "area",
+      "effect": "damage_atk_pct",
+      "domain": "combat",
+      "level_values": [
+        80,
+        88,
+        96,
+        104,
+        112
+      ],
+      "cooldown_seconds": [
+        18,
+        18,
+        18,
+        17,
+        17
+      ],
+      "range_tiles": 2,
+      "max_targets": 3,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT126",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk026",
+      "description": "Cung đuôi: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK027",
+      "name": "Hồi sức",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "heal_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        12,
+        13.2,
+        14.4,
+        15.6,
+        16.8
+      ],
+      "cooldown_seconds": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT127",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk027",
+      "description": "Hồi sức: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK028",
+      "name": "Tiếp sức",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "heal_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        12,
+        13.2,
+        14.4,
+        15.6,
+        16.8
+      ],
+      "cooldown_seconds": [
+        20,
+        20,
+        20,
+        19,
+        19
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT128",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk028",
+      "description": "Tiếp sức: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK029",
+      "name": "Dưỡng thương",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "heal_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        12,
+        13.2,
+        14.4,
+        15.6,
+        16.8
+      ],
+      "cooldown_seconds": [
+        20,
+        20,
+        19,
+        19,
+        18
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT129",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk029",
+      "description": "Dưỡng thương: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK030",
+      "name": "Khúc hồi sinh",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "heal_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        12,
+        13.2,
+        14.4,
+        15.6,
+        16.8
+      ],
+      "cooldown_seconds": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT130",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk030",
+      "description": "Khúc hồi sinh: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK031",
+      "name": "Lá chắn",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "shield_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        12,
+        13.2,
+        14.4,
+        15.6,
+        16.8
+      ],
+      "cooldown_seconds": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 5,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT131",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk031",
+      "description": "Lá chắn: shield_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK032",
+      "name": "Vòm bảo hộ",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "shield_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        12,
+        13.2,
+        14.4,
+        15.6,
+        16.8
+      ],
+      "cooldown_seconds": [
+        20,
+        20,
+        20,
+        19,
+        19
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 5,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT132",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk032",
+      "description": "Vòm bảo hộ: shield_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK033",
+      "name": "Giáp linh",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "shield_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        12,
+        13.2,
+        14.4,
+        15.6,
+        16.8
+      ],
+      "cooldown_seconds": [
+        20,
+        20,
+        19,
+        19,
+        18
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 5,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT133",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk033",
+      "description": "Giáp linh: shield_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK034",
+      "name": "Màng che",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "shield_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        12,
+        13.2,
+        14.4,
+        15.6,
+        16.8
+      ],
+      "cooldown_seconds": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 5,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT134",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk034",
+      "description": "Màng che: shield_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK035",
+      "name": "Áp chế",
+      "type": "active",
+      "target": "enemy",
+      "effect": "slow_pct",
+      "domain": "combat",
+      "level_values": [
+        20,
+        22,
+        24,
+        26,
+        28
+      ],
+      "cooldown_seconds": [
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 3,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT135",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk035",
+      "description": "Áp chế: slow_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK036",
+      "name": "Ghìm chân",
+      "type": "active",
+      "target": "enemy",
+      "effect": "slow_pct",
+      "domain": "combat",
+      "level_values": [
+        20,
+        22,
+        24,
+        26,
+        28
+      ],
+      "cooldown_seconds": [
+        15,
+        15,
+        15,
+        14,
+        14
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 3,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT136",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk036",
+      "description": "Ghìm chân: slow_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK037",
+      "name": "Quét chân",
+      "type": "active",
+      "target": "enemy",
+      "effect": "slow_pct",
+      "domain": "combat",
+      "level_values": [
+        20,
+        22,
+        24,
+        26,
+        28
+      ],
+      "cooldown_seconds": [
+        15,
+        15,
+        14,
+        14,
+        13
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 3,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT137",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk037",
+      "description": "Quét chân: slow_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK038",
+      "name": "Tiếng rít",
+      "type": "active",
+      "target": "enemy",
+      "effect": "slow_pct",
+      "domain": "combat",
+      "level_values": [
+        20,
+        22,
+        24,
+        26,
+        28
+      ],
+      "cooldown_seconds": [
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "range_tiles": 3,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 3,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT138",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk038",
+      "description": "Tiếng rít: slow_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK039",
+      "name": "Móng cứng",
+      "type": "passive",
+      "target": "self",
+      "effect": "atk_pct",
+      "domain": "combat",
+      "level_values": [
+        6,
+        6.6,
+        7.2,
+        7.8,
+        8.4
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT139",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk039",
+      "description": "Móng cứng: atk_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK040",
+      "name": "Hơi thở sâu",
+      "type": "passive",
+      "target": "self",
+      "effect": "atk_pct",
+      "domain": "combat",
+      "level_values": [
+        6,
+        6.6,
+        7.2,
+        7.8,
+        8.4
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT140",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk040",
+      "description": "Hơi thở sâu: atk_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK041",
+      "name": "Tinh chuẩn",
+      "type": "passive",
+      "target": "self",
+      "effect": "atk_pct",
+      "domain": "combat",
+      "level_values": [
+        6,
+        6.6,
+        7.2,
+        7.8,
+        8.4
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT141",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk041",
+      "description": "Tinh chuẩn: atk_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK042",
+      "name": "Sức bật",
+      "type": "passive",
+      "target": "self",
+      "effect": "atk_pct",
+      "domain": "combat",
+      "level_values": [
+        6,
+        6.6,
+        7.2,
+        7.8,
+        8.4
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT142",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk042",
+      "description": "Sức bật: atk_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK043",
+      "name": "Thể lực",
+      "type": "passive",
+      "target": "self",
+      "effect": "hp_pct",
+      "domain": "combat",
+      "level_values": [
+        6,
+        6.6,
+        7.2,
+        7.8,
+        8.4
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT143",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk043",
+      "description": "Thể lực: hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK044",
+      "name": "Huyết mạch bền",
+      "type": "passive",
+      "target": "self",
+      "effect": "hp_pct",
+      "domain": "combat",
+      "level_values": [
+        6,
+        6.6,
+        7.2,
+        7.8,
+        8.4
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT144",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk044",
+      "description": "Huyết mạch bền: hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK045",
+      "name": "Tim khỏe",
+      "type": "passive",
+      "target": "self",
+      "effect": "hp_pct",
+      "domain": "combat",
+      "level_values": [
+        6,
+        6.6,
+        7.2,
+        7.8,
+        8.4
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT145",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk045",
+      "description": "Tim khỏe: hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK046",
+      "name": "Da dày",
+      "type": "passive",
+      "target": "self",
+      "effect": "hp_pct",
+      "domain": "combat",
+      "level_values": [
+        6,
+        6.6,
+        7.2,
+        7.8,
+        8.4
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT146",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk046",
+      "description": "Da dày: hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK047",
+      "name": "Nhanh nhẹn",
+      "type": "passive",
+      "target": "self",
+      "effect": "speed_pct",
+      "domain": "combat",
+      "level_values": [
+        5,
+        5.5,
+        6,
+        6.5,
+        7
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT147",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk047",
+      "description": "Nhanh nhẹn: speed_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK048",
+      "name": "Bước nhẹ",
+      "type": "passive",
+      "target": "self",
+      "effect": "speed_pct",
+      "domain": "combat",
+      "level_values": [
+        5,
+        5.5,
+        6,
+        6.5,
+        7
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT148",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk048",
+      "description": "Bước nhẹ: speed_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK049",
+      "name": "Sải cánh",
+      "type": "passive",
+      "target": "self",
+      "effect": "speed_pct",
+      "domain": "combat",
+      "level_values": [
+        5,
+        5.5,
+        6,
+        6.5,
+        7
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT149",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk049",
+      "description": "Sải cánh: speed_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK050",
+      "name": "Phản xạ",
+      "type": "passive",
+      "target": "self",
+      "effect": "speed_pct",
+      "domain": "combat",
+      "level_values": [
+        5,
+        5.5,
+        6,
+        6.5,
+        7
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT150",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk050",
+      "description": "Phản xạ: speed_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK051",
+      "name": "Hồi phục khi nguy",
+      "type": "trigger",
+      "target": "self",
+      "effect": "heal_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        4,
+        4.4,
+        4.8,
+        5.2,
+        5.6
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": 100,
+      "trigger_event": "hp_below_35_pct",
+      "learn": {
+        "scroll_id": "IT151",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk051",
+      "description": "Hồi phục khi nguy: heal_max_hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK052",
+      "name": "Sức sống",
+      "type": "trigger",
+      "target": "self",
+      "effect": "heal_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        4,
+        4.4,
+        4.8,
+        5.2,
+        5.6
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        12,
+        11,
+        11
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": 100,
+      "trigger_event": "hp_below_35_pct",
+      "learn": {
+        "scroll_id": "IT152",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk052",
+      "description": "Sức sống: heal_max_hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK053",
+      "name": "Bền bỉ",
+      "type": "trigger",
+      "target": "self",
+      "effect": "heal_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        4,
+        4.4,
+        4.8,
+        5.2,
+        5.6
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        11,
+        11,
+        10
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": 100,
+      "trigger_event": "hp_below_35_pct",
+      "learn": {
+        "scroll_id": "IT153",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk053",
+      "description": "Bền bỉ: heal_max_hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK054",
+      "name": "Giữ nhịp",
+      "type": "trigger",
+      "target": "self",
+      "effect": "heal_max_hp_pct",
+      "domain": "combat",
+      "level_values": [
+        4,
+        4.4,
+        4.8,
+        5.2,
+        5.6
+      ],
+      "cooldown_seconds": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": 100,
+      "trigger_event": "hp_below_35_pct",
+      "learn": {
+        "scroll_id": "IT154",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk054",
+      "description": "Giữ nhịp: heal_max_hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK055",
+      "name": "Đào sâu",
+      "type": "passive",
+      "target": "self",
+      "effect": "gather_bonus_pct",
+      "domain": "work",
+      "level_values": [
+        5,
+        5.5,
+        6,
+        6.5,
+        7
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT155",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk055",
+      "description": "Đào sâu: gather_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK056",
+      "name": "Tìm mạch",
+      "type": "passive",
+      "target": "self",
+      "effect": "gather_bonus_pct",
+      "domain": "work",
+      "level_values": [
+        5,
+        5.5,
+        6,
+        6.5,
+        7
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT156",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk056",
+      "description": "Tìm mạch: gather_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK057",
+      "name": "Thu gom",
+      "type": "passive",
+      "target": "self",
+      "effect": "gather_bonus_pct",
+      "domain": "work",
+      "level_values": [
+        5,
+        5.5,
+        6,
+        6.5,
+        7
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT157",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk057",
+      "description": "Thu gom: gather_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK058",
+      "name": "Khai thác khéo",
+      "type": "passive",
+      "target": "self",
+      "effect": "gather_bonus_pct",
+      "domain": "work",
+      "level_values": [
+        5,
+        5.5,
+        6,
+        6.5,
+        7
+      ],
+      "cooldown_seconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "range_tiles": 0,
+      "max_targets": 1,
+      "cast_seconds": 0,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT158",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk058",
+      "description": "Khai thác khéo: gather_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK059",
+      "name": "Thanh tẩy",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "cleanse_count",
+      "domain": "combat",
+      "level_values": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cooldown_seconds": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT159",
+        "min_dragon_level": 15,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk059",
+      "description": "Thanh tẩy: cleanse_count, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK060",
+      "name": "Gột rửa",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "cleanse_count",
+      "domain": "combat",
+      "level_values": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cooldown_seconds": [
+        20,
+        20,
+        20,
+        19,
+        19
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT160",
+        "min_dragon_level": 20,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk060",
+      "description": "Gột rửa: cleanse_count, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK061",
+      "name": "Trấn an",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "cleanse_count",
+      "domain": "combat",
+      "level_values": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cooldown_seconds": [
+        20,
+        20,
+        19,
+        19,
+        18
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT161",
+        "min_dragon_level": 5,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk061",
+      "description": "Trấn an: cleanse_count, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    },
+    {
+      "id": "SK062",
+      "name": "Xua nhiễu",
+      "type": "active",
+      "target": "ally_lowest_hp",
+      "effect": "cleanse_count",
+      "domain": "combat",
+      "level_values": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cooldown_seconds": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "range_tiles": 4,
+      "max_targets": 1,
+      "cast_seconds": 0.5,
+      "duration_seconds": 0,
+      "slow_pct": null,
+      "trigger_chance_pct": null,
+      "trigger_event": null,
+      "learn": {
+        "scroll_id": "IT162",
+        "min_dragon_level": 10,
+        "element_requirement": null
+      },
+      "vfx": "vfx_sk062",
+      "description": "Xua nhiễu: cleanse_count, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+    }
+  ]
+}

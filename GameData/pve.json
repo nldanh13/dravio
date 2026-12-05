@@ -1,0 +1,794 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "PVE001",
+      "name": "Bờ cỏ – Lối vào",
+      "unlock_hq": 1,
+      "previous": null,
+      "enemy_team": [
+        {
+          "id": "EN001",
+          "level": 2,
+          "position": 0
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 100,
+        "food": 150,
+        "dragon_xp": 30,
+        "items": {
+          "IT005": 1,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 20,
+        "food": 30,
+        "dragon_xp": 10
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE002",
+      "name": "Bờ cỏ – Đường mòn",
+      "unlock_hq": 2,
+      "previous": "PVE001",
+      "enemy_team": [
+        {
+          "id": "EN002",
+          "level": 3,
+          "position": 0
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 200,
+        "food": 300,
+        "dragon_xp": 60,
+        "items": {
+          "IT005": 1,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 40,
+        "food": 60,
+        "dragon_xp": 20
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE003",
+      "name": "Bờ cỏ – Vệ binh",
+      "unlock_hq": 3,
+      "previous": "PVE002",
+      "enemy_team": [
+        {
+          "id": "EN003",
+          "level": 4,
+          "position": 0
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 300,
+        "food": 450,
+        "dragon_xp": 90,
+        "items": {
+          "IT005": 1,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 60,
+        "food": 90,
+        "dragon_xp": 30
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE004",
+      "name": "Bờ cỏ – Thử thách",
+      "unlock_hq": 4,
+      "previous": "PVE003",
+      "enemy_team": [
+        {
+          "id": "BOSS001",
+          "level": 9,
+          "position": 0
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 400,
+        "food": 600,
+        "dragon_xp": 120,
+        "items": {
+          "IT005": 1,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 80,
+        "food": 120,
+        "dragon_xp": 40
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE005",
+      "name": "Vịnh cát – Lối vào",
+      "unlock_hq": 5,
+      "previous": "PVE004",
+      "enemy_team": [
+        {
+          "id": "EN005",
+          "level": 6,
+          "position": 0
+        },
+        {
+          "id": "EN006",
+          "level": 6,
+          "position": 1
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 500,
+        "food": 750,
+        "dragon_xp": 150,
+        "items": {
+          "IT005": 1,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 100,
+        "food": 150,
+        "dragon_xp": 50
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE006",
+      "name": "Vịnh cát – Đường mòn",
+      "unlock_hq": 6,
+      "previous": "PVE005",
+      "enemy_team": [
+        {
+          "id": "EN006",
+          "level": 7,
+          "position": 0
+        },
+        {
+          "id": "EN007",
+          "level": 7,
+          "position": 1
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 600,
+        "food": 900,
+        "dragon_xp": 180,
+        "items": {
+          "IT005": 2,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 120,
+        "food": 180,
+        "dragon_xp": 60
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE007",
+      "name": "Vịnh cát – Vệ binh",
+      "unlock_hq": 7,
+      "previous": "PVE006",
+      "enemy_team": [
+        {
+          "id": "EN007",
+          "level": 8,
+          "position": 0
+        },
+        {
+          "id": "EN008",
+          "level": 8,
+          "position": 1
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 700,
+        "food": 1050,
+        "dragon_xp": 210,
+        "items": {
+          "IT005": 2,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 140,
+        "food": 210,
+        "dragon_xp": 70
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE008",
+      "name": "Vịnh cát – Thử thách",
+      "unlock_hq": 8,
+      "previous": "PVE007",
+      "enemy_team": [
+        {
+          "id": "BOSS002",
+          "level": 17,
+          "position": 0
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 800,
+        "food": 1200,
+        "dragon_xp": 240,
+        "items": {
+          "IT005": 2,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 160,
+        "food": 240,
+        "dragon_xp": 80
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE009",
+      "name": "Rừng thấp – Lối vào",
+      "unlock_hq": 9,
+      "previous": "PVE008",
+      "enemy_team": [
+        {
+          "id": "EN009",
+          "level": 10,
+          "position": 0
+        },
+        {
+          "id": "EN010",
+          "level": 10,
+          "position": 1
+        },
+        {
+          "id": "EN011",
+          "level": 10,
+          "position": 2
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 900,
+        "food": 1350,
+        "dragon_xp": 270,
+        "items": {
+          "IT005": 2,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 180,
+        "food": 270,
+        "dragon_xp": 90
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE010",
+      "name": "Rừng thấp – Đường mòn",
+      "unlock_hq": 10,
+      "previous": "PVE009",
+      "enemy_team": [
+        {
+          "id": "EN010",
+          "level": 11,
+          "position": 0
+        },
+        {
+          "id": "EN011",
+          "level": 11,
+          "position": 1
+        },
+        {
+          "id": "EN012",
+          "level": 11,
+          "position": 2
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 1000,
+        "food": 1500,
+        "dragon_xp": 300,
+        "items": {
+          "IT005": 2,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 200,
+        "food": 300,
+        "dragon_xp": 100
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE011",
+      "name": "Rừng thấp – Vệ binh",
+      "unlock_hq": 11,
+      "previous": "PVE010",
+      "enemy_team": [
+        {
+          "id": "EN011",
+          "level": 12,
+          "position": 0
+        },
+        {
+          "id": "EN012",
+          "level": 12,
+          "position": 1
+        },
+        {
+          "id": "EN013",
+          "level": 12,
+          "position": 2
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 1100,
+        "food": 1650,
+        "dragon_xp": 330,
+        "items": {
+          "IT005": 3,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 220,
+        "food": 330,
+        "dragon_xp": 110
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE012",
+      "name": "Rừng thấp – Thử thách",
+      "unlock_hq": 12,
+      "previous": "PVE011",
+      "enemy_team": [
+        {
+          "id": "BOSS003",
+          "level": 25,
+          "position": 0
+        },
+        {
+          "id": "EN012",
+          "level": 13,
+          "position": 1
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 1200,
+        "food": 1800,
+        "dragon_xp": 360,
+        "items": {
+          "IT005": 3,
+          "IT003": 1,
+          "IT001": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 240,
+        "food": 360,
+        "dragon_xp": 120
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE013",
+      "name": "Hang cổ – Lối vào",
+      "unlock_hq": 13,
+      "previous": "PVE012",
+      "enemy_team": [
+        {
+          "id": "EN013",
+          "level": 14,
+          "position": 0
+        },
+        {
+          "id": "EN014",
+          "level": 14,
+          "position": 1
+        },
+        {
+          "id": "EN015",
+          "level": 14,
+          "position": 2
+        },
+        {
+          "id": "EN016",
+          "level": 14,
+          "position": 3
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 1300,
+        "food": 1950,
+        "dragon_xp": 390,
+        "items": {
+          "IT005": 3,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 260,
+        "food": 390,
+        "dragon_xp": 130
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE014",
+      "name": "Hang cổ – Đường mòn",
+      "unlock_hq": 14,
+      "previous": "PVE013",
+      "enemy_team": [
+        {
+          "id": "EN014",
+          "level": 15,
+          "position": 0
+        },
+        {
+          "id": "EN015",
+          "level": 15,
+          "position": 1
+        },
+        {
+          "id": "EN016",
+          "level": 15,
+          "position": 2
+        },
+        {
+          "id": "EN017",
+          "level": 15,
+          "position": 3
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 1400,
+        "food": 2100,
+        "dragon_xp": 420,
+        "items": {
+          "IT005": 3,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 280,
+        "food": 420,
+        "dragon_xp": 140
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE015",
+      "name": "Hang cổ – Vệ binh",
+      "unlock_hq": 15,
+      "previous": "PVE014",
+      "enemy_team": [
+        {
+          "id": "EN015",
+          "level": 16,
+          "position": 0
+        },
+        {
+          "id": "EN016",
+          "level": 16,
+          "position": 1
+        },
+        {
+          "id": "EN017",
+          "level": 16,
+          "position": 2
+        },
+        {
+          "id": "EN018",
+          "level": 16,
+          "position": 3
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 1500,
+        "food": 2250,
+        "dragon_xp": 450,
+        "items": {
+          "IT005": 3,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 300,
+        "food": 450,
+        "dragon_xp": 150
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE016",
+      "name": "Hang cổ – Thử thách",
+      "unlock_hq": 16,
+      "previous": "PVE015",
+      "enemy_team": [
+        {
+          "id": "BOSS004",
+          "level": 33,
+          "position": 0
+        },
+        {
+          "id": "EN016",
+          "level": 17,
+          "position": 1
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 1600,
+        "food": 2400,
+        "dragon_xp": 480,
+        "items": {
+          "IT005": 4,
+          "IT003": 1,
+          "IT001": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 320,
+        "food": 480,
+        "dragon_xp": 160
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE017",
+      "name": "Đỉnh đảo – Lối vào",
+      "unlock_hq": 18,
+      "previous": "PVE016",
+      "enemy_team": [
+        {
+          "id": "EN017",
+          "level": 18,
+          "position": 0
+        },
+        {
+          "id": "EN018",
+          "level": 18,
+          "position": 1
+        },
+        {
+          "id": "EN019",
+          "level": 18,
+          "position": 2
+        },
+        {
+          "id": "EN020",
+          "level": 18,
+          "position": 3
+        },
+        {
+          "id": "EN001",
+          "level": 18,
+          "position": 4
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 1700,
+        "food": 2550,
+        "dragon_xp": 510,
+        "items": {
+          "IT005": 4,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 340,
+        "food": 510,
+        "dragon_xp": 170
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE018",
+      "name": "Đỉnh đảo – Đường mòn",
+      "unlock_hq": 20,
+      "previous": "PVE017",
+      "enemy_team": [
+        {
+          "id": "EN018",
+          "level": 19,
+          "position": 0
+        },
+        {
+          "id": "EN019",
+          "level": 19,
+          "position": 1
+        },
+        {
+          "id": "EN020",
+          "level": 19,
+          "position": 2
+        },
+        {
+          "id": "EN001",
+          "level": 19,
+          "position": 3
+        },
+        {
+          "id": "EN002",
+          "level": 19,
+          "position": 4
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 1800,
+        "food": 2700,
+        "dragon_xp": 540,
+        "items": {
+          "IT005": 4,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 360,
+        "food": 540,
+        "dragon_xp": 180
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE019",
+      "name": "Đỉnh đảo – Vệ binh",
+      "unlock_hq": 23,
+      "previous": "PVE018",
+      "enemy_team": [
+        {
+          "id": "EN019",
+          "level": 20,
+          "position": 0
+        },
+        {
+          "id": "EN020",
+          "level": 20,
+          "position": 1
+        },
+        {
+          "id": "EN001",
+          "level": 20,
+          "position": 2
+        },
+        {
+          "id": "EN002",
+          "level": 20,
+          "position": 3
+        },
+        {
+          "id": "EN003",
+          "level": 20,
+          "position": 4
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 1900,
+        "food": 2850,
+        "dragon_xp": 570,
+        "items": {
+          "IT005": 4,
+          "IT003": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 380,
+        "food": 570,
+        "dragon_xp": 190
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    },
+    {
+      "id": "PVE020",
+      "name": "Đỉnh đảo – Thử thách",
+      "unlock_hq": 25,
+      "previous": "PVE019",
+      "enemy_team": [
+        {
+          "id": "BOSS005",
+          "level": 41,
+          "position": 0
+        },
+        {
+          "id": "EN020",
+          "level": 21,
+          "position": 1
+        }
+      ],
+      "max_player_dragons": 5,
+      "duration_cap_seconds": 90,
+      "first_reward": {
+        "gold": 2000,
+        "food": 3000,
+        "dragon_xp": 600,
+        "items": {
+          "IT005": 4,
+          "IT003": 1,
+          "IT001": 1
+        }
+      },
+      "repeat_reward": {
+        "gold": 400,
+        "food": 600,
+        "dragon_xp": 200
+      },
+      "repeat_daily_cap_account": 5,
+      "feature": "core"
+    }
+  ]
+}

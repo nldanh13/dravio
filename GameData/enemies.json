@@ -1,0 +1,346 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "EN001",
+      "name": "Bọ cỏ",
+      "element": "fire",
+      "role": "tank",
+      "base_stats": {
+        "hp": 180,
+        "atk": 24,
+        "def": 12,
+        "speed": 8
+      },
+      "skill_ids": [
+        "SK001"
+      ],
+      "asset_id": "enemy_1",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN002",
+      "name": "Cua cát",
+      "element": "wood",
+      "role": "attack",
+      "base_stats": {
+        "hp": 202,
+        "atk": 26,
+        "def": 13,
+        "speed": 9
+      },
+      "skill_ids": [
+        "SK002"
+      ],
+      "asset_id": "enemy_2",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN003",
+      "name": "Dơi hang",
+      "element": "earth",
+      "role": "attack",
+      "base_stats": {
+        "hp": 224,
+        "atk": 28,
+        "def": 14,
+        "speed": 10
+      },
+      "skill_ids": [
+        "SK003"
+      ],
+      "asset_id": "enemy_3",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN004",
+      "name": "Bọ đá",
+      "element": "lightning",
+      "role": "attack",
+      "base_stats": {
+        "hp": 246,
+        "atk": 30,
+        "def": 15,
+        "speed": 11
+      },
+      "skill_ids": [
+        "SK004"
+      ],
+      "asset_id": "enemy_4",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN005",
+      "name": "Cá sấu bờ",
+      "element": "water",
+      "role": "tank",
+      "base_stats": {
+        "hp": 268,
+        "atk": 32,
+        "def": 16,
+        "speed": 12
+      },
+      "skill_ids": [
+        "SK005"
+      ],
+      "asset_id": "enemy_5",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN006",
+      "name": "Sói rừng",
+      "element": "ice",
+      "role": "attack",
+      "base_stats": {
+        "hp": 290,
+        "atk": 34,
+        "def": 17,
+        "speed": 8
+      },
+      "skill_ids": [
+        "SK006"
+      ],
+      "asset_id": "enemy_6",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN007",
+      "name": "Ong gai",
+      "element": "wind",
+      "role": "attack",
+      "base_stats": {
+        "hp": 312,
+        "atk": 36,
+        "def": 18,
+        "speed": 9
+      },
+      "skill_ids": [
+        "SK007"
+      ],
+      "asset_id": "enemy_7",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN008",
+      "name": "Rùa đá",
+      "element": "light",
+      "role": "attack",
+      "base_stats": {
+        "hp": 334,
+        "atk": 38,
+        "def": 19,
+        "speed": 10
+      },
+      "skill_ids": [
+        "SK008"
+      ],
+      "asset_id": "enemy_8",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN009",
+      "name": "Rắn lau",
+      "element": "dark",
+      "role": "tank",
+      "base_stats": {
+        "hp": 356,
+        "atk": 40,
+        "def": 20,
+        "speed": 11
+      },
+      "skill_ids": [
+        "SK009"
+      ],
+      "asset_id": "enemy_9",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN010",
+      "name": "Chim bão",
+      "element": "fire",
+      "role": "attack",
+      "base_stats": {
+        "hp": 378,
+        "atk": 42,
+        "def": 21,
+        "speed": 12
+      },
+      "skill_ids": [
+        "SK010"
+      ],
+      "asset_id": "enemy_10",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN011",
+      "name": "Bọ tuyết",
+      "element": "wood",
+      "role": "attack",
+      "base_stats": {
+        "hp": 400,
+        "atk": 44,
+        "def": 22,
+        "speed": 8
+      },
+      "skill_ids": [
+        "SK011"
+      ],
+      "asset_id": "enemy_11",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN012",
+      "name": "Thằn lằn lửa",
+      "element": "earth",
+      "role": "attack",
+      "base_stats": {
+        "hp": 422,
+        "atk": 46,
+        "def": 23,
+        "speed": 9
+      },
+      "skill_ids": [
+        "SK012"
+      ],
+      "asset_id": "enemy_12",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN013",
+      "name": "Cua giáp",
+      "element": "lightning",
+      "role": "tank",
+      "base_stats": {
+        "hp": 444,
+        "atk": 48,
+        "def": 24,
+        "speed": 10
+      },
+      "skill_ids": [
+        "SK013"
+      ],
+      "asset_id": "enemy_13",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN014",
+      "name": "Dơi đêm",
+      "element": "water",
+      "role": "attack",
+      "base_stats": {
+        "hp": 466,
+        "atk": 50,
+        "def": 25,
+        "speed": 11
+      },
+      "skill_ids": [
+        "SK014"
+      ],
+      "asset_id": "enemy_14",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN015",
+      "name": "Hộ vệ ngọc",
+      "element": "ice",
+      "role": "attack",
+      "base_stats": {
+        "hp": 488,
+        "atk": 52,
+        "def": 26,
+        "speed": 12
+      },
+      "skill_ids": [
+        "SK015"
+      ],
+      "asset_id": "enemy_15",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN016",
+      "name": "Cá đầm",
+      "element": "wind",
+      "role": "attack",
+      "base_stats": {
+        "hp": 510,
+        "atk": 54,
+        "def": 27,
+        "speed": 8
+      },
+      "skill_ids": [
+        "SK016"
+      ],
+      "asset_id": "enemy_16",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN017",
+      "name": "Bọ pha lê",
+      "element": "light",
+      "role": "tank",
+      "base_stats": {
+        "hp": 532,
+        "atk": 56,
+        "def": 28,
+        "speed": 9
+      },
+      "skill_ids": [
+        "SK017"
+      ],
+      "asset_id": "enemy_17",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN018",
+      "name": "Hắc điểu",
+      "element": "dark",
+      "role": "attack",
+      "base_stats": {
+        "hp": 554,
+        "atk": 58,
+        "def": 29,
+        "speed": 10
+      },
+      "skill_ids": [
+        "SK018"
+      ],
+      "asset_id": "enemy_18",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN019",
+      "name": "Rắn cổ",
+      "element": "fire",
+      "role": "attack",
+      "base_stats": {
+        "hp": 576,
+        "atk": 60,
+        "def": 30,
+        "speed": 11
+      },
+      "skill_ids": [
+        "SK019"
+      ],
+      "asset_id": "enemy_19",
+      "tactic": "nearest"
+    },
+    {
+      "id": "EN020",
+      "name": "Vệ binh đảo",
+      "element": "wood",
+      "role": "attack",
+      "base_stats": {
+        "hp": 598,
+        "atk": 62,
+        "def": 31,
+        "speed": 12
+      },
+      "skill_ids": [
+        "SK020"
+      ],
+      "asset_id": "enemy_20",
+      "tactic": "nearest"
+    }
+  ]
+}

@@ -1,0 +1,606 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "ACH001",
+      "name": "Chiến binh 1",
+      "event": "pve_win",
+      "target": 1,
+      "reward": {
+        "gold": 100,
+        "title_id": "TITLE001"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH002",
+      "name": "Chiến binh 2",
+      "event": "pve_win",
+      "target": 5,
+      "reward": {
+        "gold": 200,
+        "title_id": "TITLE002"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH003",
+      "name": "Chiến binh 3",
+      "event": "pve_win",
+      "target": 20,
+      "reward": {
+        "gold": 300,
+        "title_id": "TITLE003"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH004",
+      "name": "Chiến binh 4",
+      "event": "pve_win",
+      "target": 50,
+      "reward": {
+        "gold": 400,
+        "title_id": "TITLE004"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH005",
+      "name": "Chiến binh 5",
+      "event": "pve_win",
+      "target": 100,
+      "reward": {
+        "gold": 500,
+        "title_id": "TITLE005"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH006",
+      "name": "Nông dân 1",
+      "event": "harvest_count",
+      "target": 1,
+      "reward": {
+        "gold": 100,
+        "title_id": "TITLE006"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH007",
+      "name": "Nông dân 2",
+      "event": "harvest_count",
+      "target": 5,
+      "reward": {
+        "gold": 200,
+        "title_id": "TITLE007"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH008",
+      "name": "Nông dân 3",
+      "event": "harvest_count",
+      "target": 20,
+      "reward": {
+        "gold": 300,
+        "title_id": "TITLE008"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH009",
+      "name": "Nông dân 4",
+      "event": "harvest_count",
+      "target": 50,
+      "reward": {
+        "gold": 400,
+        "title_id": "TITLE009"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH010",
+      "name": "Nông dân 5",
+      "event": "harvest_count",
+      "target": 100,
+      "reward": {
+        "gold": 500,
+        "title_id": "TITLE010"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH011",
+      "name": "Bạn của rồng 1",
+      "event": "feed_count",
+      "target": 1,
+      "reward": {
+        "gold": 100,
+        "title_id": "TITLE011"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH012",
+      "name": "Bạn của rồng 2",
+      "event": "feed_count",
+      "target": 5,
+      "reward": {
+        "gold": 200,
+        "title_id": "TITLE012"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH013",
+      "name": "Bạn của rồng 3",
+      "event": "feed_count",
+      "target": 20,
+      "reward": {
+        "gold": 300,
+        "title_id": "TITLE013"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH014",
+      "name": "Bạn của rồng 4",
+      "event": "feed_count",
+      "target": 50,
+      "reward": {
+        "gold": 400,
+        "title_id": "TITLE014"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH015",
+      "name": "Bạn của rồng 5",
+      "event": "feed_count",
+      "target": 100,
+      "reward": {
+        "gold": 500,
+        "title_id": "TITLE015"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH016",
+      "name": "Kiến trúc sư 1",
+      "event": "building_complete",
+      "target": 1,
+      "reward": {
+        "gold": 100,
+        "title_id": "TITLE016"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH017",
+      "name": "Kiến trúc sư 2",
+      "event": "building_complete",
+      "target": 5,
+      "reward": {
+        "gold": 200,
+        "title_id": "TITLE017"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH018",
+      "name": "Kiến trúc sư 3",
+      "event": "building_complete",
+      "target": 20,
+      "reward": {
+        "gold": 300,
+        "title_id": "TITLE018"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH019",
+      "name": "Kiến trúc sư 4",
+      "event": "building_complete",
+      "target": 50,
+      "reward": {
+        "gold": 400,
+        "title_id": "TITLE019"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH020",
+      "name": "Kiến trúc sư 5",
+      "event": "building_complete",
+      "target": 100,
+      "reward": {
+        "gold": 500,
+        "title_id": "TITLE020"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH021",
+      "name": "Người ấp trứng 1",
+      "event": "hatch",
+      "target": 1,
+      "reward": {
+        "gold": 100,
+        "title_id": "TITLE021"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH022",
+      "name": "Người ấp trứng 2",
+      "event": "hatch",
+      "target": 5,
+      "reward": {
+        "gold": 200,
+        "title_id": "TITLE022"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH023",
+      "name": "Người ấp trứng 3",
+      "event": "hatch",
+      "target": 20,
+      "reward": {
+        "gold": 300,
+        "title_id": "TITLE023"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH024",
+      "name": "Người ấp trứng 4",
+      "event": "hatch",
+      "target": 50,
+      "reward": {
+        "gold": 400,
+        "title_id": "TITLE024"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH025",
+      "name": "Người ấp trứng 5",
+      "event": "hatch",
+      "target": 100,
+      "reward": {
+        "gold": 500,
+        "title_id": "TITLE025"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH026",
+      "name": "Nhà lai tạo 1",
+      "event": "breed_start",
+      "target": 1,
+      "reward": {
+        "gold": 100,
+        "title_id": "TITLE026"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH027",
+      "name": "Nhà lai tạo 2",
+      "event": "breed_start",
+      "target": 5,
+      "reward": {
+        "gold": 200,
+        "title_id": "TITLE027"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH028",
+      "name": "Nhà lai tạo 3",
+      "event": "breed_start",
+      "target": 20,
+      "reward": {
+        "gold": 300,
+        "title_id": "TITLE028"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH029",
+      "name": "Nhà lai tạo 4",
+      "event": "breed_start",
+      "target": 50,
+      "reward": {
+        "gold": 400,
+        "title_id": "TITLE029"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH030",
+      "name": "Nhà lai tạo 5",
+      "event": "breed_start",
+      "target": 100,
+      "reward": {
+        "gold": 500,
+        "title_id": "TITLE030"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH031",
+      "name": "Tiến hóa gia 1",
+      "event": "evolve_complete",
+      "target": 1,
+      "reward": {
+        "gold": 100,
+        "title_id": "TITLE031"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH032",
+      "name": "Tiến hóa gia 2",
+      "event": "evolve_complete",
+      "target": 5,
+      "reward": {
+        "gold": 200,
+        "title_id": "TITLE032"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH033",
+      "name": "Tiến hóa gia 3",
+      "event": "evolve_complete",
+      "target": 20,
+      "reward": {
+        "gold": 300,
+        "title_id": "TITLE033"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH034",
+      "name": "Tiến hóa gia 4",
+      "event": "evolve_complete",
+      "target": 50,
+      "reward": {
+        "gold": 400,
+        "title_id": "TITLE034"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH035",
+      "name": "Tiến hóa gia 5",
+      "event": "evolve_complete",
+      "target": 100,
+      "reward": {
+        "gold": 500,
+        "title_id": "TITLE035"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH036",
+      "name": "Bậc thầy kỹ năng 1",
+      "event": "skill_upgrade",
+      "target": 1,
+      "reward": {
+        "gold": 100,
+        "title_id": "TITLE036"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH037",
+      "name": "Bậc thầy kỹ năng 2",
+      "event": "skill_upgrade",
+      "target": 5,
+      "reward": {
+        "gold": 200,
+        "title_id": "TITLE037"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH038",
+      "name": "Bậc thầy kỹ năng 3",
+      "event": "skill_upgrade",
+      "target": 20,
+      "reward": {
+        "gold": 300,
+        "title_id": "TITLE038"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH039",
+      "name": "Bậc thầy kỹ năng 4",
+      "event": "skill_upgrade",
+      "target": 50,
+      "reward": {
+        "gold": 400,
+        "title_id": "TITLE039"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH040",
+      "name": "Bậc thầy kỹ năng 5",
+      "event": "skill_upgrade",
+      "target": 100,
+      "reward": {
+        "gold": 500,
+        "title_id": "TITLE040"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH041",
+      "name": "Người khai hoang 1",
+      "event": "clear_obstacle",
+      "target": 1,
+      "reward": {
+        "gold": 100,
+        "title_id": "TITLE041"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH042",
+      "name": "Người khai hoang 2",
+      "event": "clear_obstacle",
+      "target": 5,
+      "reward": {
+        "gold": 200,
+        "title_id": "TITLE042"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH043",
+      "name": "Người khai hoang 3",
+      "event": "clear_obstacle",
+      "target": 20,
+      "reward": {
+        "gold": 300,
+        "title_id": "TITLE043"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH044",
+      "name": "Người khai hoang 4",
+      "event": "clear_obstacle",
+      "target": 50,
+      "reward": {
+        "gold": 400,
+        "title_id": "TITLE044"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH045",
+      "name": "Người khai hoang 5",
+      "event": "clear_obstacle",
+      "target": 100,
+      "reward": {
+        "gold": 500,
+        "title_id": "TITLE045"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH046",
+      "name": "Người quản lý 1",
+      "event": "assign_work",
+      "target": 1,
+      "reward": {
+        "gold": 100,
+        "title_id": "TITLE046"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH047",
+      "name": "Người quản lý 2",
+      "event": "assign_work",
+      "target": 5,
+      "reward": {
+        "gold": 200,
+        "title_id": "TITLE047"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH048",
+      "name": "Người quản lý 3",
+      "event": "assign_work",
+      "target": 20,
+      "reward": {
+        "gold": 300,
+        "title_id": "TITLE048"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH049",
+      "name": "Người quản lý 4",
+      "event": "assign_work",
+      "target": 50,
+      "reward": {
+        "gold": 400,
+        "title_id": "TITLE049"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ACH050",
+      "name": "Người quản lý 5",
+      "event": "assign_work",
+      "target": 100,
+      "reward": {
+        "gold": 500,
+        "title_id": "TITLE050"
+      },
+      "claim_once": true,
+      "feature": "P2"
+    }
+  ]
+}
