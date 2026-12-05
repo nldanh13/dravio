@@ -13,7 +13,7 @@
 |---|---|---:|
 | families | [JSON](../../GameData/families.json) | 6 |
 | dragons | [JSON](../../GameData/dragons.json) | 30 |
-| evolutions | [JSON](../../GameData/evolutions.json) | 210 |
+| evolutions | [JSON](../../GameData/evolutions.json) | 216 |
 | skills | [JSON](../../GameData/skills.json) | 62 |
 | items | [JSON](../../GameData/items.json) | 84 |
 | buildings | [JSON](../../GameData/buildings.json) | 15 |
@@ -24,7 +24,7 @@
 | enemies | [JSON](../../GameData/enemies.json) | 20 |
 | bosses | [JSON](../../GameData/bosses.json) | 5 |
 | pve | [JSON](../../GameData/pve.json) | 20 |
-| quests | [JSON](../../GameData/quests.json) | 145 |
+| quests | [JSON](../../GameData/quests.json) | 161 |
 | achievements | [JSON](../../GameData/achievements.json) | 50 |
 | decorations | [JSON](../../GameData/decorations.json) | 30 |
 | island_skins | [JSON](../../GameData/island_skins.json) | 5 |
@@ -42,11 +42,11 @@
 | world_pois | [JSON](../../GameData/world_pois.json) | 4 |
 | world_routes | [JSON](../../GameData/world_routes.json) | 41 |
 | ui_screens | [JSON](../../GameData/ui_screens.json) | 30 |
-| art_assets | [JSON](../../GameData/art_assets.json) | 417 |
+| art_assets | [JSON](../../GameData/art_assets.json) | 423 |
 | audio_assets | [JSON](../../GameData/audio_assets.json) | 57 |
 | titles | [JSON](../../GameData/titles.json) | 50 |
 | cosmetics | [JSON](../../GameData/cosmetics.json) | 10 |
-| weekly_rewards | [JSON](../../GameData/weekly_rewards.json) | 5 |
+| weekly_rewards | [JSON](../../GameData/weekly_rewards.json) | 6 |
 | combat_rules | [JSON](../../GameData/combat_rules.json) | 2 |
 | balance_projection | [JSON](../../GameData/balance_projection.json) | 25 |
 

@@ -7496,6 +7496,120 @@
       "material_max": 1,
       "effect": "cosmetic_only",
       "status": "not_produced"
+    },
+    {
+      "id": "drg005_ex2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG005-1-EX2",
+      "rig": "rig_quad",
+      "brief": "vảy ngọc lục, giáp vai; hoa văn nguyên sơ và sừng cổ, không thay kích thước",
+      "variants": [
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg010_ex2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG010-1-EX2",
+      "rig": "rig_wyvern",
+      "brief": "màng tím đen, mắt bạc; hoa văn nguyên sơ và sừng cổ, không thay kích thước",
+      "variants": [
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg015_ex2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG015-1-EX2",
+      "rig": "rig_drake",
+      "brief": "giáp bazan, vệt dung nham; hoa văn nguyên sơ và sừng cổ, không thay kích thước",
+      "variants": [
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg020_ex2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG020-1-EX2",
+      "rig": "rig_sea",
+      "brief": "vây phát sáng, thân đen; hoa văn nguyên sơ và sừng cổ, không thay kích thước",
+      "variants": [
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg025_ex2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG025-1-EX2",
+      "rig": "rig_serpent",
+      "brief": "bờm tím, vảy mờ; hoa văn nguyên sơ và sừng cổ, không thay kích thước",
+      "variants": [
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg030_ex2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG030-1-EX2",
+      "rig": "rig_avian",
+      "brief": "lông vàng trắng, mào vòng; hoa văn nguyên sơ và sừng cổ, không thay kích thước",
+      "variants": [
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
     }
   ]
 }

@@ -35,7 +35,7 @@
 | Chợ | Đăng; mua; hủy; xem phí | P3 |
 | Ngoại hình đảo | Preview; áp dụng; về mặc định | P4 |
 
-[Art assets](../../GameData/art_assets.json) có 407 dòng yêu cầu sản xuất, không phải file 3D thực. Mỗi model có ID, subject, rig, visual brief, LOD/texture/material đề xuất, biến thể và animation; 6 họ dùng rig chung tương thích, scale theo tuổi, không tăng size vì evolution. Mỗi rồng đang ở đảo vẫn có đối tượng 3D; culling chỉ render. LOD 0/1/2 theo khoảng cách và máy. VFX giản lược ở máy yếu nhưng telegraph và kết quả giữ nguyên. 30 loài + 210 hình thái là phạm vi catalog, nên sản xuất theo mốc HQ và ưu tiên tái sử dụng rig/material, không cam kết có đủ model cho alpha.
+[Art assets](../../GameData/art_assets.json) có 423 dòng yêu cầu sản xuất, không phải file 3D thực. Mỗi model có ID, subject, rig, visual brief, LOD/texture/material đề xuất, biến thể và animation; 6 họ dùng rig chung tương thích, scale theo tuổi, không tăng size vì evolution. Mỗi rồng đang ở đảo vẫn có đối tượng 3D; culling chỉ render. LOD 0/1/2 theo khoảng cách và máy. VFX giản lược ở máy yếu nhưng telegraph và kết quả giữ nguyên. 30 loài + 216 hình thái là phạm vi catalog, nên sản xuất theo mốc HQ và ưu tiên tái sử dụng rig/material, không cam kết có đủ model cho alpha.
 
 [Audio assets](../../GameData/audio_assets.json): 57 cue, nhạc/ambient/SFX/voice, thời lượng, mixer, pool, format, license; chỉ phát khi cần, không ảnh hưởng kết quả, mute vẫn chơi được. Kiểm tra rights trước đưa vào build.
 

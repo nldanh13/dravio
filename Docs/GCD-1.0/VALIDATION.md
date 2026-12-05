@@ -38,3 +38,10 @@ Tổng thời gian cơ sở HQ 1→25: **180.917 ngày** từ bảng đang lưu.
 - PASS: genome budgets
 - PASS: unique assets
 - PASS: unique skill ids
+
+## Kiểm tra bổ sung
+- PASS: EX2 parent EX
+- PASS: EX2 6 families
+- PASS: quest unique
+- PASS: asset unique
+- PASS: F2P gems milestone total >=1000

@@ -2172,6 +2172,232 @@
       },
       "claim_once": true,
       "feature": "equipment"
+    },
+    {
+      "id": "Q_PRIM_DRG005",
+      "name": "Dòng máu nguyên sơ — Rồng Ngọc",
+      "kind": "once",
+      "unlock_hq": 25,
+      "event": "eligible_mythic_ancient_lineage_species",
+      "species_id": "DRG005",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_PRIM_DRG010",
+      "name": "Dòng máu nguyên sơ — Rồng Dạ Vũ",
+      "kind": "once",
+      "unlock_hq": 25,
+      "event": "eligible_mythic_ancient_lineage_species",
+      "species_id": "DRG010",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_PRIM_DRG015",
+      "name": "Dòng máu nguyên sơ — Rồng Nham",
+      "kind": "once",
+      "unlock_hq": 25,
+      "event": "eligible_mythic_ancient_lineage_species",
+      "species_id": "DRG015",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_PRIM_DRG020",
+      "name": "Dòng máu nguyên sơ — Rồng Hải Uyên",
+      "kind": "once",
+      "unlock_hq": 25,
+      "event": "eligible_mythic_ancient_lineage_species",
+      "species_id": "DRG020",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_PRIM_DRG025",
+      "name": "Dòng máu nguyên sơ — Rồng Huyền Dạ",
+      "kind": "once",
+      "unlock_hq": 25,
+      "event": "eligible_mythic_ancient_lineage_species",
+      "species_id": "DRG025",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_PRIM_DRG030",
+      "name": "Dòng máu nguyên sơ — Rồng Nhật Miện",
+      "kind": "once",
+      "unlock_hq": 25,
+      "event": "eligible_mythic_ancient_lineage_species",
+      "species_id": "DRG030",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_HQ_GEM_4",
+      "name": "Vương quốc cấp 4",
+      "kind": "once",
+      "unlock_hq": 4,
+      "event": "hq_reached",
+      "target": 4,
+      "reward": {
+        "gem": 50
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_HQ_GEM_5",
+      "name": "Vương quốc cấp 5",
+      "kind": "once",
+      "unlock_hq": 5,
+      "event": "hq_reached",
+      "target": 5,
+      "reward": {
+        "gem": 75
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_HQ_GEM_8",
+      "name": "Vương quốc cấp 8",
+      "kind": "once",
+      "unlock_hq": 8,
+      "event": "hq_reached",
+      "target": 8,
+      "reward": {
+        "gem": 75
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_HQ_GEM_10",
+      "name": "Vương quốc cấp 10",
+      "kind": "once",
+      "unlock_hq": 10,
+      "event": "hq_reached",
+      "target": 10,
+      "reward": {
+        "gem": 100
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_HQ_GEM_13",
+      "name": "Vương quốc cấp 13",
+      "kind": "once",
+      "unlock_hq": 13,
+      "event": "hq_reached",
+      "target": 13,
+      "reward": {
+        "gem": 100
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_HQ_GEM_15",
+      "name": "Vương quốc cấp 15",
+      "kind": "once",
+      "unlock_hq": 15,
+      "event": "hq_reached",
+      "target": 15,
+      "reward": {
+        "gem": 100
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_HQ_GEM_18",
+      "name": "Vương quốc cấp 18",
+      "kind": "once",
+      "unlock_hq": 18,
+      "event": "hq_reached",
+      "target": 18,
+      "reward": {
+        "gem": 125
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_HQ_GEM_20",
+      "name": "Vương quốc cấp 20",
+      "kind": "once",
+      "unlock_hq": 20,
+      "event": "hq_reached",
+      "target": 20,
+      "reward": {
+        "gem": 125
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_HQ_GEM_23",
+      "name": "Vương quốc cấp 23",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "hq_reached",
+      "target": 23,
+      "reward": {
+        "gem": 150
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_HQ_GEM_25",
+      "name": "Vương quốc cấp 25",
+      "kind": "once",
+      "unlock_hq": 25,
+      "event": "hq_reached",
+      "target": 25,
+      "reward": {
+        "gem": 200
+      },
+      "claim_once": true,
+      "feature": "core"
     }
   ]
 }

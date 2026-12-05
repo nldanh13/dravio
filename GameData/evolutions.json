@@ -7891,6 +7891,318 @@
       "asset_id": "drg030_ex",
       "visual": "lông vàng trắng, mào vòng; vương miện sừng và hoa văn cổ phát sáng",
       "feature": "core"
+    },
+    {
+      "id": "DRG005-1-EX2",
+      "dragon_id": "DRG005",
+      "parent": "DRG005-1-EX",
+      "branch": 1,
+      "stage": "EX2",
+      "name": "Rồng Ngọc Bích Nguyên Sơ",
+      "role": "attack",
+      "hq": 25,
+      "level": 48,
+      "age": "adult",
+      "cost": {
+        "food": 300000,
+        "gold": 180000,
+        "crystal": 6000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 8
+      },
+      "rarity_min": "Mythic",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial",
+      "asset_id": "drg005_ex2",
+      "visual": "vảy ngọc lục, giáp vai; hoa văn nguyên sơ và sừng cổ, không thay kích thước",
+      "feature": "core"
+    },
+    {
+      "id": "DRG010-1-EX2",
+      "dragon_id": "DRG010",
+      "parent": "DRG010-1-EX",
+      "branch": 1,
+      "stage": "EX2",
+      "name": "Rồng Dạ Ảnh Nguyên Sơ",
+      "role": "attack",
+      "hq": 25,
+      "level": 48,
+      "age": "adult",
+      "cost": {
+        "food": 300000,
+        "gold": 180000,
+        "crystal": 6000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 8
+      },
+      "rarity_min": "Mythic",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial",
+      "asset_id": "drg010_ex2",
+      "visual": "màng tím đen, mắt bạc; hoa văn nguyên sơ và sừng cổ, không thay kích thước",
+      "feature": "core"
+    },
+    {
+      "id": "DRG015-1-EX2",
+      "dragon_id": "DRG015",
+      "parent": "DRG015-1-EX",
+      "branch": 1,
+      "stage": "EX2",
+      "name": "Rồng Nham Phong Nguyên Sơ",
+      "role": "attack",
+      "hq": 25,
+      "level": 48,
+      "age": "adult",
+      "cost": {
+        "food": 300000,
+        "gold": 180000,
+        "crystal": 6000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 8
+      },
+      "rarity_min": "Mythic",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial",
+      "asset_id": "drg015_ex2",
+      "visual": "giáp bazan, vệt dung nham; hoa văn nguyên sơ và sừng cổ, không thay kích thước",
+      "feature": "core"
+    },
+    {
+      "id": "DRG020-1-EX2",
+      "dragon_id": "DRG020",
+      "parent": "DRG020-1-EX",
+      "branch": 1,
+      "stage": "EX2",
+      "name": "Rồng U Hải Nguyên Sơ",
+      "role": "attack",
+      "hq": 25,
+      "level": 48,
+      "age": "adult",
+      "cost": {
+        "food": 300000,
+        "gold": 180000,
+        "crystal": 6000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 8
+      },
+      "rarity_min": "Mythic",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial",
+      "asset_id": "drg020_ex2",
+      "visual": "vây phát sáng, thân đen; hoa văn nguyên sơ và sừng cổ, không thay kích thước",
+      "feature": "core"
+    },
+    {
+      "id": "DRG025-1-EX2",
+      "dragon_id": "DRG025",
+      "parent": "DRG025-1-EX",
+      "branch": 1,
+      "stage": "EX2",
+      "name": "Rồng Mộng Dạ Nguyên Sơ",
+      "role": "attack",
+      "hq": 25,
+      "level": 48,
+      "age": "adult",
+      "cost": {
+        "food": 300000,
+        "gold": 180000,
+        "crystal": 6000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 8
+      },
+      "rarity_min": "Mythic",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial",
+      "asset_id": "drg025_ex2",
+      "visual": "bờm tím, vảy mờ; hoa văn nguyên sơ và sừng cổ, không thay kích thước",
+      "feature": "core"
+    },
+    {
+      "id": "DRG030-1-EX2",
+      "dragon_id": "DRG030",
+      "parent": "DRG030-1-EX",
+      "branch": 1,
+      "stage": "EX2",
+      "name": "Rồng Nhật Luân Nguyên Sơ",
+      "role": "attack",
+      "hq": 25,
+      "level": 48,
+      "age": "adult",
+      "cost": {
+        "food": 300000,
+        "gold": 180000,
+        "crystal": 6000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 8
+      },
+      "rarity_min": "Mythic",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial",
+      "asset_id": "drg030_ex2",
+      "visual": "lông vàng trắng, mào vòng; hoa văn nguyên sơ và sừng cổ, không thay kích thước",
+      "feature": "core"
     }
   ]
 }

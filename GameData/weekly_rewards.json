@@ -74,6 +74,18 @@
       },
       "feature": "equipment",
       "claim_policy": "atomic_server_counter"
+    },
+    {
+      "id": "WEEK_GEM",
+      "name": "Tuần chăm đảo",
+      "event": "core_daily_book_claim",
+      "target": 5,
+      "limit_per_utc_week": 1,
+      "reward": {
+        "gem": 10
+      },
+      "feature": "core",
+      "claim_policy": "atomic_server_counter"
     }
   ]
 }
