@@ -6331,6 +6331,1566 @@
       "keep_skill": true,
       "keep_elements": true,
       "rarity_change": 0
+    },
+    {
+      "id": "DRG001-1-EX",
+      "dragon_id": "DRG001",
+      "parent": "DRG001-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Gai Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg001_ex",
+      "visual": "lá non, sừng chồi; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG002-1-EX",
+      "dragon_id": "DRG002",
+      "parent": "DRG002-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Than Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg002_ex",
+      "visual": "vảy đỏ, đuôi than; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG003-1-EX",
+      "dragon_id": "DRG003",
+      "parent": "DRG003-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Sương Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg003_ex",
+      "visual": "vảy xanh, mào giọt; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG004-1-EX",
+      "dragon_id": "DRG004",
+      "parent": "DRG004-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Nấm Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg004_ex",
+      "visual": "rêu phủ, đốm vàng; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG005-1-EX",
+      "dragon_id": "DRG005",
+      "parent": "DRG005-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Ngọc Bích Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg005_ex",
+      "visual": "vảy ngọc lục, giáp vai; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG006-1-EX",
+      "dragon_id": "DRG006",
+      "parent": "DRG006-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Lốc Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg006_ex",
+      "visual": "cánh xanh xám, đuôi chẻ; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG007-1-EX",
+      "dragon_id": "DRG007",
+      "parent": "DRG007-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Tro Hồng Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg007_ex",
+      "visual": "cánh than, đốm cam; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG008-1-EX",
+      "dragon_id": "DRG008",
+      "parent": "DRG008-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Lôi Vũ Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg008_ex",
+      "visual": "vằn vàng, sừng nhọn; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG009-1-EX",
+      "dragon_id": "DRG009",
+      "parent": "DRG009-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Sương Giá Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg009_ex",
+      "visual": "gai trắng, màng lam; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG010-1-EX",
+      "dragon_id": "DRG010",
+      "parent": "DRG010-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Dạ Ảnh Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg010_ex",
+      "visual": "màng tím đen, mắt bạc; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG011-1-EX",
+      "dragon_id": "DRG011",
+      "parent": "DRG011-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Cuội Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg011_ex",
+      "visual": "giáp xám, chân to; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG012-1-EX",
+      "dragon_id": "DRG012",
+      "parent": "DRG012-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Sa Thạch Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg012_ex",
+      "visual": "vảy vàng, sừng dẹt; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG013-1-EX",
+      "dragon_id": "DRG013",
+      "parent": "DRG013-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Lò Than Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg013_ex",
+      "visual": "giáp than, khe đỏ; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG014-1-EX",
+      "dragon_id": "DRG014",
+      "parent": "DRG014-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Thạch Tâm Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg014_ex",
+      "visual": "tinh thể tím, thân bè; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG015-1-EX",
+      "dragon_id": "DRG015",
+      "parent": "DRG015-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Nham Phong Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg015_ex",
+      "visual": "giáp bazan, vệt dung nham; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG016-1-EX",
+      "dragon_id": "DRG016",
+      "parent": "DRG016-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Hồng San Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg016_ex",
+      "visual": "vây hồng, sừng san hô; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG017-1-EX",
+      "dragon_id": "DRG017",
+      "parent": "DRG017-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Bãi Bùn Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg017_ex",
+      "visual": "vảy nâu, vây lưng; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG018-1-EX",
+      "dragon_id": "DRG018",
+      "parent": "DRG018-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Sóng Bạc Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg018_ex",
+      "visual": "vảy lam đậm, vây sắc; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG019-1-EX",
+      "dragon_id": "DRG019",
+      "parent": "DRG019-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Băng Hải Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg019_ex",
+      "visual": "vây băng, bụng trắng; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG020-1-EX",
+      "dragon_id": "DRG020",
+      "parent": "DRG020-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng U Hải Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg020_ex",
+      "visual": "vây phát sáng, thân đen; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG021-1-EX",
+      "dragon_id": "DRG021",
+      "parent": "DRG021-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Vân Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg021_ex",
+      "visual": "bờm trắng, thân xanh; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG022-1-EX",
+      "dragon_id": "DRG022",
+      "parent": "DRG022-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Minh Lân Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg022_ex",
+      "visual": "bờm vàng, sừng ngọc; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG023-1-EX",
+      "dragon_id": "DRG023",
+      "parent": "DRG023-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Thanh Trúc Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg023_ex",
+      "visual": "vảy trúc, râu xanh; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG024-1-EX",
+      "dragon_id": "DRG024",
+      "parent": "DRG024-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Lôi Long Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg024_ex",
+      "visual": "bờm bạc, sừng tím; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG025-1-EX",
+      "dragon_id": "DRG025",
+      "parent": "DRG025-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Mộng Dạ Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg025_ex",
+      "visual": "bờm tím, vảy mờ; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG026-1-EX",
+      "dragon_id": "DRG026",
+      "parent": "DRG026-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Vũ Nhẹ Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg026_ex",
+      "visual": "lông kem, mào cam; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG027-1-EX",
+      "dragon_id": "DRG027",
+      "parent": "DRG027-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Tuyết Vũ Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg027_ex",
+      "visual": "lông trắng, chân lam; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG028-1-EX",
+      "dragon_id": "DRG028",
+      "parent": "DRG028-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Rạng Đông Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg028_ex",
+      "visual": "lông cam, mào vàng; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG029-1-EX",
+      "dragon_id": "DRG029",
+      "parent": "DRG029-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Bão Vũ Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg029_ex",
+      "visual": "lông xám, chóp vàng; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
+    },
+    {
+      "id": "DRG030-1-EX",
+      "dragon_id": "DRG030",
+      "parent": "DRG030-1-E3",
+      "branch": 1,
+      "stage": "EX",
+      "name": "Rồng Nhật Luân Cổ Đại",
+      "role": "attack",
+      "hq": 23,
+      "level": 45,
+      "age": "adult",
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items": {
+        "IT001": 3,
+        "IT021": 1
+      },
+      "seconds": 172800,
+      "success_pct": 40,
+      "pity_pct": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "gene_min": {
+        "locus": "atk",
+        "value": 7
+      },
+      "rarity_min": "Legendary",
+      "ancient_lineage": true,
+      "bonus_percent": [
+        8,
+        20,
+        5,
+        7
+      ],
+      "size_change": false,
+      "keep_skill": true,
+      "keep_elements": true,
+      "rarity_change": 1,
+      "rarity_cap": "Primordial_if_Mythic_ancient_lineage_else_Mythic",
+      "asset_id": "drg030_ex",
+      "visual": "lông vàng trắng, mào vòng; vương miện sừng và hoa văn cổ phát sáng",
+      "feature": "core"
     }
   ]
 }

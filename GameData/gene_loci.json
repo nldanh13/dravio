@@ -1,0 +1,288 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "primary_color",
+      "mode": "codominant",
+      "alleles": [
+        "green",
+        "red",
+        "blue",
+        "gray",
+        "gold",
+        "black",
+        "white"
+      ],
+      "dominance_order": null,
+      "genotype_size": 2,
+      "visual_only": true
+    },
+    {
+      "id": "secondary_color",
+      "mode": "codominant",
+      "alleles": [
+        "cream",
+        "mint",
+        "blue",
+        "amber",
+        "violet",
+        "gray"
+      ],
+      "dominance_order": null,
+      "genotype_size": 2,
+      "visual_only": true
+    },
+    {
+      "id": "eyes",
+      "mode": "dominant",
+      "alleles": [
+        "amber",
+        "blue",
+        "green",
+        "violet"
+      ],
+      "dominance_order": [
+        "amber",
+        "blue",
+        "green",
+        "violet"
+      ],
+      "genotype_size": 2,
+      "visual_only": true
+    },
+    {
+      "id": "pattern_1",
+      "mode": "dominant",
+      "alleles": [
+        "solid",
+        "spots",
+        "stripes"
+      ],
+      "dominance_order": [
+        "solid",
+        "spots",
+        "stripes"
+      ],
+      "genotype_size": 2,
+      "visual_only": true
+    },
+    {
+      "id": "pattern_2",
+      "mode": "dominant",
+      "alleles": [
+        "none",
+        "ring",
+        "marble"
+      ],
+      "dominance_order": [
+        "none",
+        "ring",
+        "marble"
+      ],
+      "genotype_size": 2,
+      "visual_only": true
+    },
+    {
+      "id": "scale_1",
+      "mode": "dominant",
+      "alleles": [
+        "smooth",
+        "ridged",
+        "plated"
+      ],
+      "dominance_order": [
+        "smooth",
+        "ridged",
+        "plated"
+      ],
+      "genotype_size": 2,
+      "visual_only": true
+    },
+    {
+      "id": "scale_2",
+      "mode": "dominant",
+      "alleles": [
+        "matte",
+        "gloss",
+        "speckled"
+      ],
+      "dominance_order": [
+        "matte",
+        "gloss",
+        "speckled"
+      ],
+      "genotype_size": 2,
+      "visual_only": true
+    },
+    {
+      "id": "horn",
+      "mode": "dominant",
+      "alleles": [
+        "short",
+        "curved",
+        "forked"
+      ],
+      "dominance_order": [
+        "short",
+        "curved",
+        "forked"
+      ],
+      "genotype_size": 2,
+      "visual_only": true
+    },
+    {
+      "id": "tail",
+      "mode": "dominant",
+      "alleles": [
+        "tapered",
+        "fin",
+        "tuft"
+      ],
+      "dominance_order": [
+        "tapered",
+        "fin",
+        "tuft"
+      ],
+      "genotype_size": 2,
+      "visual_only": true
+    },
+    {
+      "id": "glow",
+      "mode": "dominant",
+      "alleles": [
+        "none",
+        "subtle",
+        "bright"
+      ],
+      "dominance_order": [
+        "none",
+        "subtle",
+        "bright"
+      ],
+      "genotype_size": 2,
+      "visual_only": true
+    },
+    {
+      "id": "activity",
+      "mode": "incomplete_dominant",
+      "alleles": [
+        "calm",
+        "active"
+      ],
+      "dominance_order": null,
+      "genotype_size": 2,
+      "visual_only": true
+    },
+    {
+      "id": "sociability",
+      "mode": "incomplete_dominant",
+      "alleles": [
+        "reserved",
+        "social"
+      ],
+      "dominance_order": null,
+      "genotype_size": 2,
+      "visual_only": true
+    },
+    {
+      "id": "hp",
+      "mode": "polygenic",
+      "min": 0,
+      "max": 10,
+      "genotype_size": 2,
+      "phenotype": "mean_rounded",
+      "in_budget": true
+    },
+    {
+      "id": "atk",
+      "mode": "polygenic",
+      "min": 0,
+      "max": 10,
+      "genotype_size": 2,
+      "phenotype": "mean_rounded",
+      "in_budget": true
+    },
+    {
+      "id": "def",
+      "mode": "polygenic",
+      "min": 0,
+      "max": 10,
+      "genotype_size": 2,
+      "phenotype": "mean_rounded",
+      "in_budget": true
+    },
+    {
+      "id": "speed",
+      "mode": "polygenic",
+      "min": 0,
+      "max": 10,
+      "genotype_size": 2,
+      "phenotype": "mean_rounded",
+      "in_budget": true
+    },
+    {
+      "id": "build",
+      "mode": "polygenic",
+      "min": 0,
+      "max": 10,
+      "genotype_size": 2,
+      "phenotype": "mean_rounded",
+      "in_budget": true
+    },
+    {
+      "id": "produce",
+      "mode": "polygenic",
+      "min": 0,
+      "max": 10,
+      "genotype_size": 2,
+      "phenotype": "mean_rounded",
+      "in_budget": true
+    },
+    {
+      "id": "cargo",
+      "mode": "polygenic",
+      "min": 0,
+      "max": 10,
+      "genotype_size": 2,
+      "phenotype": "mean_rounded",
+      "in_budget": true
+    },
+    {
+      "id": "gather",
+      "mode": "polygenic",
+      "min": 0,
+      "max": 10,
+      "genotype_size": 2,
+      "phenotype": "mean_rounded",
+      "in_budget": true
+    },
+    {
+      "id": "growth",
+      "mode": "polygenic",
+      "min": 0,
+      "max": 10,
+      "genotype_size": 2,
+      "phenotype": "mean_rounded",
+      "in_budget": false
+    },
+    {
+      "id": "food_efficiency",
+      "mode": "polygenic",
+      "min": 0,
+      "max": 10,
+      "genotype_size": 2,
+      "phenotype": "mean_rounded",
+      "in_budget": false
+    },
+    {
+      "id": "energy_recovery",
+      "mode": "polygenic",
+      "min": 0,
+      "max": 10,
+      "genotype_size": 2,
+      "phenotype": "mean_rounded",
+      "in_budget": false
+    }
+  ]
+}

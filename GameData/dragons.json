@@ -10,7 +10,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Common",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "support",
       "size": "small",
       "base_stats": {
@@ -36,7 +36,7 @@
       },
       "hatch_seconds": 1800,
       "unlock_hq": 1,
-      "source": "tutorial_7s_then_regular_hatch",
+      "source": "tutorial_or_breeding",
       "innate_skill": "SK004",
       "visual": "lá non, sừng chồi",
       "habitat": "rừng ven đảo",
@@ -45,7 +45,14 @@
       "branch_names": [
         "Gai",
         "Hoa"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wood",
+        "fire",
+        "water",
+        "earth"
+      ],
+      "rig_id": "rig_quad"
     },
     {
       "id": "DRG002",
@@ -55,7 +62,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Common",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "attack",
       "size": "small",
       "base_stats": {
@@ -81,7 +88,7 @@
       },
       "hatch_seconds": 1800,
       "unlock_hq": 1,
-      "source": "journey_egg_pool",
+      "source": "journey_or_breeding",
       "innate_skill": "SK001",
       "visual": "vảy đỏ, đuôi than",
       "habitat": "rừng ven đảo",
@@ -90,7 +97,14 @@
       "branch_names": [
         "Than",
         "Dung Nham"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wood",
+        "fire",
+        "water",
+        "earth"
+      ],
+      "rig_id": "rig_quad"
     },
     {
       "id": "DRG003",
@@ -100,7 +114,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Common",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "support",
       "size": "small",
       "base_stats": {
@@ -126,7 +140,7 @@
       },
       "hatch_seconds": 1800,
       "unlock_hq": 1,
-      "source": "journey_egg_pool",
+      "source": "journey_or_breeding",
       "innate_skill": "SK004",
       "visual": "vảy xanh, mào giọt",
       "habitat": "rừng ven đảo",
@@ -135,7 +149,14 @@
       "branch_names": [
         "Sương",
         "Triều"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wood",
+        "fire",
+        "water",
+        "earth"
+      ],
+      "rig_id": "rig_quad"
     },
     {
       "id": "DRG004",
@@ -145,7 +166,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Common",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "production",
       "size": "small",
       "base_stats": {
@@ -155,8 +176,8 @@
         "speed": 10
       },
       "work_stars": {
-        "build": 4,
-        "produce": 5,
+        "build": 3,
+        "produce": 3,
         "cargo": 3,
         "gather": 2
       },
@@ -171,7 +192,7 @@
       },
       "hatch_seconds": 1800,
       "unlock_hq": 2,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK006",
       "visual": "rêu phủ, đốm vàng",
       "habitat": "rừng ven đảo",
@@ -180,7 +201,14 @@
       "branch_names": [
         "Nấm",
         "Cổ Thụ"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wood",
+        "fire",
+        "water",
+        "earth"
+      ],
+      "rig_id": "rig_quad"
     },
     {
       "id": "DRG005",
@@ -190,7 +218,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Uncommon",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "tank",
       "size": "medium",
       "base_stats": {
@@ -216,7 +244,7 @@
       },
       "hatch_seconds": 5400,
       "unlock_hq": 3,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK002",
       "visual": "vảy ngọc lục, giáp vai",
       "habitat": "rừng ven đảo",
@@ -225,7 +253,14 @@
       "branch_names": [
         "Ngọc Bích",
         "Thạch Ngọc"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wood",
+        "fire",
+        "water",
+        "earth"
+      ],
+      "rig_id": "rig_quad"
     },
     {
       "id": "DRG006",
@@ -235,7 +270,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Common",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "explore",
       "size": "small",
       "base_stats": {
@@ -247,8 +282,8 @@
       "work_stars": {
         "build": 2,
         "produce": 2,
-        "cargo": 4,
-        "gather": 5
+        "cargo": 3,
+        "gather": 3
       },
       "age_seconds": {
         "juvenile": 5400,
@@ -261,7 +296,7 @@
       },
       "hatch_seconds": 1800,
       "unlock_hq": 3,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK008",
       "visual": "cánh xanh xám, đuôi chẻ",
       "habitat": "vách đá",
@@ -270,7 +305,15 @@
       "branch_names": [
         "Lốc",
         "Mây"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "fire",
+        "lightning",
+        "ice",
+        "dark"
+      ],
+      "rig_id": "rig_wyvern"
     },
     {
       "id": "DRG007",
@@ -280,7 +323,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Uncommon",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "attack",
       "size": "medium",
       "base_stats": {
@@ -306,7 +349,7 @@
       },
       "hatch_seconds": 5400,
       "unlock_hq": 4,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK001",
       "visual": "cánh than, đốm cam",
       "habitat": "vách đá",
@@ -315,7 +358,15 @@
       "branch_names": [
         "Tro Hồng",
         "Hỏa Vũ"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "fire",
+        "lightning",
+        "ice",
+        "dark"
+      ],
+      "rig_id": "rig_wyvern"
     },
     {
       "id": "DRG008",
@@ -325,7 +376,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Uncommon",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "attack",
       "size": "medium",
       "base_stats": {
@@ -351,7 +402,7 @@
       },
       "hatch_seconds": 5400,
       "unlock_hq": 5,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK001",
       "visual": "vằn vàng, sừng nhọn",
       "habitat": "vách đá",
@@ -360,7 +411,15 @@
       "branch_names": [
         "Lôi Vũ",
         "Bão Điện"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "fire",
+        "lightning",
+        "ice",
+        "dark"
+      ],
+      "rig_id": "rig_wyvern"
     },
     {
       "id": "DRG009",
@@ -370,7 +429,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Uncommon",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "tank",
       "size": "medium",
       "base_stats": {
@@ -396,7 +455,7 @@
       },
       "hatch_seconds": 5400,
       "unlock_hq": 6,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK002",
       "visual": "gai trắng, màng lam",
       "habitat": "vách đá",
@@ -405,7 +464,15 @@
       "branch_names": [
         "Sương Giá",
         "Băng Thành"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "fire",
+        "lightning",
+        "ice",
+        "dark"
+      ],
+      "rig_id": "rig_wyvern"
     },
     {
       "id": "DRG010",
@@ -415,7 +482,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Rare",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "explore",
       "size": "medium",
       "base_stats": {
@@ -441,7 +508,7 @@
       },
       "hatch_seconds": 10800,
       "unlock_hq": 8,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK008",
       "visual": "màng tím đen, mắt bạc",
       "habitat": "vách đá",
@@ -450,7 +517,15 @@
       "branch_names": [
         "Dạ Ảnh",
         "Hắc Vũ"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "fire",
+        "lightning",
+        "ice",
+        "dark"
+      ],
+      "rig_id": "rig_wyvern"
     },
     {
       "id": "DRG011",
@@ -460,7 +535,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Common",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "tank",
       "size": "small",
       "base_stats": {
@@ -470,7 +545,7 @@
         "speed": 9
       },
       "work_stars": {
-        "build": 4,
+        "build": 3,
         "produce": 2,
         "cargo": 3,
         "gather": 2
@@ -486,7 +561,7 @@
       },
       "hatch_seconds": 1800,
       "unlock_hq": 2,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK002",
       "visual": "giáp xám, chân to",
       "habitat": "bãi đá",
@@ -495,7 +570,12 @@
       "branch_names": [
         "Cuội",
         "Thạch Giáp"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "earth",
+        "fire"
+      ],
+      "rig_id": "rig_drake"
     },
     {
       "id": "DRG012",
@@ -505,7 +585,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Common",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "production",
       "size": "medium",
       "base_stats": {
@@ -515,8 +595,8 @@
         "speed": 10
       },
       "work_stars": {
-        "build": 4,
-        "produce": 5,
+        "build": 3,
+        "produce": 3,
         "cargo": 3,
         "gather": 2
       },
@@ -531,7 +611,7 @@
       },
       "hatch_seconds": 2700,
       "unlock_hq": 4,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK006",
       "visual": "vảy vàng, sừng dẹt",
       "habitat": "bãi đá",
@@ -540,7 +620,12 @@
       "branch_names": [
         "Sa Thạch",
         "Đồi Cát"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "earth",
+        "fire"
+      ],
+      "rig_id": "rig_drake"
     },
     {
       "id": "DRG013",
@@ -550,7 +635,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Uncommon",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "production",
       "size": "medium",
       "base_stats": {
@@ -561,7 +646,7 @@
       },
       "work_stars": {
         "build": 4,
-        "produce": 5,
+        "produce": 4,
         "cargo": 3,
         "gather": 2
       },
@@ -576,7 +661,7 @@
       },
       "hatch_seconds": 5400,
       "unlock_hq": 5,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK006",
       "visual": "giáp than, khe đỏ",
       "habitat": "bãi đá",
@@ -585,7 +670,12 @@
       "branch_names": [
         "Lò Than",
         "Hắc Thạch"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "earth",
+        "fire"
+      ],
+      "rig_id": "rig_drake"
     },
     {
       "id": "DRG014",
@@ -595,7 +685,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Rare",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "tank",
       "size": "large",
       "base_stats": {
@@ -621,7 +711,7 @@
       },
       "hatch_seconds": 14400,
       "unlock_hq": 10,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK002",
       "visual": "tinh thể tím, thân bè",
       "habitat": "bãi đá",
@@ -630,7 +720,12 @@
       "branch_names": [
         "Thạch Tâm",
         "Tinh Giáp"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "earth",
+        "fire"
+      ],
+      "rig_id": "rig_drake"
     },
     {
       "id": "DRG015",
@@ -640,7 +735,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Epic",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "attack",
       "size": "large",
       "base_stats": {
@@ -666,7 +761,7 @@
       },
       "hatch_seconds": 28800,
       "unlock_hq": 13,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK001",
       "visual": "giáp bazan, vệt dung nham",
       "habitat": "bãi đá",
@@ -675,7 +770,12 @@
       "branch_names": [
         "Nham Phong",
         "Hỏa Sơn"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "earth",
+        "fire"
+      ],
+      "rig_id": "rig_drake"
     },
     {
       "id": "DRG016",
@@ -685,7 +785,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Common",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "support",
       "size": "small",
       "base_stats": {
@@ -711,7 +811,7 @@
       },
       "hatch_seconds": 1800,
       "unlock_hq": 3,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK004",
       "visual": "vây hồng, sừng san hô",
       "habitat": "đầm ven biển",
@@ -720,7 +820,14 @@
       "branch_names": [
         "Hồng San",
         "Hải Hoa"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "water",
+        "earth",
+        "ice",
+        "dark"
+      ],
+      "rig_id": "rig_sea"
     },
     {
       "id": "DRG017",
@@ -730,7 +837,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Uncommon",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "production",
       "size": "medium",
       "base_stats": {
@@ -741,7 +848,7 @@
       },
       "work_stars": {
         "build": 4,
-        "produce": 5,
+        "produce": 4,
         "cargo": 3,
         "gather": 2
       },
@@ -756,7 +863,7 @@
       },
       "hatch_seconds": 5400,
       "unlock_hq": 5,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK006",
       "visual": "vảy nâu, vây lưng",
       "habitat": "đầm ven biển",
@@ -765,7 +872,14 @@
       "branch_names": [
         "Bãi Bùn",
         "Phù Sa"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "water",
+        "earth",
+        "ice",
+        "dark"
+      ],
+      "rig_id": "rig_sea"
     },
     {
       "id": "DRG018",
@@ -775,7 +889,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Uncommon",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "attack",
       "size": "medium",
       "base_stats": {
@@ -801,7 +915,7 @@
       },
       "hatch_seconds": 5400,
       "unlock_hq": 7,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK001",
       "visual": "vảy lam đậm, vây sắc",
       "habitat": "đầm ven biển",
@@ -810,7 +924,14 @@
       "branch_names": [
         "Sóng Bạc",
         "Hải Triều"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "water",
+        "earth",
+        "ice",
+        "dark"
+      ],
+      "rig_id": "rig_sea"
     },
     {
       "id": "DRG019",
@@ -820,7 +941,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Rare",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "tank",
       "size": "large",
       "base_stats": {
@@ -846,7 +967,7 @@
       },
       "hatch_seconds": 14400,
       "unlock_hq": 11,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK002",
       "visual": "vây băng, bụng trắng",
       "habitat": "đầm ven biển",
@@ -855,7 +976,14 @@
       "branch_names": [
         "Băng Hải",
         "Bạch Triều"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "water",
+        "earth",
+        "ice",
+        "dark"
+      ],
+      "rig_id": "rig_sea"
     },
     {
       "id": "DRG020",
@@ -865,7 +993,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Epic",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "attack",
       "size": "large",
       "base_stats": {
@@ -891,7 +1019,7 @@
       },
       "hatch_seconds": 28800,
       "unlock_hq": 15,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK001",
       "visual": "vây phát sáng, thân đen",
       "habitat": "đầm ven biển",
@@ -900,7 +1028,14 @@
       "branch_names": [
         "U Hải",
         "Thâm Uyên"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "water",
+        "earth",
+        "ice",
+        "dark"
+      ],
+      "rig_id": "rig_sea"
     },
     {
       "id": "DRG021",
@@ -910,7 +1045,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Common",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "support",
       "size": "small",
       "base_stats": {
@@ -936,7 +1071,7 @@
       },
       "hatch_seconds": 1800,
       "unlock_hq": 4,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK004",
       "visual": "bờm trắng, thân xanh",
       "habitat": "đỉnh mây",
@@ -945,7 +1080,15 @@
       "branch_names": [
         "Vân",
         "Thiên Vân"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "light",
+        "wood",
+        "lightning",
+        "dark"
+      ],
+      "rig_id": "rig_serpent"
     },
     {
       "id": "DRG022",
@@ -955,7 +1098,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Uncommon",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "support",
       "size": "medium",
       "base_stats": {
@@ -981,7 +1124,7 @@
       },
       "hatch_seconds": 5400,
       "unlock_hq": 6,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK004",
       "visual": "bờm vàng, sừng ngọc",
       "habitat": "đỉnh mây",
@@ -990,7 +1133,15 @@
       "branch_names": [
         "Minh Lân",
         "Hộ Quang"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "light",
+        "wood",
+        "lightning",
+        "dark"
+      ],
+      "rig_id": "rig_serpent"
     },
     {
       "id": "DRG023",
@@ -1000,7 +1151,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Uncommon",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "production",
       "size": "medium",
       "base_stats": {
@@ -1011,7 +1162,7 @@
       },
       "work_stars": {
         "build": 4,
-        "produce": 5,
+        "produce": 4,
         "cargo": 3,
         "gather": 2
       },
@@ -1026,7 +1177,7 @@
       },
       "hatch_seconds": 5400,
       "unlock_hq": 8,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK006",
       "visual": "vảy trúc, râu xanh",
       "habitat": "đỉnh mây",
@@ -1035,7 +1186,15 @@
       "branch_names": [
         "Thanh Trúc",
         "Trúc Linh"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "light",
+        "wood",
+        "lightning",
+        "dark"
+      ],
+      "rig_id": "rig_serpent"
     },
     {
       "id": "DRG024",
@@ -1045,7 +1204,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Rare",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "attack",
       "size": "large",
       "base_stats": {
@@ -1071,7 +1230,7 @@
       },
       "hatch_seconds": 14400,
       "unlock_hq": 12,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK001",
       "visual": "bờm bạc, sừng tím",
       "habitat": "đỉnh mây",
@@ -1080,7 +1239,15 @@
       "branch_names": [
         "Lôi Long",
         "Thiên Lôi"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "light",
+        "wood",
+        "lightning",
+        "dark"
+      ],
+      "rig_id": "rig_serpent"
     },
     {
       "id": "DRG025",
@@ -1090,7 +1257,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Epic",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "support",
       "size": "large",
       "base_stats": {
@@ -1116,7 +1283,7 @@
       },
       "hatch_seconds": 28800,
       "unlock_hq": 18,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK004",
       "visual": "bờm tím, vảy mờ",
       "habitat": "đỉnh mây",
@@ -1125,7 +1292,15 @@
       "branch_names": [
         "Mộng Dạ",
         "Huyền Linh"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "light",
+        "wood",
+        "lightning",
+        "dark"
+      ],
+      "rig_id": "rig_serpent"
     },
     {
       "id": "DRG026",
@@ -1135,7 +1310,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Common",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "explore",
       "size": "small",
       "base_stats": {
@@ -1147,8 +1322,8 @@
       "work_stars": {
         "build": 2,
         "produce": 2,
-        "cargo": 4,
-        "gather": 5
+        "cargo": 3,
+        "gather": 3
       },
       "age_seconds": {
         "juvenile": 5400,
@@ -1161,7 +1336,7 @@
       },
       "hatch_seconds": 1800,
       "unlock_hq": 3,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK008",
       "visual": "lông kem, mào cam",
       "habitat": "tán cây",
@@ -1170,7 +1345,14 @@
       "branch_names": [
         "Vũ Nhẹ",
         "Phong Vũ"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "ice",
+        "light",
+        "lightning"
+      ],
+      "rig_id": "rig_avian"
     },
     {
       "id": "DRG027",
@@ -1180,7 +1362,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Uncommon",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "support",
       "size": "small",
       "base_stats": {
@@ -1206,7 +1388,7 @@
       },
       "hatch_seconds": 3600,
       "unlock_hq": 6,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK004",
       "visual": "lông trắng, chân lam",
       "habitat": "tán cây",
@@ -1215,7 +1397,14 @@
       "branch_names": [
         "Tuyết Vũ",
         "Bạch Vũ"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "ice",
+        "light",
+        "lightning"
+      ],
+      "rig_id": "rig_avian"
     },
     {
       "id": "DRG028",
@@ -1225,7 +1414,7 @@
       "affinity": 80,
       "secondary_elements": [],
       "rarity_at_acquisition": "Rare",
-      "rarity_cap": "Epic",
+      "rarity_cap": "Legendary",
       "role": "attack",
       "size": "medium",
       "base_stats": {
@@ -1251,7 +1440,7 @@
       },
       "hatch_seconds": 10800,
       "unlock_hq": 9,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK001",
       "visual": "lông cam, mào vàng",
       "habitat": "tán cây",
@@ -1260,7 +1449,14 @@
       "branch_names": [
         "Rạng Đông",
         "Kim Vũ"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "ice",
+        "light",
+        "lightning"
+      ],
+      "rig_id": "rig_avian"
     },
     {
       "id": "DRG029",
@@ -1296,7 +1492,7 @@
       },
       "hatch_seconds": 14400,
       "unlock_hq": 14,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK008",
       "visual": "lông xám, chóp vàng",
       "habitat": "tán cây",
@@ -1305,7 +1501,14 @@
       "branch_names": [
         "Bão Vũ",
         "Lôi Điểu"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "ice",
+        "light",
+        "lightning"
+      ],
+      "rig_id": "rig_avian"
     },
     {
       "id": "DRG030",
@@ -1341,7 +1544,7 @@
       },
       "hatch_seconds": 57600,
       "unlock_hq": 20,
-      "source": "codex_species_quest",
+      "source": "codex_species_quest_or_breeding",
       "innate_skill": "SK002",
       "visual": "lông vàng trắng, mào vòng",
       "habitat": "tán cây",
@@ -1350,7 +1553,14 @@
       "branch_names": [
         "Nhật Luân",
         "Kim Miện"
-      ]
+      ],
+      "allowed_primary_elements": [
+        "wind",
+        "ice",
+        "light",
+        "lightning"
+      ],
+      "rig_id": "rig_avian"
     }
   ]
 }

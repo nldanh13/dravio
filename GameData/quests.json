@@ -10,7 +10,8 @@
       "event": "hq_reached",
       "target": 2,
       "reward": {
-        "egg_species": "DRG004"
+        "egg_species": "DRG004",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -23,7 +24,8 @@
       "event": "hq_reached",
       "target": 3,
       "reward": {
-        "egg_species": "DRG005"
+        "egg_species": "DRG005",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -36,7 +38,8 @@
       "event": "hq_reached",
       "target": 3,
       "reward": {
-        "egg_species": "DRG006"
+        "egg_species": "DRG006",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -49,7 +52,8 @@
       "event": "hq_reached",
       "target": 4,
       "reward": {
-        "egg_species": "DRG007"
+        "egg_species": "DRG007",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -62,7 +66,8 @@
       "event": "hq_reached",
       "target": 5,
       "reward": {
-        "egg_species": "DRG008"
+        "egg_species": "DRG008",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -75,7 +80,8 @@
       "event": "hq_reached",
       "target": 6,
       "reward": {
-        "egg_species": "DRG009"
+        "egg_species": "DRG009",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -88,7 +94,8 @@
       "event": "hq_reached",
       "target": 8,
       "reward": {
-        "egg_species": "DRG010"
+        "egg_species": "DRG010",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -101,7 +108,8 @@
       "event": "hq_reached",
       "target": 2,
       "reward": {
-        "egg_species": "DRG011"
+        "egg_species": "DRG011",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -114,7 +122,8 @@
       "event": "hq_reached",
       "target": 4,
       "reward": {
-        "egg_species": "DRG012"
+        "egg_species": "DRG012",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -127,7 +136,8 @@
       "event": "hq_reached",
       "target": 5,
       "reward": {
-        "egg_species": "DRG013"
+        "egg_species": "DRG013",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -140,7 +150,8 @@
       "event": "hq_reached",
       "target": 10,
       "reward": {
-        "egg_species": "DRG014"
+        "egg_species": "DRG014",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -153,7 +164,8 @@
       "event": "hq_reached",
       "target": 13,
       "reward": {
-        "egg_species": "DRG015"
+        "egg_species": "DRG015",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -166,7 +178,8 @@
       "event": "hq_reached",
       "target": 3,
       "reward": {
-        "egg_species": "DRG016"
+        "egg_species": "DRG016",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -179,7 +192,8 @@
       "event": "hq_reached",
       "target": 5,
       "reward": {
-        "egg_species": "DRG017"
+        "egg_species": "DRG017",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -192,7 +206,8 @@
       "event": "hq_reached",
       "target": 7,
       "reward": {
-        "egg_species": "DRG018"
+        "egg_species": "DRG018",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -205,7 +220,8 @@
       "event": "hq_reached",
       "target": 11,
       "reward": {
-        "egg_species": "DRG019"
+        "egg_species": "DRG019",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -218,7 +234,8 @@
       "event": "hq_reached",
       "target": 15,
       "reward": {
-        "egg_species": "DRG020"
+        "egg_species": "DRG020",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -231,7 +248,8 @@
       "event": "hq_reached",
       "target": 4,
       "reward": {
-        "egg_species": "DRG021"
+        "egg_species": "DRG021",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -244,7 +262,8 @@
       "event": "hq_reached",
       "target": 6,
       "reward": {
-        "egg_species": "DRG022"
+        "egg_species": "DRG022",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -257,7 +276,8 @@
       "event": "hq_reached",
       "target": 8,
       "reward": {
-        "egg_species": "DRG023"
+        "egg_species": "DRG023",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -270,7 +290,8 @@
       "event": "hq_reached",
       "target": 12,
       "reward": {
-        "egg_species": "DRG024"
+        "egg_species": "DRG024",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -283,7 +304,8 @@
       "event": "hq_reached",
       "target": 18,
       "reward": {
-        "egg_species": "DRG025"
+        "egg_species": "DRG025",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -296,7 +318,8 @@
       "event": "hq_reached",
       "target": 3,
       "reward": {
-        "egg_species": "DRG026"
+        "egg_species": "DRG026",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -309,7 +332,8 @@
       "event": "hq_reached",
       "target": 6,
       "reward": {
-        "egg_species": "DRG027"
+        "egg_species": "DRG027",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -322,7 +346,8 @@
       "event": "hq_reached",
       "target": 9,
       "reward": {
-        "egg_species": "DRG028"
+        "egg_species": "DRG028",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -335,7 +360,8 @@
       "event": "hq_reached",
       "target": 14,
       "reward": {
-        "egg_species": "DRG029"
+        "egg_species": "DRG029",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -348,7 +374,8 @@
       "event": "hq_reached",
       "target": 20,
       "reward": {
-        "egg_species": "DRG030"
+        "egg_species": "DRG030",
+        "inbox_if_egg_store_full": true
       },
       "claim_once": true,
       "feature": "core"
@@ -1330,9 +1357,7 @@
       "event": "pve_win",
       "target": 1,
       "reward": {
-        "items": {
-          "IT005": 1
-        }
+        "gold": 100
       },
       "claim_once_per_utc_day": true,
       "feature": "P2"
@@ -1418,6 +1443,180 @@
       },
       "claim_once_per_utc_day": true,
       "feature": "P2"
+    },
+    {
+      "id": "JOURNEY001",
+      "name": "Thu hoạch lần hai",
+      "event": "harvest_food_count",
+      "target": 2,
+      "reward": {
+        "gold": 200
+      },
+      "previous": null,
+      "kind": "once",
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "JOURNEY002",
+      "name": "Lát 5 ô đường và dọn cây",
+      "event": "path5_and_clear_tree",
+      "target": 1,
+      "reward": {
+        "wood": 100,
+        "gold": 150
+      },
+      "previous": "JOURNEY001",
+      "kind": "once",
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "JOURNEY003",
+      "name": "Xây xưởng gỗ",
+      "event": "building_owned_BLD005",
+      "target": 1,
+      "reward": {
+        "stone": 200
+      },
+      "previous": "JOURNEY002",
+      "kind": "once",
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "JOURNEY004",
+      "name": "Xây mỏ đá",
+      "event": "building_owned_BLD006",
+      "target": 1,
+      "reward": {
+        "gold": 300
+      },
+      "previous": "JOURNEY003",
+      "kind": "once",
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "JOURNEY005",
+      "name": "Giao Rồng Mộc hỗ trợ xây",
+      "event": "assign_work_or_tutorial_build_support_acknowledged",
+      "target": 1,
+      "reward": {
+        "egg_pool": [
+          "DRG001",
+          "DRG002",
+          "DRG003"
+        ],
+        "egg_pool_weights": [
+          34,
+          33,
+          33
+        ],
+        "guarantee_opposite_sex_to_starter": true
+      },
+      "previous": "JOURNEY004",
+      "kind": "once",
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "JOURNEY006",
+      "name": "Bắt đầu ấp trứng thứ hai",
+      "event": "hatch_start",
+      "target": 1,
+      "reward": {
+        "food": 300
+      },
+      "previous": "JOURNEY005",
+      "kind": "once",
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "JOURNEY007",
+      "name": "Nâng nhà chính cấp 2",
+      "event": "hq_reached",
+      "target": 2,
+      "reward": {
+        "gold": 300,
+        "wood": 200
+      },
+      "previous": "JOURNEY006",
+      "kind": "once",
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "JOURNEY008",
+      "name": "Xây kho cơ bản",
+      "event": "building_owned_BLD008",
+      "target": 1,
+      "reward": {
+        "gem": 20
+      },
+      "previous": "JOURNEY007",
+      "kind": "once",
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "JOURNEY009",
+      "name": "Nâng nhà chính cấp 3",
+      "event": "hq_reached",
+      "target": 3,
+      "reward": {
+        "gold": 400,
+        "wood": 300
+      },
+      "previous": "JOURNEY008",
+      "kind": "once",
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "JOURNEY010",
+      "name": "Xây mỏ vàng",
+      "event": "building_owned_BLD007",
+      "target": 1,
+      "reward": {
+        "unlock_builder_3": true
+      },
+      "previous": "JOURNEY009",
+      "kind": "once",
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX",
+      "name": "Di sản đảo cổ",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "pve_first_clear_count",
+      "target": 19,
+      "reward": {
+        "items": {
+          "IT021": 1,
+          "IT001": 3
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_GEAR",
+      "name": "Rèn món đầu tiên",
+      "kind": "once",
+      "unlock_hq": 5,
+      "event": "craft_gear",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT022": 5
+        }
+      },
+      "claim_once": true,
+      "feature": "equipment"
     }
   ]
 }

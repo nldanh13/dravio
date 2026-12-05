@@ -36,7 +36,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk001",
-      "description": "Hơi thở rực: damage_atk_pct, mục tiêu cone, tối đa 3; thông số theo cấp 1–5."
+      "description": "Hơi thở rực: damage_atk_pct, mục tiêu cone, tối đa 3; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 1,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK002",
@@ -72,7 +82,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk002",
-      "description": "Vảy cứng: def_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Vảy cứng: def_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 1,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "def_pct"
+      ]
     },
     {
       "id": "SK003",
@@ -108,7 +128,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk003",
-      "description": "Tiếng gầm: slow_duration_s, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+      "description": "Tiếng gầm: slow_duration_s, mục tiêu area, tối đa 3; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 1,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "slow_duration_s"
+      ]
     },
     {
       "id": "SK004",
@@ -144,7 +174,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk004",
-      "description": "Nhựa sống: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Nhựa sống: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 1,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "heal_max_hp_pct"
+      ]
     },
     {
       "id": "SK005",
@@ -180,7 +220,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk005",
-      "description": "Phản đòn: reflect_damage_pct, mục tiêu attacker, tối đa 1; thông số theo cấp 1–5."
+      "description": "Phản đòn: reflect_damage_pct, mục tiêu attacker, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 1,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "reflect_damage_pct"
+      ]
     },
     {
       "id": "SK006",
@@ -216,7 +266,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk006",
-      "description": "Cần mẫn: produce_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Cần mẫn: produce_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 1,
+        "only_at_island": true
+      },
+      "tags": [
+        "work",
+        "produce_bonus_pct"
+      ]
     },
     {
       "id": "SK007",
@@ -252,7 +312,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk007",
-      "description": "Tay thợ: build_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Tay thợ: build_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 1,
+        "only_at_island": true
+      },
+      "tags": [
+        "work",
+        "build_bonus_pct"
+      ]
     },
     {
       "id": "SK008",
@@ -288,7 +358,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk008",
-      "description": "Lưng rộng: cargo_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Lưng rộng: cargo_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 1,
+        "only_at_island": true
+      },
+      "tags": [
+        "work",
+        "cargo_bonus_pct"
+      ]
     },
     {
       "id": "SK009",
@@ -324,7 +404,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk009",
-      "description": "Vuốt xé: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Vuốt xé: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK010",
@@ -360,7 +450,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk010",
-      "description": "Húc sừng: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Húc sừng: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK011",
@@ -396,7 +496,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk011",
-      "description": "Quật đuôi: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Quật đuôi: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK012",
@@ -432,7 +542,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk012",
-      "description": "Nanh sắc: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Nanh sắc: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK013",
@@ -468,7 +588,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk013",
-      "description": "Đâm bổ: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Đâm bổ: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK014",
@@ -504,7 +634,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk014",
-      "description": "Chém cánh: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Chém cánh: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK015",
@@ -540,7 +680,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk015",
-      "description": "Đòn xuyên: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Đòn xuyên: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK016",
@@ -576,7 +726,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk016",
-      "description": "Móng xoáy: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Móng xoáy: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK017",
@@ -612,7 +772,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk017",
-      "description": "Đòn phản kích: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Đòn phản kích: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK018",
@@ -648,7 +818,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk018",
-      "description": "Cắn chớp: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Cắn chớp: damage_atk_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK019",
@@ -684,7 +864,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk019",
-      "description": "Vẫy cánh: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+      "description": "Vẫy cánh: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK020",
@@ -720,7 +910,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk020",
-      "description": "Địa chấn: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+      "description": "Địa chấn: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK021",
@@ -756,7 +956,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk021",
-      "description": "Sóng xung kích: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+      "description": "Sóng xung kích: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK022",
@@ -792,7 +1002,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk022",
-      "description": "Vòng móng: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+      "description": "Vòng móng: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK023",
@@ -828,7 +1048,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk023",
-      "description": "Mưa gai: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+      "description": "Mưa gai: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK024",
@@ -864,7 +1094,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk024",
-      "description": "Lốc bụi: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+      "description": "Lốc bụi: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK025",
@@ -900,7 +1140,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk025",
-      "description": "Dậm đất: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+      "description": "Dậm đất: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK026",
@@ -936,7 +1186,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk026",
-      "description": "Cung đuôi: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5."
+      "description": "Cung đuôi: damage_atk_pct, mục tiêu area, tối đa 3; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "damage_atk_pct"
+      ]
     },
     {
       "id": "SK027",
@@ -972,7 +1232,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk027",
-      "description": "Hồi sức: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Hồi sức: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "heal_max_hp_pct"
+      ]
     },
     {
       "id": "SK028",
@@ -1008,7 +1278,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk028",
-      "description": "Tiếp sức: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Tiếp sức: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "heal_max_hp_pct"
+      ]
     },
     {
       "id": "SK029",
@@ -1044,7 +1324,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk029",
-      "description": "Dưỡng thương: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Dưỡng thương: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "heal_max_hp_pct"
+      ]
     },
     {
       "id": "SK030",
@@ -1080,7 +1370,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk030",
-      "description": "Khúc hồi sinh: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Khúc hồi sinh: heal_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "heal_max_hp_pct"
+      ]
     },
     {
       "id": "SK031",
@@ -1116,7 +1416,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk031",
-      "description": "Lá chắn: shield_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Lá chắn: shield_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "shield_max_hp_pct"
+      ]
     },
     {
       "id": "SK032",
@@ -1152,7 +1462,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk032",
-      "description": "Vòm bảo hộ: shield_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Vòm bảo hộ: shield_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "shield_max_hp_pct"
+      ]
     },
     {
       "id": "SK033",
@@ -1188,7 +1508,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk033",
-      "description": "Giáp linh: shield_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Giáp linh: shield_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "shield_max_hp_pct"
+      ]
     },
     {
       "id": "SK034",
@@ -1224,7 +1554,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk034",
-      "description": "Màng che: shield_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Màng che: shield_max_hp_pct, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "shield_max_hp_pct"
+      ]
     },
     {
       "id": "SK035",
@@ -1260,7 +1600,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk035",
-      "description": "Áp chế: slow_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Áp chế: slow_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "slow_pct"
+      ]
     },
     {
       "id": "SK036",
@@ -1296,7 +1646,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk036",
-      "description": "Ghìm chân: slow_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Ghìm chân: slow_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "slow_pct"
+      ]
     },
     {
       "id": "SK037",
@@ -1332,7 +1692,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk037",
-      "description": "Quét chân: slow_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Quét chân: slow_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "slow_pct"
+      ]
     },
     {
       "id": "SK038",
@@ -1368,7 +1738,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk038",
-      "description": "Tiếng rít: slow_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5."
+      "description": "Tiếng rít: slow_pct, mục tiêu enemy, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "slow_pct"
+      ]
     },
     {
       "id": "SK039",
@@ -1404,7 +1784,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk039",
-      "description": "Móng cứng: atk_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Móng cứng: atk_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "atk_pct"
+      ]
     },
     {
       "id": "SK040",
@@ -1440,7 +1830,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk040",
-      "description": "Hơi thở sâu: atk_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Hơi thở sâu: atk_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "atk_pct"
+      ]
     },
     {
       "id": "SK041",
@@ -1476,7 +1876,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk041",
-      "description": "Tinh chuẩn: atk_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Tinh chuẩn: atk_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "atk_pct"
+      ]
     },
     {
       "id": "SK042",
@@ -1512,7 +1922,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk042",
-      "description": "Sức bật: atk_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Sức bật: atk_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "atk_pct"
+      ]
     },
     {
       "id": "SK043",
@@ -1548,7 +1968,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk043",
-      "description": "Thể lực: hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Thể lực: hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "hp_pct"
+      ]
     },
     {
       "id": "SK044",
@@ -1584,7 +2014,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk044",
-      "description": "Huyết mạch bền: hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Huyết mạch bền: hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "hp_pct"
+      ]
     },
     {
       "id": "SK045",
@@ -1620,7 +2060,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk045",
-      "description": "Tim khỏe: hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Tim khỏe: hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "hp_pct"
+      ]
     },
     {
       "id": "SK046",
@@ -1656,7 +2106,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk046",
-      "description": "Da dày: hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Da dày: hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "hp_pct"
+      ]
     },
     {
       "id": "SK047",
@@ -1692,7 +2152,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk047",
-      "description": "Nhanh nhẹn: speed_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Nhanh nhẹn: speed_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "speed_pct"
+      ]
     },
     {
       "id": "SK048",
@@ -1728,7 +2198,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk048",
-      "description": "Bước nhẹ: speed_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Bước nhẹ: speed_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "speed_pct"
+      ]
     },
     {
       "id": "SK049",
@@ -1764,7 +2244,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk049",
-      "description": "Sải cánh: speed_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Sải cánh: speed_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "speed_pct"
+      ]
     },
     {
       "id": "SK050",
@@ -1800,7 +2290,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk050",
-      "description": "Phản xạ: speed_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Phản xạ: speed_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "speed_pct"
+      ]
     },
     {
       "id": "SK051",
@@ -1836,7 +2336,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk051",
-      "description": "Hồi phục khi nguy: heal_max_hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Hồi phục khi nguy: heal_max_hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "heal_max_hp_pct"
+      ]
     },
     {
       "id": "SK052",
@@ -1872,7 +2382,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk052",
-      "description": "Sức sống: heal_max_hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Sức sống: heal_max_hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "heal_max_hp_pct"
+      ]
     },
     {
       "id": "SK053",
@@ -1908,7 +2428,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk053",
-      "description": "Bền bỉ: heal_max_hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Bền bỉ: heal_max_hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "heal_max_hp_pct"
+      ]
     },
     {
       "id": "SK054",
@@ -1944,7 +2474,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk054",
-      "description": "Giữ nhịp: heal_max_hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Giữ nhịp: heal_max_hp_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "heal_max_hp_pct"
+      ]
     },
     {
       "id": "SK055",
@@ -1980,7 +2520,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk055",
-      "description": "Đào sâu: gather_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Đào sâu: gather_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "work",
+        "gather_bonus_pct"
+      ]
     },
     {
       "id": "SK056",
@@ -2016,7 +2566,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk056",
-      "description": "Tìm mạch: gather_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Tìm mạch: gather_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "work",
+        "gather_bonus_pct"
+      ]
     },
     {
       "id": "SK057",
@@ -2052,7 +2612,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk057",
-      "description": "Thu gom: gather_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Thu gom: gather_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "work",
+        "gather_bonus_pct"
+      ]
     },
     {
       "id": "SK058",
@@ -2088,7 +2658,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk058",
-      "description": "Khai thác khéo: gather_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5."
+      "description": "Khai thác khéo: gather_bonus_pct, mục tiêu self, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "add_subject_to_domain_cap",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "work",
+        "gather_bonus_pct"
+      ]
     },
     {
       "id": "SK059",
@@ -2106,10 +2686,10 @@
       ],
       "cooldown_seconds": [
         20,
-        20,
-        20,
-        20,
-        20
+        19,
+        18,
+        17,
+        16
       ],
       "range_tiles": 4,
       "max_targets": 1,
@@ -2124,7 +2704,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk059",
-      "description": "Thanh tẩy: cleanse_count, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Thanh tẩy: cleanse_count, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 15,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "cleanse_count"
+      ]
     },
     {
       "id": "SK060",
@@ -2142,10 +2732,10 @@
       ],
       "cooldown_seconds": [
         20,
-        20,
-        20,
         19,
-        19
+        18,
+        17,
+        16
       ],
       "range_tiles": 4,
       "max_targets": 1,
@@ -2160,7 +2750,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk060",
-      "description": "Gột rửa: cleanse_count, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Gột rửa: cleanse_count, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 20,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "cleanse_count"
+      ]
     },
     {
       "id": "SK061",
@@ -2178,10 +2778,10 @@
       ],
       "cooldown_seconds": [
         20,
-        20,
         19,
-        19,
-        18
+        18,
+        17,
+        16
       ],
       "range_tiles": 4,
       "max_targets": 1,
@@ -2196,7 +2796,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk061",
-      "description": "Trấn an: cleanse_count, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Trấn an: cleanse_count, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 5,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "cleanse_count"
+      ]
     },
     {
       "id": "SK062",
@@ -2214,10 +2824,10 @@
       ],
       "cooldown_seconds": [
         20,
-        20,
-        20,
-        20,
-        20
+        19,
+        18,
+        17,
+        16
       ],
       "range_tiles": 4,
       "max_targets": 1,
@@ -2232,7 +2842,17 @@
         "element_requirement": null
       },
       "vfx": "vfx_sk062",
-      "description": "Xua nhiễu: cleanse_count, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5."
+      "description": "Xua nhiễu: cleanse_count, mục tiêu ally_lowest_hp, tối đa 1; thông số theo cấp 1–5.",
+      "stack_rule": "refresh_duration",
+      "eligibility": {
+        "element_required": false,
+        "min_level": 10,
+        "only_at_island": true
+      },
+      "tags": [
+        "combat",
+        "cleanse_count"
+      ]
     }
   ]
 }

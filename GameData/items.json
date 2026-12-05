@@ -134,9 +134,9 @@
     },
     {
       "id": "IT011",
-      "name": "Tăng tốc 8 giờ",
+      "name": "Tăng tốc 1 phút",
       "category": "speedup",
-      "effect": "28800s",
+      "effect": "60s",
       "consume_quantity": 1,
       "stack": true,
       "bound": true,
@@ -1129,6 +1129,30 @@
       "real_money": false,
       "feature": "core",
       "description": "Học Xua nhiễu cấp 1 nếu đủ điều kiện."
+    },
+    {
+      "id": "IT021",
+      "name": "Ấn huyết thống cổ",
+      "category": "evolution",
+      "effect": "special_evolution_branch",
+      "consume_quantity": 1,
+      "stack": true,
+      "bound": true,
+      "source": "quest_EX",
+      "feature": "core",
+      "real_money": false
+    },
+    {
+      "id": "IT022",
+      "name": "Đá cường hóa",
+      "category": "craft",
+      "effect": "enhance_gear",
+      "consume_quantity": 1,
+      "stack": true,
+      "bound": true,
+      "source": "gear_recipe_reward",
+      "feature": "equipment",
+      "real_money": false
     }
   ]
 }

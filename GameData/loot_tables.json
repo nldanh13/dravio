@@ -1,0 +1,549 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "LT_PVE001_FIRST",
+      "source": "PVE001",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 100,
+        "food": 150,
+        "dragon_xp": 30,
+        "items": {
+          "IT005": 1,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE001_REPEAT",
+      "source": "PVE001",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 20,
+        "food": 30,
+        "dragon_xp": 10,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE002_FIRST",
+      "source": "PVE002",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 200,
+        "food": 300,
+        "dragon_xp": 60,
+        "items": {
+          "IT005": 1,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE002_REPEAT",
+      "source": "PVE002",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 40,
+        "food": 60,
+        "dragon_xp": 20,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE003_FIRST",
+      "source": "PVE003",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 300,
+        "food": 450,
+        "dragon_xp": 90,
+        "items": {
+          "IT005": 1,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE003_REPEAT",
+      "source": "PVE003",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 60,
+        "food": 90,
+        "dragon_xp": 30,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE004_FIRST",
+      "source": "PVE004",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 400,
+        "food": 600,
+        "dragon_xp": 120,
+        "items": {
+          "IT005": 1,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE004_REPEAT",
+      "source": "PVE004",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 80,
+        "food": 120,
+        "dragon_xp": 40,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE005_FIRST",
+      "source": "PVE005",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 500,
+        "food": 750,
+        "dragon_xp": 150,
+        "items": {
+          "IT005": 1,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE005_REPEAT",
+      "source": "PVE005",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 100,
+        "food": 150,
+        "dragon_xp": 50,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE006_FIRST",
+      "source": "PVE006",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 600,
+        "food": 900,
+        "dragon_xp": 180,
+        "items": {
+          "IT005": 2,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE006_REPEAT",
+      "source": "PVE006",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 120,
+        "food": 180,
+        "dragon_xp": 60,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE007_FIRST",
+      "source": "PVE007",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 700,
+        "food": 1050,
+        "dragon_xp": 210,
+        "items": {
+          "IT005": 2,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE007_REPEAT",
+      "source": "PVE007",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 140,
+        "food": 210,
+        "dragon_xp": 70,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE008_FIRST",
+      "source": "PVE008",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 800,
+        "food": 1200,
+        "dragon_xp": 240,
+        "items": {
+          "IT005": 2,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE008_REPEAT",
+      "source": "PVE008",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 160,
+        "food": 240,
+        "dragon_xp": 80,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE009_FIRST",
+      "source": "PVE009",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 900,
+        "food": 1350,
+        "dragon_xp": 270,
+        "items": {
+          "IT005": 2,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE009_REPEAT",
+      "source": "PVE009",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 180,
+        "food": 270,
+        "dragon_xp": 90,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE010_FIRST",
+      "source": "PVE010",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 1000,
+        "food": 1500,
+        "dragon_xp": 300,
+        "items": {
+          "IT005": 2,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE010_REPEAT",
+      "source": "PVE010",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 200,
+        "food": 300,
+        "dragon_xp": 100,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE011_FIRST",
+      "source": "PVE011",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 1100,
+        "food": 1650,
+        "dragon_xp": 330,
+        "items": {
+          "IT005": 3,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE011_REPEAT",
+      "source": "PVE011",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 220,
+        "food": 330,
+        "dragon_xp": 110,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE012_FIRST",
+      "source": "PVE012",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 1200,
+        "food": 1800,
+        "dragon_xp": 360,
+        "items": {
+          "IT005": 3,
+          "IT003": 1,
+          "IT001": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE012_REPEAT",
+      "source": "PVE012",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 240,
+        "food": 360,
+        "dragon_xp": 120,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE013_FIRST",
+      "source": "PVE013",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 1300,
+        "food": 1950,
+        "dragon_xp": 390,
+        "items": {
+          "IT005": 3,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE013_REPEAT",
+      "source": "PVE013",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 260,
+        "food": 390,
+        "dragon_xp": 130,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE014_FIRST",
+      "source": "PVE014",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 1400,
+        "food": 2100,
+        "dragon_xp": 420,
+        "items": {
+          "IT005": 3,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE014_REPEAT",
+      "source": "PVE014",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 280,
+        "food": 420,
+        "dragon_xp": 140,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE015_FIRST",
+      "source": "PVE015",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 1500,
+        "food": 2250,
+        "dragon_xp": 450,
+        "items": {
+          "IT005": 3,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE015_REPEAT",
+      "source": "PVE015",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 300,
+        "food": 450,
+        "dragon_xp": 150,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE016_FIRST",
+      "source": "PVE016",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 1600,
+        "food": 2400,
+        "dragon_xp": 480,
+        "items": {
+          "IT005": 4,
+          "IT003": 1,
+          "IT001": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE016_REPEAT",
+      "source": "PVE016",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 320,
+        "food": 480,
+        "dragon_xp": 160,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE017_FIRST",
+      "source": "PVE017",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 1700,
+        "food": 2550,
+        "dragon_xp": 510,
+        "items": {
+          "IT005": 4,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE017_REPEAT",
+      "source": "PVE017",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 340,
+        "food": 510,
+        "dragon_xp": 170,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE018_FIRST",
+      "source": "PVE018",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 1800,
+        "food": 2700,
+        "dragon_xp": 540,
+        "items": {
+          "IT005": 4,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE018_REPEAT",
+      "source": "PVE018",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 360,
+        "food": 540,
+        "dragon_xp": 180,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE019_FIRST",
+      "source": "PVE019",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 1900,
+        "food": 2850,
+        "dragon_xp": 570,
+        "items": {
+          "IT005": 4,
+          "IT003": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE019_REPEAT",
+      "source": "PVE019",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 380,
+        "food": 570,
+        "dragon_xp": 190,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    },
+    {
+      "id": "LT_PVE020_FIRST",
+      "source": "PVE020",
+      "condition": "first_clear",
+      "fixed": {
+        "gold": 2000,
+        "food": 3000,
+        "dragon_xp": 600,
+        "items": {
+          "IT005": 4,
+          "IT003": 1,
+          "IT001": 1
+        }
+      },
+      "claim_once": true
+    },
+    {
+      "id": "LT_PVE020_REPEAT",
+      "source": "PVE020",
+      "condition": "repeat_clear",
+      "fixed": {
+        "gold": 400,
+        "food": 600,
+        "dragon_xp": 200,
+        "items": {}
+      },
+      "shared_daily_cap": 5
+    }
+  ]
+}

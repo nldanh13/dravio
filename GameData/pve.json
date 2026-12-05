@@ -28,10 +28,16 @@
       "repeat_reward": {
         "gold": 20,
         "food": 30,
-        "dragon_xp": 10
+        "dragon_xp": 10,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE002",
@@ -59,10 +65,16 @@
       "repeat_reward": {
         "gold": 40,
         "food": 60,
-        "dragon_xp": 20
+        "dragon_xp": 20,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE003",
@@ -90,10 +102,16 @@
       "repeat_reward": {
         "gold": 60,
         "food": 90,
-        "dragon_xp": 30
+        "dragon_xp": 30,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE004",
@@ -121,10 +139,16 @@
       "repeat_reward": {
         "gold": 80,
         "food": 120,
-        "dragon_xp": 40
+        "dragon_xp": 40,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE005",
@@ -157,10 +181,16 @@
       "repeat_reward": {
         "gold": 100,
         "food": 150,
-        "dragon_xp": 50
+        "dragon_xp": 50,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE006",
@@ -193,10 +223,16 @@
       "repeat_reward": {
         "gold": 120,
         "food": 180,
-        "dragon_xp": 60
+        "dragon_xp": 60,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE007",
@@ -229,10 +265,16 @@
       "repeat_reward": {
         "gold": 140,
         "food": 210,
-        "dragon_xp": 70
+        "dragon_xp": 70,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE008",
@@ -260,10 +302,16 @@
       "repeat_reward": {
         "gold": 160,
         "food": 240,
-        "dragon_xp": 80
+        "dragon_xp": 80,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE009",
@@ -301,10 +349,16 @@
       "repeat_reward": {
         "gold": 180,
         "food": 270,
-        "dragon_xp": 90
+        "dragon_xp": 90,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE010",
@@ -342,10 +396,16 @@
       "repeat_reward": {
         "gold": 200,
         "food": 300,
-        "dragon_xp": 100
+        "dragon_xp": 100,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE011",
@@ -383,10 +443,16 @@
       "repeat_reward": {
         "gold": 220,
         "food": 330,
-        "dragon_xp": 110
+        "dragon_xp": 110,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE012",
@@ -420,10 +486,16 @@
       "repeat_reward": {
         "gold": 240,
         "food": 360,
-        "dragon_xp": 120
+        "dragon_xp": 120,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE013",
@@ -466,10 +538,16 @@
       "repeat_reward": {
         "gold": 260,
         "food": 390,
-        "dragon_xp": 130
+        "dragon_xp": 130,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE014",
@@ -512,10 +590,16 @@
       "repeat_reward": {
         "gold": 280,
         "food": 420,
-        "dragon_xp": 140
+        "dragon_xp": 140,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE015",
@@ -558,10 +642,16 @@
       "repeat_reward": {
         "gold": 300,
         "food": 450,
-        "dragon_xp": 150
+        "dragon_xp": 150,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE016",
@@ -595,10 +685,16 @@
       "repeat_reward": {
         "gold": 320,
         "food": 480,
-        "dragon_xp": 160
+        "dragon_xp": 160,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE017",
@@ -646,10 +742,16 @@
       "repeat_reward": {
         "gold": 340,
         "food": 510,
-        "dragon_xp": 170
+        "dragon_xp": 170,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE018",
@@ -697,10 +799,16 @@
       "repeat_reward": {
         "gold": 360,
         "food": 540,
-        "dragon_xp": 180
+        "dragon_xp": 180,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE019",
@@ -748,10 +856,16 @@
       "repeat_reward": {
         "gold": 380,
         "food": 570,
-        "dragon_xp": 190
+        "dragon_xp": 190,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     },
     {
       "id": "PVE020",
@@ -785,10 +899,16 @@
       "repeat_reward": {
         "gold": 400,
         "food": 600,
-        "dragon_xp": 200
+        "dragon_xp": 200,
+        "items": {}
       },
       "repeat_daily_cap_account": 5,
-      "feature": "core"
+      "feature": "core",
+      "require_player_age": "juvenile",
+      "minimum_player_dragons": 1,
+      "reward_pool": "fixed_no_random",
+      "reward_grant": "first_clear_once_or_daily_cap_atomic",
+      "battle_tick_ms": 100
     }
   ]
 }

@@ -1,0 +1,1866 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "PAIR_DRG001_DRG001",
+      "parent_species": [
+        "DRG001",
+        "DRG001"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG001",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG001_DRG002",
+      "parent_species": [
+        "DRG001",
+        "DRG002"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG001",
+          "weight": 50
+        },
+        {
+          "id": "DRG002",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG001_DRG003",
+      "parent_species": [
+        "DRG001",
+        "DRG003"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG001",
+          "weight": 50
+        },
+        {
+          "id": "DRG003",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG001_DRG004",
+      "parent_species": [
+        "DRG001",
+        "DRG004"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG001",
+          "weight": 50
+        },
+        {
+          "id": "DRG004",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG001_DRG005",
+      "parent_species": [
+        "DRG001",
+        "DRG005"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG001",
+          "weight": 50
+        },
+        {
+          "id": "DRG005",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG002_DRG002",
+      "parent_species": [
+        "DRG002",
+        "DRG002"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG002",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG002_DRG003",
+      "parent_species": [
+        "DRG002",
+        "DRG003"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG002",
+          "weight": 50
+        },
+        {
+          "id": "DRG003",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG002_DRG004",
+      "parent_species": [
+        "DRG002",
+        "DRG004"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG002",
+          "weight": 50
+        },
+        {
+          "id": "DRG004",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG002_DRG005",
+      "parent_species": [
+        "DRG002",
+        "DRG005"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG002",
+          "weight": 50
+        },
+        {
+          "id": "DRG005",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG003_DRG003",
+      "parent_species": [
+        "DRG003",
+        "DRG003"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG003",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG003_DRG004",
+      "parent_species": [
+        "DRG003",
+        "DRG004"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG003",
+          "weight": 50
+        },
+        {
+          "id": "DRG004",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG003_DRG005",
+      "parent_species": [
+        "DRG003",
+        "DRG005"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG003",
+          "weight": 50
+        },
+        {
+          "id": "DRG005",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG004_DRG004",
+      "parent_species": [
+        "DRG004",
+        "DRG004"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG004",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG004_DRG005",
+      "parent_species": [
+        "DRG004",
+        "DRG005"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG004",
+          "weight": 50
+        },
+        {
+          "id": "DRG005",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG005_DRG005",
+      "parent_species": [
+        "DRG005",
+        "DRG005"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG005",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG006_DRG006",
+      "parent_species": [
+        "DRG006",
+        "DRG006"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG006",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG006_DRG007",
+      "parent_species": [
+        "DRG006",
+        "DRG007"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG006",
+          "weight": 50
+        },
+        {
+          "id": "DRG007",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG006_DRG008",
+      "parent_species": [
+        "DRG006",
+        "DRG008"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG006",
+          "weight": 50
+        },
+        {
+          "id": "DRG008",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG006_DRG009",
+      "parent_species": [
+        "DRG006",
+        "DRG009"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG006",
+          "weight": 50
+        },
+        {
+          "id": "DRG009",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG006_DRG010",
+      "parent_species": [
+        "DRG006",
+        "DRG010"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG006",
+          "weight": 50
+        },
+        {
+          "id": "DRG010",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG007_DRG007",
+      "parent_species": [
+        "DRG007",
+        "DRG007"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG007",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG007_DRG008",
+      "parent_species": [
+        "DRG007",
+        "DRG008"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG007",
+          "weight": 50
+        },
+        {
+          "id": "DRG008",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG007_DRG009",
+      "parent_species": [
+        "DRG007",
+        "DRG009"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG007",
+          "weight": 50
+        },
+        {
+          "id": "DRG009",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG007_DRG010",
+      "parent_species": [
+        "DRG007",
+        "DRG010"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG007",
+          "weight": 50
+        },
+        {
+          "id": "DRG010",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG008_DRG008",
+      "parent_species": [
+        "DRG008",
+        "DRG008"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG008",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG008_DRG009",
+      "parent_species": [
+        "DRG008",
+        "DRG009"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG008",
+          "weight": 50
+        },
+        {
+          "id": "DRG009",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG008_DRG010",
+      "parent_species": [
+        "DRG008",
+        "DRG010"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG008",
+          "weight": 50
+        },
+        {
+          "id": "DRG010",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG009_DRG009",
+      "parent_species": [
+        "DRG009",
+        "DRG009"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG009",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG009_DRG010",
+      "parent_species": [
+        "DRG009",
+        "DRG010"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG009",
+          "weight": 50
+        },
+        {
+          "id": "DRG010",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG010_DRG010",
+      "parent_species": [
+        "DRG010",
+        "DRG010"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG010",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG011_DRG011",
+      "parent_species": [
+        "DRG011",
+        "DRG011"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG011",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG011_DRG012",
+      "parent_species": [
+        "DRG011",
+        "DRG012"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG011",
+          "weight": 50
+        },
+        {
+          "id": "DRG012",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG011_DRG013",
+      "parent_species": [
+        "DRG011",
+        "DRG013"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG011",
+          "weight": 50
+        },
+        {
+          "id": "DRG013",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG011_DRG014",
+      "parent_species": [
+        "DRG011",
+        "DRG014"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG011",
+          "weight": 50
+        },
+        {
+          "id": "DRG014",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG011_DRG015",
+      "parent_species": [
+        "DRG011",
+        "DRG015"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG011",
+          "weight": 50
+        },
+        {
+          "id": "DRG015",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG012_DRG012",
+      "parent_species": [
+        "DRG012",
+        "DRG012"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG012",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG012_DRG013",
+      "parent_species": [
+        "DRG012",
+        "DRG013"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG012",
+          "weight": 50
+        },
+        {
+          "id": "DRG013",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG012_DRG014",
+      "parent_species": [
+        "DRG012",
+        "DRG014"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG012",
+          "weight": 50
+        },
+        {
+          "id": "DRG014",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG012_DRG015",
+      "parent_species": [
+        "DRG012",
+        "DRG015"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG012",
+          "weight": 50
+        },
+        {
+          "id": "DRG015",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG013_DRG013",
+      "parent_species": [
+        "DRG013",
+        "DRG013"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG013",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG013_DRG014",
+      "parent_species": [
+        "DRG013",
+        "DRG014"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG013",
+          "weight": 50
+        },
+        {
+          "id": "DRG014",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG013_DRG015",
+      "parent_species": [
+        "DRG013",
+        "DRG015"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG013",
+          "weight": 50
+        },
+        {
+          "id": "DRG015",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG014_DRG014",
+      "parent_species": [
+        "DRG014",
+        "DRG014"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG014",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG014_DRG015",
+      "parent_species": [
+        "DRG014",
+        "DRG015"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG014",
+          "weight": 50
+        },
+        {
+          "id": "DRG015",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG015_DRG015",
+      "parent_species": [
+        "DRG015",
+        "DRG015"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG015",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG016_DRG016",
+      "parent_species": [
+        "DRG016",
+        "DRG016"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG016",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG016_DRG017",
+      "parent_species": [
+        "DRG016",
+        "DRG017"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG016",
+          "weight": 50
+        },
+        {
+          "id": "DRG017",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG016_DRG018",
+      "parent_species": [
+        "DRG016",
+        "DRG018"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG016",
+          "weight": 50
+        },
+        {
+          "id": "DRG018",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG016_DRG019",
+      "parent_species": [
+        "DRG016",
+        "DRG019"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG016",
+          "weight": 50
+        },
+        {
+          "id": "DRG019",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG016_DRG020",
+      "parent_species": [
+        "DRG016",
+        "DRG020"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG016",
+          "weight": 50
+        },
+        {
+          "id": "DRG020",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG017_DRG017",
+      "parent_species": [
+        "DRG017",
+        "DRG017"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG017",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG017_DRG018",
+      "parent_species": [
+        "DRG017",
+        "DRG018"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG017",
+          "weight": 50
+        },
+        {
+          "id": "DRG018",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG017_DRG019",
+      "parent_species": [
+        "DRG017",
+        "DRG019"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG017",
+          "weight": 50
+        },
+        {
+          "id": "DRG019",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG017_DRG020",
+      "parent_species": [
+        "DRG017",
+        "DRG020"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG017",
+          "weight": 50
+        },
+        {
+          "id": "DRG020",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG018_DRG018",
+      "parent_species": [
+        "DRG018",
+        "DRG018"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG018",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG018_DRG019",
+      "parent_species": [
+        "DRG018",
+        "DRG019"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG018",
+          "weight": 50
+        },
+        {
+          "id": "DRG019",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG018_DRG020",
+      "parent_species": [
+        "DRG018",
+        "DRG020"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG018",
+          "weight": 50
+        },
+        {
+          "id": "DRG020",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG019_DRG019",
+      "parent_species": [
+        "DRG019",
+        "DRG019"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG019",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG019_DRG020",
+      "parent_species": [
+        "DRG019",
+        "DRG020"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG019",
+          "weight": 50
+        },
+        {
+          "id": "DRG020",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG020_DRG020",
+      "parent_species": [
+        "DRG020",
+        "DRG020"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG020",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG021_DRG021",
+      "parent_species": [
+        "DRG021",
+        "DRG021"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG021",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG021_DRG022",
+      "parent_species": [
+        "DRG021",
+        "DRG022"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG021",
+          "weight": 50
+        },
+        {
+          "id": "DRG022",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG021_DRG023",
+      "parent_species": [
+        "DRG021",
+        "DRG023"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG021",
+          "weight": 50
+        },
+        {
+          "id": "DRG023",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG021_DRG024",
+      "parent_species": [
+        "DRG021",
+        "DRG024"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG021",
+          "weight": 50
+        },
+        {
+          "id": "DRG024",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG021_DRG025",
+      "parent_species": [
+        "DRG021",
+        "DRG025"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG021",
+          "weight": 50
+        },
+        {
+          "id": "DRG025",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG022_DRG022",
+      "parent_species": [
+        "DRG022",
+        "DRG022"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG022",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG022_DRG023",
+      "parent_species": [
+        "DRG022",
+        "DRG023"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG022",
+          "weight": 50
+        },
+        {
+          "id": "DRG023",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG022_DRG024",
+      "parent_species": [
+        "DRG022",
+        "DRG024"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG022",
+          "weight": 50
+        },
+        {
+          "id": "DRG024",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG022_DRG025",
+      "parent_species": [
+        "DRG022",
+        "DRG025"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG022",
+          "weight": 50
+        },
+        {
+          "id": "DRG025",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG023_DRG023",
+      "parent_species": [
+        "DRG023",
+        "DRG023"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG023",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG023_DRG024",
+      "parent_species": [
+        "DRG023",
+        "DRG024"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG023",
+          "weight": 50
+        },
+        {
+          "id": "DRG024",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG023_DRG025",
+      "parent_species": [
+        "DRG023",
+        "DRG025"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG023",
+          "weight": 50
+        },
+        {
+          "id": "DRG025",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG024_DRG024",
+      "parent_species": [
+        "DRG024",
+        "DRG024"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG024",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG024_DRG025",
+      "parent_species": [
+        "DRG024",
+        "DRG025"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG024",
+          "weight": 50
+        },
+        {
+          "id": "DRG025",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG025_DRG025",
+      "parent_species": [
+        "DRG025",
+        "DRG025"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG025",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG026_DRG026",
+      "parent_species": [
+        "DRG026",
+        "DRG026"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG026",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG026_DRG027",
+      "parent_species": [
+        "DRG026",
+        "DRG027"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG026",
+          "weight": 50
+        },
+        {
+          "id": "DRG027",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG026_DRG028",
+      "parent_species": [
+        "DRG026",
+        "DRG028"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG026",
+          "weight": 50
+        },
+        {
+          "id": "DRG028",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG026_DRG029",
+      "parent_species": [
+        "DRG026",
+        "DRG029"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG026",
+          "weight": 50
+        },
+        {
+          "id": "DRG029",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG026_DRG030",
+      "parent_species": [
+        "DRG026",
+        "DRG030"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG026",
+          "weight": 50
+        },
+        {
+          "id": "DRG030",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG027_DRG027",
+      "parent_species": [
+        "DRG027",
+        "DRG027"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG027",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG027_DRG028",
+      "parent_species": [
+        "DRG027",
+        "DRG028"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG027",
+          "weight": 50
+        },
+        {
+          "id": "DRG028",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG027_DRG029",
+      "parent_species": [
+        "DRG027",
+        "DRG029"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG027",
+          "weight": 50
+        },
+        {
+          "id": "DRG029",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG027_DRG030",
+      "parent_species": [
+        "DRG027",
+        "DRG030"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG027",
+          "weight": 50
+        },
+        {
+          "id": "DRG030",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG028_DRG028",
+      "parent_species": [
+        "DRG028",
+        "DRG028"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG028",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG028_DRG029",
+      "parent_species": [
+        "DRG028",
+        "DRG029"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG028",
+          "weight": 50
+        },
+        {
+          "id": "DRG029",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG028_DRG030",
+      "parent_species": [
+        "DRG028",
+        "DRG030"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG028",
+          "weight": 50
+        },
+        {
+          "id": "DRG030",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG029_DRG029",
+      "parent_species": [
+        "DRG029",
+        "DRG029"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG029",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG029_DRG030",
+      "parent_species": [
+        "DRG029",
+        "DRG030"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG029",
+          "weight": 50
+        },
+        {
+          "id": "DRG030",
+          "weight": 50
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    },
+    {
+      "id": "PAIR_DRG030_DRG030",
+      "parent_species": [
+        "DRG030",
+        "DRG030"
+      ],
+      "offspring_species": [
+        {
+          "id": "DRG030",
+          "weight": 100
+        }
+      ],
+      "success_pct": 100,
+      "eggs": 1,
+      "require_distinct_instances": true,
+      "require_compatible_sex": true,
+      "prohibit_common_ancestor_generations": 2
+    }
+  ]
+}
