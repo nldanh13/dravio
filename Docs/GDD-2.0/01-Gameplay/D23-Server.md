@@ -13,24 +13,24 @@
 | Dragon | dragons, genome_private, bio_state, lineage, skill_state, gear_instances, egg_store | 1 chủ; 1 nhiệm vụ; không lộ gen ẩn |
 | Jobs | jobs, job_assignments, due_index, outbox | transition hợp lệ; receipt unique |
 | Tech | tech_catalog, tech_levels | level ≤cap, DAG hợp lệ |
-| World/combat | regions, nodes, missions, cargo, battles, battle_commands, raid_receipts | stock ≥0; một kết quả/trận |
+| World/combat | regions, nodes, missions, cargo, battles, battle_tactics, battle_logs, raid_receipts | stock ≥0; một kết quả/trận |
 | Social/trade | alliances, memberships, helps, projects, listings, contracts | quyền theo vai trò; match atomic |
 | Progress | quest_state, claims, codex, titles, inventory | unique reward, quantity ≥0 |
 | Operations | command_receipts, config_versions, feature_flags, audit_events | idempotency, version, rollback |
 
 ### Contract API logic
 - Đọc: bootstrap, delta, catalog, roster/page, genealogy/branch, map/chunk, battle/report, alliance/page, market/page. Authorization server; cursor bounded.
-- Ghi: session/takeover, harvest, build/start/cancel, feed, assign, breed/confirm, hatch, evolve, learn/upgrade/equip, research/queue/start/speedup, mission/start/recall, battle/command/settle, layout/save/activate, trade/match, quest/claim. Envelope: request_id, session_epoch, expected_revision (nếu cần), payload; response receipt_id, server_now, revision, result/error_code, delta.
+- Ghi: session/takeover, harvest, build/start/cancel, feed, assign, breed/confirm, hatch, evolve, learn/upgrade/equip, research/queue/start/speedup, mission/start/recall, battle/resolve, layout/save/activate, trade/match, quest/claim. Envelope: request_id, session_epoch, expected_revision (nếu cần), payload; response receipt_id, server_now, revision, result/error_code, delta.
 - Bắt buộc idempotency + transaction cho mọi mutation; kiểm tra input range, owner, version và feature flag. Auth không đồng nghĩa authorization.
 - Bất biến tài nguyên: mint/sink có loại nguồn, transfer có debit/credit cùng transaction, không dùng client clock. Nếu scheduler lag, lazy resolver quyết toán đúng cutoff khi đọc.
-- Với trận thời gian thực, runtime CPU cần được đo và lựa chọn sau khi benchmark; không đặt giả định Edge Function chạy vô hạn. PvP tắt nếu hạ tầng miễn phí không đạt.
+- **DIR.01:** không có trận thời gian thực. `battle/resolve` tính trọn trận trong một transaction (mục tiêu dưới 500 ms CPU, nhật ký ≤ 64 KB) và trả nhật ký cho Unity phát lại. Trước đây: với trận thời gian thực, runtime CPU cần được đo và lựa chọn sau khi benchmark; không đặt giả định Edge Function chạy vô hạn. PvP tắt nếu hạ tầng miễn phí không đạt.
 ### Kịch bản tải và khôi phục
 Chạy local/staging không phát sinh chi phí: 100 users với thu hoạch, bio catchup, 2 tech slots, 5 gather trips, 20 battle sessions. Kiểm tra concurrent harvest/loot/match/claim, fault injection sau commit trước response, restart worker, restore backup. Nếu 100 không đạt thì giới hạn rollout ở mức đã chứng minh, không tăng phí tự động. Không coi các chỉ tiêu là đo thực tế. 
 
 ## Truy vết luật gameplay và kỹ thuật
 |ID|Chọn|Quyết định|
 |---|---|---|
-|D23.01|Ủy quyền|Giữ Unity Android client và Supabase Seoul hiện có; không tạo project mới, dịch vụ trả phí hoặc nâng plan khi chưa được duyệt.|
+|D23.01|Tùy chỉnh|Giữ Unity Android client và Supabase Seoul; dev/alpha gói miễn phí, từ beta được nâng Pro khoảng 25 USD/tháng có spend cap; chi phí khác phải duyệt riêng. Định hướng 2026-12-06 (DIR.08), thay Ủy quyền.|
 |D23.02|Ủy quyền|Kiến trúc modular monolith: Auth/session, account/island, dragons, economy/jobs, world/combat, social/market, rewards; một nguồn dữ liệu có thẩm quyền.|
 |D23.03|Ủy quyền|Chỉ server quyết định số dư, sở hữu, RNG, chiến đấu, trạng thái nhiệm vụ, quyền và phiên; Unity render, input, nội suy và preview.|
 |D23.04|Ủy quyền|Game online bắt buộc; client mất mạng read-only, không tích lũy lệnh offline, job hợp lệ tiếp tục theo timestamp.|
@@ -57,7 +57,7 @@ Chạy local/staging không phát sinh chi phí: 100 users với thu hoạch, bi
 |D23.25|Ủy quyền|Sản xuất tính theo thời điểm/rate/cap nội bộ, harvest atomic vào balance; world node stock và regen theo sự kiện.|
 |D23.26|Ủy quyền|Trận dùng snapshot/version/seed server và lệnh có sequence; engine xác định; tải CPU đo trước PvP, không DB mỗi tick/đòn.|
 |D23.27|Ủy quyền|PvE alpha chỉ số encounter nhỏ, server kết quả có thẩm quyền, không dùng Unity report làm reward; giới hạn concurrent battle.|
-|D23.28|Ủy quyền|Nếu free infrastructure không chạy combat authoritative đạt gate thì PvP/boss realtime giữ tắt; không giả lập bảo mật bằng client.|
+|D23.28|Tùy chỉnh|Combat dùng mô phỏng một lần gọi; không đạt ngân sách CPU thì giảm độ phân giải bước/sự kiện, PvP/boss giữ tắt đến khi đạt gate; không giả lập bảo mật bằng client. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
 |D23.29|Ủy quyền|API bootstrap trả server_now, config_version, revision và state summary; delta từ cursor revision, snapshot mới khi cursor quá cũ.|
 |D23.30|Ủy quyền|Payload phân trang roster, genealogy, report, chat, POI; không gửi toàn genome chưa khám phá hoặc toàn world.|
 |D23.31|Ủy quyền|Realtime chỉ kênh đang mở và có quyền, ưu tiên pull delta có backoff; không subscribe từng rồng/công trình.|

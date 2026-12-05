@@ -26,17 +26,19 @@ Công thức rate nền cấp L = floor(rate1 × 1,18^(L−1)); base protection 
 Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức thời; giá từng cấp/nút khác điều chỉnh theo giá trị; giá cao cấp thêm tinh thể/item khi có nguồn F2P, không bắt kim cương. Khung không bảo đảm khả thi với rate sơ bộ: chạy mô phỏng thu nhập/chi phí toàn hệ thống trước khóa cấu hình. Baseline chiến đấu: công thức D24.33 dùng defense không âm; phần nguyên tố cộng đúng ngân sách, không nhân tất cả nguyên tố. Không coi bảng đối kháng/skill, genome loci, toàn bộ catalog asset là hoàn chỉnh cuối.
 
 ### Roadmap thực thi theo phụ thuộc
+**Định hướng 2026-12-06 (DIR.04):** bản phát hành đầu gồm P0 + P1, thêm chuỗi PvE đơn giản quanh đảo (DIR.01 engine). Gate phát hành ở P4 (playtest, pháp lý, cửa hàng, thiết bị yếu) vẫn áp cho phạm vi này; P2–P4 tắt bằng cờ và mở sau.
+
 | Mốc | Backlog chính | Gate |
 |---|---|---|
-| P0 | Rà repo hiện tại, inventory schema/Unity, version config, UID/session, RLS, idempotency, ledger, scheduler, test harness | 2 UID cách ly, retry không double, offline timestamp đúng |
-| P1 | Tân thủ, 32→64 tile, nhà/thợ/kho/harvest, dragon ownership/bio/LOD, lai/ấp/evo, skills | vòng lõi hoàn chỉnh, không mất tài sản, đo máy thấp |
+| P0 (bản đầu) | Rà repo hiện tại, inventory schema/Unity, version config, UID/session, RLS, idempotency, ledger, scheduler, test harness | 2 UID cách ly, retry không double, offline timestamp đúng |
+| P1 (bản đầu) | Tân thủ, 32→64 tile, nhà/thợ/kho/harvest, dragon ownership/bio/LOD, lai/ấp/evo, skills | vòng lõi hoàn chỉnh, không mất tài sản, đo máy thấp |
 | P2 | Học viện, catalog nút, route/node/cargo, PvE authoritative, quest/rewards | slot nghiên cứu thứ hai mở bằng tech Kinh tế III, 1 đặt trước/slot, 5 gather, one combat, cap & rollback |
-| P3 | Defense layout, raid snapshot, alliance, trade contract, region flags, moderation | security/load/loot/abuse tests, không bật nếu free tier không đạt |
-| P4 | UI polish, skin/audio pack, balancing simulation, playtest, legal/store review, beta APK thủ công | test gate toàn bộ, không trả phí khi chưa duyệt |
+| P3 | Defense layout, raid snapshot, alliance, trade contract, region flags, moderation | security/load/loot/abuse tests, không bật nếu gói Pro không đạt |
+| P4 | UI polish, skin/audio pack, balancing simulation, playtest, legal/store review, beta APK thủ công | test gate toàn bộ; Pro khoảng 25 USD/tháng từ beta (DIR.08), chi phí khác phải duyệt |
 
 ### Tiêu chí release
 - P0/P1 defect = 0 (mất tài sản, double claim, lộ thông tin, crash/core loop fail, exploit); test ownership/transaction/clock/retry/race phải pass.
-- Đo tải server 1/10/50/100 user, 5/20 trận, p95 theo D23; không tuyên bố free tier đủ nếu chưa đo quota, latency, CPU, bandwidth.
+- Đo tải server 1/10/50/100 user, 5/20 trận, p95 theo D23; beta đo trên gói Pro; không tuyên bố hạ tầng đủ nếu chưa đo quota, latency, CPU, bandwidth.
 - Device thấp/trung/cao: island cap, camera pan, 40 rồng với LOD, 5-rồng battle, 30 phút thermal/battery, memory peak, reconnect.
 - Playtest F2P: giờ đầu, 1 ngày, 7 ngày và giai đoạn cuối; kiểm tra ngân sách thức ăn, time-to-next, số lần blocked, không bắt trả tiền.
 - Monetization và region feature chỉ bật sau review chính sách/pháp lý; không phát sinh chi phí hoặc release tự động.
@@ -46,7 +48,7 @@ Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức 
 |ID|Chọn|Quyết định|
 |---|---|---|
 |D24.01|Ủy quyền|Baseline cân bằng là cấu hình thử nghiệm chung, không phải kết quả live; thay đổi theo phiên bản, không định giá cá nhân.|
-|D24.02|Ủy quyền|Mục tiêu trải nghiệm: giờ đầu hiểu đảo/rồng/thu hoạch/xây, mỗi phiên ngắn có việc có ích; không bắt online liên tục.|
+|D24.02|Tùy chỉnh|Mục tiêu trải nghiệm: phiên 5–10 phút, 2–4 lần mỗi ngày; giờ đầu hiểu đảo/rồng/thu hoạch/xây; không bắt online liên tục. Định hướng 2026-12-06 (DIR.03), thay Ủy quyền.|
 |D24.03|Ủy quyền|Nhà chính cap 25, mở rộng 32/40/48/56/64 ở 1/5/10/18/25; không đổi mốc đã chốt.|
 |D24.04|Ủy quyền|Thời đại theo D12.11/.49; trần rồng baseline IMP 4/6/10/13/16/20/23/28/31/35/40 tại nhà chính 1/3/5/8/10/13/15/18/20/23/25.|
 |D24.05|Ủy quyền|Nếu cap mới thấp hơn sở hữu hiện tại, giữ cá thể, chỉ chặn nở thêm; ấp phải reserve capacity đến hoàn thành.|
@@ -56,7 +58,7 @@ Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức 
 |D24.09|Ủy quyền|Đệm nhà sản xuất baseline 8 giờ sản lượng cơ sở, tăng theo cấp/tech có cap 24 giờ, đầy thì dừng và không drain worker.|
 |D24.10|Ủy quyền|Kho là ngưỡng bảo vệ không trần số dư; base protection theo nhà chính + kho + tech; ví kim cương độc lập.|
 |D24.11|Ủy quyền|Nâng công trình chi phí base theo loại × 1,32^(cấp đích−1) và thời gian base ×1,25^(cấp đích−1), chỉnh tay mốc, không áp máy móc tân thủ.|
-|D24.12|Ủy quyền|Nâng nhà chính dùng bảng checkpoint, target thời gian 5–15 phút đầu, giờ giữa, tối đa 48 giờ baseline cuối; không buộc nghiên cứu/rồng.|
+|D24.12|Tùy chỉnh|Nâng nhà chính theo bảng checkpoint: 5–30 phút ở cấp 1–4, tính bằng ngày ở giữa, 2–4 tuần mỗi cấp cuối; tổng khoảng 180 ngày đến cấp 25; không buộc nghiên cứu/rồng. Định hướng 2026-12-06 (DIR.05), thay Ủy quyền.|
 |D24.13|Ủy quyền|Chi phí nghiên cứu theo nhóm D12, khung giá theo bảng thời đại, cấp đích nhân 1,5 cho mỗi cấp tăng, node value factor cấu hình; cân chỉnh để không ép grind.|
 |D24.14|Ủy quyền|Thời gian nghiên cứu gốc ≤48h D12.18; giảm thời đại cũ 50%, Học viện 2%/cấp sau Lv1 tối đa 30%, sự kiện 20%, tổng giảm cơ sở cap 70% trước trợ giúp/tăng tốc; S thường 3 cấp +5% mỗi cấp, U 1 cấp.|
 |D24.15|Ủy quyền|Tổng bonus nghiên cứu theo một stat baseline +30%, tổng production/work modifier từ mọi nguồn +100%; không đếm trùng.|
@@ -86,11 +88,11 @@ Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức 
 |D24.39|Ủy quyền|Công trình phòng thủ baseline tháp canh từ nhà chính 5, hộ vệ từ 10 + tech III, hỗ trợ từ 18 + tech IV; mỗi loại 1–2 tùy mốc/đất.|
 |D24.40|Ủy quyền|Liên minh 30 thành viên, 5 help/job, 20/ngày, tổng giảm ≤10%; không bắt buộc alliance để chơi lõi.|
 |D24.41|Ủy quyền|Market phí 5%, listing 24h, max 5 active/10 giao dịch ngày; price bounds và cap value theo test chống vòng.|
-|D24.42|Ủy quyền|Kim cương F2P từ liên kết 100 và mốc một lần, quest tuần baseline 20; không bán sức mạnh độc quyền, không nạp ở alpha.|
+|D24.42|Tùy chỉnh|Kim cương F2P từ liên kết 100 và mốc một lần, quest tuần baseline 20; mô hình kiếm tiền quyết định sau, bản đầu không bán bằng tiền thật; không bán sức mạnh độc quyền. Định hướng 2026-12-06 (DIR.07), thay Ủy quyền.|
 |D24.43|Ủy quyền|Thả rồng giữ luật IMP: hoàn nhỏ hơn chi phí lai, gear trả về, không hoàn Tinh hoa/kim cương; cap 20 lần có thưởng/ngày.|
 |D24.44|Ủy quyền|Đo sink/source tổng, phân vị balance, tỷ lệ overflow, thời gian chờ, skill/pity, PvP mismatch, churn theo cohort aggregate; không cá nhân hóa giá.|
 |D24.45|Ủy quyền|Mục tiêu Android thấp 30 FPS p95 frame ≤33,3ms, RAM process baseline ≤700MB và crash-free ≥99% trong mẫu test; điều chỉnh dựa máy thật.|
-|D24.46|Ủy quyền|Kế hoạch triển khai theo phụ thuộc P0 nền, P1 đảo/rồng, P2 tech/map/PvE, P3 xã hội/PvP, P4 cân bằng/release; không làm song song phá kiến trúc.|
+|D24.46|Tùy chỉnh|Bản phát hành đầu gồm P0 nền + P1 đảo/rồng + chuỗi PvE đơn giản; P2 tech/map/PvE, P3 xã hội/PvP, P4 mở rộng theo sau, tắt bằng cờ; gate phát hành P4 áp cho phạm vi đầu; không làm song song phá kiến trúc. Định hướng 2026-12-06 (DIR.04), thay Ủy quyền.|
 |D24.47|Ủy quyền|Mỗi tính năng có unit/integration/e2e, tài sản không mất, offline timestamp, security, UI low device và rollback; test fixture định lượng.|
 |D24.48|Ủy quyền|Không phát hành beta/PvP/market nếu fail security, economy, performance hoặc chính sách vùng; fail gate giữ module tắt.|
 |D24.49|Ủy quyền|Điều chỉnh số liệu sau playtest, giữ quyền sở hữu/job active; dùng changelog và version, không âm thầm nerf tài khoản riêng.|

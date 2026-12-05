@@ -11,7 +11,7 @@
 | Vào game trong vài giây | Chơi khách ngay, không form đăng ký | D01.01 |
 | Không mất tiến trình | Tiến trình nằm trên máy chủ; nhắc liên kết nhẹ khi người chơi đã gắn bó | D01.02 |
 | Thủ lĩnh là "mình" trên đảo nhưng không thành gánh nặng | Không HP, không ăn ngủ, không chỉ số; chỉ hiện diện và mỹ phẩm | D01.14–20, .26–40 |
-| Người chơi trực tiếp chỉ huy | Không phó tướng, không điểm chỉ huy; lệnh tay luôn ưu tiên | D01.31–35 |
+| Người chơi trực tiếp chỉ huy | Không phó tướng, không điểm chỉ huy; chỉ huy bằng đội hình và chiến thuật đặt trước trận, không lệnh tay trong trận (DIR.01) | D01.31–35 |
 | Tự hào và sưu tập | Danh hiệu vĩnh viễn, hồ sơ tối giản | D01.41–47 |
 
 **Tham khảo**

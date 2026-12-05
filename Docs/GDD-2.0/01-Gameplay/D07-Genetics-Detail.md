@@ -14,7 +14,7 @@
 | Tiềm năng công việc | 4 | Xây, sản xuất, sức tải, tốc độ khai thác | Đa gen (0–10) |
 | Sinh học | 3 | Tốc độ lớn, hiệu quả thức ăn, hồi năng lượng | Đa gen (0–10) |
 | Tính cách | 2 | Năng động, hòa đồng | Trội không hoàn toàn |
-| Nguyên tố | 1–6 | Chủ đạo và tối đa 5 phụ (D09.05) | Không ẩn (D09.08) |
+| Nguyên tố | 1–3 | Chủ đạo và tối đa 2 phụ (D09.05, DIR.06) | Không ẩn (D09.08) |
 | Kỹ năng bẩm sinh | 1–2 | Theo loài, huyết thống | D10 |
 | Đặc biệt, đột biến | 0–3 | §5 | Theo loại |
 | **Tổng** | **~28–35** | | |
@@ -70,7 +70,7 @@ Lấy `t = làm_tròn_xuống((bậc_bố + bậc_mẹ) / 2)`, với bậc Commo
 - Ví dụ hai bố mẹ Epic (t = 3): Rare 8%, Epic 62%, Legendary 30%.
 
 ### 3.4 Nguyên tố của con
-Chủ đạo của con là chủ đạo của bố hoặc mẹ (50/50). Mỗi nguyên tố phụ của bố mẹ có 35% truyền sang, tối đa 6 nguyên tố (D09.05). Chi tiết độ tương thích ở D09 chi tiết.
+Chủ đạo của con là chủ đạo của bố hoặc mẹ (50/50). Mỗi nguyên tố phụ của bố mẹ có 35% truyền sang, giữ tối đa 2 phụ; nếu vượt, giữ phụ có affinity cao nhất (DIR.06, D09.05). Chi tiết độ tương thích ở D09 chi tiết.
 
 ---
 
@@ -133,7 +133,7 @@ Mỗi lần lai hợp lệ cho **đúng 1 trứng, thành công 100%** (D07.23�
 |---|---:|---:|---|
 | Ngoại hình | 2% | 5% | Màu hiếm, hoa văn phát sáng |
 | Năng lực | 0,5% | 1,5% | +1 ở một locus tiềm năng, có thể vượt ngân sách 2 điểm |
-| Nguyên tố | 0,3% | 1% | Thêm 1 nguyên tố phụ (vẫn tối đa 6) |
+| Nguyên tố | 0,3% | 1% | Thêm 1 nguyên tố phụ nếu còn chỗ (tối đa 3); đã đủ thì người chơi chọn thay một phụ |
 | Kỹ năng | 0,2% | 0,5% | Thêm kỹ năng bẩm sinh hiếm (D10) |
 
 - Nguồn khác: khi trưởng thành (ngoại hình 1%), khi tiến hóa (D08).

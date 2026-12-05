@@ -70,7 +70,7 @@ Kiểm thử đề xuất: liên kết giữ UID; thưởng một lần; không 
 |D01.32|E|Người chơi trực tiếp điều khiển cả nhóm/cá thể/mục tiêu/đội hình/chiến thuật; rồng tự thực thi.|
 |D01.33|E|Điều khiển nhóm, cá thể, nhóm chiến thuật và nhiệm vụ theo ngữ cảnh.|
 |D01.34|E|Chiến đấu bán tự động: AI thực thi di chuyển/đánh cơ bản, người chơi mục tiêu/đội hình/kỹ năng; không engine thủ lĩnh.|
-|D01.35|E|Tự chiến đấu theo thiết lập hợp lệ nhóm/cá thể/kỹ năng/ngữ cảnh; lệnh tay ưu tiên, không tự tiêu vật phẩm hay mở chuyến ngoài quyền.|
+|D01.35|Tùy chỉnh|Trận đấu tự chạy theo đội hình và chiến thuật đặt trước; không lệnh tay trong trận, không tự tiêu vật phẩm hay mở chuyến ngoài quyền. Định hướng 2026-12-06 (DIR.01), thay E.|
 |D01.36|E|Chọn rồng cưỡi thích ứng theo lựa chọn, tương thích hình thái/kích thước/tuổi/trạng thái; chỉ khi có trang bị đặc biệt đang mang.|
 |D01.37|E|Thủ lĩnh cưỡi rồng và hiệu ứng kỹ năng chỉ mỹ phẩm, không tăng sức mạnh/tốc độ/chỉ số; viễn chinh không cần thủ lĩnh.|
 |D01.38|B|Hai ô mỹ phẩm: cưỡi rồng và hiệu ứng kỹ năng.|

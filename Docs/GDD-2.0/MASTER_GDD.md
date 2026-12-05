@@ -2,6 +2,17 @@
 
 **2026-12-05:** giữ 547 quyết định có sẵn trên main; bổ sung 603 quyết định theo ủy quyền, tổng 1.150 mục. Baseline thiết kế thử nghiệm, chưa triển khai hoặc kiểm thử runtime.
 
+## 0. Định hướng 2026-12-06 (ưu tiên cao nhất)
+Người dùng chốt 8 định hướng, thắng mọi đặc tả khác khi mâu thuẫn. Chi tiết: [DIR-2026-12-06-Direction.md](01-Gameplay/DIR-2026-12-06-Direction.md).
+- **Chiến đấu:** server tính trọn trận trong một lần gọi từ đội hình và chiến thuật đặt trước; Unity phát lại, không lệnh tay trong trận.
+- **PvP:** giữ luật cướp phần vượt ngưỡng bảo vệ (D14).
+- **Phiên chơi:** 5–10 phút, 2–4 lần mỗi ngày.
+- **Bản phát hành đầu:** P0 + P1, thêm chuỗi PvE đơn giản quanh đảo; P2–P4 tắt bằng cờ.
+- **Nhịp dài hạn:** nhà chính 25 sau khoảng 6 tháng (sàn thời gian nâng khoảng 180 ngày).
+- **Nguyên tố:** tối đa 3 mỗi rồng (1 chủ đạo, 2 phụ).
+- **Kiếm tiền:** quyết định sau; bản đầu không bán bằng tiền thật.
+- **Máy chủ:** Supabase miễn phí đến alpha; từ beta được dùng gói Pro khoảng 25 USD/tháng có spend cap.
+
 ## 1. Tầm nhìn sản phẩm
 Dravio là game chiến thuật nuôi rồng, xây dựng hòn đảo và phát triển vương quốc trên quần đảo chung. Người chơi trực tiếp điều khiển vương quốc; thủ lĩnh là hình ảnh đại diện, bắt đầu từ đảo hoang với trứng cổ; Rồng Mộc dẫn dắt vòng lặp đầu tiên. Hòn đảo mang cảm giác sinh sống, chăm sóc và phát triển lâu dài. Thế giới bên ngoài có khám phá, chiến đấu, liên minh, giao thương. Rồng là cá thể có danh tính, sinh học, gen, huyết thống, tiến hóa và vai trò, không phải quân tiêu hao.
 
@@ -45,7 +56,7 @@ Nâng nhà chính → mở rộng đất/sức chứa → phát triển đội r
 | D06 Sinh học | Thức ăn, thời gian, nhiệm vụ | Trạng thái sống và tăng trưởng; không chết |
 | D07 Di truyền | Hai bố mẹ hợp lệ, tài nguyên | Một trứng, phả hệ, gen; ấp/kho |
 | D08 Tiến hóa | Nhánh tương thích, điều kiện, tài nguyên | Hình thái/năng lực, bảo hộ, giữ kích thước/kỹ năng |
-| D09 Nguyên tố | Cá thể/gen/tiến hóa | 9 loại, tối đa 6/rồng; chỉ bổ trợ chiến đấu của rồng |
+| D09 Nguyên tố | Cá thể/gen/tiến hóa | 9 loại, tối đa 3/rồng; chỉ bổ trợ chiến đấu của rồng |
 | D10 Kỹ năng | Sở hữu/điều kiện/vật phẩm | Tối đa Lv5, không EXP/rarity, một loadout, ô chung |
 | D11 Kinh tế | Sản xuất, khai thác, kho, giao dịch | Sáu tài nguyên, 5 loại công trình sản xuất (thêm farm/mỏ vàng thứ hai theo tiến trình), 2 kho, tối đa 5 chuyến; ngưỡng bảo vệ tuyệt đối, tích trữ vượt ngưỡng |
 | D12 Nghiên cứu | Nhà chính/Học viện/tài nguyên | 5 thời đại, 4 nhánh, 2 slot; DAG, mỗi slot đặt trước 1 |
@@ -73,7 +84,7 @@ Landscape, camera hướng cố định, pan/pinch, HUD tối giản. Quản lý
 Phong cách 3D stylized, gọn như bố cục game chiến thuật di động, không cho rồng tiến hóa lớn hơn chỉ vì tiến hóa. Mọi cá thể có mặt tồn tại trong scene; LOD/culling, chia sẻ rig/material, animation theo chất lượng. Ưu tiên ngày/đêm và sóng biển; không thêm weather nặng ngoài phạm vi được duyệt.
 
 ## 6. Kiến trúc kỹ thuật — nguyên tắc đã chốt và đề xuất
-Unity là client duy nhất. Máy chủ quản lý quyền sở hữu, tài nguyên, kết quả RNG, tiến trình, xác thực session và giao dịch; không cho Unity tự quyết định kết quả. Tính thời gian dựa timestamp và sự kiện, không mô phỏng tất cả rồng mỗi frame. Unity hiển thị trạng thái, animation, ánh sáng, camera, preview. Đề xuất giao dịch nguyên tử, idempotency key, khóa phiên bản công thức, cache có hiệu lực khi dữ liệu nguồn đổi, không lộ gen ẩn; cần kiểm thử tải và thiết kế schema chính thức D23. Môi trường Seoul miễn phí theo yêu cầu trước, không tạo dịch vụ trả phí khi chưa duyệt.
+Unity là client duy nhất. Máy chủ quản lý quyền sở hữu, tài nguyên, kết quả RNG, tiến trình, xác thực session và giao dịch; không cho Unity tự quyết định kết quả. Tính thời gian dựa timestamp và sự kiện, không mô phỏng tất cả rồng mỗi frame. Unity hiển thị trạng thái, animation, ánh sáng, camera, preview. Đề xuất giao dịch nguyên tử, idempotency key, khóa phiên bản công thức, cache có hiệu lực khi dữ liệu nguồn đổi, không lộ gen ẩn; cần kiểm thử tải và thiết kế schema chính thức D23. Môi trường Seoul: gói miễn phí đến alpha, Pro từ beta (DIR.08); chi phí khác phải duyệt. Chiến đấu tính trọn một lần gọi (DIR.01).
 
 ## 6a. Tuân thủ pháp luật theo khu vực — GEN-REGION-COMPLIANCE (đã chốt)
 Luật từng nước được thiết kế **riêng thành mô-đun tuân thủ theo khu vực**: nước nào yêu cầu gì thì bật hoặc bổ sung tính năng cho khu vực đó. Lõi gameplay D01–D24 thiết kế cho bản toàn cầu và **không phụ thuộc luật của một nước**.
@@ -87,7 +98,7 @@ Luật từng nước được thiết kế **riêng thành mô-đun tuân thủ
 - D01.23: EXP thủ lĩnh chỉ nhiệm vụ/thành tựu, không thưởng trực tiếp từ tiến hóa D08.46 hoặc hành động khác. Cấp thủ lĩnh độc lập, không thuộc tính sức mạnh, kỹ năng hoặc năng lực chỉ huy theo cấp.
 - D01.26–40: người chơi trực tiếp điều khiển; một đội chiến đấu tối đa 5 rồng, không cần thủ lĩnh. Cưỡi rồng chỉ khi trang bị mỹ phẩm đặc biệt đang mang, VFX/cưỡi không buff, hai ô độc lập. Thay diễn giải chỉ huy, thiên phú, buff và RPG cũ; thủ lĩnh giúp xây chỉ là hình ảnh.
 - D08.13 A: kích thước không đổi do tiến hóa; tuổi độc lập. D08.17 A và D10.25: giữ skill ID/cấp/pity, không tự học/nâng/đổi, chỉ khóa dùng tạm khi hình thái không phù hợp. D08.28–32: dừng nhiệm vụ, đóng băng sinh học không catchup, hủy hoàn 50%, không tăng tốc, một job active/tài khoản.
-- D09.08: không nguyên tố ẩn; gen ẩn phi nguyên tố vẫn hợp lệ. D09.05: tối đa 6 (1 chủ đạo, 5 phụ). D09.31–35: không ảnh hưởng môi trường/sản xuất/xây dựng/khám phá/sinh học. D09.40: nguyên tố bổ trợ rồng trong chiến đấu, không định nghĩa hoặc khóa học/dùng kỹ năng. D09.36–39 lịch sử phải đọc theo luật mới. D09.17 bản cải tiến: mất nguyên tố lưu ký ức 50% thành thạo, nhận lại đúng loại khôi phục ký ức, không mất skill.
+- D09.08: không nguyên tố ẩn; gen ẩn phi nguyên tố vẫn hợp lệ. D09.05: tối đa 3 (1 chủ đạo, 2 phụ; DIR.06). D09.31–35: không ảnh hưởng môi trường/sản xuất/xây dựng/khám phá/sinh học. D09.40: nguyên tố bổ trợ rồng trong chiến đấu, không định nghĩa hoặc khóa học/dùng kỹ năng. D09.36–39 lịch sử phải đọc theo luật mới. D09.17 bản cải tiến: mất nguyên tố lưu ký ức 50% thành thạo, nhận lại đúng loại khôi phục ký ức, không mất skill.
 - D10.12 F: chỉ nâng kỹ năng bằng vật phẩm tăng cấp chung, không EXP kỹ năng. D10.11 trần Lv5; D10.22 không chức năng/nhánh mới khi nâng; D10.42 không rarity kỹ năng (rarity rồng vẫn 7 bậc). Học 100% hợp lệ, nâng có xác suất/bảo hộ hữu hạn; kế thừa Lv1.
 - D10.26–30: thao tác trang bị thủ công, miễn phí, chỉ tại vương quốc, một loadout và ô chung, không tự gợi ý/đổi. D10.31 không mana/điểm kích hoạt, sinh học vẫn D06. D10.50 kiến trúc đơn giản, logic từng skill và tái dùng engine hiệu ứng.
 - D06.14/16/23: tâm trạng, tính cách, quan hệ giữa rồng chỉ hành vi; không buff sức mạnh/sản lượng. D02.09 ngoại lệ rồng non hỗ trợ xây đầu tiên; thủ lĩnh đại diện hình ảnh.
@@ -115,7 +126,7 @@ D12.48–50 và D13–D24 đã có đặc tả theo ủy quyền; giữ nguyên 
 - D13–15 tách rồng đi xa/đang làm việc, một đội combat tối đa 5 và tối đa 5 chuyến khai thác; rồng đi xa vẫn tính cap. Di chuyển theo hình thái, có phương tiện NPC khi vượt biển; nguyên tố không buff phi chiến đấu.
 - D16–17 xã hội/giao thương không bắt buộc lõi; trade tài nguyên là transfer thực, không chuyển đổi với hệ thống. Hợp đồng lai giữ sở hữu bố mẹ, cả hai xác nhận, một trứng; tắt được theo vùng.
 - D18–22 skin/mỹ phẩm chỉ visual, gear không hiện 3D, UI tối giản, không dự báo kinh tế/gợi ý skill/tech tự động; âm thanh không quyết định gameplay. Thông báo nghiên cứu hoàn thành opt-in riêng D12.24, không đổi giới hạn thông báo kinh tế D11.49.
-- D23–24: kiến trúc logic, API, schema, baseline số, backlog theo phụ thuộc, kiểm thử, release gates. Không đổi Supabase Seoul, không tăng phí, không phát hành tự động. PvP/market/realtime giữ tắt đến khi có kiểm thử bảo mật, tải, công bằng và pháp lý phù hợp.
+- D23–24: kiến trúc logic, API, schema, baseline số, backlog theo phụ thuộc, kiểm thử, release gates. Giữ Supabase Seoul; gói miễn phí đến alpha, Pro khoảng 25 USD/tháng từ beta (DIR.08); không phát hành tự động. PvP/market/realtime giữ tắt đến khi có kiểm thử bảo mật, tải, công bằng và pháp lý phù hợp.
 
 ## 9. Việc cần làm sau GDD
 Rà soát code Unity và schema thật so với đặc tả, tạo migration/test trên môi trường an toàn; dựng simulator nguồn/sink, stat, time-to-unlock và test thiết bị thấp; bổ sung catalog nội dung/gen/skill/asset cụ thể theo từng milestone. Tài liệu chưa chứng minh performance, pháp lý hoặc cân bằng live. Xem [D24](01-Gameplay/D24-Balance.md) và [D23](01-Gameplay/D23-Server.md).

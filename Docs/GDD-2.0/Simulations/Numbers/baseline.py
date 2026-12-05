@@ -23,8 +23,11 @@ def dur(h):
 ERA = lambda hq: 1 if hq < 5 else 2 if hq < 10 else 3 if hq < 18 else 4 if hq < 25 else 5
 ROMAN = ['I', 'II', 'III', 'IV', 'V']
 ISLAND = {1: 32, 2: 40, 3: 48, 4: 56, 5: 64}
-# D24.12: 5–15 phút đầu, giờ ở giữa, tối đa 48 giờ cuối
-HQ_TIME_H = [5/60, 10/60, 15/60, 30/60, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48, 48]
+# D24.12 / DIR.05: 5–30 phút ở cấp 1–4, giờ rồi ngày ở giữa, 2–4 tuần mỗi cấp cuối; tổng khoảng 180 ngày
+D = 24
+HQ_TIME_H = [5/60, 10/60, 15/60, 30/60, 1, 2, 4, 6, 8,
+             1*D, 2*D, 3*D, 4*D, 5*D, 6*D, 7*D, 8*D,
+             14*D, 16*D, 18*D, 20*D, 22*D, 24*D, 30*D]
 CAP_POINTS = {1: 4, 3: 6, 5: 10, 8: 13, 10: 16, 13: 20, 15: 23, 18: 28, 20: 31, 23: 35, 25: 40}
 
 def dragon_cap(hq):
@@ -73,7 +76,7 @@ p("| Trần tổng bổ trợ sản xuất | +100% từ mọi nguồn, cộng r�
 p("| Đệm nội bộ | 8 giờ sản lượng cơ sở ở cấp 1, +0,4 giờ mỗi cấp (17,6 giờ ở cấp 25), nghiên cứu thêm; trần 24 giờ | D24.09 (mức tăng theo cấp là đề xuất) |")
 p("| Ngưỡng bảo vệ | `floor(1.000 × 1,25^(H−1))` từ nhà chính + `floor(1.000 × 1,35^(L−1))` từ kho, mỗi tài nguyên cơ bản; tinh thể dùng 100 thay 1.000 | D24.10 bảng D24 |")
 p("| Nâng công trình | Giá Lv1 theo loại × `1,32^(cấp đích−1)`; thời gian gốc × `1,25^(cấp đích−1)` | D24.11 |")
-p("| Nâng nhà chính | Vàng `400 × 1,32^(n−1)`; gỗ 80%, đá 60% (từ cấp 2), tinh thể 2% (từ cấp 10); thời gian 5 phút → 48 giờ | D24.12 (giá là đề xuất) |")
+p("| Nâng nhà chính | Vàng `400 × 1,32^(n−1)`; gỗ 80%, đá 60% (từ cấp 2), tinh thể 2% (từ cấp 10); thời gian 5 phút → 30 ngày, tổng khoảng 180 ngày | D24.12, DIR.05 (giá là đề xuất) |")
 p("| Cấp tối đa công trình | Bằng cấp nhà chính | D04.10 |")
 p("")
 p("## 2. Nhà chính")
@@ -88,7 +91,7 @@ for n in range(1, 26):
     else:
         p(f"| 25 | V | 64×64 | 40 | tối đa | | | | |")
 p("")
-p(f"Tổng thời gian nâng nhà chính 1 → 25 (chưa tăng tốc): **{dur(tot_t)}**. Thực tế bị giới hạn bởi tài nguyên (§3).")
+p(f"Tổng thời gian nâng nhà chính 1 → 25 (chưa tăng tốc): **{dur(tot_t)}** (khoảng {f'{tot_t/24/30:.1f}'.replace('.', ',')} tháng), đúng mục tiêu 6 tháng trở lên của [Định hướng DIR.05](../01-Gameplay/DIR-2026-12-06-Direction.md). Thời gian là sàn cứng; tài nguyên có thể kéo dài thêm (§3).")
 p("")
 p("## 3. Sản lượng mỗi giờ theo cấp công trình")
 p("| Cấp | Vàng | Thức ăn | Gỗ | Đá | Tinh thể | Đệm (giờ) | Đệm vàng |")
