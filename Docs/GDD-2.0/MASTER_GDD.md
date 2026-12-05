@@ -7,7 +7,7 @@ Người dùng chốt 8 định hướng, thắng mọi đặc tả khác khi m�
 - **Chiến đấu:** server tính trọn trận trong một lần gọi từ đội hình và chiến thuật đặt trước; Unity phát lại, không lệnh tay trong trận.
 - **PvP:** giữ luật cướp phần vượt ngưỡng bảo vệ (D14).
 - **Phiên chơi:** 5–10 phút, 2–4 lần mỗi ngày.
-- **Bản phát hành đầu:** chỉ P0 + P1; P2–P4 tắt bằng cờ.
+- **Bản phát hành đầu:** P0 + P1, thêm chuỗi PvE đơn giản quanh đảo; P2–P4 tắt bằng cờ.
 - **Nhịp dài hạn:** nhà chính 25 sau khoảng 6 tháng (sàn thời gian nâng khoảng 180 ngày).
 - **Nguyên tố:** tối đa 3 mỗi rồng (1 chủ đạo, 2 phụ).
 - **Kiếm tiền:** quyết định sau; bản đầu không bán bằng tiền thật.

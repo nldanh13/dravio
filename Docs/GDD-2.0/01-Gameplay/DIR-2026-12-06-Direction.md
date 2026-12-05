@@ -7,7 +7,7 @@
 | DIR.01 | Chiến đấu chạy thế nào | A | Server tính trọn trận trong một lần gọi; Unity phát lại |
 | DIR.02 | Vai trò PvP | B | Giữ luật D14: chỉ cướp phần vượt ngưỡng bảo vệ |
 | DIR.03 | Độ dài phiên chơi | A | 5–10 phút, vài lần mỗi ngày |
-| DIR.04 | Bản phát hành đầu | A | Chỉ P0 + P1 |
+| DIR.04 | Bản phát hành đầu | A + PvE | P0 + P1, thêm PvE đơn giản |
 | DIR.05 | Thời gian lên nhà chính 25 | C | 6 tháng trở lên |
 | DIR.06 | Số nguyên tố mỗi rồng | A | Tối đa 3: 1 chủ đạo, 2 phụ |
 | DIR.07 | Kiếm tiền | C | Quyết định sau |
@@ -48,7 +48,13 @@ Không đổi D13/D14: thắng cướp tối đa 10% phần vượt ngưỡng b�
 ## DIR.04 — Bản phát hành đầu chỉ P0 + P1
 - Gồm: nền máy chủ (P0), tân thủ, đảo 32→64, nhà/thợ/kho/thu hoạch, sở hữu và sinh học rồng, lai/ấp/tiến hóa, kỹ năng (P1).
 - P2–P4 (nghiên cứu, bản đồ, PvE, nhiệm vụ, phòng thủ, liên minh, giao thương, skin) để sau, tắt bằng cờ tính năng. Gate phát hành của P4 (playtest, pháp lý, cửa hàng, thiết bị yếu) vẫn áp cho phạm vi P0 + P1.
-- **Cần quyết định thêm:** P1 có kỹ năng và nguyên tố, nhưng cả hai chỉ có tác dụng trong chiến đấu (D09.31–35), mà PvE nằm ở P2. Hoặc đưa một bản PvE đơn giản vào bản đầu, hoặc ẩn kỹ năng/nguyên tố đến P2.
+- **PvE đơn giản trong bản đầu (người dùng chọn 2026-12-06):** vì kỹ năng và nguyên tố chỉ có tác dụng trong chiến đấu (D09.31–35), bản đầu có một chuỗi màn PvE để rồng có chỗ thể hiện sức mạnh.
+  - Chuỗi khoảng 15–20 màn quanh đảo, mở từ trên đảo (không cần bản đồ D15), độ khó tăng dần theo cấp nhà chính.
+  - Dùng engine một lần gọi của DIR.01: đội tối đa 5 rồng, chiến thuật đặt trước, phát lại hoặc bỏ qua.
+  - Thưởng: EXP rồng, tài nguyên cơ bản, sách kỹ năng và mảnh Tinh hoa. Thắng lần đầu có thưởng đầy đủ; đánh lại có trần ngày (D24.17, D13.41).
+  - Không cần PvP, nghiên cứu, khai thác bản đồ hay boss liên minh.
+  - Mỗi trận dài 30–90 giây thời gian trận để vừa phiên 5–10 phút (DIR.03).
+  - Bản đồ, điểm gặp và PvE đầy đủ vẫn ở P2.
 
 ## DIR.05 — Nhà chính 25 mất 6 tháng trở lên
 - Mục tiêu: người chơi F2P, 2–4 phiên mỗi ngày, không tăng tốc, đạt nhà chính 25 sau **khoảng 180 ngày**.

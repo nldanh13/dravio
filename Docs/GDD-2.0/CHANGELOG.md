@@ -1,7 +1,7 @@
 # Changelog — GDD 2.0
 
 ## 2026-12-06 — Định hướng sản phẩm (8 câu trắc nghiệm)
-- Thêm [01-Gameplay/DIR-2026-12-06-Direction.md](01-Gameplay/DIR-2026-12-06-Direction.md), ưu tiên cao nhất khi mâu thuẫn. Người dùng chọn: 1A chiến đấu tính trọn một lần gọi, 2B giữ PvP cướp phần vượt, 3A phiên 5–10 phút, 4A bản đầu chỉ P0 + P1, 5C nhà chính 25 sau 6 tháng trở lên, 6A tối đa 3 nguyên tố, 7C kiếm tiền quyết định sau, 8B Supabase Pro khoảng 25 USD/tháng từ beta.
+- Thêm [01-Gameplay/DIR-2026-12-06-Direction.md](01-Gameplay/DIR-2026-12-06-Direction.md), ưu tiên cao nhất khi mâu thuẫn. Người dùng chọn: 1A chiến đấu tính trọn một lần gọi, 2B giữ PvP cướp phần vượt, 3A phiên 5–10 phút, 4A bản đầu P0 + P1 cộng chuỗi PvE đơn giản (chọn thêm qua thẻ quyết định), 5C nhà chính 25 sau 6 tháng trở lên, 6A tối đa 3 nguyên tố, 7C kiếm tiền quyết định sau, 8B Supabase Pro khoảng 25 USD/tháng từ beta.
 - Đổi 21 hàng truy vết sang "Tùy chỉnh … Định hướng 2026-12-06": D01.35, D09.05/21/37, D13.11/12/14/18/19/35/39/40/45/47/48, D23.01/28, D24.02/12/42/46. Tổng số mục giữ 1.150.
 - Bảng số liệu gốc: thời gian nâng nhà chính 5 phút → 30 ngày, tổng khoảng 180 ngày (trước khoảng 17 ngày). Giá không đổi; cần simulator kiểm tra sink.
 - Cập nhật MASTER_GDD (§0 mới), README, D04/D05/D07/D09/D11 chi tiết, D13, D23, D24 theo các định hướng trên.

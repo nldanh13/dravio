@@ -26,7 +26,7 @@ Công thức rate nền cấp L = floor(rate1 × 1,18^(L−1)); base protection 
 Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức thời; giá từng cấp/nút khác điều chỉnh theo giá trị; giá cao cấp thêm tinh thể/item khi có nguồn F2P, không bắt kim cương. Khung không bảo đảm khả thi với rate sơ bộ: chạy mô phỏng thu nhập/chi phí toàn hệ thống trước khóa cấu hình. Baseline chiến đấu: công thức D24.33 dùng defense không âm; phần nguyên tố cộng đúng ngân sách, không nhân tất cả nguyên tố. Không coi bảng đối kháng/skill, genome loci, toàn bộ catalog asset là hoàn chỉnh cuối.
 
 ### Roadmap thực thi theo phụ thuộc
-**Định hướng 2026-12-06 (DIR.04):** bản phát hành đầu chỉ gồm P0 + P1. Gate phát hành ở P4 (playtest, pháp lý, cửa hàng, thiết bị yếu) vẫn áp cho phạm vi này; P2–P4 tắt bằng cờ và mở sau.
+**Định hướng 2026-12-06 (DIR.04):** bản phát hành đầu gồm P0 + P1, thêm chuỗi PvE đơn giản quanh đảo (DIR.01 engine). Gate phát hành ở P4 (playtest, pháp lý, cửa hàng, thiết bị yếu) vẫn áp cho phạm vi này; P2–P4 tắt bằng cờ và mở sau.
 
 | Mốc | Backlog chính | Gate |
 |---|---|---|
@@ -92,7 +92,7 @@ Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức 
 |D24.43|Ủy quyền|Thả rồng giữ luật IMP: hoàn nhỏ hơn chi phí lai, gear trả về, không hoàn Tinh hoa/kim cương; cap 20 lần có thưởng/ngày.|
 |D24.44|Ủy quyền|Đo sink/source tổng, phân vị balance, tỷ lệ overflow, thời gian chờ, skill/pity, PvP mismatch, churn theo cohort aggregate; không cá nhân hóa giá.|
 |D24.45|Ủy quyền|Mục tiêu Android thấp 30 FPS p95 frame ≤33,3ms, RAM process baseline ≤700MB và crash-free ≥99% trong mẫu test; điều chỉnh dựa máy thật.|
-|D24.46|Tùy chỉnh|Bản phát hành đầu gồm P0 nền + P1 đảo/rồng; P2 tech/map/PvE, P3 xã hội/PvP, P4 mở rộng theo sau, tắt bằng cờ; gate phát hành P4 áp cho phạm vi đầu; không làm song song phá kiến trúc. Định hướng 2026-12-06 (DIR.04), thay Ủy quyền.|
+|D24.46|Tùy chỉnh|Bản phát hành đầu gồm P0 nền + P1 đảo/rồng + chuỗi PvE đơn giản; P2 tech/map/PvE, P3 xã hội/PvP, P4 mở rộng theo sau, tắt bằng cờ; gate phát hành P4 áp cho phạm vi đầu; không làm song song phá kiến trúc. Định hướng 2026-12-06 (DIR.04), thay Ủy quyền.|
 |D24.47|Ủy quyền|Mỗi tính năng có unit/integration/e2e, tài sản không mất, offline timestamp, security, UI low device và rollback; test fixture định lượng.|
 |D24.48|Ủy quyền|Không phát hành beta/PvP/market nếu fail security, economy, performance hoặc chính sách vùng; fail gate giữ module tắt.|
 |D24.49|Ủy quyền|Điều chỉnh số liệu sau playtest, giữ quyền sở hữu/job active; dùng changelog và version, không âm thầm nerf tài khoản riêng.|
