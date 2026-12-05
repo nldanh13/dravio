@@ -1,0 +1,635 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "NODE_1_gold",
+      "name": "Mạch vàng cấp 1",
+      "region_id": "REG001",
+      "resource": "gold",
+      "tier": 1,
+      "stock": 1200,
+      "respawn_seconds": 1800,
+      "hq": 3,
+      "coordinates": [
+        4,
+        1
+      ],
+      "travel_seconds_one_way": 300,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_1_food",
+      "name": "Bãi quả cấp 1",
+      "region_id": "REG001",
+      "resource": "food",
+      "tier": 1,
+      "stock": 1200,
+      "respawn_seconds": 1800,
+      "hq": 3,
+      "coordinates": [
+        4,
+        4
+      ],
+      "travel_seconds_one_way": 300,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_1_wood",
+      "name": "Rừng gỗ cấp 1",
+      "region_id": "REG001",
+      "resource": "wood",
+      "tier": 1,
+      "stock": 1200,
+      "respawn_seconds": 1800,
+      "hq": 3,
+      "coordinates": [
+        4,
+        7
+      ],
+      "travel_seconds_one_way": 300,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_1_stone",
+      "name": "Mỏ đá cấp 1",
+      "region_id": "REG001",
+      "resource": "stone",
+      "tier": 1,
+      "stock": 1200,
+      "respawn_seconds": 1800,
+      "hq": 3,
+      "coordinates": [
+        4,
+        10
+      ],
+      "travel_seconds_one_way": 300,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_2_gold",
+      "name": "Mạch vàng cấp 2",
+      "region_id": "REG001",
+      "resource": "gold",
+      "tier": 2,
+      "stock": 2400,
+      "respawn_seconds": 1800,
+      "hq": 4,
+      "coordinates": [
+        8,
+        1
+      ],
+      "travel_seconds_one_way": 300,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_2_food",
+      "name": "Bãi quả cấp 2",
+      "region_id": "REG001",
+      "resource": "food",
+      "tier": 2,
+      "stock": 2400,
+      "respawn_seconds": 1800,
+      "hq": 4,
+      "coordinates": [
+        8,
+        4
+      ],
+      "travel_seconds_one_way": 300,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_2_wood",
+      "name": "Rừng gỗ cấp 2",
+      "region_id": "REG001",
+      "resource": "wood",
+      "tier": 2,
+      "stock": 2400,
+      "respawn_seconds": 1800,
+      "hq": 4,
+      "coordinates": [
+        8,
+        7
+      ],
+      "travel_seconds_one_way": 300,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_2_stone",
+      "name": "Mỏ đá cấp 2",
+      "region_id": "REG001",
+      "resource": "stone",
+      "tier": 2,
+      "stock": 2400,
+      "respawn_seconds": 1800,
+      "hq": 4,
+      "coordinates": [
+        8,
+        10
+      ],
+      "travel_seconds_one_way": 300,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_3_gold",
+      "name": "Mạch vàng cấp 3",
+      "region_id": "REG002",
+      "resource": "gold",
+      "tier": 3,
+      "stock": 4800,
+      "respawn_seconds": 2700,
+      "hq": 7,
+      "coordinates": [
+        12,
+        1
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_3_food",
+      "name": "Bãi quả cấp 3",
+      "region_id": "REG002",
+      "resource": "food",
+      "tier": 3,
+      "stock": 4800,
+      "respawn_seconds": 2700,
+      "hq": 7,
+      "coordinates": [
+        12,
+        4
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_3_wood",
+      "name": "Rừng gỗ cấp 3",
+      "region_id": "REG002",
+      "resource": "wood",
+      "tier": 3,
+      "stock": 4800,
+      "respawn_seconds": 2700,
+      "hq": 7,
+      "coordinates": [
+        12,
+        7
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_3_stone",
+      "name": "Mỏ đá cấp 3",
+      "region_id": "REG002",
+      "resource": "stone",
+      "tier": 3,
+      "stock": 4800,
+      "respawn_seconds": 2700,
+      "hq": 7,
+      "coordinates": [
+        12,
+        10
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_4_gold",
+      "name": "Mạch vàng cấp 4",
+      "region_id": "REG002",
+      "resource": "gold",
+      "tier": 4,
+      "stock": 8000,
+      "respawn_seconds": 2700,
+      "hq": 10,
+      "coordinates": [
+        16,
+        1
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_4_food",
+      "name": "Bãi quả cấp 4",
+      "region_id": "REG002",
+      "resource": "food",
+      "tier": 4,
+      "stock": 8000,
+      "respawn_seconds": 2700,
+      "hq": 10,
+      "coordinates": [
+        16,
+        4
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_4_wood",
+      "name": "Rừng gỗ cấp 4",
+      "region_id": "REG002",
+      "resource": "wood",
+      "tier": 4,
+      "stock": 8000,
+      "respawn_seconds": 2700,
+      "hq": 10,
+      "coordinates": [
+        16,
+        7
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_4_stone",
+      "name": "Mỏ đá cấp 4",
+      "region_id": "REG002",
+      "resource": "stone",
+      "tier": 4,
+      "stock": 8000,
+      "respawn_seconds": 2700,
+      "hq": 10,
+      "coordinates": [
+        16,
+        10
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_4_crystal",
+      "name": "Mạch tinh thể cấp 4",
+      "region_id": "REG002",
+      "resource": "crystal",
+      "tier": 4,
+      "stock": 400,
+      "respawn_seconds": 2700,
+      "hq": 10,
+      "coordinates": [
+        16,
+        13
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_5_gold",
+      "name": "Mạch vàng cấp 5",
+      "region_id": "REG003",
+      "resource": "gold",
+      "tier": 5,
+      "stock": 14000,
+      "respawn_seconds": 3600,
+      "hq": 13,
+      "coordinates": [
+        20,
+        1
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_5_food",
+      "name": "Bãi quả cấp 5",
+      "region_id": "REG003",
+      "resource": "food",
+      "tier": 5,
+      "stock": 14000,
+      "respawn_seconds": 3600,
+      "hq": 13,
+      "coordinates": [
+        20,
+        4
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_5_wood",
+      "name": "Rừng gỗ cấp 5",
+      "region_id": "REG003",
+      "resource": "wood",
+      "tier": 5,
+      "stock": 14000,
+      "respawn_seconds": 3600,
+      "hq": 13,
+      "coordinates": [
+        20,
+        7
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_5_stone",
+      "name": "Mỏ đá cấp 5",
+      "region_id": "REG003",
+      "resource": "stone",
+      "tier": 5,
+      "stock": 14000,
+      "respawn_seconds": 3600,
+      "hq": 13,
+      "coordinates": [
+        20,
+        10
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_5_crystal",
+      "name": "Mạch tinh thể cấp 5",
+      "region_id": "REG003",
+      "resource": "crystal",
+      "tier": 5,
+      "stock": 700,
+      "respawn_seconds": 3600,
+      "hq": 13,
+      "coordinates": [
+        20,
+        13
+      ],
+      "travel_seconds_one_way": 900,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_6_gold",
+      "name": "Mạch vàng cấp 6",
+      "region_id": "REG003",
+      "resource": "gold",
+      "tier": 6,
+      "stock": 24000,
+      "respawn_seconds": 3600,
+      "hq": 16,
+      "coordinates": [
+        24,
+        1
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_6_food",
+      "name": "Bãi quả cấp 6",
+      "region_id": "REG003",
+      "resource": "food",
+      "tier": 6,
+      "stock": 24000,
+      "respawn_seconds": 3600,
+      "hq": 16,
+      "coordinates": [
+        24,
+        4
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_6_wood",
+      "name": "Rừng gỗ cấp 6",
+      "region_id": "REG003",
+      "resource": "wood",
+      "tier": 6,
+      "stock": 24000,
+      "respawn_seconds": 3600,
+      "hq": 16,
+      "coordinates": [
+        24,
+        7
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_6_stone",
+      "name": "Mỏ đá cấp 6",
+      "region_id": "REG003",
+      "resource": "stone",
+      "tier": 6,
+      "stock": 24000,
+      "respawn_seconds": 3600,
+      "hq": 16,
+      "coordinates": [
+        24,
+        10
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_6_crystal",
+      "name": "Mạch tinh thể cấp 6",
+      "region_id": "REG003",
+      "resource": "crystal",
+      "tier": 6,
+      "stock": 1200,
+      "respawn_seconds": 3600,
+      "hq": 16,
+      "coordinates": [
+        24,
+        13
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_7_gold",
+      "name": "Mạch vàng cấp 7",
+      "region_id": "REG004",
+      "resource": "gold",
+      "tier": 7,
+      "stock": 40000,
+      "respawn_seconds": 7200,
+      "hq": 19,
+      "coordinates": [
+        28,
+        1
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_7_food",
+      "name": "Bãi quả cấp 7",
+      "region_id": "REG004",
+      "resource": "food",
+      "tier": 7,
+      "stock": 40000,
+      "respawn_seconds": 7200,
+      "hq": 19,
+      "coordinates": [
+        28,
+        4
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_7_wood",
+      "name": "Rừng gỗ cấp 7",
+      "region_id": "REG004",
+      "resource": "wood",
+      "tier": 7,
+      "stock": 40000,
+      "respawn_seconds": 7200,
+      "hq": 19,
+      "coordinates": [
+        28,
+        7
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_7_stone",
+      "name": "Mỏ đá cấp 7",
+      "region_id": "REG004",
+      "resource": "stone",
+      "tier": 7,
+      "stock": 40000,
+      "respawn_seconds": 7200,
+      "hq": 19,
+      "coordinates": [
+        28,
+        10
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_7_crystal",
+      "name": "Mạch tinh thể cấp 7",
+      "region_id": "REG004",
+      "resource": "crystal",
+      "tier": 7,
+      "stock": 2000,
+      "respawn_seconds": 7200,
+      "hq": 19,
+      "coordinates": [
+        28,
+        13
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_8_gold",
+      "name": "Mạch vàng cấp 8",
+      "region_id": "REG004",
+      "resource": "gold",
+      "tier": 8,
+      "stock": 64000,
+      "respawn_seconds": 7200,
+      "hq": 22,
+      "coordinates": [
+        32,
+        1
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_8_food",
+      "name": "Bãi quả cấp 8",
+      "region_id": "REG004",
+      "resource": "food",
+      "tier": 8,
+      "stock": 64000,
+      "respawn_seconds": 7200,
+      "hq": 22,
+      "coordinates": [
+        32,
+        4
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_8_wood",
+      "name": "Rừng gỗ cấp 8",
+      "region_id": "REG004",
+      "resource": "wood",
+      "tier": 8,
+      "stock": 64000,
+      "respawn_seconds": 7200,
+      "hq": 22,
+      "coordinates": [
+        32,
+        7
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_8_stone",
+      "name": "Mỏ đá cấp 8",
+      "region_id": "REG004",
+      "resource": "stone",
+      "tier": 8,
+      "stock": 64000,
+      "respawn_seconds": 7200,
+      "hq": 22,
+      "coordinates": [
+        32,
+        10
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    },
+    {
+      "id": "NODE_8_crystal",
+      "name": "Mạch tinh thể cấp 8",
+      "region_id": "REG004",
+      "resource": "crystal",
+      "tier": 8,
+      "stock": 3200,
+      "respawn_seconds": 7200,
+      "hq": 22,
+      "coordinates": [
+        32,
+        13
+      ],
+      "travel_seconds_one_way": 1800,
+      "exclusive_lock": true,
+      "feature": "P2"
+    }
+  ]
+}

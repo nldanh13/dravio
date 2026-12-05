@@ -1617,6 +1617,486 @@
       },
       "claim_once": true,
       "feature": "equipment"
+    },
+    {
+      "id": "Q_EX_DRG001",
+      "name": "Huyết thống cổ — Rồng Mộc",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG001",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG002",
+      "name": "Huyết thống cổ — Rồng Hỏa",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG002",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG003",
+      "name": "Huyết thống cổ — Rồng Thủy",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG003",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG004",
+      "name": "Huyết thống cổ — Rồng Rêu",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG004",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG005",
+      "name": "Huyết thống cổ — Rồng Ngọc",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG005",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG006",
+      "name": "Huyết thống cổ — Rồng Gió",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG006",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG007",
+      "name": "Huyết thống cổ — Rồng Tàn Tro",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG007",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG008",
+      "name": "Huyết thống cổ — Rồng Sét",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG008",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG009",
+      "name": "Huyết thống cổ — Rồng Băng",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG009",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG010",
+      "name": "Huyết thống cổ — Rồng Dạ Vũ",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG010",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG011",
+      "name": "Huyết thống cổ — Rồng Đá",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG011",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG012",
+      "name": "Huyết thống cổ — Rồng Cát",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG012",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG013",
+      "name": "Huyết thống cổ — Rồng Than Đá",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG013",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG014",
+      "name": "Huyết thống cổ — Rồng Tinh Thạch",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG014",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG015",
+      "name": "Huyết thống cổ — Rồng Nham",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG015",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG016",
+      "name": "Huyết thống cổ — Rồng San Hô",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG016",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG017",
+      "name": "Huyết thống cổ — Rồng Bùn",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG017",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG018",
+      "name": "Huyết thống cổ — Rồng Sóng",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG018",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG019",
+      "name": "Huyết thống cổ — Rồng Hàn Hải",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG019",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG020",
+      "name": "Huyết thống cổ — Rồng Hải Uyên",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG020",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG021",
+      "name": "Huyết thống cổ — Rồng Mây",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG021",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG022",
+      "name": "Huyết thống cổ — Rồng Lân Quang",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG022",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG023",
+      "name": "Huyết thống cổ — Rồng Trúc",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG023",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG024",
+      "name": "Huyết thống cổ — Rồng Ngân Lôi",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG024",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG025",
+      "name": "Huyết thống cổ — Rồng Huyền Dạ",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG025",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG026",
+      "name": "Huyết thống cổ — Rồng Lông Mềm",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG026",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG027",
+      "name": "Huyết thống cổ — Rồng Tuyết",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG027",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG028",
+      "name": "Huyết thống cổ — Rồng Bình Minh",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG028",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG029",
+      "name": "Huyết thống cổ — Rồng Vũ Bão",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG029",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_EX_DRG030",
+      "name": "Huyết thống cổ — Rồng Nhật Miện",
+      "kind": "once",
+      "unlock_hq": 23,
+      "event": "eligible_ancient_lineage_species",
+      "species_id": "DRG030",
+      "target": 1,
+      "reward": {
+        "items": {
+          "IT021": 1
+        }
+      },
+      "claim_once": true,
+      "feature": "core"
     }
   ]
 }

@@ -1,0 +1,1404 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "LOGIN",
+      "name": "Đăng nhập",
+      "states": [
+        "guest",
+        "linked",
+        "takeover",
+        "offline"
+      ],
+      "actions": [
+        "Chơi với khách",
+        "liên kết",
+        "tiếp tục",
+        "xác nhận đổi thiết bị"
+      ],
+      "api": [
+        "bootstrap",
+        "session/takeover"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "INTRO",
+      "name": "Cập đảo",
+      "states": [
+        "intro",
+        "skip",
+        "resume"
+      ],
+      "actions": [
+        "Bỏ qua",
+        "tìm trứng",
+        "đặt tổ"
+      ],
+      "api": [
+        "tutorial/event"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "ISLAND",
+      "name": "Đảo",
+      "states": [
+        "ready",
+        "syncing",
+        "offline",
+        "empty",
+        "selected"
+      ],
+      "actions": [
+        "Thu hoạch",
+        "xây",
+        "chọn rồng",
+        "bố cục",
+        "PvE"
+      ],
+      "api": [
+        "bootstrap",
+        "delta",
+        "harvest"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "BUILD_MENU",
+      "name": "Danh mục xây",
+      "states": [
+        "available",
+        "HQ_locked",
+        "limit",
+        "insufficient"
+      ],
+      "actions": [
+        "Chọn công trình",
+        "xem giá",
+        "đặt ô",
+        "xác nhận"
+      ],
+      "api": [
+        "build/start"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "BUILD_JOB",
+      "name": "Công trình",
+      "states": [
+        "idle",
+        "active",
+        "queued",
+        "paused",
+        "blocked",
+        "done"
+      ],
+      "actions": [
+        "Nâng",
+        "gán thợ",
+        "hủy",
+        "hoàn thành",
+        "tăng tốc"
+      ],
+      "api": [
+        "build/start",
+        "build/cancel",
+        "build/assign"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "LAYOUT",
+      "name": "Sửa đảo",
+      "states": [
+        "draft_valid",
+        "collision",
+        "missing",
+        "cooldown"
+      ],
+      "actions": [
+        "Kéo",
+        "xoay",
+        "cất tạm",
+        "lưu",
+        "hủy"
+      ],
+      "api": [
+        "layout/save",
+        "layout/activate"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "WAREHOUSE",
+      "name": "Kho",
+      "states": [
+        "normal",
+        "overflow",
+        "reserved"
+      ],
+      "actions": [
+        "Xem bảo vệ",
+        "xem lịch sử",
+        "đóng"
+      ],
+      "api": [
+        "economy/read"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "DRAGON_LIST",
+      "name": "Đàn rồng",
+      "states": [
+        "empty",
+        "full",
+        "paging",
+        "filter"
+      ],
+      "actions": [
+        "Lọc tuổi/role",
+        "chọn",
+        "định vị"
+      ],
+      "api": [
+        "roster/page"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "DRAGON_DETAIL",
+      "name": "Hồ sơ rồng",
+      "states": [
+        "idle",
+        "working",
+        "evo",
+        "abroad"
+      ],
+      "actions": [
+        "Cho ăn",
+        "phân bổ",
+        "giao việc",
+        "xem gen",
+        "kỹ năng"
+      ],
+      "api": [
+        "feed",
+        "assign",
+        "roster/detail"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "FEED",
+      "name": "Cho ăn",
+      "states": [
+        "enough",
+        "insufficient",
+        "full"
+      ],
+      "actions": [
+        "Chọn lượng",
+        "xem EXP/no",
+        "xác nhận",
+        "auto feed"
+      ],
+      "api": [
+        "feed"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "BREED",
+      "name": "Lai tạo",
+      "states": [
+        "pair_valid",
+        "incompatible",
+        "related",
+        "busy",
+        "no_resources"
+      ],
+      "actions": [
+        "Chọn hai cá thể",
+        "dự báo",
+        "xác nhận",
+        "hủy"
+      ],
+      "api": [
+        "breed/confirm"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "HATCH",
+      "name": "Ấp trứng",
+      "states": [
+        "available",
+        "reserved",
+        "full",
+        "queued",
+        "done"
+      ],
+      "actions": [
+        "Chọn trứng",
+        "ấp",
+        "nhận",
+        "xem thời gian"
+      ],
+      "api": [
+        "hatch"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "EVOLUTION",
+      "name": "Tiến hóa",
+      "states": [
+        "locked",
+        "ready",
+        "active",
+        "failure",
+        "success"
+      ],
+      "actions": [
+        "Xem cây",
+        "so chỉ số",
+        "xác nhận",
+        "hủy",
+        "xem pity"
+      ],
+      "api": [
+        "evolve"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "SKILL",
+      "name": "Kỹ năng",
+      "states": [
+        "learned",
+        "not_learned",
+        "locked",
+        "slot_full",
+        "pity"
+      ],
+      "actions": [
+        "Học",
+        "trang bị",
+        "nâng",
+        "xác nhận"
+      ],
+      "api": [
+        "learn",
+        "upgrade",
+        "equip"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "INVENTORY",
+      "name": "Túi đồ",
+      "states": [
+        "empty",
+        "full_view",
+        "unavailable",
+        "count"
+      ],
+      "actions": [
+        "Lọc",
+        "xem công dụng",
+        "dùng",
+        "xác nhận"
+      ],
+      "api": [
+        "inventory/page",
+        "item/use"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "PVE_LIST",
+      "name": "Thử thách quanh đảo",
+      "states": [
+        "locked",
+        "available",
+        "cleared",
+        "cap"
+      ],
+      "actions": [
+        "Chọn màn",
+        "xem thưởng",
+        "đội hình"
+      ],
+      "api": [
+        "battle/encounter"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "TACTIC",
+      "name": "Đội hình",
+      "states": [
+        "empty",
+        "ready",
+        "busy",
+        "invalid_age"
+      ],
+      "actions": [
+        "Đặt 5 vị trí",
+        "chọn ưu tiên mục tiêu/kỹ năng",
+        "bắt đầu"
+      ],
+      "api": [
+        "battle/resolve"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "REPLAY",
+      "name": "Phát lại",
+      "states": [
+        "loading",
+        "playing",
+        "skipped",
+        "finished"
+      ],
+      "actions": [
+        "1x",
+        "2x",
+        "4x",
+        "bỏ qua",
+        "kết quả"
+      ],
+      "api": [
+        "battle/report"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "RESULT",
+      "name": "Kết quả",
+      "states": [
+        "win",
+        "lose",
+        "draw",
+        "receipt_retry"
+      ],
+      "actions": [
+        "Nhận kết quả",
+        "xem log",
+        "về đảo"
+      ],
+      "api": [
+        "battle/report"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "JOURNEY",
+      "name": "Hành trình đầu",
+      "states": [
+        "hidden",
+        "active",
+        "claimable",
+        "complete"
+      ],
+      "actions": [
+        "Đi tới mục tiêu",
+        "nhận thưởng",
+        "ẩn"
+      ],
+      "api": [
+        "quest/claim"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "CODEX",
+      "name": "Bách khoa",
+      "states": [
+        "unknown",
+        "discovered",
+        "reward_ready"
+      ],
+      "actions": [
+        "Xem loài",
+        "nguồn",
+        "nhận trứng/cuộn"
+      ],
+      "api": [
+        "codex/read",
+        "quest/claim"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "SETTINGS",
+      "name": "Cài đặt",
+      "states": [
+        "low",
+        "medium",
+        "high",
+        "audio_off"
+      ],
+      "actions": [
+        "Âm thanh",
+        "chất lượng",
+        "ngôn ngữ",
+        "thông báo",
+        "hỗ trợ"
+      ],
+      "api": [
+        "settings/save"
+      ],
+      "feature": "core",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "RESEARCH",
+      "name": "Học viện",
+      "states": [
+        "locked",
+        "available",
+        "running",
+        "queued"
+      ],
+      "actions": [
+        "Cây",
+        "chọn slot",
+        "nghiên cứu",
+        "hủy"
+      ],
+      "api": [
+        "research/start",
+        "research/queue"
+      ],
+      "feature": "P2",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "MAP",
+      "name": "Bản đồ",
+      "states": [
+        "fog",
+        "visible",
+        "locked",
+        "node_busy"
+      ],
+      "actions": [
+        "Pan",
+        "chọn POI",
+        "gửi đoàn",
+        "gọi về"
+      ],
+      "api": [
+        "map/chunk",
+        "mission/start",
+        "mission/recall"
+      ],
+      "feature": "P2",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "GEAR",
+      "name": "Trang bị",
+      "states": [
+        "empty",
+        "compatible",
+        "locked",
+        "pity"
+      ],
+      "actions": [
+        "Trang bị",
+        "chuyển",
+        "nâng",
+        "khảm"
+      ],
+      "api": [
+        "gear/equip",
+        "gear/enhance"
+      ],
+      "feature": "equipment",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "DEFENSE",
+      "name": "Phòng thủ",
+      "states": [
+        "locked",
+        "editing",
+        "active",
+        "shield"
+      ],
+      "actions": [
+        "Xếp đội",
+        "vùng phủ",
+        "report"
+      ],
+      "api": [
+        "layout/save",
+        "defense/assign"
+      ],
+      "feature": "P3",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "RAID",
+      "name": "Đột kích",
+      "states": [
+        "match",
+        "preview",
+        "cap",
+        "shield"
+      ],
+      "actions": [
+        "Tìm",
+        "xác nhận",
+        "xem loot"
+      ],
+      "api": [
+        "raid/match",
+        "battle/resolve"
+      ],
+      "feature": "P3",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "ALLIANCE",
+      "name": "Liên minh",
+      "states": [
+        "not_member",
+        "member",
+        "role_locked"
+      ],
+      "actions": [
+        "Tìm",
+        "gia nhập",
+        "giúp",
+        "dự án"
+      ],
+      "api": [
+        "alliance/page",
+        "alliance/help"
+      ],
+      "feature": "P3",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "MARKET",
+      "name": "Chợ",
+      "states": [
+        "disabled",
+        "listing",
+        "match_failed",
+        "complete"
+      ],
+      "actions": [
+        "Đăng",
+        "mua",
+        "hủy",
+        "xem phí"
+      ],
+      "api": [
+        "trade/list",
+        "trade/match"
+      ],
+      "feature": "P3",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    },
+    {
+      "id": "SKIN",
+      "name": "Ngoại hình đảo",
+      "states": [
+        "default",
+        "locked",
+        "downloading",
+        "applied"
+      ],
+      "actions": [
+        "Preview",
+        "áp dụng",
+        "về mặc định"
+      ],
+      "api": [
+        "skin/activate"
+      ],
+      "feature": "P4",
+      "layout": {
+        "orientation": "landscape",
+        "reference_px": [
+          1920,
+          1080
+        ],
+        "safe_margin_px": 48,
+        "min_touch_dp": 48,
+        "header_hud": "resource_bar_if_island",
+        "panel": "right_35_percent_or_fullscreen",
+        "primary_action": "bottom_right",
+        "back": "top_left"
+      },
+      "common_errors": [
+        "OFFLINE_READ_ONLY",
+        "SESSION_EXPIRED",
+        "REVISION_CONFLICT",
+        "INSUFFICIENT",
+        "FEATURE_LOCKED"
+      ],
+      "feedback": {
+        "pending": "disable_only_action; show spinner",
+        "retry": "same_request_id",
+        "error": "localized reason and unlock hint",
+        "success": "receipt delta; no double claim"
+      }
+    }
+  ]
+}

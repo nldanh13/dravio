@@ -1,0 +1,291 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "hq": 1,
+      "food_per_day_two_logins": 2880,
+      "gold_per_day_two_logins": 1920,
+      "hq_next_cost": {
+        "gold": 400,
+        "wood": 320
+      },
+      "hq_next_days": 0.003472222222222222
+    },
+    {
+      "hq": 2,
+      "food_per_day_two_logins": 3561,
+      "gold_per_day_two_logins": 2368,
+      "hq_next_cost": {
+        "gold": 528,
+        "wood": 422,
+        "stone": 317
+      },
+      "hq_next_days": 0.006944444444444444
+    },
+    {
+      "hq": 3,
+      "food_per_day_two_logins": 4400,
+      "gold_per_day_two_logins": 2939,
+      "hq_next_cost": {
+        "gold": 697,
+        "wood": 558,
+        "stone": 418
+      },
+      "hq_next_days": 0.010416666666666666
+    },
+    {
+      "hq": 4,
+      "food_per_day_two_logins": 5428,
+      "gold_per_day_two_logins": 3624,
+      "hq_next_cost": {
+        "gold": 920,
+        "wood": 736,
+        "stone": 552
+      },
+      "hq_next_days": 0.020833333333333332
+    },
+    {
+      "hq": 5,
+      "food_per_day_two_logins": 6681,
+      "gold_per_day_two_logins": 4454,
+      "hq_next_cost": {
+        "gold": 1210,
+        "wood": 972,
+        "stone": 729
+      },
+      "hq_next_days": 0.041666666666666664
+    },
+    {
+      "hq": 6,
+      "food_per_day_two_logins": 8220,
+      "gold_per_day_two_logins": 5480,
+      "hq_next_cost": {
+        "gold": 1600,
+        "wood": 1280,
+        "stone": 962
+      },
+      "hq_next_days": 0.08333333333333333
+    },
+    {
+      "hq": 7,
+      "food_per_day_two_logins": 10088,
+      "gold_per_day_two_logins": 6718,
+      "hq_next_cost": {
+        "gold": 2120,
+        "wood": 1690,
+        "stone": 1270
+      },
+      "hq_next_days": 0.16666666666666666
+    },
+    {
+      "hq": 8,
+      "food_per_day_two_logins": 12376,
+      "gold_per_day_two_logins": 8251,
+      "hq_next_cost": {
+        "gold": 2790,
+        "wood": 2230,
+        "stone": 1680
+      },
+      "hq_next_days": 0.25
+    },
+    {
+      "hq": 9,
+      "food_per_day_two_logins": 15142,
+      "gold_per_day_two_logins": 10102,
+      "hq_next_cost": {
+        "gold": 3690,
+        "wood": 2950,
+        "stone": 2210
+      },
+      "hq_next_days": 0.3333333333333333
+    },
+    {
+      "hq": 10,
+      "food_per_day_two_logins": 37027,
+      "gold_per_day_two_logins": 12342,
+      "hq_next_cost": {
+        "gold": 4870,
+        "wood": 3890,
+        "stone": 2920,
+        "crystal": 97
+      },
+      "hq_next_days": 1
+    },
+    {
+      "hq": 11,
+      "food_per_day_two_logins": 45216,
+      "gold_per_day_two_logins": 15072,
+      "hq_next_cost": {
+        "gold": 6420,
+        "wood": 5140,
+        "stone": 3850,
+        "crystal": 128
+      },
+      "hq_next_days": 2
+    },
+    {
+      "hq": 12,
+      "food_per_day_two_logins": 53328,
+      "gold_per_day_two_logins": 17784,
+      "hq_next_cost": {
+        "gold": 8480,
+        "wood": 6780,
+        "stone": 5090,
+        "crystal": 170
+      },
+      "hq_next_days": 3
+    },
+    {
+      "hq": 13,
+      "food_per_day_two_logins": 62928,
+      "gold_per_day_two_logins": 20976,
+      "hq_next_cost": {
+        "gold": 11200,
+        "wood": 8950,
+        "stone": 6720,
+        "crystal": 224
+      },
+      "hq_next_days": 4
+    },
+    {
+      "hq": 14,
+      "food_per_day_two_logins": 74256,
+      "gold_per_day_two_logins": 24744,
+      "hq_next_cost": {
+        "gold": 14800,
+        "wood": 11800,
+        "stone": 8860,
+        "crystal": 295
+      },
+      "hq_next_days": 5
+    },
+    {
+      "hq": 15,
+      "food_per_day_two_logins": 87648,
+      "gold_per_day_two_logins": 29208,
+      "hq_next_cost": {
+        "gold": 19500,
+        "wood": 15600,
+        "stone": 11700,
+        "crystal": 390
+      },
+      "hq_next_days": 6
+    },
+    {
+      "hq": 16,
+      "food_per_day_two_logins": 103440,
+      "gold_per_day_two_logins": 34464,
+      "hq_next_cost": {
+        "gold": 25700,
+        "wood": 20600,
+        "stone": 15400,
+        "crystal": 515
+      },
+      "hq_next_days": 7
+    },
+    {
+      "hq": 17,
+      "food_per_day_two_logins": 122064,
+      "gold_per_day_two_logins": 40680,
+      "hq_next_cost": {
+        "gold": 34000,
+        "wood": 27200,
+        "stone": 20400,
+        "crystal": 680
+      },
+      "hq_next_days": 8
+    },
+    {
+      "hq": 18,
+      "food_per_day_two_logins": 144048,
+      "gold_per_day_two_logins": 96000,
+      "hq_next_cost": {
+        "gold": 44900,
+        "wood": 35900,
+        "stone": 26900,
+        "crystal": 897
+      },
+      "hq_next_days": 14
+    },
+    {
+      "hq": 19,
+      "food_per_day_two_logins": 169968,
+      "gold_per_day_two_logins": 113280,
+      "hq_next_cost": {
+        "gold": 59200,
+        "wood": 47400,
+        "stone": 35500,
+        "crystal": 1180
+      },
+      "hq_next_days": 16
+    },
+    {
+      "hq": 20,
+      "food_per_day_two_logins": 200544,
+      "gold_per_day_two_logins": 133680,
+      "hq_next_cost": {
+        "gold": 78200,
+        "wood": 62500,
+        "stone": 46900,
+        "crystal": 1560
+      },
+      "hq_next_days": 18
+    },
+    {
+      "hq": 21,
+      "food_per_day_two_logins": 236640,
+      "gold_per_day_two_logins": 157776,
+      "hq_next_cost": {
+        "gold": 103000,
+        "wood": 82500,
+        "stone": 61900,
+        "crystal": 2060
+      },
+      "hq_next_days": 20
+    },
+    {
+      "hq": 22,
+      "food_per_day_two_logins": 279264,
+      "gold_per_day_two_logins": 186144,
+      "hq_next_cost": {
+        "gold": 136000,
+        "wood": 109000,
+        "stone": 81700,
+        "crystal": 2720
+      },
+      "hq_next_days": 22
+    },
+    {
+      "hq": 23,
+      "food_per_day_two_logins": 329520,
+      "gold_per_day_two_logins": 219696,
+      "hq_next_cost": {
+        "gold": 180000,
+        "wood": 144000,
+        "stone": 108000,
+        "crystal": 3600
+      },
+      "hq_next_days": 24
+    },
+    {
+      "hq": 24,
+      "food_per_day_two_logins": 388848,
+      "gold_per_day_two_logins": 259200,
+      "hq_next_cost": {
+        "gold": 237000,
+        "wood": 190000,
+        "stone": 142000,
+        "crystal": 4750
+      },
+      "hq_next_days": 30
+    },
+    {
+      "hq": 25,
+      "food_per_day_two_logins": 458832,
+      "gold_per_day_two_logins": 305904,
+      "hq_next_cost": {},
+      "hq_next_days": 0
+    }
+  ]
+}

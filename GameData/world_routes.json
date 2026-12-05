@@ -1,0 +1,334 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "ROUTE_NODE_1_gold",
+      "from": "home_island",
+      "to": "NODE_1_gold",
+      "duration_seconds": 300,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_1_food",
+      "from": "home_island",
+      "to": "NODE_1_food",
+      "duration_seconds": 300,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_1_wood",
+      "from": "home_island",
+      "to": "NODE_1_wood",
+      "duration_seconds": 300,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_1_stone",
+      "from": "home_island",
+      "to": "NODE_1_stone",
+      "duration_seconds": 300,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_2_gold",
+      "from": "home_island",
+      "to": "NODE_2_gold",
+      "duration_seconds": 300,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_2_food",
+      "from": "home_island",
+      "to": "NODE_2_food",
+      "duration_seconds": 300,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_2_wood",
+      "from": "home_island",
+      "to": "NODE_2_wood",
+      "duration_seconds": 300,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_2_stone",
+      "from": "home_island",
+      "to": "NODE_2_stone",
+      "duration_seconds": 300,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_3_gold",
+      "from": "home_island",
+      "to": "NODE_3_gold",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_3_food",
+      "from": "home_island",
+      "to": "NODE_3_food",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_3_wood",
+      "from": "home_island",
+      "to": "NODE_3_wood",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_3_stone",
+      "from": "home_island",
+      "to": "NODE_3_stone",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_4_gold",
+      "from": "home_island",
+      "to": "NODE_4_gold",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_4_food",
+      "from": "home_island",
+      "to": "NODE_4_food",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_4_wood",
+      "from": "home_island",
+      "to": "NODE_4_wood",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_4_stone",
+      "from": "home_island",
+      "to": "NODE_4_stone",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_4_crystal",
+      "from": "home_island",
+      "to": "NODE_4_crystal",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_5_gold",
+      "from": "home_island",
+      "to": "NODE_5_gold",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_5_food",
+      "from": "home_island",
+      "to": "NODE_5_food",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_5_wood",
+      "from": "home_island",
+      "to": "NODE_5_wood",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_5_stone",
+      "from": "home_island",
+      "to": "NODE_5_stone",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_5_crystal",
+      "from": "home_island",
+      "to": "NODE_5_crystal",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_6_gold",
+      "from": "home_island",
+      "to": "NODE_6_gold",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_6_food",
+      "from": "home_island",
+      "to": "NODE_6_food",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_6_wood",
+      "from": "home_island",
+      "to": "NODE_6_wood",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_6_stone",
+      "from": "home_island",
+      "to": "NODE_6_stone",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_6_crystal",
+      "from": "home_island",
+      "to": "NODE_6_crystal",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_7_gold",
+      "from": "home_island",
+      "to": "NODE_7_gold",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_7_food",
+      "from": "home_island",
+      "to": "NODE_7_food",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_7_wood",
+      "from": "home_island",
+      "to": "NODE_7_wood",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_7_stone",
+      "from": "home_island",
+      "to": "NODE_7_stone",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_7_crystal",
+      "from": "home_island",
+      "to": "NODE_7_crystal",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_8_gold",
+      "from": "home_island",
+      "to": "NODE_8_gold",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_8_food",
+      "from": "home_island",
+      "to": "NODE_8_food",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_8_wood",
+      "from": "home_island",
+      "to": "NODE_8_wood",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_8_stone",
+      "from": "home_island",
+      "to": "NODE_8_stone",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_NODE_8_crystal",
+      "from": "home_island",
+      "to": "NODE_8_crystal",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_RUIN001",
+      "from": "home_island",
+      "to": "RUIN001",
+      "duration_seconds": 300,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_RUIN002",
+      "from": "home_island",
+      "to": "RUIN002",
+      "duration_seconds": 900,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_RUIN003",
+      "from": "home_island",
+      "to": "RUIN003",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    },
+    {
+      "id": "ROUTE_RUIN004",
+      "from": "home_island",
+      "to": "RUIN004",
+      "duration_seconds": 1800,
+      "bidirectional": true,
+      "feature": "P2"
+    }
+  ]
+}

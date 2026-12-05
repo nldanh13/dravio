@@ -1,0 +1,7361 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "dragon_1_e0",
+      "kind": "dragon_model",
+      "subject": "DRG001",
+      "rig": "rig_quad",
+      "brief": "lá non, sừng chồi",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_2_e0",
+      "kind": "dragon_model",
+      "subject": "DRG002",
+      "rig": "rig_quad",
+      "brief": "vảy đỏ, đuôi than",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_3_e0",
+      "kind": "dragon_model",
+      "subject": "DRG003",
+      "rig": "rig_quad",
+      "brief": "vảy xanh, mào giọt",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_4_e0",
+      "kind": "dragon_model",
+      "subject": "DRG004",
+      "rig": "rig_quad",
+      "brief": "rêu phủ, đốm vàng",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_5_e0",
+      "kind": "dragon_model",
+      "subject": "DRG005",
+      "rig": "rig_quad",
+      "brief": "vảy ngọc lục, giáp vai",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_6_e0",
+      "kind": "dragon_model",
+      "subject": "DRG006",
+      "rig": "rig_wyvern",
+      "brief": "cánh xanh xám, đuôi chẻ",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_7_e0",
+      "kind": "dragon_model",
+      "subject": "DRG007",
+      "rig": "rig_wyvern",
+      "brief": "cánh than, đốm cam",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_8_e0",
+      "kind": "dragon_model",
+      "subject": "DRG008",
+      "rig": "rig_wyvern",
+      "brief": "vằn vàng, sừng nhọn",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_9_e0",
+      "kind": "dragon_model",
+      "subject": "DRG009",
+      "rig": "rig_wyvern",
+      "brief": "gai trắng, màng lam",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_10_e0",
+      "kind": "dragon_model",
+      "subject": "DRG010",
+      "rig": "rig_wyvern",
+      "brief": "màng tím đen, mắt bạc",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_11_e0",
+      "kind": "dragon_model",
+      "subject": "DRG011",
+      "rig": "rig_drake",
+      "brief": "giáp xám, chân to",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_12_e0",
+      "kind": "dragon_model",
+      "subject": "DRG012",
+      "rig": "rig_drake",
+      "brief": "vảy vàng, sừng dẹt",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_13_e0",
+      "kind": "dragon_model",
+      "subject": "DRG013",
+      "rig": "rig_drake",
+      "brief": "giáp than, khe đỏ",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_14_e0",
+      "kind": "dragon_model",
+      "subject": "DRG014",
+      "rig": "rig_drake",
+      "brief": "tinh thể tím, thân bè",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_15_e0",
+      "kind": "dragon_model",
+      "subject": "DRG015",
+      "rig": "rig_drake",
+      "brief": "giáp bazan, vệt dung nham",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_16_e0",
+      "kind": "dragon_model",
+      "subject": "DRG016",
+      "rig": "rig_sea",
+      "brief": "vây hồng, sừng san hô",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_17_e0",
+      "kind": "dragon_model",
+      "subject": "DRG017",
+      "rig": "rig_sea",
+      "brief": "vảy nâu, vây lưng",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_18_e0",
+      "kind": "dragon_model",
+      "subject": "DRG018",
+      "rig": "rig_sea",
+      "brief": "vảy lam đậm, vây sắc",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_19_e0",
+      "kind": "dragon_model",
+      "subject": "DRG019",
+      "rig": "rig_sea",
+      "brief": "vây băng, bụng trắng",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_20_e0",
+      "kind": "dragon_model",
+      "subject": "DRG020",
+      "rig": "rig_sea",
+      "brief": "vây phát sáng, thân đen",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_21_e0",
+      "kind": "dragon_model",
+      "subject": "DRG021",
+      "rig": "rig_serpent",
+      "brief": "bờm trắng, thân xanh",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_22_e0",
+      "kind": "dragon_model",
+      "subject": "DRG022",
+      "rig": "rig_serpent",
+      "brief": "bờm vàng, sừng ngọc",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_23_e0",
+      "kind": "dragon_model",
+      "subject": "DRG023",
+      "rig": "rig_serpent",
+      "brief": "vảy trúc, râu xanh",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_24_e0",
+      "kind": "dragon_model",
+      "subject": "DRG024",
+      "rig": "rig_serpent",
+      "brief": "bờm bạc, sừng tím",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_25_e0",
+      "kind": "dragon_model",
+      "subject": "DRG025",
+      "rig": "rig_serpent",
+      "brief": "bờm tím, vảy mờ",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_26_e0",
+      "kind": "dragon_model",
+      "subject": "DRG026",
+      "rig": "rig_avian",
+      "brief": "lông kem, mào cam",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_27_e0",
+      "kind": "dragon_model",
+      "subject": "DRG027",
+      "rig": "rig_avian",
+      "brief": "lông trắng, chân lam",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_28_e0",
+      "kind": "dragon_model",
+      "subject": "DRG028",
+      "rig": "rig_avian",
+      "brief": "lông cam, mào vàng",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_29_e0",
+      "kind": "dragon_model",
+      "subject": "DRG029",
+      "rig": "rig_avian",
+      "brief": "lông xám, chóp vàng",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "dragon_30_e0",
+      "kind": "dragon_model",
+      "subject": "DRG030",
+      "rig": "rig_avian",
+      "brief": "lông vàng trắng, mào vòng",
+      "variants": [
+        "baby",
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "sleep",
+        "eat",
+        "work",
+        "attack",
+        "hit",
+        "fall",
+        "celebrate"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "drg001-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG001-1-E1",
+      "rig": "rig_quad",
+      "brief": "lá non, sừng chồi; Gai; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg001-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG001-1-E2",
+      "rig": "rig_quad",
+      "brief": "lá non, sừng chồi; Gai; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg001-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG001-1-E3",
+      "rig": "rig_quad",
+      "brief": "lá non, sừng chồi; Gai; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg001-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG001-2-E1",
+      "rig": "rig_quad",
+      "brief": "lá non, sừng chồi; Hoa; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg001-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG001-2-E2",
+      "rig": "rig_quad",
+      "brief": "lá non, sừng chồi; Hoa; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg001-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG001-2-E3",
+      "rig": "rig_quad",
+      "brief": "lá non, sừng chồi; Hoa; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg002-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG002-1-E1",
+      "rig": "rig_quad",
+      "brief": "vảy đỏ, đuôi than; Than; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg002-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG002-1-E2",
+      "rig": "rig_quad",
+      "brief": "vảy đỏ, đuôi than; Than; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg002-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG002-1-E3",
+      "rig": "rig_quad",
+      "brief": "vảy đỏ, đuôi than; Than; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg002-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG002-2-E1",
+      "rig": "rig_quad",
+      "brief": "vảy đỏ, đuôi than; Dung Nham; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg002-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG002-2-E2",
+      "rig": "rig_quad",
+      "brief": "vảy đỏ, đuôi than; Dung Nham; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg002-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG002-2-E3",
+      "rig": "rig_quad",
+      "brief": "vảy đỏ, đuôi than; Dung Nham; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg003-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG003-1-E1",
+      "rig": "rig_quad",
+      "brief": "vảy xanh, mào giọt; Sương; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg003-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG003-1-E2",
+      "rig": "rig_quad",
+      "brief": "vảy xanh, mào giọt; Sương; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg003-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG003-1-E3",
+      "rig": "rig_quad",
+      "brief": "vảy xanh, mào giọt; Sương; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg003-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG003-2-E1",
+      "rig": "rig_quad",
+      "brief": "vảy xanh, mào giọt; Triều; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg003-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG003-2-E2",
+      "rig": "rig_quad",
+      "brief": "vảy xanh, mào giọt; Triều; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg003-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG003-2-E3",
+      "rig": "rig_quad",
+      "brief": "vảy xanh, mào giọt; Triều; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg004-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG004-1-E1",
+      "rig": "rig_quad",
+      "brief": "rêu phủ, đốm vàng; Nấm; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg004-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG004-1-E2",
+      "rig": "rig_quad",
+      "brief": "rêu phủ, đốm vàng; Nấm; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg004-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG004-1-E3",
+      "rig": "rig_quad",
+      "brief": "rêu phủ, đốm vàng; Nấm; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg004-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG004-2-E1",
+      "rig": "rig_quad",
+      "brief": "rêu phủ, đốm vàng; Cổ Thụ; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg004-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG004-2-E2",
+      "rig": "rig_quad",
+      "brief": "rêu phủ, đốm vàng; Cổ Thụ; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg004-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG004-2-E3",
+      "rig": "rig_quad",
+      "brief": "rêu phủ, đốm vàng; Cổ Thụ; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg005-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG005-1-E1",
+      "rig": "rig_quad",
+      "brief": "vảy ngọc lục, giáp vai; Ngọc Bích; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg005-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG005-1-E2",
+      "rig": "rig_quad",
+      "brief": "vảy ngọc lục, giáp vai; Ngọc Bích; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg005-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG005-1-E3",
+      "rig": "rig_quad",
+      "brief": "vảy ngọc lục, giáp vai; Ngọc Bích; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg005-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG005-2-E1",
+      "rig": "rig_quad",
+      "brief": "vảy ngọc lục, giáp vai; Thạch Ngọc; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg005-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG005-2-E2",
+      "rig": "rig_quad",
+      "brief": "vảy ngọc lục, giáp vai; Thạch Ngọc; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg005-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG005-2-E3",
+      "rig": "rig_quad",
+      "brief": "vảy ngọc lục, giáp vai; Thạch Ngọc; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg006-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG006-1-E1",
+      "rig": "rig_wyvern",
+      "brief": "cánh xanh xám, đuôi chẻ; Lốc; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg006-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG006-1-E2",
+      "rig": "rig_wyvern",
+      "brief": "cánh xanh xám, đuôi chẻ; Lốc; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg006-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG006-1-E3",
+      "rig": "rig_wyvern",
+      "brief": "cánh xanh xám, đuôi chẻ; Lốc; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg006-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG006-2-E1",
+      "rig": "rig_wyvern",
+      "brief": "cánh xanh xám, đuôi chẻ; Mây; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg006-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG006-2-E2",
+      "rig": "rig_wyvern",
+      "brief": "cánh xanh xám, đuôi chẻ; Mây; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg006-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG006-2-E3",
+      "rig": "rig_wyvern",
+      "brief": "cánh xanh xám, đuôi chẻ; Mây; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg007-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG007-1-E1",
+      "rig": "rig_wyvern",
+      "brief": "cánh than, đốm cam; Tro Hồng; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg007-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG007-1-E2",
+      "rig": "rig_wyvern",
+      "brief": "cánh than, đốm cam; Tro Hồng; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg007-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG007-1-E3",
+      "rig": "rig_wyvern",
+      "brief": "cánh than, đốm cam; Tro Hồng; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg007-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG007-2-E1",
+      "rig": "rig_wyvern",
+      "brief": "cánh than, đốm cam; Hỏa Vũ; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg007-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG007-2-E2",
+      "rig": "rig_wyvern",
+      "brief": "cánh than, đốm cam; Hỏa Vũ; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg007-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG007-2-E3",
+      "rig": "rig_wyvern",
+      "brief": "cánh than, đốm cam; Hỏa Vũ; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg008-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG008-1-E1",
+      "rig": "rig_wyvern",
+      "brief": "vằn vàng, sừng nhọn; Lôi Vũ; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg008-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG008-1-E2",
+      "rig": "rig_wyvern",
+      "brief": "vằn vàng, sừng nhọn; Lôi Vũ; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg008-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG008-1-E3",
+      "rig": "rig_wyvern",
+      "brief": "vằn vàng, sừng nhọn; Lôi Vũ; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg008-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG008-2-E1",
+      "rig": "rig_wyvern",
+      "brief": "vằn vàng, sừng nhọn; Bão Điện; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg008-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG008-2-E2",
+      "rig": "rig_wyvern",
+      "brief": "vằn vàng, sừng nhọn; Bão Điện; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg008-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG008-2-E3",
+      "rig": "rig_wyvern",
+      "brief": "vằn vàng, sừng nhọn; Bão Điện; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg009-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG009-1-E1",
+      "rig": "rig_wyvern",
+      "brief": "gai trắng, màng lam; Sương Giá; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg009-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG009-1-E2",
+      "rig": "rig_wyvern",
+      "brief": "gai trắng, màng lam; Sương Giá; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg009-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG009-1-E3",
+      "rig": "rig_wyvern",
+      "brief": "gai trắng, màng lam; Sương Giá; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg009-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG009-2-E1",
+      "rig": "rig_wyvern",
+      "brief": "gai trắng, màng lam; Băng Thành; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg009-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG009-2-E2",
+      "rig": "rig_wyvern",
+      "brief": "gai trắng, màng lam; Băng Thành; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg009-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG009-2-E3",
+      "rig": "rig_wyvern",
+      "brief": "gai trắng, màng lam; Băng Thành; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg010-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG010-1-E1",
+      "rig": "rig_wyvern",
+      "brief": "màng tím đen, mắt bạc; Dạ Ảnh; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg010-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG010-1-E2",
+      "rig": "rig_wyvern",
+      "brief": "màng tím đen, mắt bạc; Dạ Ảnh; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg010-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG010-1-E3",
+      "rig": "rig_wyvern",
+      "brief": "màng tím đen, mắt bạc; Dạ Ảnh; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg010-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG010-2-E1",
+      "rig": "rig_wyvern",
+      "brief": "màng tím đen, mắt bạc; Hắc Vũ; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg010-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG010-2-E2",
+      "rig": "rig_wyvern",
+      "brief": "màng tím đen, mắt bạc; Hắc Vũ; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg010-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG010-2-E3",
+      "rig": "rig_wyvern",
+      "brief": "màng tím đen, mắt bạc; Hắc Vũ; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg011-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG011-1-E1",
+      "rig": "rig_drake",
+      "brief": "giáp xám, chân to; Cuội; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg011-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG011-1-E2",
+      "rig": "rig_drake",
+      "brief": "giáp xám, chân to; Cuội; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg011-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG011-1-E3",
+      "rig": "rig_drake",
+      "brief": "giáp xám, chân to; Cuội; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg011-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG011-2-E1",
+      "rig": "rig_drake",
+      "brief": "giáp xám, chân to; Thạch Giáp; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg011-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG011-2-E2",
+      "rig": "rig_drake",
+      "brief": "giáp xám, chân to; Thạch Giáp; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg011-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG011-2-E3",
+      "rig": "rig_drake",
+      "brief": "giáp xám, chân to; Thạch Giáp; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg012-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG012-1-E1",
+      "rig": "rig_drake",
+      "brief": "vảy vàng, sừng dẹt; Sa Thạch; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg012-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG012-1-E2",
+      "rig": "rig_drake",
+      "brief": "vảy vàng, sừng dẹt; Sa Thạch; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg012-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG012-1-E3",
+      "rig": "rig_drake",
+      "brief": "vảy vàng, sừng dẹt; Sa Thạch; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg012-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG012-2-E1",
+      "rig": "rig_drake",
+      "brief": "vảy vàng, sừng dẹt; Đồi Cát; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg012-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG012-2-E2",
+      "rig": "rig_drake",
+      "brief": "vảy vàng, sừng dẹt; Đồi Cát; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg012-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG012-2-E3",
+      "rig": "rig_drake",
+      "brief": "vảy vàng, sừng dẹt; Đồi Cát; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg013-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG013-1-E1",
+      "rig": "rig_drake",
+      "brief": "giáp than, khe đỏ; Lò Than; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg013-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG013-1-E2",
+      "rig": "rig_drake",
+      "brief": "giáp than, khe đỏ; Lò Than; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg013-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG013-1-E3",
+      "rig": "rig_drake",
+      "brief": "giáp than, khe đỏ; Lò Than; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg013-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG013-2-E1",
+      "rig": "rig_drake",
+      "brief": "giáp than, khe đỏ; Hắc Thạch; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg013-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG013-2-E2",
+      "rig": "rig_drake",
+      "brief": "giáp than, khe đỏ; Hắc Thạch; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg013-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG013-2-E3",
+      "rig": "rig_drake",
+      "brief": "giáp than, khe đỏ; Hắc Thạch; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg014-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG014-1-E1",
+      "rig": "rig_drake",
+      "brief": "tinh thể tím, thân bè; Thạch Tâm; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg014-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG014-1-E2",
+      "rig": "rig_drake",
+      "brief": "tinh thể tím, thân bè; Thạch Tâm; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg014-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG014-1-E3",
+      "rig": "rig_drake",
+      "brief": "tinh thể tím, thân bè; Thạch Tâm; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg014-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG014-2-E1",
+      "rig": "rig_drake",
+      "brief": "tinh thể tím, thân bè; Tinh Giáp; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg014-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG014-2-E2",
+      "rig": "rig_drake",
+      "brief": "tinh thể tím, thân bè; Tinh Giáp; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg014-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG014-2-E3",
+      "rig": "rig_drake",
+      "brief": "tinh thể tím, thân bè; Tinh Giáp; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg015-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG015-1-E1",
+      "rig": "rig_drake",
+      "brief": "giáp bazan, vệt dung nham; Nham Phong; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg015-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG015-1-E2",
+      "rig": "rig_drake",
+      "brief": "giáp bazan, vệt dung nham; Nham Phong; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg015-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG015-1-E3",
+      "rig": "rig_drake",
+      "brief": "giáp bazan, vệt dung nham; Nham Phong; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg015-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG015-2-E1",
+      "rig": "rig_drake",
+      "brief": "giáp bazan, vệt dung nham; Hỏa Sơn; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg015-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG015-2-E2",
+      "rig": "rig_drake",
+      "brief": "giáp bazan, vệt dung nham; Hỏa Sơn; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg015-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG015-2-E3",
+      "rig": "rig_drake",
+      "brief": "giáp bazan, vệt dung nham; Hỏa Sơn; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg016-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG016-1-E1",
+      "rig": "rig_sea",
+      "brief": "vây hồng, sừng san hô; Hồng San; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg016-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG016-1-E2",
+      "rig": "rig_sea",
+      "brief": "vây hồng, sừng san hô; Hồng San; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg016-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG016-1-E3",
+      "rig": "rig_sea",
+      "brief": "vây hồng, sừng san hô; Hồng San; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg016-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG016-2-E1",
+      "rig": "rig_sea",
+      "brief": "vây hồng, sừng san hô; Hải Hoa; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg016-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG016-2-E2",
+      "rig": "rig_sea",
+      "brief": "vây hồng, sừng san hô; Hải Hoa; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg016-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG016-2-E3",
+      "rig": "rig_sea",
+      "brief": "vây hồng, sừng san hô; Hải Hoa; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg017-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG017-1-E1",
+      "rig": "rig_sea",
+      "brief": "vảy nâu, vây lưng; Bãi Bùn; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg017-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG017-1-E2",
+      "rig": "rig_sea",
+      "brief": "vảy nâu, vây lưng; Bãi Bùn; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg017-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG017-1-E3",
+      "rig": "rig_sea",
+      "brief": "vảy nâu, vây lưng; Bãi Bùn; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg017-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG017-2-E1",
+      "rig": "rig_sea",
+      "brief": "vảy nâu, vây lưng; Phù Sa; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg017-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG017-2-E2",
+      "rig": "rig_sea",
+      "brief": "vảy nâu, vây lưng; Phù Sa; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg017-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG017-2-E3",
+      "rig": "rig_sea",
+      "brief": "vảy nâu, vây lưng; Phù Sa; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg018-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG018-1-E1",
+      "rig": "rig_sea",
+      "brief": "vảy lam đậm, vây sắc; Sóng Bạc; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg018-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG018-1-E2",
+      "rig": "rig_sea",
+      "brief": "vảy lam đậm, vây sắc; Sóng Bạc; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg018-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG018-1-E3",
+      "rig": "rig_sea",
+      "brief": "vảy lam đậm, vây sắc; Sóng Bạc; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg018-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG018-2-E1",
+      "rig": "rig_sea",
+      "brief": "vảy lam đậm, vây sắc; Hải Triều; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg018-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG018-2-E2",
+      "rig": "rig_sea",
+      "brief": "vảy lam đậm, vây sắc; Hải Triều; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg018-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG018-2-E3",
+      "rig": "rig_sea",
+      "brief": "vảy lam đậm, vây sắc; Hải Triều; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg019-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG019-1-E1",
+      "rig": "rig_sea",
+      "brief": "vây băng, bụng trắng; Băng Hải; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg019-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG019-1-E2",
+      "rig": "rig_sea",
+      "brief": "vây băng, bụng trắng; Băng Hải; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg019-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG019-1-E3",
+      "rig": "rig_sea",
+      "brief": "vây băng, bụng trắng; Băng Hải; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg019-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG019-2-E1",
+      "rig": "rig_sea",
+      "brief": "vây băng, bụng trắng; Bạch Triều; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg019-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG019-2-E2",
+      "rig": "rig_sea",
+      "brief": "vây băng, bụng trắng; Bạch Triều; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg019-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG019-2-E3",
+      "rig": "rig_sea",
+      "brief": "vây băng, bụng trắng; Bạch Triều; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg020-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG020-1-E1",
+      "rig": "rig_sea",
+      "brief": "vây phát sáng, thân đen; U Hải; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg020-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG020-1-E2",
+      "rig": "rig_sea",
+      "brief": "vây phát sáng, thân đen; U Hải; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg020-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG020-1-E3",
+      "rig": "rig_sea",
+      "brief": "vây phát sáng, thân đen; U Hải; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg020-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG020-2-E1",
+      "rig": "rig_sea",
+      "brief": "vây phát sáng, thân đen; Thâm Uyên; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg020-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG020-2-E2",
+      "rig": "rig_sea",
+      "brief": "vây phát sáng, thân đen; Thâm Uyên; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg020-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG020-2-E3",
+      "rig": "rig_sea",
+      "brief": "vây phát sáng, thân đen; Thâm Uyên; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg021-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG021-1-E1",
+      "rig": "rig_serpent",
+      "brief": "bờm trắng, thân xanh; Vân; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg021-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG021-1-E2",
+      "rig": "rig_serpent",
+      "brief": "bờm trắng, thân xanh; Vân; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg021-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG021-1-E3",
+      "rig": "rig_serpent",
+      "brief": "bờm trắng, thân xanh; Vân; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg021-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG021-2-E1",
+      "rig": "rig_serpent",
+      "brief": "bờm trắng, thân xanh; Thiên Vân; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg021-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG021-2-E2",
+      "rig": "rig_serpent",
+      "brief": "bờm trắng, thân xanh; Thiên Vân; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg021-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG021-2-E3",
+      "rig": "rig_serpent",
+      "brief": "bờm trắng, thân xanh; Thiên Vân; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg022-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG022-1-E1",
+      "rig": "rig_serpent",
+      "brief": "bờm vàng, sừng ngọc; Minh Lân; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg022-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG022-1-E2",
+      "rig": "rig_serpent",
+      "brief": "bờm vàng, sừng ngọc; Minh Lân; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg022-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG022-1-E3",
+      "rig": "rig_serpent",
+      "brief": "bờm vàng, sừng ngọc; Minh Lân; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg022-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG022-2-E1",
+      "rig": "rig_serpent",
+      "brief": "bờm vàng, sừng ngọc; Hộ Quang; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg022-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG022-2-E2",
+      "rig": "rig_serpent",
+      "brief": "bờm vàng, sừng ngọc; Hộ Quang; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg022-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG022-2-E3",
+      "rig": "rig_serpent",
+      "brief": "bờm vàng, sừng ngọc; Hộ Quang; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg023-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG023-1-E1",
+      "rig": "rig_serpent",
+      "brief": "vảy trúc, râu xanh; Thanh Trúc; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg023-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG023-1-E2",
+      "rig": "rig_serpent",
+      "brief": "vảy trúc, râu xanh; Thanh Trúc; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg023-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG023-1-E3",
+      "rig": "rig_serpent",
+      "brief": "vảy trúc, râu xanh; Thanh Trúc; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg023-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG023-2-E1",
+      "rig": "rig_serpent",
+      "brief": "vảy trúc, râu xanh; Trúc Linh; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg023-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG023-2-E2",
+      "rig": "rig_serpent",
+      "brief": "vảy trúc, râu xanh; Trúc Linh; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg023-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG023-2-E3",
+      "rig": "rig_serpent",
+      "brief": "vảy trúc, râu xanh; Trúc Linh; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg024-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG024-1-E1",
+      "rig": "rig_serpent",
+      "brief": "bờm bạc, sừng tím; Lôi Long; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg024-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG024-1-E2",
+      "rig": "rig_serpent",
+      "brief": "bờm bạc, sừng tím; Lôi Long; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg024-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG024-1-E3",
+      "rig": "rig_serpent",
+      "brief": "bờm bạc, sừng tím; Lôi Long; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg024-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG024-2-E1",
+      "rig": "rig_serpent",
+      "brief": "bờm bạc, sừng tím; Thiên Lôi; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg024-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG024-2-E2",
+      "rig": "rig_serpent",
+      "brief": "bờm bạc, sừng tím; Thiên Lôi; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg024-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG024-2-E3",
+      "rig": "rig_serpent",
+      "brief": "bờm bạc, sừng tím; Thiên Lôi; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg025-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG025-1-E1",
+      "rig": "rig_serpent",
+      "brief": "bờm tím, vảy mờ; Mộng Dạ; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg025-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG025-1-E2",
+      "rig": "rig_serpent",
+      "brief": "bờm tím, vảy mờ; Mộng Dạ; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg025-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG025-1-E3",
+      "rig": "rig_serpent",
+      "brief": "bờm tím, vảy mờ; Mộng Dạ; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg025-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG025-2-E1",
+      "rig": "rig_serpent",
+      "brief": "bờm tím, vảy mờ; Huyền Linh; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg025-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG025-2-E2",
+      "rig": "rig_serpent",
+      "brief": "bờm tím, vảy mờ; Huyền Linh; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg025-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG025-2-E3",
+      "rig": "rig_serpent",
+      "brief": "bờm tím, vảy mờ; Huyền Linh; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg026-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG026-1-E1",
+      "rig": "rig_avian",
+      "brief": "lông kem, mào cam; Vũ Nhẹ; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg026-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG026-1-E2",
+      "rig": "rig_avian",
+      "brief": "lông kem, mào cam; Vũ Nhẹ; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg026-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG026-1-E3",
+      "rig": "rig_avian",
+      "brief": "lông kem, mào cam; Vũ Nhẹ; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg026-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG026-2-E1",
+      "rig": "rig_avian",
+      "brief": "lông kem, mào cam; Phong Vũ; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg026-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG026-2-E2",
+      "rig": "rig_avian",
+      "brief": "lông kem, mào cam; Phong Vũ; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg026-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG026-2-E3",
+      "rig": "rig_avian",
+      "brief": "lông kem, mào cam; Phong Vũ; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg027-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG027-1-E1",
+      "rig": "rig_avian",
+      "brief": "lông trắng, chân lam; Tuyết Vũ; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg027-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG027-1-E2",
+      "rig": "rig_avian",
+      "brief": "lông trắng, chân lam; Tuyết Vũ; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg027-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG027-1-E3",
+      "rig": "rig_avian",
+      "brief": "lông trắng, chân lam; Tuyết Vũ; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg027-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG027-2-E1",
+      "rig": "rig_avian",
+      "brief": "lông trắng, chân lam; Bạch Vũ; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg027-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG027-2-E2",
+      "rig": "rig_avian",
+      "brief": "lông trắng, chân lam; Bạch Vũ; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg027-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG027-2-E3",
+      "rig": "rig_avian",
+      "brief": "lông trắng, chân lam; Bạch Vũ; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg028-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG028-1-E1",
+      "rig": "rig_avian",
+      "brief": "lông cam, mào vàng; Rạng Đông; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg028-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG028-1-E2",
+      "rig": "rig_avian",
+      "brief": "lông cam, mào vàng; Rạng Đông; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg028-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG028-1-E3",
+      "rig": "rig_avian",
+      "brief": "lông cam, mào vàng; Rạng Đông; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg028-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG028-2-E1",
+      "rig": "rig_avian",
+      "brief": "lông cam, mào vàng; Kim Vũ; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg028-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG028-2-E2",
+      "rig": "rig_avian",
+      "brief": "lông cam, mào vàng; Kim Vũ; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg028-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG028-2-E3",
+      "rig": "rig_avian",
+      "brief": "lông cam, mào vàng; Kim Vũ; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg029-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG029-1-E1",
+      "rig": "rig_avian",
+      "brief": "lông xám, chóp vàng; Bão Vũ; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg029-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG029-1-E2",
+      "rig": "rig_avian",
+      "brief": "lông xám, chóp vàng; Bão Vũ; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg029-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG029-1-E3",
+      "rig": "rig_avian",
+      "brief": "lông xám, chóp vàng; Bão Vũ; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg029-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG029-2-E1",
+      "rig": "rig_avian",
+      "brief": "lông xám, chóp vàng; Lôi Điểu; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg029-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG029-2-E2",
+      "rig": "rig_avian",
+      "brief": "lông xám, chóp vàng; Lôi Điểu; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg029-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG029-2-E3",
+      "rig": "rig_avian",
+      "brief": "lông xám, chóp vàng; Lôi Điểu; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg030-1-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG030-1-E1",
+      "rig": "rig_avian",
+      "brief": "lông vàng trắng, mào vòng; Nhật Luân; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg030-1-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG030-1-E2",
+      "rig": "rig_avian",
+      "brief": "lông vàng trắng, mào vòng; Nhật Luân; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg030-1-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG030-1-E3",
+      "rig": "rig_avian",
+      "brief": "lông vàng trắng, mào vòng; Nhật Luân; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg030-2-e1",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG030-2-E1",
+      "rig": "rig_avian",
+      "brief": "lông vàng trắng, mào vòng; Kim Miện; mào hoặc hoa văn mới",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg030-2-e2",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG030-2-E2",
+      "rig": "rig_avian",
+      "brief": "lông vàng trắng, mào vòng; Kim Miện; giáp và cánh biến thể",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg030-2-e3",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG030-2-E3",
+      "rig": "rig_avian",
+      "brief": "lông vàng trắng, mào vòng; Kim Miện; vảy, sừng và hiệu ứng tinh luyện",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg001_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG001-1-EX",
+      "rig": "rig_quad",
+      "brief": "lá non, sừng chồi; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg002_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG002-1-EX",
+      "rig": "rig_quad",
+      "brief": "vảy đỏ, đuôi than; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg003_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG003-1-EX",
+      "rig": "rig_quad",
+      "brief": "vảy xanh, mào giọt; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg004_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG004-1-EX",
+      "rig": "rig_quad",
+      "brief": "rêu phủ, đốm vàng; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg005_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG005-1-EX",
+      "rig": "rig_quad",
+      "brief": "vảy ngọc lục, giáp vai; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg006_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG006-1-EX",
+      "rig": "rig_wyvern",
+      "brief": "cánh xanh xám, đuôi chẻ; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg007_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG007-1-EX",
+      "rig": "rig_wyvern",
+      "brief": "cánh than, đốm cam; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg008_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG008-1-EX",
+      "rig": "rig_wyvern",
+      "brief": "vằn vàng, sừng nhọn; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg009_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG009-1-EX",
+      "rig": "rig_wyvern",
+      "brief": "gai trắng, màng lam; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg010_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG010-1-EX",
+      "rig": "rig_wyvern",
+      "brief": "màng tím đen, mắt bạc; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg011_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG011-1-EX",
+      "rig": "rig_drake",
+      "brief": "giáp xám, chân to; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg012_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG012-1-EX",
+      "rig": "rig_drake",
+      "brief": "vảy vàng, sừng dẹt; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg013_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG013-1-EX",
+      "rig": "rig_drake",
+      "brief": "giáp than, khe đỏ; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg014_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG014-1-EX",
+      "rig": "rig_drake",
+      "brief": "tinh thể tím, thân bè; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg015_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG015-1-EX",
+      "rig": "rig_drake",
+      "brief": "giáp bazan, vệt dung nham; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg016_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG016-1-EX",
+      "rig": "rig_sea",
+      "brief": "vây hồng, sừng san hô; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg017_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG017-1-EX",
+      "rig": "rig_sea",
+      "brief": "vảy nâu, vây lưng; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg018_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG018-1-EX",
+      "rig": "rig_sea",
+      "brief": "vảy lam đậm, vây sắc; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg019_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG019-1-EX",
+      "rig": "rig_sea",
+      "brief": "vây băng, bụng trắng; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg020_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG020-1-EX",
+      "rig": "rig_sea",
+      "brief": "vây phát sáng, thân đen; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg021_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG021-1-EX",
+      "rig": "rig_serpent",
+      "brief": "bờm trắng, thân xanh; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg022_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG022-1-EX",
+      "rig": "rig_serpent",
+      "brief": "bờm vàng, sừng ngọc; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg023_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG023-1-EX",
+      "rig": "rig_serpent",
+      "brief": "vảy trúc, râu xanh; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg024_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG024-1-EX",
+      "rig": "rig_serpent",
+      "brief": "bờm bạc, sừng tím; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg025_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG025-1-EX",
+      "rig": "rig_serpent",
+      "brief": "bờm tím, vảy mờ; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg026_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG026-1-EX",
+      "rig": "rig_avian",
+      "brief": "lông kem, mào cam; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg027_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG027-1-EX",
+      "rig": "rig_avian",
+      "brief": "lông trắng, chân lam; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg028_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG028-1-EX",
+      "rig": "rig_avian",
+      "brief": "lông cam, mào vàng; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg029_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG029-1-EX",
+      "rig": "rig_avian",
+      "brief": "lông xám, chóp vàng; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "drg030_ex",
+      "kind": "dragon_evolution_model",
+      "subject": "DRG030-1-EX",
+      "rig": "rig_avian",
+      "brief": "lông vàng trắng, mào vòng; vương miện sừng và hoa văn cổ phát sáng",
+      "variants": [
+        "juvenile",
+        "adult"
+      ],
+      "lod_triangles": [
+        6000,
+        2500,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "scale_inherit": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "building_1",
+      "kind": "building_model",
+      "subject": "BLD001",
+      "footprint": [
+        5,
+        5
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_2",
+      "kind": "building_model",
+      "subject": "BLD002",
+      "footprint": [
+        2,
+        2
+      ],
+      "variants": [
+        "base"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_3",
+      "kind": "building_model",
+      "subject": "BLD003",
+      "footprint": [
+        3,
+        3
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_4",
+      "kind": "building_model",
+      "subject": "BLD004",
+      "footprint": [
+        3,
+        3
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_5",
+      "kind": "building_model",
+      "subject": "BLD005",
+      "footprint": [
+        3,
+        3
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_6",
+      "kind": "building_model",
+      "subject": "BLD006",
+      "footprint": [
+        3,
+        3
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_7",
+      "kind": "building_model",
+      "subject": "BLD007",
+      "footprint": [
+        3,
+        3
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_8",
+      "kind": "building_model",
+      "subject": "BLD008",
+      "footprint": [
+        3,
+        3
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_9",
+      "kind": "building_model",
+      "subject": "BLD009",
+      "footprint": [
+        3,
+        3
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_10",
+      "kind": "building_model",
+      "subject": "BLD010",
+      "footprint": [
+        3,
+        3
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_11",
+      "kind": "building_model",
+      "subject": "BLD011",
+      "footprint": [
+        2,
+        2
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_12",
+      "kind": "building_model",
+      "subject": "BLD012",
+      "footprint": [
+        2,
+        2
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_13",
+      "kind": "building_model",
+      "subject": "BLD013",
+      "footprint": [
+        3,
+        3
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_14",
+      "kind": "building_model",
+      "subject": "BLD014",
+      "footprint": [
+        3,
+        3
+      ],
+      "variants": [
+        "era1",
+        "era2",
+        "era3",
+        "era4",
+        "era5"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "building_15",
+      "kind": "building_model",
+      "subject": "BLD015",
+      "footprint": [
+        1,
+        1
+      ],
+      "variants": [
+        "base"
+      ],
+      "lod_triangles": [
+        3000,
+        1200,
+        400
+      ],
+      "texture_px": 512,
+      "material_max": 2,
+      "states": [
+        "idle",
+        "building",
+        "active",
+        "harvest_ready"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_1",
+      "kind": "enemy_model",
+      "subject": "EN001",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_2",
+      "kind": "enemy_model",
+      "subject": "EN002",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_3",
+      "kind": "enemy_model",
+      "subject": "EN003",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_4",
+      "kind": "enemy_model",
+      "subject": "EN004",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_5",
+      "kind": "enemy_model",
+      "subject": "EN005",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_6",
+      "kind": "enemy_model",
+      "subject": "EN006",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_7",
+      "kind": "enemy_model",
+      "subject": "EN007",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_8",
+      "kind": "enemy_model",
+      "subject": "EN008",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_9",
+      "kind": "enemy_model",
+      "subject": "EN009",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_10",
+      "kind": "enemy_model",
+      "subject": "EN010",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_11",
+      "kind": "enemy_model",
+      "subject": "EN011",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_12",
+      "kind": "enemy_model",
+      "subject": "EN012",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_13",
+      "kind": "enemy_model",
+      "subject": "EN013",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_14",
+      "kind": "enemy_model",
+      "subject": "EN014",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_15",
+      "kind": "enemy_model",
+      "subject": "EN015",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_16",
+      "kind": "enemy_model",
+      "subject": "EN016",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_17",
+      "kind": "enemy_model",
+      "subject": "EN017",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_18",
+      "kind": "enemy_model",
+      "subject": "EN018",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_19",
+      "kind": "enemy_model",
+      "subject": "EN019",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "enemy_20",
+      "kind": "enemy_model",
+      "subject": "EN020",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "boss_1",
+      "kind": "enemy_model",
+      "subject": "BOSS001",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "boss_2",
+      "kind": "enemy_model",
+      "subject": "BOSS002",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "boss_3",
+      "kind": "enemy_model",
+      "subject": "BOSS003",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "boss_4",
+      "kind": "enemy_model",
+      "subject": "BOSS004",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "boss_5",
+      "kind": "enemy_model",
+      "subject": "BOSS005",
+      "lod_triangles": [
+        5000,
+        2000,
+        800
+      ],
+      "texture_px": 1024,
+      "material_max": 2,
+      "animations": [
+        "idle",
+        "move",
+        "attack",
+        "hit",
+        "fall"
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk001",
+      "kind": "vfx",
+      "subject": "SK001",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk002",
+      "kind": "vfx",
+      "subject": "SK002",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk003",
+      "kind": "vfx",
+      "subject": "SK003",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk004",
+      "kind": "vfx",
+      "subject": "SK004",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk005",
+      "kind": "vfx",
+      "subject": "SK005",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk006",
+      "kind": "vfx",
+      "subject": "SK006",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk007",
+      "kind": "vfx",
+      "subject": "SK007",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk008",
+      "kind": "vfx",
+      "subject": "SK008",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk009",
+      "kind": "vfx",
+      "subject": "SK009",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk010",
+      "kind": "vfx",
+      "subject": "SK010",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk011",
+      "kind": "vfx",
+      "subject": "SK011",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk012",
+      "kind": "vfx",
+      "subject": "SK012",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk013",
+      "kind": "vfx",
+      "subject": "SK013",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk014",
+      "kind": "vfx",
+      "subject": "SK014",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk015",
+      "kind": "vfx",
+      "subject": "SK015",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk016",
+      "kind": "vfx",
+      "subject": "SK016",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk017",
+      "kind": "vfx",
+      "subject": "SK017",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk018",
+      "kind": "vfx",
+      "subject": "SK018",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk019",
+      "kind": "vfx",
+      "subject": "SK019",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk020",
+      "kind": "vfx",
+      "subject": "SK020",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk021",
+      "kind": "vfx",
+      "subject": "SK021",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk022",
+      "kind": "vfx",
+      "subject": "SK022",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk023",
+      "kind": "vfx",
+      "subject": "SK023",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk024",
+      "kind": "vfx",
+      "subject": "SK024",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk025",
+      "kind": "vfx",
+      "subject": "SK025",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk026",
+      "kind": "vfx",
+      "subject": "SK026",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk027",
+      "kind": "vfx",
+      "subject": "SK027",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk028",
+      "kind": "vfx",
+      "subject": "SK028",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk029",
+      "kind": "vfx",
+      "subject": "SK029",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk030",
+      "kind": "vfx",
+      "subject": "SK030",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk031",
+      "kind": "vfx",
+      "subject": "SK031",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk032",
+      "kind": "vfx",
+      "subject": "SK032",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk033",
+      "kind": "vfx",
+      "subject": "SK033",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk034",
+      "kind": "vfx",
+      "subject": "SK034",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk035",
+      "kind": "vfx",
+      "subject": "SK035",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk036",
+      "kind": "vfx",
+      "subject": "SK036",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk037",
+      "kind": "vfx",
+      "subject": "SK037",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk038",
+      "kind": "vfx",
+      "subject": "SK038",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk039",
+      "kind": "vfx",
+      "subject": "SK039",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk040",
+      "kind": "vfx",
+      "subject": "SK040",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk041",
+      "kind": "vfx",
+      "subject": "SK041",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk042",
+      "kind": "vfx",
+      "subject": "SK042",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk043",
+      "kind": "vfx",
+      "subject": "SK043",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk044",
+      "kind": "vfx",
+      "subject": "SK044",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk045",
+      "kind": "vfx",
+      "subject": "SK045",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk046",
+      "kind": "vfx",
+      "subject": "SK046",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk047",
+      "kind": "vfx",
+      "subject": "SK047",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk048",
+      "kind": "vfx",
+      "subject": "SK048",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk049",
+      "kind": "vfx",
+      "subject": "SK049",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk050",
+      "kind": "vfx",
+      "subject": "SK050",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk051",
+      "kind": "vfx",
+      "subject": "SK051",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk052",
+      "kind": "vfx",
+      "subject": "SK052",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk053",
+      "kind": "vfx",
+      "subject": "SK053",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk054",
+      "kind": "vfx",
+      "subject": "SK054",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk055",
+      "kind": "vfx",
+      "subject": "SK055",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk056",
+      "kind": "vfx",
+      "subject": "SK056",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk057",
+      "kind": "vfx",
+      "subject": "SK057",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk058",
+      "kind": "vfx",
+      "subject": "SK058",
+      "duration_s": 0.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk059",
+      "kind": "vfx",
+      "subject": "SK059",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk060",
+      "kind": "vfx",
+      "subject": "SK060",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk061",
+      "kind": "vfx",
+      "subject": "SK061",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "vfx_sk062",
+      "kind": "vfx",
+      "subject": "SK062",
+      "duration_s": 1.5,
+      "max_particles": 24,
+      "low_quality": "sprite_or_disable_cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_1",
+      "kind": "decoration",
+      "subject": "DEC001",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_2",
+      "kind": "decoration",
+      "subject": "DEC002",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_3",
+      "kind": "decoration",
+      "subject": "DEC003",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_4",
+      "kind": "decoration",
+      "subject": "DEC004",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_5",
+      "kind": "decoration",
+      "subject": "DEC005",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_6",
+      "kind": "decoration",
+      "subject": "DEC006",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_7",
+      "kind": "decoration",
+      "subject": "DEC007",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_8",
+      "kind": "decoration",
+      "subject": "DEC008",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_9",
+      "kind": "decoration",
+      "subject": "DEC009",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_10",
+      "kind": "decoration",
+      "subject": "DEC010",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_11",
+      "kind": "decoration",
+      "subject": "DEC011",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_12",
+      "kind": "decoration",
+      "subject": "DEC012",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_13",
+      "kind": "decoration",
+      "subject": "DEC013",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_14",
+      "kind": "decoration",
+      "subject": "DEC014",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_15",
+      "kind": "decoration",
+      "subject": "DEC015",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_16",
+      "kind": "decoration",
+      "subject": "DEC016",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_17",
+      "kind": "decoration",
+      "subject": "DEC017",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_18",
+      "kind": "decoration",
+      "subject": "DEC018",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_19",
+      "kind": "decoration",
+      "subject": "DEC019",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_20",
+      "kind": "decoration",
+      "subject": "DEC020",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_21",
+      "kind": "decoration",
+      "subject": "DEC021",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_22",
+      "kind": "decoration",
+      "subject": "DEC022",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_23",
+      "kind": "decoration",
+      "subject": "DEC023",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_24",
+      "kind": "decoration",
+      "subject": "DEC024",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_25",
+      "kind": "decoration",
+      "subject": "DEC025",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_26",
+      "kind": "decoration",
+      "subject": "DEC026",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_27",
+      "kind": "decoration",
+      "subject": "DEC027",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_28",
+      "kind": "decoration",
+      "subject": "DEC028",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_29",
+      "kind": "decoration",
+      "subject": "DEC029",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "decor_30",
+      "kind": "decoration",
+      "subject": "DEC030",
+      "lod_triangles": [
+        800,
+        300,
+        100
+      ],
+      "texture_px": 256,
+      "status": "not_produced"
+    },
+    {
+      "id": "island_skin_1",
+      "kind": "island_skin",
+      "subject": "SKIN001",
+      "preserve_grid_collision": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "island_skin_2",
+      "kind": "island_skin",
+      "subject": "SKIN002",
+      "preserve_grid_collision": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "island_skin_3",
+      "kind": "island_skin",
+      "subject": "SKIN003",
+      "preserve_grid_collision": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "island_skin_4",
+      "kind": "island_skin",
+      "subject": "SKIN004",
+      "preserve_grid_collision": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "island_skin_5",
+      "kind": "island_skin",
+      "subject": "SKIN005",
+      "preserve_grid_collision": true,
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_login",
+      "kind": "ui_screen",
+      "subject": "LOGIN",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_intro",
+      "kind": "ui_screen",
+      "subject": "INTRO",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_island",
+      "kind": "ui_screen",
+      "subject": "ISLAND",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_build_menu",
+      "kind": "ui_screen",
+      "subject": "BUILD_MENU",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_build_job",
+      "kind": "ui_screen",
+      "subject": "BUILD_JOB",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_layout",
+      "kind": "ui_screen",
+      "subject": "LAYOUT",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_warehouse",
+      "kind": "ui_screen",
+      "subject": "WAREHOUSE",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_dragon_list",
+      "kind": "ui_screen",
+      "subject": "DRAGON_LIST",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_dragon_detail",
+      "kind": "ui_screen",
+      "subject": "DRAGON_DETAIL",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_feed",
+      "kind": "ui_screen",
+      "subject": "FEED",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_breed",
+      "kind": "ui_screen",
+      "subject": "BREED",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_hatch",
+      "kind": "ui_screen",
+      "subject": "HATCH",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_evolution",
+      "kind": "ui_screen",
+      "subject": "EVOLUTION",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_skill",
+      "kind": "ui_screen",
+      "subject": "SKILL",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_inventory",
+      "kind": "ui_screen",
+      "subject": "INVENTORY",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_pve_list",
+      "kind": "ui_screen",
+      "subject": "PVE_LIST",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_tactic",
+      "kind": "ui_screen",
+      "subject": "TACTIC",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_replay",
+      "kind": "ui_screen",
+      "subject": "REPLAY",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_result",
+      "kind": "ui_screen",
+      "subject": "RESULT",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_journey",
+      "kind": "ui_screen",
+      "subject": "JOURNEY",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_codex",
+      "kind": "ui_screen",
+      "subject": "CODEX",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_settings",
+      "kind": "ui_screen",
+      "subject": "SETTINGS",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_research",
+      "kind": "ui_screen",
+      "subject": "RESEARCH",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_map",
+      "kind": "ui_screen",
+      "subject": "MAP",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_gear",
+      "kind": "ui_screen",
+      "subject": "GEAR",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_defense",
+      "kind": "ui_screen",
+      "subject": "DEFENSE",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_raid",
+      "kind": "ui_screen",
+      "subject": "RAID",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_alliance",
+      "kind": "ui_screen",
+      "subject": "ALLIANCE",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_market",
+      "kind": "ui_screen",
+      "subject": "MARKET",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    },
+    {
+      "id": "ui_skin",
+      "kind": "ui_screen",
+      "subject": "SKIN",
+      "reference_px": [
+        1920,
+        1080
+      ],
+      "status": "not_produced"
+    }
+  ]
+}

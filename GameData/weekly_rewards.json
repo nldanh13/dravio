@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "WEEK_SCALE",
+      "name": "Thử thách cổ",
+      "event": "pve_win_stage_16_or_higher",
+      "target": 3,
+      "limit_per_utc_week": 1,
+      "reward": {
+        "items": {
+          "IT001": 1
+        }
+      },
+      "feature": "core",
+      "claim_policy": "atomic_server_counter"
+    },
+    {
+      "id": "WEEK_SCROLL",
+      "name": "Cuộn kỹ năng tự chọn",
+      "event": "pve_win",
+      "target": 10,
+      "limit_per_utc_week": 1,
+      "reward": {
+        "choose_one_scroll_from_unlocked": true
+      },
+      "feature": "core",
+      "claim_policy": "atomic_server_counter"
+    },
+    {
+      "id": "WEEK_ESSENCE",
+      "name": "Mảnh tiến hóa",
+      "event": "pve_win",
+      "target": 3,
+      "limit_per_utc_week": 1,
+      "reward": {
+        "items": {
+          "IT003": 4
+        }
+      },
+      "feature": "core",
+      "claim_policy": "atomic_server_counter"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "version": "1.0.0-baseline",
+  "status": "unvalidated",
+  "records": [
+    {
+      "id": "battle_core",
+      "tick_ms": 100,
+      "max_sim_seconds": 180,
+      "max_player_dragons": 5,
+      "max_enemy_dragons": 5,
+      "max_log_bytes": 65536,
+      "cpu_target_ms": 500,
+      "tactics": [
+        "nearest",
+        "lowest_hp",
+        "strongest",
+        "protect_ally"
+      ],
+      "basic_attack_interval_s": 2,
+      "basic_attack_atk_pct": 100,
+      "damage_formula": "max(1,round(atk*coef*100/(100+def)))",
+      "neutral_share": 0.6,
+      "element_share": 0.4,
+      "counter_multiplier": [
+        0.8,
+        1,
+        1.2
+      ],
+      "resist_cap_pct": 60,
+      "penetration_cap_pct": 20,
+      "crit_cap_pct": 35,
+      "crit_multiplier_cap": 1.75,
+      "shield_cap_max_hp_pct": 25,
+      "hard_cc_max_seconds_per_10": 3,
+      "no_manual_commands": true,
+      "replay_speed": [
+        1,
+        2,
+        4
+      ],
+      "server_seeded": true,
+      "repeat_reward_cap_per_account_day": 5
+    },
+    {
+      "id": "element_reactions",
+      "reactions": [
+        [
+          "lightning",
+          "wet",
+          "lightning_component_x1.3"
+        ],
+        [
+          "ice",
+          "wet",
+          "freeze_1s_remove_wet"
+        ],
+        [
+          "wind",
+          "burn",
+          "spread_burn_to_one"
+        ],
+        [
+          "water",
+          "heavy",
+          "extend_heavy_2s"
+        ],
+        [
+          "light",
+          "weaken",
+          "remove_weaken_component_x1.2"
+        ],
+        [
+          "dark",
+          "dazzle",
+          "remove_dazzle_component_x1.2"
+        ]
+      ],
+      "target_internal_cd_s": 2,
+      "chain": false
+    }
+  ]
+}
