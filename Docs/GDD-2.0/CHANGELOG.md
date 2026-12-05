@@ -1,5 +1,12 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Vòng 2: xử lý hệ quả nhịp 6 tháng
+- DIR.09: mỗi cấp công trình (từ cấp 2) gồm 2 bậc, giá mỗi bậc 55% cấp cũ, thời gian `max(cũ, 8% thời gian nâng nhà chính)`; thợ bận khoảng 70–80% mỗi cửa sổ.
+- DIR.10: giá nhà chính từ cấp 11 gắn với thu nhập cửa sổ (`α = 0,55` từ cấp 14); phần dư cuối game giảm từ khoảng 5× xuống khoảng 1× ngưỡng bảo vệ trước nghiên cứu. Mở rộng đảo giữ công thức cũ.
+- DIR.11: kim cương chỉ xong ngay khi còn ≤ 48 giờ.
+- DIR.12: Tháp Thử thách PvE lặp vô hạn, trần 5 trận thưởng/ngày.
+- Bảng số liệu gốc thêm §9 kiểm tra nhịp; cập nhật D03/D04/D11 chi tiết, D13, MASTER. Sửa D03.25 cho khớp D14.35. Đổi D03.25, D04.28, D24.11 sang "Định hướng 2026-12-06".
+
 ## 2026-12-06 — Định hướng sản phẩm (8 câu trắc nghiệm)
 - Thêm [01-Gameplay/DIR-2026-12-06-Direction.md](01-Gameplay/DIR-2026-12-06-Direction.md), ưu tiên cao nhất khi mâu thuẫn. Người dùng chọn: 1A chiến đấu tính trọn một lần gọi, 2B giữ PvP cướp phần vượt, 3A phiên 5–10 phút, 4A bản đầu P0 + P1 cộng chuỗi PvE đơn giản (chọn thêm qua thẻ quyết định), 5C nhà chính 25 sau 6 tháng trở lên, 6A tối đa 3 nguyên tố, 7C kiếm tiền quyết định sau, 8B Supabase Pro khoảng 25 USD/tháng từ beta.
 - Đổi 21 hàng truy vết sang "Tùy chỉnh … Định hướng 2026-12-06": D01.35, D09.05/21/37, D13.11/12/14/18/19/35/39/40/45/47/48, D23.01/28, D24.02/12/42/46. Tổng số mục giữ 1.150.

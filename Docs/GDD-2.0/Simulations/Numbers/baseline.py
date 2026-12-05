@@ -33,15 +33,25 @@ CAP_POINTS = {1: 4, 3: 6, 5: 10, 8: 13, 10: 16, 13: 20, 15: 23, 18: 28, 20: 31, 
 def dragon_cap(hq):
     return CAP_POINTS[max(k for k in CAP_POINTS if k <= hq)]
 
-def hq_cost(n):  # nâng n -> n+1 (bảng checkpoint D24.12, đề xuất)
-    g = 400 * 1.32 ** (n - 1)
-    return dict(gold=nice(g), wood=nice(0.8 * g), stone=nice(0.6 * g) if n >= 2 else 0,
-                crystal=nice(0.02 * g) if n >= 10 else 0)
-
 # D24.08
 PROD_BASE = dict(gold=120, food=180, wood=100, stone=80, crystal=5)
 GROWTH = 1.18
 def prod(res, lvl): return int(PROD_BASE[res] * GROWTH ** (lvl - 1))
+def producers(res, hq):  # số công trình sản xuất mỗi loại (D11.25)
+    return 2 if (res == 'gold' and hq >= 18) or (res == 'food' and hq >= 10) else 1
+def window_income(res, n):  # thu nhập cả cửa sổ nhà chính n (mọi công trình ở cấp n, thu hoạch đủ)
+    return prod(res, n) * producers(res, n) * HQ_TIME_H[n - 1]
+
+# DIR.10: giá nhà chính cuối game gắn với thu nhập cửa sổ để tiêu bớt tài nguyên dư
+def hq_alpha(n): return 0.55 * min(1, max(0, (n - 10) / 4))
+def hq_cost(n):  # nâng n -> n+1 (bảng checkpoint D24.12, đề xuất)
+    g = 400 * 1.32 ** (n - 1)
+    a = hq_alpha(n)
+    gold = max(g, a * window_income('gold', n))
+    wood = max(0.8 * g, a * window_income('wood', n))
+    stone = max(0.6 * g, a * window_income('stone', n)) if n >= 2 else 0
+    return dict(gold=nice(gold), wood=nice(wood), stone=nice(stone),
+                crystal=nice(0.02 * gold) if n >= 10 else 0)
 # D24.09: 8 giờ cơ sở, tăng theo cấp, trần 24 giờ (cấp cho tối đa 17,6 giờ, phần còn lại cho nghiên cứu)
 def buffer_h(lvl): return min(24, 8 + 0.4 * (lvl - 1))
 
@@ -59,8 +69,14 @@ BUILD = [  # tên, giá Lv1, thời gian Lv1 (phút)
     ("Học viện", dict(gold=400, wood=300, stone=200), 5),
 ]
 RES_VN = dict(gold="vàng", food="thức ăn", wood="gỗ", stone="đá", crystal="tinh thể")
+# DIR.09: mỗi cấp công trình (từ cấp 2) gồm 2 bậc; mỗi bậc 55% giá cấp cũ; thời gian bậc
+# = max(công thức cũ, 8% thời gian nâng nhà chính ở cửa sổ đó) để thợ luôn có việc
+BAC_COST = 0.55
+BAC_TIME_SHARE = 0.08
 def bcost(base, lvl): return {k: nice(v * 1.32 ** (lvl - 1)) for k, v in base.items()}
+def bac_cost(base, lvl): return {k: nice(BAC_COST * v * 1.32 ** (lvl - 1)) for k, v in base.items()}
 def btime_h(base_min, lvl): return base_min * 1.25 ** (lvl - 1) / 60
+def bac_time_h(base_min, lvl): return max(btime_h(base_min, lvl), BAC_TIME_SHARE * HQ_TIME_H[min(lvl, 24) - 1])
 
 out = []
 p = out.append
@@ -75,8 +91,8 @@ p("| Sản lượng | `floor(rate1 × 1,18^(L−1))` mỗi giờ; rate1: vàng 1
 p("| Trần tổng bổ trợ sản xuất | +100% từ mọi nguồn, cộng rồi chặn, không nhân | D24.15 |")
 p("| Đệm nội bộ | 8 giờ sản lượng cơ sở ở cấp 1, +0,4 giờ mỗi cấp (17,6 giờ ở cấp 25), nghiên cứu thêm; trần 24 giờ | D24.09 (mức tăng theo cấp là đề xuất) |")
 p("| Ngưỡng bảo vệ | `floor(1.000 × 1,25^(H−1))` từ nhà chính + `floor(1.000 × 1,35^(L−1))` từ kho, mỗi tài nguyên cơ bản; tinh thể dùng 100 thay 1.000 | D24.10 bảng D24 |")
-p("| Nâng công trình | Giá Lv1 theo loại × `1,32^(cấp đích−1)`; thời gian gốc × `1,25^(cấp đích−1)` | D24.11 |")
-p("| Nâng nhà chính | Vàng `400 × 1,32^(n−1)`; gỗ 80%, đá 60% (từ cấp 2), tinh thể 2% (từ cấp 10); thời gian 5 phút → 30 ngày, tổng khoảng 180 ngày | D24.12, DIR.05 (giá là đề xuất) |")
+p("| Nâng công trình | Từ cấp 2, mỗi cấp gồm **2 bậc**. Mỗi bậc: giá `0,55 × giá Lv1 × 1,32^(cấp đích−1)`; thời gian `max(thời gian Lv1 × 1,25^(cấp đích−1), 8% thời gian nâng nhà chính ở cấp đích)` | D24.11, DIR.09 |")
+p("| Nâng nhà chính | Vàng `400 × 1,32^(n−1)`; gỗ 80%, đá 60% (từ cấp 2), tinh thể 2% (từ cấp 10). Từ cấp 11, mỗi tài nguyên lấy giá trị lớn hơn giữa công thức trên và `α(n) × thu nhập cả cửa sổ`, với `α(n) = 0,55 × min(1, (n−10)/4)`. Thời gian 5 phút → 30 ngày, tổng khoảng 180 ngày | D24.12, DIR.05, DIR.10 (giá là đề xuất) |")
 p("| Cấp tối đa công trình | Bằng cấp nhà chính | D04.10 |")
 p("")
 p("## 2. Nhà chính")
@@ -116,10 +132,12 @@ for name, base, tm in BUILD:
     p(f"| {name} | {', '.join(f'{vn(v)} {RES_VN[k]}' for k, v in base.items())} | {tm} phút |")
 p("Nông trại đầu tiên miễn phí trong tân thủ (D02). Công trình tinh thể: 1.500 vàng + 1.500 đá; kho tinh thể: 1.000 vàng + 1.000 đá; 5 phút; từ cấp 2 thêm tinh thể bằng 2% giá vàng (đề xuất). Tổ rồng: 150 vàng + 150 thức ăn, 2 phút (đề xuất). Lv1 là giá xây; cấp đích L trả giá Lv1 × 1,32^(L−1).")
 p("")
-p("| Cấp đích | Nông trại: vàng | Mỏ vàng: gỗ = đá | Kho: gỗ | đá | Học viện: vàng | Thời gian (Lv1 2 phút) | (Lv1 5 phút) |")
+p("Giá trong bảng là **mỗi bậc** (mỗi cấp có 2 bậc, DIR.09). Bậc đầu cho nửa mức tăng của cấp (sản lượng, ngưỡng bảo vệ, hiệu ứng tính theo `cấp − 0,5`), bậc sau hoàn tất cấp.")
+p("")
+p("| Cấp đích | Nông trại: vàng | Mỏ vàng: gỗ = đá | Kho: gỗ | đá | Học viện: vàng | Thời gian mỗi bậc (Lv1 2 phút) | (Lv1 5 phút) |")
 p("|---:|---:|---:|---:|---:|---:|---|---|")
-for L in [2,3,5,8,10,13,15,18,20,22,25]:
-    p(f"| {L} | {vn(nice(200*1.32**(L-1)))} | {vn(nice(100*1.32**(L-1)))} | {vn(nice(200*1.32**(L-1)))} | {vn(nice(150*1.32**(L-1)))} | {vn(nice(400*1.32**(L-1)))} | {dur(btime_h(2,L))} | {dur(btime_h(5,L))} |")
+for L in [2,3,5,8,10,13,15,18,20,22,24,25]:
+    p(f"| {L} | {vn(nice(BAC_COST*200*1.32**(L-1)))} | {vn(nice(BAC_COST*100*1.32**(L-1)))} | {vn(nice(BAC_COST*200*1.32**(L-1)))} | {vn(nice(BAC_COST*150*1.32**(L-1)))} | {vn(nice(BAC_COST*400*1.32**(L-1)))} | {dur(bac_time_h(2,L))} | {dur(bac_time_h(5,L))} |")
 p("")
 p("## 5. Ngưỡng bảo vệ mỗi tài nguyên cơ bản")
 p("| Nhà chính H = kho L | Từ nhà chính | Từ kho | Tổng | Giá vàng nâng nhà chính | Tỷ lệ |")
@@ -166,4 +184,26 @@ for L in range(1, 50):
         p(f"| {L} | {vn(d)} | {vn(cd)} | {vn(t)} | {vn(ct)} |")
 p("")
 p("Rồng: trần cấp theo loài và tiềm năng (D24.23). Thủ lĩnh: trần cấp 50, EXP chỉ từ nhiệm vụ và thành tựu (D24.24).")
+p("")
+p("## 9. Kiểm tra nhịp 6 tháng (DIR.09–10)")
+p("Mô hình thô cho mỗi cửa sổ nhà chính n (từ lúc đạt cấp n đến khi nâng xong lên n+1): mọi công trình kinh tế ở cấp n, thu hoạch đủ; trong cửa sổ nâng 2 bậc cho 8 công trình (nông trại, mỏ vàng, xưởng gỗ, mỏ đá, kho, Học viện, tổ rồng, tinh thể từ cấp 11), tính cả công trình thứ hai. Chưa tính nghiên cứu, lai giống, khai thác, nhiệm vụ, PvE, PvP. Số dương là tài nguyên dư phải tiêu vào nghiên cứu/lai; số âm là người chơi chờ thêm để đủ tài nguyên.")
+p("")
+p("| Nhà chính n | Cửa sổ | Thu nhập vàng | Tiêu công trình | Giá nhà chính | Dư vàng / ngưỡng | Dư gỗ / ngưỡng | Dư đá / ngưỡng | Thợ bận (2 thợ) |")
+p("|---:|---|---:|---:|---:|---:|---:|---:|---:|")
+SIMB = [("farm",dict(gold=200),2),("gold",dict(wood=100,stone=100),2),("wood",dict(gold=150),2),("stone",dict(gold=180,wood=50),2),("store",dict(wood=200,stone=150),3),("acad",dict(gold=400,wood=300,stone=200),5),("nest",dict(gold=150,food=150),2),("crystal",dict(gold=1500,stone=1500),5)]
+for n in [5,8,10,11,12,13,15,17,18,20,22,24]:
+    T = HQ_TIME_H[n-1]
+    spend = dict(gold=0, wood=0, stone=0); busy = 0
+    for nm, base, tm in SIMB:
+        if nm == 'crystal' and n < 11: continue
+        cnt = 2 if (nm == 'farm' and n >= 10) or (nm == 'gold' and n >= 18) else 1
+        for k, v in base.items():
+            if k in spend: spend[k] += 2 * BAC_COST * v * 1.32 ** (n - 1) * cnt
+        busy += cnt * 2 * bac_time_h(tm, n)
+    c = hq_cost(n); prot = protect_hq(n) + protect_store(n)
+    sur = {r: (window_income(r, n) - spend[r] - c[r]) / prot for r in ('gold', 'wood', 'stone')}
+    f = lambda x: f"{x:+.1f}".replace('.', ',') + "×"
+    p(f"| {n} | {dur(T)} | {vn(int(window_income('gold', n)))} | {vn(int(spend['gold']))} | {vn(c['gold'])} | {f(sur['gold'])} | {f(sur['wood'])} | {f(sur['stone'])} | {min(100, round(100 * busy / (2 * T)))}% |")
+p("")
+p("Đọc bảng: cuối game phần dư trước nghiên cứu khoảng 1× ngưỡng bảo vệ, và nghiên cứu thời đại IV–V (15.000–200.000 mỗi nút cấp 1, ×1,5 mỗi cấp) đủ sức hút phần này. Giữa game (11–17) hơi thiếu vàng/đá: người chơi chờ thêm khoảng 1–2 ngày mỗi cấp hoặc bù bằng khai thác, nhiệm vụ, PvE. Thợ bận 70–80% thời gian cửa sổ, nên luôn có việc xếp hàng. Đây là mô hình thô; simulator đầy đủ (D24) vẫn cần chạy trước khi khóa cấu hình.")
 print("\n".join(out))

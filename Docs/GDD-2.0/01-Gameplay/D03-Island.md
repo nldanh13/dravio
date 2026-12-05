@@ -72,7 +72,7 @@ Giao diện xây dựng cần lưới hợp lệ/không hợp lệ, vùng mở r
 |D03.22|D|Di chuyển trực tiếp và chế độ chỉnh sửa toàn đảo.|
 |D03.23|D|Tạm cất công trình riêng/toàn bộ khi bố trí lại; giữ cấp và tiến trình.|
 |D03.24|Tùy chỉnh|Tối đa 5 bố cục lưu, 2 miễn phí, 1 hoạt động, dùng chung tài sản.|
-|D03.25|Tùy chỉnh|3 slot bố cục thêm tạm khóa, chưa bán; cách mở chốt cùng D14 Phòng thủ. Bản đầu chỉ 2 slot miễn phí. Cập nhật Cải tiến 2026-12-05, thay B.|
+|D03.25|Tùy chỉnh|Slot bố cục 3/4/5 mở miễn phí ở nhà chính 10/18/25 theo D14.35; bản đầu 2 slot miễn phí, không bán slot. Cập nhật Cải tiến 2026-12-05 và D14.35, thay B.|
 |D03.26|D|Cooldown đổi bố cục 24h.|
 |D03.27|A|Trang trí chỉ thẩm mỹ.|
 |D03.28|E|Trang trí từ vàng/kim cương/cấp nhà chính/nhiệm vụ/thành tựu/sự kiện/khám phá.|

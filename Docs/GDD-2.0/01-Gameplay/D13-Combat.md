@@ -4,7 +4,7 @@
 
 ## Luồng, phụ thuộc và ngoại lệ
 
-**Định hướng 2026-12-06 (DIR.01):** server tính trọn trận trong một lần gọi; Unity phát lại. Không lệnh tay, không rút lui giữa trận. Chi tiết: [DIR-2026-12-06-Direction.md](DIR-2026-12-06-Direction.md).
+**Định hướng 2026-12-06 (DIR.01):** server tính trọn trận trong một lần gọi; Unity phát lại. Không lệnh tay, không rút lui giữa trận. Chi tiết: [DIR-2026-12-06-Direction.md](DIR-2026-12-06-Direction.md). Bản đầu có chuỗi PvE quanh đảo và Tháp Thử thách lặp vô hạn (DIR.04, DIR.12).
 
 Luồng: chuẩn bị ở đảo (đội hình + chiến thuật) → xuất phát (D15) → khóa encounter → snapshot → server mô phỏng trọn trận → kết quả + nhật ký → Unity phát lại → thưởng một lần → tiếp tục hoặc về. PvP mục tiêu 60% tính theo tổng trọng số công trình chức năng, mỗi công trình chỉ tính một lần, không tính đường/trang trí; nhà chính đủ điều kiện thắng độc lập. Cơ chế phòng thủ chi tiết D14. Alpha triển khai PvE trước, PvP chỉ mở sau kiểm thử máy chủ.
 Kiểm thử: 5 rồng, rồng bận bị từ chối, chiến thuật sai bị từ chối trước khi tính, retry cùng request_id trả đúng kết quả cũ, xung đột claim, kết quả không phụ thuộc FPS. Trường hợp snapshot version cũ phải chạy hết hoặc hủy an toàn không loot nếu lỗi hệ thống. Baseline số ở D24 chưa đo. 

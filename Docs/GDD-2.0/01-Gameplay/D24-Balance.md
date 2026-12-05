@@ -57,7 +57,7 @@ Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức 
 |D24.08|Ủy quyền|Sản xuất cơ sở theo bảng D24 bên dưới; rate final = base × (1 + tổng bonus hợp lệ có cap), không nhân lại modifier.|
 |D24.09|Ủy quyền|Đệm nhà sản xuất baseline 8 giờ sản lượng cơ sở, tăng theo cấp/tech có cap 24 giờ, đầy thì dừng và không drain worker.|
 |D24.10|Ủy quyền|Kho là ngưỡng bảo vệ không trần số dư; base protection theo nhà chính + kho + tech; ví kim cương độc lập.|
-|D24.11|Ủy quyền|Nâng công trình chi phí base theo loại × 1,32^(cấp đích−1) và thời gian base ×1,25^(cấp đích−1), chỉnh tay mốc, không áp máy móc tân thủ.|
+|D24.11|Tùy chỉnh|Từ cấp 2 mỗi cấp công trình gồm 2 bậc; giá mỗi bậc 0,55 × base × 1,32^(cấp đích−1), thời gian max(base × 1,25^(cấp đích−1), 8% thời gian nâng nhà chính ở cấp đó). Định hướng 2026-12-06 (DIR.09), thay Ủy quyền.|
 |D24.12|Tùy chỉnh|Nâng nhà chính theo bảng checkpoint: 5–30 phút ở cấp 1–4, tính bằng ngày ở giữa, 2–4 tuần mỗi cấp cuối; tổng khoảng 180 ngày đến cấp 25; không buộc nghiên cứu/rồng. Định hướng 2026-12-06 (DIR.05), thay Ủy quyền.|
 |D24.13|Ủy quyền|Chi phí nghiên cứu theo nhóm D12, khung giá theo bảng thời đại, cấp đích nhân 1,5 cho mỗi cấp tăng, node value factor cấu hình; cân chỉnh để không ép grind.|
 |D24.14|Ủy quyền|Thời gian nghiên cứu gốc ≤48h D12.18; giảm thời đại cũ 50%, Học viện 2%/cấp sau Lv1 tối đa 30%, sự kiện 20%, tổng giảm cơ sở cap 70% trước trợ giúp/tăng tốc; S thường 3 cấp +5% mỗi cấp, U 1 cấp.|

@@ -91,7 +91,7 @@ Kiểm thử: 5 thợ có thể cùng một dự án; thợ tăng tốc theo bi�
 |D04.25|E|Nâng công trình thường cần tài nguyên/nhà chính/thợ; loại đặc biệt có tiên quyết riêng.|
 |D04.26|B|Công trình hoạt động đầy đủ ở cấp cũ trong lúc nâng.|
 |D04.27|B|Hủy xây/nâng hoàn 50%, giữ cấp cũ; tạm dừng giữ tiến trình.|
-|D04.28|E|Tăng tốc bằng vật phẩm/kim cương, ngưỡng hoàn thành miễn phí.|
+|D04.28|Tùy chỉnh|Tăng tốc bằng vật phẩm bất kỳ lúc nào; kim cương chỉ xong ngay khi còn ≤ 48 giờ; ngưỡng hoàn thành miễn phí. Định hướng 2026-12-06 (DIR.11), thay E.|
 |D04.29|E|Ngưỡng miễn phí tăng theo cấp nhà chính.|
 |D04.30|A|Không phá hủy công trình chức năng; cất tạm để bố trí, ngoại lệ đường/trang trí.|
 |D04.31|E|Chuyên môn hóa phân nhánh/nguyên tố chức năng/nghiên cứu.|
