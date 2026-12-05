@@ -1,0 +1,78 @@
+# Changelog — GDD 2.0
+
+## 2026-12-05 — Đặc tả chi tiết và số liệu D01–D12
+- Thêm [Appendix/NUMBERS_BASELINE.md](Appendix/NUMBERS_BASELINE.md), sinh từ [Simulations/Numbers/baseline.py](Simulations/Numbers/baseline.py): chi phí và thời gian nhà chính 1–25, sản lượng, đệm, ngưỡng bảo vệ, nâng công trình kinh tế, thợ, chi phí nghiên cứu.
+- Thêm tài liệu `*-Detail.md` cho D01–D12: bảng số cụ thể, công thức, luồng, dữ liệu, kiểm thử. Không thêm quyết định; mọi số là đề xuất, chỉnh khi playtest (D24). Nơi trùng với D13–D24, quyết định trong đặc tả nhóm ưu tiên.
+- Mỗi đặc tả nhóm D01–D12 có liên kết "Đặc tả chi tiết và số liệu" ở đầu; README thêm liên kết.
+- Đồng bộ với D13–D24 vừa merge: bảng số liệu gốc tính lại theo D24 (sản lượng 120/180/100/80/5, ngưỡng bảo vệ 1.000 × 1,25^(H−1) + 1.000 × 1,35^(L−1), giá công trình × 1,32, nhà chính 5 phút → 48 giờ, thợ 100/65/45/30/20%, EXP rồng và thủ lĩnh, nghiên cứu giảm tối đa 70%, trần chỉ số +30%, trần sản xuất +100%); sinh học, ấp và lai, cường hóa, khắc chế ×0,8–1,2, kháng 60%, cướp 10% và khiên 12/24 giờ, khai thác 3 rồng mỗi đoàn, kim cương miễn phí, vật phẩm tăng tốc 1/5/15/60 phút; danh mục nút D12 theo §27. Ghi rõ rủi ro: nghiên cứu đầu thời đại III thiếu tài nguyên, thức ăn dư với D24.21.
+
+## 2026-12-05 — Hoàn thành baseline thiết kế bottom-up theo ủy quyền
+- Người dùng giao trợ lý quyết định toàn bộ phần còn lại, không hỏi A–E từng chi tiết. Giữ 547 hàng có sẵn trên main (bao gồm D12.18–47 đã đồng bộ ở lần cập nhật khác); bổ sung 603 ID: D12.48–50 và D13–D24. Tổng 1.150 ID duy nhất, 24/24 nhóm có baseline thiết kế.
+- Hoàn thiện nghiên cứu, chiến đấu, phòng thủ, bản đồ, liên minh, giao thương, skin, vật phẩm, tiến trình, UI, âm thanh, kiến trúc máy chủ, cân bằng và roadmap P0–P4. Giữ nút Kinh tế III mở slot 2, mỗi slot đặt trước một nghiên cứu, giảm thời gian theo Học viện/thời đại/sự kiện và bước nghiên cứu đầu miễn phí/tức thời.
+- Giải quyết D03.25 qua D14.35: 3 slot bố cục còn lại mở miễn phí theo nhà chính 10/18/25; giữ lịch sử. PvP chỉ cướp phần vượt ngưỡng, không mất rồng/công trình thật; F2P, region flags và Supabase Seoul miễn phí.
+- Chỉ docs; không đổi code/schema/backend, không chạy build/deploy, không phát sinh phí. Chưa đo tải/cân bằng; con số baseline cần simulator/playtest.
+
+## 2026-12-05 — D12.18–47
+- Ghép các quyết định người dùng chốt theo đề xuất trong thread (trước đánh số D12.11–45 ở PR #251) sau bản D12.11–17 trên main, đánh số lại thành D12.18–47. Bỏ các câu trùng hoặc mâu thuẫn với D12.11–17: số thời đại, 5 nhánh mở dần, số nút tăng dần, điều kiện chỉ cho nút hiếm, nhánh mở muộn. Điều chỉnh để khớp main: khai thác thuộc Kinh tế, Chiến đấu gồm tấn công và phòng thủ, cấp Học viện chỉ giảm thời gian (không thêm điều kiện mở thời đại).
+- D12.18 tối đa 48 giờ; D12.19–21 độc lập thợ xây, đặt trước 1 nút, slot 2; D12.22–24 thưởng thời đại, bắt kịp, thông báo; D12.25–29 nội dung 4 nhánh và trần; D12.30–34 người mới, liên minh, áp hiệu ứng, lịch sử, máy chủ tính lười; D12.35–41 Học viện, chiến đấu, giữ chỗ, sự kiện, hồ sơ, tăng tốc, vật phẩm; D12.42–47 không ẩn, xem trước, giới hạn giờ chơi, giờ máy chủ, hủy, tổng hợp.
+- Tổng 547 mục; D12 47/50.
+
+## 2026-12-05 — D12.11–17
+- Chốt 5 thời đại (B), 4 nhánh (C), số công nghệ/cấp/điều kiện/liên kết/chi phí thích ứng (E, D12.13–17). Giữ D12.01–10 và các quyết định D11 trên main.
+- Mở rộng đặc tả, bảng minh họa, luồng phụ thuộc, kỹ thuật và kiểm thử đề xuất. Tên/mốc thời đại, 107 công nghệ minh họa, số cấp và hệ số chi phí chưa chốt. Không chọn D12.18.
+- Tổng 517 mục (515 câu + 2 lựa chọn độc lập); D12 17/50. Chỉ tài liệu, không code, schema, build/deploy.
+
+## 2026-12-05 — D12.06–10
+- D12.06 C xen kẽ nút mở khóa và nút chỉ số; D12.07 C nghiên cứu mở hệ rồng, rồng không làm việc; D12.08 A không nút loại trừ; D12.09 B nâng Học viện không dừng nghiên cứu; D12.10 C giao diện tab thời đại, không gợi ý tự động. Người dùng chốt theo đề xuất.
+- Tổng 510 mục; D12 10/50.
+
+## 2026-12-05 — Bắt đầu D12 Nghiên cứu, nguyên tắc tuân thủ theo khu vực
+- D12.01 D cây theo thời đại; D12.02 B một Học viện; D12.03 D 1 slot, slot 2 mở bằng tiến trình; D12.04 D chi phí theo nhóm tài nguyên; D12.05 C tăng tốc và ngưỡng miễn phí như xây dựng. Người dùng chốt theo đề xuất.
+- GEN-REGION-COMPLIANCE: luật từng nước là mô-đun tuân thủ theo khu vực; tính năng có thể bị hạn chế phải tắt được mà không phá vòng chơi chính (MASTER_GDD §6a).
+- Tổng 505 mục; D12 5/50.
+
+## 2026-12-05 — Nghiên cứu tham khảo
+- Thêm [Research/RESEARCH_2026-12-05.md](Research/RESEARCH_2026-12-05.md): đối chiếu D01–D11, cải tiến 2026-12-05 và đề xuất D12.01–05 với số liệu giữ chân, game tham khảo (Clash of Clans, Dragon Mania Legends), quy định (Việt Nam NĐ 147/2024, Hàn Quốc, Google Play) và tài liệu Unity.
+- Chỉ khuyến nghị; không đổi lựa chọn nào. 7 việc cần người dùng quyết định ghi ở cuối báo cáo.
+
+## 2026-12-05 — Hoàn thành D11 Kinh tế (50/50)
+- D11.48 D lịch sử chỉ sự kiện lớn; D11.49 D thông báo bị cướp/đệm đầy, tối đa một lần mỗi ngày; D11.50 A kiến trúc đơn giản. Người dùng chọn theo đề xuất.
+- Tổng 499 mục; 11/24 nhóm hoàn thành. Tiếp theo D12 Nghiên cứu.
+
+## 2026-12-05 — Đặc tả chi tiết 11 cải tiến
+- Thêm [IMP-2026-12-05-Improvements.md](01-Gameplay/IMP-2026-12-05-Improvements.md): luồng, bảng số đề xuất, giao diện, ngoại lệ, dữ liệu và kiểm thử cho từng cải tiến.
+- Các con số (giá thợ, Tinh hoa Tiến hóa, chi phí/xác suất sách kỹ năng, phần thưởng thả rồng, bảng trần rồng, chuỗi 10 nhiệm vụ, công thức ký ức nguyên tố, lịch nhắc liên kết) là đề xuất, chốt ở D24.
+- Không đổi lựa chọn hay số ID.
+
+## 2026-12-05 — Cải tiến thiết kế (người dùng duyệt cả 11 đề xuất)
+- Sửa 14 ID thành "Tùy chỉnh": D01.02, D02.18, D03.25, D04.11, D04.14, D05.18, D05.20, D06.01, D06.02, D08.43, D08.44, D09.17, D10.23, D11.25. Không thêm ID, tổng vẫn 496.
+- F2P: thợ thứ ba qua chuỗi nhiệm vụ đầu; slot bố cục thêm tạm khóa tới D14; nguồn F2P bảo đảm cho lượt tiến hóa và sách kỹ năng, giới hạn mua trong shop.
+- Gameplay: thả rồng về tự nhiên; trần cứng số rồng theo nhà chính, trứng chờ kho khi đầy; nông trại thứ hai (nhà chính 10) và mỏ vàng thứ hai (18); chuỗi "Hành trình đầu tiên".
+- Gọn hơn: máy chủ chỉ lưu no/năng lượng/sức khỏe; ký ức nguyên tố 50%; nhắc liên kết nhẹ và chọn bản giữ khi liên kết trùng dữ liệu.
+- Các con số mới (24 giờ, cấp 3, 30 ngày, 8–10 nhiệm vụ, giới hạn mua) là đề xuất, chốt ở D24.
+
+## 2026-12-05 — Đồng bộ văn bản đặc tả với quyết định mới
+- Viết lại các đoạn diễn giải cũ còn trái D01/D09/D10/D11 trong D04, D05, D06, D07. Không đổi lựa chọn nào; sổ truy vết giữ nguyên ID và nội dung lịch sử.
+- D05: bỏ tầng chỉ số "liên kết thủ lĩnh", điều kiện "liên kết tối thiểu" khi đổi đại diện và nhóm đồng hành theo cấp/thiên phú thủ lĩnh (D01.18–35); mục kỹ năng theo D10 (Lv5, vật phẩm chung, một loadout, không EXP/preset kỹ năng).
+- D06: bỏ đoạn bond thủ lĩnh–rồng và nút vuốt ve riêng (D01.18–20).
+- D07: bỏ "nguyên tố ẩn" trong mô tả di truyền (D09.08).
+- D04: ghi ngoại lệ một công trình mỗi loại cho 7 công trình kinh tế (D11).
+- Người dùng chốt: D05.31 đổi rồng đại diện chỉ cần cooldown, không điều kiện khác; D06.41 bỏ hẳn dự báo (khớp D11.47), D06.44 cảnh báo không dựa dự báo. Không tăng tổng số quyết định.
+
+## 2026-12-05 — Hoàn tất đồng bộ đến D11.47
+- Thêm 179 quyết định: D01.06–50 + 1 lựa chọn thiết kế độc lập (46), D08.18–50 (33), D09 (50), D10 (50). Tổng 496 mục, 10 nhóm hoàn thành; D11 47/50.
+- Đặc tả thủ lĩnh thuần hình ảnh, không bond/buff; EXP chỉ nhiệm vụ/thành tựu. Tiến hóa một job active, đóng băng sinh học, không tăng tốc. Nguyên tố chỉ bổ trợ rồng; không nguyên tố ẩn hoặc ảnh hưởng phi chiến đấu. Kỹ năng Lv5, chỉ vật phẩm, không EXP/rarity, một loadout ô chung, kiến trúc đơn giản.
+- Master GDD, sổ truy vết và ghi chú ưu tiên thay diễn giải cũ. Phần mới tái dựng từ tóm tắt quyết định, không phải nguyên văn; chưa khôi phục mọi mô phỏng gốc.
+- Chỉ tài liệu; không code, schema, backend, build/deploy. Chưa chạy kiểm thử game.
+
+## 2026-12-05 — Đồng bộ từng phần D11
+- Thêm đặc tả D11.01–47 và sổ truy vết 47 ID; tổng GitHub 317 ID. D11.48–50 chưa chọn.
+- D11.36 F theo ý người dùng, D11.37–39: nhập toàn bộ vượt sức chứa, sức chứa là ngưỡng bảo vệ tuyệt đối; không kho phụ/giữ rồng, phần vượt có nguy cơ bị cướp. D11.45 không chuyển đổi trực tiếp, D11.46 cân bằng theo phiên bản, D11.47 HUD đơn giản.
+- D01/D08/D09/D10 mở rộng chưa đồng bộ trong đợt này. Các checkpoint lịch sử giữ nguyên. Không cập nhật code, schema, backend, build hoặc deploy; kiểm thử là đề xuất.
+
+## 2026-12-04 — Đặc tả mở rộng
+- Giữ checkpoint lịch sử 267 quyết định (PR #240), bổ sung D08.15 E, D08.16 E, D08.17 A: tổng 270.
+- D01–D08 có tài liệu gameplay riêng với luồng, luật, UI, dữ liệu logic, ngoại lệ và test đề xuất; D08.18 chưa chọn.
+- Thêm MASTER_GDD, sổ truy vết, phụ lục mô phỏng. Các mockup là tái dựng minh họa; chưa đầy đủ toàn bộ mô phỏng cũ.
+- Tôn trọng lựa chọn sửa D08.11 D và D08.13 A; D08.17 A ưu tiên khi rà soát các nội dung kỹ năng cũ.
+- Chỉ thay tài liệu, không đổi gameplay, schema, backend, build hoặc deploy.
