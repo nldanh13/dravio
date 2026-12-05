@@ -38,7 +38,7 @@ Giả định: mọi công trình kinh tế cùng cấp với nhà chính; ngư�
 | 22 | 186.000 | 279.000 | 77.600 | 62.000 | 3.860 | 136.000 | 0,73 |
 | 24 | 259.000 | 389.000 | 108.000 | 86.400 | 5.400 | 237.000 | 0,92 |
 
-"Ngày vàng để nâng" chỉ tính tiền nâng nhà chính. Người chơi còn nâng 6–9 công trình khác (mỗi cái khoảng nửa giá nhà chính), nghiên cứu và lai giống, nên tổng thời gian thực mỗi cấp nhà chính khoảng **3–4 lần** cột này, gần với thời gian xây (5 phút → 48 giờ). D24.16 yêu cầu cân theo một ngày chơi thường: bảng này là đầu vào cho simulator D24.
+"Ngày vàng để nâng" chỉ tính tiền nâng nhà chính. Người chơi còn nâng 6–9 công trình khác (mỗi cái khoảng nửa giá nhà chính), nghiên cứu và lai giống, nên tổng thời gian thực mỗi cấp nhà chính khoảng **3–4 lần** cột này, **Định hướng DIR.05:** thời gian nâng nhà chính giờ là sàn cứng (5 phút → 30 ngày, tổng khoảng 180 ngày), dài hơn nhiều so với thời gian kiếm tài nguyên; simulator phải kiểm tra sink để tài nguyên dư không vượt ngưỡng bảo vệ quá lớn. D24.16 yêu cầu cân theo một ngày chơi thường: bảng này là đầu vào cho simulator D24.
 
 ### 2.1 Phân bổ chi tiêu mục tiêu (người chơi đều đặn, thời đại III)
 | Hạng mục | Tỷ lệ thu nhập vàng + gỗ + đá |

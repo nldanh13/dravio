@@ -39,7 +39,7 @@
 | 20 | 39.100 | 78.200 / 58.600 / 39.100 | 29.300 / 29.300 | 293.000 / 293.000 | 2 giờ 19 phút | 5 giờ 47 phút |
 | 25 | 157.000 | 313.000 / 235.000 / 157.000 | 117.000 / 117.000 | 1.170.000 / 1.170.000 | 7 giờ 4 phút | 17 giờ 39 phút |
 
-Nhà chính dùng bảng riêng (bảng gốc §2), thời gian 5 phút đến 48 giờ (D24.12). So với nhà chính, nâng công trình rẻ hơn khoảng một nửa và nhanh hơn nhiều, nên thợ thường bận với nhà chính ở cuối game.
+Nhà chính dùng bảng riêng (bảng gốc §2), thời gian 5 phút đến 30 ngày, tổng khoảng 180 ngày (D24.12, DIR.05). So với nhà chính, nâng công trình rẻ hơn khoảng một nửa và nhanh hơn nhiều, nên thợ thường bận với nhà chính ở cuối game.
 
 ---
 

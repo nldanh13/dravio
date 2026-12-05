@@ -5,6 +5,7 @@
 ## Đọc theo thứ tự
 - [MASTER_GDD.md](MASTER_GDD.md): tầm nhìn, vòng lặp, giao diện, liên kết các hệ thống và tiêu chuẩn kỹ thuật.
 - Đặc tả gameplay từng nhóm bên dưới: mục tiêu, cơ chế, luồng, ngoại lệ, dự liệu UI/kỹ thuật, kiểm thử, truy vết từng quyết định.
+- [Định hướng 2026-12-06](01-Gameplay/DIR-2026-12-06-Direction.md): 8 định hướng sản phẩm người dùng chốt; ưu tiên cao nhất khi mâu thuẫn.
 - [Cải tiến 2026-12-05](01-Gameplay/IMP-2026-12-05-Improvements.md): đặc tả chi tiết 11 cải tiến đã duyệt (luồng, bảng số đề xuất, UI, ngoại lệ, kiểm thử).
 - [Nghiên cứu tham khảo 2026-12-05](Research/RESEARCH_2026-12-05.md): đối chiếu D01–D11 với số liệu ngành, game cùng thể loại, quy định pháp lý và tài liệu kỹ thuật.
 - [Bảng số liệu gốc](Appendix/NUMBERS_BASELINE.md): chi phí, thời gian, sản lượng, ngưỡng bảo vệ dùng chung cho mọi tài liệu `*-Detail.md`, sinh từ [baseline.py](Simulations/Numbers/baseline.py).

@@ -56,7 +56,7 @@ Khắc chế toàn phần tối đa chỉ tạo +8% tổng sát thương (40% ×
 | Affinity mỗi nguyên tố | 0–100 |
 | Chủ đạo | 60–100, luôn cao nhất lúc nở; sau đó vẫn là chủ đạo dù phụ có tăng (D09.07) |
 | Phụ | 10–80 |
-| Số nguyên tố | 1 chủ đạo + tối đa 5 phụ (D09.05) |
+| Số nguyên tố | 1 chủ đạo + tối đa 2 phụ (D09.05, DIR.06) |
 
 **Ngân sách affinity tổng** theo độ hiếm:
 | Common | Uncommon | Rare | Epic | Legendary | Mythic | Primordial |

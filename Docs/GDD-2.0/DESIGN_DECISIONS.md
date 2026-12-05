@@ -39,7 +39,7 @@
 |D01.32|E|Người chơi trực tiếp điều khiển cả nhóm/cá thể/mục tiêu/đội hình/chiến thuật; rồng tự thực thi.|
 |D01.33|E|Điều khiển nhóm, cá thể, nhóm chiến thuật và nhiệm vụ theo ngữ cảnh.|
 |D01.34|E|Chiến đấu bán tự động: AI thực thi di chuyển/đánh cơ bản, người chơi mục tiêu/đội hình/kỹ năng; không engine thủ lĩnh.|
-|D01.35|E|Tự chiến đấu theo thiết lập hợp lệ nhóm/cá thể/kỹ năng/ngữ cảnh; lệnh tay ưu tiên, không tự tiêu vật phẩm hay mở chuyến ngoài quyền.|
+|D01.35|Tùy chỉnh|Trận đấu tự chạy theo đội hình và chiến thuật đặt trước; không lệnh tay trong trận, không tự tiêu vật phẩm hay mở chuyến ngoài quyền. Định hướng 2026-12-06 (DIR.01), thay E.|
 |D01.36|E|Chọn rồng cưỡi thích ứng theo lựa chọn, tương thích hình thái/kích thước/tuổi/trạng thái; chỉ khi có trang bị đặc biệt đang mang.|
 |D01.37|E|Thủ lĩnh cưỡi rồng và hiệu ứng kỹ năng chỉ mỹ phẩm, không tăng sức mạnh/tốc độ/chỉ số; viễn chinh không cần thủ lĩnh.|
 |D01.38|B|Hai ô mỹ phẩm: cưỡi rồng và hiệu ứng kỹ năng.|
@@ -357,7 +357,7 @@
 |D09.02|C|9 nguyên tố cố định: Hỏa, Thủy, Mộc, Thổ, Phong, Lôi, Băng, Quang, Ám.|
 |D09.03|E|Phân tầng năng lực thích ứng cá thể; Quang/Ám không mặc định mạnh hơn.|
 |D09.04|E|Số nguyên tố theo loài/gen/huyết thống/đột biến/tiến hóa/tương thích; không tự tăng.|
-|D09.05|D|Tối đa 6 nguyên tố mỗi rồng: 1 chủ đạo và tối đa 5 phụ.|
+|D09.05|Tùy chỉnh|Tối đa 3 nguyên tố mỗi rồng: 1 chủ đạo và tối đa 2 phụ. Định hướng 2026-12-06 (DIR.06), thay D.|
 |D09.06|E|Chủ đạo ổn định, đổi có điều kiện; không tự chọn theo affinity cao nhất.|
 |D09.07|E|Nguyên tố phụ có affinity, tiềm năng, thành thạo độc lập.|
 |D09.08|A|Không nguyên tố ẩn; mọi nguyên tố sở hữu đều biểu hiện.|
@@ -373,7 +373,7 @@
 |D09.18|E|Ngân sách nguyên tố theo loài/gen/huyết thống/tiềm năng/rarity/đột biến/tiến hóa/chuyên môn, có trần.|
 |D09.19|E|Phân bổ ngân sách theo affinity/chủ đạo và đặc tính cá thể, không chia đều tự do.|
 |D09.20|E|Điều chỉnh phân bổ qua huấn luyện/chuyên môn/tiến hóa/đột biến hợp lệ, không đổi tức thì hoặc chuyển EXP.|
-|D09.21|E|Tương thích cặp và tập nguyên tố; đối nghịch có thể hợp lệ, tối đa 6; xác thực khi thay đổi.|
+|D09.21|Tùy chỉnh|Tương thích cặp và tập nguyên tố; đối nghịch có thể hợp lệ, tối đa 3; xác thực khi thay đổi. Định hướng 2026-12-06 (DIR.06), thay E.|
 |D09.22|E|Khắc chế bằng ma trận chung, affinity/thành thạo/kháng/ngữ cảnh và giới hạn; chỉ phần nguyên tố thực tế.|
 |D09.23|E|Hiệp đồng cá thể/đội chiến đấu có giới hạn, không tạo nguyên tố mới hay buff phi chiến đấu.|
 |D09.24|A|Không phạt nội tại tổ hợp đối nghịch hợp lệ.|
@@ -389,7 +389,7 @@
 |D09.34|A|Nguyên tố không ảnh hưởng khám phá; gặp chiến đấu áp quy tắc chiến đấu.|
 |D09.35|A|Nguyên tố không ảnh hưởng sinh học, đói, năng lượng, hồi phục, ngủ, phát triển, kích thước.|
 |D09.36|E|Quyết định cấu trúc nguyên tố kỹ năng cũ được diễn giải lại thành bổ trợ nguyên tố của rồng theo D09.40.|
-|D09.37|E|Quyết định số nguyên tố kỹ năng cũ bị thay: không gắn giới hạn nguyên tố cho kỹ năng; rồng tối đa 6.|
+|D09.37|Tùy chỉnh|Quyết định số nguyên tố kỹ năng cũ bị thay: không gắn giới hạn nguyên tố cho kỹ năng; rồng tối đa 3. Định hướng 2026-12-06 (DIR.06), thay E.|
 |D09.38|E|Điều kiện nguyên tố cũ diễn giải lại thành điều kiện kích hoạt bổ trợ của rồng, không điều kiện học/dùng kỹ năng.|
 |D09.39|A|Không chuyển đổi nguyên tố kỹ năng; D09.40 bỏ nguyên tố như thuộc tính quyết định kỹ năng.|
 |D09.40|E|Bổ trợ năng lực rồng thích ứng đa tầng; nguyên tố hỗ trợ rồng, không định nghĩa kỹ năng/vai trò/điều kiện học/dùng.|
@@ -564,15 +564,15 @@
 |D13.08|Ủy quyền|Snapshot chốt cấp, chỉ số, skill đang trang bị, gear, nguyên tố, vị trí và version; kết quả không bị thay bởi nâng cấp giữa trận.|
 |D13.09|Ủy quyền|HP chiến đấu độc lập sức khỏe sinh học, không bệnh/chết; sức khỏe chỉ kiểm tra điều kiện nhiệm vụ theo D06.|
 |D13.10|Ủy quyền|Rồng mất HP về 0 bị loại khỏi trận hiện tại, không chết, không mất trang bị hoặc kỹ năng.|
-|D13.11|Ủy quyền|Người chơi chọn cả đội, từng rồng hoặc nhóm chiến thuật; lệnh tay có ưu tiên trong phạm vi hợp lệ.|
-|D13.12|Ủy quyền|Lệnh di chuyển, tấn công mục tiêu, giữ vị trí, dùng skill và rút lui; không skill/buff riêng thủ lĩnh.|
+|D13.11|Tùy chỉnh|Người chơi chọn đội và đặt chiến thuật cho từng rồng trước trận; không điều khiển trong trận. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
+|D13.12|Tùy chỉnh|Chiến thuật gồm ưu tiên mục tiêu (gần nhất/máu thấp nhất/mạnh nhất/bảo vệ đồng đội) và thứ tự kỹ năng; lưu tối đa 3 mẫu; không skill/buff riêng thủ lĩnh. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
 |D13.13|Ủy quyền|AI cơ bản tự tìm đường, đánh mục tiêu hợp lệ gần, theo lệnh; không thuật toán học máy hoặc chiến thuật trả phí.|
-|D13.14|Ủy quyền|Có thể bật tự chiến đấu từng rồng/nhóm; chỉ dùng skill đang trang bị, không tự đổi loadout hoặc tiêu vật phẩm.|
+|D13.14|Tùy chỉnh|Mọi rồng tự chiến đấu theo chiến thuật; chỉ dùng skill đang trang bị, không tự đổi loadout hoặc tiêu vật phẩm. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
 |D13.15|Ủy quyền|Đội hình va chạm nhẹ, rồng không chặn vô hạn đường; vị trí hiển thị phải nhất quán vùng va chạm gameplay.|
 |D13.16|Ủy quyền|Rồng bay/đi bộ/bơi theo hình thái; trong trận dùng đường đi và vùng mục tiêu hợp lệ, không lợi thế chỉ vì kích thước visual.|
 |D13.17|Ủy quyền|Tầm đánh, hướng, vùng tác dụng, tốc độ, mục tiêu và thời gian thi triển do cấu hình skill; đòn thường không chiếm ô skill.|
-|D13.18|Ủy quyền|Lệnh không hợp lệ trả lý do, không mất cooldown; skill đang thực thi theo pha/gián đoạn D10.|
-|D13.19|Ủy quyền|Đòn đánh có windup, commit, recovery; đòn đã commit không rollback vì người dùng đổi mục tiêu.|
+|D13.18|Tùy chỉnh|Chiến thuật không hợp lệ bị từ chối khi gửi trận, kèm lý do; skill thực thi theo pha/gián đoạn D10 trong mô phỏng. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
+|D13.19|Tùy chỉnh|Đòn đánh có windup, commit, recovery trong mô phỏng server; phát lại đúng thứ tự. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
 |D13.20|Ủy quyền|Hiệu ứng chủ động, bị động, điều kiện chỉ dùng theo D10; không mana và không trừ năng lượng sinh học mỗi lần cast.|
 |D13.21|Ủy quyền|Sát thương nền tính từ attack, hệ số kỹ năng, giáp/kháng và ngữ cảnh D24; không tự nhân thêm rarity hoặc cấp nguyên tố.|
 |D13.22|Ủy quyền|Phần nguyên tố chỉ phát sinh từ năng lực rồng hợp lệ; phần trung tính độc lập, không gắn nguyên tố bắt buộc vào skill.|
@@ -588,20 +588,20 @@
 |D13.32|Ủy quyền|PvP cướp tài nguyên chỉ khi thắng D14; không cấp loot riêng từ sát thương chưa đủ điều kiện.|
 |D13.33|Ủy quyền|PvP mục tiêu thắng: hạ nhà chính hoặc đạt ít nhất 60% điểm mục tiêu chức năng trong 180 giây; nếu hết giờ chưa đạt thì thua.|
 |D13.34|Ủy quyền|Boss có pha và tín hiệu né, không bắt buộc chiêu nguyên tố riêng; solo có thể hoàn thành nội dung lõi theo tiến trình.|
-|D13.35|Ủy quyền|Rút lui thủ công có xác nhận một bước, dừng lệnh mới và xử lý đòn đã commit; không loot nếu chưa thắng.|
+|D13.35|Tùy chỉnh|Không rút lui giữa trận vì kết quả tính trọn một lần; trận tối đa 180 giây thời gian trận, hết giờ chưa đạt mục tiêu là thua, không loot. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
 |D13.36|Ủy quyền|Hết HP toàn đội tự về ngay theo D01.15/30, không mất cá thể, không cần chọn xác nhận.|
 |D13.37|Ủy quyền|Trận PvE thắng có thể tiếp tục mục tiêu kế nếu đội còn điều kiện; không tự mở chuyến mới ngoài quyền.|
 |D13.38|Ủy quyền|HP còn lại theo chuyến, hồi ngoài trận theo thời gian; khi về đảo rồng phục hồi chiến đấu tự nhiên, không cần thuốc.|
-|D13.39|Ủy quyền|Mất kết nối giữ AI cơ bản trong trận đang chạy tối đa thời hạn trận; không khởi tạo trận kế, không chơi offline.|
-|D13.40|Ủy quyền|Kết quả tính một lần theo battle_id; server xác nhận thắng/thua/rút lui và giải phóng đúng khóa nhiệm vụ.|
+|D13.39|Tùy chỉnh|Mất kết nối không ảnh hưởng kết quả đã tính; retry cùng request_id trả lại đúng kết quả; không chơi offline. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
+|D13.40|Tùy chỉnh|Kết quả tính một lần theo battle_id/request_id; server xác nhận thắng/thua và giải phóng đúng khóa nhiệm vụ. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
 |D13.41|Ủy quyền|Thưởng PvE gồm EXP rồng/tài nguyên/vật phẩm có bảng lần đầu và trần lặp; thủ lĩnh chỉ EXP qua nhiệm vụ.|
 |D13.42|Ủy quyền|Thưởng PvP chuyển giao tài nguyên thực theo D11/D14, điểm xếp hạng không quy đổi tiền; không thưởng khi cố tình lặp đối thủ.|
 |D13.43|Ủy quyền|Tổn hao chiến đấu chỉ là HP tạm thời, thời gian và năng lượng nhiệm vụ theo D06; không tước rồng/trang bị.|
 |D13.44|Ủy quyền|Báo cáo trận lưu kết quả, mục tiêu, đội, loot, các mốc nổi bật; không log từng đòn cho UI.|
-|D13.45|Ủy quyền|Replay chỉ dữ liệu compact seed/lệnh/checkpoint của phiên bản tương thích, không bắt buộc ở alpha.|
+|D13.45|Tùy chỉnh|Replay phát lại từ nhật ký sự kiện gọn (tối đa 64 KB) server trả về; xem lại trong thời hạn lưu báo cáo. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
 |D13.46|Ủy quyền|Màn chuẩn bị hiện đội hình, HP, nhiệm vụ, giới hạn, chi phí; không cho đổi skill khi đang ở ngoài đảo.|
-|D13.47|Ủy quyền|HUD trận landscape: 5 thẻ rồng, HP, nút skill đang dùng, mục tiêu, giờ, rút lui; telegraph không che HUD.|
-|D13.48|Ủy quyền|Server mô phỏng bước cố định baseline 10 Hz hoặc theo sự kiện tương đương; Unity nội suy, không gửi vị trí mỗi frame.|
+|D13.47|Tùy chỉnh|Màn phát lại landscape: 5 thẻ rồng, HP, kỹ năng đang thi triển, mục tiêu, giờ, tốc độ 1×/2×/4× và bỏ qua; không nút lệnh. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
+|D13.48|Tùy chỉnh|Server tính trọn trận trong một lần gọi: bước cố định 10/giây thời gian trận, seed server, mục tiêu dưới 500 ms CPU/trận; Unity chỉ phát lại. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
 |D13.49|Ủy quyền|Chống cheat kiểm tra session, quyền sở hữu, khoảng cách, cooldown, mục tiêu và thứ tự lệnh; không tin client báo sát thương.|
 |D13.50|Ủy quyền|Test đối chiếu xác định cùng seed/lệnh/version, timeout, disconnect, toàn đội gục, loot retry, cooldown và trần hiệu ứng trước khi bật PvP.|
 |D14.01|Ủy quyền|Đảo là nơi ở hòa bình; PvP là cuộc đột kích snapshot, không chiếm đảo hoặc giết rồng vĩnh viễn.|
@@ -1054,7 +1054,7 @@
 |D22.48|Ủy quyền|Alpha cần 1 nhạc đảo, 1 battle, ambient biển/gió, 10–20 cue cơ sở; mở rộng theo chất lượng thực tế.|
 |D22.49|Ủy quyền|Tiêu chí release: không clipping, không lỗi focus, cue quan trọng nghe rõ ở volume vừa, không tụt FPS do âm.|
 |D22.50|Ủy quyền|D22 chỉ đặc tả âm thanh, không tạo file nhạc/asset thật hoặc dùng dịch vụ trả phí.|
-|D23.01|Ủy quyền|Giữ Unity Android client và Supabase Seoul hiện có; không tạo project mới, dịch vụ trả phí hoặc nâng plan khi chưa được duyệt.|
+|D23.01|Tùy chỉnh|Giữ Unity Android client và Supabase Seoul; dev/alpha gói miễn phí, từ beta được nâng Pro khoảng 25 USD/tháng có spend cap; chi phí khác phải duyệt riêng. Định hướng 2026-12-06 (DIR.08), thay Ủy quyền.|
 |D23.02|Ủy quyền|Kiến trúc modular monolith: Auth/session, account/island, dragons, economy/jobs, world/combat, social/market, rewards; một nguồn dữ liệu có thẩm quyền.|
 |D23.03|Ủy quyền|Chỉ server quyết định số dư, sở hữu, RNG, chiến đấu, trạng thái nhiệm vụ, quyền và phiên; Unity render, input, nội suy và preview.|
 |D23.04|Ủy quyền|Game online bắt buộc; client mất mạng read-only, không tích lũy lệnh offline, job hợp lệ tiếp tục theo timestamp.|
@@ -1081,7 +1081,7 @@
 |D23.25|Ủy quyền|Sản xuất tính theo thời điểm/rate/cap nội bộ, harvest atomic vào balance; world node stock và regen theo sự kiện.|
 |D23.26|Ủy quyền|Trận dùng snapshot/version/seed server và lệnh có sequence; engine xác định; tải CPU đo trước PvP, không DB mỗi tick/đòn.|
 |D23.27|Ủy quyền|PvE alpha chỉ số encounter nhỏ, server kết quả có thẩm quyền, không dùng Unity report làm reward; giới hạn concurrent battle.|
-|D23.28|Ủy quyền|Nếu free infrastructure không chạy combat authoritative đạt gate thì PvP/boss realtime giữ tắt; không giả lập bảo mật bằng client.|
+|D23.28|Tùy chỉnh|Combat dùng mô phỏng một lần gọi; không đạt ngân sách CPU thì giảm độ phân giải bước/sự kiện, PvP/boss giữ tắt đến khi đạt gate; không giả lập bảo mật bằng client. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
 |D23.29|Ủy quyền|API bootstrap trả server_now, config_version, revision và state summary; delta từ cursor revision, snapshot mới khi cursor quá cũ.|
 |D23.30|Ủy quyền|Payload phân trang roster, genealogy, report, chat, POI; không gửi toàn genome chưa khám phá hoặc toàn world.|
 |D23.31|Ủy quyền|Realtime chỉ kênh đang mở và có quyền, ưu tiên pull delta có backoff; không subscribe từng rồng/công trình.|
@@ -1105,7 +1105,7 @@
 |D23.49|Ủy quyền|Release gate: no blocker P0/P1, no double asset, load budget thực đo dưới quota đã kiểm tra, monitoring/rollback sẵn; nếu không thì thu hẹp rollout.|
 |D23.50|Ủy quyền|Tài liệu D23 là thiết kế logic, chưa đối chiếu schema/Unity hiện hành, chưa thay Supabase, chưa đo tải hoặc chứng nhận pháp lý.|
 |D24.01|Ủy quyền|Baseline cân bằng là cấu hình thử nghiệm chung, không phải kết quả live; thay đổi theo phiên bản, không định giá cá nhân.|
-|D24.02|Ủy quyền|Mục tiêu trải nghiệm: giờ đầu hiểu đảo/rồng/thu hoạch/xây, mỗi phiên ngắn có việc có ích; không bắt online liên tục.|
+|D24.02|Tùy chỉnh|Mục tiêu trải nghiệm: phiên 5–10 phút, 2–4 lần mỗi ngày; giờ đầu hiểu đảo/rồng/thu hoạch/xây; không bắt online liên tục. Định hướng 2026-12-06 (DIR.03), thay Ủy quyền.|
 |D24.03|Ủy quyền|Nhà chính cap 25, mở rộng 32/40/48/56/64 ở 1/5/10/18/25; không đổi mốc đã chốt.|
 |D24.04|Ủy quyền|Thời đại theo D12.11/.49; trần rồng baseline IMP 4/6/10/13/16/20/23/28/31/35/40 tại nhà chính 1/3/5/8/10/13/15/18/20/23/25.|
 |D24.05|Ủy quyền|Nếu cap mới thấp hơn sở hữu hiện tại, giữ cá thể, chỉ chặn nở thêm; ấp phải reserve capacity đến hoàn thành.|
@@ -1115,7 +1115,7 @@
 |D24.09|Ủy quyền|Đệm nhà sản xuất baseline 8 giờ sản lượng cơ sở, tăng theo cấp/tech có cap 24 giờ, đầy thì dừng và không drain worker.|
 |D24.10|Ủy quyền|Kho là ngưỡng bảo vệ không trần số dư; base protection theo nhà chính + kho + tech; ví kim cương độc lập.|
 |D24.11|Ủy quyền|Nâng công trình chi phí base theo loại × 1,32^(cấp đích−1) và thời gian base ×1,25^(cấp đích−1), chỉnh tay mốc, không áp máy móc tân thủ.|
-|D24.12|Ủy quyền|Nâng nhà chính dùng bảng checkpoint, target thời gian 5–15 phút đầu, giờ giữa, tối đa 48 giờ baseline cuối; không buộc nghiên cứu/rồng.|
+|D24.12|Tùy chỉnh|Nâng nhà chính theo bảng checkpoint: 5–30 phút ở cấp 1–4, tính bằng ngày ở giữa, 2–4 tuần mỗi cấp cuối; tổng khoảng 180 ngày đến cấp 25; không buộc nghiên cứu/rồng. Định hướng 2026-12-06 (DIR.05), thay Ủy quyền.|
 |D24.13|Ủy quyền|Chi phí nghiên cứu theo nhóm D12, khung giá theo bảng thời đại, cấp đích nhân 1,5 cho mỗi cấp tăng, node value factor cấu hình; cân chỉnh để không ép grind.|
 |D24.14|Ủy quyền|Thời gian nghiên cứu gốc ≤48h D12.18; giảm thời đại cũ 50%, Học viện 2%/cấp sau Lv1 tối đa 30%, sự kiện 20%, tổng giảm cơ sở cap 70% trước trợ giúp/tăng tốc; S thường 3 cấp +5% mỗi cấp, U 1 cấp.|
 |D24.15|Ủy quyền|Tổng bonus nghiên cứu theo một stat baseline +30%, tổng production/work modifier từ mọi nguồn +100%; không đếm trùng.|
@@ -1145,11 +1145,11 @@
 |D24.39|Ủy quyền|Công trình phòng thủ baseline tháp canh từ nhà chính 5, hộ vệ từ 10 + tech III, hỗ trợ từ 18 + tech IV; mỗi loại 1–2 tùy mốc/đất.|
 |D24.40|Ủy quyền|Liên minh 30 thành viên, 5 help/job, 20/ngày, tổng giảm ≤10%; không bắt buộc alliance để chơi lõi.|
 |D24.41|Ủy quyền|Market phí 5%, listing 24h, max 5 active/10 giao dịch ngày; price bounds và cap value theo test chống vòng.|
-|D24.42|Ủy quyền|Kim cương F2P từ liên kết 100 và mốc một lần, quest tuần baseline 20; không bán sức mạnh độc quyền, không nạp ở alpha.|
+|D24.42|Tùy chỉnh|Kim cương F2P từ liên kết 100 và mốc một lần, quest tuần baseline 20; mô hình kiếm tiền quyết định sau, bản đầu không bán bằng tiền thật; không bán sức mạnh độc quyền. Định hướng 2026-12-06 (DIR.07), thay Ủy quyền.|
 |D24.43|Ủy quyền|Thả rồng giữ luật IMP: hoàn nhỏ hơn chi phí lai, gear trả về, không hoàn Tinh hoa/kim cương; cap 20 lần có thưởng/ngày.|
 |D24.44|Ủy quyền|Đo sink/source tổng, phân vị balance, tỷ lệ overflow, thời gian chờ, skill/pity, PvP mismatch, churn theo cohort aggregate; không cá nhân hóa giá.|
 |D24.45|Ủy quyền|Mục tiêu Android thấp 30 FPS p95 frame ≤33,3ms, RAM process baseline ≤700MB và crash-free ≥99% trong mẫu test; điều chỉnh dựa máy thật.|
-|D24.46|Ủy quyền|Kế hoạch triển khai theo phụ thuộc P0 nền, P1 đảo/rồng, P2 tech/map/PvE, P3 xã hội/PvP, P4 cân bằng/release; không làm song song phá kiến trúc.|
+|D24.46|Tùy chỉnh|Bản phát hành đầu gồm P0 nền + P1 đảo/rồng; P2 tech/map/PvE, P3 xã hội/PvP, P4 mở rộng theo sau, tắt bằng cờ; gate phát hành P4 áp cho phạm vi đầu; không làm song song phá kiến trúc. Định hướng 2026-12-06 (DIR.04), thay Ủy quyền.|
 |D24.47|Ủy quyền|Mỗi tính năng có unit/integration/e2e, tài sản không mất, offline timestamp, security, UI low device và rollback; test fixture định lượng.|
 |D24.48|Ủy quyền|Không phát hành beta/PvP/market nếu fail security, economy, performance hoặc chính sách vùng; fail gate giữ module tắt.|
 |D24.49|Ủy quyền|Điều chỉnh số liệu sau playtest, giữ quyền sở hữu/job active; dùng changelog và version, không âm thầm nerf tài khoản riêng.|
