@@ -378,22 +378,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        145,
-        159.5,
-        174,
-        188.5,
-        203
+        125,
+        138,
+        150,
+        163,
+        175
       ],
       "cooldown_seconds": [
-        12,
-        12,
-        12,
-        12,
-        12
+        10,
+        10,
+        9,
+        9,
+        8
       ],
-      "range_tiles": 3,
+      "range_tiles": 1,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.4,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -424,22 +424,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        145,
-        159.5,
-        174,
-        188.5,
-        203
+        130,
+        143,
+        156,
+        169,
+        182
       ],
       "cooldown_seconds": [
-        12,
-        12,
-        12,
-        11,
-        11
+        10,
+        10,
+        9,
+        9,
+        8
       ],
-      "range_tiles": 3,
+      "range_tiles": 2,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.7,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -470,22 +470,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        145,
-        159.5,
-        174,
-        188.5,
-        203
+        135,
+        149,
+        162,
+        176,
+        189
       ],
       "cooldown_seconds": [
-        12,
-        12,
         11,
         11,
-        10
+        10,
+        10,
+        9
       ],
       "range_tiles": 3,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 1,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -516,22 +516,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        145,
-        159.5,
-        174,
-        188.5,
-        203
+        140,
+        154,
+        168,
+        182,
+        196
       ],
       "cooldown_seconds": [
-        12,
-        12,
-        12,
-        12,
-        12
+        11,
+        11,
+        10,
+        10,
+        9
       ],
-      "range_tiles": 3,
+      "range_tiles": 4,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.4,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -563,21 +563,21 @@
       "domain": "combat",
       "level_values": [
         145,
-        159.5,
+        160,
         174,
-        188.5,
+        189,
         203
       ],
       "cooldown_seconds": [
         12,
         12,
-        12,
         11,
-        11
+        11,
+        10
       ],
-      "range_tiles": 3,
+      "range_tiles": 1,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.7,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -608,11 +608,11 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        145,
-        159.5,
-        174,
-        188.5,
-        203
+        150,
+        165,
+        180,
+        195,
+        210
       ],
       "cooldown_seconds": [
         12,
@@ -621,9 +621,9 @@
         11,
         10
       ],
-      "range_tiles": 3,
+      "range_tiles": 2,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 1,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -654,22 +654,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        145,
-        159.5,
-        174,
-        188.5,
-        203
+        155,
+        171,
+        186,
+        202,
+        217
       ],
       "cooldown_seconds": [
+        13,
+        13,
         12,
         12,
-        12,
-        12,
-        12
+        11
       ],
       "range_tiles": 3,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.4,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -700,22 +700,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        145,
-        159.5,
-        174,
-        188.5,
-        203
+        160,
+        176,
+        192,
+        208,
+        224
       ],
       "cooldown_seconds": [
+        13,
+        13,
         12,
         12,
-        12,
-        11,
         11
       ],
-      "range_tiles": 3,
+      "range_tiles": 4,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.7,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -746,22 +746,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        145,
-        159.5,
-        174,
-        188.5,
-        203
+        165,
+        182,
+        198,
+        215,
+        231
       ],
       "cooldown_seconds": [
-        12,
-        12,
-        11,
-        11,
-        10
+        14,
+        14,
+        13,
+        13,
+        12
       ],
-      "range_tiles": 3,
+      "range_tiles": 1,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 1,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -792,22 +792,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        145,
-        159.5,
-        174,
-        188.5,
-        203
+        170,
+        187,
+        204,
+        221,
+        238
       ],
       "cooldown_seconds": [
-        12,
-        12,
-        12,
-        12,
+        14,
+        14,
+        13,
+        13,
         12
       ],
-      "range_tiles": 3,
+      "range_tiles": 2,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.4,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -838,22 +838,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        80,
-        88,
-        96,
-        104,
-        112
+        105,
+        116,
+        126,
+        137,
+        147
       ],
       "cooldown_seconds": [
-        18,
-        18,
-        18,
-        18,
-        18
+        16,
+        16,
+        15,
+        15,
+        14
       ],
       "range_tiles": 2,
-      "max_targets": 3,
-      "cast_seconds": 0.5,
+      "max_targets": 2,
+      "cast_seconds": 0.4,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -884,22 +884,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        80,
-        88,
-        96,
-        104,
-        112
+        72,
+        79,
+        86,
+        94,
+        101
       ],
       "cooldown_seconds": [
-        18,
-        18,
-        18,
         17,
-        17
+        17,
+        16,
+        16,
+        15
       ],
-      "range_tiles": 2,
+      "range_tiles": 3,
       "max_targets": 3,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.7,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -930,11 +930,11 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        80,
-        88,
-        96,
-        104,
-        112
+        57,
+        63,
+        68,
+        74,
+        80
       ],
       "cooldown_seconds": [
         18,
@@ -944,8 +944,8 @@
         16
       ],
       "range_tiles": 2,
-      "max_targets": 3,
-      "cast_seconds": 0.5,
+      "max_targets": 4,
+      "cast_seconds": 1,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -976,22 +976,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        80,
-        88,
-        96,
-        104,
-        112
+        111,
+        122,
+        133,
+        144,
+        155
       ],
       "cooldown_seconds": [
+        19,
+        19,
         18,
         18,
-        18,
-        18,
-        18
+        17
       ],
-      "range_tiles": 2,
-      "max_targets": 3,
-      "cast_seconds": 0.5,
+      "range_tiles": 3,
+      "max_targets": 2,
+      "cast_seconds": 0.4,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1022,22 +1022,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        80,
-        88,
-        96,
-        104,
-        112
+        78,
+        86,
+        94,
+        101,
+        109
       ],
       "cooldown_seconds": [
-        18,
-        18,
-        18,
-        17,
-        17
+        16,
+        16,
+        15,
+        15,
+        14
       ],
       "range_tiles": 2,
       "max_targets": 3,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.7,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1068,22 +1068,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        80,
-        88,
-        96,
-        104,
-        112
+        63,
+        69,
+        76,
+        82,
+        88
       ],
       "cooldown_seconds": [
-        18,
-        18,
         17,
         17,
-        16
+        16,
+        16,
+        15
       ],
-      "range_tiles": 2,
-      "max_targets": 3,
-      "cast_seconds": 0.5,
+      "range_tiles": 3,
+      "max_targets": 4,
+      "cast_seconds": 1,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1114,22 +1114,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        80,
-        88,
-        96,
-        104,
-        112
+        117,
+        129,
+        140,
+        152,
+        164
       ],
       "cooldown_seconds": [
         18,
         18,
-        18,
-        18,
-        18
+        17,
+        17,
+        16
       ],
       "range_tiles": 2,
-      "max_targets": 3,
-      "cast_seconds": 0.5,
+      "max_targets": 2,
+      "cast_seconds": 0.4,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1160,22 +1160,22 @@
       "effect": "damage_atk_pct",
       "domain": "combat",
       "level_values": [
-        80,
-        88,
-        96,
-        104,
-        112
+        84,
+        92,
+        101,
+        109,
+        118
       ],
       "cooldown_seconds": [
+        19,
+        19,
         18,
         18,
-        18,
-        17,
         17
       ],
-      "range_tiles": 2,
+      "range_tiles": 3,
       "max_targets": 3,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.7,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1213,15 +1213,15 @@
         16.8
       ],
       "cooldown_seconds": [
-        20,
-        20,
-        20,
-        20,
-        20
+        18,
+        17,
+        16,
+        15,
+        14
       ],
-      "range_tiles": 4,
+      "range_tiles": 2,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.4,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1252,22 +1252,22 @@
       "effect": "heal_max_hp_pct",
       "domain": "combat",
       "level_values": [
-        12,
-        13.2,
-        14.4,
+        13,
+        14.3,
         15.6,
-        16.8
+        16.9,
+        18.2
       ],
       "cooldown_seconds": [
         20,
-        20,
-        20,
         19,
-        19
+        18,
+        17,
+        16
       ],
-      "range_tiles": 4,
+      "range_tiles": 3,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.6000000000000001,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1298,22 +1298,22 @@
       "effect": "heal_max_hp_pct",
       "domain": "combat",
       "level_values": [
-        12,
-        13.2,
-        14.4,
-        15.6,
-        16.8
+        14,
+        15.4,
+        16.8,
+        18.2,
+        19.6
       ],
       "cooldown_seconds": [
+        22,
+        21,
         20,
-        20,
-        19,
         19,
         18
       ],
       "range_tiles": 4,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.8,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1344,22 +1344,22 @@
       "effect": "heal_max_hp_pct",
       "domain": "combat",
       "level_values": [
-        12,
-        13.2,
-        14.4,
-        15.6,
-        16.8
+        15,
+        16.5,
+        18,
+        19.5,
+        21
       ],
       "cooldown_seconds": [
-        20,
-        20,
-        20,
-        20,
+        24,
+        23,
+        22,
+        21,
         20
       ],
-      "range_tiles": 4,
+      "range_tiles": 2,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 1,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1397,15 +1397,15 @@
         16.8
       ],
       "cooldown_seconds": [
-        20,
-        20,
-        20,
-        20,
-        20
+        18,
+        17,
+        16,
+        15,
+        14
       ],
-      "range_tiles": 4,
+      "range_tiles": 2,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.4,
       "duration_seconds": 5,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1436,22 +1436,22 @@
       "effect": "shield_max_hp_pct",
       "domain": "combat",
       "level_values": [
-        12,
-        13.2,
-        14.4,
+        13,
+        14.3,
         15.6,
-        16.8
+        16.9,
+        18.2
       ],
       "cooldown_seconds": [
         20,
-        20,
-        20,
         19,
-        19
+        18,
+        17,
+        16
       ],
-      "range_tiles": 4,
+      "range_tiles": 3,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.6000000000000001,
       "duration_seconds": 5,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1482,22 +1482,22 @@
       "effect": "shield_max_hp_pct",
       "domain": "combat",
       "level_values": [
-        12,
-        13.2,
-        14.4,
-        15.6,
-        16.8
+        14,
+        15.4,
+        16.8,
+        18.2,
+        19.6
       ],
       "cooldown_seconds": [
+        22,
+        21,
         20,
-        20,
-        19,
         19,
         18
       ],
       "range_tiles": 4,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.8,
       "duration_seconds": 5,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1528,22 +1528,22 @@
       "effect": "shield_max_hp_pct",
       "domain": "combat",
       "level_values": [
-        12,
-        13.2,
-        14.4,
-        15.6,
-        16.8
+        15,
+        16.5,
+        18,
+        19.5,
+        21
       ],
       "cooldown_seconds": [
-        20,
-        20,
-        20,
-        20,
+        24,
+        23,
+        22,
+        21,
         20
       ],
-      "range_tiles": 4,
+      "range_tiles": 2,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 1,
       "duration_seconds": 5,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1581,15 +1581,15 @@
         28
       ],
       "cooldown_seconds": [
-        15,
-        15,
-        15,
-        15,
-        15
+        14,
+        13,
+        12,
+        11,
+        10
       ],
-      "range_tiles": 3,
+      "range_tiles": 2,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.4,
       "duration_seconds": 3,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1620,22 +1620,22 @@
       "effect": "slow_pct",
       "domain": "combat",
       "level_values": [
-        20,
-        22,
-        24,
-        26,
-        28
+        21,
+        23.1,
+        25.2,
+        27.3,
+        29.4
       ],
       "cooldown_seconds": [
-        15,
-        15,
+        16,
         15,
         14,
-        14
+        13,
+        12
       ],
       "range_tiles": 3,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.6000000000000001,
       "duration_seconds": 3,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1666,22 +1666,22 @@
       "effect": "slow_pct",
       "domain": "combat",
       "level_values": [
-        20,
         22,
-        24,
-        26,
-        28
+        24.2,
+        26.4,
+        28.6,
+        30.8
       ],
       "cooldown_seconds": [
+        18,
+        17,
+        16,
         15,
-        15,
-        14,
-        14,
-        13
+        14
       ],
-      "range_tiles": 3,
+      "range_tiles": 4,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.8,
       "duration_seconds": 3,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1712,22 +1712,22 @@
       "effect": "slow_pct",
       "domain": "combat",
       "level_values": [
-        20,
-        22,
-        24,
-        26,
-        28
+        23,
+        25.3,
+        27.6,
+        29.9,
+        32.2
       ],
       "cooldown_seconds": [
-        15,
-        15,
-        15,
-        15,
-        15
+        20,
+        19,
+        18,
+        17,
+        16
       ],
-      "range_tiles": 3,
+      "range_tiles": 2,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 1,
       "duration_seconds": 3,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -1794,7 +1794,8 @@
       "tags": [
         "combat",
         "atk_pct"
-      ]
+      ],
+      "condition": "always"
     },
     {
       "id": "SK040",
@@ -1804,11 +1805,11 @@
       "effect": "atk_pct",
       "domain": "combat",
       "level_values": [
-        6,
-        6.6,
-        7.2,
-        7.8,
-        8.4
+        7,
+        7.7,
+        8.4,
+        9.1,
+        9.8
       ],
       "cooldown_seconds": [
         0,
@@ -1840,7 +1841,8 @@
       "tags": [
         "combat",
         "atk_pct"
-      ]
+      ],
+      "condition": "when_hp_at_least_75_pct"
     },
     {
       "id": "SK041",
@@ -1850,11 +1852,11 @@
       "effect": "atk_pct",
       "domain": "combat",
       "level_values": [
-        6,
-        6.6,
-        7.2,
-        7.8,
-        8.4
+        8,
+        8.8,
+        9.6,
+        10.4,
+        11.2
       ],
       "cooldown_seconds": [
         0,
@@ -1886,7 +1888,8 @@
       "tags": [
         "combat",
         "atk_pct"
-      ]
+      ],
+      "condition": "when_hp_at_most_50_pct"
     },
     {
       "id": "SK042",
@@ -1896,11 +1899,11 @@
       "effect": "atk_pct",
       "domain": "combat",
       "level_values": [
-        6,
-        6.6,
-        7.2,
-        7.8,
-        8.4
+        9,
+        9.9,
+        10.8,
+        11.7,
+        12.6
       ],
       "cooldown_seconds": [
         0,
@@ -1932,7 +1935,8 @@
       "tags": [
         "combat",
         "atk_pct"
-      ]
+      ],
+      "condition": "when_target_is_tank"
     },
     {
       "id": "SK043",
@@ -1978,7 +1982,8 @@
       "tags": [
         "combat",
         "hp_pct"
-      ]
+      ],
+      "condition": "always"
     },
     {
       "id": "SK044",
@@ -1988,11 +1993,11 @@
       "effect": "hp_pct",
       "domain": "combat",
       "level_values": [
-        6,
-        6.6,
-        7.2,
-        7.8,
-        8.4
+        7,
+        7.7,
+        8.4,
+        9.1,
+        9.8
       ],
       "cooldown_seconds": [
         0,
@@ -2024,7 +2029,8 @@
       "tags": [
         "combat",
         "hp_pct"
-      ]
+      ],
+      "condition": "when_hp_at_least_75_pct"
     },
     {
       "id": "SK045",
@@ -2034,11 +2040,11 @@
       "effect": "hp_pct",
       "domain": "combat",
       "level_values": [
-        6,
-        6.6,
-        7.2,
-        7.8,
-        8.4
+        8,
+        8.8,
+        9.6,
+        10.4,
+        11.2
       ],
       "cooldown_seconds": [
         0,
@@ -2070,7 +2076,8 @@
       "tags": [
         "combat",
         "hp_pct"
-      ]
+      ],
+      "condition": "when_hp_at_most_50_pct"
     },
     {
       "id": "SK046",
@@ -2080,11 +2087,11 @@
       "effect": "hp_pct",
       "domain": "combat",
       "level_values": [
-        6,
-        6.6,
-        7.2,
-        7.8,
-        8.4
+        9,
+        9.9,
+        10.8,
+        11.7,
+        12.6
       ],
       "cooldown_seconds": [
         0,
@@ -2116,7 +2123,8 @@
       "tags": [
         "combat",
         "hp_pct"
-      ]
+      ],
+      "condition": "when_target_is_tank"
     },
     {
       "id": "SK047",
@@ -2162,7 +2170,8 @@
       "tags": [
         "combat",
         "speed_pct"
-      ]
+      ],
+      "condition": "always"
     },
     {
       "id": "SK048",
@@ -2172,11 +2181,11 @@
       "effect": "speed_pct",
       "domain": "combat",
       "level_values": [
-        5,
-        5.5,
         6,
-        6.5,
-        7
+        6.6,
+        7.2,
+        7.8,
+        8.4
       ],
       "cooldown_seconds": [
         0,
@@ -2208,7 +2217,8 @@
       "tags": [
         "combat",
         "speed_pct"
-      ]
+      ],
+      "condition": "when_hp_at_least_75_pct"
     },
     {
       "id": "SK049",
@@ -2218,11 +2228,11 @@
       "effect": "speed_pct",
       "domain": "combat",
       "level_values": [
-        5,
-        5.5,
-        6,
-        6.5,
-        7
+        7,
+        7.7,
+        8.4,
+        9.1,
+        9.8
       ],
       "cooldown_seconds": [
         0,
@@ -2254,7 +2264,8 @@
       "tags": [
         "combat",
         "speed_pct"
-      ]
+      ],
+      "condition": "when_hp_at_most_50_pct"
     },
     {
       "id": "SK050",
@@ -2264,11 +2275,11 @@
       "effect": "speed_pct",
       "domain": "combat",
       "level_values": [
-        5,
-        5.5,
-        6,
-        6.5,
-        7
+        8,
+        8.8,
+        9.6,
+        10.4,
+        11.2
       ],
       "cooldown_seconds": [
         0,
@@ -2300,7 +2311,8 @@
       "tags": [
         "combat",
         "speed_pct"
-      ]
+      ],
+      "condition": "when_target_is_tank"
     },
     {
       "id": "SK051",
@@ -2318,10 +2330,10 @@
       ],
       "cooldown_seconds": [
         12,
-        12,
-        12,
-        12,
-        12
+        11,
+        10,
+        9,
+        8
       ],
       "range_tiles": 0,
       "max_targets": 1,
@@ -2363,11 +2375,11 @@
         5.6
       ],
       "cooldown_seconds": [
-        12,
-        12,
+        14,
+        13,
         12,
         11,
-        11
+        10
       ],
       "range_tiles": 0,
       "max_targets": 1,
@@ -2375,7 +2387,7 @@
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": 100,
-      "trigger_event": "hp_below_35_pct",
+      "trigger_event": "hp_below_25_pct",
       "learn": {
         "scroll_id": "IT152",
         "min_dragon_level": 20,
@@ -2409,11 +2421,11 @@
         5.6
       ],
       "cooldown_seconds": [
-        12,
-        12,
-        11,
-        11,
-        10
+        16,
+        15,
+        14,
+        13,
+        12
       ],
       "range_tiles": 0,
       "max_targets": 1,
@@ -2421,7 +2433,7 @@
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": 100,
-      "trigger_event": "hp_below_35_pct",
+      "trigger_event": "after_3_hits_received",
       "learn": {
         "scroll_id": "IT153",
         "min_dragon_level": 5,
@@ -2455,11 +2467,11 @@
         5.6
       ],
       "cooldown_seconds": [
-        12,
-        12,
-        12,
-        12,
-        12
+        18,
+        17,
+        16,
+        15,
+        14
       ],
       "range_tiles": 0,
       "max_targets": 1,
@@ -2467,7 +2479,7 @@
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": 100,
-      "trigger_event": "hp_below_35_pct",
+      "trigger_event": "after_3_basic_attacks",
       "learn": {
         "scroll_id": "IT154",
         "min_dragon_level": 10,
@@ -2530,7 +2542,8 @@
       "tags": [
         "work",
         "gather_bonus_pct"
-      ]
+      ],
+      "condition": "always"
     },
     {
       "id": "SK056",
@@ -2540,11 +2553,11 @@
       "effect": "gather_bonus_pct",
       "domain": "work",
       "level_values": [
-        5,
-        5.5,
         6,
-        6.5,
-        7
+        6.6,
+        7.2,
+        7.8,
+        8.4
       ],
       "cooldown_seconds": [
         0,
@@ -2576,7 +2589,8 @@
       "tags": [
         "work",
         "gather_bonus_pct"
-      ]
+      ],
+      "condition": "while_energy_at_least_60"
     },
     {
       "id": "SK057",
@@ -2586,11 +2600,11 @@
       "effect": "gather_bonus_pct",
       "domain": "work",
       "level_values": [
-        5,
-        5.5,
-        6,
-        6.5,
-        7
+        7,
+        7.7,
+        8.4,
+        9.1,
+        9.8
       ],
       "cooldown_seconds": [
         0,
@@ -2622,7 +2636,8 @@
       "tags": [
         "work",
         "gather_bonus_pct"
-      ]
+      ],
+      "condition": "while_fullness_at_least_75"
     },
     {
       "id": "SK058",
@@ -2632,11 +2647,11 @@
       "effect": "gather_bonus_pct",
       "domain": "work",
       "level_values": [
-        5,
-        5.5,
-        6,
-        6.5,
-        7
+        8,
+        8.8,
+        9.6,
+        10.4,
+        11.2
       ],
       "cooldown_seconds": [
         0,
@@ -2668,7 +2683,8 @@
       "tags": [
         "work",
         "gather_bonus_pct"
-      ]
+      ],
+      "condition": "while_working_over_1h"
     },
     {
       "id": "SK059",
@@ -2685,15 +2701,15 @@
         1
       ],
       "cooldown_seconds": [
-        20,
-        19,
         18,
         17,
-        16
+        16,
+        15,
+        14
       ],
-      "range_tiles": 4,
+      "range_tiles": 2,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.4,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -2737,9 +2753,9 @@
         17,
         16
       ],
-      "range_tiles": 4,
+      "range_tiles": 3,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.6000000000000001,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -2777,15 +2793,15 @@
         1
       ],
       "cooldown_seconds": [
+        22,
+        21,
         20,
         19,
-        18,
-        17,
-        16
+        18
       ],
       "range_tiles": 4,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 0.8,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,
@@ -2823,15 +2839,15 @@
         1
       ],
       "cooldown_seconds": [
-        20,
-        19,
-        18,
-        17,
-        16
+        24,
+        23,
+        22,
+        21,
+        20
       ],
-      "range_tiles": 4,
+      "range_tiles": 2,
       "max_targets": 1,
-      "cast_seconds": 0.5,
+      "cast_seconds": 1,
       "duration_seconds": 0,
       "slow_pct": null,
       "trigger_chance_pct": null,

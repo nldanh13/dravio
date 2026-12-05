@@ -33,7 +33,13 @@
           "protection": 1000,
           "prerequisite_hq": 1,
           "asset_tier": 1,
-          "prerequisite_buildings": {}
+          "prerequisite_buildings": {},
+          "min_elapsed_seconds": 0,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 100,
+          "dragon_capacity": 4,
+          "grid_size": 32
         },
         {
           "level": 2,
@@ -48,10 +54,14 @@
           "prerequisite_hq": 1,
           "asset_tier": 1,
           "prerequisite_buildings": {
-            "BLD004": 1,
-            "BLD007": 1,
-            "BLD008": 1
-          }
+            "BLD004": 1
+          },
+          "min_elapsed_seconds": 300,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 125,
+          "dragon_capacity": 4,
+          "grid_size": 32
         },
         {
           "level": 3,
@@ -67,10 +77,15 @@
           "prerequisite_hq": 2,
           "asset_tier": 1,
           "prerequisite_buildings": {
-            "BLD004": 2,
-            "BLD007": 2,
-            "BLD008": 2
-          }
+            "BLD004": 1,
+            "BLD008": 1
+          },
+          "min_elapsed_seconds": 600,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 156,
+          "dragon_capacity": 6,
+          "grid_size": 32
         },
         {
           "level": 4,
@@ -89,7 +104,13 @@
             "BLD004": 3,
             "BLD007": 3,
             "BLD008": 3
-          }
+          },
+          "min_elapsed_seconds": 900,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 195,
+          "dragon_capacity": 6,
+          "grid_size": 32
         },
         {
           "level": 5,
@@ -108,7 +129,13 @@
             "BLD004": 4,
             "BLD007": 4,
             "BLD008": 4
-          }
+          },
+          "min_elapsed_seconds": 1800,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 244,
+          "dragon_capacity": 10,
+          "grid_size": 40
         },
         {
           "level": 6,
@@ -127,7 +154,13 @@
             "BLD004": 5,
             "BLD007": 5,
             "BLD008": 5
-          }
+          },
+          "min_elapsed_seconds": 3600,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 305,
+          "dragon_capacity": 10,
+          "grid_size": 40
         },
         {
           "level": 7,
@@ -146,7 +179,13 @@
             "BLD004": 6,
             "BLD007": 6,
             "BLD008": 6
-          }
+          },
+          "min_elapsed_seconds": 7200,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 381,
+          "dragon_capacity": 10,
+          "grid_size": 40
         },
         {
           "level": 8,
@@ -165,7 +204,13 @@
             "BLD004": 7,
             "BLD007": 7,
             "BLD008": 7
-          }
+          },
+          "min_elapsed_seconds": 14400,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 476,
+          "dragon_capacity": 13,
+          "grid_size": 40
         },
         {
           "level": 9,
@@ -184,7 +229,13 @@
             "BLD004": 8,
             "BLD007": 8,
             "BLD008": 8
-          }
+          },
+          "min_elapsed_seconds": 21600,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 596,
+          "dragon_capacity": 13,
+          "grid_size": 40
         },
         {
           "level": 10,
@@ -203,7 +254,13 @@
             "BLD004": 9,
             "BLD007": 9,
             "BLD008": 9
-          }
+          },
+          "min_elapsed_seconds": 28800,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 745,
+          "dragon_capacity": 16,
+          "grid_size": 48
         },
         {
           "level": 11,
@@ -223,7 +280,13 @@
             "BLD004": 10,
             "BLD007": 10,
             "BLD008": 10
-          }
+          },
+          "min_elapsed_seconds": 86400,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 931,
+          "dragon_capacity": 16,
+          "grid_size": 48
         },
         {
           "level": 12,
@@ -243,7 +306,13 @@
             "BLD004": 11,
             "BLD007": 11,
             "BLD008": 11
-          }
+          },
+          "min_elapsed_seconds": 172800,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 1164,
+          "dragon_capacity": 16,
+          "grid_size": 48
         },
         {
           "level": 13,
@@ -263,7 +332,13 @@
             "BLD004": 12,
             "BLD007": 12,
             "BLD008": 12
-          }
+          },
+          "min_elapsed_seconds": 259200,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 1455,
+          "dragon_capacity": 20,
+          "grid_size": 48
         },
         {
           "level": 14,
@@ -283,7 +358,13 @@
             "BLD004": 13,
             "BLD007": 13,
             "BLD008": 13
-          }
+          },
+          "min_elapsed_seconds": 345600,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 1818,
+          "dragon_capacity": 20,
+          "grid_size": 48
         },
         {
           "level": 15,
@@ -303,7 +384,13 @@
             "BLD004": 14,
             "BLD007": 14,
             "BLD008": 14
-          }
+          },
+          "min_elapsed_seconds": 432000,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 2273,
+          "dragon_capacity": 23,
+          "grid_size": 48
         },
         {
           "level": 16,
@@ -323,7 +410,13 @@
             "BLD004": 15,
             "BLD007": 15,
             "BLD008": 15
-          }
+          },
+          "min_elapsed_seconds": 518400,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 2842,
+          "dragon_capacity": 23,
+          "grid_size": 48
         },
         {
           "level": 17,
@@ -343,7 +436,13 @@
             "BLD004": 16,
             "BLD007": 16,
             "BLD008": 16
-          }
+          },
+          "min_elapsed_seconds": 604800,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 3552,
+          "dragon_capacity": 23,
+          "grid_size": 48
         },
         {
           "level": 18,
@@ -363,7 +462,13 @@
             "BLD004": 17,
             "BLD007": 17,
             "BLD008": 17
-          }
+          },
+          "min_elapsed_seconds": 691200,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 4440,
+          "dragon_capacity": 28,
+          "grid_size": 56
         },
         {
           "level": 19,
@@ -383,7 +488,13 @@
             "BLD004": 18,
             "BLD007": 18,
             "BLD008": 18
-          }
+          },
+          "min_elapsed_seconds": 1209600,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 5551,
+          "dragon_capacity": 28,
+          "grid_size": 56
         },
         {
           "level": 20,
@@ -403,7 +514,13 @@
             "BLD004": 19,
             "BLD007": 19,
             "BLD008": 19
-          }
+          },
+          "min_elapsed_seconds": 1382400,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 6938,
+          "dragon_capacity": 31,
+          "grid_size": 56
         },
         {
           "level": 21,
@@ -423,7 +540,13 @@
             "BLD004": 20,
             "BLD007": 20,
             "BLD008": 20
-          }
+          },
+          "min_elapsed_seconds": 1555200,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 8673,
+          "dragon_capacity": 31,
+          "grid_size": 56
         },
         {
           "level": 22,
@@ -443,7 +566,13 @@
             "BLD004": 21,
             "BLD007": 21,
             "BLD008": 21
-          }
+          },
+          "min_elapsed_seconds": 1728000,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 10842,
+          "dragon_capacity": 31,
+          "grid_size": 56
         },
         {
           "level": 23,
@@ -463,7 +592,13 @@
             "BLD004": 22,
             "BLD007": 22,
             "BLD008": 22
-          }
+          },
+          "min_elapsed_seconds": 1900800,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 13552,
+          "dragon_capacity": 35,
+          "grid_size": 56
         },
         {
           "level": 24,
@@ -483,7 +618,13 @@
             "BLD004": 23,
             "BLD007": 23,
             "BLD008": 23
-          }
+          },
+          "min_elapsed_seconds": 2073600,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 16940,
+          "dragon_capacity": 35,
+          "grid_size": 56
         },
         {
           "level": 25,
@@ -503,7 +644,13 @@
             "BLD004": 24,
             "BLD007": 24,
             "BLD008": 24
-          }
+          },
+          "min_elapsed_seconds": 2592000,
+          "speedup_allowed": false,
+          "multi_builder_reduces_floor": false,
+          "protection_crystal": 21175,
+          "dragon_capacity": 40,
+          "grid_size": 64
         }
       ]
     },
@@ -605,8 +752,8 @@
         {
           "level": 4,
           "cost": {
-            "gold": 344,
-            "food": 344
+            "gold": 345,
+            "food": 345
           },
           "seconds": 235,
           "production_per_hour": 0,
@@ -657,8 +804,8 @@
         {
           "level": 8,
           "cost": {
-            "gold": 1047,
-            "food": 1047
+            "gold": 1050,
+            "food": 1050
           },
           "seconds": 573,
           "production_per_hour": 0,
@@ -670,8 +817,8 @@
         {
           "level": 9,
           "cost": {
-            "gold": 1382,
-            "food": 1382
+            "gold": 1380,
+            "food": 1380
           },
           "seconds": 716,
           "production_per_hour": 0,
@@ -683,8 +830,8 @@
         {
           "level": 10,
           "cost": {
-            "gold": 1824,
-            "food": 1824
+            "gold": 1820,
+            "food": 1820
           },
           "seconds": 895,
           "production_per_hour": 0,
@@ -696,8 +843,8 @@
         {
           "level": 11,
           "cost": {
-            "gold": 2408,
-            "food": 2408
+            "gold": 2410,
+            "food": 2410
           },
           "seconds": 1118,
           "production_per_hour": 0,
@@ -709,8 +856,8 @@
         {
           "level": 12,
           "cost": {
-            "gold": 3179,
-            "food": 3179
+            "gold": 3180,
+            "food": 3180
           },
           "seconds": 1397,
           "production_per_hour": 0,
@@ -722,8 +869,8 @@
         {
           "level": 13,
           "cost": {
-            "gold": 4197,
-            "food": 4197
+            "gold": 4200,
+            "food": 4200
           },
           "seconds": 1747,
           "production_per_hour": 0,
@@ -748,8 +895,8 @@
         {
           "level": 15,
           "cost": {
-            "gold": 7313,
-            "food": 7313
+            "gold": 7310,
+            "food": 7310
           },
           "seconds": 2729,
           "production_per_hour": 0,
@@ -761,8 +908,8 @@
         {
           "level": 16,
           "cost": {
-            "gold": 9653,
-            "food": 9653
+            "gold": 9650,
+            "food": 9650
           },
           "seconds": 3411,
           "production_per_hour": 0,
@@ -774,8 +921,8 @@
         {
           "level": 17,
           "cost": {
-            "gold": 12743,
-            "food": 12743
+            "gold": 12700,
+            "food": 12700
           },
           "seconds": 4264,
           "production_per_hour": 0,
@@ -787,8 +934,8 @@
         {
           "level": 18,
           "cost": {
-            "gold": 16820,
-            "food": 16820
+            "gold": 16800,
+            "food": 16800
           },
           "seconds": 5330,
           "production_per_hour": 0,
@@ -800,8 +947,8 @@
         {
           "level": 19,
           "cost": {
-            "gold": 22203,
-            "food": 22203
+            "gold": 22200,
+            "food": 22200
           },
           "seconds": 6662,
           "production_per_hour": 0,
@@ -813,8 +960,8 @@
         {
           "level": 20,
           "cost": {
-            "gold": 29308,
-            "food": 29308
+            "gold": 29300,
+            "food": 29300
           },
           "seconds": 8327,
           "production_per_hour": 0,
@@ -826,8 +973,8 @@
         {
           "level": 21,
           "cost": {
-            "gold": 38687,
-            "food": 38687
+            "gold": 38700,
+            "food": 38700
           },
           "seconds": 10409,
           "production_per_hour": 0,
@@ -839,8 +986,8 @@
         {
           "level": 22,
           "cost": {
-            "gold": 51067,
-            "food": 51067
+            "gold": 51100,
+            "food": 51100
           },
           "seconds": 13011,
           "production_per_hour": 0,
@@ -852,8 +999,8 @@
         {
           "level": 23,
           "cost": {
-            "gold": 67408,
-            "food": 67408
+            "gold": 67400,
+            "food": 67400
           },
           "seconds": 16264,
           "production_per_hour": 0,
@@ -865,8 +1012,8 @@
         {
           "level": 24,
           "cost": {
-            "gold": 88979,
-            "food": 88979
+            "gold": 89000,
+            "food": 89000
           },
           "seconds": 20329,
           "production_per_hour": 0,
@@ -878,8 +1025,8 @@
         {
           "level": 25,
           "cost": {
-            "gold": 117453,
-            "food": 117453
+            "gold": 117000,
+            "food": 117000
           },
           "seconds": 25411,
           "production_per_hour": 0,
@@ -956,7 +1103,7 @@
         {
           "level": 4,
           "cost": {
-            "gold": 459
+            "gold": 460
           },
           "seconds": 235,
           "production_per_hour": 295,
@@ -992,7 +1139,7 @@
         {
           "level": 7,
           "cost": {
-            "gold": 1057
+            "gold": 1060
           },
           "seconds": 458,
           "production_per_hour": 485,
@@ -1004,7 +1151,7 @@
         {
           "level": 8,
           "cost": {
-            "gold": 1396
+            "gold": 1400
           },
           "seconds": 573,
           "production_per_hour": 573,
@@ -1016,7 +1163,7 @@
         {
           "level": 9,
           "cost": {
-            "gold": 1843
+            "gold": 1840
           },
           "seconds": 716,
           "production_per_hour": 676,
@@ -1028,7 +1175,7 @@
         {
           "level": 10,
           "cost": {
-            "gold": 2433
+            "gold": 2430
           },
           "seconds": 895,
           "production_per_hour": 798,
@@ -1040,7 +1187,7 @@
         {
           "level": 11,
           "cost": {
-            "gold": 3211
+            "gold": 3210
           },
           "seconds": 1118,
           "production_per_hour": 942,
@@ -1052,7 +1199,7 @@
         {
           "level": 12,
           "cost": {
-            "gold": 4239
+            "gold": 4240
           },
           "seconds": 1397,
           "production_per_hour": 1111,
@@ -1064,7 +1211,7 @@
         {
           "level": 13,
           "cost": {
-            "gold": 5596
+            "gold": 5600
           },
           "seconds": 1747,
           "production_per_hour": 1311,
@@ -1076,7 +1223,7 @@
         {
           "level": 14,
           "cost": {
-            "gold": 7387
+            "gold": 7390
           },
           "seconds": 2183,
           "production_per_hour": 1547,
@@ -1088,7 +1235,7 @@
         {
           "level": 15,
           "cost": {
-            "gold": 9751
+            "gold": 9750
           },
           "seconds": 2729,
           "production_per_hour": 1826,
@@ -1100,7 +1247,7 @@
         {
           "level": 16,
           "cost": {
-            "gold": 12871
+            "gold": 12900
           },
           "seconds": 3411,
           "production_per_hour": 2155,
@@ -1112,7 +1259,7 @@
         {
           "level": 17,
           "cost": {
-            "gold": 16990
+            "gold": 17000
           },
           "seconds": 4264,
           "production_per_hour": 2543,
@@ -1124,7 +1271,7 @@
         {
           "level": 18,
           "cost": {
-            "gold": 22427
+            "gold": 22400
           },
           "seconds": 5330,
           "production_per_hour": 3001,
@@ -1136,7 +1283,7 @@
         {
           "level": 19,
           "cost": {
-            "gold": 29604
+            "gold": 29600
           },
           "seconds": 6662,
           "production_per_hour": 3541,
@@ -1148,7 +1295,7 @@
         {
           "level": 20,
           "cost": {
-            "gold": 39078
+            "gold": 39100
           },
           "seconds": 8327,
           "production_per_hour": 4178,
@@ -1160,7 +1307,7 @@
         {
           "level": 21,
           "cost": {
-            "gold": 51583
+            "gold": 51600
           },
           "seconds": 10409,
           "production_per_hour": 4930,
@@ -1172,7 +1319,7 @@
         {
           "level": 22,
           "cost": {
-            "gold": 68089
+            "gold": 68100
           },
           "seconds": 13011,
           "production_per_hour": 5818,
@@ -1184,7 +1331,7 @@
         {
           "level": 23,
           "cost": {
-            "gold": 89878
+            "gold": 89900
           },
           "seconds": 16264,
           "production_per_hour": 6865,
@@ -1196,7 +1343,7 @@
         {
           "level": 24,
           "cost": {
-            "gold": 118639
+            "gold": 119000
           },
           "seconds": 20329,
           "production_per_hour": 8101,
@@ -1208,7 +1355,7 @@
         {
           "level": 25,
           "cost": {
-            "gold": 156604
+            "gold": 157000
           },
           "seconds": 25411,
           "production_per_hour": 9559,
@@ -1282,7 +1429,7 @@
         {
           "level": 4,
           "cost": {
-            "gold": 344
+            "gold": 345
           },
           "seconds": 235,
           "production_per_hour": 164,
@@ -1330,7 +1477,7 @@
         {
           "level": 8,
           "cost": {
-            "gold": 1047
+            "gold": 1050
           },
           "seconds": 573,
           "production_per_hour": 318,
@@ -1342,7 +1489,7 @@
         {
           "level": 9,
           "cost": {
-            "gold": 1382
+            "gold": 1380
           },
           "seconds": 716,
           "production_per_hour": 375,
@@ -1354,7 +1501,7 @@
         {
           "level": 10,
           "cost": {
-            "gold": 1824
+            "gold": 1820
           },
           "seconds": 895,
           "production_per_hour": 443,
@@ -1366,7 +1513,7 @@
         {
           "level": 11,
           "cost": {
-            "gold": 2408
+            "gold": 2410
           },
           "seconds": 1118,
           "production_per_hour": 523,
@@ -1378,7 +1525,7 @@
         {
           "level": 12,
           "cost": {
-            "gold": 3179
+            "gold": 3180
           },
           "seconds": 1397,
           "production_per_hour": 617,
@@ -1390,7 +1537,7 @@
         {
           "level": 13,
           "cost": {
-            "gold": 4197
+            "gold": 4200
           },
           "seconds": 1747,
           "production_per_hour": 728,
@@ -1414,7 +1561,7 @@
         {
           "level": 15,
           "cost": {
-            "gold": 7313
+            "gold": 7310
           },
           "seconds": 2729,
           "production_per_hour": 1014,
@@ -1426,7 +1573,7 @@
         {
           "level": 16,
           "cost": {
-            "gold": 9653
+            "gold": 9650
           },
           "seconds": 3411,
           "production_per_hour": 1197,
@@ -1438,7 +1585,7 @@
         {
           "level": 17,
           "cost": {
-            "gold": 12743
+            "gold": 12700
           },
           "seconds": 4264,
           "production_per_hour": 1412,
@@ -1450,7 +1597,7 @@
         {
           "level": 18,
           "cost": {
-            "gold": 16820
+            "gold": 16800
           },
           "seconds": 5330,
           "production_per_hour": 1667,
@@ -1462,7 +1609,7 @@
         {
           "level": 19,
           "cost": {
-            "gold": 22203
+            "gold": 22200
           },
           "seconds": 6662,
           "production_per_hour": 1967,
@@ -1474,7 +1621,7 @@
         {
           "level": 20,
           "cost": {
-            "gold": 29308
+            "gold": 29300
           },
           "seconds": 8327,
           "production_per_hour": 2321,
@@ -1486,7 +1633,7 @@
         {
           "level": 21,
           "cost": {
-            "gold": 38687
+            "gold": 38700
           },
           "seconds": 10409,
           "production_per_hour": 2739,
@@ -1498,7 +1645,7 @@
         {
           "level": 22,
           "cost": {
-            "gold": 51067
+            "gold": 51100
           },
           "seconds": 13011,
           "production_per_hour": 3232,
@@ -1510,7 +1657,7 @@
         {
           "level": 23,
           "cost": {
-            "gold": 67408
+            "gold": 67400
           },
           "seconds": 16264,
           "production_per_hour": 3814,
@@ -1522,7 +1669,7 @@
         {
           "level": 24,
           "cost": {
-            "gold": 88979
+            "gold": 89000
           },
           "seconds": 20329,
           "production_per_hour": 4500,
@@ -1534,7 +1681,7 @@
         {
           "level": 25,
           "cost": {
-            "gold": 117453
+            "gold": 117000
           },
           "seconds": 25411,
           "production_per_hour": 5310,
@@ -1586,7 +1733,7 @@
         {
           "level": 2,
           "cost": {
-            "gold": 237,
+            "gold": 238,
             "wood": 66
           },
           "seconds": 150,
@@ -1599,7 +1746,7 @@
         {
           "level": 3,
           "cost": {
-            "gold": 313,
+            "gold": 314,
             "wood": 87
           },
           "seconds": 188,
@@ -1612,8 +1759,8 @@
         {
           "level": 4,
           "cost": {
-            "gold": 413,
-            "wood": 114
+            "gold": 414,
+            "wood": 115
           },
           "seconds": 235,
           "production_per_hour": 131,
@@ -1626,7 +1773,7 @@
           "level": 5,
           "cost": {
             "gold": 546,
-            "wood": 151
+            "wood": 152
           },
           "seconds": 293,
           "production_per_hour": 155,
@@ -1664,7 +1811,7 @@
         {
           "level": 8,
           "cost": {
-            "gold": 1256,
+            "gold": 1260,
             "wood": 349
           },
           "seconds": 573,
@@ -1677,8 +1824,8 @@
         {
           "level": 9,
           "cost": {
-            "gold": 1659,
-            "wood": 460
+            "gold": 1660,
+            "wood": 461
           },
           "seconds": 716,
           "production_per_hour": 300,
@@ -1690,7 +1837,7 @@
         {
           "level": 10,
           "cost": {
-            "gold": 2189,
+            "gold": 2190,
             "wood": 608
           },
           "seconds": 895,
@@ -1704,7 +1851,7 @@
           "level": 11,
           "cost": {
             "gold": 2890,
-            "wood": 802
+            "wood": 803
           },
           "seconds": 1118,
           "production_per_hour": 418,
@@ -1716,8 +1863,8 @@
         {
           "level": 12,
           "cost": {
-            "gold": 3815,
-            "wood": 1059
+            "gold": 3820,
+            "wood": 1060
           },
           "seconds": 1397,
           "production_per_hour": 494,
@@ -1729,8 +1876,8 @@
         {
           "level": 13,
           "cost": {
-            "gold": 5036,
-            "wood": 1399
+            "gold": 5040,
+            "wood": 1400
           },
           "seconds": 1747,
           "production_per_hour": 583,
@@ -1742,8 +1889,8 @@
         {
           "level": 14,
           "cost": {
-            "gold": 6648,
-            "wood": 1846
+            "gold": 6650,
+            "wood": 1850
           },
           "seconds": 2183,
           "production_per_hour": 687,
@@ -1755,8 +1902,8 @@
         {
           "level": 15,
           "cost": {
-            "gold": 8776,
-            "wood": 2437
+            "gold": 8780,
+            "wood": 2440
           },
           "seconds": 2729,
           "production_per_hour": 811,
@@ -1768,8 +1915,8 @@
         {
           "level": 16,
           "cost": {
-            "gold": 11584,
-            "wood": 3217
+            "gold": 11600,
+            "wood": 3220
           },
           "seconds": 3411,
           "production_per_hour": 957,
@@ -1781,8 +1928,8 @@
         {
           "level": 17,
           "cost": {
-            "gold": 15291,
-            "wood": 4247
+            "gold": 15300,
+            "wood": 4250
           },
           "seconds": 4264,
           "production_per_hour": 1130,
@@ -1794,8 +1941,8 @@
         {
           "level": 18,
           "cost": {
-            "gold": 20185,
-            "wood": 5606
+            "gold": 20200,
+            "wood": 5610
           },
           "seconds": 5330,
           "production_per_hour": 1333,
@@ -1807,8 +1954,8 @@
         {
           "level": 19,
           "cost": {
-            "gold": 26644,
-            "wood": 7401
+            "gold": 26600,
+            "wood": 7400
           },
           "seconds": 6662,
           "production_per_hour": 1573,
@@ -1820,8 +1967,8 @@
         {
           "level": 20,
           "cost": {
-            "gold": 35170,
-            "wood": 9769
+            "gold": 35200,
+            "wood": 9770
           },
           "seconds": 8327,
           "production_per_hour": 1857,
@@ -1833,8 +1980,8 @@
         {
           "level": 21,
           "cost": {
-            "gold": 46424,
-            "wood": 12895
+            "gold": 46400,
+            "wood": 12900
           },
           "seconds": 10409,
           "production_per_hour": 2191,
@@ -1846,8 +1993,8 @@
         {
           "level": 22,
           "cost": {
-            "gold": 61280,
-            "wood": 17022
+            "gold": 61300,
+            "wood": 17000
           },
           "seconds": 13011,
           "production_per_hour": 2585,
@@ -1859,8 +2006,8 @@
         {
           "level": 23,
           "cost": {
-            "gold": 80890,
-            "wood": 22469
+            "gold": 80900,
+            "wood": 22500
           },
           "seconds": 16264,
           "production_per_hour": 3051,
@@ -1872,8 +2019,8 @@
         {
           "level": 24,
           "cost": {
-            "gold": 106775,
-            "wood": 29659
+            "gold": 107000,
+            "wood": 29700
           },
           "seconds": 20329,
           "production_per_hour": 3600,
@@ -1885,8 +2032,8 @@
         {
           "level": 25,
           "cost": {
-            "gold": 140944,
-            "wood": 39151
+            "gold": 141000,
+            "wood": 39200
           },
           "seconds": 25411,
           "production_per_hour": 4248,
@@ -1967,8 +2114,8 @@
         {
           "level": 4,
           "cost": {
-            "wood": 229,
-            "stone": 229
+            "wood": 230,
+            "stone": 230
           },
           "seconds": 235,
           "production_per_hour": 197,
@@ -1980,8 +2127,8 @@
         {
           "level": 5,
           "cost": {
-            "wood": 303,
-            "stone": 303
+            "wood": 304,
+            "stone": 304
           },
           "seconds": 293,
           "production_per_hour": 232,
@@ -1993,8 +2140,8 @@
         {
           "level": 6,
           "cost": {
-            "wood": 400,
-            "stone": 400
+            "wood": 401,
+            "stone": 401
           },
           "seconds": 367,
           "production_per_hour": 274,
@@ -2006,8 +2153,8 @@
         {
           "level": 7,
           "cost": {
-            "wood": 528,
-            "stone": 528
+            "wood": 529,
+            "stone": 529
           },
           "seconds": 458,
           "production_per_hour": 323,
@@ -2032,8 +2179,8 @@
         {
           "level": 9,
           "cost": {
-            "wood": 921,
-            "stone": 921
+            "wood": 922,
+            "stone": 922
           },
           "seconds": 716,
           "production_per_hour": 451,
@@ -2045,8 +2192,8 @@
         {
           "level": 10,
           "cost": {
-            "wood": 1216,
-            "stone": 1216
+            "wood": 1220,
+            "stone": 1220
           },
           "seconds": 895,
           "production_per_hour": 532,
@@ -2058,8 +2205,8 @@
         {
           "level": 11,
           "cost": {
-            "wood": 1605,
-            "stone": 1605
+            "wood": 1610,
+            "stone": 1610
           },
           "seconds": 1118,
           "production_per_hour": 628,
@@ -2071,8 +2218,8 @@
         {
           "level": 12,
           "cost": {
-            "wood": 2119,
-            "stone": 2119
+            "wood": 2120,
+            "stone": 2120
           },
           "seconds": 1397,
           "production_per_hour": 741,
@@ -2084,8 +2231,8 @@
         {
           "level": 13,
           "cost": {
-            "wood": 2798,
-            "stone": 2798
+            "wood": 2800,
+            "stone": 2800
           },
           "seconds": 1747,
           "production_per_hour": 874,
@@ -2097,8 +2244,8 @@
         {
           "level": 14,
           "cost": {
-            "wood": 3693,
-            "stone": 3693
+            "wood": 3690,
+            "stone": 3690
           },
           "seconds": 2183,
           "production_per_hour": 1031,
@@ -2110,8 +2257,8 @@
         {
           "level": 15,
           "cost": {
-            "wood": 4875,
-            "stone": 4875
+            "wood": 4880,
+            "stone": 4880
           },
           "seconds": 2729,
           "production_per_hour": 1217,
@@ -2123,8 +2270,8 @@
         {
           "level": 16,
           "cost": {
-            "wood": 6435,
-            "stone": 6435
+            "wood": 6440,
+            "stone": 6440
           },
           "seconds": 3411,
           "production_per_hour": 1436,
@@ -2136,8 +2283,8 @@
         {
           "level": 17,
           "cost": {
-            "wood": 8495,
-            "stone": 8495
+            "wood": 8500,
+            "stone": 8500
           },
           "seconds": 4264,
           "production_per_hour": 1695,
@@ -2149,8 +2296,8 @@
         {
           "level": 18,
           "cost": {
-            "wood": 11213,
-            "stone": 11213
+            "wood": 11200,
+            "stone": 11200
           },
           "seconds": 5330,
           "production_per_hour": 2000,
@@ -2162,8 +2309,8 @@
         {
           "level": 19,
           "cost": {
-            "wood": 14802,
-            "stone": 14802
+            "wood": 14800,
+            "stone": 14800
           },
           "seconds": 6662,
           "production_per_hour": 2360,
@@ -2175,8 +2322,8 @@
         {
           "level": 20,
           "cost": {
-            "wood": 19539,
-            "stone": 19539
+            "wood": 19500,
+            "stone": 19500
           },
           "seconds": 8327,
           "production_per_hour": 2785,
@@ -2188,8 +2335,8 @@
         {
           "level": 21,
           "cost": {
-            "wood": 25791,
-            "stone": 25791
+            "wood": 25800,
+            "stone": 25800
           },
           "seconds": 10409,
           "production_per_hour": 3287,
@@ -2201,8 +2348,8 @@
         {
           "level": 22,
           "cost": {
-            "wood": 34044,
-            "stone": 34044
+            "wood": 34000,
+            "stone": 34000
           },
           "seconds": 13011,
           "production_per_hour": 3878,
@@ -2214,8 +2361,8 @@
         {
           "level": 23,
           "cost": {
-            "wood": 44939,
-            "stone": 44939
+            "wood": 44900,
+            "stone": 44900
           },
           "seconds": 16264,
           "production_per_hour": 4577,
@@ -2227,8 +2374,8 @@
         {
           "level": 24,
           "cost": {
-            "wood": 59319,
-            "stone": 59319
+            "wood": 59300,
+            "stone": 59300
           },
           "seconds": 20329,
           "production_per_hour": 5400,
@@ -2240,8 +2387,8 @@
         {
           "level": 25,
           "cost": {
-            "wood": 78302,
-            "stone": 78302
+            "wood": 78300,
+            "stone": 78300
           },
           "seconds": 25411,
           "production_per_hour": 6373,
@@ -2319,8 +2466,8 @@
         {
           "level": 4,
           "cost": {
-            "wood": 459,
-            "stone": 344
+            "wood": 460,
+            "stone": 345
           },
           "seconds": 352,
           "production_per_hour": 0,
@@ -2358,7 +2505,7 @@
         {
           "level": 7,
           "cost": {
-            "wood": 1057,
+            "wood": 1060,
             "stone": 793
           },
           "seconds": 687,
@@ -2371,8 +2518,8 @@
         {
           "level": 8,
           "cost": {
-            "wood": 1396,
-            "stone": 1047
+            "wood": 1400,
+            "stone": 1050
           },
           "seconds": 859,
           "production_per_hour": 0,
@@ -2384,8 +2531,8 @@
         {
           "level": 9,
           "cost": {
-            "wood": 1843,
-            "stone": 1382
+            "wood": 1840,
+            "stone": 1380
           },
           "seconds": 1073,
           "production_per_hour": 0,
@@ -2397,8 +2544,8 @@
         {
           "level": 10,
           "cost": {
-            "wood": 2433,
-            "stone": 1824
+            "wood": 2430,
+            "stone": 1820
           },
           "seconds": 1342,
           "production_per_hour": 0,
@@ -2410,8 +2557,8 @@
         {
           "level": 11,
           "cost": {
-            "wood": 3211,
-            "stone": 2408
+            "wood": 3210,
+            "stone": 2410
           },
           "seconds": 1677,
           "production_per_hour": 0,
@@ -2423,8 +2570,8 @@
         {
           "level": 12,
           "cost": {
-            "wood": 4239,
-            "stone": 3179
+            "wood": 4240,
+            "stone": 3180
           },
           "seconds": 2096,
           "production_per_hour": 0,
@@ -2436,8 +2583,8 @@
         {
           "level": 13,
           "cost": {
-            "wood": 5596,
-            "stone": 4197
+            "wood": 5600,
+            "stone": 4200
           },
           "seconds": 2620,
           "production_per_hour": 0,
@@ -2449,7 +2596,7 @@
         {
           "level": 14,
           "cost": {
-            "wood": 7387,
+            "wood": 7390,
             "stone": 5540
           },
           "seconds": 3275,
@@ -2462,8 +2609,8 @@
         {
           "level": 15,
           "cost": {
-            "wood": 9751,
-            "stone": 7313
+            "wood": 9750,
+            "stone": 7310
           },
           "seconds": 4093,
           "production_per_hour": 0,
@@ -2475,8 +2622,8 @@
         {
           "level": 16,
           "cost": {
-            "wood": 12871,
-            "stone": 9653
+            "wood": 12900,
+            "stone": 9650
           },
           "seconds": 5116,
           "production_per_hour": 0,
@@ -2488,8 +2635,8 @@
         {
           "level": 17,
           "cost": {
-            "wood": 16990,
-            "stone": 12743
+            "wood": 17000,
+            "stone": 12700
           },
           "seconds": 6395,
           "production_per_hour": 0,
@@ -2501,8 +2648,8 @@
         {
           "level": 18,
           "cost": {
-            "wood": 22427,
-            "stone": 16820
+            "wood": 22400,
+            "stone": 16800
           },
           "seconds": 7994,
           "production_per_hour": 0,
@@ -2514,8 +2661,8 @@
         {
           "level": 19,
           "cost": {
-            "wood": 29604,
-            "stone": 22203
+            "wood": 29600,
+            "stone": 22200
           },
           "seconds": 9993,
           "production_per_hour": 0,
@@ -2527,8 +2674,8 @@
         {
           "level": 20,
           "cost": {
-            "wood": 39078,
-            "stone": 29308
+            "wood": 39100,
+            "stone": 29300
           },
           "seconds": 12491,
           "production_per_hour": 0,
@@ -2540,8 +2687,8 @@
         {
           "level": 21,
           "cost": {
-            "wood": 51583,
-            "stone": 38687
+            "wood": 51600,
+            "stone": 38700
           },
           "seconds": 15613,
           "production_per_hour": 0,
@@ -2553,8 +2700,8 @@
         {
           "level": 22,
           "cost": {
-            "wood": 68089,
-            "stone": 51067
+            "wood": 68100,
+            "stone": 51100
           },
           "seconds": 19516,
           "production_per_hour": 0,
@@ -2566,8 +2713,8 @@
         {
           "level": 23,
           "cost": {
-            "wood": 89878,
-            "stone": 67408
+            "wood": 89900,
+            "stone": 67400
           },
           "seconds": 24395,
           "production_per_hour": 0,
@@ -2579,8 +2726,8 @@
         {
           "level": 24,
           "cost": {
-            "wood": 118639,
-            "stone": 88979
+            "wood": 119000,
+            "stone": 89000
           },
           "seconds": 30494,
           "production_per_hour": 0,
@@ -2592,8 +2739,8 @@
         {
           "level": 25,
           "cost": {
-            "wood": 156604,
-            "stone": 117453
+            "wood": 157000,
+            "stone": 117000
           },
           "seconds": 38117,
           "production_per_hour": 0,
@@ -2661,8 +2808,8 @@
         {
           "level": 3,
           "cost": {
-            "gold": 696,
-            "wood": 522,
+            "gold": 697,
+            "wood": 523,
             "stone": 348
           },
           "seconds": 469,
@@ -2675,9 +2822,9 @@
         {
           "level": 4,
           "cost": {
-            "gold": 919,
-            "wood": 689,
-            "stone": 459
+            "gold": 920,
+            "wood": 690,
+            "stone": 460
           },
           "seconds": 586,
           "production_per_hour": 0,
@@ -2689,8 +2836,8 @@
         {
           "level": 5,
           "cost": {
-            "gold": 1214,
-            "wood": 910,
+            "gold": 1210,
+            "wood": 911,
             "stone": 607
           },
           "seconds": 733,
@@ -2703,8 +2850,8 @@
         {
           "level": 6,
           "cost": {
-            "gold": 1602,
-            "wood": 1202,
+            "gold": 1600,
+            "wood": 1200,
             "stone": 801
           },
           "seconds": 916,
@@ -2717,9 +2864,9 @@
         {
           "level": 7,
           "cost": {
-            "gold": 2115,
-            "wood": 1586,
-            "stone": 1057
+            "gold": 2120,
+            "wood": 1590,
+            "stone": 1060
           },
           "seconds": 1145,
           "production_per_hour": 0,
@@ -2731,9 +2878,9 @@
         {
           "level": 8,
           "cost": {
-            "gold": 2793,
-            "wood": 2094,
-            "stone": 1396
+            "gold": 2790,
+            "wood": 2090,
+            "stone": 1400
           },
           "seconds": 1431,
           "production_per_hour": 0,
@@ -2745,9 +2892,9 @@
         {
           "level": 9,
           "cost": {
-            "gold": 3686,
-            "wood": 2765,
-            "stone": 1843
+            "gold": 3690,
+            "wood": 2770,
+            "stone": 1840
           },
           "seconds": 1789,
           "production_per_hour": 0,
@@ -2759,9 +2906,9 @@
         {
           "level": 10,
           "cost": {
-            "gold": 4866,
-            "wood": 3649,
-            "stone": 2433
+            "gold": 4870,
+            "wood": 3650,
+            "stone": 2430
           },
           "seconds": 2236,
           "production_per_hour": 0,
@@ -2773,9 +2920,9 @@
         {
           "level": 11,
           "cost": {
-            "gold": 6423,
-            "wood": 4817,
-            "stone": 3211
+            "gold": 6420,
+            "wood": 4820,
+            "stone": 3210
           },
           "seconds": 2794,
           "production_per_hour": 0,
@@ -2787,9 +2934,9 @@
         {
           "level": 12,
           "cost": {
-            "gold": 8479,
-            "wood": 6359,
-            "stone": 4239
+            "gold": 8480,
+            "wood": 6360,
+            "stone": 4240
           },
           "seconds": 3493,
           "production_per_hour": 0,
@@ -2801,9 +2948,9 @@
         {
           "level": 13,
           "cost": {
-            "gold": 11193,
-            "wood": 8394,
-            "stone": 5596
+            "gold": 11200,
+            "wood": 8390,
+            "stone": 5600
           },
           "seconds": 4366,
           "production_per_hour": 0,
@@ -2815,9 +2962,9 @@
         {
           "level": 14,
           "cost": {
-            "gold": 14774,
-            "wood": 11081,
-            "stone": 7387
+            "gold": 14800,
+            "wood": 11100,
+            "stone": 7390
           },
           "seconds": 5457,
           "production_per_hour": 0,
@@ -2829,9 +2976,9 @@
         {
           "level": 15,
           "cost": {
-            "gold": 19502,
-            "wood": 14627,
-            "stone": 9751
+            "gold": 19500,
+            "wood": 14600,
+            "stone": 9750
           },
           "seconds": 6822,
           "production_per_hour": 0,
@@ -2843,9 +2990,9 @@
         {
           "level": 16,
           "cost": {
-            "gold": 25743,
-            "wood": 19307,
-            "stone": 12871
+            "gold": 25700,
+            "wood": 19300,
+            "stone": 12900
           },
           "seconds": 8527,
           "production_per_hour": 0,
@@ -2857,9 +3004,9 @@
         {
           "level": 17,
           "cost": {
-            "gold": 33981,
-            "wood": 25486,
-            "stone": 16990
+            "gold": 34000,
+            "wood": 25500,
+            "stone": 17000
           },
           "seconds": 10659,
           "production_per_hour": 0,
@@ -2871,9 +3018,9 @@
         {
           "level": 18,
           "cost": {
-            "gold": 44855,
-            "wood": 33641,
-            "stone": 22427
+            "gold": 44900,
+            "wood": 33600,
+            "stone": 22400
           },
           "seconds": 13323,
           "production_per_hour": 0,
@@ -2885,9 +3032,9 @@
         {
           "level": 19,
           "cost": {
-            "gold": 59209,
-            "wood": 44407,
-            "stone": 29604
+            "gold": 59200,
+            "wood": 44400,
+            "stone": 29600
           },
           "seconds": 16654,
           "production_per_hour": 0,
@@ -2899,9 +3046,9 @@
         {
           "level": 20,
           "cost": {
-            "gold": 78156,
-            "wood": 58617,
-            "stone": 39078
+            "gold": 78200,
+            "wood": 58600,
+            "stone": 39100
           },
           "seconds": 20817,
           "production_per_hour": 0,
@@ -2913,9 +3060,9 @@
         {
           "level": 21,
           "cost": {
-            "gold": 103166,
-            "wood": 77374,
-            "stone": 51583
+            "gold": 103000,
+            "wood": 77400,
+            "stone": 51600
           },
           "seconds": 26021,
           "production_per_hour": 0,
@@ -2927,9 +3074,9 @@
         {
           "level": 22,
           "cost": {
-            "gold": 136179,
-            "wood": 102134,
-            "stone": 68089
+            "gold": 136000,
+            "wood": 102000,
+            "stone": 68100
           },
           "seconds": 32527,
           "production_per_hour": 0,
@@ -2941,9 +3088,9 @@
         {
           "level": 23,
           "cost": {
-            "gold": 179757,
-            "wood": 134817,
-            "stone": 89878
+            "gold": 180000,
+            "wood": 135000,
+            "stone": 89900
           },
           "seconds": 40658,
           "production_per_hour": 0,
@@ -2955,9 +3102,9 @@
         {
           "level": 24,
           "cost": {
-            "gold": 237279,
-            "wood": 177959,
-            "stone": 118639
+            "gold": 237000,
+            "wood": 178000,
+            "stone": 119000
           },
           "seconds": 50822,
           "production_per_hour": 0,
@@ -2969,9 +3116,9 @@
         {
           "level": 25,
           "cost": {
-            "gold": 313209,
-            "wood": 234906,
-            "stone": 156604
+            "gold": 313000,
+            "wood": 235000,
+            "stone": 157000
           },
           "seconds": 63528,
           "production_per_hour": 0,
@@ -3025,7 +3172,7 @@
           "cost": {
             "gold": 1980,
             "stone": 1980,
-            "crystal": 39
+            "crystal": 40
           },
           "seconds": 375,
           "production_per_hour": 5,
@@ -3037,8 +3184,8 @@
         {
           "level": 3,
           "cost": {
-            "gold": 2613,
-            "stone": 2613,
+            "gold": 2610,
+            "stone": 2610,
             "crystal": 52
           },
           "seconds": 469,
@@ -3051,9 +3198,9 @@
         {
           "level": 4,
           "cost": {
-            "gold": 3449,
-            "stone": 3449,
-            "crystal": 68
+            "gold": 3450,
+            "stone": 3450,
+            "crystal": 69
           },
           "seconds": 586,
           "production_per_hour": 8,
@@ -3065,8 +3212,8 @@
         {
           "level": 5,
           "cost": {
-            "gold": 4553,
-            "stone": 4553,
+            "gold": 4550,
+            "stone": 4550,
             "crystal": 91
           },
           "seconds": 733,
@@ -3079,8 +3226,8 @@
         {
           "level": 6,
           "cost": {
-            "gold": 6011,
-            "stone": 6011,
+            "gold": 6010,
+            "stone": 6010,
             "crystal": 120
           },
           "seconds": 916,
@@ -3093,9 +3240,9 @@
         {
           "level": 7,
           "cost": {
-            "gold": 7934,
-            "stone": 7934,
-            "crystal": 158
+            "gold": 7930,
+            "stone": 7930,
+            "crystal": 159
           },
           "seconds": 1145,
           "production_per_hour": 13,
@@ -3107,9 +3254,9 @@
         {
           "level": 8,
           "cost": {
-            "gold": 10473,
-            "stone": 10473,
-            "crystal": 209
+            "gold": 10500,
+            "stone": 10500,
+            "crystal": 210
           },
           "seconds": 1431,
           "production_per_hour": 15,
@@ -3121,8 +3268,8 @@
         {
           "level": 9,
           "cost": {
-            "gold": 13825,
-            "stone": 13825,
+            "gold": 13800,
+            "stone": 13800,
             "crystal": 276
           },
           "seconds": 1789,
@@ -3135,8 +3282,8 @@
         {
           "level": 10,
           "cost": {
-            "gold": 18249,
-            "stone": 18249,
+            "gold": 18200,
+            "stone": 18200,
             "crystal": 364
           },
           "seconds": 2236,
@@ -3149,9 +3296,9 @@
         {
           "level": 11,
           "cost": {
-            "gold": 24089,
-            "stone": 24089,
-            "crystal": 481
+            "gold": 24100,
+            "stone": 24100,
+            "crystal": 482
           },
           "seconds": 2794,
           "production_per_hour": 26,
@@ -3163,9 +3310,9 @@
         {
           "level": 12,
           "cost": {
-            "gold": 31798,
-            "stone": 31798,
-            "crystal": 635
+            "gold": 31800,
+            "stone": 31800,
+            "crystal": 636
           },
           "seconds": 3493,
           "production_per_hour": 30,
@@ -3177,9 +3324,9 @@
         {
           "level": 13,
           "cost": {
-            "gold": 41973,
-            "stone": 41973,
-            "crystal": 839
+            "gold": 42000,
+            "stone": 42000,
+            "crystal": 840
           },
           "seconds": 4366,
           "production_per_hour": 36,
@@ -3191,9 +3338,9 @@
         {
           "level": 14,
           "cost": {
-            "gold": 55405,
-            "stone": 55405,
-            "crystal": 1108
+            "gold": 55400,
+            "stone": 55400,
+            "crystal": 1110
           },
           "seconds": 5457,
           "production_per_hour": 42,
@@ -3205,9 +3352,9 @@
         {
           "level": 15,
           "cost": {
-            "gold": 73135,
-            "stone": 73135,
-            "crystal": 1462
+            "gold": 73100,
+            "stone": 73100,
+            "crystal": 1460
           },
           "seconds": 6822,
           "production_per_hour": 50,
@@ -3219,8 +3366,8 @@
         {
           "level": 16,
           "cost": {
-            "gold": 96538,
-            "stone": 96538,
+            "gold": 96500,
+            "stone": 96500,
             "crystal": 1930
           },
           "seconds": 8527,
@@ -3233,9 +3380,9 @@
         {
           "level": 17,
           "cost": {
-            "gold": 127430,
-            "stone": 127430,
-            "crystal": 2548
+            "gold": 127000,
+            "stone": 127000,
+            "crystal": 2540
           },
           "seconds": 10659,
           "production_per_hour": 70,
@@ -3247,9 +3394,9 @@
         {
           "level": 18,
           "cost": {
-            "gold": 168208,
-            "stone": 168208,
-            "crystal": 3364
+            "gold": 168000,
+            "stone": 168000,
+            "crystal": 3360
           },
           "seconds": 13323,
           "production_per_hour": 83,
@@ -3261,8 +3408,8 @@
         {
           "level": 19,
           "cost": {
-            "gold": 222035,
-            "stone": 222035,
+            "gold": 222000,
+            "stone": 222000,
             "crystal": 4440
           },
           "seconds": 16654,
@@ -3275,9 +3422,9 @@
         {
           "level": 20,
           "cost": {
-            "gold": 293086,
-            "stone": 293086,
-            "crystal": 5861
+            "gold": 293000,
+            "stone": 293000,
+            "crystal": 5860
           },
           "seconds": 20817,
           "production_per_hour": 116,
@@ -3289,9 +3436,9 @@
         {
           "level": 21,
           "cost": {
-            "gold": 386874,
-            "stone": 386874,
-            "crystal": 7737
+            "gold": 387000,
+            "stone": 387000,
+            "crystal": 7740
           },
           "seconds": 26021,
           "production_per_hour": 136,
@@ -3303,9 +3450,9 @@
         {
           "level": 22,
           "cost": {
-            "gold": 510674,
-            "stone": 510674,
-            "crystal": 10213
+            "gold": 511000,
+            "stone": 511000,
+            "crystal": 10200
           },
           "seconds": 32527,
           "production_per_hour": 161,
@@ -3317,9 +3464,9 @@
         {
           "level": 23,
           "cost": {
-            "gold": 674089,
-            "stone": 674089,
-            "crystal": 13481
+            "gold": 674000,
+            "stone": 674000,
+            "crystal": 13500
           },
           "seconds": 40658,
           "production_per_hour": 190,
@@ -3331,9 +3478,9 @@
         {
           "level": 24,
           "cost": {
-            "gold": 889798,
-            "stone": 889798,
-            "crystal": 17795
+            "gold": 890000,
+            "stone": 890000,
+            "crystal": 17800
           },
           "seconds": 50822,
           "production_per_hour": 225,
@@ -3345,9 +3492,9 @@
         {
           "level": 25,
           "cost": {
-            "gold": 1174534,
-            "stone": 1174534,
-            "crystal": 23490
+            "gold": 1170000,
+            "stone": 1170000,
+            "crystal": 23400
           },
           "seconds": 63528,
           "production_per_hour": 265,
@@ -3413,9 +3560,9 @@
         {
           "level": 3,
           "cost": {
-            "gold": 1742,
-            "stone": 1742,
-            "crystal": 34
+            "gold": 1740,
+            "stone": 1740,
+            "crystal": 35
           },
           "seconds": 469,
           "production_per_hour": 0,
@@ -3427,9 +3574,9 @@
         {
           "level": 4,
           "cost": {
-            "gold": 2299,
-            "stone": 2299,
-            "crystal": 45
+            "gold": 2300,
+            "stone": 2300,
+            "crystal": 46
           },
           "seconds": 586,
           "production_per_hour": 0,
@@ -3441,9 +3588,9 @@
         {
           "level": 5,
           "cost": {
-            "gold": 3035,
-            "stone": 3035,
-            "crystal": 60
+            "gold": 3040,
+            "stone": 3040,
+            "crystal": 61
           },
           "seconds": 733,
           "production_per_hour": 0,
@@ -3455,8 +3602,8 @@
         {
           "level": 6,
           "cost": {
-            "gold": 4007,
-            "stone": 4007,
+            "gold": 4010,
+            "stone": 4010,
             "crystal": 80
           },
           "seconds": 916,
@@ -3469,9 +3616,9 @@
         {
           "level": 7,
           "cost": {
-            "gold": 5289,
-            "stone": 5289,
-            "crystal": 105
+            "gold": 5290,
+            "stone": 5290,
+            "crystal": 106
           },
           "seconds": 1145,
           "production_per_hour": 0,
@@ -3483,9 +3630,9 @@
         {
           "level": 8,
           "cost": {
-            "gold": 6982,
-            "stone": 6982,
-            "crystal": 139
+            "gold": 6980,
+            "stone": 6980,
+            "crystal": 140
           },
           "seconds": 1431,
           "production_per_hour": 0,
@@ -3497,8 +3644,8 @@
         {
           "level": 9,
           "cost": {
-            "gold": 9217,
-            "stone": 9217,
+            "gold": 9220,
+            "stone": 9220,
             "crystal": 184
           },
           "seconds": 1789,
@@ -3511,9 +3658,9 @@
         {
           "level": 10,
           "cost": {
-            "gold": 12166,
-            "stone": 12166,
-            "crystal": 243
+            "gold": 12200,
+            "stone": 12200,
+            "crystal": 244
           },
           "seconds": 2236,
           "production_per_hour": 0,
@@ -3525,9 +3672,9 @@
         {
           "level": 11,
           "cost": {
-            "gold": 16059,
-            "stone": 16059,
-            "crystal": 321
+            "gold": 16100,
+            "stone": 16100,
+            "crystal": 322
           },
           "seconds": 2794,
           "production_per_hour": 0,
@@ -3539,9 +3686,9 @@
         {
           "level": 12,
           "cost": {
-            "gold": 21198,
-            "stone": 21198,
-            "crystal": 423
+            "gold": 21200,
+            "stone": 21200,
+            "crystal": 424
           },
           "seconds": 3493,
           "production_per_hour": 0,
@@ -3553,9 +3700,9 @@
         {
           "level": 13,
           "cost": {
-            "gold": 27982,
-            "stone": 27982,
-            "crystal": 559
+            "gold": 28000,
+            "stone": 28000,
+            "crystal": 560
           },
           "seconds": 4366,
           "production_per_hour": 0,
@@ -3567,8 +3714,8 @@
         {
           "level": 14,
           "cost": {
-            "gold": 36936,
-            "stone": 36936,
+            "gold": 36900,
+            "stone": 36900,
             "crystal": 738
           },
           "seconds": 5457,
@@ -3581,9 +3728,9 @@
         {
           "level": 15,
           "cost": {
-            "gold": 48756,
-            "stone": 48756,
-            "crystal": 975
+            "gold": 48800,
+            "stone": 48800,
+            "crystal": 976
           },
           "seconds": 6822,
           "production_per_hour": 0,
@@ -3595,9 +3742,9 @@
         {
           "level": 16,
           "cost": {
-            "gold": 64358,
-            "stone": 64358,
-            "crystal": 1287
+            "gold": 64400,
+            "stone": 64400,
+            "crystal": 1290
           },
           "seconds": 8527,
           "production_per_hour": 0,
@@ -3609,9 +3756,9 @@
         {
           "level": 17,
           "cost": {
-            "gold": 84953,
-            "stone": 84953,
-            "crystal": 1699
+            "gold": 85000,
+            "stone": 85000,
+            "crystal": 1700
           },
           "seconds": 10659,
           "production_per_hour": 0,
@@ -3623,9 +3770,9 @@
         {
           "level": 18,
           "cost": {
-            "gold": 112139,
-            "stone": 112139,
-            "crystal": 2242
+            "gold": 112000,
+            "stone": 112000,
+            "crystal": 2240
           },
           "seconds": 13323,
           "production_per_hour": 0,
@@ -3637,8 +3784,8 @@
         {
           "level": 19,
           "cost": {
-            "gold": 148023,
-            "stone": 148023,
+            "gold": 148000,
+            "stone": 148000,
             "crystal": 2960
           },
           "seconds": 16654,
@@ -3651,9 +3798,9 @@
         {
           "level": 20,
           "cost": {
-            "gold": 195391,
-            "stone": 195391,
-            "crystal": 3907
+            "gold": 195000,
+            "stone": 195000,
+            "crystal": 3900
           },
           "seconds": 20817,
           "production_per_hour": 0,
@@ -3665,9 +3812,9 @@
         {
           "level": 21,
           "cost": {
-            "gold": 257916,
-            "stone": 257916,
-            "crystal": 5158
+            "gold": 258000,
+            "stone": 258000,
+            "crystal": 5160
           },
           "seconds": 26021,
           "production_per_hour": 0,
@@ -3679,9 +3826,9 @@
         {
           "level": 22,
           "cost": {
-            "gold": 340449,
-            "stone": 340449,
-            "crystal": 6808
+            "gold": 340000,
+            "stone": 340000,
+            "crystal": 6800
           },
           "seconds": 32527,
           "production_per_hour": 0,
@@ -3693,9 +3840,9 @@
         {
           "level": 23,
           "cost": {
-            "gold": 449393,
-            "stone": 449393,
-            "crystal": 8987
+            "gold": 449000,
+            "stone": 449000,
+            "crystal": 8980
           },
           "seconds": 40658,
           "production_per_hour": 0,
@@ -3707,9 +3854,9 @@
         {
           "level": 24,
           "cost": {
-            "gold": 593199,
-            "stone": 593199,
-            "crystal": 11863
+            "gold": 593000,
+            "stone": 593000,
+            "crystal": 11900
           },
           "seconds": 50822,
           "production_per_hour": 0,
@@ -3721,9 +3868,9 @@
         {
           "level": 25,
           "cost": {
-            "gold": 783022,
-            "stone": 783022,
-            "crystal": 15660
+            "gold": 783000,
+            "stone": 783000,
+            "crystal": 15700
           },
           "seconds": 63528,
           "production_per_hour": 0,
@@ -3782,7 +3929,7 @@
         {
           "level": 2,
           "cost": {
-            "gold": 1056,
+            "gold": 1060,
             "wood": 660,
             "stone": 660
           },
@@ -3801,7 +3948,7 @@
         {
           "level": 3,
           "cost": {
-            "gold": 1393,
+            "gold": 1390,
             "wood": 871,
             "stone": 871
           },
@@ -3820,9 +3967,9 @@
         {
           "level": 4,
           "cost": {
-            "gold": 1839,
-            "wood": 1149,
-            "stone": 1149
+            "gold": 1840,
+            "wood": 1150,
+            "stone": 1150
           },
           "seconds": 1172,
           "production_per_hour": 0,
@@ -3839,9 +3986,9 @@
         {
           "level": 5,
           "cost": {
-            "gold": 2428,
-            "wood": 1517,
-            "stone": 1517
+            "gold": 2430,
+            "wood": 1520,
+            "stone": 1520
           },
           "seconds": 1465,
           "production_per_hour": 0,
@@ -3858,9 +4005,9 @@
         {
           "level": 6,
           "cost": {
-            "gold": 3205,
-            "wood": 2003,
-            "stone": 2003
+            "gold": 3210,
+            "wood": 2000,
+            "stone": 2000
           },
           "seconds": 1832,
           "production_per_hour": 0,
@@ -3877,9 +4024,9 @@
         {
           "level": 7,
           "cost": {
-            "gold": 4231,
-            "wood": 2644,
-            "stone": 2644
+            "gold": 4230,
+            "wood": 2640,
+            "stone": 2640
           },
           "seconds": 2289,
           "production_per_hour": 0,
@@ -3896,9 +4043,9 @@
         {
           "level": 8,
           "cost": {
-            "gold": 5586,
-            "wood": 3491,
-            "stone": 3491
+            "gold": 5590,
+            "wood": 3490,
+            "stone": 3490
           },
           "seconds": 2862,
           "production_per_hour": 0,
@@ -3915,9 +4062,9 @@
         {
           "level": 9,
           "cost": {
-            "gold": 7373,
-            "wood": 4608,
-            "stone": 4608
+            "gold": 7370,
+            "wood": 4610,
+            "stone": 4610
           },
           "seconds": 3577,
           "production_per_hour": 0,
@@ -3934,9 +4081,9 @@
         {
           "level": 10,
           "cost": {
-            "gold": 9733,
-            "wood": 6083,
-            "stone": 6083
+            "gold": 9730,
+            "wood": 6080,
+            "stone": 6080
           },
           "seconds": 4471,
           "production_per_hour": 0,
@@ -3953,9 +4100,9 @@
         {
           "level": 11,
           "cost": {
-            "gold": 12847,
-            "wood": 8029,
-            "stone": 8029
+            "gold": 12800,
+            "wood": 8030,
+            "stone": 8030
           },
           "seconds": 5588,
           "production_per_hour": 0,
@@ -3972,9 +4119,9 @@
         {
           "level": 12,
           "cost": {
-            "gold": 16959,
-            "wood": 10599,
-            "stone": 10599
+            "gold": 17000,
+            "wood": 10600,
+            "stone": 10600
           },
           "seconds": 6985,
           "production_per_hour": 0,
@@ -3991,9 +4138,9 @@
         {
           "level": 13,
           "cost": {
-            "gold": 22386,
-            "wood": 13991,
-            "stone": 13991
+            "gold": 22400,
+            "wood": 14000,
+            "stone": 14000
           },
           "seconds": 8732,
           "production_per_hour": 0,
@@ -4010,9 +4157,9 @@
         {
           "level": 14,
           "cost": {
-            "gold": 29549,
-            "wood": 18468,
-            "stone": 18468
+            "gold": 29500,
+            "wood": 18500,
+            "stone": 18500
           },
           "seconds": 10914,
           "production_per_hour": 0,
@@ -4029,9 +4176,9 @@
         {
           "level": 15,
           "cost": {
-            "gold": 39005,
-            "wood": 24378,
-            "stone": 24378
+            "gold": 39000,
+            "wood": 24400,
+            "stone": 24400
           },
           "seconds": 13643,
           "production_per_hour": 0,
@@ -4048,9 +4195,9 @@
         {
           "level": 16,
           "cost": {
-            "gold": 51487,
-            "wood": 32179,
-            "stone": 32179
+            "gold": 51500,
+            "wood": 32200,
+            "stone": 32200
           },
           "seconds": 17054,
           "production_per_hour": 0,
@@ -4067,9 +4214,9 @@
         {
           "level": 17,
           "cost": {
-            "gold": 67963,
-            "wood": 42476,
-            "stone": 42476
+            "gold": 68000,
+            "wood": 42500,
+            "stone": 42500
           },
           "seconds": 21317,
           "production_per_hour": 0,
@@ -4086,9 +4233,9 @@
         {
           "level": 18,
           "cost": {
-            "gold": 89711,
-            "wood": 56069,
-            "stone": 56069
+            "gold": 89700,
+            "wood": 56100,
+            "stone": 56100
           },
           "seconds": 26646,
           "production_per_hour": 0,
@@ -4105,9 +4252,9 @@
         {
           "level": 19,
           "cost": {
-            "gold": 118418,
-            "wood": 74011,
-            "stone": 74011
+            "gold": 118000,
+            "wood": 74000,
+            "stone": 74000
           },
           "seconds": 33307,
           "production_per_hour": 0,
@@ -4124,9 +4271,9 @@
         {
           "level": 20,
           "cost": {
-            "gold": 156312,
-            "wood": 97695,
-            "stone": 97695
+            "gold": 156000,
+            "wood": 97700,
+            "stone": 97700
           },
           "seconds": 41634,
           "production_per_hour": 0,
@@ -4143,9 +4290,9 @@
         {
           "level": 21,
           "cost": {
-            "gold": 206332,
-            "wood": 128958,
-            "stone": 128958
+            "gold": 206000,
+            "wood": 129000,
+            "stone": 129000
           },
           "seconds": 52042,
           "production_per_hour": 0,
@@ -4162,9 +4309,9 @@
         {
           "level": 22,
           "cost": {
-            "gold": 272359,
-            "wood": 170224,
-            "stone": 170224
+            "gold": 272000,
+            "wood": 170000,
+            "stone": 170000
           },
           "seconds": 65053,
           "production_per_hour": 0,
@@ -4181,9 +4328,9 @@
         {
           "level": 23,
           "cost": {
-            "gold": 359514,
-            "wood": 224696,
-            "stone": 224696
+            "gold": 360000,
+            "wood": 225000,
+            "stone": 225000
           },
           "seconds": 81316,
           "production_per_hour": 0,
@@ -4200,9 +4347,9 @@
         {
           "level": 24,
           "cost": {
-            "gold": 474559,
-            "wood": 296599,
-            "stone": 296599
+            "gold": 475000,
+            "wood": 297000,
+            "stone": 297000
           },
           "seconds": 101644,
           "production_per_hour": 0,
@@ -4219,9 +4366,9 @@
         {
           "level": 25,
           "cost": {
-            "gold": 626418,
-            "wood": 391511,
-            "stone": 391511
+            "gold": 626000,
+            "wood": 392000,
+            "stone": 392000
           },
           "seconds": 127055,
           "production_per_hour": 0,
@@ -4307,9 +4454,9 @@
         {
           "level": 3,
           "cost": {
-            "gold": 5227,
-            "wood": 3484,
-            "stone": 4356,
+            "gold": 5230,
+            "wood": 3480,
+            "stone": 4360,
             "crystal": 174
           },
           "seconds": 2813,
@@ -4327,10 +4474,10 @@
         {
           "level": 4,
           "cost": {
-            "gold": 6899,
-            "wood": 4599,
-            "stone": 5749,
-            "crystal": 229
+            "gold": 6900,
+            "wood": 4600,
+            "stone": 5750,
+            "crystal": 230
           },
           "seconds": 3516,
           "production_per_hour": 0,
@@ -4347,10 +4494,10 @@
         {
           "level": 5,
           "cost": {
-            "gold": 9107,
-            "wood": 6071,
-            "stone": 7589,
-            "crystal": 303
+            "gold": 9110,
+            "wood": 6070,
+            "stone": 7590,
+            "crystal": 304
           },
           "seconds": 4395,
           "production_per_hour": 0,
@@ -4367,10 +4514,10 @@
         {
           "level": 6,
           "cost": {
-            "gold": 12022,
-            "wood": 8014,
-            "stone": 10018,
-            "crystal": 400
+            "gold": 12000,
+            "wood": 8010,
+            "stone": 10000,
+            "crystal": 401
           },
           "seconds": 5494,
           "production_per_hour": 0,
@@ -4387,10 +4534,10 @@
         {
           "level": 7,
           "cost": {
-            "gold": 15869,
-            "wood": 10579,
-            "stone": 13224,
-            "crystal": 528
+            "gold": 15900,
+            "wood": 10600,
+            "stone": 13200,
+            "crystal": 529
           },
           "seconds": 6867,
           "production_per_hour": 0,
@@ -4407,9 +4554,9 @@
         {
           "level": 8,
           "cost": {
-            "gold": 20947,
-            "wood": 13965,
-            "stone": 17456,
+            "gold": 20900,
+            "wood": 14000,
+            "stone": 17500,
             "crystal": 698
           },
           "seconds": 8584,
@@ -4427,10 +4574,10 @@
         {
           "level": 9,
           "cost": {
-            "gold": 27651,
-            "wood": 18434,
-            "stone": 23042,
-            "crystal": 921
+            "gold": 27700,
+            "wood": 18400,
+            "stone": 23000,
+            "crystal": 922
           },
           "seconds": 10729,
           "production_per_hour": 0,
@@ -4447,10 +4594,10 @@
         {
           "level": 10,
           "cost": {
-            "gold": 36499,
-            "wood": 24332,
-            "stone": 30416,
-            "crystal": 1216
+            "gold": 36500,
+            "wood": 24300,
+            "stone": 30400,
+            "crystal": 1220
           },
           "seconds": 13412,
           "production_per_hour": 0,
@@ -4467,10 +4614,10 @@
         {
           "level": 11,
           "cost": {
-            "gold": 48179,
-            "wood": 32119,
-            "stone": 40149,
-            "crystal": 1605
+            "gold": 48200,
+            "wood": 32100,
+            "stone": 40100,
+            "crystal": 1610
           },
           "seconds": 16764,
           "production_per_hour": 0,
@@ -4487,10 +4634,10 @@
         {
           "level": 12,
           "cost": {
-            "gold": 63596,
-            "wood": 42397,
-            "stone": 52997,
-            "crystal": 2119
+            "gold": 63600,
+            "wood": 42400,
+            "stone": 53000,
+            "crystal": 2120
           },
           "seconds": 20955,
           "production_per_hour": 0,
@@ -4507,10 +4654,10 @@
         {
           "level": 13,
           "cost": {
-            "gold": 83947,
-            "wood": 55965,
-            "stone": 69956,
-            "crystal": 2798
+            "gold": 83900,
+            "wood": 56000,
+            "stone": 70000,
+            "crystal": 2800
           },
           "seconds": 26194,
           "production_per_hour": 0,
@@ -4527,10 +4674,10 @@
         {
           "level": 14,
           "cost": {
-            "gold": 110810,
-            "wood": 73873,
-            "stone": 92342,
-            "crystal": 3693
+            "gold": 111000,
+            "wood": 73900,
+            "stone": 92300,
+            "crystal": 3690
           },
           "seconds": 32742,
           "production_per_hour": 0,
@@ -4547,10 +4694,10 @@
         {
           "level": 15,
           "cost": {
-            "gold": 146270,
-            "wood": 97513,
-            "stone": 121891,
-            "crystal": 4875
+            "gold": 146000,
+            "wood": 97500,
+            "stone": 122000,
+            "crystal": 4880
           },
           "seconds": 40928,
           "production_per_hour": 0,
@@ -4567,10 +4714,10 @@
         {
           "level": 16,
           "cost": {
-            "gold": 193076,
-            "wood": 128717,
-            "stone": 160897,
-            "crystal": 6435
+            "gold": 193000,
+            "wood": 129000,
+            "stone": 161000,
+            "crystal": 6440
           },
           "seconds": 51160,
           "production_per_hour": 0,
@@ -4587,10 +4734,10 @@
         {
           "level": 17,
           "cost": {
-            "gold": 254861,
-            "wood": 169907,
-            "stone": 212384,
-            "crystal": 8495
+            "gold": 255000,
+            "wood": 170000,
+            "stone": 212000,
+            "crystal": 8500
           },
           "seconds": 63949,
           "production_per_hour": 0,
@@ -4607,10 +4754,10 @@
         {
           "level": 18,
           "cost": {
-            "gold": 336417,
-            "wood": 224278,
-            "stone": 280347,
-            "crystal": 11213
+            "gold": 336000,
+            "wood": 224000,
+            "stone": 280000,
+            "crystal": 11200
           },
           "seconds": 79937,
           "production_per_hour": 0,
@@ -4627,10 +4774,10 @@
         {
           "level": 19,
           "cost": {
-            "gold": 444070,
-            "wood": 296047,
-            "stone": 370058,
-            "crystal": 14802
+            "gold": 444000,
+            "wood": 296000,
+            "stone": 370000,
+            "crystal": 14800
           },
           "seconds": 99921,
           "production_per_hour": 0,
@@ -4647,10 +4794,10 @@
         {
           "level": 20,
           "cost": {
-            "gold": 586173,
-            "wood": 390782,
-            "stone": 488477,
-            "crystal": 19539
+            "gold": 586000,
+            "wood": 391000,
+            "stone": 488000,
+            "crystal": 19500
           },
           "seconds": 124901,
           "production_per_hour": 0,
@@ -4667,10 +4814,10 @@
         {
           "level": 21,
           "cost": {
-            "gold": 773748,
-            "wood": 515832,
-            "stone": 644790,
-            "crystal": 25791
+            "gold": 774000,
+            "wood": 516000,
+            "stone": 645000,
+            "crystal": 25800
           },
           "seconds": 156126,
           "production_per_hour": 0,
@@ -4687,10 +4834,10 @@
         {
           "level": 22,
           "cost": {
-            "gold": 1021348,
-            "wood": 680898,
-            "stone": 851123,
-            "crystal": 34044
+            "gold": 1020000,
+            "wood": 681000,
+            "stone": 851000,
+            "crystal": 34000
           },
           "seconds": 195157,
           "production_per_hour": 0,
@@ -4707,10 +4854,10 @@
         {
           "level": 23,
           "cost": {
-            "gold": 1348179,
-            "wood": 898786,
-            "stone": 1123482,
-            "crystal": 44939
+            "gold": 1350000,
+            "wood": 899000,
+            "stone": 1120000,
+            "crystal": 44900
           },
           "seconds": 243946,
           "production_per_hour": 0,
@@ -4727,10 +4874,10 @@
         {
           "level": 24,
           "cost": {
-            "gold": 1779597,
-            "wood": 1186398,
-            "stone": 1482997,
-            "crystal": 59319
+            "gold": 1780000,
+            "wood": 1190000,
+            "stone": 1480000,
+            "crystal": 59300
           },
           "seconds": 304932,
           "production_per_hour": 0,
@@ -4747,10 +4894,10 @@
         {
           "level": 25,
           "cost": {
-            "gold": 2349068,
-            "wood": 1566045,
-            "stone": 1957556,
-            "crystal": 78302
+            "gold": 2350000,
+            "wood": 1570000,
+            "stone": 1960000,
+            "crystal": 78300
           },
           "seconds": 381165,
           "production_per_hour": 0,
@@ -4836,9 +4983,9 @@
         {
           "level": 3,
           "cost": {
-            "gold": 26136,
-            "wood": 17424,
-            "stone": 17424,
+            "gold": 26100,
+            "wood": 17400,
+            "stone": 17400,
             "crystal": 871
           },
           "seconds": 5625,
@@ -4856,10 +5003,10 @@
         {
           "level": 4,
           "cost": {
-            "gold": 34499,
-            "wood": 22999,
-            "stone": 22999,
-            "crystal": 1149
+            "gold": 34500,
+            "wood": 23000,
+            "stone": 23000,
+            "crystal": 1150
           },
           "seconds": 7032,
           "production_per_hour": 0,
@@ -4876,10 +5023,10 @@
         {
           "level": 5,
           "cost": {
-            "gold": 45539,
-            "wood": 30359,
-            "stone": 30359,
-            "crystal": 1517
+            "gold": 45500,
+            "wood": 30400,
+            "stone": 30400,
+            "crystal": 1520
           },
           "seconds": 8790,
           "production_per_hour": 0,
@@ -4896,10 +5043,10 @@
         {
           "level": 6,
           "cost": {
-            "gold": 60111,
-            "wood": 40074,
-            "stone": 40074,
-            "crystal": 2003
+            "gold": 60100,
+            "wood": 40100,
+            "stone": 40100,
+            "crystal": 2000
           },
           "seconds": 10987,
           "production_per_hour": 0,
@@ -4916,10 +5063,10 @@
         {
           "level": 7,
           "cost": {
-            "gold": 79347,
-            "wood": 52898,
-            "stone": 52898,
-            "crystal": 2644
+            "gold": 79300,
+            "wood": 52900,
+            "stone": 52900,
+            "crystal": 2640
           },
           "seconds": 13733,
           "production_per_hour": 0,
@@ -4936,10 +5083,10 @@
         {
           "level": 8,
           "cost": {
-            "gold": 104739,
-            "wood": 69826,
-            "stone": 69826,
-            "crystal": 3491
+            "gold": 105000,
+            "wood": 69800,
+            "stone": 69800,
+            "crystal": 3490
           },
           "seconds": 17167,
           "production_per_hour": 0,
@@ -4956,10 +5103,10 @@
         {
           "level": 9,
           "cost": {
-            "gold": 138255,
-            "wood": 92170,
-            "stone": 92170,
-            "crystal": 4608
+            "gold": 138000,
+            "wood": 92200,
+            "stone": 92200,
+            "crystal": 4610
           },
           "seconds": 21458,
           "production_per_hour": 0,
@@ -4976,10 +5123,10 @@
         {
           "level": 10,
           "cost": {
-            "gold": 182497,
-            "wood": 121664,
-            "stone": 121664,
-            "crystal": 6083
+            "gold": 182000,
+            "wood": 122000,
+            "stone": 122000,
+            "crystal": 6080
           },
           "seconds": 26823,
           "production_per_hour": 0,
@@ -4996,10 +5143,10 @@
         {
           "level": 11,
           "cost": {
-            "gold": 240896,
-            "wood": 160597,
-            "stone": 160597,
-            "crystal": 8029
+            "gold": 241000,
+            "wood": 161000,
+            "stone": 161000,
+            "crystal": 8030
           },
           "seconds": 33528,
           "production_per_hour": 0,
@@ -5016,10 +5163,10 @@
         {
           "level": 12,
           "cost": {
-            "gold": 317983,
-            "wood": 211988,
-            "stone": 211988,
-            "crystal": 10599
+            "gold": 318000,
+            "wood": 212000,
+            "stone": 212000,
+            "crystal": 10600
           },
           "seconds": 41910,
           "production_per_hour": 0,
@@ -5036,10 +5183,10 @@
         {
           "level": 13,
           "cost": {
-            "gold": 419738,
-            "wood": 279825,
-            "stone": 279825,
-            "crystal": 13991
+            "gold": 420000,
+            "wood": 280000,
+            "stone": 280000,
+            "crystal": 14000
           },
           "seconds": 52387,
           "production_per_hour": 0,
@@ -5056,10 +5203,10 @@
         {
           "level": 14,
           "cost": {
-            "gold": 554054,
-            "wood": 369369,
-            "stone": 369369,
-            "crystal": 18468
+            "gold": 554000,
+            "wood": 369000,
+            "stone": 369000,
+            "crystal": 18500
           },
           "seconds": 65484,
           "production_per_hour": 0,
@@ -5076,10 +5223,10 @@
         {
           "level": 15,
           "cost": {
-            "gold": 731351,
-            "wood": 487567,
-            "stone": 487567,
-            "crystal": 24378
+            "gold": 731000,
+            "wood": 488000,
+            "stone": 488000,
+            "crystal": 24400
           },
           "seconds": 81855,
           "production_per_hour": 0,
@@ -5096,10 +5243,10 @@
         {
           "level": 16,
           "cost": {
-            "gold": 965384,
-            "wood": 643589,
-            "stone": 643589,
-            "crystal": 32179
+            "gold": 965000,
+            "wood": 644000,
+            "stone": 644000,
+            "crystal": 32200
           },
           "seconds": 102319,
           "production_per_hour": 0,
@@ -5116,10 +5263,10 @@
         {
           "level": 17,
           "cost": {
-            "gold": 1274307,
-            "wood": 849538,
-            "stone": 849538,
-            "crystal": 42476
+            "gold": 1270000,
+            "wood": 850000,
+            "stone": 850000,
+            "crystal": 42500
           },
           "seconds": 127898,
           "production_per_hour": 0,
@@ -5136,10 +5283,10 @@
         {
           "level": 18,
           "cost": {
-            "gold": 1682085,
-            "wood": 1121390,
-            "stone": 1121390,
-            "crystal": 56069
+            "gold": 1680000,
+            "wood": 1120000,
+            "stone": 1120000,
+            "crystal": 56100
           },
           "seconds": 159873,
           "production_per_hour": 0,
@@ -5156,10 +5303,10 @@
         {
           "level": 19,
           "cost": {
-            "gold": 2220352,
-            "wood": 1480235,
-            "stone": 1480235,
-            "crystal": 74011
+            "gold": 2220000,
+            "wood": 1480000,
+            "stone": 1480000,
+            "crystal": 74000
           },
           "seconds": 199841,
           "production_per_hour": 0,
@@ -5176,10 +5323,10 @@
         {
           "level": 20,
           "cost": {
-            "gold": 2930865,
-            "wood": 1953910,
-            "stone": 1953910,
-            "crystal": 97695
+            "gold": 2930000,
+            "wood": 1950000,
+            "stone": 1950000,
+            "crystal": 97700
           },
           "seconds": 249801,
           "production_per_hour": 0,
@@ -5196,10 +5343,10 @@
         {
           "level": 21,
           "cost": {
-            "gold": 3868743,
-            "wood": 2579162,
-            "stone": 2579162,
-            "crystal": 128958
+            "gold": 3870000,
+            "wood": 2580000,
+            "stone": 2580000,
+            "crystal": 129000
           },
           "seconds": 312251,
           "production_per_hour": 0,
@@ -5216,10 +5363,10 @@
         {
           "level": 22,
           "cost": {
-            "gold": 5106740,
-            "wood": 3404493,
-            "stone": 3404493,
-            "crystal": 170224
+            "gold": 5110000,
+            "wood": 3400000,
+            "stone": 3400000,
+            "crystal": 170000
           },
           "seconds": 390313,
           "production_per_hour": 0,
@@ -5236,10 +5383,10 @@
         {
           "level": 23,
           "cost": {
-            "gold": 6740897,
-            "wood": 4493931,
-            "stone": 4493931,
-            "crystal": 224696
+            "gold": 6740000,
+            "wood": 4490000,
+            "stone": 4490000,
+            "crystal": 225000
           },
           "seconds": 487891,
           "production_per_hour": 0,
@@ -5256,10 +5403,10 @@
         {
           "level": 24,
           "cost": {
-            "gold": 8897985,
-            "wood": 5931990,
-            "stone": 5931990,
-            "crystal": 296599
+            "gold": 8900000,
+            "wood": 5930000,
+            "stone": 5930000,
+            "crystal": 297000
           },
           "seconds": 609864,
           "production_per_hour": 0,
@@ -5276,10 +5423,10 @@
         {
           "level": 25,
           "cost": {
-            "gold": 11745340,
-            "wood": 7830226,
-            "stone": 7830226,
-            "crystal": 391511
+            "gold": 11700000,
+            "wood": 7830000,
+            "stone": 7830000,
+            "crystal": 392000
           },
           "seconds": 762330,
           "production_per_hour": 0,

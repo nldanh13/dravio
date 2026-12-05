@@ -24,7 +24,7 @@
 | enemies | [JSON](../../GameData/enemies.json) | 20 |
 | bosses | [JSON](../../GameData/bosses.json) | 5 |
 | pve | [JSON](../../GameData/pve.json) | 20 |
-| quests | [JSON](../../GameData/quests.json) | 141 |
+| quests | [JSON](../../GameData/quests.json) | 145 |
 | achievements | [JSON](../../GameData/achievements.json) | 50 |
 | decorations | [JSON](../../GameData/decorations.json) | 30 |
 | island_skins | [JSON](../../GameData/island_skins.json) | 5 |
@@ -42,11 +42,12 @@
 | world_pois | [JSON](../../GameData/world_pois.json) | 4 |
 | world_routes | [JSON](../../GameData/world_routes.json) | 41 |
 | ui_screens | [JSON](../../GameData/ui_screens.json) | 30 |
-| art_assets | [JSON](../../GameData/art_assets.json) | 407 |
+| art_assets | [JSON](../../GameData/art_assets.json) | 417 |
 | audio_assets | [JSON](../../GameData/audio_assets.json) | 57 |
 | titles | [JSON](../../GameData/titles.json) | 50 |
 | cosmetics | [JSON](../../GameData/cosmetics.json) | 10 |
-| weekly_rewards | [JSON](../../GameData/weekly_rewards.json) | 3 |
+| weekly_rewards | [JSON](../../GameData/weekly_rewards.json) | 5 |
 | combat_rules | [JSON](../../GameData/combat_rules.json) | 2 |
+| balance_projection | [JSON](../../GameData/balance_projection.json) | 25 |
 
 **Phạm vi bản đầu:** core P0+P1+20 màn PvE; các phần P2–P4 tắt mặc định, equipment cần gate riêng. Không bán tiền thật. Catalog mở rộng không phải cam kết sản xuất toàn bộ asset trong alpha. Phải kiểm thử và duyệt ngân sách sản xuất trước khi bật nội dung.

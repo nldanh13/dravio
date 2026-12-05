@@ -19,7 +19,7 @@ Trong quá trình tạo: kiểm tra 30 loài, ID duy nhất, skill có 5 cấp, 
 | 18 | 144048 | 96000 | 14.000 |
 | 25 | 458832 | 305904 | 0.000 |
 
-Tổng thời gian cơ sở HQ 1→25: **180.917 ngày** từ bảng đang lưu. Đối chiếu mục tiêu DIR.05 khoảng 180 ngày: chênh lệch và khả năng giảm do nhiều thợ/free finish cần xử lý trước release; GCD không đổi luật nhà chính. Các giá đã đọc từ bảng hiển thị làm tròn; kiểm tra baseline.py trước import để không tạo hai nguồn số liệu.
+Tổng thời gian cơ sở HQ 1→25: **180.917 ngày** từ bảng đang lưu. Đối chiếu mục tiêu DIR.05 khoảng 180 ngày: JSON HQ ghi min_elapsed_seconds bằng thời gian nền, không cho speedup/thợ giảm sàn theo DIR.05; kiểm thử engine thực tế trước release. Giá HQ lấy từ bảng hiển thị làm tròn, giá công trình dùng nice theo baseline.py; cần kiểm tra đồng nhất khi import.
 
 ## Gate còn mở (không đánh dấu pass)
 - Full Monte Carlo genetics/skill pity, breeding acquisition, đủ giới tính/độ tuổi, tất cả EX khả thi; 3 thế hệ, gene ≥7, đủ vảy cổ; các founder không là tài sản live.
@@ -28,3 +28,13 @@ Tổng thời gian cơ sở HQ 1→25: **180.917 ngày** từ bảng đang lưu.
 - Kiểm thử integration với Unity/Supabase, RLS, idempotency, 2 UID, offline clock, scheduler, ledger; playtest Android và legal/store. Không được xem merge GCD là green light release.
 - Catalog chỉ baseline, cần review art/audio budget, tên/đặc tính từng loài, skill overlap, UI từng trạng thái và localizations. Chưa có model/animation/sound thực, không bật tính năng hoặc phát sinh phí.
 
+
+## Rà soát cuối
+- PASS: hq2 prereq no mine/store
+- PASS: hq3 prereq no gold mine
+- PASS: HQ floor
+- PASS: all founder species source
+- PASS: unique quest ids
+- PASS: genome budgets
+- PASS: unique assets
+- PASS: unique skill ids

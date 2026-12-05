@@ -2097,6 +2097,81 @@
       },
       "claim_once": true,
       "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG002",
+      "name": "Khám phá Rồng Hỏa",
+      "kind": "once",
+      "unlock_hq": 2,
+      "event": "hq_reached",
+      "target": 2,
+      "reward": {
+        "egg_species": "DRG002",
+        "inbox_if_egg_store_full": true
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_SPEC_DRG003",
+      "name": "Khám phá Rồng Thủy",
+      "kind": "once",
+      "unlock_hq": 2,
+      "event": "hq_reached",
+      "target": 2,
+      "reward": {
+        "egg_species": "DRG003",
+        "inbox_if_egg_store_full": true
+      },
+      "claim_once": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_DAILY_BOOK_CORE",
+      "name": "Chăm đảo mỗi ngày",
+      "kind": "daily_counter",
+      "unlock_hq": 1,
+      "events": [
+        {
+          "event": "harvest_count",
+          "target": 1
+        },
+        {
+          "event": "feed_count",
+          "target": 1
+        },
+        {
+          "event": "pve_win_or_build_complete",
+          "target": 1
+        }
+      ],
+      "reward": {
+        "items": {
+          "IT005": 1
+        }
+      },
+      "claim_once_per_utc_day": true,
+      "feature": "core"
+    },
+    {
+      "id": "Q_GEAR_MATERIALS",
+      "name": "Vật liệu rèn đầu tiên",
+      "kind": "once",
+      "unlock_hq": 5,
+      "event": "pve_first_clear_count",
+      "target": 5,
+      "reward": {
+        "items": {
+          "IT012": 15,
+          "IT013": 10,
+          "IT014": 10,
+          "IT015": 3,
+          "IT016": 5,
+          "IT022": 5
+        }
+      },
+      "claim_once": true,
+      "feature": "equipment"
     }
   ]
 }

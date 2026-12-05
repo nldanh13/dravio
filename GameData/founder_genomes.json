@@ -107,7 +107,8 @@
         "SK004"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG002",
@@ -214,7 +215,8 @@
         "SK001"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG003",
@@ -321,7 +323,8 @@
         "SK004"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG004",
@@ -428,7 +431,8 @@
         "SK006"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG005",
@@ -535,7 +539,8 @@
         "SK002"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG006",
@@ -642,7 +647,8 @@
         "SK008"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG007",
@@ -749,7 +755,8 @@
         "SK001"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG008",
@@ -856,7 +863,8 @@
         "SK001"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG009",
@@ -963,7 +971,8 @@
         "SK002"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG010",
@@ -1070,7 +1079,8 @@
         "SK008"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG011",
@@ -1177,7 +1187,8 @@
         "SK002"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG012",
@@ -1284,7 +1295,8 @@
         "SK006"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG013",
@@ -1391,7 +1403,8 @@
         "SK006"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG014",
@@ -1498,7 +1511,8 @@
         "SK002"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG015",
@@ -1605,7 +1619,8 @@
         "SK001"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG016",
@@ -1712,7 +1727,8 @@
         "SK004"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG017",
@@ -1819,7 +1835,8 @@
         "SK006"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG018",
@@ -1926,7 +1943,8 @@
         "SK001"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG019",
@@ -2033,7 +2051,8 @@
         "SK002"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG020",
@@ -2140,7 +2159,8 @@
         "SK001"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG021",
@@ -2247,7 +2267,8 @@
         "SK004"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG022",
@@ -2354,7 +2375,8 @@
         "SK004"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG023",
@@ -2461,7 +2483,8 @@
         "SK006"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG024",
@@ -2568,7 +2591,8 @@
         "SK001"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG025",
@@ -2675,7 +2699,8 @@
         "SK004"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG026",
@@ -2782,7 +2807,8 @@
         "SK008"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG027",
@@ -2889,7 +2915,8 @@
         "SK004"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG028",
@@ -2996,7 +3023,8 @@
         "SK001"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     },
     {
       "id": "DRG029",
@@ -3103,7 +3131,8 @@
         "SK008"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "female"
     },
     {
       "id": "DRG030",
@@ -3210,7 +3239,8 @@
         "SK002"
       ],
       "natural_evolution_slots": 3,
-      "server_only": true
+      "server_only": true,
+      "founder_sex": "male"
     }
   ]
 }

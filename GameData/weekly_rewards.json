@@ -41,6 +41,39 @@
       },
       "feature": "core",
       "claim_policy": "atomic_server_counter"
+    },
+    {
+      "id": "WEEK_BOOK",
+      "name": "Chăm đảo đều đặn",
+      "event": "core_daily_book_claim",
+      "target": 5,
+      "limit_per_utc_week": 1,
+      "reward": {
+        "items": {
+          "IT005": 5
+        }
+      },
+      "feature": "core",
+      "claim_policy": "atomic_server_counter"
+    },
+    {
+      "id": "WEEK_GEAR_MATERIALS",
+      "name": "Vật liệu rèn",
+      "event": "pve_win",
+      "target": 5,
+      "limit_per_utc_week": 1,
+      "reward": {
+        "items": {
+          "IT012": 12,
+          "IT013": 10,
+          "IT014": 8,
+          "IT015": 2,
+          "IT016": 4,
+          "IT022": 4
+        }
+      },
+      "feature": "equipment",
+      "claim_policy": "atomic_server_counter"
     }
   ]
 }

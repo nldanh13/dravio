@@ -7356,6 +7356,146 @@
         1080
       ],
       "status": "not_produced"
+    },
+    {
+      "id": "cos_1",
+      "kind": "cosmetic",
+      "subject": "COS001",
+      "lod_triangles": [
+        1200,
+        500,
+        200
+      ],
+      "texture_px": 512,
+      "material_max": 1,
+      "effect": "cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "cos_2",
+      "kind": "cosmetic",
+      "subject": "COS002",
+      "lod_triangles": [
+        1200,
+        500,
+        200
+      ],
+      "texture_px": 512,
+      "material_max": 1,
+      "effect": "cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "cos_3",
+      "kind": "cosmetic",
+      "subject": "COS003",
+      "lod_triangles": [
+        1200,
+        500,
+        200
+      ],
+      "texture_px": 512,
+      "material_max": 1,
+      "effect": "cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "cos_4",
+      "kind": "cosmetic",
+      "subject": "COS004",
+      "lod_triangles": [
+        1200,
+        500,
+        200
+      ],
+      "texture_px": 512,
+      "material_max": 1,
+      "effect": "cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "cos_5",
+      "kind": "cosmetic",
+      "subject": "COS005",
+      "lod_triangles": [
+        1200,
+        500,
+        200
+      ],
+      "texture_px": 512,
+      "material_max": 1,
+      "effect": "cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "cos_6",
+      "kind": "cosmetic",
+      "subject": "COS006",
+      "lod_triangles": [
+        1200,
+        500,
+        200
+      ],
+      "texture_px": 512,
+      "material_max": 1,
+      "effect": "cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "cos_7",
+      "kind": "cosmetic",
+      "subject": "COS007",
+      "lod_triangles": [
+        1200,
+        500,
+        200
+      ],
+      "texture_px": 512,
+      "material_max": 1,
+      "effect": "cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "cos_8",
+      "kind": "cosmetic",
+      "subject": "COS008",
+      "lod_triangles": [
+        1200,
+        500,
+        200
+      ],
+      "texture_px": 512,
+      "material_max": 1,
+      "effect": "cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "cos_9",
+      "kind": "cosmetic",
+      "subject": "COS009",
+      "lod_triangles": [
+        1200,
+        500,
+        200
+      ],
+      "texture_px": 512,
+      "material_max": 1,
+      "effect": "cosmetic_only",
+      "status": "not_produced"
+    },
+    {
+      "id": "cos_10",
+      "kind": "cosmetic",
+      "subject": "COS010",
+      "lod_triangles": [
+        1200,
+        500,
+        200
+      ],
+      "texture_px": 512,
+      "material_max": 1,
+      "effect": "cosmetic_only",
+      "status": "not_produced"
     }
   ]
 }
