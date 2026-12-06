@@ -8,7 +8,7 @@ function simulate(name) {
   return JSON.parse(execFileSync(process.execPath, [path], { encoding: 'utf8' }));
 }
 
-const winsFloor = [9, 9, 9, 0, 9, 8, 9, 1, 9, 8, 9, 3, 9, 9, 8, 1, 8, 9, 9, 0];
+const winsFloor = [9, 9, 9, 0, 9, 9, 9, 2, 9, 9, 9, 8, 9, 9, 9, 4, 9, 9, 9, 0];
 const bossHpCeilings = new Map([['PVE_004', 0.5952380952380952], ['PVE_020', 0.9165566714490674]]);
 const combat = simulate('simulate-combat-10hz-prototype');
 assert.equal(combat.length, winsFloor.length * 9);
