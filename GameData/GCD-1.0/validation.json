@@ -1,0 +1,176 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": {
+  "passed": true,
+  "errors": [],
+  "counts": {
+   "elements": 9,
+   "statuses": 9,
+   "families": 6,
+   "skills": 60,
+   "dragons": 30,
+   "genetics": 23,
+   "breeding": 90,
+   "evolutions": 180,
+   "hq_levels": 25,
+   "buildings": 17,
+   "building_levels": 376,
+   "specializations": 10,
+   "resources": 6,
+   "items": 80,
+   "equipment": 40,
+   "recipes": 41,
+   "enemies": 25,
+   "pve_stages": 20,
+   "quests": 100,
+   "achievements": 50,
+   "decorations": 30,
+   "world_locations": 20,
+   "reward_tables": 3,
+   "ui_screens": 13,
+   "art_assets": 282,
+   "audio_vfx": 24,
+   "research": 49,
+   "tutorial_steps": 32
+  },
+  "hq_base_timer_days": 180.91666666666666,
+  "economy_sensitivity": [
+   {
+    "profile": "casual",
+    "visits_per_day": 2,
+    "by_hq": [
+     {
+      "hq": 1,
+      "collected_hours": 16,
+      "food_per_day": 2880,
+      "maintenance_small_adult_work_all_day": 576,
+      "food_surplus": 2304
+     },
+     {
+      "hq": 5,
+      "collected_hours": 19.2,
+      "food_per_day": 6681,
+      "maintenance_small_adult_work_all_day": 1440,
+      "food_surplus": 5241
+     },
+     {
+      "hq": 10,
+      "collected_hours": 23.2,
+      "food_per_day": 37027,
+      "maintenance_small_adult_work_all_day": 2304,
+      "food_surplus": 34723
+     },
+     {
+      "hq": 18,
+      "collected_hours": 24,
+      "food_per_day": 144048,
+      "maintenance_small_adult_work_all_day": 4032,
+      "food_surplus": 140016
+     },
+     {
+      "hq": 25,
+      "collected_hours": 24,
+      "food_per_day": 458832,
+      "maintenance_small_adult_work_all_day": 5760,
+      "food_surplus": 453072
+     }
+    ]
+   },
+   {
+    "profile": "regular",
+    "visits_per_day": 3,
+    "by_hq": [
+     {
+      "hq": 1,
+      "collected_hours": 24,
+      "food_per_day": 4320,
+      "maintenance_small_adult_work_all_day": 576,
+      "food_surplus": 3744
+     },
+     {
+      "hq": 5,
+      "collected_hours": 24,
+      "food_per_day": 8352,
+      "maintenance_small_adult_work_all_day": 1440,
+      "food_surplus": 6912
+     },
+     {
+      "hq": 10,
+      "collected_hours": 24,
+      "food_per_day": 38304,
+      "maintenance_small_adult_work_all_day": 2304,
+      "food_surplus": 36000
+     },
+     {
+      "hq": 18,
+      "collected_hours": 24,
+      "food_per_day": 144048,
+      "maintenance_small_adult_work_all_day": 4032,
+      "food_surplus": 140016
+     },
+     {
+      "hq": 25,
+      "collected_hours": 24,
+      "food_per_day": 458832,
+      "maintenance_small_adult_work_all_day": 5760,
+      "food_surplus": 453072
+     }
+    ]
+   },
+   {
+    "profile": "active",
+    "visits_per_day": 4,
+    "by_hq": [
+     {
+      "hq": 1,
+      "collected_hours": 24,
+      "food_per_day": 4320,
+      "maintenance_small_adult_work_all_day": 576,
+      "food_surplus": 3744
+     },
+     {
+      "hq": 5,
+      "collected_hours": 24,
+      "food_per_day": 8352,
+      "maintenance_small_adult_work_all_day": 1440,
+      "food_surplus": 6912
+     },
+     {
+      "hq": 10,
+      "collected_hours": 24,
+      "food_per_day": 38304,
+      "maintenance_small_adult_work_all_day": 2304,
+      "food_surplus": 36000
+     },
+     {
+      "hq": 18,
+      "collected_hours": 24,
+      "food_per_day": 144048,
+      "maintenance_small_adult_work_all_day": 4032,
+      "food_surplus": 140016
+     },
+     {
+      "hq": 25,
+      "collected_hours": 24,
+      "food_per_day": 458832,
+      "maintenance_small_adult_work_all_day": 5760,
+      "food_surplus": 453072
+     }
+    ]
+   }
+  ],
+  "warnings": [
+   "Only static reference checks and idealized food throughput; no complete event-driven simulation, no actual combat or playtest.",
+   "DIR.09/10/12 are proposals in direction doc but used by baseline; kept marked; compare old single-step scenario before adoption.",
+   "D12 source era II table appears to contain 9 instead of declared 10 nodes; no invented official missing node; research prerequisite text is not yet machine DAG.",
+   "30 species × 6 evolution forms = 180 forms (more than prior 60 estimate); asset workload must be cut into waves before release.",
+   "Gear, scroll sources, exact stage difficulty, all 40 recipes and UX are proposals; generic source labels need per-item drop table audit.",
+   "P1 species/gear/quest catalog is not evidence of feasibility; PvE tests and material accessibility need verification.",
+   "E3 and high-level progression have potential level-cap/lineage bottlenecks; verify reachable with genotype, XP and resource simulation.",
+   "Food model assumes buildings equal HQ, no bonuses, automatic maintenance at 144 per adult/day; not an implementation or measured retention."
+  ],
+  "method": "in-memory JS checks on generated records"
+ }
+}

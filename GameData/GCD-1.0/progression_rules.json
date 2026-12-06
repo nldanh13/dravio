@@ -1,0 +1,59 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": {
+  "status": "baseline_proposal",
+  "sessions_per_day": [
+   2,
+   4
+  ],
+  "session_minutes": [
+   5,
+   10
+  ],
+  "leader_level_cap": 50,
+  "leader_exp_formula": "floor(200*L^1.25)",
+  "dragon_exp_formula": "floor(100*L^1.35)",
+  "dragon_stat_per_level": 0.04,
+  "rarity_multiplier": [
+   1,
+   1.04,
+   1.08,
+   1.12,
+   1.16,
+   1.2,
+   1.25
+  ],
+  "rarity_level_cap": [
+   40,
+   42,
+   44,
+   46,
+   48,
+   50,
+   50
+  ],
+  "breeding_rarity_base_common": [
+   0.7,
+   0.22,
+   0.065,
+   0.013,
+   0.002,
+   0,
+   0
+  ],
+  "evolution_attempts_base": 3,
+  "evolution_attempts_extension_max": 3,
+  "build_steps_proposal_DIR09": true,
+  "late_hq_cost_proposal_DIR10": true,
+  "tower_proposal_DIR12": true,
+  "real_money": false,
+  "feature_flags": {
+   "P1": true,
+   "P2": false,
+   "P3": false,
+   "P4": false
+  }
+ }
+}

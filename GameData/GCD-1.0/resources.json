@@ -1,0 +1,67 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "gold",
+   "name_vi": "Vàng",
+   "initial": 1500,
+   "production_building_id": "BLD_007",
+   "protected_all": false,
+   "protection_base": 1000,
+   "tradeable": false,
+   "nonnegative": true
+  },
+  {
+   "id": "food",
+   "name_vi": "Thức ăn",
+   "initial": 500,
+   "production_building_id": "BLD_004",
+   "protected_all": false,
+   "protection_base": 1000,
+   "tradeable": true,
+   "nonnegative": true
+  },
+  {
+   "id": "wood",
+   "name_vi": "Gỗ",
+   "initial": 1000,
+   "production_building_id": "BLD_005",
+   "protected_all": false,
+   "protection_base": 1000,
+   "tradeable": true,
+   "nonnegative": true
+  },
+  {
+   "id": "stone",
+   "name_vi": "Đá",
+   "initial": 600,
+   "production_building_id": "BLD_006",
+   "protected_all": false,
+   "protection_base": 1000,
+   "tradeable": true,
+   "nonnegative": true
+  },
+  {
+   "id": "crystal",
+   "name_vi": "Tinh thể",
+   "initial": 0,
+   "production_building_id": "BLD_010",
+   "protected_all": false,
+   "protection_base": 100,
+   "tradeable": true,
+   "nonnegative": true
+  },
+  {
+   "id": "diamond",
+   "name_vi": "Kim cương",
+   "initial": 50,
+   "production_building_id": null,
+   "protected_all": true,
+   "protection_base": null,
+   "tradeable": false,
+   "nonnegative": true
+  }
+ ]
+}

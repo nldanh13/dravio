@@ -1,0 +1,1539 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "i-kt-canh-tac",
+   "name_vi": "Canh tác",
+   "branch": "Kinh tế",
+   "era": 1,
+   "kind": "S",
+   "effect_vi": "Sản lượng thức ăn +5/10/15%. Cấp 1 miễn phí, xong ngay (D12.30)",
+   "prerequisite_vi": "",
+   "feature": "P2",
+   "unlock_hq": 3,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {},
+     "seconds": 0
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 165,
+      "stone": 135
+     },
+     "seconds": 96
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 248,
+      "stone": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "i-kt-khai-khoang-vang",
+   "name_vi": "Khai khoáng vàng",
+   "branch": "Kinh tế",
+   "era": 1,
+   "kind": "S",
+   "effect_vi": "Sản lượng vàng +5/10/15%",
+   "prerequisite_vi": "Canh tác c1",
+   "feature": "P2",
+   "unlock_hq": 3,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 110,
+      "stone": 90
+     },
+     "seconds": 60
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 165,
+      "stone": 135
+     },
+     "seconds": 96
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 248,
+      "stone": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "i-kt-ky-thuat-xay",
+   "name_vi": "Kỹ thuật xây",
+   "branch": "Kinh tế",
+   "era": 1,
+   "kind": "S",
+   "effect_vi": "Tốc độ xây +5/10/15%",
+   "prerequisite_vi": "Canh tác c1",
+   "feature": "P2",
+   "unlock_hq": 3,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 110,
+      "stone": 90
+     },
+     "seconds": 60
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 165,
+      "stone": 135
+     },
+     "seconds": 96
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 248,
+      "stone": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "i-kt-bao-quan",
+   "name_vi": "Bảo quản",
+   "branch": "Kinh tế",
+   "era": 1,
+   "kind": "S",
+   "effect_vi": "Đệm nội bộ +1/2/3 giờ (trần 24 giờ, D24.09)",
+   "prerequisite_vi": "Canh tác c1",
+   "feature": "P2",
+   "unlock_hq": 3,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 110,
+      "stone": 90
+     },
+     "seconds": 60
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 165,
+      "stone": 135
+     },
+     "seconds": 96
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 248,
+      "stone": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "i-r-dinh-duong",
+   "name_vi": "Dinh dưỡng",
+   "branch": "Rồng",
+   "era": 1,
+   "kind": "S",
+   "effect_vi": "No giảm chậm hơn 5/10/15%",
+   "prerequisite_vi": "",
+   "feature": "P2",
+   "unlock_hq": 3,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "food": 110,
+      "gold": 90
+     },
+     "seconds": 60
+    },
+    {
+     "level": 2,
+     "cost": {
+      "food": 165,
+      "gold": 135
+     },
+     "seconds": 96
+    },
+    {
+     "level": 3,
+     "cost": {
+      "food": 248,
+      "gold": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "i-r-phan-tich-gen",
+   "name_vi": "Phân tích gen cơ bản",
+   "branch": "Rồng",
+   "era": 1,
+   "kind": "U",
+   "effect_vi": "Phân tích gen cấp 1: hiện 1 đặc điểm chưa biết, không đổi genome (D07.41)",
+   "prerequisite_vi": "Có 1 rồng trưởng thành",
+   "feature": "P2",
+   "unlock_hq": 3,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "food": 275,
+      "gold": 225
+     },
+     "seconds": 90
+    }
+   ]
+  },
+  {
+   "id": "i-r-hoi-nang-luong",
+   "name_vi": "Hồi năng lượng",
+   "branch": "Rồng",
+   "era": 1,
+   "kind": "S",
+   "effect_vi": "Hồi năng lượng +5/10/15%",
+   "prerequisite_vi": "",
+   "feature": "P2",
+   "unlock_hq": 3,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "food": 110,
+      "gold": 90
+     },
+     "seconds": 60
+    },
+    {
+     "level": 2,
+     "cost": {
+      "food": 165,
+      "gold": 135
+     },
+     "seconds": 96
+    },
+    {
+     "level": 3,
+     "cost": {
+      "food": 248,
+      "gold": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "i-cd-tan-cong",
+   "name_vi": "Tấn công",
+   "branch": "Chiến đấu",
+   "era": 1,
+   "kind": "S",
+   "effect_vi": "Tấn công +5/10/15%",
+   "prerequisite_vi": "",
+   "feature": "P2",
+   "unlock_hq": 3,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "gold": 110,
+      "stone": 90
+     },
+     "seconds": 60
+    },
+    {
+     "level": 2,
+     "cost": {
+      "gold": 165,
+      "stone": 135
+     },
+     "seconds": 96
+    },
+    {
+     "level": 3,
+     "cost": {
+      "gold": 248,
+      "stone": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "i-cd-phong-thu",
+   "name_vi": "Phòng thủ",
+   "branch": "Chiến đấu",
+   "era": 1,
+   "kind": "S",
+   "effect_vi": "Phòng thủ +5/10/15%",
+   "prerequisite_vi": "",
+   "feature": "P2",
+   "unlock_hq": 3,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "gold": 110,
+      "stone": 90
+     },
+     "seconds": 60
+    },
+    {
+     "level": 2,
+     "cost": {
+      "gold": 165,
+      "stone": 135
+     },
+     "seconds": 96
+    },
+    {
+     "level": 3,
+     "cost": {
+      "gold": 248,
+      "stone": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "i-cd-thao-luyen",
+   "name_vi": "Thao luyện đội hình",
+   "branch": "Chiến đấu",
+   "era": 1,
+   "kind": "U",
+   "effect_vi": "Chế độ thử đội hình; không khóa lệnh cơ bản",
+   "prerequisite_vi": "",
+   "feature": "P2",
+   "unlock_hq": 3,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "gold": 275,
+      "stone": 225
+     },
+     "seconds": 90
+    }
+   ]
+  },
+  {
+   "id": "i-kp-tham-do",
+   "name_vi": "Thăm dò địa hình",
+   "branch": "Khám phá",
+   "era": 1,
+   "kind": "S",
+   "effect_vi": "Tầm quét điểm tài nguyên +1/2/3 ô",
+   "prerequisite_vi": "",
+   "feature": "P2",
+   "unlock_hq": 3,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 110,
+      "food": 90
+     },
+     "seconds": 60
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 165,
+      "food": 135
+     },
+     "seconds": 96
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 248,
+      "food": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "i-kp-suc-tai",
+   "name_vi": "Sức tải",
+   "branch": "Khám phá",
+   "era": 1,
+   "kind": "S",
+   "effect_vi": "Sức tải đoàn khai thác +5/10/15%",
+   "prerequisite_vi": "",
+   "feature": "P2",
+   "unlock_hq": 3,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 110,
+      "food": 90
+     },
+     "seconds": 60
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 165,
+      "food": 135
+     },
+     "seconds": 96
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 248,
+      "food": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "ii-kt-san-luong-go-da",
+   "name_vi": "Sản lượng gỗ và đá",
+   "branch": "Kinh tế",
+   "era": 2,
+   "kind": "S",
+   "effect_vi": "Sản lượng gỗ và đá +5/10/15%",
+   "prerequisite_vi": "Khai khoáng vàng c2",
+   "feature": "P2",
+   "unlock_hq": 5,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 550,
+      "stone": 450
+     },
+     "seconds": 1800
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 825,
+      "stone": 675
+     },
+     "seconds": 2880
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 1238,
+      "stone": 1013
+     },
+     "seconds": 4608
+    }
+   ]
+  },
+  {
+   "id": "ii-kt-chuyen-mon",
+   "name_vi": "Chuyên môn công trình",
+   "branch": "Kinh tế",
+   "era": 2,
+   "kind": "U",
+   "effect_vi": "Mở chuyên môn công trình (D04.31)",
+   "prerequisite_vi": "Kỹ thuật xây c1",
+   "feature": "P2",
+   "unlock_hq": 5,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 1375,
+      "stone": 1125
+     },
+     "seconds": 2700
+    }
+   ]
+  },
+  {
+   "id": "ii-kt-hang-cho-xay",
+   "name_vi": "Hàng chờ xây thêm",
+   "branch": "Kinh tế",
+   "era": 2,
+   "kind": "U",
+   "effect_vi": "Hàng chờ xây +1 (D04.34)",
+   "prerequisite_vi": "Kỹ thuật xây c2",
+   "feature": "P2",
+   "unlock_hq": 5,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 1375,
+      "stone": 1125
+     },
+     "seconds": 2700
+    }
+   ]
+  },
+  {
+   "id": "ii-r-slot-ap-2",
+   "name_vi": "Slot ấp thứ hai",
+   "branch": "Rồng",
+   "era": 2,
+   "kind": "U",
+   "effect_vi": "Slot ấp +1 (D07.47)",
+   "prerequisite_vi": "Dinh dưỡng c1",
+   "feature": "P2",
+   "unlock_hq": 5,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "food": 1375,
+      "gold": 1125
+     },
+     "seconds": 2700
+    }
+   ]
+  },
+  {
+   "id": "ii-r-pha-he",
+   "name_vi": "Phân tích phả hệ nâng cao",
+   "branch": "Rồng",
+   "era": 2,
+   "kind": "U",
+   "effect_vi": "Phân tích gen cấp 2: hiện allele lặn",
+   "prerequisite_vi": "Phân tích gen cơ bản",
+   "feature": "P2",
+   "unlock_hq": 5,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "food": 1375,
+      "gold": 1125
+     },
+     "seconds": 2700
+    }
+   ]
+  },
+  {
+   "id": "ii-cd-khang",
+   "name_vi": "Kháng chiến đấu",
+   "branch": "Chiến đấu",
+   "era": 2,
+   "kind": "S",
+   "effect_vi": "Kháng nguyên tố +3/6/9 điểm (trong trần 60%, D24.34)",
+   "prerequisite_vi": "Phòng thủ c1",
+   "feature": "P2",
+   "unlock_hq": 5,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "gold": 550,
+      "stone": 450
+     },
+     "seconds": 1800
+    },
+    {
+     "level": 2,
+     "cost": {
+      "gold": 825,
+      "stone": 675
+     },
+     "seconds": 2880
+    },
+    {
+     "level": 3,
+     "cost": {
+      "gold": 1238,
+      "stone": 1013
+     },
+     "seconds": 4608
+    }
+   ]
+  },
+  {
+   "id": "ii-cd-thap-canh",
+   "name_vi": "Chuyên môn tháp canh",
+   "branch": "Chiến đấu",
+   "era": 2,
+   "kind": "U",
+   "effect_vi": "Mở chuyên môn cho tháp canh (D14)",
+   "prerequisite_vi": "Phòng thủ c1",
+   "feature": "P2",
+   "unlock_hq": 5,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "gold": 1375,
+      "stone": 1125
+     },
+     "seconds": 2700
+    }
+   ]
+  },
+  {
+   "id": "ii-kp-toc-do-hanh-trinh",
+   "name_vi": "Tốc độ hành trình",
+   "branch": "Khám phá",
+   "era": 2,
+   "kind": "S",
+   "effect_vi": "Tốc độ di chuyển đoàn +5/10/15%",
+   "prerequisite_vi": "Thăm dò c1",
+   "feature": "P2",
+   "unlock_hq": 5,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 550,
+      "food": 450
+     },
+     "seconds": 1800
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 825,
+      "food": 675
+     },
+     "seconds": 2880
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 1238,
+      "food": 1013
+     },
+     "seconds": 4608
+    }
+   ]
+  },
+  {
+   "id": "ii-kp-di-tich-2",
+   "name_vi": "Tiếp cận di tích II",
+   "branch": "Khám phá",
+   "era": 2,
+   "kind": "U",
+   "effect_vi": "Mở di tích vùng II (D15)",
+   "prerequisite_vi": "Thăm dò c2",
+   "feature": "P2",
+   "unlock_hq": 5,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 1375,
+      "food": 1125
+     },
+     "seconds": 2700
+    }
+   ]
+  },
+  {
+   "id": "iii-kt-tinh-the",
+   "era": 3,
+   "branch": "Kinh tế",
+   "name_vi": "Tinh thể",
+   "kind": "S",
+   "effect_vi": "Sản lượng tinh thể +5/10/15%",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 10,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 2200,
+      "stone": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 3300,
+      "stone": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 4950,
+      "stone": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "iii-kt-slot-2",
+   "era": 3,
+   "branch": "Kinh tế",
+   "name_vi": "Slot nghiên cứu thứ hai",
+   "kind": "U",
+   "effect_vi": "+1 slot",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 10,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 5500,
+      "stone": 4500,
+      "crystal": 500
+     },
+     "seconds": 10800
+    }
+   ]
+  },
+  {
+   "id": "iii-kt-khai-thac",
+   "era": 3,
+   "branch": "Kinh tế",
+   "name_vi": "Tốc độ khai thác",
+   "kind": "S",
+   "effect_vi": "+5/10/15%",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 10,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 2200,
+      "stone": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 3300,
+      "stone": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 4950,
+      "stone": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "iii-kt-bao-ve",
+   "era": 3,
+   "branch": "Kinh tế",
+   "name_vi": "Ngưỡng bảo vệ",
+   "kind": "S",
+   "effect_vi": "+5/10/15%",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 10,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 2200,
+      "stone": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 3300,
+      "stone": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 4950,
+      "stone": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "iii-r-tiem-nang",
+   "era": 3,
+   "branch": "Rồng",
+   "name_vi": "Phân tích tiềm năng",
+   "kind": "U",
+   "effect_vi": "Hiện tiềm năng",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 10,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "food": 5500,
+      "gold": 4500,
+      "crystal": 500
+     },
+     "seconds": 10800
+    }
+   ]
+  },
+  {
+   "id": "iii-r-hang-cho",
+   "era": 3,
+   "branch": "Rồng",
+   "name_vi": "Hàng chờ tiến hóa",
+   "kind": "U",
+   "effect_vi": "+1 hàng chờ",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 10,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "food": 5500,
+      "gold": 4500,
+      "crystal": 500
+     },
+     "seconds": 10800
+    }
+   ]
+  },
+  {
+   "id": "iii-r-cham-soc",
+   "era": 3,
+   "branch": "Rồng",
+   "name_vi": "Hiệu quả chăm sóc",
+   "kind": "S",
+   "effect_vi": "+5/10/15%",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 10,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "food": 2200,
+      "gold": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "level": 2,
+     "cost": {
+      "food": 3300,
+      "gold": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "level": 3,
+     "cost": {
+      "food": 4950,
+      "gold": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "iii-cd-ho-ve",
+   "era": 3,
+   "branch": "Chiến đấu",
+   "name_vi": "Hộ vệ",
+   "kind": "S",
+   "effect_vi": "+5/10/15%",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 10,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "gold": 2200,
+      "stone": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "level": 2,
+     "cost": {
+      "gold": 3300,
+      "stone": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "level": 3,
+     "cost": {
+      "gold": 4950,
+      "stone": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "iii-cd-thap-ho-ve",
+   "era": 3,
+   "branch": "Chiến đấu",
+   "name_vi": "Tháp hộ vệ",
+   "kind": "U",
+   "effect_vi": "Mở BLD_013",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 10,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "gold": 5500,
+      "stone": 4500,
+      "crystal": 500
+     },
+     "seconds": 10800
+    }
+   ]
+  },
+  {
+   "id": "iii-cd-gia-co",
+   "era": 3,
+   "branch": "Chiến đấu",
+   "name_vi": "Gia cố công trình",
+   "kind": "S",
+   "effect_vi": "+5/10/15% HP",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 10,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "gold": 2200,
+      "stone": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "level": 2,
+     "cost": {
+      "gold": 3300,
+      "stone": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "level": 3,
+     "cost": {
+      "gold": 4950,
+      "stone": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "iii-kp-van-chuyen",
+   "era": 3,
+   "branch": "Khám phá",
+   "name_vi": "Vận chuyển nâng cao",
+   "kind": "S",
+   "effect_vi": "+5/10/15%",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 10,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 2200,
+      "food": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 3300,
+      "food": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 4950,
+      "food": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "iii-kp-di-tich-3",
+   "era": 3,
+   "branch": "Khám phá",
+   "name_vi": "Di tích III",
+   "kind": "U",
+   "effect_vi": "Mở di tích III",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 10,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 5500,
+      "food": 4500,
+      "crystal": 500
+     },
+     "seconds": 10800
+    }
+   ]
+  },
+  {
+   "id": "iv-kt-hieu-suat",
+   "era": 4,
+   "branch": "Kinh tế",
+   "name_vi": "Hiệu suất công trình",
+   "kind": "S",
+   "effect_vi": "+5/10/15% tốc độ xây",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 18,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 8250,
+      "stone": 6750,
+      "crystal": 750
+     },
+     "seconds": 28800
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 12375,
+      "stone": 10125,
+      "crystal": 1125
+     },
+     "seconds": 46080
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 18563,
+      "stone": 15188,
+      "crystal": 1688
+     },
+     "seconds": 73728
+    }
+   ]
+  },
+  {
+   "id": "iv-kt-dem",
+   "era": 4,
+   "branch": "Kinh tế",
+   "name_vi": "Sức chứa đệm",
+   "kind": "S",
+   "effect_vi": "+1/2/3 giờ",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 18,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 8250,
+      "stone": 6750,
+      "crystal": 750
+     },
+     "seconds": 28800
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 12375,
+      "stone": 10125,
+      "crystal": 1125
+     },
+     "seconds": 46080
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 18563,
+      "stone": 15188,
+      "crystal": 1688
+     },
+     "seconds": 73728
+    }
+   ]
+  },
+  {
+   "id": "iv-r-du-bao",
+   "era": 4,
+   "branch": "Rồng",
+   "name_vi": "Dự báo gen nâng cao",
+   "kind": "U",
+   "effect_vi": "Dự báo",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 18,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "food": 20625,
+      "gold": 16875,
+      "crystal": 1875
+     },
+     "seconds": 43200
+    }
+   ]
+  },
+  {
+   "id": "iv-r-slot-ap-3",
+   "era": 4,
+   "branch": "Rồng",
+   "name_vi": "Slot ấp thứ ba",
+   "kind": "U",
+   "effect_vi": "+1 slot",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 18,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "food": 20625,
+      "gold": 16875,
+      "crystal": 1875
+     },
+     "seconds": 43200
+    }
+   ]
+  },
+  {
+   "id": "iv-cd-xuyen-khang",
+   "era": 4,
+   "branch": "Chiến đấu",
+   "name_vi": "Xuyên kháng",
+   "kind": "S",
+   "effect_vi": "+3/6/9 điểm",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 18,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "gold": 8250,
+      "stone": 6750,
+      "crystal": 750
+     },
+     "seconds": 28800
+    },
+    {
+     "level": 2,
+     "cost": {
+      "gold": 12375,
+      "stone": 10125,
+      "crystal": 1125
+     },
+     "seconds": 46080
+    },
+    {
+     "level": 3,
+     "cost": {
+      "gold": 18563,
+      "stone": 15188,
+      "crystal": 1688
+     },
+     "seconds": 73728
+    }
+   ]
+  },
+  {
+   "id": "iv-cd-tram-ho-tro",
+   "era": 4,
+   "branch": "Chiến đấu",
+   "name_vi": "Trạm hỗ trợ phòng thủ",
+   "kind": "U",
+   "effect_vi": "Mở BLD_014",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 18,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "gold": 20625,
+      "stone": 16875,
+      "crystal": 1875
+     },
+     "seconds": 43200
+    }
+   ]
+  },
+  {
+   "id": "iv-kp-suc-tai",
+   "era": 4,
+   "branch": "Khám phá",
+   "name_vi": "Sức tải nâng cao",
+   "kind": "S",
+   "effect_vi": "+5/10/15%",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 18,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 8250,
+      "food": 6750,
+      "crystal": 750
+     },
+     "seconds": 28800
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 12375,
+      "food": 10125,
+      "crystal": 1125
+     },
+     "seconds": 46080
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 18563,
+      "food": 15188,
+      "crystal": 1688
+     },
+     "seconds": 73728
+    }
+   ]
+  },
+  {
+   "id": "iv-kp-di-tich-4",
+   "era": 4,
+   "branch": "Khám phá",
+   "name_vi": "Di tích IV",
+   "kind": "U",
+   "effect_vi": "Mở di tích IV",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 18,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 20625,
+      "food": 16875,
+      "crystal": 1875
+     },
+     "seconds": 43200
+    }
+   ]
+  },
+  {
+   "id": "v-kt-san-xuat",
+   "era": 5,
+   "branch": "Kinh tế",
+   "name_vi": "Tối ưu sản xuất",
+   "kind": "S",
+   "effect_vi": "+5/10/15%",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 25,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 33000,
+      "stone": 27000,
+      "crystal": 3000
+     },
+     "seconds": 57600
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 49500,
+      "stone": 40500,
+      "crystal": 4500
+     },
+     "seconds": 92160
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 74250,
+      "stone": 60750,
+      "crystal": 6750
+     },
+     "seconds": 147456
+    }
+   ]
+  },
+  {
+   "id": "v-kt-bao-ve-tinh-the",
+   "era": 5,
+   "branch": "Kinh tế",
+   "name_vi": "Bảo vệ tinh thể",
+   "kind": "S",
+   "effect_vi": "+5/10/15%",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 25,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 33000,
+      "stone": 27000,
+      "crystal": 3000
+     },
+     "seconds": 57600
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 49500,
+      "stone": 40500,
+      "crystal": 4500
+     },
+     "seconds": 92160
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 74250,
+      "stone": 60750,
+      "crystal": 6750
+     },
+     "seconds": 147456
+    }
+   ]
+  },
+  {
+   "id": "v-r-di-truyen",
+   "era": 5,
+   "branch": "Rồng",
+   "name_vi": "Phân tích di truyền hoàn chỉnh",
+   "kind": "U",
+   "effect_vi": "Hiện genome",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 25,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "food": 82500,
+      "gold": 67500,
+      "crystal": 7500
+     },
+     "seconds": 86400
+    }
+   ]
+  },
+  {
+   "id": "v-r-hang-cho",
+   "era": 5,
+   "branch": "Rồng",
+   "name_vi": "Hàng chờ tiến hóa thêm",
+   "kind": "U",
+   "effect_vi": "+1 hàng chờ",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 25,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "food": 82500,
+      "gold": 67500,
+      "crystal": 7500
+     },
+     "seconds": 86400
+    }
+   ]
+  },
+  {
+   "id": "v-cd-khang-hieu-ung",
+   "era": 5,
+   "branch": "Chiến đấu",
+   "name_vi": "Kháng hiệu ứng",
+   "kind": "S",
+   "effect_vi": "+5/10/15%",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 25,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "gold": 33000,
+      "stone": 27000,
+      "crystal": 3000
+     },
+     "seconds": 57600
+    },
+    {
+     "level": 2,
+     "cost": {
+      "gold": 49500,
+      "stone": 40500,
+      "crystal": 4500
+     },
+     "seconds": 92160
+    },
+    {
+     "level": 3,
+     "cost": {
+      "gold": 74250,
+      "stone": 60750,
+      "crystal": 6750
+     },
+     "seconds": 147456
+    }
+   ]
+  },
+  {
+   "id": "v-cd-boss",
+   "era": 5,
+   "branch": "Chiến đấu",
+   "name_vi": "Thử thách boss nâng cao",
+   "kind": "U",
+   "effect_vi": "Mở boss",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 25,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "gold": 82500,
+      "stone": 67500,
+      "crystal": 7500
+     },
+     "seconds": 86400
+    }
+   ]
+  },
+  {
+   "id": "v-kp-tham-hiem",
+   "era": 5,
+   "branch": "Khám phá",
+   "name_vi": "Thám hiểm cao cấp",
+   "kind": "U",
+   "effect_vi": "Mở thám hiểm",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 25,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 82500,
+      "food": 67500,
+      "crystal": 7500
+     },
+     "seconds": 86400
+    }
+   ]
+  },
+  {
+   "id": "v-kp-van-chuyen",
+   "era": 5,
+   "branch": "Khám phá",
+   "name_vi": "Vận chuyển cao cấp",
+   "kind": "S",
+   "effect_vi": "+5/10/15%",
+   "prerequisite_vi": "preceding era same branch (proposal)",
+   "feature": "P2",
+   "unlock_hq": 25,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 33000,
+      "food": 27000,
+      "crystal": 3000
+     },
+     "seconds": 57600
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 49500,
+      "food": 40500,
+      "crystal": 4500
+     },
+     "seconds": 92160
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 74250,
+      "food": 60750,
+      "crystal": 6750
+     },
+     "seconds": 147456
+    }
+   ]
+  }
+ ]
+}

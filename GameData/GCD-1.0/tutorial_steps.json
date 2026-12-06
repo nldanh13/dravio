@@ -1,0 +1,365 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "TUT_001",
+   "source_step": "0",
+   "fields": [
+    "Hồ sơ khu vực",
+    "0–60 giây",
+    "`vn`: xác thực số điện thoại; dưới 16 tuổi thì phụ huynh xác nhận (D01 chi tiết §3)",
+    "",
+    "`region_ok`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_002",
+   "source_step": "1",
+   "fields": [
+    "Cập đảo",
+    "15 giây",
+    "Xem cảnh thuyền cập bến; có nút bỏ qua sau 3 giây",
+    "Camera lướt qua đảo",
+    "`intro_seen`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_003",
+   "source_step": "2",
+   "fields": [
+    "Chọn mẫu, đặt tên",
+    "20 giây",
+    "Chọn nam hoặc nữ, gõ tên hoặc bấm \"Tên ngẫu nhiên\"",
+    "",
+    "`leader_created`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_004",
+   "source_step": "3",
+   "fields": [
+    "Tìm trứng",
+    "20 giây",
+    "Chạm vào ánh sáng phát ra từ bụi cây. Chỉ có gợi ý trực quan, không có chữ (D02.02)",
+    "Trứng cổ hiện ra",
+    "`egg_found`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_005",
+   "source_step": "4",
+   "fields": [
+    "Mang về tổ",
+    "10 giây",
+    "Kéo trứng vào tổ, hoặc chạm vào tổ",
+    "",
+    "`egg_placed`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_006",
+   "source_step": "5",
+   "fields": [
+    "Ấp",
+    "**7 giây** (D02.05)",
+    "Xem tiến độ",
+    "Vòng tiến độ, trứng rung ở giây 5",
+    "`egg_hatched` (tạo đúng 1 Rồng Mộc)"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_007",
+   "source_step": "6",
+   "fields": [
+    "Rồng Mộc nở",
+    "10 giây",
+    "",
+    "Rồng nói câu đầu tiên",
+    "`dragon_1_id`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_008",
+   "source_step": "7",
+   "fields": [
+    "Xây nông trại",
+    "20 giây",
+    "Chạm vào ô sáng cố định cạnh nhà chính, xác nhận",
+    "Thủ lĩnh và Rồng Mộc cùng xây, **miễn phí, xong ngay** (D02.09–11)",
+    "`farm_1_built`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_009",
+   "source_step": "8",
+   "fields": [
+    "Thu hoạch đầu",
+    "10 giây",
+    "Chạm vào bong bóng thức ăn",
+    "Nông trại tân thủ có sẵn 200 thức ăn trong đệm; số thức ăn trên HUD tăng",
+    "`first_harvest`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_010",
+   "source_step": "9",
+   "fields": [
+    "Cho ăn",
+    "15 giây",
+    "Kéo thức ăn vào Rồng Mộc. Tốn 50 thức ăn",
+    "Rồng lên **cấp 2** ngay, ngoại lệ tân thủ một lần (D20.09); tuổi sinh học không đổi (D02.16)",
+    "`first_feed`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_011",
+   "source_step": "10",
+   "fields": [
+    "Tự do",
+    "",
+    "Thẻ \"Hành trình đầu tiên\" hiện ở góc trái dưới",
+    "",
+    "`tutorial_done`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_012",
+   "source_step": "6",
+   "fields": [
+    "\"Chào! Tớ ngủ lâu quá… Đảo này giờ là nhà của chúng ta!\""
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_013",
+   "source_step": "7",
+   "fields": [
+    "\"Xây nông trại ở đây nhé, tớ phụ một tay!\""
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_014",
+   "source_step": "8",
+   "fields": [
+    "\"Có thức ăn rồi! Nông trại sẽ tự làm thêm khi cậu đi vắng.\""
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_015",
+   "source_step": "9",
+   "fields": [
+    "\"Ngon quá! Tớ thấy khỏe hơn hẳn!\""
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_016",
+   "source_step": "10",
+   "fields": [
+    "\"Đảo còn rộng lắm. Đi khám phá thôi!\""
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_017",
+   "source_step": "1",
+   "fields": [
+    "Thu hoạch nông trại lần 2",
+    "",
+    "Chờ 5 phút (15 thức ăn)",
+    "200 vàng",
+    "9"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_018",
+   "source_step": "2",
+   "fields": [
+    "Lát 5 ô đường và dọn 1 cây đổ",
+    "5 × 10 + 50 vàng",
+    "30 giây",
+    "100 gỗ, 150 vàng (thêm 100 gỗ từ cây đổ)",
+    "11"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_019",
+   "source_step": "3",
+   "fields": [
+    "Xây xưởng gỗ",
+    "150 vàng",
+    "2 phút, dưới ngưỡng miễn phí 5 phút nên xong ngay",
+    "200 đá",
+    "12"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_020",
+   "source_step": "4",
+   "fields": [
+    "Xây mỏ đá",
+    "180 vàng, 50 gỗ",
+    "2 phút, xong ngay",
+    "300 vàng",
+    "13"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_021",
+   "source_step": "5",
+   "fields": [
+    "Gán Rồng Mộc hỗ trợ một dự án xây",
+    "",
+    "",
+    "Trứng thứ hai (loài phổ thông, ngẫu nhiên trong 3 loài thời đại I)",
+    "14"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_022",
+   "source_step": "6",
+   "fields": [
+    "Bắt đầu ấp trứng thứ hai",
+    "",
+    "30 phút, chạy song song (D24.26; chỉ trứng đầu có ngoại lệ 7 giây)",
+    "300 thức ăn",
+    "15"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_023",
+   "source_step": "7",
+   "fields": [
+    "Nâng nhà chính lên cấp 2",
+    "400 vàng, 320 gỗ",
+    "5 phút, xong ngay",
+    "300 vàng, 200 gỗ",
+    "17"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_024",
+   "source_step": "8",
+   "fields": [
+    "Xây kho cơ bản",
+    "200 gỗ, 150 đá",
+    "3 phút, xong ngay",
+    "20 kim cương",
+    "19"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_025",
+   "source_step": "9",
+   "fields": [
+    "Nâng nhà chính lên cấp 3",
+    "528 vàng, 422 gỗ, 317 đá",
+    "10 phút (5 phút cuối miễn phí)",
+    "400 vàng, 300 gỗ",
+    "25"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_026",
+   "source_step": "10",
+   "fields": [
+    "Xây Học viện (mở ở nhà chính 3, D12.49) và nghiên cứu \"Canh tác\" cấp 1 (miễn phí, xong ngay; D12.30)",
+    "400 vàng, 300 gỗ, 200 đá",
+    "5 phút, xong ngay",
+    "**Thợ xây thứ 3**",
+    "30–40"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_027",
+   "source_step": "2",
+   "fields": [
+    "1.750",
+    "1.200",
+    "600",
+    "+200, −50, −50, +150 vàng; +100 +100 gỗ"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_028",
+   "source_step": "4",
+   "fields": [
+    "1.720",
+    "1.150",
+    "800",
+    "−150 −180 +300 vàng; −50 gỗ; +200 đá"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_029",
+   "source_step": "7",
+   "fields": [
+    "1.620",
+    "1.030",
+    "800",
+    "−400 +300 vàng; −320 +200 gỗ"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_030",
+   "source_step": "8",
+   "fields": [
+    "1.620",
+    "830",
+    "650",
+    "−200 gỗ; −150 đá"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_031",
+   "source_step": "9",
+   "fields": [
+    "1.492",
+    "708",
+    "333",
+    "−528 +400 vàng; −422 +300 gỗ; −317 đá"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  },
+  {
+   "id": "TUT_032",
+   "source_step": "10",
+   "fields": [
+    "1.092",
+    "408",
+    "133",
+    "−400 vàng; −300 gỗ; −200 đá"
+   ],
+   "source": "D02-Tutorial-Detail; original column order"
+  }
+ ]
+}

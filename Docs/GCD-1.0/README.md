@@ -1,0 +1,47 @@
+# GCD 1.0 — baseline nội dung Dravio
+
+Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`. GDD và các DIR đã chốt ưu tiên tuyệt đối. Đây là bản đề xuất có số liệu, **không phải cấu hình production hoặc cân bằng đã xác nhận**. Không sửa GDD, Unity, schema Supabase. P2–P4 tắt khi phát hành P1; DIR.09–12 là đề xuất cần xác nhận riêng. Mọi ID nội dung ổn định, tên tiếng Việt không dùng làm khóa; JSON có đơn vị trong tên trường, giá số nguyên, server quyết định thưởng.
+
+## 30 nhóm
+
+| ID | Nhóm | Catalog | Số bản ghi |
+|---|---|---|---|
+| C01 | Họ và loài rồng | [families](../../GameData/GCD-1.0/families.json), [dragons](../../GameData/GCD-1.0/dragons.json) | 6 / 30 |
+| C02 | Hình thái giải phẫu | [families](../../GameData/GCD-1.0/families.json), [dragons](../../GameData/GCD-1.0/dragons.json), [art_assets](../../GameData/GCD-1.0/art_assets.json) | 6 / 30 / 282 |
+| C03 | Chỉ số rồng | [dragons](../../GameData/GCD-1.0/dragons.json), [progression_rules](../../GameData/GCD-1.0/progression_rules.json) | 30 / config |
+| C04 | Genome allele | [genetics](../../GameData/GCD-1.0/genetics.json) | 23 |
+| C05 | Lai tạo | [breeding](../../GameData/GCD-1.0/breeding.json) | 90 |
+| C06 | Tiến hóa | [evolutions](../../GameData/GCD-1.0/evolutions.json) | 180 |
+| C07 | Nguyên tố | [elements](../../GameData/GCD-1.0/elements.json), [statuses](../../GameData/GCD-1.0/statuses.json) | 9 / 9 |
+| C08 | Kỹ năng | [skills](../../GameData/GCD-1.0/skills.json) | 60 |
+| C09 | Công trình | [buildings](../../GameData/GCD-1.0/buildings.json) | 17 |
+| C10 | Từng cấp | [hq_levels](../../GameData/GCD-1.0/hq_levels.json), [building_levels](../../GameData/GCD-1.0/building_levels.json) | 25 / 376 |
+| C11 | Chuyên môn | [specializations](../../GameData/GCD-1.0/specializations.json) | 10 |
+| C12 | Tài nguyên | [resources](../../GameData/GCD-1.0/resources.json) | 6 |
+| C13 | Vật phẩm | [items](../../GameData/GCD-1.0/items.json) | 80 |
+| C14 | Trang bị | [equipment](../../GameData/GCD-1.0/equipment.json) | 40 |
+| C15 | Chế tạo | [recipes](../../GameData/GCD-1.0/recipes.json) | 41 |
+| C16 | Nghiên cứu | [research](../../GameData/GCD-1.0/research.json) | 49 |
+| C17 | Hiệu ứng chiến đấu | [statuses](../../GameData/GCD-1.0/statuses.json), [combat_rules](../../GameData/GCD-1.0/combat_rules.json) | 9 / config |
+| C18 | Kẻ địch | [enemies](../../GameData/GCD-1.0/enemies.json) | 25 |
+| C19 | Boss | [enemies](../../GameData/GCD-1.0/enemies.json) | 25 |
+| C20 | PvE | [pve_stages](../../GameData/GCD-1.0/pve_stages.json) | 20 |
+| C21 | Địa điểm | [world_locations](../../GameData/GCD-1.0/world_locations.json) | 20 |
+| C22 | Tân thủ | [tutorial_steps](../../GameData/GCD-1.0/tutorial_steps.json) | 32 |
+| C23 | Nhiệm vụ | [quests](../../GameData/GCD-1.0/quests.json), [reward_tables](../../GameData/GCD-1.0/reward_tables.json) | 100 / 3 |
+| C24 | Thành tựu | [achievements](../../GameData/GCD-1.0/achievements.json) | 50 |
+| C25 | Phần thưởng | [reward_tables](../../GameData/GCD-1.0/reward_tables.json), [pve_stages](../../GameData/GCD-1.0/pve_stages.json) | 3 / 20 |
+| C26 | Trang trí | [decorations](../../GameData/GCD-1.0/decorations.json) | 30 |
+| C27 | Giao diện | [ui_screens](../../GameData/GCD-1.0/ui_screens.json) | 13 |
+| C28 | Asset 3D | [art_assets](../../GameData/GCD-1.0/art_assets.json) | 282 |
+| C29 | Animation VFX SFX | [audio_vfx](../../GameData/GCD-1.0/audio_vfx.json) | 24 |
+| C30 | Cân bằng | [validation](../../GameData/GCD-1.0/validation.json), [progression_rules](../../GameData/GCD-1.0/progression_rules.json) | config / config |
+
+## Đọc trước khi triển khai
+
+- [Nghiên cứu người chơi](RESEARCH.md)
+- [Kiểm tra, giới hạn và bước tiếp theo](VALIDATION.md)
+- Hai bậc mỗi cấp công trình và giá HQ cuối game giữ theo bảng baseline mới; đây vẫn là đề xuất DIR.09/10. Bảng building_levels lưu giá mỗi bậc; công trình có sẵn và nông trại đầu miễn phí theo tutorial. Không dùng giá nâng #2 nếu chưa áp giảm 30% GDD.
+- Trứng là thực thể riêng, không phải tiền tệ hay vật phẩm stack; không tự tạo rồng khi hết chỗ. Nhận trứng từ quest/PvE phải atomic, có kho chờ.
+- Thống kê rồng từ D05 vai trò, độ hiếm cá thể độc lập loài; không thêm nguyên tố mới. Kỹ năng không khóa nguyên tố, không đổi khi tiến hóa. Không chết; cấp/tuổi độc lập. Không tạo tài sản 3D thực trong đợt này.
+- Dữ liệu kỹ năng dùng nhóm hiệu ứng, không mặc định đây là các skill đã cân bằng. Các khóa nguồn tổng quát phải được chi tiết hóa trước khi import. Không suy diễn dữ liệu thiếu thành giá trị mặc định server.

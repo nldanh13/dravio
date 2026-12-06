@@ -1,0 +1,68 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "DAILY",
+   "feature": "P1",
+   "reset": "UTC day",
+   "tasks": [
+    {
+     "trigger": "collect_any",
+     "threshold": 3
+    },
+    {
+     "trigger": "feed_food",
+     "threshold": 100
+    },
+    {
+     "trigger": "build_steps_or_pve_win",
+     "threshold": 1
+    }
+   ],
+   "claim_all": {
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ],
+    "gold": 100
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "WEEKLY",
+   "feature": "P1",
+   "reset": "UTC Monday",
+   "trigger": "daily_complete",
+   "threshold": 5,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 5
+     }
+    ]
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "TOWER",
+   "feature": "proposal_DIR12",
+   "strength_multiplier_per_floor": 1.05,
+   "mechanic_every_floors": 10,
+   "rewarded_floors_daily_cap": 3,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_006",
+      "qty": 1
+     }
+    ],
+    "gold": 100
+   }
+  }
+ ]
+}

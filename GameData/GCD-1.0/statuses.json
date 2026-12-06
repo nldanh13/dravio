@@ -1,0 +1,97 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "STS_001",
+   "name_vi": "Bỏng",
+   "effect": "damage_max_hp_per_second",
+   "value": 2,
+   "duration_seconds": 3,
+   "proc_percent": 15,
+   "stack_rule": "refresh_no_magnitude_stack",
+   "source": "D09-Detail; stack policy proposal"
+  },
+  {
+   "id": "STS_002",
+   "name_vi": "Trói",
+   "effect": "root",
+   "value": 1,
+   "duration_seconds": 1,
+   "proc_percent": 10,
+   "stack_rule": "refresh_no_magnitude_stack",
+   "source": "D09-Detail; stack policy proposal"
+  },
+  {
+   "id": "STS_003",
+   "name_vi": "Nặng nề",
+   "effect": "move_speed_percent",
+   "value": -20,
+   "duration_seconds": 2,
+   "proc_percent": 12,
+   "stack_rule": "refresh_no_magnitude_stack",
+   "source": "D09-Detail; stack policy proposal"
+  },
+  {
+   "id": "STS_004",
+   "name_vi": "Tê",
+   "effect": "interrupt",
+   "value": 1,
+   "duration_seconds": 0,
+   "proc_percent": 10,
+   "stack_rule": "refresh_no_magnitude_stack",
+   "source": "D09-Detail; stack policy proposal"
+  },
+  {
+   "id": "STS_005",
+   "name_vi": "Ướt",
+   "effect": "move_speed_percent",
+   "value": -10,
+   "duration_seconds": 4,
+   "proc_percent": 20,
+   "stack_rule": "refresh_no_magnitude_stack",
+   "source": "D09-Detail; stack policy proposal"
+  },
+  {
+   "id": "STS_006",
+   "name_vi": "Lạnh",
+   "effect": "attack_speed_percent",
+   "value": -25,
+   "duration_seconds": 3,
+   "proc_percent": 15,
+   "stack_rule": "refresh_no_magnitude_stack",
+   "source": "D09-Detail; stack policy proposal"
+  },
+  {
+   "id": "STS_007",
+   "name_vi": "Đẩy lùi",
+   "effect": "knockback_tiles",
+   "value": 1,
+   "duration_seconds": 0,
+   "proc_percent": 12,
+   "stack_rule": "refresh_no_magnitude_stack",
+   "source": "D09-Detail; stack policy proposal"
+  },
+  {
+   "id": "STS_008",
+   "name_vi": "Chói",
+   "effect": "miss_chance_pp",
+   "value": 15,
+   "duration_seconds": 3,
+   "proc_percent": 12,
+   "stack_rule": "refresh_no_magnitude_stack",
+   "source": "D09-Detail; stack policy proposal"
+  },
+  {
+   "id": "STS_009",
+   "name_vi": "Suy yếu",
+   "effect": "attack_percent",
+   "value": -10,
+   "duration_seconds": 4,
+   "proc_percent": 12,
+   "stack_rule": "refresh_no_magnitude_stack",
+   "source": "D09-Detail; stack policy proposal"
+  }
+ ]
+}

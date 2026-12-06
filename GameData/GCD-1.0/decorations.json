@@ -1,0 +1,457 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "DEC_001",
+   "name_vi": "Hoa Mộc",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 50
+   },
+   "unlock_hq": 1,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_001",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_002",
+   "name_vi": "Cây Mộc",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 50
+   },
+   "unlock_hq": 1,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_002",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_003",
+   "name_vi": "Đèn Mộc",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 50
+   },
+   "unlock_hq": 1,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_003",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_004",
+   "name_vi": "Tượng Mộc",
+   "footprint": [
+    2,
+    2
+   ],
+   "cost": {
+    "gold": 50
+   },
+   "unlock_hq": 1,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_004",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_005",
+   "name_vi": "Cờ Mộc",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 50
+   },
+   "unlock_hq": 1,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_005",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_006",
+   "name_vi": "Đá cảnh Mộc",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 50
+   },
+   "unlock_hq": 1,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_006",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_007",
+   "name_vi": "Hoa Sông",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "unlock_hq": 2,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_007",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_008",
+   "name_vi": "Cây Sông",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "unlock_hq": 2,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_008",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_009",
+   "name_vi": "Đèn Sông",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "unlock_hq": 2,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_009",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_010",
+   "name_vi": "Tượng Sông",
+   "footprint": [
+    2,
+    2
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "unlock_hq": 2,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_010",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_011",
+   "name_vi": "Cờ Sông",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "unlock_hq": 2,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_011",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_012",
+   "name_vi": "Đá cảnh Sông",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "unlock_hq": 2,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_012",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_013",
+   "name_vi": "Hoa Núi",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 150
+   },
+   "unlock_hq": 3,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_013",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_014",
+   "name_vi": "Cây Núi",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 150
+   },
+   "unlock_hq": 3,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_014",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_015",
+   "name_vi": "Đèn Núi",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 150
+   },
+   "unlock_hq": 3,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_015",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_016",
+   "name_vi": "Tượng Núi",
+   "footprint": [
+    2,
+    2
+   ],
+   "cost": {
+    "gold": 150
+   },
+   "unlock_hq": 3,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_016",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_017",
+   "name_vi": "Cờ Núi",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 150
+   },
+   "unlock_hq": 3,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_017",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_018",
+   "name_vi": "Đá cảnh Núi",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 150
+   },
+   "unlock_hq": 3,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_018",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_019",
+   "name_vi": "Hoa Gió",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 200
+   },
+   "unlock_hq": 4,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_019",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_020",
+   "name_vi": "Cây Gió",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 200
+   },
+   "unlock_hq": 4,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_020",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_021",
+   "name_vi": "Đèn Gió",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 200
+   },
+   "unlock_hq": 4,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_021",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_022",
+   "name_vi": "Tượng Gió",
+   "footprint": [
+    2,
+    2
+   ],
+   "cost": {
+    "gold": 200
+   },
+   "unlock_hq": 4,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_022",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_023",
+   "name_vi": "Cờ Gió",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 200
+   },
+   "unlock_hq": 4,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_023",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_024",
+   "name_vi": "Đá cảnh Gió",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 200
+   },
+   "unlock_hq": 4,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_024",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_025",
+   "name_vi": "Hoa Sương",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 250
+   },
+   "unlock_hq": 5,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_025",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_026",
+   "name_vi": "Cây Sương",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 250
+   },
+   "unlock_hq": 5,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_026",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_027",
+   "name_vi": "Đèn Sương",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 250
+   },
+   "unlock_hq": 5,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_027",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_028",
+   "name_vi": "Tượng Sương",
+   "footprint": [
+    2,
+    2
+   ],
+   "cost": {
+    "gold": 250
+   },
+   "unlock_hq": 5,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_028",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_029",
+   "name_vi": "Cờ Sương",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 250
+   },
+   "unlock_hq": 5,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_029",
+   "feature": "P4"
+  },
+  {
+   "id": "DEC_030",
+   "name_vi": "Đá cảnh Sương",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 250
+   },
+   "unlock_hq": 5,
+   "stats_effect": 0,
+   "asset_key": "decor/DEC_030",
+   "feature": "P4"
+  }
+ ]
+}
