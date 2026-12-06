@@ -33,7 +33,7 @@ Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`.
 | C21 | Địa điểm | [world_locations](../../GameData/GCD-1.0/world_locations.json) | 20 |
 | C22 | Tân thủ | [tutorial_steps](../../GameData/GCD-1.0/tutorial_steps.json) | 21 |
 | C23 | Nhiệm vụ | [quests](../../GameData/GCD-1.0/quests.json), [reward_tables](../../GameData/GCD-1.0/reward_tables.json) | 100 / 18 |
-| C24 | Thành tựu | [achievements](../../GameData/GCD-1.0/achievements.json) | 50 |
+| C24 | Thành tựu | [achievements](../../GameData/GCD-1.0/achievements.json) | 53 |
 | C25 | Phần thưởng | [reward_tables](../../GameData/GCD-1.0/reward_tables.json), [pve_stages](../../GameData/GCD-1.0/pve_stages.json) | 18 / 20 |
 | C26 | Trang trí | [decorations](../../GameData/GCD-1.0/decorations.json) | 30 |
 | C27 | Giao diện | [ui_screens](../../GameData/GCD-1.0/ui_screens.json) | 41 (30 gốc + 11 chat; 40 UX bổ sung ở catalog riêng) |

@@ -26,3 +26,14 @@ while (event !== 'tutorial_done') {
 }
 assert.equal(visited.size, mandatory.length, 'Unreachable mandatory step');
 assert(!steps.some(row => row.id === 'TUT_026'), 'Deferred P2 journey entered P1');
+
+const scrolls = data('items').filter(item => item.feature === 'P1' && item.kind === 'skill_scroll');
+const skills = data('skills');
+for (const scroll of scrolls) {
+  assert.equal(skills.filter(skill => skill.learn_scroll_id === scroll.id).length, 1, scroll.id);
+}
+const events = new Set(data('progress_event_rules').map(row => row.id));
+for (const achievement of data('achievements')) {
+  assert(events.has(achievement.progress_event_id), achievement.id);
+  assert.equal(achievement.claim_rule.entitlement_key, 'uid:' + achievement.id);
+}

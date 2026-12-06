@@ -1452,6 +1452,78 @@
     "overflow_to_inbox": true
    },
    "title_effect": "cosmetic_only"
+  },
+  {
+   "id": "ACH_051",
+   "name_vi": "Dấu ấn đầu tiên",
+   "trigger": "bred_mutation_discovered",
+   "threshold": 1,
+   "title": "Dấu ấn đầu tiên",
+   "reward": {
+    "leader_xp": 0,
+    "items": []
+   },
+   "claim_once": true,
+   "combat_buff": 0,
+   "description_vi": "Khám phá một đột biến biểu hiện ở con rồng do mình lai.",
+   "progress_event_id": "bred_mutation_discovered",
+   "previous_milestone_id": null,
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_051",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
+  },
+  {
+   "id": "ACH_052",
+   "name_vi": "Toàn đội trở về",
+   "trigger": "boss_flawless_win",
+   "threshold": 1,
+   "title": "Toàn đội trở về",
+   "reward": {
+    "leader_xp": 0,
+    "items": []
+   },
+   "claim_once": true,
+   "combat_buff": 0,
+   "description_vi": "Thắng trận boss mà không rồng nào trong đội xuất phát bị hạ.",
+   "progress_event_id": "boss_flawless_win",
+   "previous_milestone_id": null,
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_052",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
+  },
+  {
+   "id": "ACH_053",
+   "name_vi": "Trọn một họ rồng",
+   "trigger": "family_collection_complete",
+   "threshold": 1,
+   "title": "Trọn một họ rồng",
+   "reward": {
+    "leader_xp": 0,
+    "items": []
+   },
+   "claim_once": true,
+   "combat_buff": 0,
+   "description_vi": "Khám phá đủ mọi loài mục tiêu của một họ trong Codex.",
+   "progress_event_id": "family_collection_complete",
+   "previous_milestone_id": null,
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_053",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   }
  ]
 }

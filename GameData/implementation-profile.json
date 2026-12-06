@@ -41,7 +41,7 @@
     {
       "path": "GameData/GCD-1.0/achievements.json",
       "role": "baseline",
-      "git_blob_sha": "50eceb3b6e9f3cef660e1d788979f8ff5f980102"
+      "git_blob_sha": "d44412f39ff0a7e54f2de4d9ea0656e78b092a25"
     },
     {
       "path": "GameData/GCD-1.0/alliance_bosses.json",
@@ -376,7 +376,7 @@
     {
       "path": "GameData/GCD-1.0/progress_event_rules.json",
       "role": "baseline",
-      "git_blob_sha": "4564c5943c1dc1b039fb350684d57101ece74058"
+      "git_blob_sha": "58340c25b7ddd4bb62f2c4cde7e029e66c634039"
     },
     {
       "path": "GameData/GCD-1.0/progression_rules.json",
@@ -551,7 +551,7 @@
     {
       "path": "GameData/GCD-1.0/ux_specs.json",
       "role": "contract",
-      "git_blob_sha": "8d9ec74259c666d13938af0c42a26b133f40bf73"
+      "git_blob_sha": "4603ad6a1ff819bf2c296a5e7843b8ec8a27e8b9"
     },
     {
       "path": "GameData/GCD-1.0/validation.json",
