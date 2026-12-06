@@ -31,3 +31,8 @@
 
 ## 5. Cửa hàng
 Mỗi ngôn ngữ có tên, mô tả, ảnh có chữ đã dịch, và từ khóa riêng ([phát hành](LAUNCH_PLAN.md)).
+
+
+## Đặc tả ngôn ngữ đa quốc gia
+
+Xem [L10N 1.0 — Ngôn ngữ đa quốc gia](LOCALIZATION-MULTILINGUAL.md): 18 locale đề xuất, chọn ngôn ngữ, fallback, pack/key, glossary, font/RTL, chat/region, QA và gate. Giữ Việt/Anh ở phạm vi nền, chưa kích hoạt ngôn ngữ khác.
