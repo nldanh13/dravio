@@ -4,7 +4,7 @@
 
 **Nguyên tắc gốc**
 1. **Animation không quyết định kết quả.** Máy chủ tính sinh học, sản xuất, tiến hóa và trọn trận (D06.50, DIR.01, D20.22). Unity chỉ trình bày; tắt hoặc bỏ qua animation không đổi gì.
-2. **Ít rig, nhiều tái dùng.** 6 rig rồng theo họ (ART_BIBLE §2) dùng chung cho 30 loài và 210 biến thể tiến hóa (D08.12–13). Địch dùng lại rig rồng cộng 3 rig địch đề xuất.
+2. **Ít rig, nhiều tái dùng.** 6 rig rồng theo họ (ART_BIBLE §2) dùng chung cho 30 loài và 210 biến thể tiến hóa (D08.12–13). Địch dùng lại rig rồng cộng 3 rig địch riêng (đã chốt AN.Q1).
 3. **Sinh bằng code.** Keyframe tạo bằng script Blender Python từ thư viện chuyển động tham số (PRODUCTION_PLAN §3), nên đổi nhịp, biên độ, trọng lượng chỉ là đổi số.
 4. **Đọc được trên màn hình nhỏ.** Tư thế rõ, đà chuẩn bị (anticipation) rõ, ít rung lắc nhỏ. Telegraph không bao giờ chỉ dựa vào animation (D21, D13.26).
 5. **Vừa máy yếu.** CPU animation ≤ 5 ms/khung, xương ≤ 40/20/10 theo LOD, bộ nhớ animation ≤ 40 MB (D21-Detail §7).
@@ -24,6 +24,6 @@
 ## Cần Duy Anh chốt
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
-| AN.Q1 | Thêm 3 rig địch (côn trùng nhiều chân, golem, linh thể) hay chỉ dùng lại rig rồng | Thêm 3 rig: bọ/cua/nhện và golem gắn lên rig rồng sẽ sai dáng, khó đọc |
+| AN.Q1 | Thêm 3 rig địch (côn trùng nhiều chân, golem, linh thể) hay chỉ dùng lại rig rồng | **Đã chốt 2026-12-06: thêm 3 rig** (Duy Anh chọn) |
 | AN.Q2 | Làm 3 clip mở rộng (vui, mệt, chiến thắng) trong P1 hay để sau | Làm trong P1: tổng thêm khoảng 1 MB, giúp đảo "sống" theo D06 |
 | AN.Q3 | Dực long bay, Hải long bơi trên đảo | Bản đầu chỉ đi bộ; bay/bơi là clip bổ sung sau P1, cần vùng nước và đường bay trong D03 |

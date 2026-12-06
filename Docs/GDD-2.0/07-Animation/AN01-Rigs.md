@@ -11,9 +11,9 @@
 | `SRP` | `serpentine` | Xà long (5 loài), rắn | 18 | 10 | 6 | Thân uốn chữ S, sóng chạy dọc thân |
 | `FBP` | `feathered_biped` | Vũ long (5 loài), chim | 25 | 14 | 8 | Đứng hai chân, đầu gật theo bước |
 | `AQD` | `aquatic_quadruped` | Hải long (5 loài), cá sấu | 23 | 13 | 8 | Thân thuôn, đuôi chèo, vây làm chân |
-| `ARP` | `arthropod` (đề xuất, AN.Q1) | Bọ, cua, nhện, Vua Bọ | 18 | 12 | 6 | Nhiều chân, thân cứng, đi lạch bạch |
-| `GLM` | `golem_biped` (đề xuất, AN.Q1) | Golem, hộ vệ đá, Hộ Thần Đảo | 17 | 11 | 7 | Người đá hai tay, nặng |
-| `SPR` | `spirit_float` (đề xuất, AN.Q1) | Hồn sương, bóng đêm, linh thú gió | 6 | 4 | 2 | Lơ lửng, chuyển động chủ yếu procedural |
+| `ARP` | `arthropod` (chốt AN.Q1) | Bọ, cua, nhện, Vua Bọ | 18 | 12 | 6 | Nhiều chân, thân cứng, đi lạch bạch |
+| `GLM` | `golem_biped` (chốt AN.Q1) | Golem, hộ vệ đá, Hộ Thần Đảo | 17 | 11 | 7 | Người đá hai tay, nặng |
+| `SPR` | `spirit_float` (chốt AN.Q1) | Hồn sương, bóng đêm, linh thú gió | 6 | 4 | 2 | Lơ lửng, chuyển động chủ yếu procedural |
 
 ## 2. Cây xương
 Tên xương viết thường, gạch dưới, hậu tố `_l`/`_r`. Mọi rig có `root` ở mặt đất (không biến dạng, chỉ để đặt vị trí) và `pelvis` là gốc biến dạng.

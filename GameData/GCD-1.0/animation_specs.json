@@ -143,7 +143,7 @@
    {
     "code": "ARP",
     "rig": "arthropod",
-    "kind": "enemy_proposal",
+    "kind": "enemy",
     "bones_by_lod": [
      18,
      12,
@@ -164,7 +164,7 @@
    {
     "code": "GLM",
     "rig": "golem_biped",
-    "kind": "enemy_proposal",
+    "kind": "enemy",
     "bones_by_lod": [
      17,
      11,
@@ -185,7 +185,7 @@
    {
     "code": "SPR",
     "rig": "spirit_float",
-    "kind": "enemy_proposal",
+    "kind": "enemy",
     "bones_by_lod": [
      6,
      4,
@@ -528,7 +528,6 @@
    ]
   },
   "open_questions": [
-   "AN.Q1 enemy rigs ARP/GLM/SPR",
    "AN.Q2 extension clips happy/tired/victory",
    "AN.Q3 fly/swim on island"
   ]

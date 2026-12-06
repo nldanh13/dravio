@@ -100,7 +100,7 @@ Quy tắc: keyframe ở 30 fps; mọi marker làm tròn về bội số 0,1 s; c
 | A0 | Thư viện `motion.py`, rig `QWL`, 10 clip lõi cho Rồng Mộc (tiền sản xuất, PRODUCTION_PLAN §2) | Duy Anh duyệt cảm giác; cảnh mẫu đạt ngân sách trên máy thấp |
 | A1 | 5 rig rồng còn lại + 10 clip lõi | Silhouette và tiếp đất đúng cả 6 họ |
 | A2 | Clip mở rộng (nếu AN.Q2 chọn), state machine đảo, lớp procedural | Đảo 40 rồng 30 phút đạt D21 |
-| A3 | Rig địch (nếu AN.Q1 chọn), clip chiến đấu, telegraph boss, VFX theo mẫu | Phát lại 20 màn PvE đúng tick ở 1×/2×/4× |
+| A3 | 3 rig địch (AN.Q1 đã chốt), clip chiến đấu, telegraph boss, VFX theo mẫu | Phát lại 20 màn PvE đúng tick ở 1×/2×/4× |
 | A4 | Chuỗi ấp nở, tiến hóa, lớn lên | Tân thủ: trứng nở trong ≤ 90 s từ lúc mở app (D02-Detail) |
 
 Mỗi bước là một PR nhỏ theo PRODUCTION_PLAN §5.
