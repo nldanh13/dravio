@@ -1,0 +1,7270 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "BLD_002_01",
+   "building_id": "BLD_002",
+   "level": 1,
+   "min_hq": 1,
+   "steps": 1,
+   "cost_each_step": {},
+   "seconds_each_step": 0,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_01",
+   "building_id": "BLD_003",
+   "level": 1,
+   "min_hq": 1,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 150,
+    "food": 150
+   },
+   "seconds_each_step": 120,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_02",
+   "building_id": "BLD_003",
+   "level": 2,
+   "min_hq": 2,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 108,
+    "food": 108
+   },
+   "seconds_each_step": 150,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_03",
+   "building_id": "BLD_003",
+   "level": 3,
+   "min_hq": 3,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 143,
+    "food": 143
+   },
+   "seconds_each_step": 188,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_04",
+   "building_id": "BLD_003",
+   "level": 4,
+   "min_hq": 4,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 189,
+    "food": 189
+   },
+   "seconds_each_step": 235,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_05",
+   "building_id": "BLD_003",
+   "level": 5,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 250,
+    "food": 250
+   },
+   "seconds_each_step": 293,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_06",
+   "building_id": "BLD_003",
+   "level": 6,
+   "min_hq": 6,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 330,
+    "food": 330
+   },
+   "seconds_each_step": 576,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_07",
+   "building_id": "BLD_003",
+   "level": 7,
+   "min_hq": 7,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 436,
+    "food": 436
+   },
+   "seconds_each_step": 1152,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_08",
+   "building_id": "BLD_003",
+   "level": 8,
+   "min_hq": 8,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 576,
+    "food": 576
+   },
+   "seconds_each_step": 1728,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_09",
+   "building_id": "BLD_003",
+   "level": 9,
+   "min_hq": 9,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 760,
+    "food": 760
+   },
+   "seconds_each_step": 2304,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_10",
+   "building_id": "BLD_003",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1003,
+    "food": 1003
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_11",
+   "building_id": "BLD_003",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1324,
+    "food": 1324
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_12",
+   "building_id": "BLD_003",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1748,
+    "food": 1748
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_13",
+   "building_id": "BLD_003",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2308,
+    "food": 2308
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_14",
+   "building_id": "BLD_003",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3047,
+    "food": 3047
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_15",
+   "building_id": "BLD_003",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 4022,
+    "food": 4022
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_16",
+   "building_id": "BLD_003",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 5309,
+    "food": 5309
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_17",
+   "building_id": "BLD_003",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 7008,
+    "food": 7008
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_18",
+   "building_id": "BLD_003",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 9251,
+    "food": 9251
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_19",
+   "building_id": "BLD_003",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 12211,
+    "food": 12211
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_20",
+   "building_id": "BLD_003",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 16119,
+    "food": 16119
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_21",
+   "building_id": "BLD_003",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 21278,
+    "food": 21278
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_22",
+   "building_id": "BLD_003",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 28087,
+    "food": 28087
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_23",
+   "building_id": "BLD_003",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 37074,
+    "food": 37074
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_24",
+   "building_id": "BLD_003",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 48938,
+    "food": 48938
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_003_25",
+   "building_id": "BLD_003",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 64599,
+    "food": 64599
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_01",
+   "building_id": "BLD_004",
+   "level": 1,
+   "min_hq": 1,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 200
+   },
+   "seconds_each_step": 120,
+   "rate_per_hour": 180,
+   "buffer_hours": 8,
+   "capacity": 1440,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_02",
+   "building_id": "BLD_004",
+   "level": 2,
+   "min_hq": 2,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 145
+   },
+   "seconds_each_step": 150,
+   "rate_per_hour": 212,
+   "buffer_hours": 8.4,
+   "capacity": 1780,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_03",
+   "building_id": "BLD_004",
+   "level": 3,
+   "min_hq": 3,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 191
+   },
+   "seconds_each_step": 188,
+   "rate_per_hour": 250,
+   "buffer_hours": 8.8,
+   "capacity": 2200,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_04",
+   "building_id": "BLD_004",
+   "level": 4,
+   "min_hq": 4,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 252
+   },
+   "seconds_each_step": 235,
+   "rate_per_hour": 295,
+   "buffer_hours": 9.2,
+   "capacity": 2714,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_05",
+   "building_id": "BLD_004",
+   "level": 5,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 333
+   },
+   "seconds_each_step": 293,
+   "rate_per_hour": 348,
+   "buffer_hours": 9.6,
+   "capacity": 3340,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_06",
+   "building_id": "BLD_004",
+   "level": 6,
+   "min_hq": 6,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 440
+   },
+   "seconds_each_step": 576,
+   "rate_per_hour": 411,
+   "buffer_hours": 10,
+   "capacity": 4110,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_07",
+   "building_id": "BLD_004",
+   "level": 7,
+   "min_hq": 7,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 581
+   },
+   "seconds_each_step": 1152,
+   "rate_per_hour": 485,
+   "buffer_hours": 10.4,
+   "capacity": 5044,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_08",
+   "building_id": "BLD_004",
+   "level": 8,
+   "min_hq": 8,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 768
+   },
+   "seconds_each_step": 1728,
+   "rate_per_hour": 573,
+   "buffer_hours": 10.8,
+   "capacity": 6188,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_09",
+   "building_id": "BLD_004",
+   "level": 9,
+   "min_hq": 9,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1013
+   },
+   "seconds_each_step": 2304,
+   "rate_per_hour": 676,
+   "buffer_hours": 11.2,
+   "capacity": 7571,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_10",
+   "building_id": "BLD_004",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1338
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 798,
+   "buffer_hours": 11.6,
+   "capacity": 9256,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_11",
+   "building_id": "BLD_004",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1766
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 942,
+   "buffer_hours": 12,
+   "capacity": 11304,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_12",
+   "building_id": "BLD_004",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2331
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 1111,
+   "buffer_hours": 12.4,
+   "capacity": 13776,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_13",
+   "building_id": "BLD_004",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3078
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 1311,
+   "buffer_hours": 12.8,
+   "capacity": 16780,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_14",
+   "building_id": "BLD_004",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 4063
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 1547,
+   "buffer_hours": 13.2,
+   "capacity": 20420,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_15",
+   "building_id": "BLD_004",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 5363
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 1826,
+   "buffer_hours": 13.6,
+   "capacity": 24833,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_16",
+   "building_id": "BLD_004",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 7079
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 2155,
+   "buffer_hours": 14,
+   "capacity": 30170,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_17",
+   "building_id": "BLD_004",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 9344
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 2543,
+   "buffer_hours": 14.4,
+   "capacity": 36619,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_18",
+   "building_id": "BLD_004",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 12335
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 3001,
+   "buffer_hours": 14.8,
+   "capacity": 44414,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_19",
+   "building_id": "BLD_004",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 16282
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 3541,
+   "buffer_hours": 15.2,
+   "capacity": 53823,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_20",
+   "building_id": "BLD_004",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 21493
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 4178,
+   "buffer_hours": 15.6,
+   "capacity": 65176,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_21",
+   "building_id": "BLD_004",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 28370
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 4930,
+   "buffer_hours": 16,
+   "capacity": 78880,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_22",
+   "building_id": "BLD_004",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 37449
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 5818,
+   "buffer_hours": 16.4,
+   "capacity": 95415,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_23",
+   "building_id": "BLD_004",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 49433
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 6865,
+   "buffer_hours": 16.8,
+   "capacity": 115332,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_24",
+   "building_id": "BLD_004",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 65251
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 8101,
+   "buffer_hours": 17.2,
+   "capacity": 139337,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_004_25",
+   "building_id": "BLD_004",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 86132
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 9559,
+   "buffer_hours": 17.6,
+   "capacity": 168238,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_01",
+   "building_id": "BLD_005",
+   "level": 1,
+   "min_hq": 1,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 150
+   },
+   "seconds_each_step": 120,
+   "rate_per_hour": 100,
+   "buffer_hours": 8,
+   "capacity": 800,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_02",
+   "building_id": "BLD_005",
+   "level": 2,
+   "min_hq": 2,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 108
+   },
+   "seconds_each_step": 150,
+   "rate_per_hour": 118,
+   "buffer_hours": 8.4,
+   "capacity": 991,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_03",
+   "building_id": "BLD_005",
+   "level": 3,
+   "min_hq": 3,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 143
+   },
+   "seconds_each_step": 188,
+   "rate_per_hour": 139,
+   "buffer_hours": 8.8,
+   "capacity": 1223,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_04",
+   "building_id": "BLD_005",
+   "level": 4,
+   "min_hq": 4,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 189
+   },
+   "seconds_each_step": 235,
+   "rate_per_hour": 164,
+   "buffer_hours": 9.2,
+   "capacity": 1508,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_05",
+   "building_id": "BLD_005",
+   "level": 5,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 250
+   },
+   "seconds_each_step": 293,
+   "rate_per_hour": 193,
+   "buffer_hours": 9.6,
+   "capacity": 1852,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_06",
+   "building_id": "BLD_005",
+   "level": 6,
+   "min_hq": 6,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 330
+   },
+   "seconds_each_step": 576,
+   "rate_per_hour": 228,
+   "buffer_hours": 10,
+   "capacity": 2280,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_07",
+   "building_id": "BLD_005",
+   "level": 7,
+   "min_hq": 7,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 436
+   },
+   "seconds_each_step": 1152,
+   "rate_per_hour": 269,
+   "buffer_hours": 10.4,
+   "capacity": 2797,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_08",
+   "building_id": "BLD_005",
+   "level": 8,
+   "min_hq": 8,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 576
+   },
+   "seconds_each_step": 1728,
+   "rate_per_hour": 318,
+   "buffer_hours": 10.8,
+   "capacity": 3434,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_09",
+   "building_id": "BLD_005",
+   "level": 9,
+   "min_hq": 9,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 760
+   },
+   "seconds_each_step": 2304,
+   "rate_per_hour": 375,
+   "buffer_hours": 11.2,
+   "capacity": 4200,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_10",
+   "building_id": "BLD_005",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1003
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 443,
+   "buffer_hours": 11.6,
+   "capacity": 5138,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_11",
+   "building_id": "BLD_005",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1324
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 523,
+   "buffer_hours": 12,
+   "capacity": 6276,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_12",
+   "building_id": "BLD_005",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1748
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 617,
+   "buffer_hours": 12.4,
+   "capacity": 7650,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_13",
+   "building_id": "BLD_005",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2308
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 728,
+   "buffer_hours": 12.8,
+   "capacity": 9318,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_14",
+   "building_id": "BLD_005",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3047
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 859,
+   "buffer_hours": 13.2,
+   "capacity": 11338,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_15",
+   "building_id": "BLD_005",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 4022
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 1014,
+   "buffer_hours": 13.6,
+   "capacity": 13790,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_16",
+   "building_id": "BLD_005",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 5309
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 1197,
+   "buffer_hours": 14,
+   "capacity": 16758,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_17",
+   "building_id": "BLD_005",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 7008
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 1412,
+   "buffer_hours": 14.4,
+   "capacity": 20332,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_18",
+   "building_id": "BLD_005",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 9251
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 1667,
+   "buffer_hours": 14.8,
+   "capacity": 24671,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_19",
+   "building_id": "BLD_005",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 12211
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 1967,
+   "buffer_hours": 15.2,
+   "capacity": 29898,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_20",
+   "building_id": "BLD_005",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 16119
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 2321,
+   "buffer_hours": 15.6,
+   "capacity": 36207,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_21",
+   "building_id": "BLD_005",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 21278
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 2739,
+   "buffer_hours": 16,
+   "capacity": 43824,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_22",
+   "building_id": "BLD_005",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 28087
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 3232,
+   "buffer_hours": 16.4,
+   "capacity": 53004,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_23",
+   "building_id": "BLD_005",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 37074
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 3814,
+   "buffer_hours": 16.8,
+   "capacity": 64075,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_24",
+   "building_id": "BLD_005",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 48938
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 4500,
+   "buffer_hours": 17.2,
+   "capacity": 77400,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_005_25",
+   "building_id": "BLD_005",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 64599
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 5310,
+   "buffer_hours": 17.6,
+   "capacity": 93456,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_01",
+   "building_id": "BLD_006",
+   "level": 1,
+   "min_hq": 1,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 180,
+    "wood": 50
+   },
+   "seconds_each_step": 120,
+   "rate_per_hour": 80,
+   "buffer_hours": 8,
+   "capacity": 640,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_02",
+   "building_id": "BLD_006",
+   "level": 2,
+   "min_hq": 2,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 130,
+    "wood": 36
+   },
+   "seconds_each_step": 150,
+   "rate_per_hour": 94,
+   "buffer_hours": 8.4,
+   "capacity": 789,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_03",
+   "building_id": "BLD_006",
+   "level": 3,
+   "min_hq": 3,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 172,
+    "wood": 47
+   },
+   "seconds_each_step": 188,
+   "rate_per_hour": 111,
+   "buffer_hours": 8.8,
+   "capacity": 976,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_04",
+   "building_id": "BLD_006",
+   "level": 4,
+   "min_hq": 4,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 227,
+    "wood": 63
+   },
+   "seconds_each_step": 235,
+   "rate_per_hour": 131,
+   "buffer_hours": 9.2,
+   "capacity": 1205,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_05",
+   "building_id": "BLD_006",
+   "level": 5,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 300,
+    "wood": 83
+   },
+   "seconds_each_step": 293,
+   "rate_per_hour": 155,
+   "buffer_hours": 9.6,
+   "capacity": 1488,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_06",
+   "building_id": "BLD_006",
+   "level": 6,
+   "min_hq": 6,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 396,
+    "wood": 110
+   },
+   "seconds_each_step": 576,
+   "rate_per_hour": 183,
+   "buffer_hours": 10,
+   "capacity": 1830,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_07",
+   "building_id": "BLD_006",
+   "level": 7,
+   "min_hq": 7,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 523,
+    "wood": 145
+   },
+   "seconds_each_step": 1152,
+   "rate_per_hour": 215,
+   "buffer_hours": 10.4,
+   "capacity": 2236,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_08",
+   "building_id": "BLD_006",
+   "level": 8,
+   "min_hq": 8,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 691,
+    "wood": 192
+   },
+   "seconds_each_step": 1728,
+   "rate_per_hour": 254,
+   "buffer_hours": 10.8,
+   "capacity": 2743,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_09",
+   "building_id": "BLD_006",
+   "level": 9,
+   "min_hq": 9,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 912,
+    "wood": 253
+   },
+   "seconds_each_step": 2304,
+   "rate_per_hour": 300,
+   "buffer_hours": 11.2,
+   "capacity": 3360,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_10",
+   "building_id": "BLD_006",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1204,
+    "wood": 334
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 354,
+   "buffer_hours": 11.6,
+   "capacity": 4106,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_11",
+   "building_id": "BLD_006",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1589,
+    "wood": 441
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 418,
+   "buffer_hours": 12,
+   "capacity": 5016,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_12",
+   "building_id": "BLD_006",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2098,
+    "wood": 582
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 494,
+   "buffer_hours": 12.4,
+   "capacity": 6125,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_13",
+   "building_id": "BLD_006",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2770,
+    "wood": 769
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 583,
+   "buffer_hours": 12.8,
+   "capacity": 7462,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_14",
+   "building_id": "BLD_006",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3656,
+    "wood": 1015
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 687,
+   "buffer_hours": 13.2,
+   "capacity": 9068,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_15",
+   "building_id": "BLD_006",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 4826,
+    "wood": 1340
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 811,
+   "buffer_hours": 13.6,
+   "capacity": 11029,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_16",
+   "building_id": "BLD_006",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 6371,
+    "wood": 1769
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 957,
+   "buffer_hours": 14,
+   "capacity": 13398,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_17",
+   "building_id": "BLD_006",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 8410,
+    "wood": 2336
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 1130,
+   "buffer_hours": 14.4,
+   "capacity": 16272,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_18",
+   "building_id": "BLD_006",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 11101,
+    "wood": 3083
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 1333,
+   "buffer_hours": 14.8,
+   "capacity": 19728,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_19",
+   "building_id": "BLD_006",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 14654,
+    "wood": 4070
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 1573,
+   "buffer_hours": 15.2,
+   "capacity": 23909,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_20",
+   "building_id": "BLD_006",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 19343,
+    "wood": 5373
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 1857,
+   "buffer_hours": 15.6,
+   "capacity": 28969,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_21",
+   "building_id": "BLD_006",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 25533,
+    "wood": 7092
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 2191,
+   "buffer_hours": 16,
+   "capacity": 35056,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_22",
+   "building_id": "BLD_006",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 33704,
+    "wood": 9362
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 2585,
+   "buffer_hours": 16.4,
+   "capacity": 42393,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_23",
+   "building_id": "BLD_006",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 44489,
+    "wood": 12358
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 3051,
+   "buffer_hours": 16.8,
+   "capacity": 51256,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_24",
+   "building_id": "BLD_006",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 58726,
+    "wood": 16312
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 3600,
+   "buffer_hours": 17.2,
+   "capacity": 61920,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_006_25",
+   "building_id": "BLD_006",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 77519,
+    "wood": 21533
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 4248,
+   "buffer_hours": 17.6,
+   "capacity": 74764,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_01",
+   "building_id": "BLD_007",
+   "level": 1,
+   "min_hq": 1,
+   "steps": 1,
+   "cost_each_step": {
+    "wood": 100,
+    "stone": 100
+   },
+   "seconds_each_step": 120,
+   "rate_per_hour": 120,
+   "buffer_hours": 8,
+   "capacity": 960,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_02",
+   "building_id": "BLD_007",
+   "level": 2,
+   "min_hq": 2,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 72,
+    "stone": 72
+   },
+   "seconds_each_step": 150,
+   "rate_per_hour": 141,
+   "buffer_hours": 8.4,
+   "capacity": 1184,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_03",
+   "building_id": "BLD_007",
+   "level": 3,
+   "min_hq": 3,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 95,
+    "stone": 95
+   },
+   "seconds_each_step": 188,
+   "rate_per_hour": 167,
+   "buffer_hours": 8.8,
+   "capacity": 1469,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_04",
+   "building_id": "BLD_007",
+   "level": 4,
+   "min_hq": 4,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 126,
+    "stone": 126
+   },
+   "seconds_each_step": 235,
+   "rate_per_hour": 197,
+   "buffer_hours": 9.2,
+   "capacity": 1812,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_05",
+   "building_id": "BLD_007",
+   "level": 5,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 166,
+    "stone": 166
+   },
+   "seconds_each_step": 293,
+   "rate_per_hour": 232,
+   "buffer_hours": 9.6,
+   "capacity": 2227,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_06",
+   "building_id": "BLD_007",
+   "level": 6,
+   "min_hq": 6,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 220,
+    "stone": 220
+   },
+   "seconds_each_step": 576,
+   "rate_per_hour": 274,
+   "buffer_hours": 10,
+   "capacity": 2740,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_07",
+   "building_id": "BLD_007",
+   "level": 7,
+   "min_hq": 7,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 290,
+    "stone": 290
+   },
+   "seconds_each_step": 1152,
+   "rate_per_hour": 323,
+   "buffer_hours": 10.4,
+   "capacity": 3359,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_08",
+   "building_id": "BLD_007",
+   "level": 8,
+   "min_hq": 8,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 384,
+    "stone": 384
+   },
+   "seconds_each_step": 1728,
+   "rate_per_hour": 382,
+   "buffer_hours": 10.8,
+   "capacity": 4125,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_09",
+   "building_id": "BLD_007",
+   "level": 9,
+   "min_hq": 9,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 506,
+    "stone": 506
+   },
+   "seconds_each_step": 2304,
+   "rate_per_hour": 451,
+   "buffer_hours": 11.2,
+   "capacity": 5051,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_10",
+   "building_id": "BLD_007",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 669,
+    "stone": 669
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 532,
+   "buffer_hours": 11.6,
+   "capacity": 6171,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_11",
+   "building_id": "BLD_007",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 883,
+    "stone": 883
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 628,
+   "buffer_hours": 12,
+   "capacity": 7536,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_12",
+   "building_id": "BLD_007",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 1165,
+    "stone": 1165
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 741,
+   "buffer_hours": 12.4,
+   "capacity": 9188,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_13",
+   "building_id": "BLD_007",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 1539,
+    "stone": 1539
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 874,
+   "buffer_hours": 12.8,
+   "capacity": 11187,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_14",
+   "building_id": "BLD_007",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 2031,
+    "stone": 2031
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 1031,
+   "buffer_hours": 13.2,
+   "capacity": 13609,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_15",
+   "building_id": "BLD_007",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 2681,
+    "stone": 2681
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 1217,
+   "buffer_hours": 13.6,
+   "capacity": 16551,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_16",
+   "building_id": "BLD_007",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 3539,
+    "stone": 3539
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 1436,
+   "buffer_hours": 14,
+   "capacity": 20104,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_17",
+   "building_id": "BLD_007",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 4672,
+    "stone": 4672
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 1695,
+   "buffer_hours": 14.4,
+   "capacity": 24408,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_18",
+   "building_id": "BLD_007",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 6167,
+    "stone": 6167
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 2000,
+   "buffer_hours": 14.8,
+   "capacity": 29600,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_19",
+   "building_id": "BLD_007",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 8141,
+    "stone": 8141
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 2360,
+   "buffer_hours": 15.2,
+   "capacity": 35872,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_20",
+   "building_id": "BLD_007",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 10746,
+    "stone": 10746
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 2785,
+   "buffer_hours": 15.6,
+   "capacity": 43446,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_21",
+   "building_id": "BLD_007",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 14185,
+    "stone": 14185
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 3287,
+   "buffer_hours": 16,
+   "capacity": 52592,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_22",
+   "building_id": "BLD_007",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 18724,
+    "stone": 18724
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 3878,
+   "buffer_hours": 16.4,
+   "capacity": 63599,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_23",
+   "building_id": "BLD_007",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 24716,
+    "stone": 24716
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 4577,
+   "buffer_hours": 16.8,
+   "capacity": 76893,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_24",
+   "building_id": "BLD_007",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 32625,
+    "stone": 32625
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 5400,
+   "buffer_hours": 17.2,
+   "capacity": 92880,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_007_25",
+   "building_id": "BLD_007",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 43066,
+    "stone": 43066
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 6373,
+   "buffer_hours": 17.6,
+   "capacity": 112164,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_01",
+   "building_id": "BLD_008",
+   "level": 1,
+   "min_hq": 1,
+   "steps": 1,
+   "cost_each_step": {
+    "wood": 200,
+    "stone": 150
+   },
+   "seconds_each_step": 180,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 1000,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_02",
+   "building_id": "BLD_008",
+   "level": 2,
+   "min_hq": 2,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 145,
+    "stone": 108
+   },
+   "seconds_each_step": 225,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 1350,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_03",
+   "building_id": "BLD_008",
+   "level": 3,
+   "min_hq": 3,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 191,
+    "stone": 143
+   },
+   "seconds_each_step": 282,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 1822,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_04",
+   "building_id": "BLD_008",
+   "level": 4,
+   "min_hq": 4,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 252,
+    "stone": 189
+   },
+   "seconds_each_step": 352,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 2460,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_05",
+   "building_id": "BLD_008",
+   "level": 5,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 333,
+    "stone": 250
+   },
+   "seconds_each_step": 440,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 3321,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_06",
+   "building_id": "BLD_008",
+   "level": 6,
+   "min_hq": 6,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 440,
+    "stone": 330
+   },
+   "seconds_each_step": 576,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 4484,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_07",
+   "building_id": "BLD_008",
+   "level": 7,
+   "min_hq": 7,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 581,
+    "stone": 436
+   },
+   "seconds_each_step": 1152,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 6053,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_08",
+   "building_id": "BLD_008",
+   "level": 8,
+   "min_hq": 8,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 768,
+    "stone": 576
+   },
+   "seconds_each_step": 1728,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 8172,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_09",
+   "building_id": "BLD_008",
+   "level": 9,
+   "min_hq": 9,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 1013,
+    "stone": 760
+   },
+   "seconds_each_step": 2304,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 11032,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_10",
+   "building_id": "BLD_008",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 1338,
+    "stone": 1003
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 14893,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_11",
+   "building_id": "BLD_008",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 1766,
+    "stone": 1324
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 20106,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_12",
+   "building_id": "BLD_008",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 2331,
+    "stone": 1748
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 27143,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_13",
+   "building_id": "BLD_008",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 3078,
+    "stone": 2308
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 36644,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_14",
+   "building_id": "BLD_008",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 4063,
+    "stone": 3047
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 49469,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_15",
+   "building_id": "BLD_008",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 5363,
+    "stone": 4022
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 66784,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_16",
+   "building_id": "BLD_008",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 7079,
+    "stone": 5309
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 90158,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_17",
+   "building_id": "BLD_008",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 9344,
+    "stone": 7008
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 121713,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_18",
+   "building_id": "BLD_008",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 12335,
+    "stone": 9251
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 164313,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_19",
+   "building_id": "BLD_008",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 16282,
+    "stone": 12211
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 221823,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_20",
+   "building_id": "BLD_008",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 21493,
+    "stone": 16119
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 299461,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_21",
+   "building_id": "BLD_008",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 28370,
+    "stone": 21278
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 404273,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_22",
+   "building_id": "BLD_008",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 37449,
+    "stone": 28087
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 545769,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_23",
+   "building_id": "BLD_008",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 49433,
+    "stone": 37074
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 736788,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_24",
+   "building_id": "BLD_008",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 65251,
+    "stone": 48938
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 994664,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_008_25",
+   "building_id": "BLD_008",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "wood": 86132,
+    "stone": 64599
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 1342797,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_01",
+   "building_id": "BLD_009",
+   "level": 1,
+   "min_hq": 3,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 400,
+    "wood": 300,
+    "stone": 200
+   },
+   "seconds_each_step": 300,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_02",
+   "building_id": "BLD_009",
+   "level": 2,
+   "min_hq": 3,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 290,
+    "wood": 217,
+    "stone": 145
+   },
+   "seconds_each_step": 375,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_03",
+   "building_id": "BLD_009",
+   "level": 3,
+   "min_hq": 3,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 383,
+    "wood": 287,
+    "stone": 191
+   },
+   "seconds_each_step": 469,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_04",
+   "building_id": "BLD_009",
+   "level": 4,
+   "min_hq": 4,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 505,
+    "wood": 379,
+    "stone": 252
+   },
+   "seconds_each_step": 586,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_05",
+   "building_id": "BLD_009",
+   "level": 5,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 667,
+    "wood": 500,
+    "stone": 333
+   },
+   "seconds_each_step": 733,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_06",
+   "building_id": "BLD_009",
+   "level": 6,
+   "min_hq": 6,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 881,
+    "wood": 661,
+    "stone": 440
+   },
+   "seconds_each_step": 916,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_07",
+   "building_id": "BLD_009",
+   "level": 7,
+   "min_hq": 7,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1163,
+    "wood": 872,
+    "stone": 581
+   },
+   "seconds_each_step": 1152,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_08",
+   "building_id": "BLD_009",
+   "level": 8,
+   "min_hq": 8,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1536,
+    "wood": 1152,
+    "stone": 768
+   },
+   "seconds_each_step": 1728,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_09",
+   "building_id": "BLD_009",
+   "level": 9,
+   "min_hq": 9,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2027,
+    "wood": 1520,
+    "stone": 1013
+   },
+   "seconds_each_step": 2304,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_10",
+   "building_id": "BLD_009",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2676,
+    "wood": 2007,
+    "stone": 1338
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_11",
+   "building_id": "BLD_009",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3533,
+    "wood": 2649,
+    "stone": 1766
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_12",
+   "building_id": "BLD_009",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 4663,
+    "wood": 3497,
+    "stone": 2331
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_13",
+   "building_id": "BLD_009",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 6156,
+    "wood": 4617,
+    "stone": 3078
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_14",
+   "building_id": "BLD_009",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 8126,
+    "wood": 6094,
+    "stone": 4063
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_15",
+   "building_id": "BLD_009",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 10726,
+    "wood": 8044,
+    "stone": 5363
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_16",
+   "building_id": "BLD_009",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 14158,
+    "wood": 10619,
+    "stone": 7079
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_17",
+   "building_id": "BLD_009",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 18689,
+    "wood": 14017,
+    "stone": 9344
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_18",
+   "building_id": "BLD_009",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 24670,
+    "wood": 18502,
+    "stone": 12335
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_19",
+   "building_id": "BLD_009",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 32565,
+    "wood": 24423,
+    "stone": 16282
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_20",
+   "building_id": "BLD_009",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 42986,
+    "wood": 32239,
+    "stone": 21493
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_21",
+   "building_id": "BLD_009",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 56741,
+    "wood": 42556,
+    "stone": 28370
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_22",
+   "building_id": "BLD_009",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 74898,
+    "wood": 56174,
+    "stone": 37449
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_23",
+   "building_id": "BLD_009",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 98866,
+    "wood": 74149,
+    "stone": 49433
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_24",
+   "building_id": "BLD_009",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 130503,
+    "wood": 97877,
+    "stone": 65251
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_009_25",
+   "building_id": "BLD_009",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 172264,
+    "wood": 129198,
+    "stone": 86132
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_01",
+   "building_id": "BLD_010",
+   "level": 1,
+   "min_hq": 10,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 1500,
+    "stone": 1500
+   },
+   "seconds_each_step": 300,
+   "rate_per_hour": 5,
+   "buffer_hours": 8,
+   "capacity": 40,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_02",
+   "building_id": "BLD_010",
+   "level": 2,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1089,
+    "stone": 1089,
+    "crystal": 21
+   },
+   "seconds_each_step": 375,
+   "rate_per_hour": 5,
+   "buffer_hours": 8.4,
+   "capacity": 42,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_03",
+   "building_id": "BLD_010",
+   "level": 3,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1437,
+    "stone": 1437,
+    "crystal": 28
+   },
+   "seconds_each_step": 469,
+   "rate_per_hour": 6,
+   "buffer_hours": 8.8,
+   "capacity": 52,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_04",
+   "building_id": "BLD_010",
+   "level": 4,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1897,
+    "stone": 1897,
+    "crystal": 37
+   },
+   "seconds_each_step": 586,
+   "rate_per_hour": 8,
+   "buffer_hours": 9.2,
+   "capacity": 73,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_05",
+   "building_id": "BLD_010",
+   "level": 5,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2504,
+    "stone": 2504,
+    "crystal": 50
+   },
+   "seconds_each_step": 733,
+   "rate_per_hour": 9,
+   "buffer_hours": 9.6,
+   "capacity": 86,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_06",
+   "building_id": "BLD_010",
+   "level": 6,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3306,
+    "stone": 3306,
+    "crystal": 66
+   },
+   "seconds_each_step": 916,
+   "rate_per_hour": 11,
+   "buffer_hours": 10,
+   "capacity": 110,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_07",
+   "building_id": "BLD_010",
+   "level": 7,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 4364,
+    "stone": 4364,
+    "crystal": 87
+   },
+   "seconds_each_step": 1152,
+   "rate_per_hour": 13,
+   "buffer_hours": 10.4,
+   "capacity": 135,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_08",
+   "building_id": "BLD_010",
+   "level": 8,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 5760,
+    "stone": 5760,
+    "crystal": 115
+   },
+   "seconds_each_step": 1728,
+   "rate_per_hour": 15,
+   "buffer_hours": 10.8,
+   "capacity": 162,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_09",
+   "building_id": "BLD_010",
+   "level": 9,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 7604,
+    "stone": 7604,
+    "crystal": 152
+   },
+   "seconds_each_step": 2304,
+   "rate_per_hour": 18,
+   "buffer_hours": 11.2,
+   "capacity": 201,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_10",
+   "building_id": "BLD_010",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 10037,
+    "stone": 10037,
+    "crystal": 200
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 22,
+   "buffer_hours": 11.6,
+   "capacity": 255,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_11",
+   "building_id": "BLD_010",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 13249,
+    "stone": 13249,
+    "crystal": 264
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 26,
+   "buffer_hours": 12,
+   "capacity": 312,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_12",
+   "building_id": "BLD_010",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 17489,
+    "stone": 17489,
+    "crystal": 349
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 30,
+   "buffer_hours": 12.4,
+   "capacity": 372,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_13",
+   "building_id": "BLD_010",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 23085,
+    "stone": 23085,
+    "crystal": 461
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 36,
+   "buffer_hours": 12.8,
+   "capacity": 460,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_14",
+   "building_id": "BLD_010",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 30472,
+    "stone": 30472,
+    "crystal": 609
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 42,
+   "buffer_hours": 13.2,
+   "capacity": 554,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_15",
+   "building_id": "BLD_010",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 40224,
+    "stone": 40224,
+    "crystal": 804
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 50,
+   "buffer_hours": 13.6,
+   "capacity": 680,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_16",
+   "building_id": "BLD_010",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 53096,
+    "stone": 53096,
+    "crystal": 1061
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 59,
+   "buffer_hours": 14,
+   "capacity": 826,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_17",
+   "building_id": "BLD_010",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 70086,
+    "stone": 70086,
+    "crystal": 1401
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 70,
+   "buffer_hours": 14.4,
+   "capacity": 1008,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_18",
+   "building_id": "BLD_010",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 92514,
+    "stone": 92514,
+    "crystal": 1850
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 83,
+   "buffer_hours": 14.8,
+   "capacity": 1228,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_19",
+   "building_id": "BLD_010",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 122119,
+    "stone": 122119,
+    "crystal": 2442
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 98,
+   "buffer_hours": 15.2,
+   "capacity": 1489,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_20",
+   "building_id": "BLD_010",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 161197,
+    "stone": 161197,
+    "crystal": 3223
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 116,
+   "buffer_hours": 15.6,
+   "capacity": 1809,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_21",
+   "building_id": "BLD_010",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 212780,
+    "stone": 212780,
+    "crystal": 4255
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 136,
+   "buffer_hours": 16,
+   "capacity": 2176,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_22",
+   "building_id": "BLD_010",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 280870,
+    "stone": 280870,
+    "crystal": 5617
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 161,
+   "buffer_hours": 16.4,
+   "capacity": 2640,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_23",
+   "building_id": "BLD_010",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 370749,
+    "stone": 370749,
+    "crystal": 7414
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 190,
+   "buffer_hours": 16.8,
+   "capacity": 3192,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_24",
+   "building_id": "BLD_010",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 489389,
+    "stone": 489389,
+    "crystal": 9787
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 225,
+   "buffer_hours": 17.2,
+   "capacity": 3870,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_010_25",
+   "building_id": "BLD_010",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 645993,
+    "stone": 645993,
+    "crystal": 12919
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 265,
+   "buffer_hours": 17.6,
+   "capacity": 4664,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_01",
+   "building_id": "BLD_011",
+   "level": 1,
+   "min_hq": 10,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 1000,
+    "stone": 1000
+   },
+   "seconds_each_step": 300,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 100,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_02",
+   "building_id": "BLD_011",
+   "level": 2,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 726,
+    "stone": 726,
+    "crystal": 14
+   },
+   "seconds_each_step": 375,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 135,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_03",
+   "building_id": "BLD_011",
+   "level": 3,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 958,
+    "stone": 958,
+    "crystal": 19
+   },
+   "seconds_each_step": 469,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 182,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_04",
+   "building_id": "BLD_011",
+   "level": 4,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1264,
+    "stone": 1264,
+    "crystal": 25
+   },
+   "seconds_each_step": 586,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 246,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_05",
+   "building_id": "BLD_011",
+   "level": 5,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1669,
+    "stone": 1669,
+    "crystal": 33
+   },
+   "seconds_each_step": 733,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 332,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_06",
+   "building_id": "BLD_011",
+   "level": 6,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2204,
+    "stone": 2204,
+    "crystal": 44
+   },
+   "seconds_each_step": 916,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 448,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_07",
+   "building_id": "BLD_011",
+   "level": 7,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2909,
+    "stone": 2909,
+    "crystal": 58
+   },
+   "seconds_each_step": 1152,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 605,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_08",
+   "building_id": "BLD_011",
+   "level": 8,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3840,
+    "stone": 3840,
+    "crystal": 76
+   },
+   "seconds_each_step": 1728,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 817,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_09",
+   "building_id": "BLD_011",
+   "level": 9,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 5069,
+    "stone": 5069,
+    "crystal": 101
+   },
+   "seconds_each_step": 2304,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 1103,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_10",
+   "building_id": "BLD_011",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 6691,
+    "stone": 6691,
+    "crystal": 133
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 1489,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_11",
+   "building_id": "BLD_011",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 8832,
+    "stone": 8832,
+    "crystal": 176
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 2010,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_12",
+   "building_id": "BLD_011",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 11659,
+    "stone": 11659,
+    "crystal": 233
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 2714,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_13",
+   "building_id": "BLD_011",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 15390,
+    "stone": 15390,
+    "crystal": 307
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 3664,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_14",
+   "building_id": "BLD_011",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 20315,
+    "stone": 20315,
+    "crystal": 406
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 4946,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_15",
+   "building_id": "BLD_011",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 26816,
+    "stone": 26816,
+    "crystal": 536
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 6678,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_16",
+   "building_id": "BLD_011",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 35397,
+    "stone": 35397,
+    "crystal": 707
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 9015,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_17",
+   "building_id": "BLD_011",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 46724,
+    "stone": 46724,
+    "crystal": 934
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 12171,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_18",
+   "building_id": "BLD_011",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 61676,
+    "stone": 61676,
+    "crystal": 1233
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 16431,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_19",
+   "building_id": "BLD_011",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 81412,
+    "stone": 81412,
+    "crystal": 1628
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 22182,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_20",
+   "building_id": "BLD_011",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 107465,
+    "stone": 107465,
+    "crystal": 2149
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 29946,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_21",
+   "building_id": "BLD_011",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 141853,
+    "stone": 141853,
+    "crystal": 2837
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 40427,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_22",
+   "building_id": "BLD_011",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 187247,
+    "stone": 187247,
+    "crystal": 3744
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 54576,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_23",
+   "building_id": "BLD_011",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 247166,
+    "stone": 247166,
+    "crystal": 4943
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 73678,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_24",
+   "building_id": "BLD_011",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 326259,
+    "stone": 326259,
+    "crystal": 6525
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 99466,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_011_25",
+   "building_id": "BLD_011",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 430662,
+    "stone": 430662,
+    "crystal": 8613
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 134279,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_01",
+   "building_id": "BLD_012",
+   "level": 1,
+   "min_hq": 5,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 400,
+    "wood": 400,
+    "stone": 300
+   },
+   "seconds_each_step": 300,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 500,
+    "atk": 35,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_02",
+   "building_id": "BLD_012",
+   "level": 2,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 290,
+    "wood": 290,
+    "stone": 217
+   },
+   "seconds_each_step": 375,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 540,
+    "atk": 37,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_03",
+   "building_id": "BLD_012",
+   "level": 3,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 383,
+    "wood": 383,
+    "stone": 287
+   },
+   "seconds_each_step": 469,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 580,
+    "atk": 40,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_04",
+   "building_id": "BLD_012",
+   "level": 4,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 505,
+    "wood": 505,
+    "stone": 379
+   },
+   "seconds_each_step": 586,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 620,
+    "atk": 43,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_05",
+   "building_id": "BLD_012",
+   "level": 5,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 667,
+    "wood": 667,
+    "stone": 500
+   },
+   "seconds_each_step": 733,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 660,
+    "atk": 46,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_06",
+   "building_id": "BLD_012",
+   "level": 6,
+   "min_hq": 6,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 881,
+    "wood": 881,
+    "stone": 661
+   },
+   "seconds_each_step": 916,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 700,
+    "atk": 49,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_07",
+   "building_id": "BLD_012",
+   "level": 7,
+   "min_hq": 7,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1163,
+    "wood": 1163,
+    "stone": 872
+   },
+   "seconds_each_step": 1152,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 740,
+    "atk": 51,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_08",
+   "building_id": "BLD_012",
+   "level": 8,
+   "min_hq": 8,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1536,
+    "wood": 1536,
+    "stone": 1152
+   },
+   "seconds_each_step": 1728,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 780,
+    "atk": 54,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_09",
+   "building_id": "BLD_012",
+   "level": 9,
+   "min_hq": 9,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2027,
+    "wood": 2027,
+    "stone": 1520
+   },
+   "seconds_each_step": 2304,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 820,
+    "atk": 57,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_10",
+   "building_id": "BLD_012",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2676,
+    "wood": 2676,
+    "stone": 2007
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 860,
+    "atk": 60,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_11",
+   "building_id": "BLD_012",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3533,
+    "wood": 3533,
+    "stone": 2649
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 900,
+    "atk": 63,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_12",
+   "building_id": "BLD_012",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 4663,
+    "wood": 4663,
+    "stone": 3497
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 940,
+    "atk": 65,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_13",
+   "building_id": "BLD_012",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 6156,
+    "wood": 6156,
+    "stone": 4617
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 980,
+    "atk": 68,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_14",
+   "building_id": "BLD_012",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 8126,
+    "wood": 8126,
+    "stone": 6094
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1020,
+    "atk": 71,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_15",
+   "building_id": "BLD_012",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 10726,
+    "wood": 10726,
+    "stone": 8044
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1060,
+    "atk": 74,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_16",
+   "building_id": "BLD_012",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 14158,
+    "wood": 14158,
+    "stone": 10619
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1100,
+    "atk": 77,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_17",
+   "building_id": "BLD_012",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 18689,
+    "wood": 18689,
+    "stone": 14017
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1140,
+    "atk": 79,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_18",
+   "building_id": "BLD_012",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 24670,
+    "wood": 24670,
+    "stone": 18502
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1180,
+    "atk": 82,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_19",
+   "building_id": "BLD_012",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 32565,
+    "wood": 32565,
+    "stone": 24423
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1220,
+    "atk": 85,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_20",
+   "building_id": "BLD_012",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 42986,
+    "wood": 42986,
+    "stone": 32239
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1260,
+    "atk": 88,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_21",
+   "building_id": "BLD_012",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 56741,
+    "wood": 56741,
+    "stone": 42556
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1300,
+    "atk": 91,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_22",
+   "building_id": "BLD_012",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 74898,
+    "wood": 74898,
+    "stone": 56174
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1339,
+    "atk": 93,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_23",
+   "building_id": "BLD_012",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 98866,
+    "wood": 98866,
+    "stone": 74149
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1380,
+    "atk": 96,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_24",
+   "building_id": "BLD_012",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 130503,
+    "wood": 130503,
+    "stone": 97877
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1420,
+    "atk": 99,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_012_25",
+   "building_id": "BLD_012",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 172264,
+    "wood": 172264,
+    "stone": 129198
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1460,
+    "atk": 102,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_01",
+   "building_id": "BLD_013",
+   "level": 1,
+   "min_hq": 10,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 2000,
+    "stone": 1500,
+    "crystal": 50
+   },
+   "seconds_each_step": 900,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 500,
+    "atk": 35,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_02",
+   "building_id": "BLD_013",
+   "level": 2,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1452,
+    "stone": 1089,
+    "crystal": 36
+   },
+   "seconds_each_step": 1125,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 540,
+    "atk": 37,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_03",
+   "building_id": "BLD_013",
+   "level": 3,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1916,
+    "stone": 1437,
+    "crystal": 47
+   },
+   "seconds_each_step": 1407,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 580,
+    "atk": 40,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_04",
+   "building_id": "BLD_013",
+   "level": 4,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2529,
+    "stone": 1897,
+    "crystal": 63
+   },
+   "seconds_each_step": 1758,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 620,
+    "atk": 43,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_05",
+   "building_id": "BLD_013",
+   "level": 5,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3339,
+    "stone": 2504,
+    "crystal": 83
+   },
+   "seconds_each_step": 2198,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 660,
+    "atk": 46,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_06",
+   "building_id": "BLD_013",
+   "level": 6,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 4408,
+    "stone": 3306,
+    "crystal": 110
+   },
+   "seconds_each_step": 2747,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 700,
+    "atk": 49,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_07",
+   "building_id": "BLD_013",
+   "level": 7,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 5818,
+    "stone": 4364,
+    "crystal": 145
+   },
+   "seconds_each_step": 3434,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 740,
+    "atk": 51,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_08",
+   "building_id": "BLD_013",
+   "level": 8,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 7680,
+    "stone": 5760,
+    "crystal": 192
+   },
+   "seconds_each_step": 4292,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 780,
+    "atk": 54,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_09",
+   "building_id": "BLD_013",
+   "level": 9,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 10138,
+    "stone": 7604,
+    "crystal": 253
+   },
+   "seconds_each_step": 5365,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 820,
+    "atk": 57,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_10",
+   "building_id": "BLD_013",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 13383,
+    "stone": 10037,
+    "crystal": 334
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 860,
+    "atk": 60,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_11",
+   "building_id": "BLD_013",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 17665,
+    "stone": 13249,
+    "crystal": 441
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 900,
+    "atk": 63,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_12",
+   "building_id": "BLD_013",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 23318,
+    "stone": 17489,
+    "crystal": 582
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 940,
+    "atk": 65,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_13",
+   "building_id": "BLD_013",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 30780,
+    "stone": 23085,
+    "crystal": 769
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 980,
+    "atk": 68,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_14",
+   "building_id": "BLD_013",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 40630,
+    "stone": 30472,
+    "crystal": 1015
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1020,
+    "atk": 71,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_15",
+   "building_id": "BLD_013",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 53632,
+    "stone": 40224,
+    "crystal": 1340
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1060,
+    "atk": 74,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_16",
+   "building_id": "BLD_013",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 70794,
+    "stone": 53096,
+    "crystal": 1769
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1100,
+    "atk": 77,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_17",
+   "building_id": "BLD_013",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 93449,
+    "stone": 70086,
+    "crystal": 2336
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1140,
+    "atk": 79,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_18",
+   "building_id": "BLD_013",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 123352,
+    "stone": 92514,
+    "crystal": 3083
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1180,
+    "atk": 82,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_19",
+   "building_id": "BLD_013",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 162825,
+    "stone": 122119,
+    "crystal": 4070
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1220,
+    "atk": 85,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_20",
+   "building_id": "BLD_013",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 214930,
+    "stone": 161197,
+    "crystal": 5373
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1260,
+    "atk": 88,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_21",
+   "building_id": "BLD_013",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 283707,
+    "stone": 212780,
+    "crystal": 7092
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1300,
+    "atk": 91,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_22",
+   "building_id": "BLD_013",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 374494,
+    "stone": 280870,
+    "crystal": 9362
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1339,
+    "atk": 93,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_23",
+   "building_id": "BLD_013",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 494332,
+    "stone": 370749,
+    "crystal": 12358
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1380,
+    "atk": 96,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_24",
+   "building_id": "BLD_013",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 652518,
+    "stone": 489389,
+    "crystal": 16312
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1420,
+    "atk": 99,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_013_25",
+   "building_id": "BLD_013",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 861324,
+    "stone": 645993,
+    "crystal": 21533
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1460,
+    "atk": 102,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_01",
+   "building_id": "BLD_014",
+   "level": 1,
+   "min_hq": 18,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 20000,
+    "wood": 10000,
+    "crystal": 500
+   },
+   "seconds_each_step": 1800,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 500,
+    "atk": 35,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_02",
+   "building_id": "BLD_014",
+   "level": 2,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 14520,
+    "wood": 7260,
+    "crystal": 363
+   },
+   "seconds_each_step": 2250,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 540,
+    "atk": 37,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_03",
+   "building_id": "BLD_014",
+   "level": 3,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 19166,
+    "wood": 9583,
+    "crystal": 479
+   },
+   "seconds_each_step": 2813,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 580,
+    "atk": 40,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_04",
+   "building_id": "BLD_014",
+   "level": 4,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 25299,
+    "wood": 12649,
+    "crystal": 632
+   },
+   "seconds_each_step": 3516,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 620,
+    "atk": 43,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_05",
+   "building_id": "BLD_014",
+   "level": 5,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 33395,
+    "wood": 16697,
+    "crystal": 834
+   },
+   "seconds_each_step": 4395,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 660,
+    "atk": 46,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_06",
+   "building_id": "BLD_014",
+   "level": 6,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 44082,
+    "wood": 22041,
+    "crystal": 1102
+   },
+   "seconds_each_step": 5494,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 700,
+    "atk": 49,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_07",
+   "building_id": "BLD_014",
+   "level": 7,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 58188,
+    "wood": 29094,
+    "crystal": 1454
+   },
+   "seconds_each_step": 6867,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 740,
+    "atk": 51,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_08",
+   "building_id": "BLD_014",
+   "level": 8,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 76808,
+    "wood": 38404,
+    "crystal": 1920
+   },
+   "seconds_each_step": 8584,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 780,
+    "atk": 54,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_09",
+   "building_id": "BLD_014",
+   "level": 9,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 101387,
+    "wood": 50693,
+    "crystal": 2534
+   },
+   "seconds_each_step": 10729,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 820,
+    "atk": 57,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_10",
+   "building_id": "BLD_014",
+   "level": 10,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 133831,
+    "wood": 66915,
+    "crystal": 3345
+   },
+   "seconds_each_step": 13412,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 860,
+    "atk": 60,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_11",
+   "building_id": "BLD_014",
+   "level": 11,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 176657,
+    "wood": 88328,
+    "crystal": 4416
+   },
+   "seconds_each_step": 16764,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 900,
+    "atk": 63,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_12",
+   "building_id": "BLD_014",
+   "level": 12,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 233187,
+    "wood": 116593,
+    "crystal": 5829
+   },
+   "seconds_each_step": 20955,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 940,
+    "atk": 65,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_13",
+   "building_id": "BLD_014",
+   "level": 13,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 307807,
+    "wood": 153903,
+    "crystal": 7695
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 980,
+    "atk": 68,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_14",
+   "building_id": "BLD_014",
+   "level": 14,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 406306,
+    "wood": 203153,
+    "crystal": 10157
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1020,
+    "atk": 71,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_15",
+   "building_id": "BLD_014",
+   "level": 15,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 536324,
+    "wood": 268162,
+    "crystal": 13408
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1060,
+    "atk": 74,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_16",
+   "building_id": "BLD_014",
+   "level": 16,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 707948,
+    "wood": 353974,
+    "crystal": 17698
+   },
+   "seconds_each_step": 51160,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1100,
+    "atk": 77,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_17",
+   "building_id": "BLD_014",
+   "level": 17,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 934491,
+    "wood": 467245,
+    "crystal": 23362
+   },
+   "seconds_each_step": 63949,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1140,
+    "atk": 79,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_18",
+   "building_id": "BLD_014",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1233529,
+    "wood": 616764,
+    "crystal": 30838
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1180,
+    "atk": 82,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_19",
+   "building_id": "BLD_014",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1628258,
+    "wood": 814129,
+    "crystal": 40706
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1220,
+    "atk": 85,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_20",
+   "building_id": "BLD_014",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2149301,
+    "wood": 1074650,
+    "crystal": 53732
+   },
+   "seconds_each_step": 124901,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1260,
+    "atk": 88,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_21",
+   "building_id": "BLD_014",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2837078,
+    "wood": 1418539,
+    "crystal": 70926
+   },
+   "seconds_each_step": 156126,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1300,
+    "atk": 91,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_22",
+   "building_id": "BLD_014",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3744943,
+    "wood": 1872471,
+    "crystal": 93623
+   },
+   "seconds_each_step": 195157,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1339,
+    "atk": 93,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_23",
+   "building_id": "BLD_014",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 4943325,
+    "wood": 2471662,
+    "crystal": 123583
+   },
+   "seconds_each_step": 243946,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1380,
+    "atk": 96,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_24",
+   "building_id": "BLD_014",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 6525189,
+    "wood": 3262594,
+    "crystal": 163129
+   },
+   "seconds_each_step": 304932,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1420,
+    "atk": 99,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_014_25",
+   "building_id": "BLD_014",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 8613249,
+    "wood": 4306624,
+    "crystal": 215331
+   },
+   "seconds_each_step": 381165,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": {
+    "hp": 1460,
+    "atk": 102,
+    "range_tiles": 4,
+    "attack_interval_seconds": 2
+   },
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_01",
+   "building_id": "BLD_015",
+   "level": 1,
+   "min_hq": 5,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 600,
+    "wood": 600
+   },
+   "seconds_each_step": 300,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_02",
+   "building_id": "BLD_015",
+   "level": 2,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 435,
+    "wood": 435
+   },
+   "seconds_each_step": 375,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_03",
+   "building_id": "BLD_015",
+   "level": 3,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 574,
+    "wood": 574
+   },
+   "seconds_each_step": 469,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_04",
+   "building_id": "BLD_015",
+   "level": 4,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 758,
+    "wood": 758
+   },
+   "seconds_each_step": 586,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_05",
+   "building_id": "BLD_015",
+   "level": 5,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1001,
+    "wood": 1001
+   },
+   "seconds_each_step": 733,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_06",
+   "building_id": "BLD_015",
+   "level": 6,
+   "min_hq": 6,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1322,
+    "wood": 1322
+   },
+   "seconds_each_step": 916,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_07",
+   "building_id": "BLD_015",
+   "level": 7,
+   "min_hq": 7,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1745,
+    "wood": 1745
+   },
+   "seconds_each_step": 1152,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_08",
+   "building_id": "BLD_015",
+   "level": 8,
+   "min_hq": 8,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2304,
+    "wood": 2304
+   },
+   "seconds_each_step": 1728,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_09",
+   "building_id": "BLD_015",
+   "level": 9,
+   "min_hq": 9,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3041,
+    "wood": 3041
+   },
+   "seconds_each_step": 2304,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_10",
+   "building_id": "BLD_015",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 4014,
+    "wood": 4014
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_11",
+   "building_id": "BLD_015",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 5299,
+    "wood": 5299
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_12",
+   "building_id": "BLD_015",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 6995,
+    "wood": 6995
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_13",
+   "building_id": "BLD_015",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 9234,
+    "wood": 9234
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_14",
+   "building_id": "BLD_015",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 12189,
+    "wood": 12189
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_15",
+   "building_id": "BLD_015",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 16089,
+    "wood": 16089
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_16",
+   "building_id": "BLD_015",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 21238,
+    "wood": 21238
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_17",
+   "building_id": "BLD_015",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 28034,
+    "wood": 28034
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_18",
+   "building_id": "BLD_015",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 37005,
+    "wood": 37005
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_19",
+   "building_id": "BLD_015",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 48847,
+    "wood": 48847
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_20",
+   "building_id": "BLD_015",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 64479,
+    "wood": 64479
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_21",
+   "building_id": "BLD_015",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 85112,
+    "wood": 85112
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_22",
+   "building_id": "BLD_015",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 112348,
+    "wood": 112348
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_23",
+   "building_id": "BLD_015",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 148299,
+    "wood": 148299
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_24",
+   "building_id": "BLD_015",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 195755,
+    "wood": 195755
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_015_25",
+   "building_id": "BLD_015",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 258397,
+    "wood": 258397
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_01",
+   "building_id": "BLD_016",
+   "level": 1,
+   "min_hq": 10,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 1500,
+    "wood": 1000,
+    "stone": 500
+   },
+   "seconds_each_step": 600,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_02",
+   "building_id": "BLD_016",
+   "level": 2,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1089,
+    "wood": 726,
+    "stone": 363
+   },
+   "seconds_each_step": 750,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_03",
+   "building_id": "BLD_016",
+   "level": 3,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1437,
+    "wood": 958,
+    "stone": 479
+   },
+   "seconds_each_step": 938,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_04",
+   "building_id": "BLD_016",
+   "level": 4,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1897,
+    "wood": 1264,
+    "stone": 632
+   },
+   "seconds_each_step": 1172,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_05",
+   "building_id": "BLD_016",
+   "level": 5,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2504,
+    "wood": 1669,
+    "stone": 834
+   },
+   "seconds_each_step": 1465,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_06",
+   "building_id": "BLD_016",
+   "level": 6,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3306,
+    "wood": 2204,
+    "stone": 1102
+   },
+   "seconds_each_step": 1832,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_07",
+   "building_id": "BLD_016",
+   "level": 7,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 4364,
+    "wood": 2909,
+    "stone": 1454
+   },
+   "seconds_each_step": 2289,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_08",
+   "building_id": "BLD_016",
+   "level": 8,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 5760,
+    "wood": 3840,
+    "stone": 1920
+   },
+   "seconds_each_step": 2862,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_09",
+   "building_id": "BLD_016",
+   "level": 9,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 7604,
+    "wood": 5069,
+    "stone": 2534
+   },
+   "seconds_each_step": 3577,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_10",
+   "building_id": "BLD_016",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 10037,
+    "wood": 6691,
+    "stone": 3345
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_11",
+   "building_id": "BLD_016",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 13249,
+    "wood": 8832,
+    "stone": 4416
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_12",
+   "building_id": "BLD_016",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 17489,
+    "wood": 11659,
+    "stone": 5829
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_13",
+   "building_id": "BLD_016",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 23085,
+    "wood": 15390,
+    "stone": 7695
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_14",
+   "building_id": "BLD_016",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 30472,
+    "wood": 20315,
+    "stone": 10157
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_15",
+   "building_id": "BLD_016",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 40224,
+    "wood": 26816,
+    "stone": 13408
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_16",
+   "building_id": "BLD_016",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 53096,
+    "wood": 35397,
+    "stone": 17698
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_17",
+   "building_id": "BLD_016",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 70086,
+    "wood": 46724,
+    "stone": 23362
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_18",
+   "building_id": "BLD_016",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 92514,
+    "wood": 61676,
+    "stone": 30838
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_19",
+   "building_id": "BLD_016",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 122119,
+    "wood": 81412,
+    "stone": 40706
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_20",
+   "building_id": "BLD_016",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 161197,
+    "wood": 107465,
+    "stone": 53732
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_21",
+   "building_id": "BLD_016",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 212780,
+    "wood": 141853,
+    "stone": 70926
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_22",
+   "building_id": "BLD_016",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 280870,
+    "wood": 187247,
+    "stone": 93623
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_23",
+   "building_id": "BLD_016",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 370749,
+    "wood": 247166,
+    "stone": 123583
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_24",
+   "building_id": "BLD_016",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 489389,
+    "wood": 326259,
+    "stone": 163129
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_016_25",
+   "building_id": "BLD_016",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 645993,
+    "wood": 430662,
+    "stone": 215331
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_01",
+   "building_id": "BLD_017",
+   "level": 1,
+   "min_hq": 5,
+   "steps": 1,
+   "cost_each_step": {
+    "gold": 600,
+    "wood": 400
+   },
+   "seconds_each_step": 300,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_02",
+   "building_id": "BLD_017",
+   "level": 2,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 435,
+    "wood": 290
+   },
+   "seconds_each_step": 375,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_03",
+   "building_id": "BLD_017",
+   "level": 3,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 574,
+    "wood": 383
+   },
+   "seconds_each_step": 469,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_04",
+   "building_id": "BLD_017",
+   "level": 4,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 758,
+    "wood": 505
+   },
+   "seconds_each_step": 586,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_05",
+   "building_id": "BLD_017",
+   "level": 5,
+   "min_hq": 5,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1001,
+    "wood": 667
+   },
+   "seconds_each_step": 733,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_06",
+   "building_id": "BLD_017",
+   "level": 6,
+   "min_hq": 6,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1322,
+    "wood": 881
+   },
+   "seconds_each_step": 916,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_07",
+   "building_id": "BLD_017",
+   "level": 7,
+   "min_hq": 7,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 1745,
+    "wood": 1163
+   },
+   "seconds_each_step": 1152,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_08",
+   "building_id": "BLD_017",
+   "level": 8,
+   "min_hq": 8,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 2304,
+    "wood": 1536
+   },
+   "seconds_each_step": 1728,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_09",
+   "building_id": "BLD_017",
+   "level": 9,
+   "min_hq": 9,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 3041,
+    "wood": 2027
+   },
+   "seconds_each_step": 2304,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_10",
+   "building_id": "BLD_017",
+   "level": 10,
+   "min_hq": 10,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 4014,
+    "wood": 2676
+   },
+   "seconds_each_step": 6912,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_11",
+   "building_id": "BLD_017",
+   "level": 11,
+   "min_hq": 11,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 5299,
+    "wood": 3533
+   },
+   "seconds_each_step": 13824,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_12",
+   "building_id": "BLD_017",
+   "level": 12,
+   "min_hq": 12,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 6995,
+    "wood": 4663
+   },
+   "seconds_each_step": 20736,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_13",
+   "building_id": "BLD_017",
+   "level": 13,
+   "min_hq": 13,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 9234,
+    "wood": 6156
+   },
+   "seconds_each_step": 27648,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_14",
+   "building_id": "BLD_017",
+   "level": 14,
+   "min_hq": 14,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 12189,
+    "wood": 8126
+   },
+   "seconds_each_step": 34560,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_15",
+   "building_id": "BLD_017",
+   "level": 15,
+   "min_hq": 15,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 16089,
+    "wood": 10726
+   },
+   "seconds_each_step": 41472,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_16",
+   "building_id": "BLD_017",
+   "level": 16,
+   "min_hq": 16,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 21238,
+    "wood": 14158
+   },
+   "seconds_each_step": 48384,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_17",
+   "building_id": "BLD_017",
+   "level": 17,
+   "min_hq": 17,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 28034,
+    "wood": 18689
+   },
+   "seconds_each_step": 55296,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_18",
+   "building_id": "BLD_017",
+   "level": 18,
+   "min_hq": 18,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 37005,
+    "wood": 24670
+   },
+   "seconds_each_step": 96768,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_19",
+   "building_id": "BLD_017",
+   "level": 19,
+   "min_hq": 19,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 48847,
+    "wood": 32565
+   },
+   "seconds_each_step": 110592,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_20",
+   "building_id": "BLD_017",
+   "level": 20,
+   "min_hq": 20,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 64479,
+    "wood": 42986
+   },
+   "seconds_each_step": 124416,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_21",
+   "building_id": "BLD_017",
+   "level": 21,
+   "min_hq": 21,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 85112,
+    "wood": 56741
+   },
+   "seconds_each_step": 138240,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_22",
+   "building_id": "BLD_017",
+   "level": 22,
+   "min_hq": 22,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 112348,
+    "wood": 74898
+   },
+   "seconds_each_step": 152064,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_23",
+   "building_id": "BLD_017",
+   "level": 23,
+   "min_hq": 23,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 148299,
+    "wood": 98866
+   },
+   "seconds_each_step": 165888,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_24",
+   "building_id": "BLD_017",
+   "level": 24,
+   "min_hq": 24,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 195755,
+    "wood": 130503
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  },
+  {
+   "id": "BLD_017_25",
+   "building_id": "BLD_017",
+   "level": 25,
+   "min_hq": 25,
+   "steps": 2,
+   "cost_each_step": {
+    "gold": 258397,
+    "wood": 172264
+   },
+   "seconds_each_step": 207360,
+   "rate_per_hour": 0,
+   "buffer_hours": 0,
+   "capacity": 0,
+   "protection_each_resource": 0,
+   "defense_stats": null,
+   "proposal": "DIR.09 two steps; first build tutorial override"
+  }
+ ]
+}

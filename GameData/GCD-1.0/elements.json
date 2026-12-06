@@ -1,0 +1,205 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "fire",
+   "name_vi": "Hỏa",
+   "matchups": {
+    "fire": 1,
+    "wood": 1.2,
+    "earth": 1,
+    "lightning": 1.2,
+    "water": 0.8,
+    "ice": 1,
+    "wind": 0.8,
+    "light": 1,
+    "dark": 1
+   },
+   "status_id": "STS_001",
+   "primary_affinity_min": 60,
+   "primary_affinity_max": 100,
+   "secondary_affinity_min": 10,
+   "secondary_affinity_max": 80,
+   "resistance_primary_percent": 15,
+   "resistance_secondary_percent": 10
+  },
+  {
+   "id": "wood",
+   "name_vi": "Mộc",
+   "matchups": {
+    "fire": 0.8,
+    "wood": 1,
+    "earth": 1.2,
+    "lightning": 1,
+    "water": 1.2,
+    "ice": 0.8,
+    "wind": 1,
+    "light": 1,
+    "dark": 1
+   },
+   "status_id": "STS_002",
+   "primary_affinity_min": 60,
+   "primary_affinity_max": 100,
+   "secondary_affinity_min": 10,
+   "secondary_affinity_max": 80,
+   "resistance_primary_percent": 15,
+   "resistance_secondary_percent": 10
+  },
+  {
+   "id": "earth",
+   "name_vi": "Thổ",
+   "matchups": {
+    "fire": 1,
+    "wood": 0.8,
+    "earth": 1,
+    "lightning": 1.2,
+    "water": 1,
+    "ice": 1.2,
+    "wind": 0.8,
+    "light": 1,
+    "dark": 1
+   },
+   "status_id": "STS_003",
+   "primary_affinity_min": 60,
+   "primary_affinity_max": 100,
+   "secondary_affinity_min": 10,
+   "secondary_affinity_max": 80,
+   "resistance_primary_percent": 15,
+   "resistance_secondary_percent": 10
+  },
+  {
+   "id": "lightning",
+   "name_vi": "Lôi",
+   "matchups": {
+    "fire": 0.8,
+    "wood": 1,
+    "earth": 0.8,
+    "lightning": 1,
+    "water": 1.2,
+    "ice": 1,
+    "wind": 1.2,
+    "light": 1,
+    "dark": 1
+   },
+   "status_id": "STS_004",
+   "primary_affinity_min": 60,
+   "primary_affinity_max": 100,
+   "secondary_affinity_min": 10,
+   "secondary_affinity_max": 80,
+   "resistance_primary_percent": 15,
+   "resistance_secondary_percent": 10
+  },
+  {
+   "id": "water",
+   "name_vi": "Thủy",
+   "matchups": {
+    "fire": 1.2,
+    "wood": 0.8,
+    "earth": 1,
+    "lightning": 0.8,
+    "water": 1,
+    "ice": 1.2,
+    "wind": 1,
+    "light": 1,
+    "dark": 1
+   },
+   "status_id": "STS_005",
+   "primary_affinity_min": 60,
+   "primary_affinity_max": 100,
+   "secondary_affinity_min": 10,
+   "secondary_affinity_max": 80,
+   "resistance_primary_percent": 15,
+   "resistance_secondary_percent": 10
+  },
+  {
+   "id": "ice",
+   "name_vi": "Băng",
+   "matchups": {
+    "fire": 1,
+    "wood": 1.2,
+    "earth": 0.8,
+    "lightning": 1,
+    "water": 0.8,
+    "ice": 1,
+    "wind": 1.2,
+    "light": 1,
+    "dark": 1
+   },
+   "status_id": "STS_006",
+   "primary_affinity_min": 60,
+   "primary_affinity_max": 100,
+   "secondary_affinity_min": 10,
+   "secondary_affinity_max": 80,
+   "resistance_primary_percent": 15,
+   "resistance_secondary_percent": 10
+  },
+  {
+   "id": "wind",
+   "name_vi": "Phong",
+   "matchups": {
+    "fire": 1.2,
+    "wood": 1,
+    "earth": 1.2,
+    "lightning": 0.8,
+    "water": 1,
+    "ice": 0.8,
+    "wind": 1,
+    "light": 1,
+    "dark": 1
+   },
+   "status_id": "STS_007",
+   "primary_affinity_min": 60,
+   "primary_affinity_max": 100,
+   "secondary_affinity_min": 10,
+   "secondary_affinity_max": 80,
+   "resistance_primary_percent": 15,
+   "resistance_secondary_percent": 10
+  },
+  {
+   "id": "light",
+   "name_vi": "Quang",
+   "matchups": {
+    "fire": 1,
+    "wood": 1,
+    "earth": 1,
+    "lightning": 1,
+    "water": 1,
+    "ice": 1,
+    "wind": 1,
+    "light": 1,
+    "dark": 1.2
+   },
+   "status_id": "STS_008",
+   "primary_affinity_min": 60,
+   "primary_affinity_max": 100,
+   "secondary_affinity_min": 10,
+   "secondary_affinity_max": 80,
+   "resistance_primary_percent": 15,
+   "resistance_secondary_percent": 10
+  },
+  {
+   "id": "dark",
+   "name_vi": "Ám",
+   "matchups": {
+    "fire": 1,
+    "wood": 1,
+    "earth": 1,
+    "lightning": 1,
+    "water": 1,
+    "ice": 1,
+    "wind": 1,
+    "light": 1.2,
+    "dark": 1
+   },
+   "status_id": "STS_009",
+   "primary_affinity_min": 60,
+   "primary_affinity_max": 100,
+   "secondary_affinity_min": 10,
+   "secondary_affinity_max": 80,
+   "resistance_primary_percent": 15,
+   "resistance_secondary_percent": 10
+  }
+ ]
+}

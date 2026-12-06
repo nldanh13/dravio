@@ -1,0 +1,240 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "base_color",
+   "kind": "diploid",
+   "alleles": [
+    "palette_a",
+    "palette_b"
+   ],
+   "expression": "codominant",
+   "founder_weights": [
+    0.75,
+    0.25
+   ]
+  },
+  {
+   "id": "secondary_color",
+   "kind": "diploid",
+   "alleles": [
+    "palette_a",
+    "palette_b"
+   ],
+   "expression": "codominant",
+   "founder_weights": [
+    0.75,
+    0.25
+   ]
+  },
+  {
+   "id": "eye_color",
+   "kind": "diploid",
+   "alleles": [
+    "standard",
+    "variant"
+   ],
+   "expression": "standard_dominant",
+   "founder_weights": [
+    0.75,
+    0.25
+   ]
+  },
+  {
+   "id": "pattern_a",
+   "kind": "diploid",
+   "alleles": [
+    "standard",
+    "variant"
+   ],
+   "expression": "standard_dominant",
+   "founder_weights": [
+    0.75,
+    0.25
+   ]
+  },
+  {
+   "id": "pattern_b",
+   "kind": "diploid",
+   "alleles": [
+    "standard",
+    "variant"
+   ],
+   "expression": "standard_dominant",
+   "founder_weights": [
+    0.75,
+    0.25
+   ]
+  },
+  {
+   "id": "scale_a",
+   "kind": "diploid",
+   "alleles": [
+    "standard",
+    "variant"
+   ],
+   "expression": "standard_dominant",
+   "founder_weights": [
+    0.75,
+    0.25
+   ]
+  },
+  {
+   "id": "scale_b",
+   "kind": "diploid",
+   "alleles": [
+    "standard",
+    "variant"
+   ],
+   "expression": "standard_dominant",
+   "founder_weights": [
+    0.75,
+    0.25
+   ]
+  },
+  {
+   "id": "horn",
+   "kind": "diploid",
+   "alleles": [
+    "standard",
+    "variant"
+   ],
+   "expression": "standard_dominant",
+   "founder_weights": [
+    0.75,
+    0.25
+   ]
+  },
+  {
+   "id": "tail",
+   "kind": "diploid",
+   "alleles": [
+    "standard",
+    "variant"
+   ],
+   "expression": "standard_dominant",
+   "founder_weights": [
+    0.75,
+    0.25
+   ]
+  },
+  {
+   "id": "vfx",
+   "kind": "diploid",
+   "alleles": [
+    "standard",
+    "variant"
+   ],
+   "expression": "standard_dominant",
+   "founder_weights": [
+    0.75,
+    0.25
+   ]
+  },
+  {
+   "id": "hp",
+   "kind": "polygenic",
+   "min": 0,
+   "max": 10,
+   "founder": 5
+  },
+  {
+   "id": "atk",
+   "kind": "polygenic",
+   "min": 0,
+   "max": 10,
+   "founder": 5
+  },
+  {
+   "id": "def",
+   "kind": "polygenic",
+   "min": 0,
+   "max": 10,
+   "founder": 5
+  },
+  {
+   "id": "speed",
+   "kind": "polygenic",
+   "min": 0,
+   "max": 10,
+   "founder": 5
+  },
+  {
+   "id": "build",
+   "kind": "polygenic",
+   "min": 0,
+   "max": 10,
+   "founder": 5
+  },
+  {
+   "id": "production",
+   "kind": "polygenic",
+   "min": 0,
+   "max": 10,
+   "founder": 5
+  },
+  {
+   "id": "cargo",
+   "kind": "polygenic",
+   "min": 0,
+   "max": 10,
+   "founder": 5
+  },
+  {
+   "id": "gather",
+   "kind": "polygenic",
+   "min": 0,
+   "max": 10,
+   "founder": 5
+  },
+  {
+   "id": "growth",
+   "kind": "polygenic",
+   "min": 0,
+   "max": 10,
+   "founder": 5
+  },
+  {
+   "id": "food_efficiency",
+   "kind": "polygenic",
+   "min": 0,
+   "max": 10,
+   "founder": 5
+  },
+  {
+   "id": "energy_recovery",
+   "kind": "polygenic",
+   "min": 0,
+   "max": 10,
+   "founder": 5
+  },
+  {
+   "id": "activity",
+   "kind": "diploid",
+   "alleles": [
+    "calm",
+    "active"
+   ],
+   "expression": "incomplete_dominance",
+   "founder_weights": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "sociability",
+   "kind": "diploid",
+   "alleles": [
+    "calm",
+    "active"
+   ],
+   "expression": "incomplete_dominance",
+   "founder_weights": [
+    0.5,
+    0.5
+   ]
+  }
+ ]
+}

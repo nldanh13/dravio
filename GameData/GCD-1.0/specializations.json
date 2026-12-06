@@ -1,0 +1,147 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "BLD_004_output",
+   "building_id": "BLD_004",
+   "name_vi": "Thâm canh",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ],
+   "unlock_era": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "BLD_004_buffer",
+   "building_id": "BLD_004",
+   "name_vi": "Kho đệm lớn",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ],
+   "unlock_era": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "BLD_005_output",
+   "building_id": "BLD_005",
+   "name_vi": "Thâm canh",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ],
+   "unlock_era": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "BLD_005_buffer",
+   "building_id": "BLD_005",
+   "name_vi": "Kho đệm lớn",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ],
+   "unlock_era": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "BLD_006_output",
+   "building_id": "BLD_006",
+   "name_vi": "Thâm canh",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ],
+   "unlock_era": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "BLD_006_buffer",
+   "building_id": "BLD_006",
+   "name_vi": "Kho đệm lớn",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ],
+   "unlock_era": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "BLD_007_output",
+   "building_id": "BLD_007",
+   "name_vi": "Thâm canh",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ],
+   "unlock_era": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "BLD_007_buffer",
+   "building_id": "BLD_007",
+   "name_vi": "Kho đệm lớn",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ],
+   "unlock_era": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "BLD_010_output",
+   "building_id": "BLD_010",
+   "name_vi": "Thâm canh",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ],
+   "unlock_era": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "BLD_010_buffer",
+   "building_id": "BLD_010",
+   "name_vi": "Kho đệm lớn",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ],
+   "unlock_era": [
+    2,
+    4
+   ]
+  }
+ ]
+}

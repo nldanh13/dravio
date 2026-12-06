@@ -1,0 +1,341 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "DAILY",
+   "feature": "P1",
+   "reset": "UTC day",
+   "tasks": [
+    {
+     "trigger": "collect_any",
+     "threshold": 3
+    },
+    {
+     "trigger": "feed_food",
+     "threshold": 100
+    },
+    {
+     "trigger": "build_steps_or_pve_win",
+     "threshold": 1
+    }
+   ],
+   "claim_all": {
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ],
+    "gold": 100
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "WEEKLY",
+   "feature": "P1",
+   "reset": "UTC Monday",
+   "trigger": "daily_complete",
+   "threshold": 5,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 5
+     }
+    ]
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "TOWER",
+   "feature": "proposal_DIR12",
+   "strength_multiplier_per_floor": 1.05,
+   "mechanic_every_floors": 10,
+   "rewarded_floors_daily_cap": 3,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_006",
+      "qty": 1
+     }
+    ],
+    "gold": 100
+   }
+  },
+  {
+   "id": "PVE_DAILY_SCALE",
+   "feature": "P1",
+   "reset": "UTC day",
+   "condition": {
+    "minimum_stage": 15,
+    "repeat_rewarded_win_count": 1
+   },
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_008",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "WEEKLY_MATERIALS",
+   "feature": "P1",
+   "reset": "UTC Monday",
+   "trigger": "daily_complete",
+   "threshold": 3,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_002",
+      "qty": 3
+     },
+     {
+      "id": "ITM_003",
+      "qty": 2
+     },
+     {
+      "id": "ITM_004",
+      "qty": 1
+     },
+     {
+      "id": "ITM_005",
+      "qty": 1
+     },
+     {
+      "id": "ITM_006",
+      "qty": 2
+     },
+     {
+      "id": "ITM_019",
+      "qty": 3
+     }
+    ]
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "P2_WEEKLY_CRAFT",
+   "feature": "P2",
+   "reset": "UTC Monday",
+   "trigger": "daily_complete",
+   "threshold": 3,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_014",
+      "qty": 1
+     },
+     {
+      "id": "ITM_015",
+      "qty": 1
+     },
+     {
+      "id": "ITM_016",
+      "qty": 1
+     },
+     {
+      "id": "ITM_017",
+      "qty": 1
+     },
+     {
+      "id": "ITM_018",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "ISLAND_BADGE",
+   "feature": "P1",
+   "trigger": "pve_first_wins",
+   "threshold": 20,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_020",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true
+  },
+  {
+   "id": "FAMILY_RELIC_1",
+   "feature": "P1",
+   "reset": "UTC Monday",
+   "trigger": "rewarded_pve_wins_with_family",
+   "family_id": "FAM_001",
+   "minimum_stage": 15,
+   "threshold": 3,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_081",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "FAMILY_RELIC_2",
+   "feature": "P1",
+   "reset": "UTC Monday",
+   "trigger": "rewarded_pve_wins_with_family",
+   "family_id": "FAM_002",
+   "minimum_stage": 15,
+   "threshold": 3,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_082",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "FAMILY_RELIC_3",
+   "feature": "P1",
+   "reset": "UTC Monday",
+   "trigger": "rewarded_pve_wins_with_family",
+   "family_id": "FAM_003",
+   "minimum_stage": 15,
+   "threshold": 3,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_083",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "FAMILY_RELIC_4",
+   "feature": "P1",
+   "reset": "UTC Monday",
+   "trigger": "rewarded_pve_wins_with_family",
+   "family_id": "FAM_004",
+   "minimum_stage": 15,
+   "threshold": 3,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_084",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "FAMILY_RELIC_5",
+   "feature": "P1",
+   "reset": "UTC Monday",
+   "trigger": "rewarded_pve_wins_with_family",
+   "family_id": "FAM_005",
+   "minimum_stage": 15,
+   "threshold": 3,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_085",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "FAMILY_RELIC_6",
+   "feature": "P1",
+   "reset": "UTC Monday",
+   "trigger": "rewarded_pve_wins_with_family",
+   "family_id": "FAM_006",
+   "minimum_stage": 15,
+   "threshold": 3,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_086",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once_per_reset": true
+  },
+  {
+   "id": "EVOLUTION_CODEX",
+   "feature": "P1",
+   "condition": "first discovery per account per evolution_id",
+   "reward_by_tier": {
+    "E1": {
+     "items": [
+      {
+       "id": "ITM_006",
+       "qty": 2
+      }
+     ],
+     "dragon_xp": 1000
+    },
+    "E2": {
+     "items": [
+      {
+       "id": "ITM_006",
+       "qty": 2
+      }
+     ],
+     "dragon_xp": 3000
+    },
+    "E3": {
+     "items": [
+      {
+       "id": "ITM_006",
+       "qty": 2
+      }
+     ],
+     "dragon_xp": 8000
+    },
+    "EX": {
+     "items": [
+      {
+       "id": "ITM_006",
+       "qty": 2
+      }
+     ],
+     "dragon_xp": 20000
+    }
+   },
+   "claim_once_per_evolution_id": true
+  },
+  {
+   "id": "EVOLUTION_MILESTONES",
+   "feature": "P1",
+   "condition": "first successful evolution of each tier",
+   "tiers": [
+    "E1",
+    "E2",
+    "E3",
+    "EX"
+   ],
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_007",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once_per_tier": true
+  }
+ ]
+}

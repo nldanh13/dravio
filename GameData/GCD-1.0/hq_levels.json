@@ -1,0 +1,398 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": 1,
+   "era": 1,
+   "grid": 32,
+   "dragon_cap": 4,
+   "next_upgrade": {
+    "cost": {
+     "gold": 400,
+     "wood": 320,
+     "stone": 0,
+     "crystal": 0
+    },
+    "seconds": 300,
+    "source": "NUMBERS_BASELINE"
+   }
+  },
+  {
+   "id": 2,
+   "era": 1,
+   "grid": 32,
+   "dragon_cap": 4,
+   "next_upgrade": {
+    "cost": {
+     "gold": 528,
+     "wood": 422,
+     "stone": 317,
+     "crystal": 0
+    },
+    "seconds": 600,
+    "source": "NUMBERS_BASELINE"
+   }
+  },
+  {
+   "id": 3,
+   "era": 1,
+   "grid": 32,
+   "dragon_cap": 6,
+   "next_upgrade": {
+    "cost": {
+     "gold": 697,
+     "wood": 558,
+     "stone": 418,
+     "crystal": 0
+    },
+    "seconds": 900,
+    "source": "NUMBERS_BASELINE"
+   }
+  },
+  {
+   "id": 4,
+   "era": 1,
+   "grid": 32,
+   "dragon_cap": 6,
+   "next_upgrade": {
+    "cost": {
+     "gold": 920,
+     "wood": 736,
+     "stone": 552,
+     "crystal": 0
+    },
+    "seconds": 1800,
+    "source": "NUMBERS_BASELINE"
+   }
+  },
+  {
+   "id": 5,
+   "era": 2,
+   "grid": 40,
+   "dragon_cap": 10,
+   "next_upgrade": {
+    "cost": {
+     "gold": 1210,
+     "wood": 972,
+     "stone": 729,
+     "crystal": 0
+    },
+    "seconds": 3600,
+    "source": "NUMBERS_BASELINE"
+   }
+  },
+  {
+   "id": 6,
+   "era": 2,
+   "grid": 40,
+   "dragon_cap": 10,
+   "next_upgrade": {
+    "cost": {
+     "gold": 1600,
+     "wood": 1280,
+     "stone": 962,
+     "crystal": 0
+    },
+    "seconds": 7200,
+    "source": "NUMBERS_BASELINE"
+   }
+  },
+  {
+   "id": 7,
+   "era": 2,
+   "grid": 40,
+   "dragon_cap": 10,
+   "next_upgrade": {
+    "cost": {
+     "gold": 2120,
+     "wood": 1690,
+     "stone": 1270,
+     "crystal": 0
+    },
+    "seconds": 14400,
+    "source": "NUMBERS_BASELINE"
+   }
+  },
+  {
+   "id": 8,
+   "era": 2,
+   "grid": 40,
+   "dragon_cap": 13,
+   "next_upgrade": {
+    "cost": {
+     "gold": 2790,
+     "wood": 2230,
+     "stone": 1680,
+     "crystal": 0
+    },
+    "seconds": 21600,
+    "source": "NUMBERS_BASELINE"
+   }
+  },
+  {
+   "id": 9,
+   "era": 2,
+   "grid": 40,
+   "dragon_cap": 13,
+   "next_upgrade": {
+    "cost": {
+     "gold": 3690,
+     "wood": 2950,
+     "stone": 2210,
+     "crystal": 0
+    },
+    "seconds": 28800,
+    "source": "NUMBERS_BASELINE"
+   }
+  },
+  {
+   "id": 10,
+   "era": 3,
+   "grid": 48,
+   "dragon_cap": 16,
+   "next_upgrade": {
+    "cost": {
+     "gold": 4870,
+     "wood": 3890,
+     "stone": 2920,
+     "crystal": 97
+    },
+    "seconds": 86400,
+    "source": "NUMBERS_BASELINE"
+   }
+  },
+  {
+   "id": 11,
+   "era": 3,
+   "grid": 48,
+   "dragon_cap": 16,
+   "next_upgrade": {
+    "cost": {
+     "gold": 6420,
+     "wood": 5140,
+     "stone": 3850,
+     "crystal": 128
+    },
+    "seconds": 172800,
+    "source": "NUMBERS_BASELINE"
+   }
+  },
+  {
+   "id": 12,
+   "era": 3,
+   "grid": 48,
+   "dragon_cap": 16,
+   "next_upgrade": {
+    "cost": {
+     "gold": 14700,
+     "wood": 12200,
+     "stone": 9780,
+     "crystal": 293
+    },
+    "seconds": 259200,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 13,
+   "era": 3,
+   "grid": 48,
+   "dragon_cap": 20,
+   "next_upgrade": {
+    "cost": {
+     "gold": 34600,
+     "wood": 28800,
+     "stone": 23100,
+     "crystal": 692
+    },
+    "seconds": 345600,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 14,
+   "era": 3,
+   "grid": 48,
+   "dragon_cap": 20,
+   "next_upgrade": {
+    "cost": {
+     "gold": 68000,
+     "wood": 56700,
+     "stone": 45300,
+     "crystal": 1360
+    },
+    "seconds": 432000,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 15,
+   "era": 3,
+   "grid": 48,
+   "dragon_cap": 23,
+   "next_upgrade": {
+    "cost": {
+     "gold": 96400,
+     "wood": 80300,
+     "stone": 64200,
+     "crystal": 1930
+    },
+    "seconds": 518400,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 16,
+   "era": 3,
+   "grid": 48,
+   "dragon_cap": 23,
+   "next_upgrade": {
+    "cost": {
+     "gold": 133000,
+     "wood": 111000,
+     "stone": 88400,
+     "crystal": 2650
+    },
+    "seconds": 604800,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 17,
+   "era": 3,
+   "grid": 48,
+   "dragon_cap": 23,
+   "next_upgrade": {
+    "cost": {
+     "gold": 179000,
+     "wood": 149000,
+     "stone": 119000,
+     "crystal": 3580
+    },
+    "seconds": 691200,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 18,
+   "era": 4,
+   "grid": 56,
+   "dragon_cap": 28,
+   "next_upgrade": {
+    "cost": {
+     "gold": 739000,
+     "wood": 308000,
+     "stone": 246000,
+     "crystal": 14800
+    },
+    "seconds": 1209600,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 19,
+   "era": 4,
+   "grid": 56,
+   "dragon_cap": 28,
+   "next_upgrade": {
+    "cost": {
+     "gold": 997000,
+     "wood": 415000,
+     "stone": 332000,
+     "crystal": 19900
+    },
+    "seconds": 1382400,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 20,
+   "era": 4,
+   "grid": 56,
+   "dragon_cap": 31,
+   "next_upgrade": {
+    "cost": {
+     "gold": 1320000,
+     "wood": 551000,
+     "stone": 441000,
+     "crystal": 26500
+    },
+    "seconds": 1555200,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 21,
+   "era": 4,
+   "grid": 56,
+   "dragon_cap": 31,
+   "next_upgrade": {
+    "cost": {
+     "gold": 1740000,
+     "wood": 723000,
+     "stone": 578000,
+     "crystal": 34700
+    },
+    "seconds": 1728000,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 22,
+   "era": 4,
+   "grid": 56,
+   "dragon_cap": 31,
+   "next_upgrade": {
+    "cost": {
+     "gold": 2250000,
+     "wood": 939000,
+     "stone": 751000,
+     "crystal": 45000
+    },
+    "seconds": 1900800,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 23,
+   "era": 4,
+   "grid": 56,
+   "dragon_cap": 35,
+   "next_upgrade": {
+    "cost": {
+     "gold": 2900000,
+     "wood": 1210000,
+     "stone": 967000,
+     "crystal": 58000
+    },
+    "seconds": 2073600,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 24,
+   "era": 4,
+   "grid": 56,
+   "dragon_cap": 35,
+   "next_upgrade": {
+    "cost": {
+     "gold": 4280000,
+     "wood": 1780000,
+     "stone": 1430000,
+     "crystal": 85500
+    },
+    "seconds": 2592000,
+    "source": "DIR.10 proposal materialized in baseline"
+   }
+  },
+  {
+   "id": 25,
+   "era": 5,
+   "grid": 64,
+   "dragon_cap": 40,
+   "next_upgrade": null
+  }
+ ]
+}

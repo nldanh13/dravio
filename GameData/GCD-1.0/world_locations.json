@@ -1,0 +1,227 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "LOC_001",
+   "name_vi": "Bìa rừng 1",
+   "pve_id": "PVE_001",
+   "local_map": true,
+   "position_normalized": [
+    0.15,
+    0.16
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_002",
+   "name_vi": "Bìa rừng 2",
+   "pve_id": "PVE_002",
+   "local_map": true,
+   "position_normalized": [
+    0.32,
+    0.16
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_003",
+   "name_vi": "Bìa rừng 3",
+   "pve_id": "PVE_003",
+   "local_map": true,
+   "position_normalized": [
+    0.49,
+    0.16
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_004",
+   "name_vi": "Bìa rừng 4",
+   "pve_id": "PVE_004",
+   "local_map": true,
+   "position_normalized": [
+    0.66,
+    0.16
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_005",
+   "name_vi": "Bờ đá 1",
+   "pve_id": "PVE_005",
+   "local_map": true,
+   "position_normalized": [
+    0.83,
+    0.16
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_006",
+   "name_vi": "Bờ đá 2",
+   "pve_id": "PVE_006",
+   "local_map": true,
+   "position_normalized": [
+    0.15,
+    0.36
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_007",
+   "name_vi": "Bờ đá 3",
+   "pve_id": "PVE_007",
+   "local_map": true,
+   "position_normalized": [
+    0.32,
+    0.36
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_008",
+   "name_vi": "Bờ đá 4",
+   "pve_id": "PVE_008",
+   "local_map": true,
+   "position_normalized": [
+    0.49,
+    0.36
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_009",
+   "name_vi": "Hang sương 1",
+   "pve_id": "PVE_009",
+   "local_map": true,
+   "position_normalized": [
+    0.66,
+    0.36
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_010",
+   "name_vi": "Hang sương 2",
+   "pve_id": "PVE_010",
+   "local_map": true,
+   "position_normalized": [
+    0.83,
+    0.36
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_011",
+   "name_vi": "Hang sương 3",
+   "pve_id": "PVE_011",
+   "local_map": true,
+   "position_normalized": [
+    0.15,
+    0.56
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_012",
+   "name_vi": "Hang sương 4",
+   "pve_id": "PVE_012",
+   "local_map": true,
+   "position_normalized": [
+    0.32,
+    0.56
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_013",
+   "name_vi": "Đỉnh gió 1",
+   "pve_id": "PVE_013",
+   "local_map": true,
+   "position_normalized": [
+    0.49,
+    0.56
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_014",
+   "name_vi": "Đỉnh gió 2",
+   "pve_id": "PVE_014",
+   "local_map": true,
+   "position_normalized": [
+    0.66,
+    0.56
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_015",
+   "name_vi": "Đỉnh gió 3",
+   "pve_id": "PVE_015",
+   "local_map": true,
+   "position_normalized": [
+    0.83,
+    0.56
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_016",
+   "name_vi": "Đỉnh gió 4",
+   "pve_id": "PVE_016",
+   "local_map": true,
+   "position_normalized": [
+    0.15,
+    0.76
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_017",
+   "name_vi": "Di tích đảo 1",
+   "pve_id": "PVE_017",
+   "local_map": true,
+   "position_normalized": [
+    0.32,
+    0.76
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_018",
+   "name_vi": "Di tích đảo 2",
+   "pve_id": "PVE_018",
+   "local_map": true,
+   "position_normalized": [
+    0.49,
+    0.76
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_019",
+   "name_vi": "Di tích đảo 3",
+   "pve_id": "PVE_019",
+   "local_map": true,
+   "position_normalized": [
+    0.66,
+    0.76
+   ],
+   "feature": "P1"
+  },
+  {
+   "id": "LOC_020",
+   "name_vi": "Di tích đảo 4",
+   "pve_id": "PVE_020",
+   "local_map": true,
+   "position_normalized": [
+    0.83,
+    0.76
+   ],
+   "feature": "P1"
+  }
+ ]
+}

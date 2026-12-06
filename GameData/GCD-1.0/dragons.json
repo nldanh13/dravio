@@ -1,0 +1,1813 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "DRG_001",
+   "name_vi": "Rồng Mộc",
+   "family_id": "FAM_001",
+   "primary_element": "wood",
+   "role": "support",
+   "size": "small",
+   "base_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_004",
+   "adult_length_m": 1.8,
+   "colors": [
+    "#6B9E52",
+    "#ABC76E"
+   ],
+   "marking": "trơn",
+   "horn_shape": "ngắn",
+   "egg_pattern": "chấm",
+   "hatch_seconds_common": 1800,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "tutorial",
+   "feature": "P1",
+   "asset_id": "ART_001",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": 7
+  },
+  {
+   "id": "DRG_002",
+   "name_vi": "Rồng Rêu",
+   "family_id": "FAM_001",
+   "primary_element": "wood",
+   "role": "exploration",
+   "size": "small",
+   "base_stats": {
+    "hp": 420,
+    "atk": 40,
+    "def": 28,
+    "speed": 14
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_002",
+   "adult_length_m": 1.8,
+   "colors": [
+    "#6B9E52",
+    "#ABC76E"
+   ],
+   "marking": "đốm",
+   "horn_shape": "cong",
+   "egg_pattern": "vòng",
+   "hatch_seconds_common": 1800,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 3,
+    "gather": 3
+   },
+   "source": "PVE_001",
+   "feature": "P1",
+   "asset_id": "ART_002",
+   "optional_future_skill_id": "SKL_008",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_003",
+   "name_vi": "Rồng Dương Xỉ",
+   "family_id": "FAM_001",
+   "primary_element": "wind",
+   "role": "production",
+   "size": "small",
+   "base_stats": {
+    "hp": 420,
+    "atk": 35,
+    "def": 30,
+    "speed": 10
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_006",
+   "adult_length_m": 1.8,
+   "colors": [
+    "#6B9E52",
+    "#ABC76E"
+   ],
+   "marking": "sọc",
+   "horn_shape": "chẻ",
+   "egg_pattern": "sọc",
+   "hatch_seconds_common": 1800,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 3,
+    "production": 3,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_002",
+   "feature": "P1",
+   "asset_id": "ART_003",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_004",
+   "name_vi": "Rồng Nấm",
+   "family_id": "FAM_001",
+   "primary_element": "dark",
+   "role": "attack",
+   "size": "small",
+   "base_stats": {
+    "hp": 400,
+    "atk": 60,
+    "def": 25,
+    "speed": 12
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_001",
+   "adult_length_m": 1.8,
+   "colors": [
+    "#6B9E52",
+    "#ABC76E"
+   ],
+   "marking": "viền",
+   "horn_shape": "mào",
+   "egg_pattern": "vảy",
+   "hatch_seconds_common": 1800,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_003",
+   "feature": "P1",
+   "asset_id": "ART_004",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_005",
+   "name_vi": "Rồng Cổ Thụ",
+   "family_id": "FAM_001",
+   "primary_element": "wood",
+   "role": "defense",
+   "size": "small",
+   "base_stats": {
+    "hp": 600,
+    "atk": 35,
+    "def": 45,
+    "speed": 9
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_002",
+   "adult_length_m": 1.8,
+   "colors": [
+    "#6B9E52",
+    "#ABC76E"
+   ],
+   "marking": "vân",
+   "horn_shape": "sừng đôi",
+   "egg_pattern": "trơn",
+   "hatch_seconds_common": 1800,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_004",
+   "feature": "P1",
+   "asset_id": "ART_005",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_006",
+   "name_vi": "Rồng Lửa",
+   "family_id": "FAM_002",
+   "primary_element": "fire",
+   "role": "exploration",
+   "size": "medium",
+   "base_stats": {
+    "hp": 420,
+    "atk": 40,
+    "def": 28,
+    "speed": 14
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_002",
+   "adult_length_m": 3.2,
+   "colors": [
+    "#D76042",
+    "#F6B86E"
+   ],
+   "marking": "trơn",
+   "horn_shape": "ngắn",
+   "egg_pattern": "chấm",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 3,
+    "gather": 3
+   },
+   "source": "PVE_005",
+   "feature": "P1",
+   "asset_id": "ART_006",
+   "optional_future_skill_id": "SKL_008",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_007",
+   "name_vi": "Rồng Mây",
+   "family_id": "FAM_002",
+   "primary_element": "wind",
+   "role": "production",
+   "size": "medium",
+   "base_stats": {
+    "hp": 420,
+    "atk": 35,
+    "def": 30,
+    "speed": 10
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_006",
+   "adult_length_m": 3.2,
+   "colors": [
+    "#D76042",
+    "#F6B86E"
+   ],
+   "marking": "đốm",
+   "horn_shape": "cong",
+   "egg_pattern": "vòng",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 3,
+    "production": 3,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_006",
+   "feature": "P1",
+   "asset_id": "ART_007",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_008",
+   "name_vi": "Rồng Sét",
+   "family_id": "FAM_002",
+   "primary_element": "lightning",
+   "role": "attack",
+   "size": "medium",
+   "base_stats": {
+    "hp": 400,
+    "atk": 60,
+    "def": 25,
+    "speed": 12
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_001",
+   "adult_length_m": 3.2,
+   "colors": [
+    "#D76042",
+    "#F6B86E"
+   ],
+   "marking": "sọc",
+   "horn_shape": "chẻ",
+   "egg_pattern": "sọc",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_007",
+   "feature": "P1",
+   "asset_id": "ART_008",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_009",
+   "name_vi": "Rồng Bình Minh",
+   "family_id": "FAM_002",
+   "primary_element": "light",
+   "role": "defense",
+   "size": "medium",
+   "base_stats": {
+    "hp": 600,
+    "atk": 35,
+    "def": 45,
+    "speed": 9
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_002",
+   "adult_length_m": 3.2,
+   "colors": [
+    "#D76042",
+    "#F6B86E"
+   ],
+   "marking": "viền",
+   "horn_shape": "mào",
+   "egg_pattern": "vảy",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_008",
+   "feature": "P1",
+   "asset_id": "ART_009",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_010",
+   "name_vi": "Rồng Hoàng Hôn",
+   "family_id": "FAM_002",
+   "primary_element": "dark",
+   "role": "support",
+   "size": "medium",
+   "base_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_004",
+   "adult_length_m": 3.2,
+   "colors": [
+    "#D76042",
+    "#F6B86E"
+   ],
+   "marking": "vân",
+   "horn_shape": "sừng đôi",
+   "egg_pattern": "trơn",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_009",
+   "feature": "P1",
+   "asset_id": "ART_010",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_011",
+   "name_vi": "Rồng Đá",
+   "family_id": "FAM_003",
+   "primary_element": "earth",
+   "role": "production",
+   "size": "large",
+   "base_stats": {
+    "hp": 420,
+    "atk": 35,
+    "def": 30,
+    "speed": 10
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_006",
+   "adult_length_m": 5.5,
+   "colors": [
+    "#9E8068",
+    "#DBB78C"
+   ],
+   "marking": "trơn",
+   "horn_shape": "ngắn",
+   "egg_pattern": "chấm",
+   "hatch_seconds_common": 3600,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 3,
+    "production": 3,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_010",
+   "feature": "P1",
+   "asset_id": "ART_011",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_012",
+   "name_vi": "Rồng Quặng",
+   "family_id": "FAM_003",
+   "primary_element": "earth",
+   "role": "attack",
+   "size": "large",
+   "base_stats": {
+    "hp": 400,
+    "atk": 60,
+    "def": 25,
+    "speed": 12
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_001",
+   "adult_length_m": 5.5,
+   "colors": [
+    "#9E8068",
+    "#DBB78C"
+   ],
+   "marking": "đốm",
+   "horn_shape": "cong",
+   "egg_pattern": "vòng",
+   "hatch_seconds_common": 3600,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_011",
+   "feature": "P1",
+   "asset_id": "ART_012",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_013",
+   "name_vi": "Rồng Núi Lửa",
+   "family_id": "FAM_003",
+   "primary_element": "fire",
+   "role": "defense",
+   "size": "large",
+   "base_stats": {
+    "hp": 600,
+    "atk": 35,
+    "def": 45,
+    "speed": 9
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_002",
+   "adult_length_m": 5.5,
+   "colors": [
+    "#9E8068",
+    "#DBB78C"
+   ],
+   "marking": "sọc",
+   "horn_shape": "chẻ",
+   "egg_pattern": "sọc",
+   "hatch_seconds_common": 3600,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_012",
+   "feature": "P1",
+   "asset_id": "ART_013",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_014",
+   "name_vi": "Rồng Sa Thạch",
+   "family_id": "FAM_003",
+   "primary_element": "earth",
+   "role": "support",
+   "size": "large",
+   "base_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_004",
+   "adult_length_m": 5.5,
+   "colors": [
+    "#9E8068",
+    "#DBB78C"
+   ],
+   "marking": "viền",
+   "horn_shape": "mào",
+   "egg_pattern": "vảy",
+   "hatch_seconds_common": 3600,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_013",
+   "feature": "P1",
+   "asset_id": "ART_014",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_015",
+   "name_vi": "Rồng Băng Sơn",
+   "family_id": "FAM_003",
+   "primary_element": "ice",
+   "role": "exploration",
+   "size": "large",
+   "base_stats": {
+    "hp": 420,
+    "atk": 40,
+    "def": 28,
+    "speed": 14
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_002",
+   "adult_length_m": 5.5,
+   "colors": [
+    "#9E8068",
+    "#DBB78C"
+   ],
+   "marking": "vân",
+   "horn_shape": "sừng đôi",
+   "egg_pattern": "trơn",
+   "hatch_seconds_common": 3600,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 3,
+    "gather": 3
+   },
+   "source": "PVE_014",
+   "feature": "P1",
+   "asset_id": "ART_015",
+   "optional_future_skill_id": "SKL_008",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_016",
+   "name_vi": "Rồng Dòng Sông",
+   "family_id": "FAM_004",
+   "primary_element": "water",
+   "role": "attack",
+   "size": "medium",
+   "base_stats": {
+    "hp": 400,
+    "atk": 60,
+    "def": 25,
+    "speed": 12
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_001",
+   "adult_length_m": 4.2,
+   "colors": [
+    "#498A9A",
+    "#9AC7D0"
+   ],
+   "marking": "trơn",
+   "horn_shape": "ngắn",
+   "egg_pattern": "chấm",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_015",
+   "feature": "P1",
+   "asset_id": "ART_016",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_017",
+   "name_vi": "Rồng Lốc",
+   "family_id": "FAM_004",
+   "primary_element": "wind",
+   "role": "defense",
+   "size": "medium",
+   "base_stats": {
+    "hp": 600,
+    "atk": 35,
+    "def": 45,
+    "speed": 9
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_002",
+   "adult_length_m": 4.2,
+   "colors": [
+    "#498A9A",
+    "#9AC7D0"
+   ],
+   "marking": "đốm",
+   "horn_shape": "cong",
+   "egg_pattern": "vòng",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_016",
+   "feature": "P1",
+   "asset_id": "ART_017",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_018",
+   "name_vi": "Rồng Tinh Vân",
+   "family_id": "FAM_004",
+   "primary_element": "lightning",
+   "role": "support",
+   "size": "medium",
+   "base_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_004",
+   "adult_length_m": 4.2,
+   "colors": [
+    "#498A9A",
+    "#9AC7D0"
+   ],
+   "marking": "sọc",
+   "horn_shape": "chẻ",
+   "egg_pattern": "sọc",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_017",
+   "feature": "P1",
+   "asset_id": "ART_018",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_019",
+   "name_vi": "Rồng Nguyệt",
+   "family_id": "FAM_004",
+   "primary_element": "light",
+   "role": "exploration",
+   "size": "medium",
+   "base_stats": {
+    "hp": 420,
+    "atk": 40,
+    "def": 28,
+    "speed": 14
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_002",
+   "adult_length_m": 4.2,
+   "colors": [
+    "#498A9A",
+    "#9AC7D0"
+   ],
+   "marking": "viền",
+   "horn_shape": "mào",
+   "egg_pattern": "vảy",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 3,
+    "gather": 3
+   },
+   "source": "PVE_018",
+   "feature": "P1",
+   "asset_id": "ART_019",
+   "optional_future_skill_id": "SKL_008",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_020",
+   "name_vi": "Rồng Hắc Xà",
+   "family_id": "FAM_004",
+   "primary_element": "dark",
+   "role": "production",
+   "size": "medium",
+   "base_stats": {
+    "hp": 420,
+    "atk": 35,
+    "def": 30,
+    "speed": 10
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_006",
+   "adult_length_m": 4.2,
+   "colors": [
+    "#498A9A",
+    "#9AC7D0"
+   ],
+   "marking": "vân",
+   "horn_shape": "sừng đôi",
+   "egg_pattern": "trơn",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 3,
+    "production": 3,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "PVE_019",
+   "feature": "P1",
+   "asset_id": "ART_020",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_021",
+   "name_vi": "Rồng Gió",
+   "family_id": "FAM_005",
+   "primary_element": "wind",
+   "role": "defense",
+   "size": "small",
+   "base_stats": {
+    "hp": 600,
+    "atk": 35,
+    "def": 45,
+    "speed": 9
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_002",
+   "adult_length_m": 2.1,
+   "colors": [
+    "#D8E5F1",
+    "#769BCB"
+   ],
+   "marking": "trơn",
+   "horn_shape": "ngắn",
+   "egg_pattern": "chấm",
+   "hatch_seconds_common": 1800,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "QST_001",
+   "feature": "P1",
+   "asset_id": "ART_021",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_022",
+   "name_vi": "Rồng Tuyết",
+   "family_id": "FAM_005",
+   "primary_element": "ice",
+   "role": "support",
+   "size": "small",
+   "base_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_004",
+   "adult_length_m": 2.1,
+   "colors": [
+    "#D8E5F1",
+    "#769BCB"
+   ],
+   "marking": "đốm",
+   "horn_shape": "cong",
+   "egg_pattern": "vòng",
+   "hatch_seconds_common": 1800,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "QST_002",
+   "feature": "P1",
+   "asset_id": "ART_022",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_023",
+   "name_vi": "Rồng Chớp",
+   "family_id": "FAM_005",
+   "primary_element": "lightning",
+   "role": "exploration",
+   "size": "small",
+   "base_stats": {
+    "hp": 420,
+    "atk": 40,
+    "def": 28,
+    "speed": 14
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_002",
+   "adult_length_m": 2.1,
+   "colors": [
+    "#D8E5F1",
+    "#769BCB"
+   ],
+   "marking": "sọc",
+   "horn_shape": "chẻ",
+   "egg_pattern": "sọc",
+   "hatch_seconds_common": 1800,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 3,
+    "gather": 3
+   },
+   "source": "QST_003",
+   "feature": "P1",
+   "asset_id": "ART_023",
+   "optional_future_skill_id": "SKL_008",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_024",
+   "name_vi": "Rồng Nắng",
+   "family_id": "FAM_005",
+   "primary_element": "light",
+   "role": "production",
+   "size": "small",
+   "base_stats": {
+    "hp": 420,
+    "atk": 35,
+    "def": 30,
+    "speed": 10
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_006",
+   "adult_length_m": 2.1,
+   "colors": [
+    "#D8E5F1",
+    "#769BCB"
+   ],
+   "marking": "viền",
+   "horn_shape": "mào",
+   "egg_pattern": "vảy",
+   "hatch_seconds_common": 1800,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 3,
+    "production": 3,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "QST_004",
+   "feature": "P1",
+   "asset_id": "ART_024",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_025",
+   "name_vi": "Rồng Sương",
+   "family_id": "FAM_005",
+   "primary_element": "ice",
+   "role": "attack",
+   "size": "small",
+   "base_stats": {
+    "hp": 400,
+    "atk": 60,
+    "def": 25,
+    "speed": 12
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_001",
+   "adult_length_m": 2.1,
+   "colors": [
+    "#D8E5F1",
+    "#769BCB"
+   ],
+   "marking": "vân",
+   "horn_shape": "sừng đôi",
+   "egg_pattern": "trơn",
+   "hatch_seconds_common": 1800,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "QST_005",
+   "feature": "P1",
+   "asset_id": "ART_025",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_026",
+   "name_vi": "Rồng Nước",
+   "family_id": "FAM_006",
+   "primary_element": "water",
+   "role": "support",
+   "size": "medium",
+   "base_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_004",
+   "adult_length_m": 3.5,
+   "colors": [
+    "#5677A1",
+    "#77CCD1"
+   ],
+   "marking": "trơn",
+   "horn_shape": "ngắn",
+   "egg_pattern": "chấm",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "QST_006",
+   "feature": "P1",
+   "asset_id": "ART_026",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_027",
+   "name_vi": "Rồng San Hô",
+   "family_id": "FAM_006",
+   "primary_element": "wood",
+   "role": "exploration",
+   "size": "medium",
+   "base_stats": {
+    "hp": 420,
+    "atk": 40,
+    "def": 28,
+    "speed": 14
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_002",
+   "adult_length_m": 3.5,
+   "colors": [
+    "#5677A1",
+    "#77CCD1"
+   ],
+   "marking": "đốm",
+   "horn_shape": "cong",
+   "egg_pattern": "vòng",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 3,
+    "gather": 3
+   },
+   "source": "QST_007",
+   "feature": "P1",
+   "asset_id": "ART_027",
+   "optional_future_skill_id": "SKL_008",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_028",
+   "name_vi": "Rồng Sóng",
+   "family_id": "FAM_006",
+   "primary_element": "water",
+   "role": "production",
+   "size": "medium",
+   "base_stats": {
+    "hp": 420,
+    "atk": 35,
+    "def": 30,
+    "speed": 10
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_006",
+   "adult_length_m": 3.5,
+   "colors": [
+    "#5677A1",
+    "#77CCD1"
+   ],
+   "marking": "sọc",
+   "horn_shape": "chẻ",
+   "egg_pattern": "sọc",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 3,
+    "production": 3,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "QST_008",
+   "feature": "P1",
+   "asset_id": "ART_028",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_029",
+   "name_vi": "Rồng Hàn Hải",
+   "family_id": "FAM_006",
+   "primary_element": "ice",
+   "role": "attack",
+   "size": "medium",
+   "base_stats": {
+    "hp": 400,
+    "atk": 60,
+    "def": 25,
+    "speed": 12
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_001",
+   "adult_length_m": 3.5,
+   "colors": [
+    "#5677A1",
+    "#77CCD1"
+   ],
+   "marking": "viền",
+   "horn_shape": "mào",
+   "egg_pattern": "vảy",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "QST_009",
+   "feature": "P1",
+   "asset_id": "ART_029",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  },
+  {
+   "id": "DRG_030",
+   "name_vi": "Rồng Vực Sâu",
+   "family_id": "FAM_006",
+   "primary_element": "dark",
+   "role": "defense",
+   "size": "medium",
+   "base_stats": {
+    "hp": 600,
+    "atk": 35,
+    "def": 45,
+    "speed": 9
+   },
+   "base_rarity": "Common",
+   "rarity_is_individual": true,
+   "genome_baseline": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "innate_skill_id": "SKL_002",
+   "adult_length_m": 3.5,
+   "colors": [
+    "#5677A1",
+    "#77CCD1"
+   ],
+   "marking": "vân",
+   "horn_shape": "sừng đôi",
+   "egg_pattern": "trơn",
+   "hatch_seconds_common": 2700,
+   "growth_seconds": {
+    "juvenile": 7200,
+    "adult_after_juvenile": 43200
+   },
+   "work_stars": {
+    "build": 1,
+    "production": 1,
+    "cargo": 1,
+    "gather": 1
+   },
+   "source": "QST_010",
+   "feature": "P1",
+   "asset_id": "ART_030",
+   "founder_genome_loci": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "first_tutorial_hatch_seconds": null
+  }
+ ]
+}

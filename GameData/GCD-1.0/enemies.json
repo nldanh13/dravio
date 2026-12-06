@@ -1,0 +1,457 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "ENM_001",
+   "name_vi": "Bọ vỏ cứng",
+   "boss": false,
+   "element": "fire",
+   "base_stats": {
+    "hp": 210,
+    "atk": 22,
+    "def": 12,
+    "speed": 9
+   },
+   "skill_ids": [
+    "SKL_009"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_001"
+  },
+  {
+   "id": "ENM_002",
+   "name_vi": "Sói rêu",
+   "boss": false,
+   "element": "wood",
+   "base_stats": {
+    "hp": 225,
+    "atk": 25,
+    "def": 15,
+    "speed": 10
+   },
+   "skill_ids": [
+    "SKL_010"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_002"
+  },
+  {
+   "id": "ENM_003",
+   "name_vi": "Dơi đá",
+   "boss": false,
+   "element": "earth",
+   "base_stats": {
+    "hp": 240,
+    "atk": 28,
+    "def": 18,
+    "speed": 11
+   },
+   "skill_ids": [
+    "SKL_011"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_003"
+  },
+  {
+   "id": "ENM_004",
+   "name_vi": "Cua cát",
+   "boss": false,
+   "element": "lightning",
+   "base_stats": {
+    "hp": 255,
+    "atk": 31,
+    "def": 21,
+    "speed": 12
+   },
+   "skill_ids": [
+    "SKL_012"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_004"
+  },
+  {
+   "id": "ENM_005",
+   "name_vi": "Rắn gai",
+   "boss": false,
+   "element": "water",
+   "base_stats": {
+    "hp": 270,
+    "atk": 34,
+    "def": 24,
+    "speed": 9
+   },
+   "skill_ids": [
+    "SKL_013"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_005"
+  },
+  {
+   "id": "ENM_006",
+   "name_vi": "Diều gió",
+   "boss": false,
+   "element": "ice",
+   "base_stats": {
+    "hp": 210,
+    "atk": 22,
+    "def": 12,
+    "speed": 10
+   },
+   "skill_ids": [
+    "SKL_014"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_006"
+  },
+  {
+   "id": "ENM_007",
+   "name_vi": "Golem nhỏ",
+   "boss": false,
+   "element": "wind",
+   "base_stats": {
+    "hp": 225,
+    "atk": 25,
+    "def": 15,
+    "speed": 11
+   },
+   "skill_ids": [
+    "SKL_015"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_007"
+  },
+  {
+   "id": "ENM_008",
+   "name_vi": "Nhện hang",
+   "boss": false,
+   "element": "light",
+   "base_stats": {
+    "hp": 240,
+    "atk": 28,
+    "def": 18,
+    "speed": 12
+   },
+   "skill_ids": [
+    "SKL_016"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_008"
+  },
+  {
+   "id": "ENM_009",
+   "name_vi": "Thằn lằn lửa",
+   "boss": false,
+   "element": "dark",
+   "base_stats": {
+    "hp": 255,
+    "atk": 31,
+    "def": 21,
+    "speed": 9
+   },
+   "skill_ids": [
+    "SKL_009"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_009"
+  },
+  {
+   "id": "ENM_010",
+   "name_vi": "Hồn sương",
+   "boss": false,
+   "element": "fire",
+   "base_stats": {
+    "hp": 270,
+    "atk": 34,
+    "def": 24,
+    "speed": 10
+   },
+   "skill_ids": [
+    "SKL_010"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_010"
+  },
+  {
+   "id": "ENM_011",
+   "name_vi": "Cá sấu bùn",
+   "boss": false,
+   "element": "wood",
+   "base_stats": {
+    "hp": 210,
+    "atk": 22,
+    "def": 12,
+    "speed": 11
+   },
+   "skill_ids": [
+    "SKL_011"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_011"
+  },
+  {
+   "id": "ENM_012",
+   "name_vi": "Bọ điện",
+   "boss": false,
+   "element": "earth",
+   "base_stats": {
+    "hp": 225,
+    "atk": 25,
+    "def": 15,
+    "speed": 12
+   },
+   "skill_ids": [
+    "SKL_012"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_012"
+  },
+  {
+   "id": "ENM_013",
+   "name_vi": "Hộ vệ đá",
+   "boss": false,
+   "element": "lightning",
+   "base_stats": {
+    "hp": 240,
+    "atk": 28,
+    "def": 18,
+    "speed": 9
+   },
+   "skill_ids": [
+    "SKL_013"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_013"
+  },
+  {
+   "id": "ENM_014",
+   "name_vi": "Cú băng",
+   "boss": false,
+   "element": "water",
+   "base_stats": {
+    "hp": 255,
+    "atk": 31,
+    "def": 21,
+    "speed": 10
+   },
+   "skill_ids": [
+    "SKL_014"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_014"
+  },
+  {
+   "id": "ENM_015",
+   "name_vi": "Bóng đêm",
+   "boss": false,
+   "element": "ice",
+   "base_stats": {
+    "hp": 270,
+    "atk": 34,
+    "def": 24,
+    "speed": 11
+   },
+   "skill_ids": [
+    "SKL_015"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_015"
+  },
+  {
+   "id": "ENM_016",
+   "name_vi": "Linh thú gió",
+   "boss": false,
+   "element": "wind",
+   "base_stats": {
+    "hp": 210,
+    "atk": 22,
+    "def": 12,
+    "speed": 12
+   },
+   "skill_ids": [
+    "SKL_016"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_016"
+  },
+  {
+   "id": "ENM_017",
+   "name_vi": "Golem ngọc",
+   "boss": false,
+   "element": "light",
+   "base_stats": {
+    "hp": 225,
+    "atk": 25,
+    "def": 15,
+    "speed": 9
+   },
+   "skill_ids": [
+    "SKL_009"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_017"
+  },
+  {
+   "id": "ENM_018",
+   "name_vi": "Kỳ nhông sét",
+   "boss": false,
+   "element": "dark",
+   "base_stats": {
+    "hp": 240,
+    "atk": 28,
+    "def": 18,
+    "speed": 10
+   },
+   "skill_ids": [
+    "SKL_010"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_018"
+  },
+  {
+   "id": "ENM_019",
+   "name_vi": "Hộ vệ cổ",
+   "boss": false,
+   "element": "fire",
+   "base_stats": {
+    "hp": 255,
+    "atk": 31,
+    "def": 21,
+    "speed": 11
+   },
+   "skill_ids": [
+    "SKL_011"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_019"
+  },
+  {
+   "id": "ENM_020",
+   "name_vi": "Quái thú vực",
+   "boss": false,
+   "element": "wood",
+   "base_stats": {
+    "hp": 270,
+    "atk": 34,
+    "def": 24,
+    "speed": 12
+   },
+   "skill_ids": [
+    "SKL_012"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_020"
+  },
+  {
+   "id": "ENM_021",
+   "name_vi": "Vua Bọ",
+   "boss": true,
+   "element": "earth",
+   "base_stats": {
+    "hp": 760,
+    "atk": 45,
+    "def": 30,
+    "speed": 8
+   },
+   "skill_ids": [
+    "SKL_003"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_021"
+  },
+  {
+   "id": "ENM_022",
+   "name_vi": "Golem Cổ",
+   "boss": true,
+   "element": "lightning",
+   "base_stats": {
+    "hp": 760,
+    "atk": 45,
+    "def": 30,
+    "speed": 8
+   },
+   "skill_ids": [
+    "SKL_003"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_022"
+  },
+  {
+   "id": "ENM_023",
+   "name_vi": "Hải Vương",
+   "boss": true,
+   "element": "water",
+   "base_stats": {
+    "hp": 760,
+    "atk": 45,
+    "def": 30,
+    "speed": 8
+   },
+   "skill_ids": [
+    "SKL_003"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_023"
+  },
+  {
+   "id": "ENM_024",
+   "name_vi": "Bóng Núi",
+   "boss": true,
+   "element": "ice",
+   "base_stats": {
+    "hp": 760,
+    "atk": 45,
+    "def": 30,
+    "speed": 8
+   },
+   "skill_ids": [
+    "SKL_003"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_024"
+  },
+  {
+   "id": "ENM_025",
+   "name_vi": "Hộ Thần Đảo",
+   "boss": true,
+   "element": "wind",
+   "base_stats": {
+    "hp": 760,
+    "atk": 45,
+    "def": 30,
+    "speed": 8
+   },
+   "skill_ids": [
+    "SKL_003"
+   ],
+   "ai_target": "nearest",
+   "attack_interval_seconds": 2,
+   "asset_key": "enemy/ENM_025"
+  }
+ ]
+}

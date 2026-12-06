@@ -1,0 +1,1442 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "QST_001",
+   "name_vi": "Khám phá loài Rồng Gió",
+   "trigger": "hq_level",
+   "threshold": 2,
+   "reward": {
+    "egg_species_id": "DRG_021",
+    "gold": 100,
+    "leader_xp": 50
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_002",
+   "name_vi": "Khám phá loài Rồng Tuyết",
+   "trigger": "hq_level",
+   "threshold": 3,
+   "reward": {
+    "egg_species_id": "DRG_022",
+    "gold": 100,
+    "leader_xp": 50
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_003",
+   "name_vi": "Khám phá loài Rồng Chớp",
+   "trigger": "hq_level",
+   "threshold": 4,
+   "reward": {
+    "egg_species_id": "DRG_023",
+    "gold": 100,
+    "leader_xp": 50
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_004",
+   "name_vi": "Khám phá loài Rồng Nắng",
+   "trigger": "hq_level",
+   "threshold": 5,
+   "reward": {
+    "egg_species_id": "DRG_024",
+    "gold": 100,
+    "leader_xp": 50
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_005",
+   "name_vi": "Khám phá loài Rồng Sương",
+   "trigger": "hq_level",
+   "threshold": 6,
+   "reward": {
+    "egg_species_id": "DRG_025",
+    "gold": 100,
+    "leader_xp": 50
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_006",
+   "name_vi": "Khám phá loài Rồng Nước",
+   "trigger": "hq_level",
+   "threshold": 7,
+   "reward": {
+    "egg_species_id": "DRG_026",
+    "gold": 100,
+    "leader_xp": 50
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_007",
+   "name_vi": "Khám phá loài Rồng San Hô",
+   "trigger": "hq_level",
+   "threshold": 8,
+   "reward": {
+    "egg_species_id": "DRG_027",
+    "gold": 100,
+    "leader_xp": 50
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_008",
+   "name_vi": "Khám phá loài Rồng Sóng",
+   "trigger": "hq_level",
+   "threshold": 9,
+   "reward": {
+    "egg_species_id": "DRG_028",
+    "gold": 100,
+    "leader_xp": 50
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_009",
+   "name_vi": "Khám phá loài Rồng Hàn Hải",
+   "trigger": "hq_level",
+   "threshold": 10,
+   "reward": {
+    "egg_species_id": "DRG_029",
+    "gold": 100,
+    "leader_xp": 50
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_010",
+   "name_vi": "Khám phá loài Rồng Vực Sâu",
+   "trigger": "hq_level",
+   "threshold": 11,
+   "reward": {
+    "egg_species_id": "DRG_030",
+    "gold": 100,
+    "leader_xp": 50
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_011",
+   "name_vi": "Thu vàng 1",
+   "trigger": "collect_gold",
+   "threshold": 100,
+   "reward": {
+    "gold": 50,
+    "leader_xp": 25,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_012",
+   "name_vi": "Thu vàng 2",
+   "trigger": "collect_gold",
+   "threshold": 200,
+   "reward": {
+    "gold": 100,
+    "leader_xp": 50,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_013",
+   "name_vi": "Thu vàng 3",
+   "trigger": "collect_gold",
+   "threshold": 400,
+   "reward": {
+    "gold": 150,
+    "leader_xp": 75,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_014",
+   "name_vi": "Thu vàng 4",
+   "trigger": "collect_gold",
+   "threshold": 800,
+   "reward": {
+    "gold": 200,
+    "leader_xp": 100,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_015",
+   "name_vi": "Thu vàng 5",
+   "trigger": "collect_gold",
+   "threshold": 1600,
+   "reward": {
+    "gold": 250,
+    "leader_xp": 125,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_016",
+   "name_vi": "Thu vàng 6",
+   "trigger": "collect_gold",
+   "threshold": 3200,
+   "reward": {
+    "gold": 300,
+    "leader_xp": 150,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_017",
+   "name_vi": "Thu vàng 7",
+   "trigger": "collect_gold",
+   "threshold": 6400,
+   "reward": {
+    "gold": 350,
+    "leader_xp": 175,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_018",
+   "name_vi": "Thu vàng 8",
+   "trigger": "collect_gold",
+   "threshold": 12800,
+   "reward": {
+    "gold": 400,
+    "leader_xp": 200,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_019",
+   "name_vi": "Thu vàng 9",
+   "trigger": "collect_gold",
+   "threshold": 25600,
+   "reward": {
+    "gold": 450,
+    "leader_xp": 225,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_020",
+   "name_vi": "Thu vàng 10",
+   "trigger": "collect_gold",
+   "threshold": 51200,
+   "reward": {
+    "gold": 500,
+    "leader_xp": 250,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_021",
+   "name_vi": "Thu thức ăn 1",
+   "trigger": "collect_food",
+   "threshold": 100,
+   "reward": {
+    "gold": 50,
+    "leader_xp": 25,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_022",
+   "name_vi": "Thu thức ăn 2",
+   "trigger": "collect_food",
+   "threshold": 200,
+   "reward": {
+    "gold": 100,
+    "leader_xp": 50,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_023",
+   "name_vi": "Thu thức ăn 3",
+   "trigger": "collect_food",
+   "threshold": 400,
+   "reward": {
+    "gold": 150,
+    "leader_xp": 75,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_024",
+   "name_vi": "Thu thức ăn 4",
+   "trigger": "collect_food",
+   "threshold": 800,
+   "reward": {
+    "gold": 200,
+    "leader_xp": 100,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_025",
+   "name_vi": "Thu thức ăn 5",
+   "trigger": "collect_food",
+   "threshold": 1600,
+   "reward": {
+    "gold": 250,
+    "leader_xp": 125,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_026",
+   "name_vi": "Thu thức ăn 6",
+   "trigger": "collect_food",
+   "threshold": 3200,
+   "reward": {
+    "gold": 300,
+    "leader_xp": 150,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_027",
+   "name_vi": "Thu thức ăn 7",
+   "trigger": "collect_food",
+   "threshold": 6400,
+   "reward": {
+    "gold": 350,
+    "leader_xp": 175,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_028",
+   "name_vi": "Thu thức ăn 8",
+   "trigger": "collect_food",
+   "threshold": 12800,
+   "reward": {
+    "gold": 400,
+    "leader_xp": 200,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_029",
+   "name_vi": "Thu thức ăn 9",
+   "trigger": "collect_food",
+   "threshold": 25600,
+   "reward": {
+    "gold": 450,
+    "leader_xp": 225,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_030",
+   "name_vi": "Thu thức ăn 10",
+   "trigger": "collect_food",
+   "threshold": 51200,
+   "reward": {
+    "gold": 500,
+    "leader_xp": 250,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_031",
+   "name_vi": "Thu gỗ 1",
+   "trigger": "collect_wood",
+   "threshold": 100,
+   "reward": {
+    "gold": 50,
+    "leader_xp": 25,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_032",
+   "name_vi": "Thu gỗ 2",
+   "trigger": "collect_wood",
+   "threshold": 200,
+   "reward": {
+    "gold": 100,
+    "leader_xp": 50,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_033",
+   "name_vi": "Thu gỗ 3",
+   "trigger": "collect_wood",
+   "threshold": 400,
+   "reward": {
+    "gold": 150,
+    "leader_xp": 75,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_034",
+   "name_vi": "Thu gỗ 4",
+   "trigger": "collect_wood",
+   "threshold": 800,
+   "reward": {
+    "gold": 200,
+    "leader_xp": 100,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_035",
+   "name_vi": "Thu gỗ 5",
+   "trigger": "collect_wood",
+   "threshold": 1600,
+   "reward": {
+    "gold": 250,
+    "leader_xp": 125,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_036",
+   "name_vi": "Thu gỗ 6",
+   "trigger": "collect_wood",
+   "threshold": 3200,
+   "reward": {
+    "gold": 300,
+    "leader_xp": 150,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_037",
+   "name_vi": "Thu gỗ 7",
+   "trigger": "collect_wood",
+   "threshold": 6400,
+   "reward": {
+    "gold": 350,
+    "leader_xp": 175,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_038",
+   "name_vi": "Thu gỗ 8",
+   "trigger": "collect_wood",
+   "threshold": 12800,
+   "reward": {
+    "gold": 400,
+    "leader_xp": 200,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_039",
+   "name_vi": "Thu gỗ 9",
+   "trigger": "collect_wood",
+   "threshold": 25600,
+   "reward": {
+    "gold": 450,
+    "leader_xp": 225,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_040",
+   "name_vi": "Thu gỗ 10",
+   "trigger": "collect_wood",
+   "threshold": 51200,
+   "reward": {
+    "gold": 500,
+    "leader_xp": 250,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_041",
+   "name_vi": "Thu đá 1",
+   "trigger": "collect_stone",
+   "threshold": 100,
+   "reward": {
+    "gold": 50,
+    "leader_xp": 25,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_042",
+   "name_vi": "Thu đá 2",
+   "trigger": "collect_stone",
+   "threshold": 200,
+   "reward": {
+    "gold": 100,
+    "leader_xp": 50,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_043",
+   "name_vi": "Thu đá 3",
+   "trigger": "collect_stone",
+   "threshold": 400,
+   "reward": {
+    "gold": 150,
+    "leader_xp": 75,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_044",
+   "name_vi": "Thu đá 4",
+   "trigger": "collect_stone",
+   "threshold": 800,
+   "reward": {
+    "gold": 200,
+    "leader_xp": 100,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_045",
+   "name_vi": "Thu đá 5",
+   "trigger": "collect_stone",
+   "threshold": 1600,
+   "reward": {
+    "gold": 250,
+    "leader_xp": 125,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_046",
+   "name_vi": "Thu đá 6",
+   "trigger": "collect_stone",
+   "threshold": 3200,
+   "reward": {
+    "gold": 300,
+    "leader_xp": 150,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_047",
+   "name_vi": "Thu đá 7",
+   "trigger": "collect_stone",
+   "threshold": 6400,
+   "reward": {
+    "gold": 350,
+    "leader_xp": 175,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_048",
+   "name_vi": "Thu đá 8",
+   "trigger": "collect_stone",
+   "threshold": 12800,
+   "reward": {
+    "gold": 400,
+    "leader_xp": 200,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_049",
+   "name_vi": "Thu đá 9",
+   "trigger": "collect_stone",
+   "threshold": 25600,
+   "reward": {
+    "gold": 450,
+    "leader_xp": 225,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_050",
+   "name_vi": "Thu đá 10",
+   "trigger": "collect_stone",
+   "threshold": 51200,
+   "reward": {
+    "gold": 500,
+    "leader_xp": 250,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_051",
+   "name_vi": "Nuôi rồng 1",
+   "trigger": "feed_food",
+   "threshold": 100,
+   "reward": {
+    "gold": 50,
+    "leader_xp": 25,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_052",
+   "name_vi": "Nuôi rồng 2",
+   "trigger": "feed_food",
+   "threshold": 200,
+   "reward": {
+    "gold": 100,
+    "leader_xp": 50,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_053",
+   "name_vi": "Nuôi rồng 3",
+   "trigger": "feed_food",
+   "threshold": 400,
+   "reward": {
+    "gold": 150,
+    "leader_xp": 75,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_054",
+   "name_vi": "Nuôi rồng 4",
+   "trigger": "feed_food",
+   "threshold": 800,
+   "reward": {
+    "gold": 200,
+    "leader_xp": 100,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_055",
+   "name_vi": "Nuôi rồng 5",
+   "trigger": "feed_food",
+   "threshold": 1600,
+   "reward": {
+    "gold": 250,
+    "leader_xp": 125,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_056",
+   "name_vi": "Nuôi rồng 6",
+   "trigger": "feed_food",
+   "threshold": 3200,
+   "reward": {
+    "gold": 300,
+    "leader_xp": 150,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_057",
+   "name_vi": "Nuôi rồng 7",
+   "trigger": "feed_food",
+   "threshold": 6400,
+   "reward": {
+    "gold": 350,
+    "leader_xp": 175,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_058",
+   "name_vi": "Nuôi rồng 8",
+   "trigger": "feed_food",
+   "threshold": 12800,
+   "reward": {
+    "gold": 400,
+    "leader_xp": 200,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_059",
+   "name_vi": "Nuôi rồng 9",
+   "trigger": "feed_food",
+   "threshold": 25600,
+   "reward": {
+    "gold": 450,
+    "leader_xp": 225,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_060",
+   "name_vi": "Nuôi rồng 10",
+   "trigger": "feed_food",
+   "threshold": 51200,
+   "reward": {
+    "gold": 500,
+    "leader_xp": 250,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_061",
+   "name_vi": "Xây dựng 1",
+   "trigger": "build_steps",
+   "threshold": 2,
+   "reward": {
+    "gold": 50,
+    "leader_xp": 25,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_062",
+   "name_vi": "Xây dựng 2",
+   "trigger": "build_steps",
+   "threshold": 4,
+   "reward": {
+    "gold": 100,
+    "leader_xp": 50,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_063",
+   "name_vi": "Xây dựng 3",
+   "trigger": "build_steps",
+   "threshold": 6,
+   "reward": {
+    "gold": 150,
+    "leader_xp": 75,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_064",
+   "name_vi": "Xây dựng 4",
+   "trigger": "build_steps",
+   "threshold": 8,
+   "reward": {
+    "gold": 200,
+    "leader_xp": 100,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_065",
+   "name_vi": "Xây dựng 5",
+   "trigger": "build_steps",
+   "threshold": 10,
+   "reward": {
+    "gold": 250,
+    "leader_xp": 125,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_066",
+   "name_vi": "Xây dựng 6",
+   "trigger": "build_steps",
+   "threshold": 12,
+   "reward": {
+    "gold": 300,
+    "leader_xp": 150,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_067",
+   "name_vi": "Xây dựng 7",
+   "trigger": "build_steps",
+   "threshold": 14,
+   "reward": {
+    "gold": 350,
+    "leader_xp": 175,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_068",
+   "name_vi": "Xây dựng 8",
+   "trigger": "build_steps",
+   "threshold": 16,
+   "reward": {
+    "gold": 400,
+    "leader_xp": 200,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_069",
+   "name_vi": "Xây dựng 9",
+   "trigger": "build_steps",
+   "threshold": 18,
+   "reward": {
+    "gold": 450,
+    "leader_xp": 225,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_070",
+   "name_vi": "Xây dựng 10",
+   "trigger": "build_steps",
+   "threshold": 20,
+   "reward": {
+    "gold": 500,
+    "leader_xp": 250,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_071",
+   "name_vi": "Ấp trứng 1",
+   "trigger": "hatch_eggs",
+   "threshold": 1,
+   "reward": {
+    "gold": 50,
+    "leader_xp": 25,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_072",
+   "name_vi": "Ấp trứng 2",
+   "trigger": "hatch_eggs",
+   "threshold": 2,
+   "reward": {
+    "gold": 100,
+    "leader_xp": 50,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_073",
+   "name_vi": "Ấp trứng 3",
+   "trigger": "hatch_eggs",
+   "threshold": 3,
+   "reward": {
+    "gold": 150,
+    "leader_xp": 75,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_074",
+   "name_vi": "Ấp trứng 4",
+   "trigger": "hatch_eggs",
+   "threshold": 4,
+   "reward": {
+    "gold": 200,
+    "leader_xp": 100,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_075",
+   "name_vi": "Ấp trứng 5",
+   "trigger": "hatch_eggs",
+   "threshold": 5,
+   "reward": {
+    "gold": 250,
+    "leader_xp": 125,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_076",
+   "name_vi": "Ấp trứng 6",
+   "trigger": "hatch_eggs",
+   "threshold": 6,
+   "reward": {
+    "gold": 300,
+    "leader_xp": 150,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_077",
+   "name_vi": "Ấp trứng 7",
+   "trigger": "hatch_eggs",
+   "threshold": 7,
+   "reward": {
+    "gold": 350,
+    "leader_xp": 175,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_078",
+   "name_vi": "Ấp trứng 8",
+   "trigger": "hatch_eggs",
+   "threshold": 8,
+   "reward": {
+    "gold": 400,
+    "leader_xp": 200,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_079",
+   "name_vi": "Ấp trứng 9",
+   "trigger": "hatch_eggs",
+   "threshold": 9,
+   "reward": {
+    "gold": 450,
+    "leader_xp": 225,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_080",
+   "name_vi": "Ấp trứng 10",
+   "trigger": "hatch_eggs",
+   "threshold": 10,
+   "reward": {
+    "gold": 500,
+    "leader_xp": 250,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_081",
+   "name_vi": "Chinh phục đảo 1",
+   "trigger": "pve_first_wins",
+   "threshold": 2,
+   "reward": {
+    "gold": 50,
+    "leader_xp": 25,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_082",
+   "name_vi": "Chinh phục đảo 2",
+   "trigger": "pve_first_wins",
+   "threshold": 4,
+   "reward": {
+    "gold": 100,
+    "leader_xp": 50,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_083",
+   "name_vi": "Chinh phục đảo 3",
+   "trigger": "pve_first_wins",
+   "threshold": 6,
+   "reward": {
+    "gold": 150,
+    "leader_xp": 75,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_084",
+   "name_vi": "Chinh phục đảo 4",
+   "trigger": "pve_first_wins",
+   "threshold": 8,
+   "reward": {
+    "gold": 200,
+    "leader_xp": 100,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_085",
+   "name_vi": "Chinh phục đảo 5",
+   "trigger": "pve_first_wins",
+   "threshold": 10,
+   "reward": {
+    "gold": 250,
+    "leader_xp": 125,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_086",
+   "name_vi": "Chinh phục đảo 6",
+   "trigger": "pve_first_wins",
+   "threshold": 12,
+   "reward": {
+    "gold": 300,
+    "leader_xp": 150,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_087",
+   "name_vi": "Chinh phục đảo 7",
+   "trigger": "pve_first_wins",
+   "threshold": 14,
+   "reward": {
+    "gold": 350,
+    "leader_xp": 175,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_088",
+   "name_vi": "Chinh phục đảo 8",
+   "trigger": "pve_first_wins",
+   "threshold": 16,
+   "reward": {
+    "gold": 400,
+    "leader_xp": 200,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_089",
+   "name_vi": "Chinh phục đảo 9",
+   "trigger": "pve_first_wins",
+   "threshold": 18,
+   "reward": {
+    "gold": 450,
+    "leader_xp": 225,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_090",
+   "name_vi": "Chinh phục đảo 10",
+   "trigger": "pve_first_wins",
+   "threshold": 20,
+   "reward": {
+    "gold": 500,
+    "leader_xp": 250,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_091",
+   "name_vi": "Lai tạo 1",
+   "trigger": "breed_eggs",
+   "threshold": 1,
+   "reward": {
+    "gold": 50,
+    "leader_xp": 25,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_092",
+   "name_vi": "Lai tạo 2",
+   "trigger": "breed_eggs",
+   "threshold": 2,
+   "reward": {
+    "gold": 100,
+    "leader_xp": 50,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_093",
+   "name_vi": "Lai tạo 3",
+   "trigger": "breed_eggs",
+   "threshold": 3,
+   "reward": {
+    "gold": 150,
+    "leader_xp": 75,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_094",
+   "name_vi": "Lai tạo 4",
+   "trigger": "breed_eggs",
+   "threshold": 4,
+   "reward": {
+    "gold": 200,
+    "leader_xp": 100,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_095",
+   "name_vi": "Lai tạo 5",
+   "trigger": "breed_eggs",
+   "threshold": 5,
+   "reward": {
+    "gold": 250,
+    "leader_xp": 125,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_096",
+   "name_vi": "Lai tạo 6",
+   "trigger": "breed_eggs",
+   "threshold": 6,
+   "reward": {
+    "gold": 300,
+    "leader_xp": 150,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_097",
+   "name_vi": "Lai tạo 7",
+   "trigger": "breed_eggs",
+   "threshold": 7,
+   "reward": {
+    "gold": 350,
+    "leader_xp": 175,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_098",
+   "name_vi": "Lai tạo 8",
+   "trigger": "breed_eggs",
+   "threshold": 8,
+   "reward": {
+    "gold": 400,
+    "leader_xp": 200,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_099",
+   "name_vi": "Lai tạo 9",
+   "trigger": "breed_eggs",
+   "threshold": 9,
+   "reward": {
+    "gold": 450,
+    "leader_xp": 225,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "feature": "P1"
+  },
+  {
+   "id": "QST_100",
+   "name_vi": "Lai tạo 10",
+   "trigger": "breed_eggs",
+   "threshold": 10,
+   "reward": {
+    "gold": 500,
+    "leader_xp": 250,
+    "items": []
+   },
+   "claim_once": true,
+   "feature": "P1"
+  }
+ ]
+}
