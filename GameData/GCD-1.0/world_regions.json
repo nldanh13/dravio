@@ -1,0 +1,24 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": [
+  {
+   "id": "REG_001",
+   "name_vi": "Quần đảo Mầm Xanh",
+   "feature": "P2",
+   "hq_min": 3,
+   "chunk_size": 8,
+   "grid_chunks": [
+    4,
+    3
+   ],
+   "coordinate_unit": "world_tile",
+   "home_slot_policy": "server allocation per account; template origin is not actual private location",
+   "fog": "persistent per account",
+   "pvp_requires_separate_P3_gate": true,
+   "art_brief": "nước xanh, bờ đá thấp, năm cụm đảo stylized",
+   "seed": 20261206
+  }
+ ]
+}

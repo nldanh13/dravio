@@ -1,0 +1,107 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": {
+  "source": "D16",
+  "feature": "P3",
+  "enabled": false,
+  "hq_min": 5,
+  "linked_account": true,
+  "create_cost_gold": 5000,
+  "member_cap": 30,
+  "join_cooldown_seconds": 86400,
+  "name_length": [
+   3,
+   24
+  ],
+  "tag_length": [
+   2,
+   5
+  ],
+  "invite_expiry_seconds": 86400,
+  "applications_per_day": 5,
+  "invites_per_day": 10,
+  "roles": [
+   {
+    "id": "leader",
+    "permissions": [
+     "invite",
+     "approve",
+     "remove",
+     "edit",
+     "manage_project",
+     "assign_roles",
+     "transfer_leader",
+     "disband"
+    ]
+   },
+   {
+    "id": "deputy",
+    "permissions": [
+     "invite",
+     "approve",
+     "remove_member_only",
+     "edit",
+     "manage_project"
+    ]
+   },
+   {
+    "id": "coordinator",
+    "permissions": [
+     "invite",
+     "approve",
+     "manage_project"
+    ]
+   },
+   {
+    "id": "member",
+    "permissions": []
+   }
+  ],
+  "deputy_cap": 2,
+  "coordinator_cap": 3,
+  "help": {
+   "eligible": [
+    "building",
+    "research"
+   ],
+   "per_member_job": 1,
+   "seconds": "min(remaining,max(30,floor(original_seconds*0.01)),remaining_help_cap)",
+   "max_count_job": 5,
+   "max_daily_per_helper": 20,
+   "max_fraction_original": 0.1
+  },
+  "donation": {
+   "resources": [
+    "gold",
+    "food",
+    "wood",
+    "stone"
+   ],
+   "per_resource_daily_cap": "1000*HQ",
+   "points_per_unit": 0.01,
+   "no_refund": true,
+   "no_treasury": true
+  },
+  "succession": {
+   "inactive_days": 30,
+   "min_member_days": 7,
+   "vote_seconds": 172800,
+   "quorum_fraction": 0.5,
+   "majority_fraction": 0.5,
+   "tie": "no transfer"
+  },
+  "disband_notice_seconds": 86400,
+  "chat": {
+   "subflag": false,
+   "max_chars": 250,
+   "max_messages_per_10s": 3,
+   "retention_days": 30,
+   "report_mute_block": true,
+   "moderation_required": true
+  },
+  "boss_subflag": false,
+  "region_gate": true
+ }
+}
