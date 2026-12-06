@@ -89,3 +89,8 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ## GCD 1.6 — mùa giải và nguồn chi
 
 [SEASONS-ECONOMY-1.6](SEASONS-ECONOMY-1.6.md) — 6 mùa giải, trị thương, phí skill, 40 cấp đại công trình, 12 kịch bản ngân sách; module đều tắt.
+
+
+## GCD 1.7 — chống lạm phát (thử nghiệm)
+
+[D11-ANTI-INFLATION](../GDD-2.0/01-Gameplay/D11-ANTI-INFLATION.md) · [Catalog](../../GameData/GCD-1.0/anti_inflation_rules.json) · [Mô phỏng 730 ngày](../../GameData/GCD-1.0/simulate-anti-inflation.mjs). 25 mốc tham chiếu, 40 giá thử nghiệm, 75 kịch bản × 1000 seed; không đổi rule/flag cũ, không production.
