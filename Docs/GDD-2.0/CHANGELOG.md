@@ -7,6 +7,15 @@
 - [AN10](07-Animation/AN10-Skeleton-Contract-Appearance.md): hợp đồng khung xương (tên, cha, thứ tự, kênh, LOD, đường dẫn Unity, hash) cho 10 rig; tỷ lệ loài và bộ bù kênh vị trí; mô-đun tiến hóa theo khe và mức; shader bề mặt; quy trình Blender; code Unity đổi hình thái không dựng lại Animator; mã lỗi kiểm tra; checklist thêm loài/hình thái/mô-đun/clip. Số xương LOD1/LOD2 cập nhật theo bảng hợp đồng.
 - Chu kỳ đi chỉnh về số khung chẵn: Dực long 1,0 s, Vũ long 0,6 s, côn trùng 0,6 s, linh thể 1,4 s.
 
+## 2026-12-06 — Thiết kế khung chat và bạn bè (đề xuất)
+- **Quyết định người dùng:** làm đầy đủ chat thế giới, liên minh, nhóm, tin riêng, hệ thống và quản lý bạn bè. Thay D15.44 và phần "không chat toàn cầu alpha" của D16.13; giữ các giới hạn khác (không thoại, hình, file).
+- Thư mục mới [08-Chat](08-Chat/README.md): 6 kênh trong bảng chat 4 tab; phòng thế giới 100 người theo khu vực và ngôn ngữ; nhóm 3–20 người; tin riêng chỉ giữa bạn bè; kênh Hệ thống chỉ đọc (phần thưởng vẫn ở Hộp thư). Phase P3a (bạn bè, hệ thống, liên minh, riêng, nhóm) và P3b (thế giới).
+- [CH06](08-Chat/CH06-Friends.md): kết bạn qua mã người chơi và ngữ cảnh, trần 100, lời mời, quyền riêng tư, nhóm, schema và endpoint.
+- Quyền theo tuổi và hồ sơ `vn`: dưới 18 lọc chặt, mặc định chỉ nhận lời mời từ cùng liên minh; `vn` dưới 16 không có thế giới, tin riêng, nhóm.
+- Kiểm duyệt: lọc vi/en, chặn cứng thông tin cá nhân và liên kết, giới hạn tốc độ theo người và theo phòng, báo cáo kèm ngữ cảnh, thang hình phạt; đối chiếu NĐ 147/2024, NĐ 53/2022, Luật 91/2025.
+- Backend: schema `game.chat_*`, `friend*`, `chat_groups`; Broadcast kênh riêng tư (hai bản std/strict, epoch kênh, hộp thư đến cá nhân); mã lỗi `CHAT_*`, `FRIEND_*`, `GROUP_*`; ước lượng dung lượng Realtime.
+- **Quyết định người dùng: lưu chat 24 tháng** (Q2). Người chơi vẫn thấy 30 ngày (Thế giới 7 ngày); lưu trữ `archive.*` chỉ vai trò pháp lý đọc, có nhật ký truy cập; dữ liệu người chơi `vn` đặt tại Việt Nam. Sửa D23.38, chính sách riêng tư §6, LEGAL §3.1.
+- 23 wireframe CW01–CW23. Chưa sửa `error_catalog.json`, `ui_screens.json`.
 ## 2026-12-06 — Bàn giao lập trình UI
 - Thư mục mới [06-UX-UI/handoff](06-UX-UI/handoff/README.md), 9 file cho lập trình viên dựng UI:
   - H01: 6 lớp hiển thị, 7 mẫu khung (HUD, panel dưới, danh sách + chi tiết, hồ sơ, màn thao tác, hộp thoại, màn hệ thống), cây node chuẩn và mẫu khung của từng màn.

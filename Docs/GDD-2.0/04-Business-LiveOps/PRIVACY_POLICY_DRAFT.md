@@ -43,7 +43,9 @@ Thực hiện hợp đồng (điều khoản sử dụng), nghĩa vụ pháp lý
 |---|---|
 | Tài khoản và tiến trình | Đến khi bạn xóa tài khoản |
 | Biên nhận thao tác | 30 ngày |
-| Báo cáo trận, chat | 30 ngày |
+| Báo cáo trận | 30 ngày |
+| Tin nhắn trò chuyện | Hiện trong game 30 ngày (kênh Thế giới 7 ngày); **lưu trữ 24 tháng** theo quy định pháp luật Việt Nam, chỉ dùng khi có yêu cầu hợp lệ của cơ quan có thẩm quyền hoặc để xử lý vi phạm; vẫn giữ tới hết hạn sau khi bạn xóa tài khoản |
+| Quan hệ bạn bè, nhóm | Đến khi kết thúc; lưu trữ thêm 24 tháng |
 | Nhật ký kỹ thuật thô | 14 ngày |
 | Sự kiện phân tích thô | 90 ngày; sau đó chỉ còn số liệu tổng hợp |
 | Giao dịch mua (khi có) | Theo nghĩa vụ kế toán, ở dạng đã ẩn danh sau khi xóa tài khoản |
