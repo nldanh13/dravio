@@ -1,0 +1,133 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "12dbb9607e2a82be3d5feb678306e1eb46e99c60",
+ "data": [
+  {
+   "id": "TOUR_001",
+   "name_vi": "Giải Mầm Xanh",
+   "rotation_index": 1,
+   "season_days": 28,
+   "feature": "P3",
+   "enabled": false,
+   "environment_id": "forest",
+   "team_size": 3,
+   "theme_vi": "Chiến thuật đội nhỏ",
+   "entry_gold": 0,
+   "entry_diamond": 0,
+   "ruleset": "TOURNAMENT_V1",
+   "cosmetic_reward_ids": [
+    "TTITLE_PART_001",
+    "TTITLE_CHAMP_001"
+   ],
+   "schedule": "relative cycle; no live date assigned",
+   "ranked_mode": "snapshot_no_loot",
+   "no_element_requirement": true
+  },
+  {
+   "id": "TOUR_002",
+   "name_vi": "Giải Triều Lam",
+   "rotation_index": 2,
+   "season_days": 28,
+   "feature": "P3",
+   "enabled": false,
+   "environment_id": "shore",
+   "team_size": 4,
+   "theme_vi": "Phối hợp bốn vị trí",
+   "entry_gold": 0,
+   "entry_diamond": 0,
+   "ruleset": "TOURNAMENT_V1",
+   "cosmetic_reward_ids": [
+    "TTITLE_PART_002",
+    "TTITLE_CHAMP_002"
+   ],
+   "schedule": "relative cycle; no live date assigned",
+   "ranked_mode": "snapshot_no_loot",
+   "no_element_requirement": true
+  },
+  {
+   "id": "TOUR_003",
+   "name_vi": "Giải Lôi Phong",
+   "rotation_index": 3,
+   "season_days": 28,
+   "feature": "P3",
+   "enabled": false,
+   "environment_id": "ridge",
+   "team_size": 5,
+   "theme_vi": "Đội hình đầy đủ",
+   "entry_gold": 0,
+   "entry_diamond": 0,
+   "ruleset": "TOURNAMENT_V1",
+   "cosmetic_reward_ids": [
+    "TTITLE_PART_003",
+    "TTITLE_CHAMP_003"
+   ],
+   "schedule": "relative cycle; no live date assigned",
+   "ranked_mode": "snapshot_no_loot",
+   "no_element_requirement": true
+  },
+  {
+   "id": "TOUR_004",
+   "name_vi": "Giải Thạch Giáp",
+   "rotation_index": 4,
+   "season_days": 28,
+   "feature": "P3",
+   "enabled": false,
+   "environment_id": "cave",
+   "team_size": 3,
+   "theme_vi": "Đội hình gọn, chọn tuyến",
+   "entry_gold": 0,
+   "entry_diamond": 0,
+   "ruleset": "TOURNAMENT_V1",
+   "cosmetic_reward_ids": [
+    "TTITLE_PART_004",
+    "TTITLE_CHAMP_004"
+   ],
+   "schedule": "relative cycle; no live date assigned",
+   "ranked_mode": "snapshot_no_loot",
+   "no_element_requirement": true
+  },
+  {
+   "id": "TOUR_005",
+   "name_vi": "Giải Tinh Vân",
+   "rotation_index": 5,
+   "season_days": 28,
+   "feature": "P3",
+   "enabled": false,
+   "environment_id": "ruins",
+   "team_size": 4,
+   "theme_vi": "Cân đối hỗ trợ và sát thương",
+   "entry_gold": 0,
+   "entry_diamond": 0,
+   "ruleset": "TOURNAMENT_V1",
+   "cosmetic_reward_ids": [
+    "TTITLE_PART_005",
+    "TTITLE_CHAMP_005"
+   ],
+   "schedule": "relative cycle; no live date assigned",
+   "ranked_mode": "snapshot_no_loot",
+   "no_element_requirement": true
+  },
+  {
+   "id": "TOUR_006",
+   "name_vi": "Giải Long Vương",
+   "rotation_index": 6,
+   "season_days": 28,
+   "feature": "P3",
+   "enabled": false,
+   "environment_id": "ruins",
+   "team_size": 5,
+   "theme_vi": "Chung kết chu kỳ",
+   "entry_gold": 0,
+   "entry_diamond": 0,
+   "ruleset": "TOURNAMENT_V1",
+   "cosmetic_reward_ids": [
+    "TTITLE_PART_006",
+    "TTITLE_CHAMP_006"
+   ],
+   "schedule": "relative cycle; no live date assigned",
+   "ranked_mode": "snapshot_no_loot",
+   "no_element_requirement": true
+  }
+ ]
+}

@@ -19,3 +19,8 @@ Các bảng này được xuất từ catalog JSON ở cùng commit, giúp kiể
 - [210 hình thái](10-EVOLUTIONS.md)
 
 Danh mục rồng đã cập nhật 1.5. Các bảng 1.4 còn lại giữ lịch sử; nguồn nhận item bổ sung từ story/event/boss nằm trong item_flows.json. [Báo cáo 1.5](../DEPTH-1.5.md).
+
+## Bổ sung 1.6
+
+- [Sáu mùa giải](11-TOURNAMENTS.md)
+- [Trị thương, phí kỹ năng, đại công trình](12-TREATMENT-COSTS.md)

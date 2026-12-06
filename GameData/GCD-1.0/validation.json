@@ -69,7 +69,13 @@
    "animation_clip_specs": 78,
    "sound_cue_specs": 24,
    "wireframes": 30,
-   "title_defs": 4
+   "title_defs": 16,
+   "tournament_seasons": 6,
+   "treatment_price_examples": 60,
+   "landmark_projects": 4,
+   "landmark_levels": 40,
+   "season_economy_actions": 13,
+   "season_economy_acceptance": 17
   },
   "hq_base_timer_days": 180.91666666666666,
   "economy_sensitivity": [
@@ -6079,6 +6085,2312 @@
      {
       "name": "6 sequential alliance projects",
       "pass": true
+     }
+    ]
+   }
+  },
+  "season_economy_1_6": {
+   "checks": [
+    {
+     "name": "six 28-day tournament definitions",
+     "pass": true
+    },
+    {
+     "name": "phases contiguous exactly 28 days",
+     "pass": true
+    },
+    {
+     "name": "tournament title IDs unique and valid",
+     "pass": true
+    },
+    {
+     "name": "60 treatment price examples",
+     "pass": true
+    },
+    {
+     "name": "free recovery preserved and no HP coupling",
+     "pass": true
+    },
+    {
+     "name": "40 finite positive cost landmark levels",
+     "pass": true
+    },
+    {
+     "name": "optional modules all off",
+     "pass": true
+    },
+    {
+     "name": "tournament mints no resources",
+     "pass": true
+    },
+    {
+     "name": "baseline replay exact",
+     "pass": true
+    },
+    {
+     "name": "all scenario balances nonnegative",
+     "pass": true
+    },
+    {
+     "name": "landmark rank bounded",
+     "pass": true
+    },
+    {
+     "name": "no mandatory project spending",
+     "pass": true
+    },
+    {
+     "name": "10000 healing arithmetic cases",
+     "pass": true,
+     "violations": 0
+    },
+    {
+     "name": "325 qualifier point combinations",
+     "pass": true,
+     "violations": 0
+    },
+    {
+     "name": "tournament caps and bracket seeding valid",
+     "pass": true
+    },
+    {
+     "name": "new endpoint contract identifiers unique",
+     "pass": true
+    },
+    {
+     "name": "treatment free path and exertion trial opt-out",
+     "pass": true
+    }
+   ],
+   "limitations": [
+    "New modules not approved production. Exertion is a separate experiment, no direct HP damage. Tournament bracket, treatment and fees require backend implementation and player testing.",
+    "Optional prestige spend is not guaranteed; economic balance cannot rely on cosmetics alone."
+   ],
+   "budget": {
+    "scope": "12 deterministic budget stress scenarios from existing 365-day model; all active playstyle; participation variants purchase optional landmark jobs with one builder, wallet reserve, and synthetic healing/skill fee budgets; no actual heal demand/skill books, no ownership model, no archive commissions. No player behavior inference.",
+    "results": [
+     {
+      "visits_per_day": 2,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 196,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 112364039,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 65883973,
+       "food": 4254494,
+       "wood": 30882608,
+       "stone": 16692020,
+       "crystal": 1379796,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 112364039
+       },
+       "breed_budget": {
+        "food": 848250,
+        "gold": 508950
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 119049123,
+        "wood": 33118381,
+        "stone": 26468571,
+        "gold": 78010511,
+        "crystal": 1565313
+       },
+       "assumed_pve": {
+        "gold": 413058,
+        "food": 516563
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 1.01
+       },
+       {
+        "hq": 3,
+        "day": 1.51
+       },
+       {
+        "hq": 4,
+        "day": 2.01
+       },
+       {
+        "hq": 5,
+        "day": 2.52
+       },
+       {
+        "hq": 6,
+        "day": 3.04
+       },
+       {
+        "hq": 7,
+        "day": 3.58
+       },
+       {
+        "hq": 8,
+        "day": 4.67
+       },
+       {
+        "hq": 9,
+        "day": 5.75
+       },
+       {
+        "hq": 10,
+        "day": 6.83
+       },
+       {
+        "hq": 11,
+        "day": 10.5
+       },
+       {
+        "hq": 12,
+        "day": 14
+       },
+       {
+        "hq": 13,
+        "day": 17.5
+       },
+       {
+        "hq": 14,
+        "day": 22.5
+       },
+       {
+        "hq": 15,
+        "day": 28
+       },
+       {
+        "hq": 16,
+        "day": 35
+       },
+       {
+        "hq": 17,
+        "day": 42.5
+       },
+       {
+        "hq": 18,
+        "day": 50.5
+       },
+       {
+        "hq": 19,
+        "day": 65.5
+       },
+       {
+        "hq": 20,
+        "day": 82
+       },
+       {
+        "hq": 21,
+        "day": 100
+       },
+       {
+        "hq": 22,
+        "day": 120
+       },
+       {
+        "hq": 23,
+        "day": 142
+       },
+       {
+        "hq": 24,
+        "day": 166
+       },
+       {
+        "hq": 25,
+        "day": 196
+       }
+      ],
+      "participation": "none",
+      "landmarkStarts": 0,
+      "landmarkCompleted": 0,
+      "landmarkRanks": {},
+      "treatment_budget_purchases": 0,
+      "skill_fee_budget_purchases": 0
+     },
+     {
+      "visits_per_day": 2,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 197,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 105289030,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 45229348,
+       "food": 3865045,
+       "wood": 26921620,
+       "stone": 14161552,
+       "crystal": 1280668,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 105289030
+       },
+       "breed_budget": {
+        "food": 830250,
+        "gold": 498150
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       },
+       "landmarks": {
+        "gold": 20027300,
+        "food": 7274400,
+        "wood": 3904300,
+        "stone": 2481100,
+        "crystal": 80300
+       },
+       "treatment_budget": {
+        "gold": 93000,
+        "food": 3650
+       },
+       "skill_fee_budget": {
+        "gold": 403000
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 118844979,
+        "wood": 33061693,
+        "stone": 26419203,
+        "gold": 77868599,
+        "crystal": 1546485
+       },
+       "assumed_pve": {
+        "gold": 412845,
+        "food": 516299
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 1.01
+       },
+       {
+        "hq": 3,
+        "day": 1.51
+       },
+       {
+        "hq": 4,
+        "day": 2.01
+       },
+       {
+        "hq": 5,
+        "day": 2.52
+       },
+       {
+        "hq": 6,
+        "day": 3.04
+       },
+       {
+        "hq": 7,
+        "day": 3.58
+       },
+       {
+        "hq": 8,
+        "day": 4.67
+       },
+       {
+        "hq": 9,
+        "day": 5.75
+       },
+       {
+        "hq": 10,
+        "day": 6.83
+       },
+       {
+        "hq": 11,
+        "day": 10.5
+       },
+       {
+        "hq": 12,
+        "day": 14
+       },
+       {
+        "hq": 13,
+        "day": 17.5
+       },
+       {
+        "hq": 14,
+        "day": 22.5
+       },
+       {
+        "hq": 15,
+        "day": 28
+       },
+       {
+        "hq": 16,
+        "day": 35
+       },
+       {
+        "hq": 17,
+        "day": 42.5
+       },
+       {
+        "hq": 18,
+        "day": 50.5
+       },
+       {
+        "hq": 19,
+        "day": 65.5
+       },
+       {
+        "hq": 20,
+        "day": 82
+       },
+       {
+        "hq": 21,
+        "day": 100
+       },
+       {
+        "hq": 22,
+        "day": 121
+       },
+       {
+        "hq": 23,
+        "day": 143
+       },
+       {
+        "hq": 24,
+        "day": 167
+       },
+       {
+        "hq": 25,
+        "day": 197
+       }
+      ],
+      "participation": "low",
+      "landmarkStarts": 26,
+      "landmarkCompleted": 26,
+      "landmarkRanks": {
+       "LMP_001": 7,
+       "LMP_004": 6,
+       "LMP_003": 6,
+       "LMP_002": 7
+      },
+      "treatment_budget_purchases": 55,
+      "skill_fee_budget_purchases": 11
+     },
+     {
+      "visits_per_day": 2,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 196,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 94142634,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 13992633,
+       "food": 4156257,
+       "wood": 19710192,
+       "stone": 10706352,
+       "crystal": 1101020,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 94142634
+       },
+       "breed_budget": {
+        "food": 848250,
+        "gold": 508950
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       },
+       "treatment_budget": {
+        "gold": 193800,
+        "food": 7450
+       },
+       "skill_fee_budget": {
+        "gold": 842000
+       },
+       "landmarks": {
+        "gold": 50827400,
+        "food": 18257400,
+        "wood": 11157200,
+        "stone": 5966900,
+        "crystal": 234400
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 118994331,
+        "wood": 33103165,
+        "stone": 26449803,
+        "gold": 77982371,
+        "crystal": 1520937
+       },
+       "assumed_pve": {
+        "gold": 413058,
+        "food": 516563
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 1.01
+       },
+       {
+        "hq": 3,
+        "day": 1.51
+       },
+       {
+        "hq": 4,
+        "day": 2.01
+       },
+       {
+        "hq": 5,
+        "day": 2.52
+       },
+       {
+        "hq": 6,
+        "day": 3.04
+       },
+       {
+        "hq": 7,
+        "day": 3.58
+       },
+       {
+        "hq": 8,
+        "day": 4.67
+       },
+       {
+        "hq": 9,
+        "day": 5.75
+       },
+       {
+        "hq": 10,
+        "day": 6.83
+       },
+       {
+        "hq": 11,
+        "day": 10.5
+       },
+       {
+        "hq": 12,
+        "day": 14
+       },
+       {
+        "hq": 13,
+        "day": 17.5
+       },
+       {
+        "hq": 14,
+        "day": 22.5
+       },
+       {
+        "hq": 15,
+        "day": 28
+       },
+       {
+        "hq": 16,
+        "day": 35
+       },
+       {
+        "hq": 17,
+        "day": 42.5
+       },
+       {
+        "hq": 18,
+        "day": 50.5
+       },
+       {
+        "hq": 19,
+        "day": 65.5
+       },
+       {
+        "hq": 20,
+        "day": 82
+       },
+       {
+        "hq": 21,
+        "day": 100
+       },
+       {
+        "hq": 22,
+        "day": 120
+       },
+       {
+        "hq": 23,
+        "day": 142
+       },
+       {
+        "hq": 24,
+        "day": 166
+       },
+       {
+        "hq": 25,
+        "day": 196
+       }
+      ],
+      "participation": "medium",
+      "landmarkStarts": 40,
+      "landmarkCompleted": 40,
+      "landmarkRanks": {
+       "LMP_001": 10,
+       "LMP_004": 10,
+       "LMP_003": 10,
+       "LMP_002": 10
+      },
+      "treatment_budget_purchases": 110,
+      "skill_fee_budget_purchases": 22
+     },
+     {
+      "visits_per_day": 2,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 196.5,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 93965886,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 13010856,
+       "food": 4241126,
+       "wood": 19672068,
+       "stone": 10686828,
+       "crystal": 1039124,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 93965886
+       },
+       "breed_budget": {
+        "food": 830250,
+        "gold": 498150
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       },
+       "treatment_budget": {
+        "gold": 372000,
+        "food": 14600
+       },
+       "skill_fee_budget": {
+        "gold": 1559000
+       },
+       "landmarks": {
+        "gold": 50827400,
+        "food": 18257400,
+        "wood": 11157200,
+        "stone": 5966900,
+        "crystal": 234400
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 118892091,
+        "wood": 33065041,
+        "stone": 26430279,
+        "gold": 77885387,
+        "crystal": 1459041
+       },
+       "assumed_pve": {
+        "gold": 412665,
+        "food": 516074
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 1.01
+       },
+       {
+        "hq": 3,
+        "day": 1.51
+       },
+       {
+        "hq": 4,
+        "day": 2.01
+       },
+       {
+        "hq": 5,
+        "day": 2.52
+       },
+       {
+        "hq": 6,
+        "day": 3.04
+       },
+       {
+        "hq": 7,
+        "day": 3.58
+       },
+       {
+        "hq": 8,
+        "day": 4.67
+       },
+       {
+        "hq": 9,
+        "day": 5.75
+       },
+       {
+        "hq": 10,
+        "day": 6.83
+       },
+       {
+        "hq": 11,
+        "day": 10.5
+       },
+       {
+        "hq": 12,
+        "day": 14
+       },
+       {
+        "hq": 13,
+        "day": 17.5
+       },
+       {
+        "hq": 14,
+        "day": 22.5
+       },
+       {
+        "hq": 15,
+        "day": 28
+       },
+       {
+        "hq": 16,
+        "day": 35
+       },
+       {
+        "hq": 17,
+        "day": 42.5
+       },
+       {
+        "hq": 18,
+        "day": 50.5
+       },
+       {
+        "hq": 19,
+        "day": 65.5
+       },
+       {
+        "hq": 20,
+        "day": 82
+       },
+       {
+        "hq": 21,
+        "day": 100.5
+       },
+       {
+        "hq": 22,
+        "day": 120.5
+       },
+       {
+        "hq": 23,
+        "day": 142.5
+       },
+       {
+        "hq": 24,
+        "day": 166.5
+       },
+       {
+        "hq": 25,
+        "day": 196.5
+       }
+      ],
+      "participation": "high",
+      "landmarkStarts": 40,
+      "landmarkCompleted": 40,
+      "landmarkRanks": {
+       "LMP_001": 10,
+       "LMP_004": 10,
+       "LMP_003": 10,
+       "LMP_002": 10
+      },
+      "treatment_budget_purchases": 220,
+      "skill_fee_budget_purchases": 43
+     },
+     {
+      "visits_per_day": 3,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 190.67,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 114859162,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 67650399,
+       "food": 4330006,
+       "wood": 31583452,
+       "stone": 17262125,
+       "crystal": 1416223,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 114859162
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121623563,
+        "wood": 33819225,
+        "stone": 27038676,
+        "gold": 79778722,
+        "crystal": 1601740
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.68
+       },
+       {
+        "hq": 3,
+        "day": 1.01
+       },
+       {
+        "hq": 4,
+        "day": 1.34
+       },
+       {
+        "hq": 5,
+        "day": 1.69
+       },
+       {
+        "hq": 6,
+        "day": 2.04
+       },
+       {
+        "hq": 7,
+        "day": 2.42
+       },
+       {
+        "hq": 8,
+        "day": 3.17
+       },
+       {
+        "hq": 9,
+        "day": 4.25
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.33
+       },
+       {
+        "hq": 12,
+        "day": 11.67
+       },
+       {
+        "hq": 13,
+        "day": 16
+       },
+       {
+        "hq": 14,
+        "day": 20.33
+       },
+       {
+        "hq": 15,
+        "day": 25.33
+       },
+       {
+        "hq": 16,
+        "day": 31.33
+       },
+       {
+        "hq": 17,
+        "day": 38.33
+       },
+       {
+        "hq": 18,
+        "day": 46.33
+       },
+       {
+        "hq": 19,
+        "day": 60.33
+       },
+       {
+        "hq": 20,
+        "day": 76.67
+       },
+       {
+        "hq": 21,
+        "day": 94.67
+       },
+       {
+        "hq": 22,
+        "day": 114.67
+       },
+       {
+        "hq": 23,
+        "day": 136.67
+       },
+       {
+        "hq": 24,
+        "day": 160.67
+       },
+       {
+        "hq": 25,
+        "day": 190.67
+       }
+      ],
+      "participation": "none",
+      "landmarkStarts": 0,
+      "landmarkCompleted": 0,
+      "landmarkRanks": {},
+      "treatment_budget_purchases": 0,
+      "skill_fee_budget_purchases": 0
+     },
+     {
+      "visits_per_day": 3,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 192,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 107520347,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 46857926,
+       "food": 4099867,
+       "wood": 27600224,
+       "stone": 14715201,
+       "crystal": 1315403,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 107520347
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       },
+       "treatment_budget": {
+        "gold": 105000,
+        "food": 4050
+       },
+       "skill_fee_budget": {
+        "gold": 456000
+       },
+       "landmarks": {
+        "gold": 20027300,
+        "food": 7274400,
+        "wood": 3904300,
+        "stone": 2481100,
+        "crystal": 80300
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121333323,
+        "wood": 33740297,
+        "stone": 26972852,
+        "gold": 79574762,
+        "crystal": 1581220
+       },
+       "assumed_pve": {
+        "gold": 414810,
+        "food": 518744
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.68
+       },
+       {
+        "hq": 3,
+        "day": 1.01
+       },
+       {
+        "hq": 4,
+        "day": 1.34
+       },
+       {
+        "hq": 5,
+        "day": 1.69
+       },
+       {
+        "hq": 6,
+        "day": 2.04
+       },
+       {
+        "hq": 7,
+        "day": 2.42
+       },
+       {
+        "hq": 8,
+        "day": 3.17
+       },
+       {
+        "hq": 9,
+        "day": 4.25
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.33
+       },
+       {
+        "hq": 12,
+        "day": 11.67
+       },
+       {
+        "hq": 13,
+        "day": 16
+       },
+       {
+        "hq": 14,
+        "day": 20.33
+       },
+       {
+        "hq": 15,
+        "day": 25.33
+       },
+       {
+        "hq": 16,
+        "day": 31.33
+       },
+       {
+        "hq": 17,
+        "day": 38.33
+       },
+       {
+        "hq": 18,
+        "day": 46.33
+       },
+       {
+        "hq": 19,
+        "day": 60.33
+       },
+       {
+        "hq": 20,
+        "day": 76.67
+       },
+       {
+        "hq": 21,
+        "day": 94.67
+       },
+       {
+        "hq": 22,
+        "day": 116
+       },
+       {
+        "hq": 23,
+        "day": 138
+       },
+       {
+        "hq": 24,
+        "day": 162
+       },
+       {
+        "hq": 25,
+        "day": 192
+       }
+      ],
+      "participation": "low",
+      "landmarkStarts": 26,
+      "landmarkCompleted": 26,
+      "landmarkRanks": {
+       "LMP_001": 7,
+       "LMP_004": 6,
+       "LMP_003": 6,
+       "LMP_002": 7
+      },
+      "treatment_budget_purchases": 60,
+      "skill_fee_budget_purchases": 12
+     },
+     {
+      "visits_per_day": 3,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 190.67,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 96610975,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 15749335,
+       "food": 4282749,
+       "wood": 20416108,
+       "stone": 11278985,
+       "crystal": 1137575,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 96610975
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       },
+       "treatment_budget": {
+        "gold": 198000,
+        "food": 7700
+       },
+       "skill_fee_budget": {
+        "gold": 859000
+       },
+       "landmarks": {
+        "gold": 50827400,
+        "food": 18257400,
+        "wood": 11157200,
+        "stone": 5966900,
+        "crystal": 234400
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121593219,
+        "wood": 33809081,
+        "stone": 27022436,
+        "gold": 79762058,
+        "crystal": 1557492
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.68
+       },
+       {
+        "hq": 3,
+        "day": 1.01
+       },
+       {
+        "hq": 4,
+        "day": 1.34
+       },
+       {
+        "hq": 5,
+        "day": 1.69
+       },
+       {
+        "hq": 6,
+        "day": 2.04
+       },
+       {
+        "hq": 7,
+        "day": 2.42
+       },
+       {
+        "hq": 8,
+        "day": 3.17
+       },
+       {
+        "hq": 9,
+        "day": 4.25
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.33
+       },
+       {
+        "hq": 12,
+        "day": 11.67
+       },
+       {
+        "hq": 13,
+        "day": 16
+       },
+       {
+        "hq": 14,
+        "day": 20.33
+       },
+       {
+        "hq": 15,
+        "day": 25.33
+       },
+       {
+        "hq": 16,
+        "day": 31.33
+       },
+       {
+        "hq": 17,
+        "day": 38.33
+       },
+       {
+        "hq": 18,
+        "day": 46.33
+       },
+       {
+        "hq": 19,
+        "day": 60.33
+       },
+       {
+        "hq": 20,
+        "day": 76.67
+       },
+       {
+        "hq": 21,
+        "day": 94.67
+       },
+       {
+        "hq": 22,
+        "day": 114.67
+       },
+       {
+        "hq": 23,
+        "day": 136.67
+       },
+       {
+        "hq": 24,
+        "day": 160.67
+       },
+       {
+        "hq": 25,
+        "day": 190.67
+       }
+      ],
+      "participation": "medium",
+      "landmarkStarts": 40,
+      "landmarkCompleted": 40,
+      "landmarkRanks": {
+       "LMP_001": 10,
+       "LMP_004": 10,
+       "LMP_003": 10,
+       "LMP_002": 10
+      },
+      "treatment_budget_purchases": 115,
+      "skill_fee_budget_purchases": 23
+     },
+     {
+      "visits_per_day": 3,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 190.67,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 96551050,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 14762423,
+       "food": 4322542,
+       "wood": 20411772,
+       "stone": 11282425,
+       "crystal": 1077783,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 96551050
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       },
+       "treatment_budget": {
+        "gold": 384000,
+        "food": 15000
+       },
+       "skill_fee_budget": {
+        "gold": 1648000
+       },
+       "landmarks": {
+        "gold": 50827400,
+        "food": 18257400,
+        "wood": 11157200,
+        "stone": 5966900,
+        "crystal": 234400
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121580387,
+        "wood": 33804745,
+        "stone": 27025876,
+        "gold": 79750146,
+        "crystal": 1497700
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.68
+       },
+       {
+        "hq": 3,
+        "day": 1.01
+       },
+       {
+        "hq": 4,
+        "day": 1.34
+       },
+       {
+        "hq": 5,
+        "day": 1.69
+       },
+       {
+        "hq": 6,
+        "day": 2.04
+       },
+       {
+        "hq": 7,
+        "day": 2.42
+       },
+       {
+        "hq": 8,
+        "day": 3.17
+       },
+       {
+        "hq": 9,
+        "day": 4.25
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.33
+       },
+       {
+        "hq": 12,
+        "day": 11.67
+       },
+       {
+        "hq": 13,
+        "day": 16
+       },
+       {
+        "hq": 14,
+        "day": 20.33
+       },
+       {
+        "hq": 15,
+        "day": 25.33
+       },
+       {
+        "hq": 16,
+        "day": 31.33
+       },
+       {
+        "hq": 17,
+        "day": 38.33
+       },
+       {
+        "hq": 18,
+        "day": 46.33
+       },
+       {
+        "hq": 19,
+        "day": 60.33
+       },
+       {
+        "hq": 20,
+        "day": 76.67
+       },
+       {
+        "hq": 21,
+        "day": 94.67
+       },
+       {
+        "hq": 22,
+        "day": 114.67
+       },
+       {
+        "hq": 23,
+        "day": 136.67
+       },
+       {
+        "hq": 24,
+        "day": 160.67
+       },
+       {
+        "hq": 25,
+        "day": 190.67
+       }
+      ],
+      "participation": "high",
+      "landmarkStarts": 40,
+      "landmarkCompleted": 40,
+      "landmarkRanks": {
+       "LMP_001": 10,
+       "LMP_004": 10,
+       "LMP_003": 10,
+       "LMP_002": 10
+      },
+      "treatment_budget_purchases": 225,
+      "skill_fee_budget_purchases": 44
+     },
+     {
+      "visits_per_day": 4,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 191,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 114970174,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 26,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 67804327,
+       "food": 4367762,
+       "wood": 31629290,
+       "stone": 17300109,
+       "crystal": 1421835,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 114970174
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 312000,
+        "gold": 156000,
+        "crystal": 5200
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121784331,
+        "wood": 33865063,
+        "stone": 27076660,
+        "gold": 79938650,
+        "crystal": 1607552
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.51
+       },
+       {
+        "hq": 3,
+        "day": 0.76
+       },
+       {
+        "hq": 4,
+        "day": 1.01
+       },
+       {
+        "hq": 5,
+        "day": 1.27
+       },
+       {
+        "hq": 6,
+        "day": 1.54
+       },
+       {
+        "hq": 7,
+        "day": 2.08
+       },
+       {
+        "hq": 8,
+        "day": 2.92
+       },
+       {
+        "hq": 9,
+        "day": 4
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.75
+       },
+       {
+        "hq": 12,
+        "day": 10.25
+       },
+       {
+        "hq": 13,
+        "day": 14.5
+       },
+       {
+        "hq": 14,
+        "day": 19
+       },
+       {
+        "hq": 15,
+        "day": 24
+       },
+       {
+        "hq": 16,
+        "day": 30
+       },
+       {
+        "hq": 17,
+        "day": 37.75
+       },
+       {
+        "hq": 18,
+        "day": 45.75
+       },
+       {
+        "hq": 19,
+        "day": 61
+       },
+       {
+        "hq": 20,
+        "day": 77
+       },
+       {
+        "hq": 21,
+        "day": 95
+       },
+       {
+        "hq": 22,
+        "day": 115
+       },
+       {
+        "hq": 23,
+        "day": 137
+       },
+       {
+        "hq": 24,
+        "day": 161
+       },
+       {
+        "hq": 25,
+        "day": 191
+       }
+      ],
+      "participation": "none",
+      "landmarkStarts": 0,
+      "landmarkCompleted": 0,
+      "landmarkRanks": {},
+      "treatment_budget_purchases": 0,
+      "skill_fee_budget_purchases": 0
+     },
+     {
+      "visits_per_day": 4,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 191,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 107581684,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 26,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 45448889,
+       "food": 4188714,
+       "wood": 27190030,
+       "stone": 14655909,
+       "crystal": 1293365,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 107581684
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 312000,
+        "gold": 156000,
+        "crystal": 5200
+       },
+       "treatment_budget": {
+        "gold": 105000,
+        "food": 4050
+       },
+       "skill_fee_budget": {
+        "gold": 456000
+       },
+       "landmarks": {
+        "gold": 21788600,
+        "food": 7568000,
+        "wood": 4434400,
+        "stone": 2644200,
+        "crystal": 106900
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121788843,
+        "wood": 33860203,
+        "stone": 27076660,
+        "gold": 79932812,
+        "crystal": 1585982
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.51
+       },
+       {
+        "hq": 3,
+        "day": 0.76
+       },
+       {
+        "hq": 4,
+        "day": 1.01
+       },
+       {
+        "hq": 5,
+        "day": 1.27
+       },
+       {
+        "hq": 6,
+        "day": 1.54
+       },
+       {
+        "hq": 7,
+        "day": 2.08
+       },
+       {
+        "hq": 8,
+        "day": 2.92
+       },
+       {
+        "hq": 9,
+        "day": 4
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.75
+       },
+       {
+        "hq": 12,
+        "day": 10.25
+       },
+       {
+        "hq": 13,
+        "day": 14.5
+       },
+       {
+        "hq": 14,
+        "day": 19
+       },
+       {
+        "hq": 15,
+        "day": 24
+       },
+       {
+        "hq": 16,
+        "day": 30
+       },
+       {
+        "hq": 17,
+        "day": 37.75
+       },
+       {
+        "hq": 18,
+        "day": 45.75
+       },
+       {
+        "hq": 19,
+        "day": 61
+       },
+       {
+        "hq": 20,
+        "day": 77
+       },
+       {
+        "hq": 21,
+        "day": 95
+       },
+       {
+        "hq": 22,
+        "day": 115
+       },
+       {
+        "hq": 23,
+        "day": 137
+       },
+       {
+        "hq": 24,
+        "day": 161
+       },
+       {
+        "hq": 25,
+        "day": 191
+       }
+      ],
+      "participation": "low",
+      "landmarkStarts": 27,
+      "landmarkCompleted": 27,
+      "landmarkRanks": {
+       "LMP_001": 7,
+       "LMP_004": 6,
+       "LMP_003": 7,
+       "LMP_002": 7
+      },
+      "treatment_budget_purchases": 60,
+      "skill_fee_budget_purchases": 12
+     },
+     {
+      "visits_per_day": 4,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 192.75,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 96359687,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 26,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 15633913,
+       "food": 4315313,
+       "wood": 20356896,
+       "stone": 11246815,
+       "crystal": 1147229,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 96359687
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 312000,
+        "gold": 156000,
+        "crystal": 5200
+       },
+       "treatment_budget": {
+        "gold": 198000,
+        "food": 7700
+       },
+       "skill_fee_budget": {
+        "gold": 859000
+       },
+       "landmarks": {
+        "gold": 50827400,
+        "food": 18257400,
+        "wood": 11157200,
+        "stone": 5966900,
+        "crystal": 234400
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121387023,
+        "wood": 33749869,
+        "stone": 26990266,
+        "gold": 79653062,
+        "crystal": 1567346
+       },
+       "assumed_pve": {
+        "gold": 414597,
+        "food": 518480
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.51
+       },
+       {
+        "hq": 3,
+        "day": 0.76
+       },
+       {
+        "hq": 4,
+        "day": 1.01
+       },
+       {
+        "hq": 5,
+        "day": 1.27
+       },
+       {
+        "hq": 6,
+        "day": 1.54
+       },
+       {
+        "hq": 7,
+        "day": 2.08
+       },
+       {
+        "hq": 8,
+        "day": 2.92
+       },
+       {
+        "hq": 9,
+        "day": 4
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.75
+       },
+       {
+        "hq": 12,
+        "day": 10.25
+       },
+       {
+        "hq": 13,
+        "day": 14.5
+       },
+       {
+        "hq": 14,
+        "day": 19
+       },
+       {
+        "hq": 15,
+        "day": 24
+       },
+       {
+        "hq": 16,
+        "day": 30
+       },
+       {
+        "hq": 17,
+        "day": 37.75
+       },
+       {
+        "hq": 18,
+        "day": 45.75
+       },
+       {
+        "hq": 19,
+        "day": 61
+       },
+       {
+        "hq": 20,
+        "day": 77
+       },
+       {
+        "hq": 21,
+        "day": 95
+       },
+       {
+        "hq": 22,
+        "day": 116.75
+       },
+       {
+        "hq": 23,
+        "day": 138.75
+       },
+       {
+        "hq": 24,
+        "day": 162.75
+       },
+       {
+        "hq": 25,
+        "day": 192.75
+       }
+      ],
+      "participation": "medium",
+      "landmarkStarts": 40,
+      "landmarkCompleted": 40,
+      "landmarkRanks": {
+       "LMP_001": 10,
+       "LMP_004": 10,
+       "LMP_003": 10,
+       "LMP_002": 10
+      },
+      "treatment_budget_purchases": 115,
+      "skill_fee_budget_purchases": 23
+     },
+     {
+      "visits_per_day": 4,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 191,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 96661655,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 26,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 14960749,
+       "food": 4360919,
+       "wood": 20467974,
+       "stone": 11323825,
+       "crystal": 1085525,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 96661655
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 312000,
+        "gold": 156000,
+        "crystal": 5200
+       },
+       "treatment_budget": {
+        "gold": 372000,
+        "food": 14600
+       },
+       "skill_fee_budget": {
+        "gold": 1612000
+       },
+       "landmarks": {
+        "gold": 50827400,
+        "food": 18257400,
+        "wood": 11157200,
+        "stone": 5966900,
+        "crystal": 234400
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121740969,
+        "wood": 33860947,
+        "stone": 27067276,
+        "gold": 79906472,
+        "crystal": 1505642
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.51
+       },
+       {
+        "hq": 3,
+        "day": 0.76
+       },
+       {
+        "hq": 4,
+        "day": 1.01
+       },
+       {
+        "hq": 5,
+        "day": 1.27
+       },
+       {
+        "hq": 6,
+        "day": 1.54
+       },
+       {
+        "hq": 7,
+        "day": 2.08
+       },
+       {
+        "hq": 8,
+        "day": 2.92
+       },
+       {
+        "hq": 9,
+        "day": 4
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.75
+       },
+       {
+        "hq": 12,
+        "day": 10.25
+       },
+       {
+        "hq": 13,
+        "day": 14.5
+       },
+       {
+        "hq": 14,
+        "day": 19
+       },
+       {
+        "hq": 15,
+        "day": 24
+       },
+       {
+        "hq": 16,
+        "day": 30
+       },
+       {
+        "hq": 17,
+        "day": 37.75
+       },
+       {
+        "hq": 18,
+        "day": 45.75
+       },
+       {
+        "hq": 19,
+        "day": 61
+       },
+       {
+        "hq": 20,
+        "day": 77
+       },
+       {
+        "hq": 21,
+        "day": 95
+       },
+       {
+        "hq": 22,
+        "day": 115
+       },
+       {
+        "hq": 23,
+        "day": 137
+       },
+       {
+        "hq": 24,
+        "day": 161
+       },
+       {
+        "hq": 25,
+        "day": 191
+       }
+      ],
+      "participation": "high",
+      "landmarkStarts": 40,
+      "landmarkCompleted": 40,
+      "landmarkRanks": {
+       "LMP_001": 10,
+       "LMP_004": 10,
+       "LMP_003": 10,
+       "LMP_002": 10
+      },
+      "treatment_budget_purchases": 220,
+      "skill_fee_budget_purchases": 44
      }
     ]
    }
