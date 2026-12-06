@@ -35,7 +35,7 @@
 |D18|[Island Skin](01-Gameplay/D18-IslandSkin.md)|50|Hoàn thành theo ủy quyền|
 |D19|[Vật phẩm](01-Gameplay/D19-Items.md)|50|Hoàn thành theo ủy quyền|
 |D20|[Tiến trình](01-Gameplay/D20-Progression.md)|50|Hoàn thành theo ủy quyền|
-|D21|[Giao diện](01-Gameplay/D21-Interface.md)|50|Hoàn thành theo ủy quyền|
+|D21|[Giao diện](01-Gameplay/D21-Interface.md) · [chi tiết](01-Gameplay/D21-Interface-Detail.md)|50|Hoàn thành theo ủy quyền|
 |D22|[Âm thanh](01-Gameplay/D22-Audio.md)|50|Hoàn thành theo ủy quyền|
 |D23|[Máy chủ](01-Gameplay/D23-Server.md)|50|Hoàn thành theo ủy quyền|
 |D24|[Cân bằng](01-Gameplay/D24-Balance.md)|50|Hoàn thành theo ủy quyền|

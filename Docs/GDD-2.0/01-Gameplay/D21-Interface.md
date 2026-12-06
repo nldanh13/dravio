@@ -1,6 +1,6 @@
 # D21 — Giao diện và trải nghiệm
 
-**Đặc tả bottom-up 2026-12-05 | 50 quyết định được ủy quyền.** Giữ 547 quyết định trước đó trên main. Số liệu mới là baseline thử nghiệm D24; chưa triển khai, chưa kiểm thử runtime.
+**Đặc tả bottom-up 2026-12-05 | 50 quyết định được ủy quyền.** Giữ 547 quyết định trước đó trên main. Số liệu mới là baseline thử nghiệm D24; chưa triển khai, chưa kiểm thử runtime. **Thông số chi tiết (vùng chạm, chữ, tương phản, thời gian phản hồi, hiệu năng):** [D21-Interface-Detail.md](D21-Interface-Detail.md).
 
 ## Luồng, phụ thuộc và ngoại lệ
 
@@ -36,7 +36,7 @@ Luồng UI chuẩn: mở panel → chọn hành động → hiển thị điều
 |D21.25|Ủy quyền|Hàng chờ dùng pattern thống nhất: đang chạy, chờ, blocked, hoàn thành; hiển thị lý do và thao tác hợp lệ.|
 |D21.26|Ủy quyền|Màn bản đồ pan/zoom, lọc POI, panel đoàn và ETA; không đưa toàn bộ marker ngoài viewport vào scene.|
 |D21.27|Ủy quyền|Chuẩn bị trận hiện 5 rồng tối đa, khóa nhiệm vụ, HP, mục tiêu, loot/thưởng, nút xuất phát.|
-|D21.28|Ủy quyền|HUD trận có HP, chọn đội/cá thể, nút skill, target, time, retreat; không dùng avatar thủ lĩnh như skill.|
+|D21.28|Tùy chỉnh|Màn phát lại trận: 5 thẻ rồng, HP, kỹ năng đang thi triển, mục tiêu, giờ, tốc độ 1×/2×/4× và bỏ qua; không nút lệnh, không avatar thủ lĩnh như skill. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
 |D21.29|Ủy quyền|Tín hiệu combat dùng hình + màu + chữ khi cần; không chỉ dựa đỏ/xanh, telegraph rõ ở chất lượng thấp.|
 |D21.30|Ủy quyền|Panel phòng thủ hiện bố cục, phạm vi tháp, khiên, giới hạn loot và report; không dự báo người sắp đánh.|
 |D21.31|Ủy quyền|Liên minh, market, skin, inventory, quest và cài đặt qua menu gọn; feature off không để nút chết.|
@@ -48,7 +48,7 @@ Luồng UI chuẩn: mở panel → chọn hành động → hiển thị điều
 |D21.37|Ủy quyền|Một phiên thiết bị active; takeover thông báo phiên cũ và khóa thao tác, không làm mất job.|
 |D21.38|Ủy quyền|Thao tác không hoàn tác như thả rồng, mua, hủy active, rút trận có review giá/hệ quả và xác nhận.|
 |D21.39|Ủy quyền|Không dùng xác nhận thừa với thao tác đảo ngược được; nút đóng luôn thấy, không dark pattern.|
-|D21.40|Ủy quyền|Kích thước mục tiêu chạm baseline 48 dp tương đương theo canvas scaling; khoảng cách tránh nhấn nhầm.|
+|D21.40|Tùy chỉnh|Vùng chạm tối thiểu 48 dp, cách nhau ≥ 8 dp; nút hành động chính 64 dp đặt trong vùng ngón cái góc dưới; thông số D21-Interface-Detail §2. Cập nhật 2026-12-06, thay Ủy quyền.|
 |D21.41|Ủy quyền|Text Việt/Anh từ localization key, hỗ trợ mở rộng chữ, số nhóm hàng nghìn, thời gian theo locale.|
 |D21.42|Ủy quyền|Hiển thị số tài nguyên rút gọn trên HUD, tap xem số nguyên chính xác; không làm tròn để thanh toán.|
 |D21.43|Ủy quyền|Tùy chỉnh âm thanh, chất lượng, giảm chuyển động, rung, tương phản và thông báo; lưu local cho cài đặt visual.|
