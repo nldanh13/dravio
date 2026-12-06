@@ -55,7 +55,10 @@
    "health_floor": 40,
    "no_HP_or_win_loss_dependency": true,
    "never_on_retry": true,
-   "notes": "Optional experiment only, not part of base biology. Free natural rest remains, no new injury meter."
-  }
+   "notes": "Optional experiment only, not part of base biology. Free natural rest remains, no new injury meter.",
+   "health_floor_semantics": "if already below 40 do not heal or reduce health; otherwise clamp loss to max(0,current_health-40)"
+  },
+  "health_units": "whole points; resolve timestamp recovery before preview and commit; no effect if already full",
+  "cooldown_basis": "UTC server time from successful commit; insufficient funds or stale preview does not consume allowance"
  }
 }

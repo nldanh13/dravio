@@ -68,8 +68,8 @@
     "dragon_level_cap": 50
    }
   ],
-  "division_lock": "HQ at registration; snapshot effective level min(actual_level,division_cap); disable skills/gear above effective-level requirements, cap allocation points to effective level; no promotion during season",
-  "team_validation": "owned dragons eligible at snapshot creation; no duplicates by instance; max season team_size; age >=juvenile, health>=40, no active job/evolution at snapshot; snapshot only; no actual dragon lock after snapshot commit",
+  "division_lock": "HQ at registration; snapshot effective level min(actual_level,division_cap); disable skills/gear above effective-level requirements, cap allocation points to effective level; no promotion during season; snapshot stats recomputed server from capped level; if exact caps unsupported reject registration, never reuse uncapped stats",
+  "team_validation": "owned dragons eligible at snapshot creation; no duplicates by instance; max season team_size; age >=juvenile, health>=40, no active job/evolution at snapshot; snapshot only; no actual dragon lock after snapshot commit; min 1 dragon, empty positions allowed but no replacement mid-match",
   "snapshot_refresh": "once per UTC day before first rated challenge; no mid-match changes",
   "qualifier": {
    "max_ranked_attempts_per_day": 3,
@@ -89,7 +89,9 @@
     "server_registration_id_asc"
    ],
    "no_paid_attempts": true,
-   "practice_unranked_free": true
+   "practice_unranked_free": true,
+   "opponent_selection": "server picks one eligible opponent; no candidate shopping; same request replays match assignment; no score or attempt on system rejection",
+   "points_cap": 72
   },
   "finals": {
    "entrants_per_division": 8,
@@ -125,7 +127,7 @@
    "withdraw_before_cutoff": "remove from bracket eligibility; next qualified enters",
    "withdraw_after_cutoff": "forfeit; opponent advances",
    "offline_allowed": "preconsented snapshot only; no actual expedition, dragon job, or asset spend",
-   "tiebreak": "after three matches, wins then cumulative remaining normalized HP fraction then higher qualifier seed; double KO and timeout are draws",
+   "tiebreak": "wins after three games; if equal sum each side's surviving HP fraction per slot over played games, divide by fixed season team_size (empty slot=0); if exactly equal higher qualifier seed",
    "server_seed": "HMAC season_instance_id/division/round/match/game, secret key server only",
    "no_replay_reroll": true
   },
@@ -160,6 +162,7 @@
    "server_authoritative": true
   },
   "abuse": "server verifies account, match cap, snapshot, seeds and receipts; exclude linked accounts; manual review anomaly; no spending-based ranking",
-  "fallback": "if disabled, no matches scheduled; retain earned titles and claims; no core progression dependency"
+  "fallback": "if disabled, no matches scheduled; retain earned titles and claims; no core progression dependency",
+  "reward_idempotency": "titles ownership unique by uid:title_id; placement and participation archive unique by uid:season_instance_id; repeated theme does not mint another title"
  }
 }

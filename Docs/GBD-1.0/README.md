@@ -20,3 +20,7 @@ Không chỉnh hệ số chỉ để ép số liệu đạt mục tiêu. Báo c�
 ## GBD 1.5
 
 [DEPTH-1.5](../GCD-1.0/DEPTH-1.5.md): 6 kịch bản ngân sách 365 ngày; 180 kịch bản prototype 10Hz; 30k kiểm tra số học. Còn nhiều boss khó và dư tài nguyên; không khóa balance. [Budget](../../GameData/GCD-1.0/simulate-budget-365.mjs) · [Combat prototype](../../GameData/GCD-1.0/simulate-combat-10hz-prototype.mjs) · [World arithmetic](../../GameData/GCD-1.0/validate-world-arithmetic.mjs).
+
+## GBD 1.6
+
+[12 kịch bản ngân sách có/không có chi tùy chọn](../GCD-1.0/SEASONS-ECONOMY-1.6.md). Không coi nhu cầu mỹ phẩm là chắc chắn; không khóa balance.

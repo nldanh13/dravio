@@ -85,3 +85,7 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ## GCD 1.5 — phần còn thiếu
 
 [DEPTH-1.5](DEPTH-1.5.md) · [Catalog hiện hành](Catalog/README.md). Thêm P2/P3/P4 baseline, 25 quest truyện, 30 màn wireframe, phép thử ngân sách và prototype chiến đấu. Không production. Báo cáo cũ là lịch sử.
+
+## GCD 1.6 — mùa giải và nguồn chi
+
+[SEASONS-ECONOMY-1.6](SEASONS-ECONOMY-1.6.md) — 6 mùa giải, trị thương, phí skill, 40 cấp đại công trình, 12 kịch bản ngân sách; module đều tắt.

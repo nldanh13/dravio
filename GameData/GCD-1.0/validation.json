@@ -73,7 +73,9 @@
    "tournament_seasons": 6,
    "treatment_price_examples": 60,
    "landmark_projects": 4,
-   "landmark_levels": 40
+   "landmark_levels": 40,
+   "season_economy_actions": 13,
+   "season_economy_acceptance": 17
   },
   "hq_base_timer_days": 180.91666666666666,
   "economy_sensitivity": [
@@ -6146,6 +6148,18 @@
      "name": "325 qualifier point combinations",
      "pass": true,
      "violations": 0
+    },
+    {
+     "name": "tournament caps and bracket seeding valid",
+     "pass": true
+    },
+    {
+     "name": "new endpoint contract identifiers unique",
+     "pass": true
+    },
+    {
+     "name": "treatment free path and exertion trial opt-out",
+     "pass": true
     }
    ],
    "limitations": [
