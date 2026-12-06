@@ -25,7 +25,9 @@ const rigByName = new Map(A.rigs.map((r) => [r.rig, r])), rigByCode = new Map(A.
 for (const r of A.rigs) {
   r.bones_by_lod.forEach((b, i) => { if (b > A.bone_limits_by_lod[i]) errors.push(`${r.code}: LOD${i} ${b} xương > ${A.bone_limits_by_lod[i]}`); });
   if (!(r.bones_by_lod[0] >= r.bones_by_lod[1] && r.bones_by_lod[1] >= r.bones_by_lod[2])) errors.push(`${r.code}: xương không giảm theo LOD`);
-  if (r.sockets.length > 6) errors.push(`${r.code}: quá 6 socket`);
+  if (r.sockets.length > 7) errors.push(`${r.code}: quá 7 socket`);
+  if (!A.clip_sets[r.clip_set]) errors.push(`${r.code}: clip_set ${r.clip_set} không có`);
+  if (A.rideable_rigs.includes(r.code) !== r.sockets.includes('sk_saddle')) errors.push(`${r.code}: sk_saddle không khớp rideable_rigs`);
 }
 for (const f of fam) {
   const r = rigByName.get(f.rig);

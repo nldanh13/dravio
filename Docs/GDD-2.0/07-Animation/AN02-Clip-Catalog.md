@@ -53,6 +53,7 @@ Ngoài 13 clip, các biến thể "sống" khác (ngáp, gãi, nhìn quanh, đi 
 | 3 rig địch × 6 clip | 18 |
 | Boss `telegraph` (theo rig của 5 boss) | ≤ 5 |
 | Vỏ trứng | 2 |
-| **Tổng** | **≈ 103** |
+| Thủ lĩnh, thợ xây, NPC (rig `HUM`, [AN06](AN06-Characters-Interactions.md)) | 16 |
+| **Tổng** | **≈ 119** |
 
-Ước dung lượng sau nén: khoảng 103 clip × trung bình 1,6 s × ~25 KB/s ≈ 4–5 MB, dưới mục tiêu 8 MB của AN05 và rất xa trần 40 MB của D21.
+Ước dung lượng sau nén: khoảng 119 clip × trung bình 1,6 s × ~25 KB/s ≈ 4–5 MB, dưới mục tiêu 8 MB của AN05 và rất xa trần 40 MB của D21.

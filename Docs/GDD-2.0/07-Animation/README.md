@@ -4,7 +4,7 @@
 
 **Nguyên tắc gốc**
 1. **Animation không quyết định kết quả.** Máy chủ tính sinh học, sản xuất, tiến hóa và trọn trận (D06.50, DIR.01, D20.22). Unity chỉ trình bày; tắt hoặc bỏ qua animation không đổi gì.
-2. **Ít rig, nhiều tái dùng.** 6 rig rồng theo họ (ART_BIBLE §2) dùng chung cho 30 loài và 210 biến thể tiến hóa (D08.12–13). Địch dùng lại rig rồng cộng 3 rig địch riêng (đã chốt AN.Q1).
+2. **Ít rig, nhiều tái dùng.** 6 rig rồng theo họ (ART_BIBLE §2) dùng chung cho 30 loài và 210 biến thể tiến hóa (D08.12–13). Địch dùng lại rig rồng cộng 3 rig địch riêng (đã chốt AN.Q1). Thủ lĩnh, thợ xây và NPC dùng chung một rig người.
 3. **Sinh bằng code.** Keyframe tạo bằng script Blender Python từ thư viện chuyển động tham số (PRODUCTION_PLAN §3), nên đổi nhịp, biên độ, trọng lượng chỉ là đổi số.
 4. **Đọc được trên màn hình nhỏ.** Tư thế rõ, đà chuẩn bị (anticipation) rõ, ít rung lắc nhỏ. Telegraph không bao giờ chỉ dựa vào animation (D21, D13.26).
 5. **Vừa máy yếu.** CPU animation ≤ 5 ms/khung, xương ≤ 40/20/10 theo LOD, bộ nhớ animation ≤ 40 MB (D21-Detail §7).
@@ -15,6 +15,7 @@
 | [AN02 Bộ clip](AN02-Clip-Catalog.md) | 10 clip lõi + 3 clip mở rộng, thời lượng, vòng lặp, marker sự kiện, khác biệt theo họ |
 | [AN03 State machine](AN03-State-Machines.md) | Máy trạng thái trên đảo, trong trận phát lại, ấp nở, tiến hóa; thời gian chuyển |
 | [AN04 Chiến đấu, VFX và UI](AN04-Combat-VFX-UI.md) | Ánh xạ tick 10 Hz sang clip, tốc độ 1×/2×/4×, trạng thái hiệu ứng, telegraph boss, VFX theo nguyên tố, chỗ giao với UX05 |
+| [AN06 Thủ lĩnh, thợ và tương tác](AN06-Characters-Interactions.md) | Rig người dùng chung, clip thủ lĩnh và thợ xây, cưỡi rồng, giao lưu thủ lĩnh–rồng, rồng với rồng, lai tạo, NPC |
 | [AN05 Pipeline, hiệu năng và QA](AN05-Pipeline-Performance-QA.md) | Quy ước đặt tên, sinh clip bằng Blender, import Unity, ngân sách, hạ chất lượng theo nhiệt, kiểm thử và gate duyệt |
 
 **Dữ liệu máy đọc:** [animation_specs.json](../../../GameData/GCD-1.0/animation_specs.json), kiểm chéo bằng `node GameData/GCD-1.0/validate-animation.mjs` (rig khớp `families.json`, marker trúng `basic_attacks.json`/`skills.json`, thời lượng khớp `audio_vfx.json`, xương trong giới hạn D21).

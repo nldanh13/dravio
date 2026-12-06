@@ -13,6 +13,7 @@
 | `AQD` | `aquatic_quadruped` | Hải long (5 loài), cá sấu | 23 | 13 | 8 | Thân thuôn, đuôi chèo, vây làm chân |
 | `ARP` | `arthropod` (chốt AN.Q1) | Bọ, cua, nhện, Vua Bọ | 18 | 12 | 6 | Nhiều chân, thân cứng, đi lạch bạch |
 | `GLM` | `golem_biped` (chốt AN.Q1) | Golem, hộ vệ đá, Hộ Thần Đảo | 17 | 11 | 7 | Người đá hai tay, nặng |
+| `HUM` | `humanoid` | Thủ lĩnh, thợ xây, NPC ([AN06](AN06-Characters-Interactions.md)) | 22 | 12 | 6 | Chibi nhẹ, đầu 1/4 chiều cao |
 | `SPR` | `spirit_float` (chốt AN.Q1) | Hồn sương, bóng đêm, linh thú gió | 6 | 4 | 2 | Lơ lửng, chuyển động chủ yếu procedural |
 
 ## 2. Cây xương
@@ -37,7 +38,7 @@ Tên xương viết thường, gạch dưới, hậu tố `_l`/`_r`. Mọi rig c
 **Skin weight:** tối đa 2 xương/đỉnh ở máy thấp, 4 ở máy trung/cao (Unity `Skin Weights`). Mesh low-poly làm cạnh khớp đủ dày để 2 xương vẫn gập không gãy.
 
 ## 3. Socket (điểm gắn, không biến dạng)
-Socket là transform con không có skin weight, giữ lại khi bật `Optimize Game Objects`. Tối đa 6 socket mỗi rig.
+Socket là transform con không có skin weight, giữ lại khi bật `Optimize Game Objects`. Tối đa 7 socket mỗi rig.
 
 | Socket | Gắn vào | Dùng cho |
 |---|---|---|
@@ -47,6 +48,7 @@ Socket là transform con không có skin weight, giữ lại khi bật `Optimize
 | `sk_head_top` | `head` | Biểu tượng trạng thái (đói, ngủ, bận), tên |
 | `sk_hit` | `spine_02` | Điểm trúng đòn, số sát thương bay |
 | `sk_tail_tip` | xương đuôi cuối | Vệt đuôi, mô-đun tiến hóa ở đuôi |
+| `sk_saddle` | `chest`/`spine_02` | Chỉ rig cưỡi được (QWG, HQD, SRP, AQD): chỗ ngồi thủ lĩnh khi mang mỹ phẩm cưỡi (AN06 §2.2) |
 
 ## 4. Tỷ lệ theo tuổi
 `stage_scale` = 0,35 / 0,65 / 1 / 1 (`families.json`) áp đều lên `root`. Để rồng con trông "con" mà không cần rig riêng, áp **offset tĩnh** lúc spawn (không phải curve trong clip):

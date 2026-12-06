@@ -23,7 +23,7 @@ Mỗi lần đánh giá (tối đa 5 lần/giây mỗi rồng, D21-Detail §7.3)
 | 3 | `Exhausted` | Năng lượng < 20 hoặc đói 0–9 | `tired` (nếu không có clip mở rộng: `sleep` với nhịp 0,8×) |
 | 4 | `Working` | Có nhiệm vụ | Đi tới công trình (`walk`) → `work` |
 | 5 | `Sleeping` | Đêm, rảnh, năng lượng < 60 (`auto_rotation_min_energy`) | Đi tới habitat → `sleep` |
-| 6 | `Autonomous` | Rảnh | Chọn ngẫu nhiên theo tính cách: đi dạo, nằm, nhìn quanh, chơi (`happy`), đi theo bạn |
+| 6 | `Autonomous` | Rảnh | Chọn ngẫu nhiên theo tính cách: đi dạo, nằm, nhìn quanh, chơi (`happy`), tương tác với rồng khác hoặc thủ lĩnh ([AN06 §4](AN06-Characters-Interactions.md)) |
 | 7 | `Idle` | Mặc định | `idle` |
 
 Trạng thái `Feeding` và phản hồi chạm là tức thời; các trạng thái khác đổi khi giá trị máy chủ đổi, không theo từng khung.

@@ -52,7 +52,8 @@
      "sk_ground",
      "sk_head_top",
      "sk_hit",
-     "sk_tail_tip"
+     "sk_tail_tip",
+     "sk_saddle"
     ],
     "clip_set": "dragon_full"
    },
@@ -73,7 +74,8 @@
      "sk_ground",
      "sk_head_top",
      "sk_hit",
-     "sk_tail_tip"
+     "sk_tail_tip",
+     "sk_saddle"
     ],
     "clip_set": "dragon_full"
    },
@@ -94,7 +96,8 @@
      "sk_ground",
      "sk_head_top",
      "sk_hit",
-     "sk_tail_tip"
+     "sk_tail_tip",
+     "sk_saddle"
     ],
     "clip_set": "dragon_full"
    },
@@ -136,7 +139,8 @@
      "sk_ground",
      "sk_head_top",
      "sk_hit",
-     "sk_tail_tip"
+     "sk_tail_tip",
+     "sk_saddle"
     ],
     "clip_set": "dragon_full"
    },
@@ -202,6 +206,24 @@
      "sk_tail_tip"
     ],
     "clip_set": "combat"
+   },
+   {
+    "code": "HUM",
+    "rig": "humanoid",
+    "kind": "human",
+    "bones_by_lod": [
+     22,
+     12,
+     6
+    ],
+    "walk_cycle_s": 1.0,
+    "family_id": null,
+    "sockets": [
+     "sk_ground",
+     "sk_head_top",
+     "sk_prop"
+    ],
+    "clip_set": "leader"
    }
   ],
   "clip_sets": {
@@ -230,6 +252,31 @@
    ],
    "boss_extra": [
     "telegraph"
+   ],
+   "leader": [
+    "idle",
+    "walk",
+    "wave",
+    "pet_low",
+    "pet_mid",
+    "pet_high",
+    "point",
+    "cheer",
+    "ride"
+   ],
+   "builder": [
+    "idle",
+    "walk",
+    "hammer",
+    "carry",
+    "cheer",
+    "rest"
+   ],
+   "npc": [
+    "idle",
+    "walk",
+    "talk",
+    "wave"
    ]
   },
   "clips": [
@@ -362,6 +409,105 @@
     "length_s": 0.5,
     "additive": false,
     "tier": "boss",
+    "markers": {}
+   },
+   {
+    "name": "wave",
+    "loop": false,
+    "length_s": 1.5,
+    "additive": false,
+    "tier": "human",
+    "markers": {}
+   },
+   {
+    "name": "pet_low",
+    "loop": false,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {
+     "ev_touch": 0.8
+    }
+   },
+   {
+    "name": "pet_mid",
+    "loop": false,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {
+     "ev_touch": 0.8
+    }
+   },
+   {
+    "name": "pet_high",
+    "loop": false,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {
+     "ev_touch": 0.8
+    }
+   },
+   {
+    "name": "point",
+    "loop": false,
+    "length_s": 1.2,
+    "additive": false,
+    "tier": "human",
+    "markers": {}
+   },
+   {
+    "name": "cheer",
+    "loop": false,
+    "length_s": 1.5,
+    "additive": false,
+    "tier": "human",
+    "markers": {}
+   },
+   {
+    "name": "ride",
+    "loop": true,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {}
+   },
+   {
+    "name": "hammer",
+    "loop": true,
+    "length_s": 1.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {
+     "ev_hammer": 0.4
+    }
+   },
+   {
+    "name": "carry",
+    "loop": true,
+    "length_s": 1.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {
+     "ev_foot_l": 0.0,
+     "ev_foot_r": 0.5
+    }
+   },
+   {
+    "name": "rest",
+    "loop": true,
+    "length_s": 3.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {}
+   },
+   {
+    "name": "talk",
+    "loop": true,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "human",
     "markers": {}
    }
   ],
@@ -530,6 +676,50 @@
   "open_questions": [
    "AN.Q2 extension clips happy/tired/victory",
    "AN.Q3 fly/swim on island"
-  ]
+  ],
+  "rideable_rigs": [
+   "QWG",
+   "HQD",
+   "SRP",
+   "AQD"
+  ],
+  "interactions": {
+   "max_concurrent_by_tier": {
+    "low": 2,
+    "mid": 4,
+    "high": 6
+   },
+   "leader_pet_cooldown_s": 60,
+   "pet_head_height_m": {
+    "pet_low": [
+     0,
+     0.8
+    ],
+    "pet_mid": [
+     0.8,
+     1.6
+    ],
+    "pet_high": [
+     1.6,
+     99
+    ]
+   },
+   "nuzzle_max_head_height_diff": 0.3,
+   "face_turn_s": 0.3,
+   "cancel_offscreen_s": 2,
+   "builder_teleport_after_walk_s": 3,
+   "builder_hammer_phase_s": 0.25,
+   "max_humans_on_screen": 6,
+   "types": [
+    "greet",
+    "follow",
+    "chase",
+    "sleep_together",
+    "nuzzle",
+    "leader_pet",
+    "breed_meet"
+   ],
+   "server_synced": false
+  }
  }
 }
