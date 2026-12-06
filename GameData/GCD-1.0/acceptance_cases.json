@@ -266,6 +266,78 @@
    "when": "attempt deployment",
    "then": "reject production import until validation and approval; never silently select experiment",
    "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T34",
+   "endpoint": "mission.start",
+   "given": "P2 off",
+   "when": "submit or retry",
+   "then": "FEATURE_LOCKED; no dragon lock",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T35",
+   "endpoint": "mission.arrive",
+   "given": "Two teams same node",
+   "when": "submit or retry",
+   "then": "One grant; no negative stock",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T36",
+   "endpoint": "raid.resolve",
+   "given": "Snapshot surplus 20000, current 500",
+   "when": "submit or retry",
+   "then": "Loot <=500",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T37",
+   "endpoint": "market.buy",
+   "given": "Two buyers one lot",
+   "when": "submit or retry",
+   "then": "Stock never negative; gold conserved",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T38",
+   "endpoint": "alliance.help",
+   "given": "Same helper retries",
+   "when": "submit or retry",
+   "then": "One time reduction",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T39",
+   "endpoint": "story.claim",
+   "given": "Completed before visible",
+   "when": "submit or retry",
+   "then": "One reward",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T40",
+   "endpoint": "skin.apply",
+   "given": "Asset missing",
+   "when": "submit or retry",
+   "then": "Prior skin remains",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T41",
+   "endpoint": "event.claim",
+   "given": "Ended, earned reward",
+   "when": "submit or retry",
+   "then": "One claim within grace",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T42",
+   "endpoint": "contract.confirm",
+   "given": "Different revisions",
+   "when": "submit or retry",
+   "then": "Reject; no debit",
+   "execution_status": "specified_not_run"
   }
  ]
 }

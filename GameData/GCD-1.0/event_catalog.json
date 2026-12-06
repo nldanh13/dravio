@@ -1,0 +1,170 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": [
+  {
+   "id": "EVT_RESEARCH_WEEKEND",
+   "name_vi": "Cuối tuần nghiên cứu",
+   "feature": "P2",
+   "schedule": "first Saturday UTC 00:00 through Monday UTC 00:00 each month",
+   "duration_seconds": 172800,
+   "effect": {
+    "research_duration_reduction_pct": 20,
+    "applied_at": "start_only",
+    "subject_to_existing_cap": true
+   },
+   "reward_milestones": [],
+   "claim_grace_seconds": 604800,
+   "enabled": false,
+   "utc": true,
+   "claim_once_per_instance_milestone": true,
+   "earned_reward_persists": true,
+   "no_paid_pass": true,
+   "expired_mission_policy": "safe recall and keep cargo"
+  },
+  {
+   "id": "EVT_HARVEST",
+   "name_vi": "Mùa thu hoạch",
+   "feature": "P4",
+   "schedule": "manual 7-day window, at most once per 28 days",
+   "duration_seconds": 604800,
+   "point_rules": [
+    {
+     "event": "resource_collected",
+     "resource": "food",
+     "units_per_point": 100,
+     "daily_cap": 20
+    },
+    {
+     "event": "pve_rewarded_win",
+     "points": 5,
+     "daily_cap": 15
+    }
+   ],
+   "reward_milestones": [
+    {
+     "points": 20,
+     "reward": {
+      "gold": 500
+     }
+    },
+    {
+     "points": 60,
+     "reward": {
+      "items": [
+       {
+        "id": "ITM_001",
+        "qty": 2
+       }
+      ]
+     }
+    },
+    {
+     "points": 120,
+     "reward": {
+      "diamond": 10
+     }
+    }
+   ],
+   "claim_grace_seconds": 604800,
+   "enabled": false,
+   "utc": true,
+   "claim_once_per_instance_milestone": true,
+   "earned_reward_persists": true,
+   "no_paid_pass": true,
+   "expired_mission_policy": "safe recall and keep cargo"
+  },
+  {
+   "id": "EVT_CARE",
+   "name_vi": "Tuần chăm rồng",
+   "feature": "P4",
+   "schedule": "manual 7-day window, at most once per 28 days; no overlap with harvest",
+   "duration_seconds": 604800,
+   "point_rules": [
+    {
+     "event": "dragon_food_xp_committed",
+     "units_per_point": 100,
+     "daily_cap": 15
+    },
+    {
+     "event": "hatch_claim_committed",
+     "points": 5,
+     "daily_cap": 10
+    }
+   ],
+   "reward_milestones": [
+    {
+     "points": 15,
+     "reward": {
+      "items": [
+       {
+        "id": "ITM_087",
+        "qty": 1
+       }
+      ]
+     }
+    },
+    {
+     "points": 50,
+     "reward": {
+      "items": [
+       {
+        "id": "ITM_006",
+        "qty": 2
+       }
+      ]
+     }
+    },
+    {
+     "points": 100,
+     "reward": {
+      "diamond": 10
+     }
+    }
+   ],
+   "claim_grace_seconds": 604800,
+   "enabled": false,
+   "utc": true,
+   "claim_once_per_instance_milestone": true,
+   "earned_reward_persists": true,
+   "no_paid_pass": true,
+   "expired_mission_policy": "safe recall and keep cargo"
+  },
+  {
+   "id": "EVT_WINTER",
+   "name_vi": "Đảo tuyết",
+   "feature": "P4",
+   "schedule": "manual 14-day window; no scheduled live dates",
+   "duration_seconds": 1209600,
+   "point_rules": [
+    {
+     "event": "daily_complete",
+     "points": 10,
+     "daily_cap": 10
+    }
+   ],
+   "reward_milestones": [
+    {
+     "points": 30,
+     "reward": {
+      "gold": 1000
+     }
+    },
+    {
+     "points": 70,
+     "reward": {
+      "skin_id": "SKIN_005"
+     }
+    }
+   ],
+   "claim_grace_seconds": 604800,
+   "enabled": false,
+   "utc": true,
+   "claim_once_per_instance_milestone": true,
+   "earned_reward_persists": true,
+   "no_paid_pass": true,
+   "expired_mission_policy": "safe recall and keep cargo"
+  }
+ ]
+}

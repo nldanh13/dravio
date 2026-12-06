@@ -1,0 +1,707 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "1605c731dae22f3a02ecf104495e9387f534c051",
+ "data": [
+  {
+   "id": "STQ_001",
+   "chapter_id": "CHP_001",
+   "name_vi": "Gom thức ăn đầu tiên",
+   "description_vi": "Thu hoạch để có thức ăn chăm đàn.",
+   "npc_name_vi": "Người giữ bến",
+   "dialogue_start_vi": "Hòn đảo cần nền móng để đàn rồng có chỗ trở về.",
+   "dialogue_complete_vi": "Đủ thức ăn rồi. Mầm sống cần được chăm từng ngày.",
+   "progress_event_id": "collect_food",
+   "threshold": 200,
+   "previous_story_quest_id": null,
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 100,
+    "leader_xp": 75,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_001",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_002",
+   "chapter_id": "CHP_001",
+   "name_vi": "Dựng những mái nhà",
+   "description_vi": "Hoàn thành bốn cấp công trình.",
+   "npc_name_vi": "Người giữ bến",
+   "dialogue_start_vi": "Hoàn thành bốn cấp công trình.",
+   "dialogue_complete_vi": "Những mái nhà đầu tiên đã đứng vững.",
+   "progress_event_id": "build_steps",
+   "threshold": 4,
+   "previous_story_quest_id": "STQ_001",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 100,
+    "leader_xp": 75,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_002",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_003",
+   "chapter_id": "CHP_001",
+   "name_vi": "Bến mới",
+   "description_vi": "Nâng nhà chính lên cấp 3.",
+   "npc_name_vi": "Người giữ bến",
+   "dialogue_start_vi": "Nâng nhà chính lên cấp 3.",
+   "dialogue_complete_vi": "Từ đây ta có thể mở rộng công việc.",
+   "progress_event_id": "hq_level",
+   "threshold": 3,
+   "previous_story_quest_id": "STQ_002",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 100,
+    "leader_xp": 75,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_003",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_004",
+   "chapter_id": "CHP_001",
+   "name_vi": "Tiếng gọi trong rừng",
+   "description_vi": "Vượt hai thử thách đầu.",
+   "npc_name_vi": "Người giữ bến",
+   "dialogue_start_vi": "Vượt hai thử thách đầu.",
+   "dialogue_complete_vi": "Khu rừng yên ổn hơn rồi.",
+   "progress_event_id": "pve_first_wins",
+   "threshold": 2,
+   "previous_story_quest_id": "STQ_003",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 100,
+    "leader_xp": 75,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_004",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_005",
+   "chapter_id": "CHP_001",
+   "name_vi": "Người bạn thứ hai",
+   "description_vi": "Nhận hai rồng đã ấp.",
+   "npc_name_vi": "Người giữ bến",
+   "dialogue_start_vi": "Nhận hai rồng đã ấp.",
+   "dialogue_complete_vi": "Đàn rồng không còn chỉ có một cá thể.",
+   "progress_event_id": "hatch_eggs",
+   "threshold": 2,
+   "previous_story_quest_id": "STQ_004",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 100,
+    "leader_xp": 75,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "entitlement_key": "uid:STQ_005",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_006",
+   "chapter_id": "CHP_002",
+   "name_vi": "Đá cho nền móng",
+   "description_vi": "Thu đá từ mỏ.",
+   "npc_name_vi": "Thợ đá",
+   "dialogue_start_vi": "Những vết khắc dẫn tới một tổ cổ.",
+   "dialogue_complete_vi": "Đá đã đủ cho nền đảo.",
+   "progress_event_id": "collect_stone",
+   "threshold": 2000,
+   "previous_story_quest_id": "STQ_005",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 200,
+    "leader_xp": 150,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_006",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_007",
+   "chapter_id": "CHP_002",
+   "name_vi": "Cánh cửa thời đại II",
+   "description_vi": "Nâng nhà chính.",
+   "npc_name_vi": "Thợ đá",
+   "dialogue_start_vi": "Nâng nhà chính.",
+   "dialogue_complete_vi": "Thời đại mới mở ra nhiều công việc.",
+   "progress_event_id": "hq_level",
+   "threshold": 5,
+   "previous_story_quest_id": "STQ_006",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 200,
+    "leader_xp": 150,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_007",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_008",
+   "chapter_id": "CHP_002",
+   "name_vi": "Đàn rồng lớn lên",
+   "description_vi": "Bồi dưỡng rồng.",
+   "npc_name_vi": "Thợ đá",
+   "dialogue_start_vi": "Bồi dưỡng rồng.",
+   "dialogue_complete_vi": "Đàn rồng đã có thêm sức.",
+   "progress_event_id": "feed_food",
+   "threshold": 4000,
+   "previous_story_quest_id": "STQ_007",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 200,
+    "leader_xp": 150,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_008",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_009",
+   "chapter_id": "CHP_002",
+   "name_vi": "Trụ đá thức tỉnh",
+   "description_vi": "Vượt thử thách bờ đá.",
+   "npc_name_vi": "Thợ đá",
+   "dialogue_start_vi": "Vượt thử thách bờ đá.",
+   "dialogue_complete_vi": "Trụ đá đã ngừng rung chuyển.",
+   "progress_event_id": "pve_first_wins",
+   "threshold": 8,
+   "previous_story_quest_id": "STQ_008",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 200,
+    "leader_xp": 150,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_009",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_010",
+   "chapter_id": "CHP_002",
+   "name_vi": "Đảo vững vàng",
+   "description_vi": "Hoàn thành cấp công trình.",
+   "npc_name_vi": "Thợ đá",
+   "dialogue_start_vi": "Hoàn thành cấp công trình.",
+   "dialogue_complete_vi": "Hòn đảo có nền móng chắc chắn.",
+   "progress_event_id": "build_steps",
+   "threshold": 15,
+   "previous_story_quest_id": "STQ_009",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 200,
+    "leader_xp": 150,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "entitlement_key": "uid:STQ_010",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_011",
+   "chapter_id": "CHP_003",
+   "name_vi": "Ánh tinh thể",
+   "description_vi": "Mở thời đại III.",
+   "npc_name_vi": "Người ghi chép",
+   "dialogue_start_vi": "Ánh sáng dưới hang hé lộ nguồn tinh thể.",
+   "dialogue_complete_vi": "Mỏ tinh thể có thể hoạt động.",
+   "progress_event_id": "hq_level",
+   "threshold": 10,
+   "previous_story_quest_id": "STQ_010",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 300,
+    "leader_xp": 225,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_011",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_012",
+   "chapter_id": "CHP_003",
+   "name_vi": "Gỗ cho chuyến đi",
+   "description_vi": "Thu hoạch gỗ.",
+   "npc_name_vi": "Người ghi chép",
+   "dialogue_start_vi": "Thu hoạch gỗ.",
+   "dialogue_complete_vi": "Kho gỗ đã sẵn sàng.",
+   "progress_event_id": "collect_wood",
+   "threshold": 10000,
+   "previous_story_quest_id": "STQ_011",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 300,
+    "leader_xp": 225,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_012",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_013",
+   "chapter_id": "CHP_003",
+   "name_vi": "Vực nước ngầm",
+   "description_vi": "Vượt thử thách hang.",
+   "npc_name_vi": "Người ghi chép",
+   "dialogue_start_vi": "Vượt thử thách hang.",
+   "dialogue_complete_vi": "Vực nước ngầm không còn cản đường.",
+   "progress_event_id": "pve_first_wins",
+   "threshold": 12,
+   "previous_story_quest_id": "STQ_012",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 300,
+    "leader_xp": 225,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_013",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_014",
+   "chapter_id": "CHP_003",
+   "name_vi": "Đàn trưởng thành",
+   "description_vi": "Bồi dưỡng đội rồng.",
+   "npc_name_vi": "Người ghi chép",
+   "dialogue_start_vi": "Bồi dưỡng đội rồng.",
+   "dialogue_complete_vi": "Đội rồng đã đủ kinh nghiệm.",
+   "progress_event_id": "feed_food",
+   "threshold": 20000,
+   "previous_story_quest_id": "STQ_013",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 300,
+    "leader_xp": 225,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_014",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_015",
+   "chapter_id": "CHP_003",
+   "name_vi": "Nền tảng mới",
+   "description_vi": "Nâng cấp đảo.",
+   "npc_name_vi": "Người ghi chép",
+   "dialogue_start_vi": "Nâng cấp đảo.",
+   "dialogue_complete_vi": "Những công trình mới thay đổi đường chân trời.",
+   "progress_event_id": "build_steps",
+   "threshold": 30,
+   "previous_story_quest_id": "STQ_014",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 300,
+    "leader_xp": 225,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "entitlement_key": "uid:STQ_015",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_016",
+   "chapter_id": "CHP_004",
+   "name_vi": "Đảo trên cao",
+   "description_vi": "Mở thời đại IV.",
+   "npc_name_vi": "Người canh đỉnh",
+   "dialogue_start_vi": "Những ngọn gió giữ đường đến di tích.",
+   "dialogue_complete_vi": "Hòn đảo bước vào thời thịnh vượng.",
+   "progress_event_id": "hq_level",
+   "threshold": 18,
+   "previous_story_quest_id": "STQ_015",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 400,
+    "leader_xp": 300,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_016",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_017",
+   "chapter_id": "CHP_004",
+   "name_vi": "Kho vàng",
+   "description_vi": "Thu vàng.",
+   "npc_name_vi": "Người canh đỉnh",
+   "dialogue_start_vi": "Thu vàng.",
+   "dialogue_complete_vi": "Vàng là công cụ, không phải đích đến.",
+   "progress_event_id": "collect_gold",
+   "threshold": 60000,
+   "previous_story_quest_id": "STQ_016",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 400,
+    "leader_xp": 300,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_017",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_018",
+   "chapter_id": "CHP_004",
+   "name_vi": "Bóng núi",
+   "description_vi": "Vượt boss đỉnh gió.",
+   "npc_name_vi": "Người canh đỉnh",
+   "dialogue_start_vi": "Vượt boss đỉnh gió.",
+   "dialogue_complete_vi": "Bóng Núi đã chấp nhận chúng ta.",
+   "progress_event_id": "pve_first_wins",
+   "threshold": 16,
+   "previous_story_quest_id": "STQ_017",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 400,
+    "leader_xp": 300,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_018",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_019",
+   "chapter_id": "CHP_004",
+   "name_vi": "Vững như núi",
+   "description_vi": "Thu đá.",
+   "npc_name_vi": "Người canh đỉnh",
+   "dialogue_start_vi": "Thu đá.",
+   "dialogue_complete_vi": "Đường đá đã nối liền các khu.",
+   "progress_event_id": "collect_stone",
+   "threshold": 40000,
+   "previous_story_quest_id": "STQ_018",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 400,
+    "leader_xp": 300,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_019",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_020",
+   "chapter_id": "CHP_004",
+   "name_vi": "Đảo thịnh vượng",
+   "description_vi": "Hoàn thành cấp công trình.",
+   "npc_name_vi": "Người canh đỉnh",
+   "dialogue_start_vi": "Hoàn thành cấp công trình.",
+   "dialogue_complete_vi": "Đàn rồng có một nơi trở về.",
+   "progress_event_id": "build_steps",
+   "threshold": 50,
+   "previous_story_quest_id": "STQ_019",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 400,
+    "leader_xp": 300,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "entitlement_key": "uid:STQ_020",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_021",
+   "chapter_id": "CHP_005",
+   "name_vi": "Đường vào di tích",
+   "description_vi": "Nâng nhà chính.",
+   "npc_name_vi": "Người giữ di tích",
+   "dialogue_start_vi": "Hộ Thần chỉ thử lòng người giữ đảo, không cần bị hủy diệt.",
+   "dialogue_complete_vi": "Cổng di tích đã hiện ra.",
+   "progress_event_id": "hq_level",
+   "threshold": 21,
+   "previous_story_quest_id": "STQ_020",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 500,
+    "leader_xp": 375,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_021",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_022",
+   "chapter_id": "CHP_005",
+   "name_vi": "Sân cổ",
+   "description_vi": "Vượt 19 màn.",
+   "npc_name_vi": "Người giữ di tích",
+   "dialogue_start_vi": "Vượt 19 màn.",
+   "dialogue_complete_vi": "Chỉ còn thử thách cuối.",
+   "progress_event_id": "pve_first_wins",
+   "threshold": 19,
+   "previous_story_quest_id": "STQ_021",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 500,
+    "leader_xp": 375,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_022",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_023",
+   "chapter_id": "CHP_005",
+   "name_vi": "Đỉnh cao",
+   "description_vi": "Nâng nhà chính tối đa.",
+   "npc_name_vi": "Người giữ di tích",
+   "dialogue_start_vi": "Nâng nhà chính tối đa.",
+   "dialogue_complete_vi": "Nhà chính đã đạt cấp tối đa.",
+   "progress_event_id": "hq_level",
+   "threshold": 25,
+   "previous_story_quest_id": "STQ_022",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 500,
+    "leader_xp": 375,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_023",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_024",
+   "chapter_id": "CHP_005",
+   "name_vi": "Lời hứa với đảo",
+   "description_vi": "Vượt Hộ Thần.",
+   "npc_name_vi": "Người giữ di tích",
+   "dialogue_start_vi": "Vượt Hộ Thần.",
+   "dialogue_complete_vi": "Hộ Thần đã công nhận người giữ đảo.",
+   "progress_event_id": "pve_first_wins",
+   "threshold": 20,
+   "previous_story_quest_id": "STQ_023",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 500,
+    "leader_xp": 375,
+    "items": []
+   },
+   "entitlement_key": "uid:STQ_024",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "STQ_025",
+   "chapter_id": "CHP_005",
+   "name_vi": "Ngôi nhà lâu dài",
+   "description_vi": "Hoàn thành công việc xây.",
+   "npc_name_vi": "Người giữ di tích",
+   "dialogue_start_vi": "Hoàn thành công việc xây.",
+   "dialogue_complete_vi": "Hành trình vẫn tiếp tục cùng đàn rồng.",
+   "progress_event_id": "build_steps",
+   "threshold": 75,
+   "previous_story_quest_id": "STQ_024",
+   "retroactive": true,
+   "unlock": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "reward": {
+    "gold": 500,
+    "leader_xp": 375,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     }
+    ]
+   },
+   "entitlement_key": "uid:STQ_025",
+   "claim_once": true,
+   "optional": true,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  }
+ ]
+}
