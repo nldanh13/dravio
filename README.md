@@ -9,6 +9,10 @@ Kho tài liệu thiết kế Dravio, bản GDD 2.0.
 
 Dravio là repository độc lập dành cho tài liệu thiết kế, đặc tả kỹ thuật và dữ liệu trò chơi. GDD 2.0 là tài liệu nền; các catalog và mô phỏng trong GameData là dữ liệu thiết kế có phiên bản, chưa được duyệt triển khai production.
 
+## Bắt đầu triển khai
+
+**[CURRENT — Luật và cấu hình hiện hành](Docs/CURRENT.md)** · [Manifest profile duy nhất](GameData/implementation-profile.json) · [Hướng dẫn người và AI](AGENTS.md). Dùng resolver, không nhập JSON theo glob. Baseline chỉ cho lập trình/test, chưa production.
+
 ## Dữ liệu và đặc tả
 
 - [GCD — Danh mục nội dung, cân bằng và Shop](Docs/GCD-1.0/README.md)

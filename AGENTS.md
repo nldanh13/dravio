@@ -1,0 +1,3 @@
+# AGENTS — Dravio
+
+Đọc [Docs/CURRENT.md](Docs/CURRENT.md) trước khi triển khai. Chỉ làm việc trong repo này. Dùng [manifest](GameData/implementation-profile.json) và resolver để chọn catalog; release_candidate là baseline lập trình/test, không production. Không nhập JSON bằng glob, không dùng raw bảng HQ/building experimental, không ghép các lớp giá hay tự bật module. Catalog hỗn hợp vẫn phải kiểm gate từng record; contract chỉ là thiết kế kỹ thuật. Tra luật nhóm theo CURRENT §4 và ngoại lệ §3. Nếu còn xung đột, ghi ID, hai nguồn, tác động và block phần việc đó. Đề xuất và lịch sử không có hiệu lực tự động. Mọi sửa catalog cần cập nhật pin/role đã review cùng PR; chạy `node GameData/check-all.mjs`. Promotion/production cần quyết định và kiểm thử riêng.
