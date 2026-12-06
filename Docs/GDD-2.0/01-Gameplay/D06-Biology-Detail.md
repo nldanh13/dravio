@@ -118,7 +118,7 @@ Ví dụ: rồng hỗ trợ xây từ 100 năng lượng làm được 13 giờ 
 | Lớn | | 3 giờ | 18 giờ | 21 giờ |
 Mốc gốc 2 giờ và 12 giờ theo D24.22; cỡ loài và gen chỉnh trong khoảng ×0,75 đến ×1,5. Rồng Mộc tân thủ thuộc cỡ nhỏ.
 
-**Tăng tốc lớn lên** (D06.29): tổng tối đa −50%, cộng dồn: no ≥ 75 suốt giai đoạn −10%; nghiên cứu Rồng −15%; vật phẩm "Sữa rồng" −25% (mỗi cái giảm 30 phút, nhận từ nhiệm vụ). Không bỏ qua giai đoạn.
+**Tăng tốc lớn lên** (D06.29): tổng tối đa −50%, cộng dồn: no ≥ 75 suốt giai đoạn −10%; nghiên cứu Rồng −15%; vật phẩm **Xúc tác tăng trưởng** (ITM_087, không phải thức ăn; mỗi lần giảm tối đa 30 phút, tổng xúc tác tối đa 25% thời gian gốc giai đoạn; nhận từ nhiệm vụ). Tổng mọi giảm tối đa 50%; không bỏ qua giai đoạn, không đổi no hay EXP, không tiêu vật phẩm nếu không có hiệu lực.
 
 ### 5.2 Hoạt động theo tuổi
 | Hoạt động | Non | Thiếu niên | Trưởng thành |

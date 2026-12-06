@@ -1,5 +1,9 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Consistency 1.3
+- Đồng bộ GDD/GCD/GSD/GBD theo yêu cầu giải quyết 15 điểm đã xác định: xúc tác tăng trưởng, điều kiện E2/E3/EX, 52 công nghệ, hàng chờ, feature gates, phần thưởng và UI.
+- Chi tiết và giới hạn: [Consistency Audit](../GCD-1.0/CONSISTENCY-1.3.md). Đây là thiết kế baseline, không triển khai Unity/Supabase hay production.
+
 ## 2026-12-06 — Sắp xếp lại cấu trúc thư mục
 - Thêm 00-Product, 02-World-Art-Audio, 03-Tech, 04-Business-LiveOps, 05-Production, mỗi thư mục có README liệt kê tài liệu đã có và còn thiếu.
 - Chuyển DIR-2026-12-06 sang 00-Product; D22 sang 02-World-Art-Audio; D21 (3 file) và D23 sang 03-Tech. Không đổi nội dung, chỉ sửa liên kết; NUMBERS_BASELINE sinh lại giống hệt.
