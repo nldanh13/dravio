@@ -595,3 +595,6 @@ Công thức theo trạm (Nhà chính: trang bị; Tổ rồng: Tinh hoa), tức
 | `UI_dragon_profile_roster_move` | `dragon.roster_move` | owner, idle, cap, đại diện, cooldown, không job/battle; swap nguyên tử |
 
 `dragon.roster_page` đọc theo cursor ≤50; preserved chỉ đọc, không feed/progress/job. Chi tiết [ROSTER_V1](../01-Gameplay/D05-Dragon-Roster-Preservation.md).
+
+## DRAGON_DISCLOSURE_V1 — S30/S32
+Bố cục đầy đủ của dragon_profile là mode Chi tiết; mode Đơn giản mặc định chỉ 3 nhóm và 1 CTA chính. Chuyển mode local sau tutorial_done; không thêm screen/endpoint. Không giấu điều kiện, giá, odds, hậu quả ở confirm. [Đặc tả](DRAGON-DISCLOSURE-P1.md).

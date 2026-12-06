@@ -76,3 +76,6 @@ Lưu bước tân thủ và cờ hoàn thành giao dịch trên máy chủ. Nế
 |D02.16|B|Lần cho ăn đầu tăng cấp 1→2, không đổi tuổi sinh học.|
 |D02.17|E|Kết thúc hướng dẫn bắt buộc sau đó, tự do phát triển.|
 |D02.18|Tùy chỉnh|Tự do sau hướng dẫn; thêm chuỗi gợi ý không bắt buộc 'Hành trình đầu tiên' cho 30–60 phút đầu. Cập nhật Cải tiến 2026-12-05, thay A.|
+
+## DRAGON_DISCLOSURE_V1 — tân thủ không quá tải
+Giữ TUT_001–011 và Journey nguyên trạng; nở → chăm sóc → first_feed Lv2, không dạy 7 trục cùng lúc. Sau tutorial, mốc hành động kích hoạt trợ giúp ngắn, tối đa 1 concept/context và 2 tip/phiên; skip giải thích, không skip mutation bắt buộc. [Đặc tả](../06-UX-UI/DRAGON-DISCLOSURE-P1.md). Không khóa gameplay theo ngày/seen flags.

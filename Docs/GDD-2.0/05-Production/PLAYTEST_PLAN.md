@@ -38,3 +38,6 @@
 - Thay đổi luật đã chốt phải ghi vào CHANGELOG và DESIGN_DECISIONS; không âm thầm sửa số.
 - Tuyển người chơi: Discord, nhóm game Việt Nam, bạn bè ngoài ngành. Không dùng người trong đội cho PT1.
 - Đồng ý tham gia: giải thích ghi màn hình và dữ liệu thu thập; người dưới 18 tuổi cần phụ huynh đồng ý.
+
+## PT1-PD — quá tải nhận thức
+Áp dụng [DRAGON_DISCLOSURE_V1](../06-UX-UI/DRAGON-DISCLOSURE-P1.md). 8–12 novice, ≥5 experienced, blind task; đo first_feed, phân biệt tuổi/cấp, setup PvE khi đủ điều kiện, tìm chi tiết ≤30s. Target từng nhiệm vụ ≥80%, ghi tử số/mẫu và lỗi. D1/D7 theo cohort, không tuyên bố hiệu quả trước đo. 12 ca PD01–12 chưa chạy, cần thiết bị thấp và vi/en, 200% text.

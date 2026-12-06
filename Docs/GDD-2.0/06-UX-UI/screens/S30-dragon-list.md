@@ -54,3 +54,6 @@ Nút chỉ tính rồng active đủ điều kiện; không quét preserved. Nú
 ## 9. Khu bảo tồn (ROSTER_V1)
 
 Thẻ preserved có chip Bảo tồn, không hiện cảnh báo đói/mệt hay nút feed. Mở hồ sơ chỉ đọc; Đưa ra đảo nếu có suất, hoặc chọn một active idle hợp lệ để swap nguyên tử. Chuyển vào bảo tồn chỉ idle, không đại diện/active cuối/battle reservation; 300s cooldown sau move. Gửi `UI_dragon_profile_roster_move`, không tự sửa count/scene. Favorite là cờ bảo vệ dự kiến, chưa runtime. Wireframe W05/W24 cũ chỉ minh họa; cần LQA lại. [Đặc tả](../../01-Gameplay/D05-Dragon-Roster-Preservation.md).
+
+## DRAGON_DISCLOSURE_V1 — thẻ tối giản
+Giữ chân dung, tên, cấp, một trạng thái ưu tiên; rarity nhận biết khi inspect, không chỉ bằng màu. Không bảy thanh chỉ số. Chạm mở hồ sơ Đơn giản hoặc mode Chi tiết đã chọn; không tải full gen/gear. [Đặc tả](../DRAGON-DISCLOSURE-P1.md).

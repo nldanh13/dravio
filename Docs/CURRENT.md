@@ -131,3 +131,6 @@ DIR09–12: tiêu đề vòng 2 nói người dùng duyệt theo đề xuất nh
 ## 11. Showcase P1 — chia sẻ thành quả cục bộ
 
 [SHOWCASE_V1](GDD-2.0/06-UX-UI/SHOWCASE-P1.md) cập nhật DIR.04/DIR.SOC: S20 chụp đảo và S32 thẻ rồng own (kể cả preserved), 2 local actions; preview và native share theo thao tác người dùng. Không ảnh raw HUD, tên custom, UID/gen ẩn, public code/URL, upload, reward, cross-UID hoặc backend mới. Runtime off tới gate region/age/privacy/legal/QA; P1 design, P2 solo giữ nguyên. Read-only visit là ứng viên P3 riêng. Chưa benchmark thiết bị/retention; không đổi gameplay, phase flags hay giá.
+
+## 12. DRAGON_DISCLOSURE_V1 — giảm quá tải nhận thức
+[Đặc tả](GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md), `ux_specs.dragon_disclosure_policy`: 7 trục giữ nguyên, mode đơn giản mặc định 3 nhóm, chi tiết 5 tab sau tutorial_done; mốc hành động chỉ trigger tip, không đổi unlock. 1 concept/context, 2 tip/phiên, không thêm tutorial bắt buộc, auto equip/spend, screen hay server mutation. Không giấu giá/odds/điều kiện/hậu quả và gen ẩn không gửi client. Giữ tutorial rewards/timer, ROSTER_V1, SHOWCASE_V1, phase gates. Các target cần playtest; chưa runtime.

@@ -551,7 +551,7 @@
     {
       "path": "GameData/GCD-1.0/ux_specs.json",
       "role": "contract",
-      "git_blob_sha": "df3990a1e6a00e61e6957d2d2a2f9fca883c9c61"
+      "git_blob_sha": "8d9ec74259c666d13938af0c42a26b133f40bf73"
     },
     {
       "path": "GameData/GCD-1.0/validation.json",
@@ -780,5 +780,13 @@
     "active_cap_source": "hq_levels.dragon_cap",
     "owned_cap_source": "progression_rules.dragon_roster_policy.ownership_cap_by_hq",
     "paid_capacity": false
+  },
+  "dragon_disclosure_policy": {
+    "contract": "DRAGON_DISCLOSURE_V1",
+    "source": "Docs/GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md",
+    "contract_path": "GameData/GCD-1.0/ux_specs.json",
+    "runtime_deployed": false,
+    "mechanics_unchanged": true,
+    "mandatory_tutorial_steps_added": 0
   }
 }

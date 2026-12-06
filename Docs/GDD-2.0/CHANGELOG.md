@@ -1,5 +1,9 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — DRAGON_DISCLOSURE_V1
+- Hồ sơ đơn giản mặc định, 5 tab chi tiết tùy chọn sau tutorial; giới thiệu bảy trục đúng ngữ cảnh, 1 concept/context và 2 tip/phiên. Không đổi gameplay, tutorial rewards/timers, phase, screen ID hoặc mutation. [Đặc tả](06-UX-UI/DRAGON-DISCLOSURE-P1.md).
+- Thêm UX policy máy đọc, manifest pin, CI regression và 12 ca playtest chưa chạy; chưa runtime/retention evidence.
+
 ## 2026-12-06 — SHOWCASE_V1: chia sẻ thành quả P1
 - DIR.04/DIR.SOC bổ sung ảnh đảo và thẻ rồng own qua native share, local-only; 2 action P1, preview whitelist, không PII/ảnh upload/cross-UID/reward. [Đặc tả](06-UX-UI/SHOWCASE-P1.md).
 - Giữ chat/visit/profile P3+ tắt, BUS 1.0/P2 solo, IAP và kinh tế không đổi. Gate region/age/legal/QA; chưa runtime/device/retention test.
