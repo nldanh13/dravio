@@ -216,12 +216,12 @@
     {
       "path": "GameData/GCD-1.0/equipment.json",
       "role": "baseline",
-      "git_blob_sha": "84535d3d45171d0b8c49806a247c1ec800d43b6f"
+      "git_blob_sha": "8599d8de35e4165694f83ce458fa19b8281a36be"
     },
     {
       "path": "GameData/GCD-1.0/equipment_rules.json",
       "role": "baseline",
-      "git_blob_sha": "5622ba48908d10fbd157b17164a2dc257d2b725c"
+      "git_blob_sha": "c0024ab9e95c1ee8295c5071fc2086fe5dc2d005"
     },
     {
       "path": "GameData/GCD-1.0/error_catalog.json",

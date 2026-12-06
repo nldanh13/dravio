@@ -97,7 +97,7 @@
 
 | ID | Tên | Hiếm | Ô | Chỉ số +0 | Cấp rồng | HQ | Họ tương thích | Nguồn |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GEA_001 | Nanh Gỗ I | Common | attack | atk +8 | 5 | 1 | FAM_002, FAM_003, FAM_004, FAM_005, FAM_006 | REC_002 |
+| GEA_001 | Nanh Gỗ I | Common | attack | atk +8 | 5 | 1 | FAM_001, FAM_002, FAM_003, FAM_004, FAM_005, FAM_006 | REC_002 |
 | GEA_002 | Giáp Đá I | Common | defense | def +6 | 15 | 1 | FAM_002, FAM_003, FAM_004, FAM_005, FAM_006 | REC_003 |
 | GEA_003 | Bùa Đồng I | Common | support | speed +1 | 25 | 1 | FAM_002, FAM_003, FAM_004, FAM_005, FAM_006 | REC_004 |
 | GEA_004 | Nanh Bạc I | Common | attack | atk +8 | 5 | 1 | FAM_001, FAM_003, FAM_004, FAM_005, FAM_006 | REC_005 |
@@ -192,3 +192,9 @@
 | REC_039 | Chế tạo Giáp Sóng IV | Sợi bền ×9; Da mềm ×4; Đá mài ×3; Bụi tinh thể ×2 | 4.000 vàng | 18 | CRAFT_ADVANCED | P2 |
 | REC_040 | Chế tạo Bùa Lá IV | Da mềm ×9; Vảy mỏng ×4; Đá mài ×3; Bụi tinh thể ×2 | 4.000 vàng | 18 | CRAFT_ADVANCED | P2 |
 | REC_041 | Chế tạo Nanh Sương IV | Vảy mỏng ×9; Quặng thô ×4; Đá mài ×3; Bụi tinh thể ×2 | 4.000 vàng | 18 | CRAFT_ADVANCED | P2 |
+
+### Khởi đầu P1
+
+REC_002 mở ở HQ1. Rồng Mộc đeo được Nanh Gỗ I khi đạt Lv5 và ô tấn công đã mở. Preview chế tạo hiện rõ hai điều kiện riêng: chế tạo tại HQ và trang bị trên cá thể đang chọn. Với mọi gear, tra giá vàng, đá, tỷ lệ thành công và giới hạn trượt ở equipment_rules theo chỉ số cấp đích trừ một. Công thức chỉ số nằm ở equipment_rules.enhancement_formula.
+
+73 vật phẩm P1 gồm 52 cuộn kỹ năng và 21 vật phẩm khác. Trong túi mặc định chỉ liệt kê stack đang sở hữu. Gom cuộn vào nhóm “Cuộn kỹ năng”, hiện số loại đã có, cho lọc theo kỹ năng và xem từng ID khi chọn. Khi chọn phải thấy đúng kỹ năng, số lượng và điều kiện học. Đề xuất Alpha dùng chung khung cuộn và ghép biểu tượng kỹ năng đã có, có nhãn chữ phân biệt. Những thay đổi về nguồn rơi cần rà soát thưởng PvE, công thức và khả năng học trước khi chuyển phase.
