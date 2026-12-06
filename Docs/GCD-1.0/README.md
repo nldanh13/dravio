@@ -109,3 +109,8 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ## GCD 1.10 — Shop
 
 [D19-SHOP-DETAIL](../GDD-2.0/01-Gameplay/D19-SHOP-DETAIL.md) · [41 SKU](../../GameData/GCD-1.0/shop_catalog.json) · [Validator](../../GameData/GCD-1.0/validate-shop-catalog.mjs). 7 tab, giá/cap/phase, UX/transaction/food market; toàn bộ tắt, không tiền thật, không NPC mint tài nguyên.
+
+
+## Lịch sử baseline GCD 1.0 (PR #38)
+
+[Đối chiếu và hòa giải PR #38](PR38-RECONCILIATION.md) — bảo tồn snapshot gốc trong lịch sử, không khôi phục catalog lỗi thời.
