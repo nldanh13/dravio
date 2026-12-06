@@ -55,7 +55,7 @@ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, hiệu lực 01/01/2026 ([
 2. Dữ liệu thu thập: định danh tài khoản (UID, email/token liên kết), dữ liệu gameplay, dữ liệu thiết bị và hiệu năng (D21 §9), dữ liệu hồ sơ `vn` (họ tên, ngày sinh, số điện thoại).
 3. Mục đích: vận hành game, chống gian lận, cải thiện game, tuân thủ luật.
 4. Lưu ở đâu: Supabase (khu vực), dữ liệu người chơi Việt Nam tại Việt Nam.
-5. Thời gian lưu: theo D23.38 (receipt 30 ngày, chat 30 ngày, log thô 14 ngày; ledger theo yêu cầu kiểm toán).
+5. Thời gian lưu: theo D23.38 (receipt 30 ngày, chat hiện 30 ngày và lưu trữ 24 tháng theo NĐ 53/2022, log thô 14 ngày; ledger theo yêu cầu kiểm toán). Chi tiết ở [08-Chat CH03 §8](../08-Chat/CH03-Safety-Moderation.md#8-lưu-trữ-dữ-liệu-cá-nhân-và-khu-vực).
 6. Chia sẻ với bên thứ ba: nhà cung cấp hạ tầng, analytics, crash; không bán dữ liệu.
 7. Quyền của người chơi: xem, sửa, xóa, rút đồng ý; cách thực hiện.
 8. Trẻ em: độ tuổi tối thiểu, đồng ý của phụ huynh.
