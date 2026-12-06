@@ -10,7 +10,7 @@
 | DIR.04 | Bản phát hành đầu | A + PvE + Showcase | P0 + P1, PvE đơn giản và chia sẻ ảnh cục bộ sau gate |
 | DIR.05 | Thời gian lên nhà chính 25 | C | 6 tháng trở lên |
 | DIR.06 | Số nguyên tố mỗi rồng | A | Tối đa 3: 1 chủ đạo, 2 phụ |
-| DIR.07 | Kiếm tiền | Cập nhật | Thiết kế IAP mỹ phẩm trước P0; alpha/beta F2P; soft launch có gate riêng |
+| DIR.07 | Kiếm tiền | Cập nhật | Cosmetic-first trước P0; alpha/beta F2P; starter mỹ phẩm sau tutorial là ứng viên soft launch; tiện lợi/tháng/pass gate riêng |
 | DIR.08 | Chi phí máy chủ | B | Cho phép Supabase Pro khoảng 25 USD/tháng từ beta |
 | DIR.09 | Thợ rảnh cuối game (vòng 2) | Đề xuất | Mỗi cấp công trình 2 bậc; thời gian bậc gắn 8% thời gian nâng nhà chính |
 | DIR.10 | Tài nguyên dư cuối game (vòng 2) | Đề xuất | Giá nhà chính từ cấp 11 gắn với thu nhập cửa sổ |
@@ -76,6 +76,7 @@ Không đổi D13/D14: thắng cướp tối đa 10% phần vượt ngưỡng b�
 
 ## DIR.07 — Thiết kế kiếm tiền trước P0, kích hoạt sau gate
 - Cập nhật theo yêu cầu người dùng 2026-12-06: cosmetic-first, IAP mỹ phẩm xác định trước; thiết kế entitlement/ledger/verify/refund trước P0. Alpha và beta không tiền thật. Soft launch chỉ được mở IAP mỹ phẩm khi có duyệt SKU/giá, pháp lý, billing, bảo vệ tuổi và kiểm thử; hiện tắt.
+- Ngoại lệ thiết kế FEASIBILITY_V1: thay cấm IAP tuyệt đối 24h bằng gate hoàn thành tutorial + tài khoản liên kết + đủ tuổi/vùng + opt-in tự mở Shop; starter cố định mỹ phẩm có thể mua trước 24h chỉ sau duyệt riêng. Không popup/đếm ngược/upsell theo khó khăn. Shop GCD1.10 vẫn giữ 24h. Tiện lợi có đường F2P, thẻ tháng và pass là ứng viên nghiên cứu, không tự mở (kể cả sau G2). Không bán slot sở hữu rồng. [FEASIBILITY_V1](FEASIBILITY-V1.md).
 - Giữ F2P ≥180 ngày, không bán sức mạnh/paid random/trứng hoặc diamond trả tiền ở đợt IAP đầu. GCD1.10 vẫn tắt; không đổi giá và phase gate. Xem [BUS 1.0](../04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md).
 
 ## DIR.SOC — Xã hội tinh gọn đến hết P2

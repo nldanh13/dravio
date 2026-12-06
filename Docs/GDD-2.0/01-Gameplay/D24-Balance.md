@@ -88,7 +88,7 @@ Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức 
 |D24.39|Ủy quyền|Công trình phòng thủ baseline tháp canh từ nhà chính 5, hộ vệ từ 10 + tech III, hỗ trợ từ 18 + tech IV; mỗi loại 1–2 tùy mốc/đất.|
 |D24.40|Ủy quyền|Liên minh 30 thành viên, 5 help/job, 20/ngày, tổng giảm ≤10%; không bắt buộc alliance để chơi lõi.|
 |D24.41|Ủy quyền|Market phí 5%, listing 24h, max 5 active/10 giao dịch ngày; price bounds và cap value theo test chống vòng.|
-|D24.42|Tùy chỉnh|Kim cương F2P từ liên kết 100 và mốc một lần, quest tuần baseline 20; mô hình kiếm tiền quyết định sau, bản đầu không bán bằng tiền thật; không bán sức mạnh độc quyền. Định hướng 2026-12-06 (DIR.07), thay Ủy quyền.|
+|D24.42|Tùy chỉnh|Kim cương F2P từ liên kết 100 và mốc một lần, quest tuần baseline 20; cosmetic-first trước P0, alpha/beta F2P; soft launch IAP chỉ sau duyệt riêng; không bán sức mạnh độc quyền. Định hướng 2026-12-06 (DIR.07), thay Ủy quyền.|
 |D24.43|Ủy quyền|Thả rồng giữ luật IMP: hoàn nhỏ hơn chi phí lai, gear trả về, không hoàn Tinh hoa/kim cương; cap 20 lần có thưởng/ngày.|
 |D24.44|Ủy quyền|Đo sink/source tổng, phân vị balance, tỷ lệ overflow, thời gian chờ, skill/pity, PvP mismatch, churn theo cohort aggregate; không cá nhân hóa giá.|
 |D24.45|Ủy quyền|Mục tiêu Android thấp 30 FPS p95 frame ≤33,3ms, RAM process baseline ≤700MB và crash-free ≥99% trong mẫu test; điều chỉnh dựa máy thật.|
@@ -97,3 +97,6 @@ Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức 
 |D24.48|Ủy quyền|Không phát hành beta/PvP/market nếu fail security, economy, performance hoặc chính sách vùng; fail gate giữ module tắt.|
 |D24.49|Ủy quyền|Điều chỉnh số liệu sau playtest, giữ quyền sở hữu/job active; dùng changelog và version, không âm thầm nerf tài khoản riêng.|
 |D24.50|Ủy quyền|Hoàn thành phạm vi quyết định GDD không đồng nghĩa Unity đã code/test; danh mục nội dung chi tiết, art/audio và balance live tiếp tục qua backlog.|
+
+## Gate khả thi thương mại
+[FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md) phân tầng KPI, UA và hard gates; không thay sàn HQ25 ≥180 ngày, giá, reward, simulator hay release flags. Paid convenience/tháng/pass phải qua simulator paired 365 ngày, gate độc lập và duyệt mới.

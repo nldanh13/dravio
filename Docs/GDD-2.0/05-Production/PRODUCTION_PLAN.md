@@ -30,7 +30,7 @@ Khi Claude làm, giới hạn tốc độ không còn là số giờ viết code
 | PvE bản đầu | 20 màn PvE đơn giản, engine trận một lần gọi (DIR.01); Tháp Thử thách DIR.12 tắt | 3–5 tuần, song song cuối P1 | CPU <500 ms; A/B p95 ≤50 ms/transaction, không checkout DB trong CPU; retry không nhân thưởng; đo tải thật | Có trong alpha |
 | Showcase P1 | 2 local actions trong S20/S32; native share, whitelist, privacy/LQA/device test; không backend | Ứng viên 3–7 ngày công, đo lại khi prototype | Region/age/legal/QA gate; không ảnh PII, không upload, không mutation | Ảnh chia sẻ nếu đạt gate |
 | Alpha → beta | Sửa lỗi, cân bằng, KPI tân thủ; sandbox billing, không tiền thật | 1–2 tháng | [KPI gate](../03-Tech/KPI_ANALYTICS.md) | Bản beta |
-| Soft launch | Bản ra mắt ở nước thử; IAP cosmetic chỉ sau gate | 2–3 tháng (thời gian đo người chơi, không rút ngắn được) | KPI soft launch | Quyết định ra mắt toàn cầu |
+| Soft launch | Bản ra mắt ở nước thử; IAP cosmetic chỉ sau gate | 2–3 tháng (thời gian đo người chơi, không rút ngắn được) | KPI soft launch | Quyết định giữ giới hạn/mở rộng theo KPI |
 | P2 | Học viện, bản đồ cá nhân/NPC, PvE đầy đủ, nhiệm vụ; không liên UID/chat | 2–3 tháng, sau ra mắt | Gate P2 trong D24 | Cập nhật lớn 1 |
 | P3 | Phòng thủ, liên minh, giao thương cấu trúc (từng gate); chat tự do backlog riêng | 2–3 tháng | Gate P3; giấy phép G1 nếu phục vụ Việt Nam | Cập nhật lớn 2 |
 
@@ -78,3 +78,6 @@ Không có chi phí nhân sự hay thuê ngoài. Chỉ còn chi phí dịch vụ
 - **CI:** build APK tự động; kiểm tra JSON GameData bằng các script `validate-*.mjs`; chạy test máy chủ.
 - **Phiên bản:** app theo `MAJOR.MINOR.PATCH`; cấu hình game có `config_version` riêng (D23).
 - **Ghi nhớ giữa các phiên:** Claude không tự nhớ giữa các phiên làm việc, nên GDD, CHANGELOG, mô tả PR và bảng công việc trên GitHub là nguồn sự thật duy nhất.
+
+## 6. Feasibility solo
+[FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md): GameAnalytics ứng viên ngoài gameplay DB, kiểm chứng phí/quota/privacy trước SDK; không mua thêm hạ tầng trước duyệt. Prototype 6 họ/9 nguyên tố và 5v5 trên máy yếu, chốt bounds trước sản xuất hàng loạt. Animation theo catalog 25 + 49, 78 brief dẫn xuất. Solo admin review hai thời điểm, không giả định người duyệt thứ hai. Mọi IAP/UA spend/runtime chưa bật.

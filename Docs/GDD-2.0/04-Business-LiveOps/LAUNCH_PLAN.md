@@ -42,9 +42,12 @@
 - [ ] Kế hoạch trực ngày ra mắt: ai theo dõi máy chủ, ai trả lời cộng đồng, nút tắt tính năng.
 
 ## 6. Ngân sách quảng cáo soft launch (ước tính)
-CPI Android tham khảo 0,6–3,5 USD tùy vùng. Cần khoảng 1.000–2.000 người mỗi nước thử để đọc D7 và D30 có ý nghĩa, tức khoảng **1.000–5.000 USD mỗi nước**. Chốt khi chọn nước.
+CPI Android 0,6–3,5 USD là giả định lập kế hoạch, không phải báo giá. 1.000–2.000 paid installs tương ứng 600–7.000 USD trước chi phí khác; không cam kết chi. Ưu tiên organic; test paid nhỏ sau duyệt riêng, phân cohort theo nguồn/vùng/phiên bản. Xem [FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md).
 
 
 ## 7. Phạm vi tinh gọn và gate doanh thu
 
 [BUS 1.0](MONETIZATION-SOCIAL-ROADMAP.md): P0–P2 không tương tác liên UID/chat, không xây vận hành chat. Soft launch vẫn F2P nếu chưa đạt gate IAP; không tự mở thị trường VN, không cam kết ngân sách. Đo net LTV/CAC/payback, chi phí và refund trước tăng quảng cáo.
+
+## 8. Gate mở rộng
+Phát hành giới hạn nếu đạt ngưỡng tối thiểu KPI và hard gates; giữ cap chi phí và lịch review. Mở rộng thận trọng khi đạt mục tiêu, chỉ scale paid UA khi net LTV/CAC ≥1,2, payback ≤180 ngày, đóng góp dương và đủ mẫu theo [FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md). Không ép F2P-only soft launch phải có IAP LTV vượt CPI; nếu chưa chứng minh LTV thì không scale paid.

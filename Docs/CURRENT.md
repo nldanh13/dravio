@@ -34,7 +34,7 @@ GCD1.9 thay quote 1.8 khi mô phỏng cùng bộ thử nghiệm, không nhân ha
 | Nhịp chơi | 5–10 phút, 2–4 phiên/ngày; HQ25 khoảng 180 ngày trở lên, sàn cứng; research ≤48h | DIR03/05 |
 | Phase | P0+P1 cộng PvE đơn giản; nghiên cứu, map, market, raid, xã hội, skin tắt | DIR04, CA06 |
 | Nguyên tố | 1 chủ đạo + tối đa 2 phụ; E2 giữ primary/secondary cá thể | DIR06, CA04 |
-| Tiền thật | Thiết kế IAP cosmetic trước P0; alpha/beta F2P, soft launch chỉ sau gate riêng; paid diamond tắt | DIR07/08, BUS 1.0 |
+| Tiền thật | Thiết kế IAP cosmetic trước P0; alpha/beta F2P, soft launch chỉ sau gate riêng; starter cosmetic sau tutorial là ứng viên; paid diamond tắt | DIR07/08, BUS 1.0 |
 | Food | 1 tài nguyên; ITM_087 xúc tác growth 30 phút, cap 25% xúc tác/50% tổng, không no/EXP | CA01 |
 | Đảo | HQ chỉ mở trần diện tích; mở đất bằng job/chi phí/claim, EXP_001 khởi tạo hoàn tất | CA02 |
 | Huyết thống | E3: LINEAGE_E3, tổ tiên E2 trong 2 thế hệ lúc tạo trứng hoặc GEN_ANCIENT | CA03/10 |
@@ -134,3 +134,7 @@ DIR09–12: tiêu đề vòng 2 nói người dùng duyệt theo đề xuất nh
 
 ## 12. DRAGON_DISCLOSURE_V1 — giảm quá tải nhận thức
 [Đặc tả](GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md), `ux_specs.dragon_disclosure_policy`: 7 trục giữ nguyên, mode đơn giản mặc định 3 nhóm, chi tiết 5 tab sau tutorial_done; mốc hành động chỉ trigger tip, không đổi unlock. 1 concept/context, 2 tip/phiên, không thêm tutorial bắt buộc, auto equip/spend, screen hay server mutation. Không giấu giá/odds/điều kiện/hậu quả và gen ẩn không gửi client. Giữ tutorial rewards/timer, ROSTER_V1, SHOWCASE_V1, phase gates. Các target cần playtest; chưa runtime.
+
+## FEASIBILITY_V1 — cập nhật thiết kế, chưa runtime
+
+[FEASIBILITY_V1](GDD-2.0/00-Product/FEASIBILITY-V1.md) phân giải gate IAP starter trước 24h (chỉ sau duyệt, GCD1.10 vẫn 24h), analytics ngoài DB, tỷ lệ visual, cue nguyên tố, Skip và solo review, KPI/UA ba mức. Không đổi 12 module, release flags, catalog pin, social scope hoặc gameplay balance.

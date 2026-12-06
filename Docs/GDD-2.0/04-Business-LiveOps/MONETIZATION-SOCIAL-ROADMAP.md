@@ -31,7 +31,7 @@ Mỹ phẩm xác định trước, mua một lần, không subscription hoặc l
 
 Ví dụ 5 SKU để xác định contract, **không phải giá chính thức, asset đã có hoặc lời hứa bán**. Giá hiển thị và tiền tệ lấy từ nền tảng, không tự quy đổi. Không tự đưa các SKU này vào shop_catalog GCD1.10 (đang tắt). Mỗi loại cần asset, quyền sở hữu, preview, khả năng trang bị, đường F2P tương ứng nếu dùng kim cương, gate phase hợp lệ; skin P4 không được mở sớm chỉ vì bán. Nếu không có cosmetic P1 hợp lệ, hoãn IAP đến khi có; không đổi phase của SKU cũ. Bán tiền thật trực tiếp entitlement cosmetic không mint diamond.
 
-Không hiện lời mời mua 24h đầu, trước hoàn tất tutorial, cho guest chưa liên kết hay khi chưa xác định đủ quyền; không upsell theo thất bại, đói, mất tài sản, thời gian chờ, tuổi hay chi tiêu. Không auto renew, quảng cáo bắt buộc hoặc paid random. Đề xuất chỉ cho người trưởng thành đã xác minh đủ điều kiện trong đợt IAP đầu; tài khoản dưới 18/không rõ tuổi không mua, không nhắc mua. Cơ chế tuổi hợp pháp, không thu thêm PII tùy tiện. Không bán khi region hoặc điều khoản nền tảng chưa duyệt.
+Không hiện lời mời mua trong tutorial, cho guest chưa liên kết hay khi chưa xác định đủ quyền; trước 24h chỉ ứng viên starter mỹ phẩm cố định do người chơi tự mở, sau gate riêng FEASIBILITY_V1; mọi gói khác giữ 24h; không upsell theo thất bại, đói, mất tài sản, thời gian chờ, tuổi hay chi tiêu. Không auto renew, quảng cáo bắt buộc hoặc paid random. Đề xuất chỉ cho người trưởng thành đã xác minh đủ điều kiện trong đợt IAP đầu; tài khoản dưới 18/không rõ tuổi không mua, không nhắc mua. Cơ chế tuổi hợp pháp, không thu thêm PII tùy tiện. Không bán khi region hoặc điều khoản nền tảng chưa duyệt.
 
 ## 3. Kim cương, ledger và IAP: thiết kế trước P0
 
@@ -76,7 +76,7 @@ Lưu chat 24 tháng và dữ liệu vn tại Việt Nam là quyết định thi�
 - G4 P3 structured: luật sư xác nhận phân loại/giấy phép, phân vùng, report/block, spam, RLS/2 UID, tải/backup, nhân sự và ngân sách.
 - G5 chat tự do: có người chịu trách nhiệm kiểm duyệt thực tế, lịch trực và xử lý khẩn, quy trình báo cáo/kháng nghị, trẻ em, dữ liệu/retention/địa điểm, kiểm toán, load/cost, disable switch; nếu thiếu người hoặc ngân sách, không mở. AI không thay thế nghĩa vụ giám sát của đơn vị vận hành.
 
-Test tối thiểu: 1) mua pending không grant; 2) token lặp cùng UID; 3) token chéo UID; 4) crash sau grant; 5) duplicate webhook; 6) refund cosmetic đang equip; 7) refund quyền có nguồn khác; 8) tắt IAP giữa giao dịch; 9) age/region/24h/tutorial guard; 10) F2P không đổi nguồn/sink; 11) P0–P2 chat endpoint denied; 12) P2 no cross-UID stock/visit; 13) notice server-only; 14) report không lộ PII; 15) backlog P3 không tự bật. Các ca chưa chạy runtime.
+Test tối thiểu: 1) mua pending không grant; 2) token lặp cùng UID; 3) token chéo UID; 4) crash sau grant; 5) duplicate webhook; 6) refund cosmetic đang equip; 7) refund quyền có nguồn khác; 8) tắt IAP giữa giao dịch; 9) age/region/tutorial/linked guard, 24h mặc định và ngoại lệ starter chỉ sau duyệt; 10) F2P không đổi nguồn/sink; 11) P0–P2 chat endpoint denied; 12) P2 no cross-UID stock/visit; 13) notice server-only; 14) report không lộ PII; 15) backlog P3 không tự bật. Các ca chưa chạy runtime.
 
 ## 7. Pháp lý và nguồn kiểm tra (2026-12-06)
 
@@ -86,3 +86,6 @@ Test tối thiểu: 1) mua pending không grant; 2) token lặp cùng UID; 3) to
 ## 8. SHOWCASE_V1 — phạm vi P1/P2
 
 Ngoại lệ cục bộ: ảnh tĩnh whitelist, preview và chia sẻ bằng hệ điều hành do người dùng xác nhận; không data API, bucket, public code, social graph, feed, chat hoặc reward. Gate tuổi/region/privacy/device và legal trước bật. Không đổi mô hình IAP, P2 solo hay P3 structured; read-only visit vẫn ứng viên P3 riêng. Không khẳng định xuất ảnh làm tăng retention hay miễn nghĩa vụ pháp lý.
+
+## 9. FEASIBILITY_V1 — đa dạng hóa có kiểm soát
+[FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md) cập nhật chính sách hiển thị IAP ứng viên, gate thương mại và UA. §2 vẫn cosmetic-first, SKU hiện có vẫn tắt; thẻ tháng/pass/tiện lợi không thuộc G2, phải mô phỏng và có duyệt mới. Không sửa phạm vi xã hội hay luật F2P. Không auto renew trong đợt đầu.
