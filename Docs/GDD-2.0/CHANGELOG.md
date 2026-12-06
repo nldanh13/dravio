@@ -1,14 +1,18 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Sắp xếp lại cấu trúc thư mục
+- Thêm 00-Product, 02-World-Art-Audio, 03-Tech, 04-Business-LiveOps, 05-Production, mỗi thư mục có README liệt kê tài liệu đã có và còn thiếu.
+- Chuyển DIR-2026-12-06 sang 00-Product; D22 sang 02-World-Art-Audio; D21 (3 file) và D23 sang 03-Tech. Không đổi nội dung, chỉ sửa liên kết; NUMBERS_BASELINE sinh lại giống hệt.
+
 ## 2026-12-06 — Dữ liệu UX/UI và hiệu năng dạng JSON
 - Thêm GameData/GCD-1.0/ux_specs.json (47 thông số, 8 ngân sách số chạm), perf_budgets.json (3 hạng máy, 3 hồ sơ mạng netem, chuẩn bị lab, 6 sự kiện telemetry), measurements.json (31 phép đo M-01–M-22, M-30–M-38) và validate-ux.mjs kiểm tra chéo. Nhóm C31–C33 trong Docs/GCD-1.0/README.md.
 
 ## 2026-12-06 — Phương pháp đo UX/UI và hiệu suất
-- Thêm [01-Gameplay/D21-Interface-Measurement.md](01-Gameplay/D21-Interface-Measurement.md): 22 phép đo lab (M-01–M-22) và 9 chỉ số sau phát hành (M-30–M-38), mỗi mục có định nghĩa, công cụ (Unity FrameTimingManager/ProfilerRecorder, adb am start -W, Perfetto, Thermal API, BatteryManager, tc netem, camera 240 fps), cỡ mẫu, điều kiện máy và ngưỡng đạt; lớp telemetry đo; ma trận thiết bị và lịch đo.
+- Thêm [03-Tech/D21-Interface-Measurement.md](03-Tech/D21-Interface-Measurement.md): 22 phép đo lab (M-01–M-22) và 9 chỉ số sau phát hành (M-30–M-38), mỗi mục có định nghĩa, công cụ (Unity FrameTimingManager/ProfilerRecorder, adb am start -W, Perfetto, Thermal API, BatteryManager, tc netem, camera 240 fps), cỡ mẫu, điều kiện máy và ngưỡng đạt; lớp telemetry đo; ma trận thiết bị và lịch đo.
 - D21-Interface-Detail: phản hồi chạm, nhiệt, pin, RAM viết lại thành ngưỡng đo được, dẫn tới mã M-xx.
 
 ## 2026-12-06 — Thông số UX/UI và hiệu suất (D21 chi tiết)
-- Thêm [01-Gameplay/D21-Interface-Detail.md](01-Gameplay/D21-Interface-Detail.md): bố cục HUD theo vùng ngón cái, nút "Việc cần làm", vùng chạm 48/64 dp, chữ và font tiếng Việt, tương phản 4,5:1/3:1/7:1, thời gian phản hồi 0,1/1/10 giây, số chạm thao tác lõi, hạng thiết bị, ngân sách khung hình/RAM/khởi động/mạng, ngưỡng Android vitals, trợ năng, ma trận kiểm thử. Mỗi số ghi nguồn [Nền tảng]/[Nghiên cứu]/[Đề xuất].
+- Thêm [03-Tech/D21-Interface-Detail.md](03-Tech/D21-Interface-Detail.md): bố cục HUD theo vùng ngón cái, nút "Việc cần làm", vùng chạm 48/64 dp, chữ và font tiếng Việt, tương phản 4,5:1/3:1/7:1, thời gian phản hồi 0,1/1/10 giây, số chạm thao tác lõi, hạng thiết bị, ngân sách khung hình/RAM/khởi động/mạng, ngưỡng Android vitals, trợ năng, ma trận kiểm thử. Mỗi số ghi nguồn [Nền tảng]/[Nghiên cứu]/[Đề xuất].
 - Đổi D21.28 theo DIR.01 (màn phát lại, không lệnh trong trận) và D21.40 (48 dp + 8 dp, nút chính 64 dp).
 
 ## 2026-12-06 — Vòng 2: xử lý hệ quả nhịp 6 tháng
@@ -19,7 +23,7 @@
 - Bảng số liệu gốc thêm §9 kiểm tra nhịp; cập nhật D03/D04/D11 chi tiết, D13, MASTER. Sửa D03.25 cho khớp D14.35. Đổi D03.25, D04.28, D24.11 sang "Định hướng 2026-12-06".
 
 ## 2026-12-06 — Định hướng sản phẩm (8 câu trắc nghiệm)
-- Thêm [01-Gameplay/DIR-2026-12-06-Direction.md](01-Gameplay/DIR-2026-12-06-Direction.md), ưu tiên cao nhất khi mâu thuẫn. Người dùng chọn: 1A chiến đấu tính trọn một lần gọi, 2B giữ PvP cướp phần vượt, 3A phiên 5–10 phút, 4A bản đầu P0 + P1 cộng chuỗi PvE đơn giản (chọn thêm qua thẻ quyết định), 5C nhà chính 25 sau 6 tháng trở lên, 6A tối đa 3 nguyên tố, 7C kiếm tiền quyết định sau, 8B Supabase Pro khoảng 25 USD/tháng từ beta.
+- Thêm [00-Product/DIR-2026-12-06-Direction.md](00-Product/DIR-2026-12-06-Direction.md), ưu tiên cao nhất khi mâu thuẫn. Người dùng chọn: 1A chiến đấu tính trọn một lần gọi, 2B giữ PvP cướp phần vượt, 3A phiên 5–10 phút, 4A bản đầu P0 + P1 cộng chuỗi PvE đơn giản (chọn thêm qua thẻ quyết định), 5C nhà chính 25 sau 6 tháng trở lên, 6A tối đa 3 nguyên tố, 7C kiếm tiền quyết định sau, 8B Supabase Pro khoảng 25 USD/tháng từ beta.
 - Đổi 21 hàng truy vết sang "Tùy chỉnh … Định hướng 2026-12-06": D01.35, D09.05/21/37, D13.11/12/14/18/19/35/39/40/45/47/48, D23.01/28, D24.02/12/42/46. Tổng số mục giữ 1.150.
 - Bảng số liệu gốc: thời gian nâng nhà chính 5 phút → 30 ngày, tổng khoảng 180 ngày (trước khoảng 17 ngày). Giá không đổi; cần simulator kiểm tra sink.
 - Cập nhật MASTER_GDD (§0 mới), README, D04/D05/D07/D09/D11 chi tiết, D13, D23, D24 theo các định hướng trên.

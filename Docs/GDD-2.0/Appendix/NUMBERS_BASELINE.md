@@ -42,7 +42,7 @@
 | 24 | IV | 56×56 | 35 | 4.280.000 | 1.780.000 | 1.430.000 | 85.500 | 30 ngày |
 | 25 | V | 64×64 | 40 | tối đa | | | | |
 
-Tổng thời gian nâng nhà chính 1 → 25 (chưa tăng tốc): **180 ngày 22 giờ** (khoảng 6,0 tháng), đúng mục tiêu 6 tháng trở lên của [Định hướng DIR.05](../01-Gameplay/DIR-2026-12-06-Direction.md). Thời gian là sàn cứng; tài nguyên có thể kéo dài thêm (§3).
+Tổng thời gian nâng nhà chính 1 → 25 (chưa tăng tốc): **180 ngày 22 giờ** (khoảng 6,0 tháng), đúng mục tiêu 6 tháng trở lên của [Định hướng DIR.05](../00-Product/DIR-2026-12-06-Direction.md). Thời gian là sàn cứng; tài nguyên có thể kéo dài thêm (§3).
 
 ## 3. Sản lượng mỗi giờ theo cấp công trình
 | Cấp | Vàng | Thức ăn | Gỗ | Đá | Tinh thể | Đệm (giờ) | Đệm vàng |

@@ -51,7 +51,7 @@ Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`.
 
 ## Thông số UX/UI và hiệu năng (C31–C33)
 
-- Dạng máy đọc của [D21 chi tiết](../GDD-2.0/01-Gameplay/D21-Interface-Detail.md) và [D21 đo lường](../GDD-2.0/01-Gameplay/D21-Interface-Measurement.md); nếu lệch, tài liệu GDD thắng và JSON phải sửa theo.
+- Dạng máy đọc của [D21 chi tiết](../GDD-2.0/03-Tech/D21-Interface-Detail.md) và [D21 đo lường](../GDD-2.0/03-Tech/D21-Interface-Measurement.md); nếu lệch, tài liệu GDD thắng và JSON phải sửa theo.
 - Mỗi thông số có `source_type` (platform / research / proposal), `source_url` khi có nguồn ngoài, `gdd_ref` và `measurement_id` trỏ tới phép đo trong measurements.json.
 - Kiểm tra chéo: `node GameData/GCD-1.0/validate-ux.mjs` (ID không trùng, mọi phép đo đều được dùng, số hợp lệ, nguồn ngoài có link).
 - CI và test tự động đọc trực tiếp các ngưỡng trong `limit`, không chép số vào code.

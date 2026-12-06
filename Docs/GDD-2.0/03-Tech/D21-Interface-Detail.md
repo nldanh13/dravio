@@ -1,6 +1,6 @@
 # D21 — Giao diện, trải nghiệm và hiệu suất: thông số chi tiết
 
-**Tài liệu bổ trợ cho [D21-Interface.md](D21-Interface.md) | 2026-12-06.** Cụ thể hóa D21.01–50 và D24.45 thành con số đo được, theo [Định hướng 2026-12-06](DIR-2026-12-06-Direction.md) (phiên 5–10 phút, chiến đấu tính trọn một lần gọi, bản đầu P0 + P1 + PvE). Mỗi thông số ghi nguồn: **[Nền tảng]** là ngưỡng do Google/Apple/Unity/Microsoft công bố; **[Nghiên cứu]** là số từ nghiên cứu đã công bố; **[Đề xuất]** là số do tài liệu này chọn, phải đo lại trên máy thật trước khi khóa.
+**Tài liệu bổ trợ cho [D21-Interface.md](D21-Interface.md) | 2026-12-06.** Cụ thể hóa D21.01–50 và D24.45 thành con số đo được, theo [Định hướng 2026-12-06](../00-Product/DIR-2026-12-06-Direction.md) (phiên 5–10 phút, chiến đấu tính trọn một lần gọi, bản đầu P0 + P1 + PvE). Mỗi thông số ghi nguồn: **[Nền tảng]** là ngưỡng do Google/Apple/Unity/Microsoft công bố; **[Nghiên cứu]** là số từ nghiên cứu đã công bố; **[Đề xuất]** là số do tài liệu này chọn, phải đo lại trên máy thật trước khi khóa.
 
 **Cách đo từng thông số (mã M-xx, công cụ, cỡ mẫu, ngưỡng đạt):** [D21-Interface-Measurement.md](D21-Interface-Measurement.md).
 
