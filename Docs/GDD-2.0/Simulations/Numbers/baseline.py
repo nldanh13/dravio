@@ -107,7 +107,7 @@ for n in range(1, 26):
     else:
         p(f"| 25 | V | 64×64 | 40 | tối đa | | | | |")
 p("")
-p(f"Tổng thời gian nâng nhà chính 1 → 25 (chưa tăng tốc): **{dur(tot_t)}** (khoảng {f'{tot_t/24/30:.1f}'.replace('.', ',')} tháng), đúng mục tiêu 6 tháng trở lên của [Định hướng DIR.05](../01-Gameplay/DIR-2026-12-06-Direction.md). Thời gian là sàn cứng; tài nguyên có thể kéo dài thêm (§3).")
+p(f"Tổng thời gian nâng nhà chính 1 → 25 (chưa tăng tốc): **{dur(tot_t)}** (khoảng {f'{tot_t/24/30:.1f}'.replace('.', ',')} tháng), đúng mục tiêu 6 tháng trở lên của [Định hướng DIR.05](../00-Product/DIR-2026-12-06-Direction.md). Thời gian là sàn cứng; tài nguyên có thể kéo dài thêm (§3).")
 p("")
 p("## 3. Sản lượng mỗi giờ theo cấp công trình")
 p("| Cấp | Vàng | Thức ăn | Gỗ | Đá | Tinh thể | Đệm (giờ) | Đệm vàng |")

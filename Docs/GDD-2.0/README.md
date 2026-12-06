@@ -2,10 +2,22 @@
 
 **Bản đặc tả baseline hoàn thành ngày 2026-12-05.** 1.150 mục (1.148 ID đánh số và 2 lựa chọn độc lập), 24/24 nhóm; giữ nguyên 547 quyết định có sẵn trên main, bổ sung 603 quyết định theo ủy quyền. Đây là thiết kế hoàn thành phạm vi quyết định, chưa phải game đã triển khai hoặc cân bằng kiểm chứng.
 
+## Cấu trúc thư mục
+|Thư mục|Nội dung|
+|---|---|
+|[00-Product](00-Product/README.md)|Định hướng sản phẩm (ưu tiên cao nhất), tầm nhìn, người chơi mục tiêu|
+|`01-Gameplay`|D01–D20, D24 và Cải tiến 2026-12-05|
+|[02-World-Art-Audio](02-World-Art-Audio/README.md)|D22 Âm thanh, cốt truyện, art bible|
+|[03-Tech](03-Tech/README.md)|D21 Giao diện và hiệu năng, D23 Máy chủ, analytics, chống gian lận|
+|[04-Business-LiveOps](04-Business-LiveOps/README.md)|Kiếm tiền, LiveOps, phát hành, pháp lý, hỗ trợ|
+|[05-Production](05-Production/README.md)|Kế hoạch sản xuất, rủi ro, playtest|
+
+Mỗi README thư mục liệt kê tài liệu đã có và tài liệu còn thiếu. Mã nhóm D01–D24 giữ nguyên khi đổi thư mục.
+
 ## Đọc theo thứ tự
 - [MASTER_GDD.md](MASTER_GDD.md): tầm nhìn, vòng lặp, giao diện, liên kết các hệ thống và tiêu chuẩn kỹ thuật.
 - Đặc tả gameplay từng nhóm bên dưới: mục tiêu, cơ chế, luồng, ngoại lệ, dự liệu UI/kỹ thuật, kiểm thử, truy vết từng quyết định.
-- [Định hướng 2026-12-06](01-Gameplay/DIR-2026-12-06-Direction.md): 8 định hướng sản phẩm người dùng chốt; ưu tiên cao nhất khi mâu thuẫn.
+- [Định hướng 2026-12-06](00-Product/DIR-2026-12-06-Direction.md): 8 định hướng sản phẩm người dùng chốt; ưu tiên cao nhất khi mâu thuẫn.
 - [Cải tiến 2026-12-05](01-Gameplay/IMP-2026-12-05-Improvements.md): đặc tả chi tiết 11 cải tiến đã duyệt (luồng, bảng số đề xuất, UI, ngoại lệ, kiểm thử).
 - [Nghiên cứu tham khảo 2026-12-05](Research/RESEARCH_2026-12-05.md): đối chiếu D01–D11 với số liệu ngành, game cùng thể loại, quy định pháp lý và tài liệu kỹ thuật.
 - [Bảng số liệu gốc](Appendix/NUMBERS_BASELINE.md): chi phí, thời gian, sản lượng, ngưỡng bảo vệ dùng chung cho mọi tài liệu `*-Detail.md`, sinh từ [baseline.py](Simulations/Numbers/baseline.py).
@@ -35,9 +47,9 @@
 |D18|[Island Skin](01-Gameplay/D18-IslandSkin.md)|50|Hoàn thành theo ủy quyền|
 |D19|[Vật phẩm](01-Gameplay/D19-Items.md)|50|Hoàn thành theo ủy quyền|
 |D20|[Tiến trình](01-Gameplay/D20-Progression.md)|50|Hoàn thành theo ủy quyền|
-|D21|[Giao diện](01-Gameplay/D21-Interface.md) · [chi tiết](01-Gameplay/D21-Interface-Detail.md) · [cách đo](01-Gameplay/D21-Interface-Measurement.md)|50|Hoàn thành theo ủy quyền|
-|D22|[Âm thanh](01-Gameplay/D22-Audio.md)|50|Hoàn thành theo ủy quyền|
-|D23|[Máy chủ](01-Gameplay/D23-Server.md)|50|Hoàn thành theo ủy quyền|
+|D21|[Giao diện](03-Tech/D21-Interface.md) · [chi tiết](03-Tech/D21-Interface-Detail.md) · [cách đo](03-Tech/D21-Interface-Measurement.md)|50|Hoàn thành theo ủy quyền|
+|D22|[Âm thanh](02-World-Art-Audio/D22-Audio.md)|50|Hoàn thành theo ủy quyền|
+|D23|[Máy chủ](03-Tech/D23-Server.md)|50|Hoàn thành theo ủy quyền|
 |D24|[Cân bằng](01-Gameplay/D24-Balance.md)|50|Hoàn thành theo ủy quyền|
 
 ## Quy ước trạng thái
@@ -50,4 +62,4 @@
 Các đặc tả mở rộng D01/D08/D09/D10 được tái dựng từ tóm tắt quyết định hội thoại và checkpoint cũ; D11 từ hội thoại/tóm tắt. Không có bản chép nguyên văn đầy đủ mọi lượt và mọi mockup gốc. Các mô phỏng lịch sử có nhãn, không phải tài sản Unity cuối. Chưa đối chiếu toàn bộ Unity/DB, chưa kiểm thử Android.
 
 ## Tiếp tục triển khai
-Đi theo [roadmap P0–P4 và release gates](01-Gameplay/D24-Balance.md) từ dưới lên: kiểm toán repo/schema hiện hành → nền dữ liệu/phiên/ledger/job → vòng đảo/rồng → công nghệ/map/PvE → phòng thủ/xã hội → tối ưu, playtest và phát hành có kiểm soát. [D23](01-Gameplay/D23-Server.md) chứa schema logic/API contract, kiểm thử và mục tiêu tải. Không có thay đổi code/schema/backend/APK trong lần hoàn thiện GDD. Không tự động phát sinh chi phí hoặc bật PvP/market khi chưa đạt gate.
+Đi theo [roadmap P0–P4 và release gates](01-Gameplay/D24-Balance.md) từ dưới lên: kiểm toán repo/schema hiện hành → nền dữ liệu/phiên/ledger/job → vòng đảo/rồng → công nghệ/map/PvE → phòng thủ/xã hội → tối ưu, playtest và phát hành có kiểm soát. [D23](03-Tech/D23-Server.md) chứa schema logic/API contract, kiểm thử và mục tiêu tải. Không có thay đổi code/schema/backend/APK trong lần hoàn thiện GDD. Không tự động phát sinh chi phí hoặc bật PvP/market khi chưa đạt gate.
