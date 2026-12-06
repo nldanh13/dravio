@@ -74,7 +74,7 @@ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, hiệu lực 01/01/2026 ([
 ## 4. Doanh nghiệp và thuế
 - Lập công ty TNHH (đề xuất) có ngành nghề phần mềm và trò chơi điện tử trên mạng.
 - Cần kế toán cho thuế giá trị gia tăng, thuế thu nhập doanh nghiệp, và khoản thuế Google khấu trừ/kê khai thay. Chưa nghiên cứu sâu; hỏi kế toán.
-- Hợp đồng chuyển giao quyền tác giả với mọi freelancer; sổ giấy phép asset và font.
+- Sổ giấy phép cho mọi asset, font, nhạc mua hoặc tải về; nếu sau này có cộng tác viên thì cần hợp đồng chuyển giao quyền tác giả.
 - Nhãn hiệu "Dravio": nộp ở nhóm 9 và 41; xử lý khoảng 12–18 tháng, hiệu lực 10 năm ([Luật Việt An](https://luatvietan.vn/thoi-han-xu-ly-don-dang-ky-nhan-hieu.html)).
 
 ## 5. Danh sách việc
