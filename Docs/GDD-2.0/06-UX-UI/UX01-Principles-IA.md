@@ -53,7 +53,7 @@ flowchart LR
   ISL -->|Nút PvE| PVE[pve: Bản đồ màn]
   ISL -->|Nút Xây| BC[build_catalog]
   ISL -->|Avatar| LP[leader_profile]
-  ISL -->|Menu phụ| Q[quest] & MB[mailbox] & BAG[bag] & CX[codex] & ST[settings]
+  ISL -->|Menu phụ| Q[quest] & MB[mail] & BAG[bag] & CX[codex] & ST[settings]
   ISL -->|Chạm số dư| RL[resource_ledger]
 
   TODO -->|dòng| DP & BP & HT[hatch] & PVE & Q
@@ -65,7 +65,16 @@ flowchart LR
   PVE --> PREP[pve_prep] --> BTL[battle_replay] --> RES[pve_result]
   ST --> ACC[account_view] --> DEL[account_delete]
   ACC --> LNK[account_link]
+  Q -->|tab Hành trình| STO[story]
+  BP -->|Nhà chính, Tổ rồng| CR[craft]
+  BAG -->|nguyên liệu| CR
+  ISL -.->|P2: Quần đảo| WM[world_map] -.-> EXP[expedition]
+  WM -.->|P3| RAID[raid] -.-> PREP
+  ISL -.->|P3| DEF[defense] & AL[alliance] & MK[market]
+  BR -.->|P3| BCT[breed_contract]
 ~~~
+
+Nét đứt là màn phase sau (đang tắt; nút ẩn hẳn khi tắt). Đặc tả từng màn ở [screens/](screens/README.md).
 
 ### 3.1 Nút "Quay lại"
 - Nút Back hệ thống Android và nút ← trên màn có cùng hành vi: đóng lớp trên cùng (L4 → L3 → L2).
@@ -85,7 +94,9 @@ Mọi điểm vào sâu là một chuỗi `screen_id?tham_số`, dùng chung cho
 | `hatch?slot=<n>` | Mở Ấp trứng, cuộn tới ô |
 | `pve?stage=<id>` | Mở bản đồ PvE, chọn sẵn màn |
 | `quest?tab=daily` | Mở Nhiệm vụ đúng tab |
-| `mailbox?id=<id>` | Mở Hộp thư, mở thư |
+| `mail?id=<id>` | Mở Hộp thư, mở thư |
+| `story?chapter=<id>` | Mở Hành trình đảo đúng chương |
+| `craft?recipe=<id>` | Mở Chế tạo, chọn sẵn công thức |
 
 Nếu đích bị khóa (tính năng tắt, đối tượng không còn), mở màn cha và hiện toast lý do. Không bao giờ mở màn trống.
 
@@ -124,7 +135,7 @@ Danh sách tự sinh ở client từ trạng thái đã đồng bộ, không g�
 | 4 | Thợ rảnh | Ô thợ rảnh và có việc nâng cấp đủ tài nguyên | Xem | `island?focus=building` |
 | 5 | Ô ấp trống | Có trứng và ô ấp trống | Ấp | `hatch` |
 | 6 | PvE | Còn lượt nhận thưởng hôm nay | Đánh | `pve` |
-| 7 | Hộp thư | Có thư chưa nhận | Mở | `mailbox` |
+| 7 | Hộp thư | Có thư chưa nhận | Mở | `mail` |
 
 - Tối đa 7 dòng, mỗi loại 1 dòng (gom số: "3 rồng đói").
 - Chấm số trên nút = số dòng ưu tiên 1–3. Không có gì thì nút vẫn hiện, mở ra thấy "Đảo đang ổn. Quay lại sau 25 phút để thu hoạch." (thời điểm gần nhất có việc).
@@ -158,4 +169,4 @@ Bảng này là đề xuất UX; mốc mở khóa thật lấy từ `feature_fla
 | 3–10 giây | Đảo với trạng thái mới nhất; bong bóng thu hoạch nổi; chấm số trên "Việc cần làm" | Tương tác được ≤ 6 giây (lần sau) |
 | 10 giây – 5 phút | Vòng thu hoạch, cho ăn, nâng cấp, ấp, PvE | ≤ 20 chạm |
 | Rời game | Không có hộp "bạn chắc chứ?" ngoài nút Back ở đảo; việc chạy tiếp ở server | Không lo mất tài sản |
-| Quay lại | Hộp "Khi bạn vắng mặt" chỉ hiện nếu vắng > 4 giờ, tóm tắt 3 dòng, một nút "Nhận" | Không spam |
+| Quay lại | Hộp "Khi bạn vắng mặt" chỉ hiện nếu vắng > 4 giờ, tóm tắt 3 dòng, một nút "Thu hoạch tất cả" | Không spam |

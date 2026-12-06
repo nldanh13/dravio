@@ -21,6 +21,20 @@
 | F-15 | Tuân thủ `vn` | — |
 | F-16 | Mất mạng và kết nối lại | 0–1 |
 | F-17 | Phiên bị thay | 1 |
+| F-18 | Hành trình đảo (cốt truyện) | 3 |
+| F-19 | Chế tạo | 4 |
+| F-20 | Dọn chướng ngại, mở rộng đảo, lát đường | 2–3 |
+| F-21 | Đổi chuyên môn công trình | 4 |
+| F-22 | Thả rồng | 4 + giữ 2 giây |
+| F-23 | Khi bạn vắng mặt | 1 |
+| F-24 | Trị thương (module tắt) | 4 |
+| F-25 | Nghiên cứu (P2) | 4 |
+| F-26 | Viễn chinh (P2) | 5 |
+| F-27 | Phòng thủ và đột kích (P3) | 5–6 |
+| F-28 | Liên minh: trợ giúp, đóng góp (P3) | 2–4 |
+| F-29 | Chợ: mua, bán (P3) | 4–5 |
+| F-30 | Giải đấu mùa (P3, module tắt) | 3 |
+| F-31 | Sự kiện có thời hạn | 2 |
 
 ---
 
@@ -160,3 +174,89 @@ Không khóa giữa trận phát lại: nếu hết giờ khi đang phát lại,
 ## F-17 — Phiên bị thay
 
 Máy A nhận `SESSION_REPLACED` → `session_replaced` (L5, khóa tất cả) → **Vào lại trên máy này** → `boot` (máy B bị thay). Không mất công việc nào (D21.37).
+
+## F-18 — Hành trình đảo
+
+~~~mermaid
+flowchart LR
+  I((island)) -->|Nhiệm vụ| Q[quest] -->|tab Hành trình| S[story]
+  S -->|dòng nhận được| C{story.claim} -->|ok| D[NPC nói lời hoàn thành → C-18]
+  S -->|dòng đang làm: Đi tới| G[điểm vào sâu theo progress_event_id]
+  C -->|ALREADY_CLAIMED| R[làm mới dòng, hiện ✓]
+~~~
+
+Nhận: Nhiệm vụ → Hành trình → Nhận = 3 chạm. Không có hộp xác nhận (xem [chốt](screens/README.md#3-các-điểm-đã-chốt)). Việc cần làm có dòng "Hành trình có thưởng" đưa thẳng tới chương có thưởng (2 chạm).
+
+## F-19 — Chế tạo
+
+Chạm Nhà chính → Chế tạo → chọn công thức (xem trước tự tải) → Chế tạo → Xác nhận = 5 chạm; từ thẻ thiếu vật phẩm (C-16) → "Chế tạo" mở sẵn công thức = 3 chạm. `PREVIEW_EXPIRED` → tải lại tại chỗ. `INSUFFICIENT` → dòng thiếu tô đỏ, nút khóa. Đặc tả: [S28](screens/S28-craft.md).
+
+## F-20 — Dọn chướng ngại, mở rộng đảo, lát đường
+
+- Dọn: chạm cây đổ/đá → panel nhỏ (giá, thời gian, thưởng) → Dọn = 2 chạm; không cần thợ.
+- Mở rộng: chạm vùng mờ ở mép đảo → panel (cấp NC cần, giá) → Mở rộng → Xác nhận = 3 chạm.
+- Đường: Xây → tab Đường → chạm hoặc kéo qua các ô (10 vàng/ô, trừ khi thả tay) → Xong. Đặc tả: [S20](screens/S20-island.md), [S24](screens/S24-build-placement.md).
+
+## F-21 — Đổi chuyên môn công trình
+
+Chạm công trình → tab Chuyên môn → chọn thẻ khác (giá 20% giá nâng cấp, 2 hoặc 6 giờ) → Đổi chuyên môn → Xác nhận = 5 chạm. Lần chọn đầu miễn phí, tức thời (4 chạm). Chuyên môn cũ chạy tới khi đổi xong. Đặc tả: [S23 §7](screens/S23-building.md#7-tab-chuyên-môn).
+
+## F-22 — Thả rồng
+
+Chạm rồng → Hồ sơ → ⋯ → Thả về tự nhiên → hộp C-15 (thức ăn, vàng nhận về; "Codex và phả hệ vẫn giữ") → **giữ nút 2 giây**. Rồng đang làm việc, đi xa, tiến hóa hay là rồng đại diện: mục ⋯ khóa với lý do. Đặc tả: [S32](screens/S32-dragon-profile.md).
+
+## F-23 — Khi bạn vắng mặt
+
+Mở game sau > 4 giờ → đảo dựng xong → hộp "Khi bạn vắng mặt" (3 dòng) → **Thu hoạch tất cả** = 1 chạm → hộp đóng, số bay về HUD. Không có dòng nào thì không hiện hộp. Đặc tả: [S13](screens/S13-welcome-back.md).
+
+## F-24 — Trị thương (module thí nghiệm, tắt)
+
+Chạm rồng → Hồ sơ → Trị thương (chỉ hiện khi đủ điều kiện) → chỉnh số điểm → Trị thương = 4 chạm. Hộp luôn hiện "Hồi tự nhiên miễn phí: đầy sau {t}" trước giá. Hết lượt hôm nay hoặc đang chờ 4 giờ: nút khóa với giờ mở lại.
+
+## F-25 — Nghiên cứu (P2)
+
+~~~mermaid
+flowchart LR
+  I((island)) -->|Học viện| R[research] -->|chọn nút| D[thẻ chi tiết] -->|Nghiên cứu| C[confirm_cost] --> S{research.start}
+  D -->|slot bận: Đặt trước| Q{research.queue}
+  S -->|SLOT_BUSY| D
+  S -->|PREREQ_MISSING| P[nhảy tới nút tiền đề]
+  Q -->|xong job trước, thiếu tài nguyên| B[slot "Bị chặn · thiếu x"]
+~~~
+
+Bắt đầu: chạm Học viện → Nghiên cứu (mở cây) → nút → Nghiên cứu → Xác nhận = 5 chạm; đặt trước 4 chạm (không xác nhận).
+
+## F-26 — Viễn chinh (P2)
+
+~~~mermaid
+flowchart LR
+  I((island)) -->|Quần đảo| W[world_map] -->|chạm điểm| P[panel điểm] -->|Gửi đoàn| E[expedition: chọn loại, rồng] --> V{mission.preview}
+  V -->|đường, ETA, sức tải| X[Xuất phát → xác nhận] --> S{mission.start}
+  S -->|ROUTE_BLOCKED / NODE_OCCUPIED| P
+  S -->|ok| T[chip đoàn: đi → làm → về]
+  T -->|xong| C[Nhận hàng]
+~~~
+
+Gửi đoàn: Quần đảo → điểm → Gửi đoàn → chọn rồng → Xuất phát → Xác nhận = 6 chạm; lần sau đoàn cũ nạp sẵn (5). Nhận hàng: Việc cần làm → Nhận (2).
+
+## F-27 — Phòng thủ và đột kích (P3)
+
+- Phòng thủ: Phòng thủ → tab bố cục → gán hộ vệ → Lưu bố cục (4); đổi bố cục đang dùng thêm Xác nhận, chờ 24 giờ cho lần sau.
+- Đột kích: Quần đảo → Đột kích → chọn đối thủ (5 thẻ) → chuẩn bị (đội cũ nạp sẵn) → Đột kích → Xác nhận (6) → phát lại → kết quả. `SHIELD_ACTIVE` khi vừa chọn: thẻ chuyển xám, tự làm mới khi hết 60 giây.
+
+## F-28 — Liên minh (P3)
+
+Trợ giúp: Liên minh → tab Trợ giúp → Giúp tất cả (3; 2 nếu từ dòng Việc cần làm). Đóng góp: tab Dự án → Đóng góp → số lượng → Xác nhận (4). Chưa liên kết tài khoản: chạm Liên minh mở hộp yêu cầu liên kết (F-13), không vào được màn.
+
+## F-29 — Chợ (P3)
+
+Mua: Chợ → chọn tin → số lượng (xem trước tự tải) → Mua → Xác nhận (5). Bán: tab Bán → tài nguyên → số lượng + giá → Đăng → Xác nhận (5). `PRICE_CHANGED`: hộp hiện giá mới, cần xác nhận lại.
+
+## F-30 — Giải đấu mùa (P3, module tắt)
+
+Đăng ký (giai đoạn đăng ký): Giải đấu → tích đồng ý chung kết tự động → Đăng ký → Xác nhận (4). Vòng loại: Giải đấu → Thách đấu → Xác nhận (3) → phát lại → kết quả. Không có đối thủ hợp lệ: không trừ lượt, báo "Chưa có đối thủ, thử lại sau".
+
+## F-31 — Sự kiện có thời hạn
+
+Banner đầu phiên → chạm → `events` → Nhận mốc (2). Hết hạn: 7 ngày nhận nốt, sau đó tự vào hộp thư; không có mất mát.
+

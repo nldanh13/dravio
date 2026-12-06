@@ -1,6 +1,6 @@
 # S43 · `pve_result` — Kết quả trận (đặc tả sâu)
 
-**Thuộc [khung UX/UI](../README.md).** Phần tử: [UX08 D4](../UX08-Element-Inventory.md#d4-pve_result--w16-w34). Hình: [W16](../wireframes/W16.png), [W34](../wireframes/W34.png). Luật: D13-Detail §9, `pve_stages.json`.
+**Thuộc [khung UX/UI](../README.md).** Phần tử: [UX08 D4](../UX08-Element-Inventory.md#d4-pve_result--w16-w34). Hình: [W16](../wireframes/W16.png), [W34](../wireframes/W34.png). Luật: D13-Detail §9, `pve_stages.json`. Thao tác GSD: `UI_pve_result_replay` (⟲ Xem lại), `UI_pve_result_skip`, `UI_pve_result_back` (Về đảo).
 
 ## 1. Bố cục (hộp L4, 560 × 360 dp)
 Trên: "Thắng" hoặc "Thua" (40 sp) + biểu tượng (cờ/khiên vỡ) + thời gian trận. ⟲ Xem lại ở góc trên phải. Giữa: phần thưởng (C-18) và XP mỗi rồng. Dưới: nút.

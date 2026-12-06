@@ -13,7 +13,7 @@ Tiêu đề "Khi bạn vắng mặt". Tối đa 3 dòng 72 dp, chọn theo ưu t
 
 Không có số dự báo, không có "bạn đã bỏ lỡ…". Nút chính **Thu hoạch tất cả** (`UI_island_harvest_all`) khi dòng 1 có mặt; nếu không có thì **Về đảo**. Đóng: × hoặc chạm nền.
 
-> Thống nhất nhãn: UX01 §6 ghi nút "Nhận"; đặc tả này chốt "Thu hoạch tất cả" như UX03 và UX08, vì hành động thực là thu hoạch.
+> **Chốt:** nút là "Thu hoạch tất cả" như UX03 và UX08, vì hành động thực là thu hoạch. UX01 §6 đã sửa theo.
 
 ## 3. Chấp nhận
 1. Mở lại sau 5 giờ: thu hoạch xong ≤ 1 chạm sau khi đảo hiện.

@@ -1,6 +1,6 @@
 # Wireframe tĩnh
 
-**Thuộc [khung UX/UI](../README.md).** 68 khung độ trung thực thấp, phủ **cả 48 màn và hộp thoại** của bản phát hành đầu, **mọi tab** của hồ sơ rồng, công trình, nhiệm vụ và cài đặt, các kho và hộp thoại dùng chung. Vẽ trên lưới 1920 × 1080 (W19 là 21:9) với tỷ lệ **1 dp = 2,5 px**, nên nút 64 dp, chữ 16 sp và panel 45% trong hình có đúng cỡ thật trên máy 1080p ~400 dpi. Màu theo token [UX05](../UX05-Design-System.md). Hình rồng, công trình và biểu tượng chỉ là chỗ giữ; art thật theo [ART_BIBLE](../../02-World-Art-Audio/ART_BIBLE.md). Từng phần tử trong hình có mã và mô tả ở [UX08](../UX08-Element-Inventory.md).
+**Thuộc [khung UX/UI](../README.md).** 70 khung độ trung thực thấp, phủ **cả 50 màn và hộp thoại** của bản phát hành đầu, **mọi tab** của hồ sơ rồng, công trình, nhiệm vụ và cài đặt, các kho và hộp thoại dùng chung. Vẽ trên lưới 1920 × 1080 (W19 là 21:9) với tỷ lệ **1 dp = 2,5 px**, nên nút 64 dp, chữ 16 sp và panel 45% trong hình có đúng cỡ thật trên máy 1080p ~400 dpi. Màu theo token [UX05](../UX05-Design-System.md). Hình rồng, công trình và biểu tượng chỉ là chỗ giữ; art thật theo [ART_BIBLE](../../02-World-Art-Audio/ART_BIBLE.md). Từng phần tử trong hình có mã và mô tả ở [UX08](../UX08-Element-Inventory.md).
 
 Nguồn: [wireframes.html](wireframes.html) (mở bằng trình duyệt; mỗi màn là một `<section>`). Sửa HTML rồi chụp lại PNG.
 
@@ -78,7 +78,7 @@ Nguồn: [wireframes.html](wireframes.html) (mở bằng trình duyệt; mỗi m
 
 | Mã | Màn | Hình |
 |---|---|---|
-| W37 | `mailbox` | ![W37](W37.png) |
+| W37 | `mail` | ![W37](W37.png) |
 | W38 | `bag` | ![W38](W38.png) |
 | W39 | `bag` · hộp sử dụng | ![W39](W39.png) |
 
@@ -128,6 +128,13 @@ Nguồn: [wireframes.html](wireframes.html) (mở bằng trình duyệt; mỗi m
 | W67 | `reward_popup` | ![W67](W67.png) |
 | W68 | `exit_confirm` | ![W68](W68.png) |
 | W69 | Thẻ thiếu tài nguyên (C-16) | ![W69](W69.png) |
+
+## Màn GSD 1.5 bổ sung
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W70 | `story` — Hành trình đảo | ![W70](W70.png) |
+| W71 | `craft` — Chế tạo | ![W71](W71.png) |
 
 ## Phase sau
 
