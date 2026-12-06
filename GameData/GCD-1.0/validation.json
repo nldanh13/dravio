@@ -2996,12 +2996,33 @@
     {
      "name": "role permission and help caps",
      "pass": true
+    },
+    {
+     "name": "30 distinct dragon stat tuples",
+     "pass": true
+    },
+    {
+     "name": "bounded species stat deviations",
+     "pass": true
+    },
+    {
+     "name": "all innate skill references enabled P1",
+     "pass": true
+    },
+    {
+     "name": "210 distinct form names and matching visual refs",
+     "pass": true
+    },
+    {
+     "name": "no change to body bounds",
+     "pass": true
     }
    ],
    "production_ready": false,
    "limitations": [
     "P2–P4 proposed catalog, no backend, legal or runtime enable.",
-    "Coordinates, trade bounds, tower values, alliance project costs and rewards authored proposals; balance not validated."
+    "Coordinates, trade bounds, tower values, alliance project costs and rewards authored proposals; balance not validated.",
+    "Species-specific stats and innate skill changes need balance review. Form names and visual design briefs are not rendered assets."
    ]
   }
  }
