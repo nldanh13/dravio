@@ -104,3 +104,8 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ## GCD 1.9 — chế tạo, thức ăn và nghiên cứu
 
 [CRAFT-FOOD-RESEARCH-1.9](CRAFT-FOOD-RESEARCH-1.9.md) · [Catalog](../../GameData/GCD-1.0/craft_food_research_review.json) · [Validator](../../GameData/GCD-1.0/validate-craft-food-research.mjs). 41 recipe, 115 quote nâng rarity, 27 mức duy trì, 64 cấp XP, 25 ngân sách HQ, 15 quote mua food, 110 cấp nghiên cứu. Profile extension tắt, không chồng giá 1.8; giữ D11.45 và era enhancement.
+
+
+## GCD 1.10 — Shop
+
+[D19-SHOP-DETAIL](../GDD-2.0/01-Gameplay/D19-SHOP-DETAIL.md) · [41 SKU](../../GameData/GCD-1.0/shop_catalog.json) · [Validator](../../GameData/GCD-1.0/validate-shop-catalog.mjs). 7 tab, giá/cap/phase, UX/transaction/food market; toàn bộ tắt, không tiền thật, không NPC mint tài nguyên.
