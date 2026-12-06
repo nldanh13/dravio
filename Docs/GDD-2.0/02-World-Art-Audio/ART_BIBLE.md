@@ -6,7 +6,7 @@
 **Ấm áp, sáng, dễ đọc trên màn hình nhỏ.** Tỷ lệ hơi thu gọn (chibi nhẹ), hình khối to rõ, ít chi tiết nhỏ. Người chơi phải nhận ra họ rồng chỉ bằng bóng đen (silhouette) ở mức zoom xa nhất.
 
 ## 2. Hình khối theo họ
-| Họ | Rig | Khối chủ đạo | Đặc điểm nhận dạng | Kích thước trưởng thành |
+| Họ | Rig | Khối chủ đạo | Đặc điểm nhận dạng | Chiều dài sinh học trưởng thành |
 |---|---|---|---|---|
 | Lâm long | 4 chân không cánh | Tròn, thấp | Sừng lá, vảy gỗ | Nhỏ, 1,8 m |
 | Dực long | 4 chân có cánh | Tam giác nhọn | Cánh màng, sừng ngắn | Vừa, 3,2 m |
@@ -20,7 +20,7 @@ Tỷ lệ theo giai đoạn tuổi: 35% / 65% / 100% / 100% (`families.json`). T
 ## 3. Màu theo nguyên tố
 Hồ sơ giải phẫu, màu, hành vi và âm thanh của từng loài: `GameData/GCD-1.0/dragon_profiles.json` (GCD 1.2). Art bible đặt nguyên tắc chung; hồ sơ loài là chi tiết.
 
-Màu nguyên tố chủ đạo chiếm khoảng 60% thân; nguyên tố phụ chỉ hiện ở hoa văn, mắt, VFX. Mỗi màu phải phân biệt được với người mù màu đỏ–lục: kèm biểu tượng hình học riêng cho từng nguyên tố (D21 trợ năng).
+Màu loài base/accent là nguồn chính; không áp quota 60% thân theo nguyên tố. Nguyên tố chủ đạo có icon cạnh thanh HP và vòng chân, nguyên tố phụ hiển thị ở hồ sơ/tooltip và VFX kỹ năng. Không phụ thuộc màu đơn độc. Mỗi màu phải phân biệt được với người mù màu đỏ–lục: kèm biểu tượng hình học riêng cho từng nguyên tố (D21 trợ năng).
 
 | Nguyên tố | Màu chủ (đề xuất) | Màu phụ | Biểu tượng |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Màu nguyên tố chủ đạo chiếm khoảng 60% thân; nguyên tố phụ ch
 | Quang | Vàng kem #FFE08A | Trắng ấm #FFF6DC | Vầng sáng |
 | Ám | Tím than #3B2F5C | Hồng tím #B05FA8 | Trăng khuyết |
 
-Mã màu là điểm xuất phát; chốt lại sau khi kiểm tra tương phản trên nền đảo ban ngày và ban đêm. **Màu từng loài** (base, accent) đã có trong `dragon_profiles.json` và thắng bảng này; bảng nguyên tố chỉ dùng cho biểu tượng, VFX, UI và hoa văn nguyên tố phụ.
+Mã màu là điểm xuất phát; chốt lại sau khi kiểm tra tương phản trên nền đảo ban ngày và ban đêm. **Màu từng loài** (base, accent) đã có trong `dragon_profiles.json` và thắng bảng này; bảng nguyên tố là nguồn chuẩn cho biểu tượng, vòng chân, VFX và UI. Mỹ phẩm không được che cue nguyên tố; kiểm tra 5v5, zoom xa và mù màu.
 
 ## 4. Đảo và môi trường
 - Nền cỏ ấm, nước biển trong, đá tròn cạnh. Ánh sáng chu kỳ ngày đêm 120 phút; đêm là xanh lam dịu, không tối đen.
@@ -50,7 +50,7 @@ Mã màu là điểm xuất phát; chốt lại sau khi kiểm tra tương phả
 ## 6. Ràng buộc kỹ thuật (từ GCD)
 | Loại asset | Số lượng | Ngân sách |
 |---|---|---|
-| Rồng gốc | 30 | LOD 4.500 / 1.800 / 450 tam giác, texture tối đa 1024 px, 10 animation (idle, walk, sleep, eat, work, attack, skill, hit, defeat, hatch) |
+| Rồng gốc | 30 | LOD 4.500 / 1.800 / 450 tam giác, texture tối đa 1024 px, 25 định nghĩa cơ sở + 49 clip keyframe mở rộng; 78 brief dẫn xuất (không cộng như clip độc lập), chỉ clip tương thích rig/phase; xem [AN](../07-Animation/README.md) |
 | Biến thể tiến hóa | 210 | Dùng lại rig và animation của loài; chỉ đổi mesh phụ, texture, VFX |
 | Công trình | 17 | Theo `art_assets.json` |
 | Địch | 25 | Theo `art_assets.json` |
@@ -66,3 +66,6 @@ Chia sẻ rig theo họ (6 rig), chia sẻ material, atlas texture để giảm 
 
 ## 8. Âm thanh
 Định hướng âm thanh nằm trong [D22](D22-Audio.md): âm thanh phục vụ đảo sống động và chiến đấu dễ đọc, tắt tiếng vẫn chơi được. Nhạc nên dùng nhạc cụ mộc, nhẹ, có thể gợi chất liệu Việt (sáo trúc, đàn tranh) ở mức tinh tế.
+
+## 9. Tỷ lệ hiển thị thử nghiệm (FEASIBILITY_V1)
+Giữ adult_length_m, stage_scale, size class sinh học; không đổi chi phí, stat hay hitbox server. Chuẩn hóa mesh trưởng thành theo reference visual extent (không nhân tỷ lệ này thêm vào chiều dài sinh học), đảo Lâm/Dực/Thạch/Xà/Vũ/Hải = 1/1,25/1,65/1,40/1,05/1,30; chiến đấu = 1/1,15/1,40/1,25/1,05/1,20. Đo projected extent theo camera, không chỉ transform scale; navigation/selection/bounds độc lập, fit ô và slot. Các tỷ lệ là ứng viên, chưa render/đo máy. Xem [FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md).

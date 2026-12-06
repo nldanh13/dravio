@@ -34,3 +34,16 @@ ok(shareActions.length===2&&shareActions.every(a=>a.feature==='P1'&&a.operation=
 ok(shareActions.some(a=>a.id==='UI_island_showcase'&&a.screen_id==='island')&&shareActions.some(a=>a.id==='UI_dragon_profile_showcase'&&a.screen_id==='dragon_profile'),'showcase bindings');
 ok(!data(dir+'screen_actions.json').some(a=>a.feature==='P1'&&/^(profile\.get_public|island\.visit_get|friend\.|group\.|chat[._])/.test(a.endpoint||'')),'no P1 public social endpoint');
 console.log('PASS SHOWCASE_V1: two local actions only; runtime and social gates locked');
+
+// FEASIBILITY_V1 is design-only, never grants production/commerce privileges.
+const fz=manifest.feasibility_policy;
+ok(fz?.id==='FEASIBILITY_V1'&&existsSync(resolve(root,fz.source))&&fz.runtime_enabled===false,'feasibility source/lock');
+ok(fz.starter_iap.enabled===false&&fz.starter_iap.gcd_shop_24h_unchanged&&fz.starter_iap.earliest_phase==='soft_launch'&&fz.starter_iap.requires.includes('explicit_approval')&&fz.starter_iap.requires.includes('cosmetic_only')&&fz.future_paid_convenience_enabled===false&&fz.monthly_pass_enabled===false,'starter/future commerce lock');
+ok(fz.analytics.enabled===false&&fz.analytics.raw_gameplay_db_retention_days===0&&fz.analytics.spool_ttl_hours===24&&fz.analytics.max_rows===10000&&fz.analytics.max_bytes===10485760,'analytics isolation design');
+const fam=fz.visual.families;
+ok(fz.visual.enabled===false&&fam.length===6&&new Set(fam.map(x=>x.family_id)).size===6&&fam.every(x=>data(dir+'families.json').some(y=>y.id===x.family_id))&&Math.max(...fam.map(x=>x.island))/Math.min(...fam.map(x=>x.island))<=1.65&&Math.max(...fam.map(x=>x.battle))/Math.min(...fam.map(x=>x.battle))<=1.4&&fz.visual.element_icon_and_ring,'visual scale and cue');
+ok(fz.anti_cheat.replay_duration_enforced===false&&fz.anti_cheat.skip_is_evidence===false&&fz.anti_cheat.permanent_ban_human_only&&fz.anti_cheat.solo_review_delay_hours>=24,'solo review / skip');
+for(const key of ['d1','d7','d30','tutorial'])ok(fz.kpi.minimum[key]<fz.kpi.target[key]&&fz.kpi.target[key]<fz.kpi.scale[key],'KPI increasing '+key);
+for(const key of ['crash_max','anr_max'])ok(fz.kpi.minimum[key]>fz.kpi.target[key]&&fz.kpi.target[key]>fz.kpi.scale[key],'KPI decreasing '+key);
+ok(fz.kpi.hard_gates_required&&fz.paid_ua.enabled===false&&fz.paid_ua.min_net_ltv_cac>=1.2&&fz.paid_ua.max_payback_days<=180&&fz.paid_ua.positive_contribution,'UA locks/gate');
+console.log('PASS FEASIBILITY_V1 design-only locks and consistency');

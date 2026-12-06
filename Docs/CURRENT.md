@@ -34,7 +34,7 @@ GCD1.9 thay quote 1.8 khi mô phỏng cùng bộ thử nghiệm, không nhân ha
 | Nhịp chơi | 5–10 phút, 2–4 phiên/ngày; HQ25 khoảng 180 ngày trở lên, sàn cứng; research ≤48h | DIR03/05 |
 | Phase | P0+P1 cộng PvE đơn giản; nghiên cứu, map, market, raid, xã hội, skin tắt | DIR04, CA06 |
 | Nguyên tố | 1 chủ đạo + tối đa 2 phụ; E2 giữ primary/secondary cá thể | DIR06, CA04 |
-| Tiền thật | Thiết kế IAP cosmetic trước P0; alpha/beta F2P, soft launch chỉ sau gate riêng; paid diamond tắt | DIR07/08, BUS 1.0 |
+| Tiền thật | Thiết kế IAP cosmetic trước P0; alpha/beta F2P, soft launch chỉ sau gate riêng; starter cosmetic sau tutorial là ứng viên; paid diamond tắt | DIR07/08, BUS 1.0 |
 | Food | 1 tài nguyên; ITM_087 xúc tác growth 30 phút, cap 25% xúc tác/50% tổng, không no/EXP | CA01 |
 | Đảo | HQ chỉ mở trần diện tích; mở đất bằng job/chi phí/claim, EXP_001 khởi tạo hoàn tất | CA02 |
 | Huyết thống | E3: LINEAGE_E3, tổ tiên E2 trong 2 thế hệ lúc tạo trứng hoặc GEN_ANCIENT | CA03/10 |
@@ -138,3 +138,7 @@ DIR09–12: tiêu đề vòng 2 nói người dùng duyệt theo đề xuất nh
 ## Cập nhật P1 — kỹ năng, thao tác đảo và vận hành
 
 Sách trong túi tích lũy tới giá cố định 1/2/3/5 cho Lv2/3/4/5. Thanh tiến độ hiển thị số sách đang có trên giá cấp đích. Khi đủ, xác nhận trừ sách và tăng đúng một cấp trong cùng giao dịch, thành công 100%. Retry dùng lại request_id. Thiếu sách hoặc cấp đích đã đổi thì trả lại trạng thái hiện hành. Không lưu pity kỹ năng. Người chơi có thể lưu hai mẫu ô Chiến đấu và Lao động cho từng rồng, áp dụng thủ công một chạm trên đảo. Chỉ một bộ có hiệu lực. Kiểm tra quyền sở hữu, ô đã mở, kỹ năng tương thích và trạng thái khóa trước khi thay toàn bộ ô trong một giao dịch. Giữ cooldown và snapshot công việc/trận đã bắt đầu. Dữ liệu cũ giữ bộ hiện hành, tạo mẫu khi người chơi lưu. Quy tắc này thay toàn bộ mô tả nâng kỹ năng bằng xác suất và cấm lưu mẫu trong tài liệu cũ. Bảo hộ của trang bị và tiến hóa thuộc luật riêng. D23 áp dụng phần schema bổ sung H02 §6 và quy trình xóa tài khoản trong LEGAL_COMPLIANCE. H08 quy định phản hồi theo mục tiêu trên đảo. LIVEOPS sử dụng lịch tự động 3–6 tháng đầu.
+
+## FEASIBILITY_V1 — cập nhật thiết kế, chưa runtime
+
+[FEASIBILITY_V1](GDD-2.0/00-Product/FEASIBILITY-V1.md) phân giải gate IAP starter trước 24h (chỉ sau duyệt, GCD1.10 vẫn 24h), analytics ngoài DB, tỷ lệ visual, cue nguyên tố, Skip và solo review, KPI/UA ba mức. Không đổi 12 module, release flags, catalog pin, social scope hoặc gameplay balance.

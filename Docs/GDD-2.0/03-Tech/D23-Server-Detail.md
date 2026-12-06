@@ -11,7 +11,7 @@
 | `production-vn` | Chỉ khi phát hành tại Việt Nam | CSDL đặt tại Việt Nam | Chỉ chứa định danh người chơi `vn` (§6) |
 
 ## 2. Schema
-Ba schema: `public` (chỉ view đọc cho client, bật RLS), `game` (bảng có thẩm quyền, client không truy cập trực tiếp), `ops` (cấu hình, audit, analytics). Client chỉ đọc qua view và ghi qua Edge Function (D23.10–11).
+Ba schema: `public` (chỉ view đọc cho client, bật RLS), `game` (bảng có thẩm quyền, client không truy cập trực tiếp), `ops` (cấu hình, audit, bounded analytics delivery spool và tổng hợp tối thiểu; không raw analytics 90 ngày). Client chỉ đọc qua view và ghi qua Edge Function (D23.10–11).
 
 ### 2.1 Tài khoản và phiên
 ```sql
@@ -204,7 +204,7 @@ Chỉ bật khi phát hành tại Việt Nam ([pháp lý](../04-Business-LiveOps
 
 1. **Yêu cầu:** `account.delete_request` từ app, hoặc form web xác thực bằng đăng nhập liên kết. Tài khoản khách chưa liên kết xóa được trong app.
 2. **Chờ 7 ngày** **[Đề xuất]**: `status = deleting`, thu hồi mọi phiên, chặn mutation, job dừng. Người chơi đăng nhập lại có thể hủy (`account.delete_cancel`).
-3. **Xóa:** xóa dòng trong mọi bảng `game.*` của `uid`, `vn_identity`, analytics gắn `uid_hash`; xóa user trong Auth.
+3. **Xóa:** xóa dòng trong mọi bảng `game.*` của `uid`, `vn_identity`, analytics gắn `uid_hash` ở spool/tổng hợp định danh và nhà cung cấp ngoài theo DSR (xác minh hoàn thành, không xóa ledger/legal hold trái quy định); xóa user trong Auth.
 4. **Giữ lại có công bố:** `ledger_entries` và `reward_claims` gắn giao dịch mua (khi có bán) được ẩn danh hóa và giữ theo nghĩa vụ kế toán; `ops.audit_events` của xử phạt giữ 1 năm. Ghi rõ trong chính sách quyền riêng tư.
 5. **Xuất:** `account.export` tạo file JSON gồm hồ sơ, số dư, rồng, lịch sử lớn; gửi link tải 24 giờ.
 
@@ -243,3 +243,6 @@ Chỉ bật khi phát hành tại Việt Nam ([pháp lý](../04-Business-LiveOps
 Người chơi có thể lưu hai mẫu ô Chiến đấu và Lao động cho từng rồng, áp dụng thủ công một chạm trên đảo. Chỉ một bộ có hiệu lực. Kiểm tra quyền sở hữu, ô đã mở, kỹ năng tương thích và trạng thái khóa trước khi thay toàn bộ ô trong một giao dịch. Giữ cooldown và snapshot công việc/trận đã bắt đầu. Dữ liệu cũ giữ bộ hiện hành, tạo mẫu khi người chơi lưu.
 
 Thiết kế FK và vòng đời dữ liệu theo [quy trình xóa tài khoản](../04-Business-LiveOps/LEGAL_COMPLIANCE.md).
+
+## Analytics độc lập
+[FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md): server-authoritative event sau commit, async batch qua adapter; không gọi provider trong transaction, không dùng analytics làm nguồn reward/ban. Bounded spool TTL 24h, cap 10.000 hàng/10 MiB, drop telemetry ưu tiên thấp khi đầy, không ảnh hưởng ledger/receipt/audit. Chưa migration/SDK.
