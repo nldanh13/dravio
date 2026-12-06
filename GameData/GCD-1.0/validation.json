@@ -20,7 +20,7 @@
    "specializations": 16,
    "resources": 6,
    "items": 88,
-   "equipment": 40,
+   "equipment": 49,
    "recipes": 41,
    "enemies": 25,
    "pve_stages": 20,
@@ -47,7 +47,8 @@
    "acceptance_cases": 20,
    "skill_effect_specs": 60,
    "dragon_xp_levels": 64,
-   "leader_xp_levels": 50
+   "leader_xp_levels": 50,
+   "gear_upgrade_paths": 46
   },
   "hq_base_timer_days": 180.91666666666666,
   "economy_sensitivity": [
@@ -892,11 +893,526 @@
    "production_ready": false,
    "limitations": [
     "Visual briefs are authored text, not models or reviewed concept art.",
-    "Gear Common-Epic definitions only; higher tiers need explicit output catalog before enable.",
     "Item action specs do not constitute runtime implementation; Sữa rồng conflicts with D19.31 unless approved as growth item.",
     "Individual combat balance, multi-system economy and playtests still open.",
-    "Screen actions and 20 acceptance cases are design contracts only; no Unity/Supabase execution. Local subviews such as gear and genetics need independent full screens. Combat effects not simulated here."
-   ]
+    "Screen actions and 20 acceptance cases are design contracts only; no Unity/Supabase execution. Local subviews such as gear and genetics need independent full screens. Combat effects not simulated here.",
+    "Higher rarity gear definitions are P2 disabled; upgrade paths explicit, stat values still baseline.",
+    "Combat proxy is a negative/positive diagnostic, not a 10Hz combat simulation; skill balancing remains open."
+   ],
+   "combat_proxy": {
+    "status": "proxy_only",
+    "method": "focus sequentially, simultaneous basic attacks every 2 s, using level scaling, primary matchup and juvenile penalty; no active/passive skills, gear, movement, effects, resist, boss phases or RNG",
+    "stage_results": [
+     {
+      "id": "PVE_001",
+      "level": 1,
+      "team_size": 1,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 18,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 12,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_002",
+      "level": 3,
+      "team_size": 1,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 14,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 10,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_003",
+      "level": 5,
+      "team_size": 1,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 14,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 10,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_004",
+      "level": 8,
+      "team_size": 1,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": false,
+        "seconds": 30,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "win": false,
+        "seconds": 46,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "win": false,
+        "seconds": 24,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_005",
+      "level": 10,
+      "team_size": 1,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 18,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 12,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_006",
+      "level": 12,
+      "team_size": 2,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 12,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 12,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_007",
+      "level": 14,
+      "team_size": 2,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 14,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 12,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_008",
+      "level": 16,
+      "team_size": 2,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": false,
+        "seconds": 36,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 32,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 34,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "id": "PVE_009",
+      "level": 19,
+      "team_size": 2,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 22,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 18,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 14,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_010",
+      "level": 21,
+      "team_size": 2,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 14,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_011",
+      "level": 23,
+      "team_size": 3,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 18,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 12,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_012",
+      "level": 25,
+      "team_size": 3,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 42,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 30,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 30,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "id": "PVE_013",
+      "level": 27,
+      "team_size": 3,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_014",
+      "level": 30,
+      "team_size": 3,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 18,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_015",
+      "level": 32,
+      "team_size": 3,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 18,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 14,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_016",
+      "level": 34,
+      "team_size": 4,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 48,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 28,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 26,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_017",
+      "level": 36,
+      "team_size": 4,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 22,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_018",
+      "level": 38,
+      "team_size": 4,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 24,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_019",
+      "level": 41,
+      "team_size": 4,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_020",
+      "level": 43,
+      "team_size": 4,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 38,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 28,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 24,
+        "in_target": false
+       }
+      ]
+     }
+    ],
+    "scenarios": 60,
+    "wins": 56,
+    "within_30_90_seconds": 10
+   },
+   "catalog_validation": {
+    "passed": true,
+    "errors": [],
+    "scope": "ID uniqueness, selected references, gear slot/socket and rarity pathways; not full JSON schema or balance test"
+   }
   }
  }
 }

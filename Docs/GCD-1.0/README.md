@@ -19,7 +19,7 @@ Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`.
 | C11 | Chuyên môn | [specializations](../../GameData/GCD-1.0/specializations.json) | 16 |
 | C12 | Tài nguyên | [resources](../../GameData/GCD-1.0/resources.json) | 6 |
 | C13 | Vật phẩm | [items](../../GameData/GCD-1.0/items.json) | 88 |
-| C14 | Trang bị | [equipment](../../GameData/GCD-1.0/equipment.json) | 40 |
+| C14 | Trang bị | [equipment](../../GameData/GCD-1.0/equipment.json) | 49 |
 | C15 | Chế tạo | [recipes](../../GameData/GCD-1.0/recipes.json) | 41 |
 | C16 | Nghiên cứu | [research](../../GameData/GCD-1.0/research.json) | 49 |
 | C17 | Hiệu ứng chiến đấu | [statuses](../../GameData/GCD-1.0/statuses.json), [combat_rules](../../GameData/GCD-1.0/combat_rules.json) | 9 / config |

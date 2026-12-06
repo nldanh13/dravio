@@ -20,9 +20,14 @@ Kiểm tra trong vòng này: 15 phép kiểm tra tĩnh PASS. Không phải bằn
 ## Chưa chốt
 
 - Hồ sơ visual vẫn là text brief; không có model/animation/audio được sản xuất. Thiết kế tiến hóa dùng motif theo loài/nhánh, cần phân biệt rõ hơn bằng concept.
-- Gear Common–Epic có catalog; Legendary–Primordial chưa đủ định nghĩa và đầu ra nâng rarity. Không kích hoạt nâng rarity vượt catalog.
+- Bổ sung 9 gear Legendary–Primordial (tổng 49) và 46 đường nâng rarity có đầu ra cụ thể. Các bậc cao giữ P2 tắt; chỉ số thử nghiệm.
 - D06 có Sữa rồng, D19.31 cấm thức ăn đặc biệt; đánh dấu xung đột cần quyết định, không đưa vào production tự động.
 - Cần giải quyết số node research 49/50, toàn bộ P2–P4, balance skill/gear, engine combat, mô phỏng kinh tế đa hệ, review pháp lý và test người chơi.
 - Tên tiếng Anh, palette, chi tiết anatomy, UI và một số giá trị gear/nguồn item là đề xuất tác giả, chưa được xác nhận riêng.
 
 Xem [GSD](../GSD-1.0/README.md) và [GBD](../GBD-1.0/README.md).
+
+## Kiểm tra catalog và proxy chiến đấu
+
+- [validate-catalog.mjs](../../GameData/GCD-1.0/validate-catalog.mjs) — kiểm tra ID/tham chiếu/ô gear: PASS trong phép kiểm tra cùng logic JS.
+- [simulate-combat-proxy.mjs](../../GameData/GCD-1.0/simulate-combat-proxy.mjs) — 60 kịch bản đòn thường, 56 thắng, 10 trong khoảng 30–90s. Không có skill, gear, pathing, reaction, kháng hay RNG. Không coi đây là win rate thực tế hay engine hoàn chỉnh. Không tự chỉnh difficulty theo proxy.

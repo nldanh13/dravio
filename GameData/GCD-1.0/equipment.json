@@ -6922,6 +6922,1572 @@
    ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null
+  },
+  {
+   "id": "GEA_041",
+   "name_vi": "Nanh Cổ đại",
+   "slot": "attack",
+   "rarity": "Legendary",
+   "min_dragon_level": 40,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "atk",
+   "base_value": 26,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 2,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_042",
+   "name_vi": "Giáp Cổ đại",
+   "slot": "defense",
+   "rarity": "Legendary",
+   "min_dragon_level": 40,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "def",
+   "base_value": 21,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 2,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_043",
+   "name_vi": "Bùa Cổ đại",
+   "slot": "support",
+   "rarity": "Legendary",
+   "min_dragon_level": 40,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "speed",
+   "base_value": 3,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 2,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_044",
+   "name_vi": "Nanh Thần thoại",
+   "slot": "attack",
+   "rarity": "Mythic",
+   "min_dragon_level": 45,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "atk",
+   "base_value": 33,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 2,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 3,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_045",
+   "name_vi": "Giáp Thần thoại",
+   "slot": "defense",
+   "rarity": "Mythic",
+   "min_dragon_level": 45,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "def",
+   "base_value": 27,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 2,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 3,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_046",
+   "name_vi": "Bùa Thần thoại",
+   "slot": "support",
+   "rarity": "Mythic",
+   "min_dragon_level": 45,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "speed",
+   "base_value": 4,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 2,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 3,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_047",
+   "name_vi": "Nanh Nguyên thủy",
+   "slot": "attack",
+   "rarity": "Primordial",
+   "min_dragon_level": 50,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "atk",
+   "base_value": 41,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 3,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 3,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_048",
+   "name_vi": "Giáp Nguyên thủy",
+   "slot": "defense",
+   "rarity": "Primordial",
+   "min_dragon_level": 50,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "def",
+   "base_value": 34,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 3,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 3,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_049",
+   "name_vi": "Bùa Nguyên thủy",
+   "slot": "support",
+   "rarity": "Primordial",
+   "min_dragon_level": 50,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "speed",
+   "base_value": 5,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 3,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 3,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
   }
  ]
 }
