@@ -45,6 +45,7 @@ Thứ tự ưu tiên khi lệch: DIR > Consistency 1.3 > IMP > D-specs > Detail/
 |---|---|---|
 | P2 | S70 `research` | [S70-research.md](S70-research.md) |
 | P2 | S72 `world_map`, S79 `expedition` | [S72-world-map.md](S72-world-map.md) |
+| P2 | Thiết kế bản đồ thế giới: không gian, vùng cảnh, 3 mức zoom, biểu tượng, sương mù, đoàn, hiệu năng | [S72-world-map-design.md](S72-world-map-design.md) |
 | P2/P4 | S76 `events` | [S76-events.md](S76-events.md) |
 | P3 | S71 `defense` | [S71-defense.md](S71-defense.md) |
 | P3 | S80 `raid` | [S80-raid.md](S80-raid.md) |

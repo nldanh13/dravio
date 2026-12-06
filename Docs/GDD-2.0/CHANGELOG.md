@@ -16,6 +16,14 @@
 - Backend: schema `game.chat_*`, `friend*`, `chat_groups`; Broadcast kênh riêng tư (hai bản std/strict, epoch kênh, hộp thư đến cá nhân); mã lỗi `CHAT_*`, `FRIEND_*`, `GROUP_*`; ước lượng dung lượng Realtime.
 - **Quyết định người dùng: lưu chat 24 tháng** (Q2). Người chơi vẫn thấy 30 ngày (Thế giới 7 ngày); lưu trữ `archive.*` chỉ vai trò pháp lý đọc, có nhật ký truy cập; dữ liệu người chơi `vn` đặt tại Việt Nam. Sửa D23.38, chính sách riêng tư §6, LEGAL §3.1.
 - 23 wireframe CW01–CW23. Chưa sửa `error_catalog.json`, `ui_screens.json`.
+## 2026-12-06 — UX/UI: thiết kế bản đồ thế giới
+- [Thiết kế bản đồ thế giới](06-UX-UI/screens/S72-world-map-design.md) cho Quần đảo Mầm Xanh (P2), wireframe W77–W79 vẽ đúng tọa độ 24 điểm và 26 tuyến trong GameData:
+  - lưới 32 × 24 ô, chia dải chuỗi đảo và biển đảo nhà; 4 vùng cảnh (tên đề xuất);
+  - bảng khoảng cách và thời gian bay/thuyền từ bến tới từng điểm;
+  - 3 mức zoom, bộ biểu tượng theo loại và trạng thái, cách vẽ tuyến biển/đất và đường xem trước;
+  - sương mù, đoàn trên bản đồ, đảo bạn bè/cùng hội, điều khiển, điểm vào sâu, hiệu năng và dữ liệu.
+- Ghi điểm lệch: điều kiện mở bản đồ ở S72 (Bến viễn chinh) khác `mission_rules.json` (`require_bench_building = false`).
+
 ## 2026-12-06 — UX/UI: xem thông tin người chơi khác (P2–P3)
 - 5 màn mới, đặc tả sâu và wireframe W72–W76:
   - [S84 `player_card`](06-UX-UI/screens/S84-player-card.md): một thẻ hồ sơ dùng chung cho mọi lối chạm tên/avatar (chat, hội, bạn bè, bản đồ, đột kích, báo cáo trận, bảng xếp hạng). Thẻ bạn bè của 08-Chat là biến thể của thẻ này.

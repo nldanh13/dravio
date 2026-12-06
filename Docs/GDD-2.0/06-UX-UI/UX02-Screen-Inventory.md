@@ -94,7 +94,7 @@ Mã và phase lấy theo `ui_screens.json` (GSD 1.5) và `season_economy_actions
 |---|---|---|---|---|---|
 | S70 | `research` | Học viện | P2 | GSD | [S70](screens/S70-research.md) |
 | S71 | `defense` | Phòng thủ (bố cục, hộ vệ, phạm vi tháp) | P3 | GSD | [S71](screens/S71-defense.md) |
-| S72 | `world_map` | Quần đảo | P2 | GSD | [S72](screens/S72-world-map.md) |
+| S72 | `world_map` | Quần đảo | P2 | GSD | [S72](screens/S72-world-map.md), [thiết kế bản đồ](screens/S72-world-map-design.md) |
 | S73 | `alliance` | Liên minh | P3 | GSD | [S73](screens/S73-alliance.md) |
 | S74 | `market` | Chợ | P3 | GSD | [S74](screens/S74-market.md) |
 | S75 | `skin_gallery` | Cảnh quan đảo | P4 | GSD | [S75](screens/S75-skin-gallery.md) |

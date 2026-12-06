@@ -28,7 +28,7 @@ Nguồn cờ: `S:flags` từ `ops.feature_flags` (bootstrap), mặc định theo
 |---|---|---|---|
 | `research` | `research.json` (52 công nghệ: `branch`, `era`, `levels`, `prerequisites`) | `research_state` [ĐX]: `tech_id`, `level`; job `kind = research` | `UI_research_*` |
 | `defense` | `defense_tower_levels.json`, `buildings` | Đội phòng thủ [ĐX] | Theo S71 |
-| `world_map` | `world_regions`, `world_locations`, `world_pois`, `world_routes` | Sương mù đã mở, vị trí đảo nhà [ĐX] | Theo S72; bản đồ tải theo `chunk_size` |
+| `world_map` | `world_regions`, `world_pois`, `world_routes` | `map.region_state` [ĐX]: điểm đã khám phá, `stock`, `next_at`, cờ đang có đoàn | Theo S72; gắn dữ liệu chi tiết ở [thiết kế bản đồ §11](../screens/S72-world-map-design.md#11-dữ-liệu) |
 | `expedition` | `mission_rules.json`, `world_pois` | job `kind = mission` | Theo S72 |
 | `raid` | `pvp_rules.json` | `battles` (loại raid), khiên bảo vệ [ĐX] | Theo S80 |
 | `alliance` | `alliance_rules`, `alliance_projects`, `alliance_bosses` | Bảng liên minh, thành viên, đóng góp [ĐX] | Theo S73 |

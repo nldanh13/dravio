@@ -2,6 +2,8 @@
 
 **Thuộc [khung UX/UI](../README.md).** Luật: D15, D21.26, `mission_rules.json`, `world_regions.json` (REG_001 Quần đảo Mầm Xanh, 4 × 3 chunk 8 ô), `world_pois.json` (24 điểm), `world_routes.json` (26 tuyến). Thao tác: `UI_world_map_select`, `UI_world_map_preview`, `UI_expedition_start`, `UI_expedition_recall`, `UI_expedition_claim`.
 
+Thiết kế chính tấm bản đồ (không gian, vùng cảnh, 3 mức zoom, biểu tượng, sương mù, đoàn, hiệu năng) ở [Thiết kế bản đồ thế giới](S72-world-map-design.md); điều kiện mở còn lệch dữ liệu, xem [§12 ở đó](S72-world-map-design.md#12-điểm-lệch-cần-chốt).
+
 ## 1. Luật hiển thị lấy từ dữ liệu
 | Mục | Giá trị |
 |---|---|

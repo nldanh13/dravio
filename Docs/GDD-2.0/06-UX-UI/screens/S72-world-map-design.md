@@ -1,0 +1,205 @@
+# Thiết kế bản đồ thế giới — Quần đảo Mầm Xanh (P2, đặc tả sâu)
+
+**Thuộc [khung UX/UI](../README.md).** Bổ sung cho [S72 `world_map`](S72-world-map.md): S72 mô tả màn và luồng gửi đoàn, file này mô tả **chính tấm bản đồ**: không gian, vùng cảnh, các mức zoom, biểu tượng, đường đi, sương mù, đoàn đang chạy, đảo người chơi, camera, hiệu năng và dữ liệu. Luật: D15, D11.26–28, D21.26. Dữ liệu: `world_regions.json` (REG_001), `world_pois.json` (24 điểm), `world_routes.json` (26 tuyến), `mission_rules.json`. Wireframe: W77 (toàn vùng), W78 (mặc định), W79 (cận + panel).
+
+## 1. Không gian
+
+| Mục | Giá trị | Nguồn |
+|---|---|---|
+| Vùng | REG_001 "Quần đảo Mầm Xanh" | `world_regions.json` |
+| Lưới | 4 × 3 chunk, mỗi chunk 8 × 8 ô → **32 × 24 ô** | `chunk_size`, `grid_chunks` |
+| Đơn vị | Ô thế giới (`world_tile`); khoảng cách tuyến tính bằng ô | `coordinate_unit` |
+| Gốc tọa độ | (0, 0) góc trên trái; x tăng sang đông, y tăng xuống nam | — |
+| Seed | 20261206 (vị trí phụ ngẫu nhiên của hình trong một điểm) | `seed`, `spawn_policy` |
+
+### 1.1 Hai dải
+Cả 24 điểm trong dữ liệu nằm ở y 2–7, tức hàng chunk đầu tiên. Bản đồ chia thành hai dải:
+
+| Dải | Ô | Nội dung | Ghi chú |
+|---|---|---|---|
+| **Chuỗi đảo** | y 0–7 (chunk hàng 0) | 24 điểm và 26 tuyến, đi từ tây sang đông, cấp mỏ tăng dần | Dùng chung cho mọi người chơi (bản mẫu) |
+| **Biển đảo nhà** | y 8–23 (chunk hàng 1–2) | Đảo của bạn bè và thành viên cùng hội (S88) | **Đề xuất UX.** Máy chủ cấp chỗ (`home_slot_policy`), không phải vị trí thật của tài khoản (D15.39) |
+
+Đảo của chính người chơi luôn hiện ở **Bến Khởi Hành** (POI_019, ô 1,4), là điểm xuất phát của mọi tuyến. Theo `home_slot_policy`, "gốc bản mẫu không phải vị trí riêng thật", nên mọi người chơi đều thấy đảo mình ở cùng chỗ này.
+
+### 1.2 Bốn vùng cảnh (tên là đề xuất)
+
+Mỗi chunk của chuỗi đảo là một vùng cảnh. Màu nền và chất liệu theo [ART_BIBLE §4](../../02-World-Art-Audio/ART_BIBLE.md#4-đảo-và-môi-trường) ("nền cỏ ấm, nước biển trong, đá tròn cạnh"), `art_brief` "nước xanh, bờ đá thấp, năm cụm đảo stylized" và [LORE](../../02-World-Art-Audio/LORE.md) ("sương quanh đảo tan dần" ở Nhà chính 10–18).
+
+| Vùng | Ô x | Nhà chính | Cảnh | Điểm |
+|---|---|---|---|---|
+| Vịnh Khởi Hành | 0–7 | 3 | Bãi cát vàng, rừng non, nước nông xanh ngọc | POI_019, 001–004 |
+| Bờ Đá Trắng | 8–15 | 3–10 | Vách đá trắng, suối, đồi cỏ | POI_020, 005–010 |
+| Cổng Lam | 16–23 | 10–16 | Di tích phủ rêu, sương lam mỏng, mỏ tinh thể phát sáng nhẹ | POI_021, 023, 011–014 |
+| Vực Sương | 24–31 | 18–22 | Núi cao, vực sâu, mây thấp, đảo hội ngộ có cờ nhiều màu | POI_022, 024, 015–018 |
+
+Biển đảo nhà: nước sâu xanh đậm hơn, ít chi tiết, để đảo người chơi nổi lên.
+
+## 2. 24 điểm, khoảng cách và thời gian đi
+
+Khoảng cách là đường ngắn nhất từ Bến Khởi Hành theo 26 tuyến. Thời gian tính bằng `travel_speed_tiles_per_hour`: bay 30 ô/giờ; đoàn không bay dùng thuyền NPC 24 ô/giờ (nhanh hơn đi bộ 18, máy chủ chọn ETA nhỏ nhất). Đây là số cho người thiết kế kiểm tra nhịp chơi; con số người chơi thấy luôn lấy từ `UI_world_map_preview`.
+
+| ID | Tên | Loại | Ô | Nhà chính | Khoảng cách (ô) | Bay (phút) | Thuyền (phút) |
+|---|---|---|---|---|---|---|---|
+| POI_001 | Bãi quả Lộc | resource · food | 3,4 | 3 | 2 | 4 | 5 |
+| POI_002 | Rừng Cành Non | resource · wood | 5,2 | 3 | 4,5 | 9 | 11 |
+| POI_003 | Mỏ đá Vân | resource · stone | 5,6 | 3 | 4,5 | 9 | 11 |
+| POI_004 | Bãi vàng Cát | resource · gold | 7,4 | 3 | 6 | 12 | 15 |
+| POI_005 | Rừng Gió Nhẹ | resource · wood | 9,2 | 4 | 9,2 | 18 | 23 |
+| POI_006 | Bờ đá Nâu | resource · stone | 9,6 | 4 | 9,2 | 18 | 23 |
+| POI_007 | Vườn quả Mây | resource · food | 12,2 | 7 | 12,2 | 24 | 31 |
+| POI_008 | Lòng suối Vàng | resource · gold | 12,6 | 7 | 12,2 | 24 | 31 |
+| POI_009 | Mỏ tinh thể Lam | resource · crystal | 15,3 | 10 | 15,4 | 31 | 38 |
+| POI_010 | Rừng Cổ Vân | resource · wood | 15,7 | 10 | 15,4 | 31 | 38 |
+| POI_011 | Cánh đồng Mộc | resource · food | 18,2 | 13 | 19,6 | 39 | 49 |
+| POI_012 | Vách đá Ngọc | resource · stone | 18,6 | 13 | 19,6 | 39 | 49 |
+| POI_013 | Mỏ vàng Bình Minh | resource · gold | 21,2 | 16 | 22,6 | 45 | 57 |
+| POI_014 | Mỏ tinh thể Sương | resource · crystal | 21,6 | 16 | 22,6 | 45 | 57 |
+| POI_015 | Rừng Bóng Núi | resource · wood | 25,3 | 19 | 30,3 | 61 | 76 |
+| POI_016 | Vách đá Vực | resource · stone | 25,7 | 19 | 32,0 | 64 | 80 |
+| POI_017 | Vườn quả Cổ | resource · food | 28,2 | 22 | 33,5 | 67 | 84 |
+| POI_018 | Mỏ tinh thể Vực Sâu | resource · crystal | 28,6 | 22 | 35,2 | 70 | 88 |
+| POI_019 | Bến Khởi Hành | home_anchor | 1,4 | 3 | 0 | 0 | 0 |
+| POI_020 | Đảo Đá Trắng | npc | 8,4 | 3 | 7 | 14 | 18 |
+| POI_021 | Di tích Cổng Lam | ruin | 16,4 | 10 | 16,8 | 34 | 42 |
+| POI_022 | Đài Quan Sát Cổ | scout | 24,4 | 18 | 28,9 | 58 | 72 |
+| POI_023 | Bãi Góp Sức | community_resource · wood | 20,4 | 13 | 24,9 | 50 | 62 |
+| POI_024 | Đảo Hội Ngộ | meeting | 30,4 | 22 | 36,3 | 73 | 91 |
+
+**Nhận xét cho cân bằng (không đổi số):** mỏ cấp 1 cách bến 4–15 phút, cấp 8 khoảng 1,5 giờ đi một chiều. Với giới hạn làm việc 8 giờ (`max_work_seconds`), chuyến xa nhất vẫn có hơn 5 giờ khai thác.
+
+## 3. Ba mức zoom
+
+Khung tham chiếu 768 × 432 dp. Zoom là liên tục bằng hai ngón; ba mức dưới đây là **ngưỡng đổi cách vẽ** (LOD).
+
+| Mức | Cỡ ô | Thấy được | Hiện | Ẩn |
+|---|---|---|---|---|
+| **Z1 Toàn vùng** (W77) | ≤ 24 dp | Cả 32 × 24 ô | Vùng cảnh tô màu, điểm dạng chấm 12 dp có biểu tượng, tuyến mảnh, sương mù, đảo bạn bè/cùng hội dạng chấm, đoàn dạng chấm | Tên điểm, cấp mỏ, số tồn kho |
+| **Z2 Mặc định** (W78) | 25–72 dp (mặc định 42 dp ≈ 18 × 10 ô) | 1–2 chunk | Marker đầy đủ 40 dp, chip cấp "T{n}", tên điểm, tên vùng, tuyến theo kiểu biển/đất, đoàn có biểu tượng trạng thái | Số tồn kho (chỉ trong panel) |
+| **Z3 Cận** (W79) | > 72 dp | ½ chunk | Như Z2 + vòng tồn kho quanh marker, hình đảo chi tiết, đoàn hiện số rồng | — |
+
+- Mở màn: Z2, căn giữa vào lần xem cuối (lưu `L:`), lần đầu căn giữa Bến Khởi Hành.
+- Chạm đúp: phóng một mức quanh điểm chạm. Nút **＋ / －** 48 dp cho người không dùng được hai ngón.
+- Giới hạn khung: không kéo ra ngoài lưới quá 2 ô; ở Z1 toàn bộ lưới vừa màn.
+- Giảm chuyển động: bỏ quán tính kéo, chuyển zoom tức thời.
+
+## 4. Biểu tượng (marker)
+
+### 4.1 Theo loại điểm
+Hình dạng khác nhau cho từng loại, không chỉ khác màu (D21, UX07).
+
+| Loại (`type`) | Hình nền | Biểu tượng | Cỡ ở Z2 |
+|---|---|---|---|
+| `resource` | Tròn | Biểu tượng tài nguyên của HUD (vàng, thức ăn, gỗ, đá, tinh thể) + chip "T{tier}" góc trên phải | 40 dp, vùng chạm 48 |
+| `home_anchor` | Khiên | ⚓ + chân dung thủ lĩnh nhỏ | 56 dp |
+| `npc` | Lục giác | Đảo có cây | 48 dp |
+| `ruin` | Vòm | Cột đá | 48 dp |
+| `scout` | Tháp | Ống nhòm | 48 dp |
+| `community_resource` | Tròn viền kép | Tài nguyên + hai bàn tay | 48 dp |
+| `meeting` | Cờ đuôi nheo | Lều nhiều màu | 48 dp |
+| Đảo bạn bè / cùng hội | Đảo nhỏ | Chấm xanh lá "Bạn" / cờ hội | 40 dp |
+| Cụm đảo người chơi | Bong bóng | Số đảo | 40 dp |
+
+### 4.2 Trạng thái (phủ lên marker)
+
+| Trạng thái | Điều kiện | Cách vẽ |
+|---|---|---|
+| Khóa | `min_hq` > Nhà chính hoặc `requires_tech` chưa có | Marker xám + ổ khóa nhỏ; chạm: "Mở ở Nhà chính {n}" |
+| Trong sương | Chưa khám phá (§6) | Không vẽ marker; chỉ hình mây |
+| Sẵn sàng | Còn hàng, chưa ai giữ quyền | Marker sáng |
+| Đang có đoàn | Đoàn khác giữ quyền (`exclusive_first_arrival`) | Chấm cam + chữ "Đang có đoàn" trong panel; **không** lộ tên (S72) |
+| Đoàn của tôi | Có đoàn của mình đang tới hoặc đang làm | Viền vàng + biểu tượng đoàn |
+| Cạn | `stock` = 0 | Marker mờ 50% + vòng đếm ngược hồi |
+| Chia chung | `atomic_shared_stock` | Viền kép, thanh tồn kho chung |
+
+Vòng tồn kho (Z3): cung tròn quanh marker, đầy = `stock` tối đa. Số chính xác chỉ ở panel.
+
+### 4.3 Chữ trên bản đồ
+- Tên điểm 14 sp dưới marker. Hai điểm cách nhau ≤ 1,5 ô thì điểm bên trái đưa tên lên trên. Dữ liệu hiện có 2 cặp sát nhau: Bãi vàng Cát (7,4) với Đảo Đá Trắng (8,4) cách 1 ô; Mỏ tinh thể Lam (15,3) với Di tích Cổng Lam (16,4) cách 1,4 ô.
+- Còn chồng chữ thì ẩn tên điểm cấp thấp hơn trước, giữ tên đảo NPC, di tích, đài, đảo hội ngộ.
+- Tên vùng 20 sp đậm, chỉ ở Z2, nằm đầu vùng.
+
+## 5. Tuyến đường
+
+| Kiểu | Điều kiện | Vẽ |
+|---|---|---|
+| Biển (`terrain = sea`) | 15 tuyến | Nét đứt trắng xanh 3 dp, sóng nhỏ hai bên ở Z3 |
+| Đất (`terrain = land`) | 11 tuyến | Nét liền nâu 4 dp |
+| Đang xem trước | Đường do `UI_world_map_preview` trả về | Nét vàng 6 dp, mũi tên chạy theo chiều đi, các đoạn đổi phương tiện có biểu tượng (cánh, sóng, thuyền) |
+| Bị chặn | `ROUTE_BLOCKED` | Nét đỏ + ✕ ở đoạn lỗi |
+
+- Chỉ vẽ tuyến có **cả hai đầu** đã khám phá.
+- Đường vẽ là spline mượt đi qua hai đầu (D15.13); độ dài hiển thị là `distance_tiles`, không đo từ hình vẽ.
+
+## 6. Sương mù
+
+- Theo tài khoản, không reset (D15.06). Mở khi: đoàn tới điểm, do thám thành công (D15.31), hoặc lần đầu đạt `min_hq` của điểm (đề xuất UX: điểm đủ Nhà chính thì thấy hình, nhưng tên và tồn kho chỉ hiện khi đã tới hoặc đã do thám).
+- Cách vẽ: lớp mây trắng xám 80%, mép mềm 1 ô. Vùng chưa đủ Nhà chính có thêm chữ "Mở dần theo Nhà chính" ở Z1.
+- Lúc mở: mây tan từ điểm ra ngoài 800 ms, có âm thanh gió nhẹ; giảm chuyển động thì mờ dần 200 ms.
+- Phần thưởng khám phá lần đầu (D15.32) hiện bằng C-18 sau khi mây tan, một lần cho mỗi điểm.
+- Biển đảo nhà không có sương.
+
+## 7. Đoàn trên bản đồ
+
+| Phần tử | Mô tả |
+|---|---|
+| Biểu tượng đoàn | Chân dung rồng dẫn đầu 32 dp trong vòng tròn màu trạng thái + biểu tượng (⛵ đi, ⛏ làm, ⚠ gặp chuyện, ↩ về) |
+| Vị trí | Client nội suy dọc spline theo `depart_at`, `arrive_at`, cập nhật 2 lần/giây; vị trí thật chỉ lấy từ máy chủ khi đổi trạng thái |
+| Ở Z1 | Chấm 8 dp màu trạng thái |
+| Dải đoàn (dưới trái) | Một chip 56 dp cho mỗi ô đoàn đã mở (`slots_by_hq`); ô trống "＋ Đoàn trống" mở màn chuẩn bị |
+| Chạm biểu tượng đoàn | Mở panel đoàn (S72 §4) |
+| Đoàn của người khác | Không vẽ (D15.05) |
+
+## 8. Đảo người chơi
+
+Ở biển đảo nhà chỉ có đảo của bạn bè và người cùng hội, theo quyền riêng tư (D15.39, [S87 §1](S87-island-visit.md#1-s88-map_island_card--chạm-một-đảo-trên-bản-đồ-quần-đảo)). Từ 4 đảo trở lên gần nhau ở Z1 thì gom thành bong bóng số. Đảo người lạ không hiện. Không có tuyến khai thác tới đảo người chơi; tuyến tới đảo chỉ dành cho đoàn dịch vụ ở P3.
+
+## 9. Điều khiển và lối vào
+
+| Điều khiển | Vị trí | Tác dụng |
+|---|---|---|
+| ← / × | Thanh trên | Về đảo |
+| **Lọc** | Thanh trên phải | Tài nguyên theo loại · NPC · Di tích · Đoàn của tôi · Đảo bạn bè (D15.40). Lọc chỉ làm mờ marker khác, không ẩn tuyến |
+| ⚓ Về bến | Cột phải | Căn giữa Bến Khởi Hành |
+| ＋ / － | Cột phải | Đổi một mức zoom |
+| Dải đoàn | Dưới trái | §7 |
+
+Điểm vào sâu: `world_map?poi=POI_xxx` (căn giữa và mở panel), `world_map?mission=<id>` (căn theo đoàn), `world_map?friend=<player_ref>` (căn theo đảo bạn bè).
+
+## 10. Hiệu năng
+
+| Mục | Quy tắc | Nguồn |
+|---|---|---|
+| Tải theo chunk | Chỉ tải chunk trong khung nhìn + 1 chunk viền; bỏ chunk xa khi bộ nhớ thấp | D15.02, D15.43 |
+| Nền | Mỗi chunk một ảnh vẽ sẵn 1024 × 1024 (2.5D stylized), 2 mức chi tiết; không dựng 3D | D15.05 |
+| Marker | Tối đa 60 trên màn; tái dùng (pool); ngoài khung không cập nhật | D15.43 |
+| Dữ liệu điểm | Chỉ tải lại điểm đã đổi (`stock`, `next_at`) qua delta; không tick theo giây | D15.33 |
+| Đảo người chơi | Phân trang theo chunk | D15.46 |
+| Nội suy đoàn | 2 Hz; tắt khi app ở nền | — |
+
+## 11. Dữ liệu
+
+| Nguồn | Nội dung |
+|---|---|
+| `C:world_regions`, `C:world_pois`, `C:world_routes` | Lưới, điểm, tuyến (tĩnh theo `config_version`) |
+| `S:map.region_state(region_id)` (đề xuất) | Điểm đã khám phá, `stock` và `next_at` của điểm đã khám phá, điểm đang có đoàn (chỉ cờ, không tên) |
+| `S:jobs(kind = mission)` + `missions` | Đoàn của mình: `state`, `path[]`, `depart_at`, `arrive_at`, `cargo` |
+| `S:map.islands_in_view(chunk_ids)` | Đảo bạn bè/cùng hội (S87 §3) |
+| `L:world_map.last_view` | Tâm và zoom lần xem cuối |
+
+Mất mạng: bản đồ chỉ đọc với dữ liệu cũ, nút **Gửi đoàn** khóa "Chờ mạng"; không xếp lệnh chờ để tự gửi khi có mạng (D15.35).
+
+## 12. Điểm lệch cần chốt
+
+1. **Điều kiện mở bản đồ:** S72 ghi "Nhà chính 3 + công trình Bến viễn chinh (BLD_015)", nhưng `buildings.json` cho BLD_015 mở ở Nhà chính 5 còn `mission_rules.json` ghi `entry_hq = 3` và `require_bench_building = false`. Đề xuất theo GameData: mở bản đồ ở Nhà chính 3, không cần BLD_015; BLD_015 chỉ là công trình trang trí hoặc tăng ô đoàn khi GDD chốt.
+2. **Biển đảo nhà** (y 8–23) là đề xuất UX vì dữ liệu chưa dùng hai hàng chunk này.
+3. **Tên bốn vùng cảnh** là đề xuất, cần duyệt cùng LORE.
+
+## 13. Chấp nhận
+
+1. 24 điểm và 26 tuyến vẽ đúng tọa độ và kiểu địa hình trong GameData; không điểm nào nằm ngoài lưới 32 × 24.
+2. Marker phân biệt được bằng hình khi bật chế độ mù màu và thang xám.
+3. Điểm trong sương không lộ tên, loại hay tồn kho.
+4. Không vẽ đoàn và đảo của người lạ.
+5. Ở Z2 không có hai tên điểm chồng nhau với dữ liệu hiện tại.
+6. Kéo và zoom giữ 30 khung hình/giây trên máy hạng thấp với 60 marker.
