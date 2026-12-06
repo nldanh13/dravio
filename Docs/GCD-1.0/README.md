@@ -99,3 +99,8 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ## GCD 1.8 — rà soát giá và Nhà trị thương
 
 [COST-REVIEW-1.8](COST-REVIEW-1.8.md) · [Catalog ứng viên](../../GameData/GCD-1.0/economy_cost_review.json) · [Mô phỏng 365 ngày](../../GameData/GCD-1.0/simulate-cost-review-365.mjs). Profile riêng disabled, 24 giá HQ, 376 công trình, 110 cấp research, 490 cấp gear, 41 recipe, 210 evolution và 25 cấp Nhà trị thương; không đổi bảng gốc, chưa triển khai.
+
+
+## GCD 1.9 — chế tạo, thức ăn và nghiên cứu
+
+[CRAFT-FOOD-RESEARCH-1.9](CRAFT-FOOD-RESEARCH-1.9.md) · [Catalog](../../GameData/GCD-1.0/craft_food_research_review.json) · [Validator](../../GameData/GCD-1.0/validate-craft-food-research.mjs). 41 recipe, 115 quote nâng rarity, 27 mức duy trì, 64 cấp XP, 25 ngân sách HQ, 15 quote mua food, 110 cấp nghiên cứu. Profile extension tắt, không chồng giá 1.8; giữ D11.45 và era enhancement.
