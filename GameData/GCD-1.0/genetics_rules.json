@@ -181,6 +181,8 @@
   "proposal_notes": [
    "Dedup shared secondary and tie order are implementation proposals; need approved exact handling.",
    "Mutation is event-based; probability combination and rare special genes still require review."
-  ]
+  ],
+  "special_gene_rule_id": "GEN_ANCIENT",
+  "special_gene_catalog": "lineage_rules.json"
  }
 }

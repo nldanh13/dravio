@@ -14,7 +14,10 @@
    "seconds": 0,
    "builders": 0,
    "obstacle_cell_cap": 30,
-   "source": "D03-Detail"
+   "source": "D03-Detail",
+   "previous_expansion_id": null,
+   "grant_on_hq_unlock": true,
+   "apply_grid_on": "completed_claim"
   },
   {
    "id": "EXP_002",
@@ -31,7 +34,10 @@
    "seconds": 1800,
    "builders": 1,
    "obstacle_cell_cap": 48,
-   "source": "D03-Detail"
+   "source": "D03-Detail",
+   "previous_expansion_id": "EXP_001",
+   "grant_on_hq_unlock": false,
+   "apply_grid_on": "completed_claim"
   },
   {
    "id": "EXP_003",
@@ -49,7 +55,10 @@
    "seconds": 14400,
    "builders": 1,
    "obstacle_cell_cap": 69,
-   "source": "D03-Detail"
+   "source": "D03-Detail",
+   "previous_expansion_id": "EXP_002",
+   "grant_on_hq_unlock": false,
+   "apply_grid_on": "completed_claim"
   },
   {
    "id": "EXP_004",
@@ -67,7 +76,10 @@
    "seconds": 43200,
    "builders": 1,
    "obstacle_cell_cap": 94,
-   "source": "D03-Detail"
+   "source": "D03-Detail",
+   "previous_expansion_id": "EXP_003",
+   "grant_on_hq_unlock": false,
+   "apply_grid_on": "completed_claim"
   },
   {
    "id": "EXP_005",
@@ -85,7 +97,10 @@
    "seconds": 86400,
    "builders": 1,
    "obstacle_cell_cap": 122,
-   "source": "D03-Detail"
+   "source": "D03-Detail",
+   "previous_expansion_id": "EXP_004",
+   "grant_on_hq_unlock": false,
+   "apply_grid_on": "completed_claim"
   }
  ]
 }

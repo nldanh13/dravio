@@ -1267,7 +1267,7 @@
   },
   {
    "id": "ITM_087",
-   "name_vi": "Sữa rồng",
+   "name_vi": "Xúc tác tăng trưởng",
    "kind": "growth_speedup",
    "value": 1800,
    "unit": "seconds",
@@ -1280,8 +1280,12 @@
    ],
    "consumption": {
     "target": "growing_dragon",
-    "max_growth_reduction_fraction": 0.5,
-    "cannot_skip_stage": true
+    "reduce_remaining_base_seconds": 1800,
+    "total_stage_reduction_max_fraction": 0.5,
+    "cannot_skip_stage": true,
+    "changes_hunger": false,
+    "changes_xp": false,
+    "never_auto_feed": true
    }
   },
   {

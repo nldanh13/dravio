@@ -51,7 +51,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wood",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -70,7 +69,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_032",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_003",
@@ -112,7 +116,7 @@
    "feature": "P1",
    "asset_id": "ART_033",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_004",
@@ -162,7 +166,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wood",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -181,7 +184,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_035",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_006",
@@ -223,7 +231,7 @@
    "feature": "P1",
    "asset_id": "ART_036",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_007",
@@ -273,7 +281,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wood",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -292,7 +299,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_038",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_009",
@@ -334,7 +346,7 @@
    "feature": "P1",
    "asset_id": "ART_039",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_010",
@@ -384,7 +396,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wood",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -403,7 +414,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_041",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_012",
@@ -445,7 +461,7 @@
    "feature": "P1",
    "asset_id": "ART_042",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_013",
@@ -495,7 +511,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wind",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -514,7 +529,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_044",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_015",
@@ -556,7 +576,7 @@
    "feature": "P1",
    "asset_id": "ART_045",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_016",
@@ -606,7 +626,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wind",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -625,7 +644,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_047",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_018",
@@ -667,7 +691,7 @@
    "feature": "P1",
    "asset_id": "ART_048",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_019",
@@ -717,7 +741,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "dark",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -736,7 +759,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_050",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_021",
@@ -778,7 +806,7 @@
    "feature": "P1",
    "asset_id": "ART_051",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_022",
@@ -828,7 +856,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "dark",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -847,7 +874,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_053",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_024",
@@ -889,7 +921,7 @@
    "feature": "P1",
    "asset_id": "ART_054",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_025",
@@ -939,7 +971,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wood",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -958,7 +989,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_056",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_027",
@@ -1000,7 +1036,7 @@
    "feature": "P1",
    "asset_id": "ART_057",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_028",
@@ -1050,7 +1086,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wood",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -1069,7 +1104,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_059",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_030",
@@ -1111,7 +1151,7 @@
    "feature": "P1",
    "asset_id": "ART_060",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_031",
@@ -1161,7 +1201,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "fire",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -1180,7 +1219,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_062",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_033",
@@ -1222,7 +1266,7 @@
    "feature": "P1",
    "asset_id": "ART_063",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_034",
@@ -1272,7 +1316,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "fire",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -1291,7 +1334,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_065",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_036",
@@ -1333,7 +1381,7 @@
    "feature": "P1",
    "asset_id": "ART_066",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_037",
@@ -1383,7 +1431,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wind",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -1402,7 +1449,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_068",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_039",
@@ -1444,7 +1496,7 @@
    "feature": "P1",
    "asset_id": "ART_069",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_040",
@@ -1494,7 +1546,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wind",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -1513,7 +1564,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_071",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_042",
@@ -1555,7 +1611,7 @@
    "feature": "P1",
    "asset_id": "ART_072",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_043",
@@ -1605,7 +1661,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "lightning",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -1624,7 +1679,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_074",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_045",
@@ -1666,7 +1726,7 @@
    "feature": "P1",
    "asset_id": "ART_075",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_046",
@@ -1716,7 +1776,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "lightning",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -1735,7 +1794,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_077",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_048",
@@ -1777,7 +1841,7 @@
    "feature": "P1",
    "asset_id": "ART_078",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_049",
@@ -1827,7 +1891,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "light",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -1846,7 +1909,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_080",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_051",
@@ -1888,7 +1956,7 @@
    "feature": "P1",
    "asset_id": "ART_081",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_052",
@@ -1938,7 +2006,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "light",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -1957,7 +2024,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_083",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_054",
@@ -1999,7 +2071,7 @@
    "feature": "P1",
    "asset_id": "ART_084",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_055",
@@ -2049,7 +2121,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "dark",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -2068,7 +2139,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_086",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_057",
@@ -2110,7 +2186,7 @@
    "feature": "P1",
    "asset_id": "ART_087",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_058",
@@ -2160,7 +2236,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "dark",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -2179,7 +2254,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_089",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_060",
@@ -2221,7 +2301,7 @@
    "feature": "P1",
    "asset_id": "ART_090",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_061",
@@ -2271,7 +2351,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "earth",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -2290,7 +2369,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_092",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_063",
@@ -2332,7 +2416,7 @@
    "feature": "P1",
    "asset_id": "ART_093",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_064",
@@ -2382,7 +2466,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "earth",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -2401,7 +2484,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_095",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_066",
@@ -2443,7 +2531,7 @@
    "feature": "P1",
    "asset_id": "ART_096",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_067",
@@ -2493,7 +2581,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "earth",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -2512,7 +2599,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_098",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_069",
@@ -2554,7 +2646,7 @@
    "feature": "P1",
    "asset_id": "ART_099",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_070",
@@ -2604,7 +2696,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "earth",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -2623,7 +2714,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_101",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_072",
@@ -2665,7 +2761,7 @@
    "feature": "P1",
    "asset_id": "ART_102",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_073",
@@ -2715,7 +2811,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "fire",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -2734,7 +2829,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_104",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_075",
@@ -2776,7 +2876,7 @@
    "feature": "P1",
    "asset_id": "ART_105",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_076",
@@ -2826,7 +2926,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "fire",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -2845,7 +2944,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_107",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_078",
@@ -2887,7 +2991,7 @@
    "feature": "P1",
    "asset_id": "ART_108",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_079",
@@ -2937,7 +3041,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "earth",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -2956,7 +3059,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_110",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_081",
@@ -2998,7 +3106,7 @@
    "feature": "P1",
    "asset_id": "ART_111",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_082",
@@ -3048,7 +3156,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "earth",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -3067,7 +3174,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_113",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_084",
@@ -3109,7 +3221,7 @@
    "feature": "P1",
    "asset_id": "ART_114",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_085",
@@ -3159,7 +3271,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "ice",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -3178,7 +3289,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_116",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_087",
@@ -3220,7 +3336,7 @@
    "feature": "P1",
    "asset_id": "ART_117",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_088",
@@ -3270,7 +3386,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "ice",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -3289,7 +3404,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_119",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_090",
@@ -3331,7 +3451,7 @@
    "feature": "P1",
    "asset_id": "ART_120",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_091",
@@ -3381,7 +3501,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "water",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -3400,7 +3519,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_122",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_093",
@@ -3442,7 +3566,7 @@
    "feature": "P1",
    "asset_id": "ART_123",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_094",
@@ -3492,7 +3616,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "water",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -3511,7 +3634,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_125",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_096",
@@ -3553,7 +3681,7 @@
    "feature": "P1",
    "asset_id": "ART_126",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_097",
@@ -3603,7 +3731,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wind",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -3622,7 +3749,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_128",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_099",
@@ -3664,7 +3796,7 @@
    "feature": "P1",
    "asset_id": "ART_129",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_100",
@@ -3714,7 +3846,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wind",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -3733,7 +3864,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_131",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_102",
@@ -3775,7 +3911,7 @@
    "feature": "P1",
    "asset_id": "ART_132",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_103",
@@ -3825,7 +3961,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "lightning",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -3844,7 +3979,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_134",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_105",
@@ -3886,7 +4026,7 @@
    "feature": "P1",
    "asset_id": "ART_135",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_106",
@@ -3936,7 +4076,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "lightning",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -3955,7 +4094,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_137",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_108",
@@ -3997,7 +4141,7 @@
    "feature": "P1",
    "asset_id": "ART_138",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_109",
@@ -4047,7 +4191,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "light",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -4066,7 +4209,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_140",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_111",
@@ -4108,7 +4256,7 @@
    "feature": "P1",
    "asset_id": "ART_141",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_112",
@@ -4158,7 +4306,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "light",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -4177,7 +4324,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_143",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_114",
@@ -4219,7 +4371,7 @@
    "feature": "P1",
    "asset_id": "ART_144",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_115",
@@ -4269,7 +4421,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "dark",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -4288,7 +4439,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_146",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_117",
@@ -4330,7 +4486,7 @@
    "feature": "P1",
    "asset_id": "ART_147",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_118",
@@ -4380,7 +4536,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "dark",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -4399,7 +4554,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_149",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_120",
@@ -4441,7 +4601,7 @@
    "feature": "P1",
    "asset_id": "ART_150",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_121",
@@ -4491,7 +4651,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wind",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -4510,7 +4669,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_152",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_123",
@@ -4552,7 +4716,7 @@
    "feature": "P1",
    "asset_id": "ART_153",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_124",
@@ -4602,7 +4766,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wind",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -4621,7 +4784,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_155",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_126",
@@ -4663,7 +4831,7 @@
    "feature": "P1",
    "asset_id": "ART_156",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_127",
@@ -4713,7 +4881,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "ice",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -4732,7 +4899,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_158",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_129",
@@ -4774,7 +4946,7 @@
    "feature": "P1",
    "asset_id": "ART_159",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_130",
@@ -4824,7 +4996,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "ice",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -4843,7 +5014,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_161",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_132",
@@ -4885,7 +5061,7 @@
    "feature": "P1",
    "asset_id": "ART_162",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_133",
@@ -4935,7 +5111,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "lightning",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -4954,7 +5129,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_164",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_135",
@@ -4996,7 +5176,7 @@
    "feature": "P1",
    "asset_id": "ART_165",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_136",
@@ -5046,7 +5226,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "lightning",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -5065,7 +5244,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_167",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_138",
@@ -5107,7 +5291,7 @@
    "feature": "P1",
    "asset_id": "ART_168",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_139",
@@ -5157,7 +5341,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "light",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -5176,7 +5359,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_170",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_141",
@@ -5218,7 +5406,7 @@
    "feature": "P1",
    "asset_id": "ART_171",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_142",
@@ -5268,7 +5456,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "light",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -5287,7 +5474,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_173",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_144",
@@ -5329,7 +5521,7 @@
    "feature": "P1",
    "asset_id": "ART_174",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_145",
@@ -5379,7 +5571,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "ice",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -5398,7 +5589,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_176",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_147",
@@ -5440,7 +5636,7 @@
    "feature": "P1",
    "asset_id": "ART_177",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_148",
@@ -5490,7 +5686,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "ice",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -5509,7 +5704,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_179",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_150",
@@ -5551,7 +5751,7 @@
    "feature": "P1",
    "asset_id": "ART_180",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_151",
@@ -5601,7 +5801,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "water",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -5620,7 +5819,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_182",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_153",
@@ -5662,7 +5866,7 @@
    "feature": "P1",
    "asset_id": "ART_183",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_154",
@@ -5712,7 +5916,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "water",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -5731,7 +5934,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_185",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_156",
@@ -5773,7 +5981,7 @@
    "feature": "P1",
    "asset_id": "ART_186",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_157",
@@ -5823,7 +6031,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wood",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -5842,7 +6049,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_188",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_159",
@@ -5884,7 +6096,7 @@
    "feature": "P1",
    "asset_id": "ART_189",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_160",
@@ -5934,7 +6146,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "wood",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -5953,7 +6164,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_191",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_162",
@@ -5995,7 +6211,7 @@
    "feature": "P1",
    "asset_id": "ART_192",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_163",
@@ -6045,7 +6261,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "water",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -6064,7 +6279,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_194",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_165",
@@ -6106,7 +6326,7 @@
    "feature": "P1",
    "asset_id": "ART_195",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_166",
@@ -6156,7 +6376,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "water",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -6175,7 +6394,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_197",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_168",
@@ -6217,7 +6441,7 @@
    "feature": "P1",
    "asset_id": "ART_198",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_169",
@@ -6267,7 +6491,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "ice",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -6286,7 +6509,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_200",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_171",
@@ -6328,7 +6556,7 @@
    "feature": "P1",
    "asset_id": "ART_201",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_172",
@@ -6378,7 +6606,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "ice",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -6397,7 +6624,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_203",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_174",
@@ -6439,7 +6671,7 @@
    "feature": "P1",
    "asset_id": "ART_204",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_175",
@@ -6489,7 +6721,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "dark",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -6508,7 +6739,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_206",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_177",
@@ -6550,7 +6786,7 @@
    "feature": "P1",
    "asset_id": "ART_207",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_178",
@@ -6600,7 +6836,6 @@
    "required_age": "adult",
    "required_gene": null,
    "required_skill_level": 3,
-   "required_primary_element": "dark",
    "cost": {
     "food": 12000,
     "gold": 6000,
@@ -6619,7 +6854,12 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_209",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "element_policy": {
+    "requirement": "any_valid_owned_primary",
+    "preserve_primary": true,
+    "preserve_secondary": true
+   }
   },
   {
    "id": "EVO_180",
@@ -6661,7 +6901,7 @@
    "feature": "P1",
    "asset_id": "ART_210",
    "level_cap_bonus": 2,
-   "required_lineage_or_special_gene": true
+   "lineage_rule_id": "LINEAGE_E3"
   },
   {
    "id": "EVO_181",
@@ -6699,12 +6939,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -6715,7 +6949,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_211",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_182",
@@ -6753,12 +7005,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -6769,7 +7015,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_212",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_183",
@@ -6807,12 +7071,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -6823,7 +7081,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_213",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_184",
@@ -6861,12 +7137,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -6877,7 +7147,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_214",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_185",
@@ -6915,12 +7203,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -6931,7 +7213,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_215",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_186",
@@ -6969,12 +7269,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -6985,7 +7279,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_216",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_187",
@@ -7023,12 +7335,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7039,7 +7345,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_217",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_188",
@@ -7077,12 +7401,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7093,7 +7411,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_218",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_189",
@@ -7131,12 +7467,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7147,7 +7477,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_219",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_190",
@@ -7185,12 +7533,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7201,7 +7543,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_220",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_191",
@@ -7239,12 +7599,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7255,7 +7609,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_221",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_192",
@@ -7293,12 +7665,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7309,7 +7675,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_222",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_193",
@@ -7347,12 +7731,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7363,7 +7741,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_223",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_194",
@@ -7401,12 +7797,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7417,7 +7807,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_224",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_195",
@@ -7455,12 +7863,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7471,7 +7873,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_225",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_196",
@@ -7509,12 +7929,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7525,7 +7939,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_226",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_197",
@@ -7563,12 +7995,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7579,7 +8005,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_227",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_198",
@@ -7617,12 +8061,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7633,7 +8071,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_228",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_199",
@@ -7671,12 +8127,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7687,7 +8137,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_229",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_200",
@@ -7725,12 +8193,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7741,7 +8203,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_230",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_201",
@@ -7779,12 +8259,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7795,7 +8269,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_231",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_202",
@@ -7833,12 +8325,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7849,7 +8335,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_232",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_203",
@@ -7887,12 +8391,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7903,7 +8401,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_233",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_204",
@@ -7941,12 +8457,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -7957,7 +8467,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_234",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_205",
@@ -7995,12 +8523,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -8011,7 +8533,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_235",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_206",
@@ -8049,12 +8589,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -8065,7 +8599,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_236",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_207",
@@ -8103,12 +8655,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -8119,7 +8665,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_237",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_208",
@@ -8157,12 +8721,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -8173,7 +8731,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_238",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_209",
@@ -8211,12 +8787,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -8227,7 +8797,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_239",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   },
   {
    "id": "EVO_210",
@@ -8265,12 +8853,6 @@
    "pity_increment_pp": 10,
    "max_failures": 6,
    "consume_evolution_attempt_on_success_only": true,
-   "rarity_increase": 1,
-   "rarity_max": "Mythic",
-   "primordial_exception": {
-    "parent_rarity": "Mythic",
-    "required_ancient_lineage": true
-   },
    "stat_bonus_pct": {
     "hp": 10,
     "atk": 10,
@@ -8281,7 +8863,25 @@
    "preserve_learned_skills": true,
    "feature": "P1",
    "asset_id": "ART_240",
-   "level_cap_bonus": 2
+   "level_cap_bonus": 2,
+   "ordinary_ex_once_per_dragon": true,
+   "rarity_transition": {
+    "from": [
+     "Common",
+     "Uncommon",
+     "Rare",
+     "Epic",
+     "Legendary",
+     "Mythic"
+    ],
+    "increment": 1,
+    "max": "Mythic",
+    "primordial_if": {
+     "input_rarity": "Mythic",
+     "lineage_rule_id": "LINEAGE_PRIMORDIAL"
+    }
+   },
+   "special_refinement_rule_id": "EX_PRIMORDIAL_REFINE"
   }
  ]
 }

@@ -19,7 +19,12 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P1"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P1",
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_002_UP",
@@ -38,7 +43,12 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P1"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P1",
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_003_UP",
@@ -56,7 +66,12 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P1"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P1",
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_004_UP",
@@ -74,7 +89,12 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P1"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P1",
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_005_UP",
@@ -93,7 +113,12 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P1"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P1",
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_006_UP",
@@ -111,7 +136,12 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P1"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P1",
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_007_UP",
@@ -129,7 +159,12 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P1"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P1",
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_008_UP",
@@ -148,7 +183,12 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P1"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P1",
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_009_UP",
@@ -166,7 +206,12 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P1"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P1",
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_010_UP",
@@ -184,7 +229,12 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P1"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P1",
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_011_UP",
@@ -202,7 +252,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_012_UP",
@@ -221,7 +275,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_013_UP",
@@ -239,7 +297,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_014_UP",
@@ -257,7 +319,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_015_UP",
@@ -276,7 +342,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_016_UP",
@@ -294,7 +364,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_017_UP",
@@ -312,7 +386,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_018_UP",
@@ -331,7 +409,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_019_UP",
@@ -349,7 +431,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_020_UP",
@@ -367,7 +453,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_021_UP",
@@ -385,7 +475,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_022_UP",
@@ -404,7 +498,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_023_UP",
@@ -422,7 +520,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_024_UP",
@@ -440,7 +542,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_025_UP",
@@ -459,7 +565,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_026_UP",
@@ -477,7 +587,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_027_UP",
@@ -495,7 +609,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_028_UP",
@@ -514,7 +632,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_029_UP",
@@ -532,7 +654,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_030_UP",
@@ -550,7 +676,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_031_UP",
@@ -566,7 +696,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_032_UP",
@@ -582,7 +716,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_033_UP",
@@ -598,7 +736,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_034_UP",
@@ -614,7 +756,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_035_UP",
@@ -630,7 +776,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_036_UP",
@@ -646,7 +796,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_037_UP",
@@ -662,7 +816,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_038_UP",
@@ -678,7 +836,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_039_UP",
@@ -694,7 +856,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_040_UP",
@@ -710,7 +876,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_041_UP",
@@ -726,7 +896,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_042_UP",
@@ -742,7 +916,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_043_UP",
@@ -758,7 +936,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_044_UP",
@@ -774,7 +956,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_045_UP",
@@ -790,7 +976,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   },
   {
    "id": "GEA_046_UP",
@@ -806,7 +996,11 @@
    "preserve_max_enhance": true,
    "return_socketed_gems": true,
    "consumed_other_instances": 2,
-   "feature": "P2"
+   "feature": "P2",
+   "required_feature_ids": [
+    "P2"
+   ],
+   "enforce_output_feature_on_commit": true
   }
  ]
 }

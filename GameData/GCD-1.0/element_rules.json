@@ -100,6 +100,23 @@
     "value": 1.2,
     "consume_status": true
    }
-  ]
+  ],
+  "mastery_individual_cap": {
+   "base": 6,
+   "add_per_successful_evolution": 1,
+   "max": 10
+  },
+  "mastery_xp_per_battle": {
+   "win": 10,
+   "loss": 4,
+   "only_participating_elements": true
+  },
+  "mastery_inherit": false,
+  "mastery_bank_at_cap": false,
+  "memory": {
+   "lost_element": "max(existing_memory,floor(current_exp*0.5))",
+   "regain": "restore memory clamped to current cap",
+   "cannot_use_hidden_elements": true
+  }
  }
 }

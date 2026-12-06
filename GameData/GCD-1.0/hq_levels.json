@@ -6,7 +6,6 @@
   {
    "id": 1,
    "era": 1,
-   "grid": 32,
    "dragon_cap": 4,
    "next_upgrade": {
     "cost": {
@@ -17,12 +16,13 @@
     },
     "seconds": 300,
     "source": "NUMBERS_BASELINE"
-   }
+   },
+   "max_unlock_grid": 32,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 2,
    "era": 1,
-   "grid": 32,
    "dragon_cap": 4,
    "next_upgrade": {
     "cost": {
@@ -33,12 +33,13 @@
     },
     "seconds": 600,
     "source": "NUMBERS_BASELINE"
-   }
+   },
+   "max_unlock_grid": 32,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 3,
    "era": 1,
-   "grid": 32,
    "dragon_cap": 6,
    "next_upgrade": {
     "cost": {
@@ -49,12 +50,13 @@
     },
     "seconds": 900,
     "source": "NUMBERS_BASELINE"
-   }
+   },
+   "max_unlock_grid": 32,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 4,
    "era": 1,
-   "grid": 32,
    "dragon_cap": 6,
    "next_upgrade": {
     "cost": {
@@ -65,12 +67,13 @@
     },
     "seconds": 1800,
     "source": "NUMBERS_BASELINE"
-   }
+   },
+   "max_unlock_grid": 32,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 5,
    "era": 2,
-   "grid": 40,
    "dragon_cap": 10,
    "next_upgrade": {
     "cost": {
@@ -81,12 +84,13 @@
     },
     "seconds": 3600,
     "source": "NUMBERS_BASELINE"
-   }
+   },
+   "max_unlock_grid": 40,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 6,
    "era": 2,
-   "grid": 40,
    "dragon_cap": 10,
    "next_upgrade": {
     "cost": {
@@ -97,12 +101,13 @@
     },
     "seconds": 7200,
     "source": "NUMBERS_BASELINE"
-   }
+   },
+   "max_unlock_grid": 40,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 7,
    "era": 2,
-   "grid": 40,
    "dragon_cap": 10,
    "next_upgrade": {
     "cost": {
@@ -113,12 +118,13 @@
     },
     "seconds": 14400,
     "source": "NUMBERS_BASELINE"
-   }
+   },
+   "max_unlock_grid": 40,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 8,
    "era": 2,
-   "grid": 40,
    "dragon_cap": 13,
    "next_upgrade": {
     "cost": {
@@ -129,12 +135,13 @@
     },
     "seconds": 21600,
     "source": "NUMBERS_BASELINE"
-   }
+   },
+   "max_unlock_grid": 40,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 9,
    "era": 2,
-   "grid": 40,
    "dragon_cap": 13,
    "next_upgrade": {
     "cost": {
@@ -145,12 +152,13 @@
     },
     "seconds": 28800,
     "source": "NUMBERS_BASELINE"
-   }
+   },
+   "max_unlock_grid": 40,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 10,
    "era": 3,
-   "grid": 48,
    "dragon_cap": 16,
    "next_upgrade": {
     "cost": {
@@ -161,12 +169,13 @@
     },
     "seconds": 86400,
     "source": "NUMBERS_BASELINE"
-   }
+   },
+   "max_unlock_grid": 48,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 11,
    "era": 3,
-   "grid": 48,
    "dragon_cap": 16,
    "next_upgrade": {
     "cost": {
@@ -177,12 +186,13 @@
     },
     "seconds": 172800,
     "source": "NUMBERS_BASELINE"
-   }
+   },
+   "max_unlock_grid": 48,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 12,
    "era": 3,
-   "grid": 48,
    "dragon_cap": 16,
    "next_upgrade": {
     "cost": {
@@ -193,12 +203,13 @@
     },
     "seconds": 259200,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 48,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 13,
    "era": 3,
-   "grid": 48,
    "dragon_cap": 20,
    "next_upgrade": {
     "cost": {
@@ -209,12 +220,13 @@
     },
     "seconds": 345600,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 48,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 14,
    "era": 3,
-   "grid": 48,
    "dragon_cap": 20,
    "next_upgrade": {
     "cost": {
@@ -225,12 +237,13 @@
     },
     "seconds": 432000,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 48,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 15,
    "era": 3,
-   "grid": 48,
    "dragon_cap": 23,
    "next_upgrade": {
     "cost": {
@@ -241,12 +254,13 @@
     },
     "seconds": 518400,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 48,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 16,
    "era": 3,
-   "grid": 48,
    "dragon_cap": 23,
    "next_upgrade": {
     "cost": {
@@ -257,12 +271,13 @@
     },
     "seconds": 604800,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 48,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 17,
    "era": 3,
-   "grid": 48,
    "dragon_cap": 23,
    "next_upgrade": {
     "cost": {
@@ -273,12 +288,13 @@
     },
     "seconds": 691200,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 48,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 18,
    "era": 4,
-   "grid": 56,
    "dragon_cap": 28,
    "next_upgrade": {
     "cost": {
@@ -289,12 +305,13 @@
     },
     "seconds": 1209600,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 56,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 19,
    "era": 4,
-   "grid": 56,
    "dragon_cap": 28,
    "next_upgrade": {
     "cost": {
@@ -305,12 +322,13 @@
     },
     "seconds": 1382400,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 56,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 20,
    "era": 4,
-   "grid": 56,
    "dragon_cap": 31,
    "next_upgrade": {
     "cost": {
@@ -321,12 +339,13 @@
     },
     "seconds": 1555200,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 56,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 21,
    "era": 4,
-   "grid": 56,
    "dragon_cap": 31,
    "next_upgrade": {
     "cost": {
@@ -337,12 +356,13 @@
     },
     "seconds": 1728000,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 56,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 22,
    "era": 4,
-   "grid": 56,
    "dragon_cap": 31,
    "next_upgrade": {
     "cost": {
@@ -353,12 +373,13 @@
     },
     "seconds": 1900800,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 56,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 23,
    "era": 4,
-   "grid": 56,
    "dragon_cap": 35,
    "next_upgrade": {
     "cost": {
@@ -369,12 +390,13 @@
     },
     "seconds": 2073600,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 56,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 24,
    "era": 4,
-   "grid": 56,
    "dragon_cap": 35,
    "next_upgrade": {
     "cost": {
@@ -385,14 +407,17 @@
     },
     "seconds": 2592000,
     "source": "DIR.10 proposal materialized in baseline"
-   }
+   },
+   "max_unlock_grid": 56,
+   "grid_requires_completed_expansion": true
   },
   {
    "id": 25,
    "era": 5,
-   "grid": 64,
    "dragon_cap": 40,
-   "next_upgrade": null
+   "next_upgrade": null,
+   "max_unlock_grid": 64,
+   "grid_requires_completed_expansion": true
   }
  ]
 }

@@ -63,23 +63,14 @@
    "reward_per_task_claim_once": true,
    "incomplete_tasks_expire": true,
    "completed_unclaimed_to_inbox": true,
-   "feature_gate": "only_unlocked_actions"
+   "feature_gate": "only_unlocked_actions",
+   "claim_all_id": "DAILY_COMPLETE_3",
+   "entitlement_key": "uid:DAILY:utc_day_id:task_or_milestone_id"
   },
   {
    "id": "WEEKLY",
    "feature": "P1",
    "reset": "UTC Monday",
-   "trigger": "daily_complete",
-   "threshold": 5,
-   "reward": {
-    "items": [
-     {
-      "id": "ITM_001",
-      "qty": 5
-     }
-    ]
-   },
-   "claim_once_per_reset": true,
    "milestones": [
     {
      "trigger": "daily_complete",
@@ -91,14 +82,16 @@
         "qty": 1
        }
       ]
-     }
+     },
+     "id": "WKL_01"
     },
     {
      "trigger": "collect_any",
      "threshold": 15,
      "reward": {
       "gold": 200
-     }
+     },
+     "id": "WKL_02"
     },
     {
      "trigger": "feed_food",
@@ -110,14 +103,16 @@
         "qty": 1
        }
       ]
-     }
+     },
+     "id": "WKL_03"
     },
     {
      "trigger": "build_steps_or_pve_win",
      "threshold": 5,
      "reward": {
       "diamond": 10
-     }
+     },
+     "id": "WKL_04"
     },
     {
      "trigger": "daily_complete",
@@ -129,10 +124,13 @@
         "qty": 5
        }
       ]
-     }
+     },
+     "id": "WKL_05"
     }
    ],
-   "claim_once_per_milestone": true
+   "claim_once_per_milestone": true,
+   "claim_mode": "milestones_only",
+   "entitlement_key": "uid:WEEKLY:utc_week_id:milestone_id"
   },
   {
    "id": "TOWER",

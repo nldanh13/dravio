@@ -1,0 +1,53 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "81a43a0b4d2c23b370e73fe737c8f5fc0a97ebca",
+ "data": {
+  "version": 1,
+  "source": "D07/D08; user-authorized consistency resolution",
+  "ancestor_depth_max": 2,
+  "ancient_gene_id": "GEN_ANCIENT",
+  "rules": [
+   {
+    "id": "LINEAGE_E3",
+    "any_of": [
+     {
+      "ancestor_depth_max": 2,
+      "ancestor_min_regular_tier": "E2"
+     },
+     {
+      "gene_id": "GEN_ANCIENT",
+      "required_copies": 1
+     }
+    ]
+   },
+   {
+    "id": "LINEAGE_PRIMORDIAL",
+    "all_of": [
+     {
+      "ancestor_depth_max": 2,
+      "ancestor_min_regular_tier": "E2"
+     },
+     {
+      "gene_id": "GEN_ANCIENT",
+      "required_copies": 1
+     }
+    ]
+   }
+  ],
+  "gene": {
+   "id": "GEN_ANCIENT",
+   "kind": "special_non_element",
+   "max_copies": 1,
+   "source": "breed",
+   "eligible_if_parent_has_regular_tier_at_least": "E2",
+   "new_mutation_probability": 0.005,
+   "inherit_probability_per_carrier_parent": 0.5,
+   "never_inherit_evolution_stage": true,
+   "not_combat_stat_bonus": true
+  },
+  "snapshot": "Ancestor historical E2 achievement at time child egg generated; immutable proof; no later mutation of lineage eligibility",
+  "privacy": "reveal requirement met/not met only until gene analysis unlocked",
+  "note": "Mutation probability and lineage criteria are baseline design decisions, not measured."
+ }
+}

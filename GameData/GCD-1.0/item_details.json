@@ -1809,10 +1809,10 @@
   },
   {
    "id": "ITM_087",
-   "description_vi": "Sữa rồng — growing dragon",
+   "description_vi": "Xúc tác tăng trưởng — giảm 30 phút thời gian lớn lên còn lại trong giới hạn giai đoạn.",
    "use_action": "dragon.growth_speedup",
-   "target_rule": "growing dragon",
-   "consumption_rule": "not ordinary food; proposed D06 exception requires D19 review",
+   "target_rule": "owned growing dragon not evolving; remaining reducible seconds > 0",
+   "consumption_rule": "Growth-time catalyst, not food; no hunger/XP change; cap 50% total stage reduction; consume only when effective.",
    "stack_max": null,
    "expires": false,
    "tradeable": false,
