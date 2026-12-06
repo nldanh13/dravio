@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Dravio — Wireframe UX/UI</title>
+<style>
+:root{--dp:2.5px;--panel:#1E2A33;--raised:#2B3A46;--scrim:rgba(20,28,34,.6);--t1:#F4F1E8;--t2:#B8C2C9;--t3:#8A96A0;--brand:#F2C94C;--ok:#226B44;--okt:#6FD39A;--bad:#C2412D;--badt:#FF8A73;--warn:#FFD166;--info:#5BB8F5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0f12;font-family:"Be Vietnam Pro","Nunito","DejaVu Sans",sans-serif;color:var(--t1)}
+.screen{width:1920px;height:1080px;position:relative;overflow:hidden;margin:0 auto 40px;background:linear-gradient(160deg,#5d8a5a 0%,#7aa86b 35%,#c9b98a 60%,#3d7fa8 61%,#2e6a90 100%)}
+.screen.full{background:#16212a}
+.tag{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;font-size:22px;color:rgba(255,255,255,.55);z-index:99}
+.safe{position:absolute;inset:0 calc(16*var(--dp))}
+.abs{position:absolute}
+.res{display:flex;gap:16px;position:absolute;top:calc(16*var(--dp));left:calc(110*var(--dp))}
+.chip{background:rgba(30,42,51,.85);border-radius:999px;height:calc(36*var(--dp));padding:0 26px 0 10px;display:flex;align-items:center;gap:12px;font-size:calc(18*var(--dp)/1.4);font-weight:600}
+.ico{width:calc(28*var(--dp));height:calc(28*var(--dp));border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:36px;flex:none}
+.btn{height:calc(48*var(--dp));min-width:calc(48*var(--dp));border-radius:calc(12*var(--dp));display:inline-flex;align-items:center;justify-content:center;font-size:34px;font-weight:600;padding:0 28px;border:4px solid var(--t2);color:var(--t1);background:transparent}
+.btn.p{height:calc(64*var(--dp));background:var(--brand);color:#1E2A33;border:none;font-size:40px;padding:0 48px;flex-direction:column;line-height:1.1}
+.btn.p small{font-size:26px;font-weight:500}
+.btn.dis{background:var(--raised);color:var(--t3);border:none}
+.btn.danger{border-color:var(--badt);color:var(--badt)}
+.lbl{position:absolute;font-size:28px;font-weight:600;background:rgba(30,42,51,.9);border-radius:999px;padding:4px 18px;white-space:nowrap;transform:translateX(-50%)}
+.round{width:calc(64*var(--dp));height:calc(64*var(--dp));border-radius:50%;background:rgba(30,42,51,.9);border:4px solid var(--brand);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;position:absolute}
+.round b{font-size:56px;line-height:1}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;border-radius:999px;min-width:56px;height:56px;font-size:32px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.side{position:absolute;right:calc(16*var(--dp));top:calc(70*var(--dp));display:flex;flex-direction:column;gap:calc(8*var(--dp))}
+.ib{width:calc(48*var(--dp));height:calc(48*var(--dp));border-radius:calc(12*var(--dp));background:rgba(30,42,51,.85);display:flex;align-items:center;justify-content:center;font-size:48px;position:relative}
+.panel{background:rgba(30,42,51,.96);border-radius:calc(20*var(--dp)) calc(20*var(--dp)) 0 0;position:absolute;padding:40px 56px}
+.card{background:var(--raised);border-radius:calc(12*var(--dp));padding:24px}
+h1{font-size:calc(26*var(--dp)/1.4);font-weight:700}
+h2{font-size:calc(20*var(--dp)/1.4);font-weight:600}
+.b{font-size:calc(16*var(--dp)/1.4);line-height:1.5}
+.s{font-size:calc(12*var(--dp)/1.2);color:var(--t3)}
+.t2{color:var(--t2)}.ok{color:var(--okt)}.bad{color:var(--badt)}.warn{color:var(--warn)}
+.bar{height:calc(12*var(--dp));background:#0f171d;border-radius:999px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--okt)}
+.row{display:flex;align-items:center;gap:28px}
+.col{display:flex;flex-direction:column;gap:20px}
+.topbar{position:absolute;top:0;left:0;right:0;height:calc(72*var(--dp));background:var(--panel);display:flex;align-items:center;gap:32px;padding:0 calc(16*var(--dp))}
+.tabs{display:flex;gap:8px}
+.tab{white-space:nowrap;height:calc(56*var(--dp));padding:0 40px;display:flex;align-items:center;font-size:36px;color:var(--t2);border-bottom:10px solid transparent}
+.tab.on{color:var(--t1);font-weight:700;border-color:var(--brand)}
+.el{width:72px;height:72px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:40px;color:#fff;flex:none}
+.fire{background:#E8572A}.wood{background:#5BA84A}.water{background:#2E86DE}.ice{background:#9ED8F0;color:#1E2A33}.thunder{background:#8A5CF5}.earth{background:#A0703F}
+.dragon{border-radius:50%;background:radial-gradient(circle at 40% 35%,#c9e4b5,#5BA84A 60%,#2f5d27);}
+.slot{border:4px dashed var(--t3);border-radius:calc(12*var(--dp));display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:32px}
+.grid{display:grid;gap:calc(8*var(--dp))}
+.lock{opacity:.5}
+.toast{position:absolute;left:50%;transform:translateX(-50%);top:calc(64*var(--dp));background:var(--panel);border-radius:calc(12*var(--dp));padding:24px 40px;font-size:34px;border-left:12px solid var(--badt)}
+.banner{position:absolute;left:0;right:0;top:calc(60*var(--dp));height:calc(40*var(--dp));background:var(--warn);color:#1E2A33;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:600}
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+.dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border-radius:calc(20*var(--dp));padding:56px 64px;width:1100px}
+.note{position:absolute;background:#fff;color:#1E2A33;border-radius:50%;width:56px;height:56px;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:50;box-shadow:0 0 0 4px #e33}
+.isle{position:absolute;border-radius:50%;background:radial-gradient(ellipse,#8fc27a,#5d8a5a 70%,transparent 71%)}
+.bld{position:absolute;background:#c8a46b;border:6px solid #7a5a32;border-radius:18px}
+.bubble{position:absolute;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:56px}
+</style></head><body>
+
+<!-- W01 island -->
+<section class="screen" id="W01">
+  <div class="isle" style="left:300px;top:180px;width:1300px;height:760px"></div>
+  <div class="bld" style="left:820px;top:380px;width:240px;height:200px"></div><div class="abs b" style="left:840px;top:590px;color:#1E2A33;font-weight:700">Nhà chính 3</div>
+  <div class="bld" style="left:520px;top:520px;width:180px;height:130px"></div><div class="bubble" style="left:555px;top:390px">🍖</div>
+  <div class="bld" style="left:1180px;top:520px;width:170px;height:130px"></div><div class="bubble" style="left:1210px;top:390px">🪵</div>
+  <div class="dragon abs" style="left:990px;top:680px;width:120px;height:120px"></div><div class="bubble" style="left:1050px;top:600px;width:80px;height:80px;font-size:40px">🍽</div>
+  <div class="abs" style="left:40px;top:40px;width:160px;height:160px;border-radius:50%;background:#2B3A46;border:8px solid var(--brand)"></div><div class="abs chip" style="left:140px;top:150px;height:56px;padding:0 16px;font-size:30px">12</div>
+  <div class="res">
+    <div class="chip"><span class="ico" style="background:#F2C94C">●</span>12,4K</div>
+    <div class="chip"><span class="ico" style="background:#E8572A">🍖</span>3.210</div>
+    <div class="chip"><span class="ico" style="background:#8A5A3B">▮</span>980</div>
+    <div class="chip"><span class="ico" style="background:#9AA5AE">◆</span>540</div>
+    <div class="chip"><span class="ico" style="background:#8A5CF5">⬢</span>30</div>
+    <div class="chip"><span class="ico" style="background:#5BB8F5">◇</span>85</div>
+  </div>
+  <div class="side"><div class="ib">📜<span class="badge">2</span></div><div class="ib">✉</div><div class="ib">🎒</div><div class="ib">📖</div><div class="ib">⚙</div></div>
+  <div class="abs row" style="left:40px;bottom:40px;gap:20px">
+    <div class="card row" style="height:150px;padding:0 30px;gap:20px"><span style="font-size:56px">🔨</span><div><div class="b">Nhà chính → 4</div><div class="bar" style="width:300px"><i style="width:60%"></i></div><div class="s">03:12</div></div></div>
+    <div class="card row" style="height:150px;padding:0 30px;gap:20px;border:4px dashed var(--t3)"><span style="font-size:56px">🔨</span><div class="b t2">Rảnh</div></div>
+  </div>
+  <div class="round" style="right:60px;bottom:60px"><b>☑</b><span class="badge">5</span></div><div class="lbl" style="right:24px;bottom:12px;transform:none">Việc cần làm</div>
+  <div class="round" style="right:290px;bottom:60px"><b>🐉</b></div><div class="lbl" style="right:330px;bottom:14px;transform:none">Rồng</div>
+  <div class="round" style="right:520px;bottom:60px"><b>⚔</b></div><div class="lbl" style="right:570px;bottom:14px;transform:none">PvE</div>
+  <div class="round" style="right:290px;bottom:290px"><b>🏗</b></div><div class="lbl" style="right:340px;bottom:244px;transform:none">Xây</div>
+  <div class="note" style="left:20px;top:20px">1</div><div class="note" style="left:270px;top:20px">2</div><div class="note" style="right:20px;top:160px">3</div><div class="note" style="left:20px;bottom:190px">4</div><div class="note" style="right:700px;bottom:200px">5</div><div class="note" style="left:500px;top:370px">6</div>
+  <div class="tag">W01 · island · 16:9</div>
+</section>
+
+<!-- W02 todo -->
+<section class="screen" id="W02">
+  <div class="isle" style="left:200px;top:180px;width:1100px;height:760px"></div>
+  <div class="panel" style="right:0;top:0;bottom:0;width:1400px;border-radius:50px 0 0 50px;padding:48px 56px">
+    <div class="row" style="justify-content:space-between"><h1>Việc cần làm</h1><div class="btn">✕</div></div>
+    <div class="col" style="margin-top:32px;gap:16px">
+      <div class="card row" style="height:180px"><span style="font-size:72px">🧺</span><div class="b" style="flex:1">3 công trình đầy hàng<div class="s">Nông trại, Xưởng gỗ, Mỏ đá</div></div><div class="btn p" style="height:140px">Thu hoạch tất cả</div></div>
+      <div class="card row" style="height:180px"><span style="font-size:72px">🍖</span><div class="b" style="flex:1">2 rồng đói<div class="s">Hiệu quả công việc 50%</div></div><div class="btn p" style="height:140px">Cho ăn tất cả</div></div>
+      <div class="card row" style="height:150px"><span style="font-size:64px">🥚</span><div class="b" style="flex:1">Trứng Thủy đã nở</div><div class="btn">Nhận</div></div>
+      <div class="card row" style="height:150px"><span style="font-size:64px">🔨</span><div class="b" style="flex:1">1 thợ rảnh · đủ tài nguyên nâng Nông trại</div><div class="btn">Xem</div></div>
+      <div class="card row" style="height:150px"><span style="font-size:64px">⚔</span><div class="b" style="flex:1">PvE còn 3 lượt thưởng hôm nay</div><div class="btn">Đánh</div></div>
+    </div>
+  </div>
+  <div class="tag">W02 · todo</div>
+</section>
+
+<!-- W03 building -->
+<section class="screen" id="W03">
+  <div class="isle" style="left:300px;top:60px;width:1300px;height:620px"></div>
+  <div class="bld" style="left:820px;top:200px;width:240px;height:180px;box-shadow:0 0 0 10px var(--brand)"></div>
+  <div class="panel" style="left:0;right:0;bottom:0;height:486px">
+    <div class="row" style="justify-content:space-between"><h1>Nông trại · Cấp 4</h1><div class="btn">✕</div></div>
+    <div class="row" style="margin-top:24px;align-items:flex-start;gap:48px">
+      <div class="card" style="width:260px;height:260px;background:#c8a46b"></div>
+      <div class="col" style="flex:1">
+        <div class="b">Sản xuất <b>60 thức ăn/giờ</b> <span class="ok">→ Cấp 5: 75/giờ</span></div>
+        <div class="row"><span class="b t2">Đệm</span><div class="bar" style="width:600px"><i style="width:75%"></i></div><span class="b">180 / 240</span></div>
+        <div class="b">Nâng cấp: ● 820 · ▮ 400 <span class="bad">(thiếu 120 ✕)</span> · ⏱ 30 phút · 🔨 1 thợ</div>
+        <div class="row"><div class="btn">Di chuyển</div><div class="btn">⋯</div></div>
+      </div>
+      <div class="col" style="align-items:flex-end;justify-content:flex-end;height:300px">
+        <div class="btn">Thu hoạch 180</div>
+        <div class="btn p dis">Thiếu tài nguyên<small>chạm để xem nguồn</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="tag">W03 · building (thiếu tài nguyên)</div>
+</section>
+
+<!-- W04 build catalog + placement -->
+<section class="screen" id="W04">
+  <div class="isle" style="left:200px;top:120px;width:1500px;height:820px;opacity:.9"></div>
+  <div class="abs" style="left:300px;top:200px;width:1300px;height:640px;background-image:linear-gradient(rgba(255,255,255,.25) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.25) 2px,transparent 2px);background-size:80px 80px"></div>
+  <div class="bld" style="left:860px;top:440px;width:240px;height:160px;border-color:var(--okt);opacity:.85"></div><div class="abs chip" style="left:860px;top:360px;background:var(--ok)">✓ Hợp lệ</div>
+  <div class="bld" style="left:460px;top:600px;width:160px;height:160px;border-color:var(--badt);opacity:.7"></div><div class="abs chip" style="left:400px;top:780px;background:var(--bad)">✕ Chồng lên đường</div>
+  <div class="abs card" style="left:40px;top:40px;width:900px;height:150px;background:rgba(30,42,51,.92)"><h2>Đặt: Xưởng gỗ</h2><div class="s">Kéo để di chuyển · ● 150 · ⏱ 2 phút</div></div>
+  <div class="abs row" style="right:40px;bottom:40px;gap:32px"><div class="btn">⟳ Xoay</div><div class="btn">Hủy</div><div class="btn p">Đặt</div></div>
+  <div class="tag">W04 · placement (từ build_catalog)</div>
+</section>
+
+<!-- W05 dragon list -->
+<section class="screen full" id="W05">
+  <div class="topbar"><div class="btn">←</div><h1 style="flex:1">Đàn rồng · 12/20</h1><div class="btn">Sắp xếp: Cấp ▾</div><div class="btn">Lọc</div><div class="btn">✕</div></div>
+  <div class="grid abs" style="left:40px;right:40px;top:220px;grid-template-columns:repeat(6,1fr)">
+    <!-- cards -->
+    <div class="card col" style="align-items:center;height:380px;border:6px solid #5BB8F5"><div class="dragon" style="width:180px;height:180px"></div><div class="b">Lá Xanh</div><div class="row"><span class="el wood">🍃</span><span class="b">Cấp 14</span></div></div>
+    <div class="card col" style="align-items:center;height:380px;border:6px solid #9AA5AE"><div class="dragon" style="width:180px;height:180px;filter:hue-rotate(170deg)"></div><div class="b">Sóng Bạc</div><div class="row"><span class="el water">💧</span><span class="b">Cấp 9</span></div><span class="chip" style="height:56px;background:var(--bad)">Đói</span></div>
+    <div class="card col" style="align-items:center;height:380px;border:6px solid #B48CFF"><div class="dragon" style="width:180px;height:180px;filter:hue-rotate(300deg)"></div><div class="b">Hỏa Vân</div><div class="row"><span class="el fire">🔥</span><span class="b">Cấp 21</span></div><span class="chip" style="height:56px">⏳ Tiến hóa</span></div>
+    <div class="card col" style="align-items:center;height:380px;border:6px solid #9AA5AE"><div class="dragon" style="width:180px;height:180px;filter:hue-rotate(200deg)"></div><div class="b">Băng Tử</div><div class="row"><span class="el ice">❄</span><span class="b">Cấp 6</span></div></div>
+    <div class="card col" style="align-items:center;height:380px;border:6px solid #6FD39A"><div class="dragon" style="width:180px;height:180px;filter:hue-rotate(240deg)"></div><div class="b">Sấm Nhỏ</div><div class="row"><span class="el thunder">⚡</span><span class="b">Cấp 3</span></div><span class="chip" style="height:56px">🔨 Bận</span></div>
+    <div class="card col" style="align-items:center;height:380px;border:6px solid #9AA5AE"><div class="dragon" style="width:180px;height:180px;filter:hue-rotate(20deg)"></div><div class="b">Đá Mộc</div><div class="row"><span class="el earth">◆</span><span class="b">Cấp 11</span></div></div>
+  </div>
+  <div class="abs" style="right:40px;bottom:40px"><div class="btn p">Cho ăn tất cả<small>🍖 220</small></div></div>
+  <div class="tag">W05 · dragon_list</div>
+</section>
+
+<!-- W06 dragon profile -->
+<section class="screen full" id="W06">
+  <div class="topbar"><div class="btn">←</div><h1 style="flex:1">Lá Xanh</h1><span class="b t2">🍖 3.210</span><div class="btn">⋯</div><div class="btn">✕</div></div>
+  <div class="abs" style="left:40px;top:220px;width:620px;height:780px;background:radial-gradient(circle,#2B3A46,#16212a 70%);border-radius:40px"><div class="dragon abs" style="left:110px;top:190px;width:400px;height:400px"></div><div class="btn abs" style="left:10px;top:340px">‹</div><div class="btn abs" style="right:10px;top:340px">›</div><div class="abs s" style="left:240px;bottom:30px">Kéo để xoay</div></div>
+  <div class="abs col" style="left:690px;top:220px;width:330px;gap:4px"><div class="tab on" style="border-bottom:none;border-left:10px solid var(--brand)">Tổng quan</div><div class="tab">Gen · Nguyên tố</div><div class="tab">Kỹ năng</div><div class="tab">Trang bị</div><div class="tab">Tiến hóa •</div></div>
+  <div class="abs" style="left:1050px;right:40px;top:220px">
+    <div class="col">
+      <div class="row"><span class="el wood">🍃</span><span class="b">Rồng Mộc · <b>Hiếm</b> · Trưởng thành</span></div>
+      <div class="row"><span class="b" style="width:180px">Cấp 14</span><div class="bar" style="width:360px"><i style="width:40%;background:var(--brand)"></i></div><span class="s">1.240 / 3.100 XP</span></div>
+      <div class="card col"><div class="row"><span class="b" style="width:240px">🍖 No</span><div class="bar" style="width:300px"><i style="width:22%;background:var(--badt)"></i></div><span class="b bad">22 Đói</span></div>
+      <div class="row"><span class="b" style="width:240px">⚡ Năng lượng</span><div class="bar" style="width:300px"><i style="width:70%"></i></div><span class="b">70</span></div>
+      <div class="row"><span class="b" style="width:240px">❤ Sức khỏe</span><div class="bar" style="width:300px"><i style="width:95%"></i></div><span class="b">95</span></div></div>
+      <div class="b t2">Đang làm: hỗ trợ xây · 03:12</div>
+    </div>
+  </div>
+  <div class="abs" style="right:40px;bottom:40px"><div class="btn p">Cho ăn<small>🍖 78 → no 100</small></div></div>
+  <div class="tag">W06 · dragon_profile</div>
+</section>
+
+<!-- W07 skills -->
+<section class="screen full" id="W07">
+  <div class="topbar"><div class="btn">←</div><h1 style="flex:1">Kỹ năng · Lá Xanh</h1><span class="b t2">📕 4 sách</span><div class="btn">✕</div></div>
+  <div class="abs col" style="left:40px;top:220px;width:820px"><h2>Đang trang bị 4/5</h2>
+    <div class="grid" style="grid-template-columns:repeat(5,1fr)">
+      <div class="card" style="height:200px;border:6px solid var(--brand)">🌿<div class="s">Gai Lá · 3</div></div><div class="card" style="height:200px">🌀<div class="s">Gió Xoáy · 2</div></div><div class="card" style="height:200px">🛡<div class="s">Vỏ Cây · 1</div></div><div class="card" style="height:200px">💚<div class="s">Hồi Sinh · 1</div></div><div class="slot" style="height:200px">+</div>
+    </div>
+    <h2 style="margin-top:24px">Đã học 6/8</h2>
+    <div class="grid" style="grid-template-columns:repeat(5,1fr)"><div class="card" style="height:160px">🌱</div><div class="card" style="height:160px">🍂</div><div class="slot" style="height:160px">📕 Học</div></div>
+  </div>
+  <div class="abs card col" style="left:920px;right:40px;top:220px;height:620px;padding:40px">
+    <h2>Gai Lá · Cấp 3 → 4</h2><div class="b">Chủ động · Tấn công · hồi chiêu 10 giây</div>
+    <div class="row"><div class="col" style="flex:1"><div class="s">Hiện tại</div><div class="b">Hệ số 180%</div></div><div class="col" style="flex:1"><div class="s">Cấp 4</div><div class="b ok">Hệ số 195% ▲</div></div></div>
+    <div class="b">Giá: 📕 3 sách · Tỷ lệ <b>60%</b> · bảo hộ sau 2 lần chưa thành</div>
+    <div class="s">Xác suất, không đảm bảo. Không tự gợi ý kỹ năng (D21.21).</div>
+  </div>
+  <div class="abs row" style="right:40px;bottom:40px;gap:32px"><div class="btn">Tháo</div><div class="btn p">Nâng cấp<small>📕 3 · 60%</small></div></div>
+  <div class="tag">W07 · skills</div>
+</section>
+
+<!-- W08 gear -->
+<section class="screen full" id="W08">
+  <div class="topbar"><div class="btn">←</div><h1 style="flex:1">Trang bị · Lá Xanh</h1><div class="tabs"><div class="tab on">Bộ 1</div><div class="tab">Bộ 2</div><div class="tab">Bộ 3</div></div><div class="btn">✕</div></div>
+  <div class="abs col" style="left:40px;top:240px;width:600px;gap:32px">
+    <div class="card row" style="height:200px;border:6px solid var(--brand)"><span style="font-size:80px">🗡</span><div class="b">Tấn công<div class="s">Móng Rừng +4 · Hiếm</div></div></div>
+    <div class="card row" style="height:200px"><span style="font-size:80px">🛡</span><div class="b">Phòng thủ<div class="s">Trống</div></div></div>
+    <div class="card row lock" style="height:200px"><span style="font-size:80px">🔒</span><div class="b">Hỗ trợ<div class="s">Mở ở cấp 25</div></div></div>
+  </div>
+  <div class="abs card" style="left:700px;top:240px;width:540px;height:760px"><h2>Túi · Tấn công</h2><div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:20px"><div class="card" style="height:150px;background:#16212a;border:6px solid #5BB8F5"></div><div class="card" style="height:150px;background:#16212a;border:6px solid #B48CFF"></div><div class="card" style="height:150px;background:#16212a"></div><div class="card" style="height:150px;background:#16212a"></div></div></div>
+  <div class="abs card col" style="left:1290px;right:40px;top:240px;height:560px"><h2>So sánh</h2><div class="row"><div class="col" style="flex:1"><div class="s">Đang mặc</div><div class="b">Móng Rừng +4<br>Tấn công 18</div></div><div class="col" style="flex:1"><div class="s">Chọn</div><div class="b">Vuốt Lửa · Sử thi<br><span class="ok">Tấn công 26 ▲</span></div></div></div></div>
+  <div class="abs row" style="right:40px;bottom:40px;gap:32px"><div class="btn">Cường hóa</div><div class="btn p">Mặc</div></div>
+  <div class="tag">W08 · gear_view</div>
+</section>
+
+<!-- W09 hatch -->
+<section class="screen full" id="W09">
+  <div class="topbar"><div class="btn">←</div><h1 style="flex:1">Ấp trứng</h1><span class="b">Đàn <b>12/20</b> · Kho trứng <b>4/8</b></span><div class="btn">✕</div></div>
+  <div class="abs col" style="left:40px;right:40px;top:220px;gap:32px">
+    <h2>Ô ấp</h2>
+    <div class="row" style="gap:40px">
+      <div class="card col" style="width:420px;height:300px;align-items:center;justify-content:center"><span style="font-size:110px">🥚</span><div class="b">Trứng Lửa · 12:40</div><div class="bar" style="width:320px"><i style="width:60%"></i></div></div>
+      <div class="slot" style="width:420px;height:300px">+ Ô trống</div>
+      <div class="card col lock" style="width:420px;height:300px;align-items:center;justify-content:center"><span style="font-size:90px">🔒</span><div class="b">Mở bằng nghiên cứu</div></div>
+    </div>
+    <h2>Kho trứng</h2>
+    <div class="row" style="gap:24px"><div class="card" style="width:200px;height:200px;font-size:100px;text-align:center">🥚</div><div class="card" style="width:200px;height:200px;font-size:100px;text-align:center;border:8px solid var(--brand)">🥚</div><div class="card" style="width:200px;height:200px;font-size:100px;text-align:center">🥚</div><div class="card" style="width:200px;height:200px;font-size:100px;text-align:center">🥚</div>
+    <div class="card col" style="flex:1;height:200px;justify-content:center"><div class="b">Trứng Thủy · Phổ thông · ⏱ 30 phút</div><div class="s">Họ Thủy Long · nở ra 1 rồng</div></div></div>
+  </div>
+  <div class="abs" style="right:40px;bottom:40px"><div class="btn p">Ấp</div></div>
+  <div class="tag">W09 · hatch</div>
+</section>
+
+<!-- W10 breed -->
+<section class="screen full" id="W10">
+  <div class="topbar"><div class="btn">←</div><h1 style="flex:1">Lai tạo</h1><span class="b">Kho trứng 4/8</span><div class="btn">✕</div></div>
+  <div class="abs row" style="left:60px;top:220px;gap:40px">
+    <div class="card col" style="width:360px;height:420px;align-items:center"><div class="dragon" style="width:220px;height:220px"></div><div class="b">Lá Xanh ♂</div><span class="el wood">🍃</span></div>
+    <div style="font-size:90px">+</div>
+    <div class="card col" style="width:360px;height:420px;align-items:center"><div class="dragon" style="width:220px;height:220px;filter:hue-rotate(170deg)"></div><div class="b">Sóng Bạc ♀</div><span class="el water">💧</span></div>
+  </div>
+  <div class="abs card col" style="left:1300px;right:40px;top:220px;height:600px"><h2>Có thể nở ra</h2>
+    <div class="row"><span class="b" style="width:280px">Rồng Mộc</span><div class="bar" style="flex:1"><i style="width:45%;background:var(--info)"></i></div><span class="b">45%</span></div>
+    <div class="row"><span class="b" style="width:280px">Rồng Thủy</span><div class="bar" style="flex:1"><i style="width:45%;background:var(--info)"></i></div><span class="b">45%</span></div>
+    <div class="row"><span class="b" style="width:280px">Rồng Rêu</span><div class="bar" style="flex:1"><i style="width:10%;background:var(--info)"></i></div><span class="b">10%</span></div>
+    <div class="s">Xác suất, không đảm bảo. ⏱ 4 giờ · ● 600 · 🍖 300</div></div>
+  <div class="abs" style="left:40px;right:40px;bottom:190px;display:flex;gap:24px"><div class="card" style="width:200px;height:200px"><div class="dragon" style="width:140px;height:140px;filter:hue-rotate(300deg)"></div></div><div class="card lock" style="width:200px;height:200px"><div class="s">Chưa trưởng thành</div></div><div class="card lock" style="width:200px;height:200px"><div class="s">Huyết thống gần</div></div></div>
+  <div class="abs" style="right:40px;bottom:40px"><div class="btn p">Bắt đầu lai</div></div>
+  <div class="tag">W10 · breed</div>
+</section>
+
+<!-- W11 evolve -->
+<section class="screen full" id="W11">
+  <div class="topbar"><div class="btn">←</div><h1 style="flex:1">Tiến hóa · Hỏa Vân</h1><span class="b">Lượt còn <b>4/6</b></span><div class="btn">✕</div></div>
+  <div class="abs row" style="left:40px;top:220px;gap:20px"><div class="card b">E1 ✓</div><div style="font-size:50px">→</div><div class="card b" style="border:6px solid var(--brand)">E2 Lửa Rừng</div><div class="card b">E2 Lửa Đá</div><div style="font-size:50px">→</div><div class="card b lock">E3 🔒</div><div class="card b lock">EX 🔒</div></div>
+  <div class="abs row" style="left:40px;top:400px;gap:40px"><div class="dragon" style="width:300px;height:300px;filter:hue-rotate(300deg)"></div><div style="font-size:90px">→</div><div class="dragon" style="width:360px;height:360px;filter:hue-rotate(320deg) saturate(1.6)"></div></div>
+  <div class="abs card col" style="left:1180px;right:40px;top:400px;height:520px"><h2>Yêu cầu</h2><div class="b ok">✓ Cấp 20</div><div class="b bad">✕ Tinh chất Lửa 2/3</div><div class="b">⏱ 2 giờ · ● 4.000 · ⬢ 20</div><div class="b">Thành công <b>100%</b></div><div class="b t2">Giữ nguyên: cấp, kỹ năng, kích thước</div></div>
+  <div class="abs" style="right:40px;bottom:40px"><div class="btn p dis">Thiếu Tinh chất Lửa</div></div>
+  <div class="tag">W11 · evolve</div>
+</section>
+
+<!-- W12 pve map -->
+<section class="screen" id="W12" style="background:linear-gradient(90deg,#3f6b3a,#6d9a5c 50%,#2e6a90)">
+  <div class="topbar" style="background:rgba(30,42,51,.85)"><div class="btn">←</div><h1 style="flex:1">Quanh đảo · Bìa rừng</h1><div class="btn">✕</div></div>
+  <svg class="abs" style="left:0;top:0" width="1920" height="1080"><path d="M160 820 C 360 600, 520 900, 700 700 S 1000 500, 1150 640" stroke="#F4F1E8" stroke-width="10" stroke-dasharray="24 20" fill="none"/></svg>
+  <div class="round" style="left:100px;top:740px;border-color:var(--okt)"><b>✓</b>1</div>
+  <div class="round" style="left:380px;top:620px;border-color:var(--okt)"><b>✓</b>2</div>
+  <div class="round" style="left:640px;top:640px;box-shadow:0 0 0 14px rgba(242,201,76,.5)"><b>⚔</b>3</div>
+  <div class="round lock" style="left:1080px;top:560px;border-color:var(--t3)"><b>🔒</b>4</div>
+  <div class="abs card col" style="right:40px;top:220px;width:560px;height:620px;background:rgba(30,42,51,.95)"><h2>Bìa rừng 3</h2><div class="row"><span class="el water">💧</span><span class="el water">💧</span><span class="b">Kẻ địch hệ Thủy</span></div><div class="b">Gợi ý: 2 rồng · cấp 4</div><div class="b">Lần đầu: ● 120 · 🥚 trứng</div><div class="b">Lặp lại: ● 20 · còn <b>3/3</b> hôm nay</div></div>
+  <div class="abs" style="right:40px;bottom:40px"><div class="btn p">Chuẩn bị</div></div>
+  <div class="tag">W12 · pve</div>
+</section>
+
+<!-- W13 pve prep -->
+<section class="screen full" id="W13">
+  <div class="topbar"><div class="btn">←</div><h1 style="flex:1">Chuẩn bị · Bìa rừng 3</h1><div class="btn">✕</div></div>
+  <div class="abs row" style="left:40px;top:240px;gap:24px">
+    <div class="card col" style="width:220px;height:280px;align-items:center"><div class="s">Vị trí 1</div><div class="dragon" style="width:150px;height:150px"></div><span class="el wood">🍃</span></div>
+    <div class="card col" style="width:220px;height:280px;align-items:center"><div class="s">Vị trí 2</div><div class="dragon" style="width:150px;height:150px;filter:hue-rotate(240deg)"></div><span class="el thunder">⚡</span></div>
+    <div class="slot" style="width:220px;height:280px">+</div><div class="slot" style="width:220px;height:280px">+</div><div class="slot" style="width:220px;height:280px">+</div>
+  </div>
+  <div class="abs card col" style="right:40px;top:240px;width:560px;height:520px"><h2>Kẻ địch</h2><div class="row"><span class="el water">💧</span><span class="b">Thủy Tinh ×2 · cấp 4</span></div><div class="b ok">⚡ Lôi mạnh hơn Thủy</div><div class="b bad">🔥 Hỏa yếu hơn Thủy</div><h2>Chiến thuật</h2><div class="btn">Mục tiêu: Gần nhất ▾</div></div>
+  <div class="abs row" style="left:40px;bottom:190px;gap:20px"><div class="card" style="width:180px;height:180px"><div class="dragon" style="width:120px;height:120px;filter:hue-rotate(300deg)"></div></div><div class="card lock col" style="width:180px;height:180px"><div class="s">Đói</div></div><div class="card lock col" style="width:180px;height:180px"><div class="s">Đang tiến hóa</div></div></div>
+  <div class="abs" style="right:40px;bottom:40px"><div class="btn p">Đánh</div></div>
+  <div class="tag">W13 · pve_prep</div>
+</section>
+
+<!-- W14 battle replay -->
+<section class="screen" id="W14" style="background:linear-gradient(#6d9a5c,#3f6b3a)">
+  <div class="abs" style="left:560px;top:40px;width:800px"><div class="b" style="text-align:center">Thủy Tinh ×2</div><div class="bar"><i style="width:55%;background:var(--badt)"></i></div></div>
+  <div class="abs chip" style="left:40px;top:40px">⏱ 0:24</div>
+  <div class="abs row" style="right:40px;top:40px;gap:20px"><div class="btn">1×</div><div class="btn" style="border-color:var(--brand);color:var(--brand)">2×</div><div class="btn">4×</div><div class="btn p">Bỏ qua</div></div>
+  <div class="dragon abs" style="left:500px;top:420px;width:200px;height:200px"></div><div class="dragon abs" style="left:380px;top:560px;width:180px;height:180px;filter:hue-rotate(240deg)"></div>
+  <div class="abs" style="left:1200px;top:380px;width:200px;height:200px;border-radius:50%;background:#2E86DE"></div><div class="abs" style="left:1340px;top:540px;width:180px;height:180px;border-radius:50%;background:#2E86DE"></div>
+  <div class="abs chip" style="left:1180px;top:300px;background:var(--bad)">−128 ⚡ Khắc chế</div>
+  <div class="abs row" style="left:40px;bottom:30px;gap:20px">
+    <div class="card col" style="width:300px;height:190px;background:rgba(30,42,51,.92)"><div class="b">Lá Xanh</div><div class="bar"><i style="width:80%"></i></div><div class="s">🌿 Gai Lá</div></div>
+    <div class="card col" style="width:300px;height:190px;background:rgba(30,42,51,.92)"><div class="b">Sấm Nhỏ</div><div class="bar"><i style="width:35%;background:var(--warn)"></i></div><div class="s">⚡ Tia Sét</div></div>
+  </div>
+  <div class="tag">W14 · battle_replay</div>
+</section>
+
+<!-- W15 quest -->
+<section class="screen full" id="W15">
+  <div class="topbar"><div class="btn">←</div><h1 style="flex:1">Nhiệm vụ</h1><div class="btn">✕</div></div>
+  <div class="abs tabs" style="left:40px;top:200px"><div class="tab on">Chính</div><div class="tab">Ngày •</div><div class="tab">Tuần</div></div>
+  <div class="abs" style="right:40px;top:200px"><div class="btn">Nhận tất cả (2)</div></div>
+  <div class="abs col" style="left:40px;right:40px;top:380px;gap:16px">
+    <div class="card row" style="height:170px"><div class="b" style="flex:1">Nâng nhà chính lên cấp 4<div class="bar" style="width:500px"><i style="width:100%"></i></div></div><span class="b">● 400 · ▮ 300</span><div class="btn p" style="height:130px">Nhận</div></div>
+    <div class="card row" style="height:170px"><div class="b" style="flex:1">Thắng 3 màn PvE<div class="bar" style="width:500px"><i style="width:66%"></i></div><span class="s">2/3</span></div><span class="b">◇ 20</span><div class="btn">Đi tới</div></div>
+    <div class="card row" style="height:170px"><div class="b" style="flex:1">Ấp 2 trứng<div class="bar" style="width:500px"><i style="width:50%"></i></div><span class="s">1/2</span></div><span class="b">🍖 300</span><div class="btn">Đi tới</div></div>
+  </div>
+  <div class="tag">W15 · quest</div>
+</section>
+
+<!-- W16 pve result + confirm -->
+<section class="screen" id="W16" style="background:linear-gradient(#6d9a5c,#3f6b3a)">
+  <div class="scrim"></div>
+  <div class="dlg col" style="align-items:center;gap:32px"><div style="font-size:100px;font-weight:800;color:var(--brand)">🏆 Thắng</div>
+    <div class="row" style="gap:24px"><div class="card b">● 120</div><div class="card b">🍖 100</div><div class="card b">🥚 Trứng <span class="ok">Mới</span></div><div class="card b">+30 XP mỗi rồng</div></div>
+    <div class="s">Lượt thưởng lặp còn 3/3 hôm nay</div>
+    <div class="row" style="gap:32px"><div class="btn">Về đảo</div><div class="btn">Đánh lại</div><div class="btn p">Màn kế tiếp</div></div></div>
+  <div class="tag">W16 · pve_result</div>
+</section>
+
+<!-- W17 confirm cost + error toast + offline -->
+<section class="screen" id="W17">
+  <div class="isle" style="left:300px;top:180px;width:1300px;height:760px"></div>
+  <div class="banner">⚠ Đang kết nối lại… Bạn vẫn xem được, thao tác tạm khóa.</div>
+  <div class="scrim" style="top:calc(100*var(--dp))"></div>
+  <div class="dlg col" style="gap:28px"><h1>Tiến hóa Hỏa Vân lên E2?</h1>
+    <div class="card col"><div class="b">● 4.000 <span class="s">(còn 8.400)</span> · ⬢ 20 <span class="s">(còn 10)</span> · Tinh chất Lửa ×3</div><div class="b">⏱ 2 giờ · Thành công 100% · Lượt còn 4/6 → 3/6</div><div class="b t2">Giữ nguyên: cấp, kỹ năng, kích thước</div></div>
+    <div class="row" style="justify-content:space-between"><div class="btn">Hủy</div><div class="btn p dis">Chờ mạng</div></div></div>
+  <div class="tag">W17 · confirm_cost + offline_banner</div>
+</section>
+
+<!-- W18 settings -->
+<section class="screen full" id="W18">
+  <div class="topbar"><div class="btn">←</div><h1 style="flex:1">Cài đặt</h1><div class="btn">✕</div></div>
+  <div class="abs col" style="left:40px;top:220px;width:480px;gap:8px">
+    <div class="tab">Âm thanh</div><div class="tab">Hiển thị</div><div class="tab on" style="border-bottom:none;border-left:10px solid var(--brand)">Trợ năng</div><div class="tab">Thông báo</div><div class="tab">Ngôn ngữ</div><div class="tab">Tài khoản</div><div class="tab">Hỗ trợ</div><div class="tab">Pháp lý</div></div>
+  <div class="abs col" style="left:600px;right:40px;top:220px;gap:36px">
+    <div class="row"><span class="b" style="width:520px">Cỡ chữ</span><div class="btn">100%</div><div class="btn" style="border-color:var(--brand);color:var(--brand)">125%</div><div class="btn">150%</div><div class="btn">200%</div></div>
+    <div class="row"><span class="b" style="width:520px">Tương phản cao</span><div class="btn">Tắt</div></div>
+    <div class="row"><span class="b" style="width:520px">Giảm chuyển động</span><div class="btn" style="border-color:var(--okt);color:var(--okt)">Bật ✓</div></div>
+    <div class="row"><span class="b" style="width:520px">Chế độ mù màu (thêm hoa văn)</span><div class="btn">Tắt</div></div>
+    <div class="row"><span class="b" style="width:520px">Rung</span><div class="btn" style="border-color:var(--okt);color:var(--okt)">Bật ✓</div></div>
+    <div class="s">Thay đổi có hiệu lực ngay, lưu trên máy này.</div>
+  </div>
+  <div class="tag">W18 · settings</div>
+</section>
+
+<!-- W19 island 21:9 -->
+<section class="screen" id="W19" style="width:2520px">
+  <div class="isle" style="left:500px;top:180px;width:1500px;height:760px"></div>
+  <div class="abs" style="left:0;top:0;bottom:0;width:120px;background:rgba(0,0,0,.35)"></div><div class="abs s" style="left:6px;top:500px;color:#fff;writing-mode:vertical-rl">Tai thỏ — ngoài safe area</div>
+  <div class="abs" style="left:160px;top:40px;width:160px;height:160px;border-radius:50%;background:#2B3A46;border:8px solid var(--brand)"></div>
+  <div class="res" style="left:390px"><div class="chip"><span class="ico" style="background:#F2C94C">●</span>12,4K</div><div class="chip"><span class="ico" style="background:#E8572A">🍖</span>3.210</div><div class="chip"><span class="ico" style="background:#8A5A3B">▮</span>980</div><div class="chip"><span class="ico" style="background:#9AA5AE">◆</span>540</div><div class="chip"><span class="ico" style="background:#8A5CF5">⬢</span>30</div><div class="chip"><span class="ico" style="background:#5BB8F5">◇</span>85</div></div>
+  <div class="side"><div class="ib">📜</div><div class="ib">✉</div><div class="ib">🎒</div><div class="ib">📖</div><div class="ib">⚙</div></div>
+  <div class="round" style="right:60px;bottom:60px"><b>☑</b><span class="badge">5</span></div><div class="lbl" style="right:24px;bottom:12px;transform:none">Việc cần làm</div>
+  <div class="round" style="right:290px;bottom:60px"><b>🐉</b></div><div class="lbl" style="right:330px;bottom:14px;transform:none">Rồng</div>
+  <div class="round" style="right:520px;bottom:60px"><b>⚔</b></div><div class="lbl" style="right:570px;bottom:14px;transform:none">PvE</div>
+  <div class="round" style="right:290px;bottom:290px"><b>🏗</b></div><div class="lbl" style="right:340px;bottom:244px;transform:none">Xây</div>
+  <div class="abs row" style="left:160px;bottom:40px"><div class="card row" style="height:150px;padding:0 30px;gap:20px"><span style="font-size:56px">🔨</span><div class="b">Nhà chính → 4 · 03:12</div></div></div>
+  <div class="tag">W19 · island · 21:9 có tai thỏ</div>
+</section>
+</body></html>

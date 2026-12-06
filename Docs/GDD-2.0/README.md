@@ -11,6 +11,7 @@
 |[03-Tech](03-Tech/README.md)|D21 Giao diện và hiệu năng, D23 Máy chủ, analytics, chống gian lận|
 |[04-Business-LiveOps](04-Business-LiveOps/README.md)|Kiếm tiền, LiveOps, phát hành, pháp lý, hỗ trợ|
 |[05-Production](05-Production/README.md)|Kế hoạch sản xuất, rủi ro, playtest|
+|[06-UX-UI](06-UX-UI/README.md)|Khung UX/UI: kiến trúc thông tin, 48 màn, luồng, hệ thống thiết kế, trạng thái và lỗi, wireframe|
 
 Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới đọc trước [Tóm tắt một trang](00-Product/ONE_PAGER.md). Mã nhóm D01–D24 giữ nguyên khi đổi thư mục.
 
