@@ -12,7 +12,7 @@
 | [H04 — Gắn dữ liệu: Rồng](H04-Bind-Dragons.md) | Đàn rồng, panel rồng, hồ sơ 5 tab, phả hệ, kỹ năng, trang bị, ấp, lai, tiến hóa | Dựng nhóm màn rồng |
 | [H05 — Gắn dữ liệu: Chiến đấu và tiến trình](H05-Bind-Combat-Progress.md) | PvE, chuẩn bị, phát lại, kết quả, nhiệm vụ, hành trình, tiến trình, codex, chế tạo | Dựng nhóm màn chiến đấu và tiến trình |
 | [H06 — Gắn dữ liệu: Hệ thống, tài khoản, hộp thoại](H06-Bind-System-Account.md) | Khởi động, màn hệ thống, cổng khu vực, tạo thủ lĩnh, hướng dẫn, hộp thoại chung, thư, túi, cài đặt, tài khoản | Dựng lớp hệ thống |
-| [H07 — Gắn dữ liệu: P2–P4](H07-Bind-P2-P4.md) | Nguồn dữ liệu và cờ tính năng cho 13 màn phase sau | Chuẩn bị khung, không dựng sớm |
+| [H07 — Gắn dữ liệu: P2–P4](H07-Bind-P2-P4.md) | Nguồn dữ liệu và cờ tính năng cho 18 màn phase sau (gồm 5 màn xem người chơi khác) | Chuẩn bị khung, không dựng sớm |
 | [H08 — Vấn đề chung](H08-Cross-Cutting.md) | Định dạng số/giờ, bản địa hóa, tài sản, analytics, lỗi, chờ/biên nhận, mất mạng, cờ tính năng, phân trang, mã kiểm thử | Mọi màn |
 
 ## Ký hiệu trong bảng gắn dữ liệu

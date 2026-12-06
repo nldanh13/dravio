@@ -2,6 +2,8 @@
 
 **Thuộc [khung UX/UI](../README.md).** Luật: `tournament_rules.json` (TOURNAMENT_V1), `tournament_seasons.json` (6 giải xoay vòng), [Catalog 11](../../../GCD-1.0/Catalog/11-TOURNAMENTS.md). Thao tác theo `season_economy_actions.json` T16_01–05 (đăng ký, chụp đội hình, thách đấu, rút, nhận); chưa có mã `UI_*`, đề xuất ở [mục lục §2](README.md#2-thao-tác-mới-đề-xuất).
 
+Chạm đối thủ ở bảng đấu hoặc bảng xếp hạng mở [đội hình đã chụp](S85-lineup-inspect.md); chạm tên mở [hồ sơ người chơi](S84-player-card.md).
+
 ## 1. Luật hiển thị lấy từ dữ liệu
 | Mục | Giá trị |
 |---|---|

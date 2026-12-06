@@ -53,10 +53,14 @@ Thứ tự ưu tiên khi lệch: DIR > Consistency 1.3 > IMP > D-specs > Detail/
 | P3 (module) | S82 `tournament`, `tournament_lineup` | [S82-tournament.md](S82-tournament.md) |
 | P4 | S75 `skin_gallery`, S83 `landmark_gallery` (module) | [S75-skin-gallery.md](S75-skin-gallery.md) |
 | Tắt / thử nghiệm | S77 `shop`, S78 `tower` | [S77-off-features.md](S77-off-features.md) |
+| P3 | S84 `player_card` — hồ sơ người chơi khác | [S84-player-card.md](S84-player-card.md) |
+| P3 | S85 `lineup_inspect` — đội hình người khác | [S85-lineup-inspect.md](S85-lineup-inspect.md) |
+| P3 | S86 `dragon_inspect` — rồng của người khác (chỉ đọc) | [S86-dragon-inspect.md](S86-dragon-inspect.md) |
+| P2–P3 | S87 `island_visit`, S88 `map_island_card` — thăm đảo, chạm đảo trên bản đồ | [S87-island-visit.md](S87-island-visit.md) |
 
 ## 2. Thao tác mới đề xuất
 
-`screen_actions.json` (GSD 1.5) có 103 thao tác `UI_*`. Các đặc tả trên cần thêm **43 thao tác** dưới đây; bản máy đọc kèm 35 mã màn mới ở `GameData/GCD-1.0/ux_action_additions.json` (kiểm bằng `validate-ux-additions.mjs`). Thao tác của module GCD 1.6 dùng đúng endpoint trong `season_economy_actions.json`. Endpoint khác là tên đề xuất, chốt khi viết API.
+`screen_actions.json` (GSD 1.5) có 103 thao tác `UI_*`. Các đặc tả trên cần thêm **55 thao tác** dưới đây; bản máy đọc kèm 40 mã màn mới ở `GameData/GCD-1.0/ux_action_additions.json` (kiểm bằng `validate-ux-additions.mjs`). Thao tác của module GCD 1.6 dùng đúng endpoint trong `season_economy_actions.json`. Endpoint khác là tên đề xuất, chốt khi viết API. Thao tác `query` chỉ đọc nên không cần `request_id`.
 
 | Thao tác | Màn | Việc | Endpoint đề xuất | Xác nhận | Cờ |
 |---|---|---|---|---|---|
@@ -103,6 +107,18 @@ Thứ tự ưu tiên khi lệch: DIR > Consistency 1.3 > IMP > D-specs > Detail/
 | `UI_landmark_cancel` | [S75](S75-skin-gallery.md) | Hủy đại công trình | `landmark.cancel` | Không hoàn tác (C-15) | `landmark_projects` |
 | `UI_archive_preview` | [S53](S53-codex.md) | Xem giá khắc lưu niệm | `archive.preview` | — | `archive_commissions` |
 | `UI_archive_commit` | [S53](S53-codex.md) | Khắc lưu niệm | `archive.commit` | Có giá (C-14) | `archive_commissions` |
+| `UI_player_card_open` | [S84](S84-player-card.md) | Mở hồ sơ người chơi | `profile.get_public` | — | — |
+| `UI_player_card_add_friend` | [S84](S84-player-card.md) | Gửi lời mời kết bạn | `friend.request` | — | — |
+| `UI_player_card_invite_alliance` | [S84](S84-player-card.md) | Mời vào liên minh | `alliance.invite` | — | — |
+| `UI_player_card_visit` | [S87](S87-island-visit.md) | Thăm đảo | `island.visit_get` | — | — |
+| `UI_player_card_block` | [S84](S84-player-card.md) | Chặn người chơi | `chat.block` | Không hoàn tác (C-15) | — |
+| `UI_player_card_report` | [S84](S84-player-card.md) | Báo cáo hồ sơ | `chat.report` | — | — |
+| `UI_lineup_inspect_open` | [S85](S85-lineup-inspect.md) | Xem đội hình người khác | `lineup.get_public` | — | — |
+| `UI_lineup_inspect_dragon` | [S86](S86-dragon-inspect.md) | Xem một rồng trong đội hình | cục bộ | — | — |
+| `UI_dragon_inspect_codex` | [S86](S86-dragon-inspect.md) | Mở loài trong Codex | cục bộ | — | — |
+| `UI_map_island_select` | [S87](S87-island-visit.md) | Chạm đảo bạn bè/cùng hội trên bản đồ | `map.island_card` | — | — |
+| `UI_island_visit_building` | [S87](S87-island-visit.md) | Xem thẻ công trình khi thăm | cục bộ | — | — |
+| `UI_island_visit_leave` | [S87](S87-island-visit.md) | Về đảo của mình | cục bộ | — | — |
 
 ## 3. Các điểm đã chốt
 

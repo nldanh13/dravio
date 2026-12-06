@@ -22,7 +22,7 @@ for (const a of add.actions) {
   ids.add(a.id);
   if (!gsdScreens.has(a.screen_id) && !scr.has(a.screen_id)) errors.push(`${a.id}: màn ${a.screen_id} không tồn tại`);
   for (const e of a.error_codes) if (!errs.has(e)) errors.push(`${a.id}: mã lỗi ${e} không có trong error_catalog`);
-  if (!['local', 'preview', 'mutation'].includes(a.operation)) errors.push(`${a.id}: operation sai`);
+  if (!['local', 'query', 'preview', 'mutation'].includes(a.operation)) errors.push(`${a.id}: operation sai`);
   if ((a.operation === 'mutation') !== a.request_id_required) errors.push(`${a.id}: request_id_required phải khớp mutation`);
   if (!['none', 'cost', 'irreversible', 'hold', 'type_word'].includes(a.confirmation)) errors.push(`${a.id}: confirmation sai`);
 }

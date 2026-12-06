@@ -16,6 +16,21 @@
 - Backend: schema `game.chat_*`, `friend*`, `chat_groups`; Broadcast kênh riêng tư (hai bản std/strict, epoch kênh, hộp thư đến cá nhân); mã lỗi `CHAT_*`, `FRIEND_*`, `GROUP_*`; ước lượng dung lượng Realtime.
 - **Quyết định người dùng: lưu chat 24 tháng** (Q2). Người chơi vẫn thấy 30 ngày (Thế giới 7 ngày); lưu trữ `archive.*` chỉ vai trò pháp lý đọc, có nhật ký truy cập; dữ liệu người chơi `vn` đặt tại Việt Nam. Sửa D23.38, chính sách riêng tư §6, LEGAL §3.1.
 - 23 wireframe CW01–CW23. Chưa sửa `error_catalog.json`, `ui_screens.json`.
+## 2026-12-06 — UX/UI: xem thông tin người chơi khác (P2–P3)
+- 5 màn mới, đặc tả sâu và wireframe W72–W76:
+  - [S84 `player_card`](06-UX-UI/screens/S84-player-card.md): một thẻ hồ sơ dùng chung cho mọi lối chạm tên/avatar (chat, hội, bạn bè, bản đồ, đột kích, báo cáo trận, bảng xếp hạng). Thẻ bạn bè của 08-Chat là biến thể của thẻ này.
+  - [S85 `lineup_inspect`](06-UX-UI/screens/S85-lineup-inspect.md): đội hình đã chụp của người khác ở đột kích, báo cáo, giải đấu và boss hội.
+  - [S86 `dragon_inspect`](06-UX-UI/screens/S86-dragon-inspect.md): rồng của người khác, chỉ đọc, chỉ mở từ đội hình.
+  - [S87 `island_visit`, S88 `map_island_card`](06-UX-UI/screens/S87-island-visit.md): thăm đảo bạn bè/cùng hội và chạm đảo trên bản đồ.
+- Giữ đúng luật riêng tư:
+  - Hồ sơ công khai chỉ gồm tên, avatar, cấp, danh hiệu, mỹ phẩm, huy hiệu thời đại, hội và Nhà chính (D01-Detail §9, D12.39).
+  - Không lộ tài nguyên, gen, sinh học, khiên hay tọa độ chính xác (D14.17, D15.39).
+  - Đảo người lạ không hiện trên bản đồ. Thẻ đảo không có nút đột kích, vì đột kích chỉ qua tìm trận (D14.15).
+- Thêm mục "Ai được xem đảo của bạn" vào tab Quyền riêng tư ([CH06 §6](08-Chat/CH06-Friends.md#6-quyền-riêng-tư-cw23)).
+- `ux_action_additions.json`:
+  - thêm 5 mã màn và 12 thao tác, nâng tổng lên 40 màn và 55 thao tác;
+  - `validate-ux-additions.mjs` nhận thêm loại thao tác `query` (chỉ đọc).
+
 ## 2026-12-06 — Bàn giao lập trình UI
 - Thư mục mới [06-UX-UI/handoff](06-UX-UI/handoff/README.md), 9 file cho lập trình viên dựng UI:
   - H01: 6 lớp hiển thị, 7 mẫu khung (HUD, panel dưới, danh sách + chi tiết, hồ sơ, màn thao tác, hộp thoại, màn hệ thống), cây node chuẩn và mẫu khung của từng màn.

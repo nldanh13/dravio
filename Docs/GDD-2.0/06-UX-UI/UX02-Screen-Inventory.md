@@ -106,6 +106,11 @@ Mã và phase lấy theo `ui_screens.json` (GSD 1.5) và `season_economy_actions
 | S81 | `breed_contract` | Hợp đồng lai | P3 | GSD | [S74](screens/S74-market.md) |
 | S82 | `tournament`, `tournament_lineup` | Giải đấu mùa | P3, module tắt | GCD 1.6 | [S82](screens/S82-tournament.md) |
 | S83 | `landmark_gallery` | Đại công trình | P4, module tắt | GCD 1.6 | [S75](screens/S75-skin-gallery.md) |
+| S84 | `player_card` | Hồ sơ người chơi khác (mọi lối chạm tên/avatar) | P3 | [Mới] | [S84](screens/S84-player-card.md) |
+| S85 | `lineup_inspect` | Đội hình người khác (đột kích, báo cáo, giải đấu, boss hội) | P3 | [Mới] | [S85](screens/S85-lineup-inspect.md) |
+| S86 | `dragon_inspect` | Rồng của người khác, chỉ đọc | P3 | [Mới] | [S86](screens/S86-dragon-inspect.md) |
+| S87 | `island_visit` | Thăm đảo bạn bè/cùng hội | P3 | [Mới] | [S87](screens/S87-island-visit.md) |
+| S88 | `map_island_card` | Chạm đảo trên bản đồ | P2 | [Mới] | [S87](screens/S87-island-visit.md#1-s88-map_island_card--chạm-một-đảo-trên-bản-đồ-quần-đảo) |
 
 Module tùy chọn không có màn riêng: **trị thương** (trong S32), **phí luyện kỹ năng** (trong S34), **khắc lưu niệm** (trong S53).
 

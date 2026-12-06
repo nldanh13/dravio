@@ -15,6 +15,8 @@
 | `events` | P4 | `P4` và có sự kiện `enabled` | Nút HUD Sự kiện | [S76](../screens/S76-events.md) |
 | `raid` | P3 | `P3` | Bản đồ | [S80](../screens/S80-raid.md) |
 | `tournament`, `tournament_lineup` | P3 | `P3` và `optional_design_modules.tournaments` | Màn PvE (tab) | [S82](../screens/S82-tournament.md) |
+| `map_island_card` | P2 | `P2`; chỉ đảo bạn bè/cùng hội | Chạm đảo trên `world_map` | [S87](../screens/S87-island-visit.md) |
+| `player_card`, `lineup_inspect`, `dragon_inspect`, `island_visit` | P3 | `P3` và tính năng xã hội (`chat.enabled` hoặc `alliance`) | Tên/avatar người khác, báo cáo trận, giải đấu | [S84](../screens/S84-player-card.md)–[S87](../screens/S87-island-visit.md) |
 | `shop` | tắt | — | Không có | [S77](../screens/S77-off-features.md) |
 | `tower` | thử nghiệm | Cờ thử nghiệm riêng | Không có ở bản phát hành | [S77](../screens/S77-off-features.md) |
 
@@ -34,6 +36,9 @@ Nguồn cờ: `S:flags` từ `ops.feature_flags` (bootstrap), mặc định theo
 | `skin_gallery` | `island_skins.json` | Skin đã sở hữu [ĐX] | Theo S75 |
 | `landmark_gallery` | `landmark_projects`, `landmark_levels`, `optional_expense_rules` | Tiến độ dự án [ĐX] | `L16_01–05` trong `season_economy_actions` |
 | `events` | `event_catalog.json` (`schedule`, `duration_seconds`, `reward_milestones`, `claim_grace_seconds`) | Tiến độ mốc sự kiện [ĐX] | Theo S76 |
+| `player_card` | — | Không lưu; `profile.get_public` trả hồ sơ công khai đã lọc quyền (đệm 60 giây) | `UI_player_card_*`; kết bạn, chặn, báo cáo dùng endpoint của 08-Chat |
+| `lineup_inspect`, `dragon_inspect` | `dragons`, `evolutions`, `skills`, `equipment` (tên, mô hình) | `lineup.get_public` theo `battle_id`/`snapshot_id` | `UI_lineup_inspect_*` |
+| `island_visit`, `map_island_card` | `buildings`, `decorations`, `island_skins` | `island.visit_get`, `map.island_card`, `map.islands_in_view` | `UI_player_card_visit`, `UI_map_island_select` |
 | `tournament` | `tournament_rules`, `tournament_seasons` (TOUR_001–006), `season_rewards` | Đăng ký, bảng xếp hạng [ĐX] | `T16_01–05` |
 
 ## 3. Mô-đun tùy chọn trong màn P1 (mặc định tắt)

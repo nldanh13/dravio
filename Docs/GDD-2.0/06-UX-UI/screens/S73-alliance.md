@@ -2,6 +2,8 @@
 
 **Thuộc [khung UX/UI](../README.md).** Luật: D16, D21.31, `alliance_rules.json`, `alliance_projects.json` (6 dự án), `alliance_bosses.json`. Thao tác: `UI_alliance_create`, `UI_alliance_join`, `UI_alliance_leave`, `UI_alliance_help`, `UI_alliance_donate`, `UI_alliance_boss`, `UI_alliance_claim`.
 
+Chạm tên thành viên ở mọi tab mở [hồ sơ người chơi](S84-player-card.md) (có nút Xem đảo vì cùng hội).
+
 ## 1. Luật hiển thị lấy từ dữ liệu
 | Mục | Giá trị |
 |---|---|

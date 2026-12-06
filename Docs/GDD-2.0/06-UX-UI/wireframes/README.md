@@ -1,6 +1,6 @@
 # Wireframe tĩnh
 
-**Thuộc [khung UX/UI](../README.md).** 70 khung độ trung thực thấp, phủ **cả 50 màn và hộp thoại** của bản phát hành đầu, **mọi tab** của hồ sơ rồng, công trình, nhiệm vụ và cài đặt, các kho và hộp thoại dùng chung. Vẽ trên lưới 1920 × 1080 (W19 là 21:9) với tỷ lệ **1 dp = 2,5 px**, nên nút 64 dp, chữ 16 sp và panel 45% trong hình có đúng cỡ thật trên máy 1080p ~400 dpi. Màu theo token [UX05](../UX05-Design-System.md). Hình rồng, công trình và biểu tượng chỉ là chỗ giữ; art thật theo [ART_BIBLE](../../02-World-Art-Audio/ART_BIBLE.md). Từng phần tử trong hình có mã và mô tả ở [UX08](../UX08-Element-Inventory.md).
+**Thuộc [khung UX/UI](../README.md).** 75 khung độ trung thực thấp, phủ **cả 50 màn và hộp thoại** của bản phát hành đầu (W72–W76 là màn xem người chơi khác ở P2–P3), **mọi tab** của hồ sơ rồng, công trình, nhiệm vụ và cài đặt, các kho và hộp thoại dùng chung. Vẽ trên lưới 1920 × 1080 (W19 là 21:9) với tỷ lệ **1 dp = 2,5 px**, nên nút 64 dp, chữ 16 sp và panel 45% trong hình có đúng cỡ thật trên máy 1080p ~400 dpi. Màu theo token [UX05](../UX05-Design-System.md). Hình rồng, công trình và biểu tượng chỉ là chỗ giữ; art thật theo [ART_BIBLE](../../02-World-Art-Audio/ART_BIBLE.md). Từng phần tử trong hình có mã và mô tả ở [UX08](../UX08-Element-Inventory.md).
 
 Nguồn: [wireframes.html](wireframes.html) (mở bằng trình duyệt; mỗi màn là một `<section>`). Sửa HTML rồi chụp lại PNG.
 
@@ -135,6 +135,11 @@ Nguồn: [wireframes.html](wireframes.html) (mở bằng trình duyệt; mỗi m
 |---|---|---|
 | W70 | `story` — Hành trình đảo | ![W70](W70.png) |
 | W71 | `craft` — Chế tạo | ![W71](W71.png) |
+| W72 | `player_card` — Hồ sơ người chơi khác (mở từ chat, bạn bè) | ![W72](W72.png) |
+| W73 | `lineup_inspect` — Đội hình người khác | ![W73](W73.png) |
+| W74 | `dragon_inspect` — Rồng của người khác, chỉ đọc | ![W74](W74.png) |
+| W75 | `map_island_card` — Chạm đảo bạn bè trên bản đồ | ![W75](W75.png) |
+| W76 | `island_visit` — Thăm đảo người khác | ![W76](W76.png) |
 
 ## Phase sau
 

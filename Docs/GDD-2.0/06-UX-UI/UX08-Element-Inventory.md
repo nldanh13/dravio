@@ -533,6 +533,11 @@ Chung: `settings.tabs` (cột tab dọc trái, 8 tab, cuộn được, 56 mỗi 
 
 ---
 
+### F2. Xem người chơi khác (P2–P3) — W72–W76
+Phần tử `pcard.*`, `lineup.*`, `dinsp.*`, `mapisland.*`, `visit.*` có bảng đầy đủ trong [S84](screens/S84-player-card.md#4-phần-tử), [S85](screens/S85-lineup-inspect.md#4-phần-tử), [S86](screens/S86-dragon-inspect.md#2-bố-cục-w74), [S87](screens/S87-island-visit.md).
+
+---
+
 ## Kiểm đếm
 
 - 61 mã `UI_*` gốc của P1 xuất hiện ít nhất một lần ở cột "Khi chạm". 42 mã GSD 1.5 thêm sau (`story`, `mail`, `craft`, các `target_view` và màn P2–P4) nằm trong bảng thao tác UX03 §21–30 và bảng phần tử E8–E9 dưới đây; phần tử của màn P2–P4 ở từng file trong [screens/](screens/README.md).
