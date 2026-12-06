@@ -5,6 +5,12 @@
 - `GameData/GCD-1.0/animation_specs.json` và `validate-animation.mjs`: kiểm marker khớp windup + commit của 6 đòn thường, 25 địch, 39 kỹ năng chủ động; rig khớp `families.json`; xương trong giới hạn D21.
 - Chuyển động UI giữ theo token UX05; chưa dựng asset nào trong Blender hay Unity.
 
+## 2026-12-06 — Khung UX/UI: đủ khung hình và phần tử
+- [UX08](06-UX-UI/UX08-Element-Inventory.md): bảng mọi phần tử (nút, tab, ô, danh sách, nhãn) của từng màn và từng tab, với cỡ, vị trí, trạng thái và thao tác; phủ đủ 61 mã `UI_*`.
+- [UX09](06-UX-UI/UX09-Storage-Inventory.md): các kho — tài nguyên và ngưỡng bảo vệ, đệm công trình, kho trứng, ô ấp, túi đồ theo loại vật phẩm, trang bị, đàn rồng, hộp thư chờ.
+- Wireframe tăng từ 19 lên 68 hình, phủ cả 48 màn và mọi tab.
+- Sửa cho khớp D11: HUD không cảnh báo hay đổi màu khi vượt ngưỡng (D11.47); `resource_ledger` chỉ hiện số chính xác và dẫn tới Kho (D21.02); thông báo kinh tế gộp tối đa 1 lần/ngày (D11.49); lịch sử kinh tế lớn ở Hồ sơ thủ lĩnh (D11.48). Panel công trình có 3 tab: Thông tin, Nâng cấp, Chuyên môn.
+
 ## 2026-12-06 — Khung UX/UI
 - Thư mục mới [06-UX-UI](06-UX-UI/README.md): nguyên tắc và kiến trúc thông tin, danh mục 48 màn (13 màn GSD + 35 mã mới hoặc target_view), đặc tả từng màn với bảng thao tác sinh từ `screen_actions.json`, 17 luồng người dùng có ngân sách chạm, hệ thống thiết kế (token đã đo tương phản, 26 thành phần), bảng đủ 50 mã lỗi kèm việc kế tiếp, checklist trợ năng và duyệt thiết kế, 19 wireframe 1920 × 1080.
 - Là bản thiết kế trước khi dựng; chưa dựng gì trong Unity và chưa đổi `ui_screens.json`.

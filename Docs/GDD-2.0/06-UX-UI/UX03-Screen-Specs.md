@@ -104,7 +104,7 @@ Nguồn: [D02-Tutorial-Detail](../01-Gameplay/D02-Tutorial-Detail.md), `tutorial
 
 ## 7. `resource_ledger` — Chi tiết tài nguyên
 
-Hộp thoại nhỏ neo dưới thanh tài nguyên. Một dòng mỗi tài nguyên: số chính xác (nhóm hàng nghìn theo locale, D21.41), sức chứa, phần được bảo vệ, nguồn sản xuất/giờ hiện tại (không dự báo dài hạn, D21.02). Chạm ngoài để đóng. Chỉ đọc.
+Hộp thoại nhỏ neo dưới thanh tài nguyên: số chính xác của sáu tài nguyên (nhóm hàng nghìn theo locale, D21.41–42) và nút **Tới Kho** để xem ngưỡng bảo vệ (D21.02). Không sản lượng/giờ, không biểu đồ (D11.47). Chạm ngoài để đóng. Chi tiết các kho: [UX09](UX09-Storage-Inventory.md).
 
 ## 8. `building` — Panel công trình
 
@@ -121,7 +121,8 @@ Hộp thoại nhỏ neo dưới thanh tài nguyên. Một dòng mỗi tài nguy�
 
 - **Nút chính** đổi theo trạng thái: có hàng → "Thu hoạch"; đang nâng → "Xem tiến độ" (và "Hủy" trong menu ⋯); rảnh → "Nâng cấp". Chỉ một nút 64 dp, nút còn lại 48 dp.
 - Thiếu tài nguyên: số thiếu tô đỏ **kèm** biểu tượng "thiếu" và chữ "Thiếu 120 gỗ"; nút chính đổi thành "Thiếu tài nguyên" bị khóa, chạm vào hiện nguồn kiếm (C-16).
-- Công trình đặc biệt có thêm một nút vào màn riêng: Tổ ấp → `hatch`, Tổ lai → `breed`, Học viện → `research` (P2), Kho → `resource_ledger`.
+- Ba tab trên panel: **Thông tin** (mặc định, như hình), **Nâng cấp** (chỉ số cấp hiện tại và cấp kế, 2 bậc mỗi cấp theo DIR.09 với thanh bậc), **Chuyên môn** (ẩn tới khi mở nghiên cứu, D04-Detail §5).
+- Công trình đặc biệt có thêm một nút vào màn riêng: Tổ rồng → `hatch`, Học viện → `research` (P2), Kho → bảng ngưỡng bảo vệ ([UX09 §1.2](UX09-Storage-Inventory.md#12-panel-kho-cơ-bản-bld_008-và-kho-tinh-thể-bld_011)).
 - Nâng cấp không có hộp xác nhận (huỷ được, D21.39); Hủy việc có `confirm_irreversible` nói rõ phần hoàn trả.
 
 **Trạng thái:** `locked` (bóng mờ + "Mở ở nhà chính {n}") · `active` (đang xây/nâng, thanh tiến độ, giờ xong) · `ready` (đầy hàng) · `insufficient`.
@@ -148,7 +149,7 @@ Hộp thoại nhỏ neo dưới thanh tài nguyên. Một dòng mỗi tài nguy�
 
 ## 10. `leader_profile` — Hồ sơ thủ lĩnh
 
-Tên, mẫu, cấp và XP, danh hiệu đang đeo, chỉ số tổng (số rồng, nhà chính, codex %). Nút "Đổi tên" (theo D01), "Danh hiệu", "Tiến trình" (`progress`). Không có so sánh với người khác ở P1.
+Ba tab: **Hồ sơ** (tên, mẫu, cấp và XP, danh hiệu đang đeo, số rồng, cấp nhà chính, codex %), **Danh hiệu** (lưới danh hiệu đã mở, chạm để đeo), **Lịch sử** (sự kiện kinh tế lớn 30 ngày: bị cướp, hoàn trả, biên nhận kim cương — D11.48). Nút "Đổi tên" (theo D01) và "Tiến trình" (`progress`). Không so sánh với người khác ở P1.
 
 ## 11. `dragon_list` — Đàn rồng
 

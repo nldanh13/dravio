@@ -146,7 +146,7 @@ Không phát hiệu ứng "chúc mừng" cho thao tác thường ngày quá 1 gi
 
 | Nhóm | Ví dụ | Mặc định | Giới hạn |
 |---|---|---|---|
-| Sản xuất đầy | "Nông trại đã đầy. Rồng của bạn đang chờ bữa." | Bật | ≤ 1 / 4 giờ |
+| Kinh tế: đệm sản xuất đầy, bị cướp (P3) | "Nông trại và mỏ vàng đã đầy" | Bật, tắt riêng từng loại | Gộp **tối đa 1 / ngày** khi offline (D11.49) |
 | Ấp / tiến hóa xong | "Trứng Thủy đã nở!" | Bật | Gom nếu nhiều việc xong trong 10 phút |
 | Nhiệm vụ ngày làm mới | "Nhiệm vụ mới đã có." | Tắt | 1 / ngày |
 | Nghiên cứu xong | "Nghiên cứu Canh tác cấp 2 đã xong." | **Tắt** (D21.34) | Gom |
