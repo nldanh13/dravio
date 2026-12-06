@@ -3058,7 +3058,8 @@
     "Species-specific stats and innate skill changes need balance review. Form names and visual design briefs are not rendered assets.",
     "Story rewards introduce additional sources; no live economy test. Animation and sound specifications are not actual assets.",
     "Wireframes are low fidelity; UI contracts and acceptance cases not implemented.",
-    "Budget stress test, not actual player simulation: 15-minute production/construction; fixed visit schedules, assumed roster growth and PvE success from HQ/day gates; budget debits for care, XP, breeding, evolution, and crafting, not real biological eligibility or job resolution. No quests, weekly rewards, gear enhancement, expansions, research, trade, raid or speedups; no catchup discount. No claimed actual combat or inheritance."
+    "Budget stress test, not actual player simulation: 15-minute production/construction; fixed visit schedules, assumed roster growth and PvE success from HQ/day gates; budget debits for care, XP, breeding, evolution, and crafting, not real biological eligibility or job resolution. No quests, weekly rewards, gear enhancement, expansions, research, trade, raid or speedups; no catchup discount. No claimed actual combat or inheritance.",
+    "10Hz prototype: movement toward nearest enemy, windup, basic attacks, selected active effects, basic passive stats, seeded order, boss phases. Single innate skill per player; no complete elemental statuses/reactions, collision/pathfinding, gear, loadouts, all tactics/AI selectors, reflect, crit, accuracy, full stacking or runtime integration. JSON character length is not compressed replay byte size. No CPU benchmark. Not production battle engine or measured win rate."
    ],
    "economy_budget": {
     "assumptions": "Budget stress test, not actual player simulation: 15-minute production/construction; fixed visit schedules, assumed roster growth and PvE success from HQ/day gates; budget debits for care, XP, breeding, evolution, and crafting, not real biological eligibility or job resolution. No quests, weekly rewards, gear enhancement, expansions, research, trade, raid or speedups; no catchup discount. No claimed actual combat or inheritance.",
@@ -4083,6 +4084,1940 @@
      }
     ],
     "scope": "pure arithmetic and graph checks; not actual server concurrency"
+   },
+   "combat_prototype": {
+    "summary": {
+     "scenarios": 180,
+     "wins": 136,
+     "duration_target": 85,
+     "max_event_log_json_chars": 5711,
+     "deterministic_sample": true,
+     "by_stage": [
+      {
+       "id": "PVE_001",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 29.8
+      },
+      {
+       "id": "PVE_002",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 12.9
+      },
+      {
+       "id": "PVE_003",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 11.1
+      },
+      {
+       "id": "PVE_004",
+       "wins": 0,
+       "scenarios": 9,
+       "mean_seconds": 54.9
+      },
+      {
+       "id": "PVE_005",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 39.1
+      },
+      {
+       "id": "PVE_006",
+       "wins": 8,
+       "scenarios": 9,
+       "mean_seconds": 33.1
+      },
+      {
+       "id": "PVE_007",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 34.9
+      },
+      {
+       "id": "PVE_008",
+       "wins": 1,
+       "scenarios": 9,
+       "mean_seconds": 143.8
+      },
+      {
+       "id": "PVE_009",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 21.4
+      },
+      {
+       "id": "PVE_010",
+       "wins": 8,
+       "scenarios": 9,
+       "mean_seconds": 39.3
+      },
+      {
+       "id": "PVE_011",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 41.8
+      },
+      {
+       "id": "PVE_012",
+       "wins": 3,
+       "scenarios": 9,
+       "mean_seconds": 89.8
+      },
+      {
+       "id": "PVE_013",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 33.5
+      },
+      {
+       "id": "PVE_014",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 24.2
+      },
+      {
+       "id": "PVE_015",
+       "wins": 8,
+       "scenarios": 9,
+       "mean_seconds": 39.7
+      },
+      {
+       "id": "PVE_016",
+       "wins": 1,
+       "scenarios": 9,
+       "mean_seconds": 101.3
+      },
+      {
+       "id": "PVE_017",
+       "wins": 8,
+       "scenarios": 9,
+       "mean_seconds": 53.9
+      },
+      {
+       "id": "PVE_018",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 51.5
+      },
+      {
+       "id": "PVE_019",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 51.1
+      },
+      {
+       "id": "PVE_020",
+       "wins": 0,
+       "scenarios": 9,
+       "mean_seconds": 138.2
+      }
+     ]
+    },
+    "limitations": "10Hz prototype: movement toward nearest enemy, windup, basic attacks, selected active effects, basic passive stats, seeded order, boss phases. Single innate skill per player; no complete elemental statuses/reactions, collision/pathfinding, gear, loadouts, all tactics/AI selectors, reflect, crit, accuracy, full stacking or runtime integration. JSON character length is not compressed replay byte size. No CPU benchmark. Not production battle engine or measured win rate.",
+    "results": [
+     {
+      "stage": "PVE_001",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 37.7,
+      "log_bytes_estimate": 634,
+      "hash": "463ce22d",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 37.7,
+      "log_bytes_estimate": 634,
+      "hash": "463ce22d",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 35.6,
+      "log_bytes_estimate": 594,
+      "hash": "9cc16a8c",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 20.1,
+      "log_bytes_estimate": 333,
+      "hash": "71154392",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 20.1,
+      "log_bytes_estimate": 333,
+      "hash": "280669a2",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 18.8,
+      "log_bytes_estimate": 313,
+      "hash": "c8757864",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 33.5,
+      "log_bytes_estimate": 574,
+      "hash": "c6fd815a",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 33.5,
+      "log_bytes_estimate": 574,
+      "hash": "b9455c7a",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 30.9,
+      "log_bytes_estimate": 534,
+      "hash": "510db4cd",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 17.7,
+      "log_bytes_estimate": 313,
+      "hash": "571bebca",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 17.7,
+      "log_bytes_estimate": 313,
+      "hash": "571bebca",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 15.6,
+      "log_bytes_estimate": 293,
+      "hash": "f7b1cd37",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 6,
+      "log_bytes_estimate": 97,
+      "hash": "9377f5ba",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 6,
+      "log_bytes_estimate": 97,
+      "hash": "628fbc82",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 7.9,
+      "log_bytes_estimate": 134,
+      "hash": "f4eac3c7",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 15.5,
+      "log_bytes_estimate": 273,
+      "hash": "6b1091dc",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 15.5,
+      "log_bytes_estimate": 293,
+      "hash": "da25987d",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 14,
+      "log_bytes_estimate": 252,
+      "hash": "836abbe2",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 13.7,
+      "log_bytes_estimate": 252,
+      "hash": "2d91d47d",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 13.7,
+      "log_bytes_estimate": 252,
+      "hash": "2d91d47d",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 13.6,
+      "log_bytes_estimate": 252,
+      "hash": "f6179d52",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 5.9,
+      "log_bytes_estimate": 116,
+      "hash": "b8434fc1",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 5.9,
+      "log_bytes_estimate": 116,
+      "hash": "1c29a13d",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 7.9,
+      "log_bytes_estimate": 153,
+      "hash": "9874f691",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 13.5,
+      "log_bytes_estimate": 252,
+      "hash": "20a52dd4",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 13.5,
+      "log_bytes_estimate": 252,
+      "hash": "7916543c",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 11.9,
+      "log_bytes_estimate": 231,
+      "hash": "87e5ea6c",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "balanced",
+      "seed": 11,
+      "win": false,
+      "seconds": 85.4,
+      "log_bytes_estimate": 1680,
+      "hash": "e61a14e1",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "balanced",
+      "seed": 29,
+      "win": false,
+      "seconds": 89.9,
+      "log_bytes_estimate": 1756,
+      "hash": "23e62202",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "balanced",
+      "seed": 73,
+      "win": false,
+      "seconds": 80.1,
+      "log_bytes_estimate": 1555,
+      "hash": "4511ef1d",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 37.8,
+      "log_bytes_estimate": 754,
+      "hash": "21ff2871",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 37.7,
+      "log_bytes_estimate": 754,
+      "hash": "2ecb15b9",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 33.2,
+      "log_bytes_estimate": 654,
+      "hash": "c6405a5c",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "support_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 43.9,
+      "log_bytes_estimate": 835,
+      "hash": "f4c1fce5",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "support_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 43.8,
+      "log_bytes_estimate": 835,
+      "hash": "ace8b06a",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 42.1,
+      "log_bytes_estimate": 838,
+      "hash": "72353e04",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 52.5,
+      "log_bytes_estimate": 938,
+      "hash": "38e09fac",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 52.4,
+      "log_bytes_estimate": 938,
+      "hash": "93dedf90",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 49.5,
+      "log_bytes_estimate": 876,
+      "hash": "df860fba",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 22.7,
+      "log_bytes_estimate": 414,
+      "hash": "39bde3bf",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 22.8,
+      "log_bytes_estimate": 414,
+      "hash": "905fab89",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 24.8,
+      "log_bytes_estimate": 455,
+      "hash": "37af890a",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 45.4,
+      "log_bytes_estimate": 818,
+      "hash": "ab0934f9",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 45.4,
+      "log_bytes_estimate": 818,
+      "hash": "92449d98",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 36.8,
+      "log_bytes_estimate": 656,
+      "hash": "c91a188c",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 19.7,
+      "log_bytes_estimate": 524,
+      "hash": "1107c7a4",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 14.4,
+      "log_bytes_estimate": 444,
+      "hash": "40b8194c",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 13.4,
+      "log_bytes_estimate": 406,
+      "hash": "dc3d143b",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 9.4,
+      "log_bytes_estimate": 306,
+      "hash": "e79a73ed",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 15.9,
+      "log_bytes_estimate": 311,
+      "hash": "622d1733",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 10,
+      "log_bytes_estimate": 325,
+      "hash": "f5c34474",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 17.4,
+      "log_bytes_estimate": 643,
+      "hash": "6bdb61d1",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 17.4,
+      "log_bytes_estimate": 623,
+      "hash": "15619d50",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 851,
+      "hash": "503fb8fe",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 47.6,
+      "log_bytes_estimate": 987,
+      "hash": "3c6b0999",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 25.6,
+      "log_bytes_estimate": 707,
+      "hash": "e5997ace",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 35.2,
+      "log_bytes_estimate": 729,
+      "hash": "d0c1137c",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 20,
+      "log_bytes_estimate": 606,
+      "hash": "ff055f50",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 22.9,
+      "log_bytes_estimate": 606,
+      "hash": "2195c89d",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 20.8,
+      "log_bytes_estimate": 545,
+      "hash": "deb013b0",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 43.3,
+      "log_bytes_estimate": 1086,
+      "hash": "ec4bda9a",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 43.2,
+      "log_bytes_estimate": 1086,
+      "hash": "3bce2716",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 55.9,
+      "log_bytes_estimate": 1672,
+      "hash": "2d719752",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "balanced",
+      "seed": 11,
+      "win": false,
+      "seconds": 94.5,
+      "log_bytes_estimate": 2311,
+      "hash": "83debda2",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "balanced",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 1789,
+      "hash": "49250d4b",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 71.4,
+      "log_bytes_estimate": 2249,
+      "hash": "2a1ddb50",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 48.3,
+      "log_bytes_estimate": 1336,
+      "hash": "e2df7f5e",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 986,
+      "hash": "5ffc227a",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 1230,
+      "hash": "cca3ec97",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "support_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 1048,
+      "hash": "6a74d58f",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "support_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 1047,
+      "hash": "915d7ee1",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 1311,
+      "hash": "29d78bd7",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 14.2,
+      "log_bytes_estimate": 445,
+      "hash": "4b1c13db",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 21.3,
+      "log_bytes_estimate": 545,
+      "hash": "41800a3d",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 19.8,
+      "log_bytes_estimate": 433,
+      "hash": "97c0724b",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 9.9,
+      "log_bytes_estimate": 325,
+      "hash": "f16caec5",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 50.3,
+      "log_bytes_estimate": 315,
+      "hash": "a3d5c67f",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 10.5,
+      "log_bytes_estimate": 327,
+      "hash": "66df951d",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 18.1,
+      "log_bytes_estimate": 664,
+      "hash": "f35b6eff",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 30.1,
+      "log_bytes_estimate": 592,
+      "hash": "d8f0d8c1",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 18,
+      "log_bytes_estimate": 586,
+      "hash": "3b32c460",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 21.4,
+      "log_bytes_estimate": 689,
+      "hash": "1b0f382",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 21.4,
+      "log_bytes_estimate": 689,
+      "hash": "f24dc806",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 20.4,
+      "log_bytes_estimate": 650,
+      "hash": "c8a31ee4",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 17.2,
+      "log_bytes_estimate": 528,
+      "hash": "3958e5c8",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 18.9,
+      "log_bytes_estimate": 529,
+      "hash": "9c9cff4f",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 14.2,
+      "log_bytes_estimate": 451,
+      "hash": "712980d7",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 26.2,
+      "log_bytes_estimate": 847,
+      "hash": "852fa09f",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 34.2,
+      "log_bytes_estimate": 867,
+      "hash": "dd36e385",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 1297,
+      "hash": "da56bc06",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 31.1,
+      "log_bytes_estimate": 1425,
+      "hash": "acaabbc1",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 31.1,
+      "log_bytes_estimate": 1425,
+      "hash": "5acbb091",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 50.3,
+      "log_bytes_estimate": 1641,
+      "hash": "ce726e77",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 23.4,
+      "log_bytes_estimate": 1104,
+      "hash": "ebcdc179",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 23.4,
+      "log_bytes_estimate": 1104,
+      "hash": "fe396504",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 31,
+      "log_bytes_estimate": 1011,
+      "hash": "7d738e54",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 42,
+      "log_bytes_estimate": 2172,
+      "hash": "d704dad3",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 43.1,
+      "log_bytes_estimate": 2192,
+      "hash": "c22a82e9",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 101.2,
+      "log_bytes_estimate": 2639,
+      "hash": "cb3daf3a",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "balanced",
+      "seed": 11,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 3328,
+      "hash": "6d14b5f9",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "balanced",
+      "seed": 29,
+      "win": false,
+      "seconds": 111.9,
+      "log_bytes_estimate": 3482,
+      "hash": "898392dc",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 96,
+      "log_bytes_estimate": 3192,
+      "hash": "9ca25667",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 41.5,
+      "log_bytes_estimate": 1955,
+      "hash": "703926b6",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 66,
+      "log_bytes_estimate": 2297,
+      "hash": "1ddc9132",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 64.7,
+      "log_bytes_estimate": 2285,
+      "hash": "54173ba7",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "support_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 74.6,
+      "log_bytes_estimate": 3298,
+      "hash": "ea7101c4",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "support_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 90.8,
+      "log_bytes_estimate": 3302,
+      "hash": "b8385f01",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 82.6,
+      "log_bytes_estimate": 3171,
+      "hash": "8969e008",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 36.6,
+      "log_bytes_estimate": 1364,
+      "hash": "b30baf88",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 50.1,
+      "log_bytes_estimate": 1273,
+      "hash": "138a4073",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 37.7,
+      "log_bytes_estimate": 997,
+      "hash": "e91fa5aa",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 21.7,
+      "log_bytes_estimate": 793,
+      "hash": "bf983905",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 22.7,
+      "log_bytes_estimate": 890,
+      "hash": "50bcd544",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 17.4,
+      "log_bytes_estimate": 785,
+      "hash": "cc236432",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 39.9,
+      "log_bytes_estimate": 1642,
+      "hash": "c8bc68cc",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 38.1,
+      "log_bytes_estimate": 1720,
+      "hash": "a02392d4",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 37.7,
+      "log_bytes_estimate": 1326,
+      "hash": "70ceb6f9",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 22.3,
+      "log_bytes_estimate": 848,
+      "hash": "20bd136b",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 28.4,
+      "log_bytes_estimate": 907,
+      "hash": "c9fa02e6",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 39.1,
+      "log_bytes_estimate": 1169,
+      "hash": "1f06f959",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 14.9,
+      "log_bytes_estimate": 590,
+      "hash": "90ab222d",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 15.6,
+      "log_bytes_estimate": 551,
+      "hash": "4c772413",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 13.7,
+      "log_bytes_estimate": 550,
+      "hash": "d9a1c0f5",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 22.4,
+      "log_bytes_estimate": 1000,
+      "hash": "5aa17bde",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 29.5,
+      "log_bytes_estimate": 1182,
+      "hash": "95fd1505",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 31.9,
+      "log_bytes_estimate": 969,
+      "hash": "9e545772",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 34.9,
+      "log_bytes_estimate": 1567,
+      "hash": "9ae7f59f",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 29.6,
+      "log_bytes_estimate": 1125,
+      "hash": "2a2f77b6",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 39.1,
+      "log_bytes_estimate": 1397,
+      "hash": "b67f0883",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 18.5,
+      "log_bytes_estimate": 813,
+      "hash": "b5521a02",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 19.6,
+      "log_bytes_estimate": 810,
+      "hash": "2bda887c",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 23.6,
+      "log_bytes_estimate": 801,
+      "hash": "8107f233",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 53.3,
+      "log_bytes_estimate": 1872,
+      "hash": "c028be81",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "support_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 109.6,
+      "log_bytes_estimate": 2712,
+      "hash": "56902e92",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 29.3,
+      "log_bytes_estimate": 1405,
+      "hash": "1a4a9d52",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "balanced",
+      "seed": 11,
+      "win": false,
+      "seconds": 57.1,
+      "log_bytes_estimate": 3230,
+      "hash": "2ba63eef",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "balanced",
+      "seed": 29,
+      "win": false,
+      "seconds": 74.1,
+      "log_bytes_estimate": 3535,
+      "hash": "d5661294",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 61.2,
+      "log_bytes_estimate": 3059,
+      "hash": "bf6428b5",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 77.8,
+      "log_bytes_estimate": 2774,
+      "hash": "5f91ce46",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 2445,
+      "hash": "9c308658",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 46.6,
+      "log_bytes_estimate": 2814,
+      "hash": "9ed4f03e",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "support_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 4458,
+      "hash": "e1956586",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "support_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 4078,
+      "hash": "76179953",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 54.9,
+      "log_bytes_estimate": 3214,
+      "hash": "2fb8ef0c",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 40,
+      "log_bytes_estimate": 2368,
+      "hash": "a02ffcac",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 40,
+      "log_bytes_estimate": 2248,
+      "hash": "e29c7eee",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 39.1,
+      "log_bytes_estimate": 2020,
+      "hash": "30c09bc4",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 32,
+      "log_bytes_estimate": 1632,
+      "hash": "35984bf5",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 28.4,
+      "log_bytes_estimate": 1566,
+      "hash": "2803a87e",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 32.7,
+      "log_bytes_estimate": 1655,
+      "hash": "2b1b51f6",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 51.8,
+      "log_bytes_estimate": 2862,
+      "hash": "5ccf39c6",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 48.6,
+      "log_bytes_estimate": 2921,
+      "hash": "229f9cb3",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 172.4,
+      "log_bytes_estimate": 4735,
+      "hash": "a9419c37",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 71.4,
+      "log_bytes_estimate": 2803,
+      "hash": "47fb39ec",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 46.2,
+      "log_bytes_estimate": 2231,
+      "hash": "b4195516",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 54.9,
+      "log_bytes_estimate": 2432,
+      "hash": "998c1a9a",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 62.9,
+      "log_bytes_estimate": 2001,
+      "hash": "2855bac4",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 28.5,
+      "log_bytes_estimate": 1553,
+      "hash": "7a671e0e",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 29.4,
+      "log_bytes_estimate": 1597,
+      "hash": "7c51bcaa",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 64.9,
+      "log_bytes_estimate": 3332,
+      "hash": "8703eb40",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 58.5,
+      "log_bytes_estimate": 3168,
+      "hash": "4115d1c1",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 46.5,
+      "log_bytes_estimate": 2655,
+      "hash": "a7239b52",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 62,
+      "log_bytes_estimate": 2748,
+      "hash": "ec13910a",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 57.3,
+      "log_bytes_estimate": 2817,
+      "hash": "5334945",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 38,
+      "log_bytes_estimate": 2152,
+      "hash": "2404b577",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 36.2,
+      "log_bytes_estimate": 1837,
+      "hash": "11b2b9c",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 35.9,
+      "log_bytes_estimate": 1842,
+      "hash": "f9f63b98",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 33.8,
+      "log_bytes_estimate": 1793,
+      "hash": "5f27fad6",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 61.5,
+      "log_bytes_estimate": 3499,
+      "hash": "2482363a",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 53.5,
+      "log_bytes_estimate": 3397,
+      "hash": "7df2851c",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 81.3,
+      "log_bytes_estimate": 3541,
+      "hash": "1e3e2c4a",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "balanced",
+      "seed": 11,
+      "win": false,
+      "seconds": 79.5,
+      "log_bytes_estimate": 4646,
+      "hash": "ce8e894e",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "balanced",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 3788,
+      "hash": "c39fe64e",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "balanced",
+      "seed": 73,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 5711,
+      "hash": "a7635df",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 3116,
+      "hash": "12916cf3",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 58.8,
+      "log_bytes_estimate": 3326,
+      "hash": "fa448275",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 73.8,
+      "log_bytes_estimate": 3537,
+      "hash": "3d86d0c9",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "support_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 131.7,
+      "log_bytes_estimate": 5114,
+      "hash": "3899196d",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "support_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 5251,
+      "hash": "c885153a",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 5618,
+      "hash": "fe206a31",
+      "survivors": 1
+     }
+    ]
    }
   }
  }
