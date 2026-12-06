@@ -24,3 +24,13 @@ ok(bs?.version==='BUS-1.0'&&bs.design_model==='deterministic_cosmetics_first'&&b
 for(const k of ['live_iap_enabled','paid_diamond_enabled','paid_random_enabled','paid_power_enabled','chat_enabled','free_text_enabled','friends_enabled','group_enabled','dm_enabled','world_chat_enabled','cross_uid_interaction_through_p2','chat_infrastructure_through_p2','vn_release_approved'])ok(bs[k]===false,'business/social release gate '+k);
 ok(bs.phase_scope.P2==='solo_pve_npc_map_per_uid_stock'&&bs.future_chat_retention_months===24&&existsSync(resolve(root,bs.source)),'social scope/retention/source');
 console.log('PASS BUS-1.0: IAP/chat/cross-UID through P2 locked; no live activation');
+
+const sh=bs.local_showcase;
+ok(sh?.id==='SHOWCASE_V1'&&sh.feature==='P1'&&sh.own_content_only&&sh.local_image_only&&sh.explicit_preview_and_share&&sh.requires_region_age_privacy_legal_device_approval&&existsSync(resolve(root,sh.source)),'showcase scope');
+for(const k of ['runtime_enabled','custom_text','public_code','public_profile','upload','cross_uid','server_mutation','share_reward','new_backend_infrastructure'])ok(sh[k]===false,'showcase lock '+k);
+ok(sh.max_png_bytes===2097152&&sh.max_concurrent_renders===1&&sh.read_only_visit==='P3_candidate_separate_gate','showcase budgets');
+const shareActions=data(dir+'ux_action_additions.json').actions.filter(a=>a.contract==='SHOWCASE_V1');
+ok(shareActions.length===2&&shareActions.every(a=>a.feature==='P1'&&a.operation==='local'&&a.endpoint==='—'&&!a.request_id_required&&a.local_preview_required&&!a.runtime_enabled&&!a.server_mutation&&!a.upload&&!a.share_reward&&existsSync(resolve(root,a.spec))),'showcase action contract');
+ok(shareActions.some(a=>a.id==='UI_island_showcase'&&a.screen_id==='island')&&shareActions.some(a=>a.id==='UI_dragon_profile_showcase'&&a.screen_id==='dragon_profile'),'showcase bindings');
+ok(!data(dir+'screen_actions.json').some(a=>a.feature==='P1'&&/^(profile\.get_public|island\.visit_get|friend\.|group\.|chat[._])/.test(a.endpoint||'')),'no P1 public social endpoint');
+console.log('PASS SHOWCASE_V1: two local actions only; runtime and social gates locked');

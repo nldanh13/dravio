@@ -7,7 +7,7 @@
 | DIR.01 | Chiến đấu chạy thế nào | A | Server tính trọn trận trong một lần gọi; Unity phát lại |
 | DIR.02 | Vai trò PvP | B | Giữ luật D14: chỉ cướp phần vượt ngưỡng bảo vệ |
 | DIR.03 | Độ dài phiên chơi | A | 5–10 phút, vài lần mỗi ngày |
-| DIR.04 | Bản phát hành đầu | A + PvE | P0 + P1, thêm PvE đơn giản |
+| DIR.04 | Bản phát hành đầu | A + PvE + Showcase | P0 + P1, PvE đơn giản và chia sẻ ảnh cục bộ sau gate |
 | DIR.05 | Thời gian lên nhà chính 25 | C | 6 tháng trở lên |
 | DIR.06 | Số nguyên tố mỗi rồng | A | Tối đa 3: 1 chủ đạo, 2 phụ |
 | DIR.07 | Kiếm tiền | Cập nhật | Thiết kế IAP mỹ phẩm trước P0; alpha/beta F2P; soft launch có gate riêng |
@@ -51,6 +51,7 @@ Không đổi D13/D14: thắng cướp tối đa 10% phần vượt ngưỡng b�
 
 ## DIR.04 — Bản phát hành đầu chỉ P0 + P1
 - Gồm: nền máy chủ (P0), tân thủ, đảo 32→64, nhà/thợ/kho/thu hoạch, sở hữu và sinh học rồng, lai/ấp/tiến hóa, kỹ năng (P1).
+- P1 bổ sung [SHOWCASE_V1](../06-UX-UI/SHOWCASE-P1.md): ảnh đảo/thẻ rồng của chính mình, preview cục bộ và native share sheet theo lựa chọn; không public profile/mã truy cập, upload, cross-UID, thưởng chia sẻ; chỉ mở sau region/age/privacy/QA gate.
 - P2–P4 (nghiên cứu, bản đồ, PvE, nhiệm vụ, phòng thủ, liên minh, giao thương, skin) để sau, tắt bằng cờ tính năng. Gate phát hành của P4 (playtest, pháp lý, cửa hàng, thiết bị yếu) vẫn áp cho phạm vi P0 + P1.
 - **PvE đơn giản trong bản đầu (người dùng chọn 2026-12-06):** vì kỹ năng và nguyên tố chỉ có tác dụng trong chiến đấu (D09.31–35), bản đầu có một chuỗi màn PvE để rồng có chỗ thể hiện sức mạnh.
   - Chuỗi khoảng 15–20 màn quanh đảo, mở từ trên đảo (không cần bản đồ D15), độ khó tăng dần theo cấp nhà chính.
@@ -78,7 +79,7 @@ Không đổi D13/D14: thắng cướp tối đa 10% phần vượt ngưỡng b�
 - Giữ F2P ≥180 ngày, không bán sức mạnh/paid random/trứng hoặc diamond trả tiền ở đợt IAP đầu. GCD1.10 vẫn tắt; không đổi giá và phase gate. Xem [BUS 1.0](../04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md).
 
 ## DIR.SOC — Xã hội tinh gọn đến hết P2
-- P0–P2 chỉ thông báo server/Hộp thư, NPC/PvE và bản đồ cá nhân khi P2 mở; không chat tự do/tin nhanh giữa UID, bạn bè, nhóm, DM, tranh stock, PvP, liên minh, giao thương hay thăm đảo người khác. P2 node instance theo UID; cần kiểm thử trước mở.
+- P0–P2 giữ thông báo server/Hộp thư, NPC/PvE và bản đồ cá nhân khi P2 mở; P1/P2 có ngoại lệ xuất ảnh cục bộ theo SHOWCASE_V1, không giao tiếp liên UID trong Dravio; không chat tự do/tin nhanh giữa UID, bạn bè, nhóm, DM, tranh stock, PvP, liên minh, giao thương hay thăm đảo người khác. P2 node instance theo UID; cần kiểm thử trước mở.
 - Giữ thiết kế 08-Chat làm backlog P3+: ưu tiên tương tác cấu trúc trước, chat tự do gate riêng. Không dựng schema/log/Realtime chat trong P0–P2. Giữ yêu cầu lưu chat 24 tháng và dữ liệu vn tại Việt Nam cho phạm vi tương lai khi áp dụng; không bỏ nghĩa vụ pháp lý khác. VN launch cần xác nhận pháp lý riêng. [BUS 1.0](../04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md).
 
 ## DIR.ROSTER — Tách sở hữu khỏi đàn hoạt động

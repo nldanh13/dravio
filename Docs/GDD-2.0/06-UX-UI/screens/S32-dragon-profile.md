@@ -119,3 +119,8 @@ Giao diện: trong tab Tổng quan, dưới thanh sức khỏe, nút phụ **Tr�
 1. Mọi lý do chặn (đói, mệt, bận, tuổi) hiện bằng chữ ngay trên nút bị khóa.
 2. Không có số dự báo nào trên tab Sinh học (D21.15).
 3. Thả rồng không thể xảy ra bằng một chạm nhầm (giữ 2 giây).
+
+
+## SHOWCASE_V1 — Chia sẻ rồng (P1)
+
+Menu ⋯ thêm Chia sẻ rồng khi đủ gate. Dùng preview của cá thể own (kể cả preserved), chỉ tên loài catalog/form/rarity/cấp/tuổi/nguyên tố và đột biến đã khám phá, không tên tự đặt/gen ẩn/ID/owner. Preview 720×900 → native share hoặc hủy; không kích hoạt rồng bảo tồn, không mutation, không reward. UI_dragon_profile_showcase local. [SHOWCASE_V1](../SHOWCASE-P1.md); W06 cũ cần LQA/visual update.

@@ -1,1356 +1,1396 @@
 {
- "schema_version": "1.0.0",
- "status": "ux_decision_pending_gsd_import",
- "source": "Docs/GDD-2.0/06-UX-UI/screens/README.md",
- "notes": "Mã màn và thao tác do khung UX/UI 06 thêm, chưa có trong ui_screens.json/screen_actions.json. Không đổi luật gameplay; endpoint là tên đề xuất.",
- "data": {
-  "screens": [
-   {
-    "id": "boot",
-    "name_vi": "Khởi động",
-    "layer": "L5",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
-   },
-   {
-    "id": "force_update",
-    "name_vi": "Bắt cập nhật",
-    "layer": "L5",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
-   },
-   {
-    "id": "maintenance",
-    "name_vi": "Bảo trì",
-    "layer": "L5",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
-   },
-   {
-    "id": "region_gate",
-    "name_vi": "Khu vực, tuổi, điều khoản",
-    "layer": "L3",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S04-onboarding.md"
-   },
-   {
-    "id": "vn_phone_verify",
-    "name_vi": "Xác thực số điện thoại",
-    "layer": "L3",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S04-onboarding.md"
-   },
-   {
-    "id": "guardian_consent",
-    "name_vi": "Phụ huynh xác nhận",
-    "layer": "L3",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S04-onboarding.md"
-   },
-   {
-    "id": "leader_create",
-    "name_vi": "Tạo thủ lĩnh",
-    "layer": "L3",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S04-onboarding.md"
-   },
-   {
-    "id": "tutorial",
-    "name_vi": "Lớp hướng dẫn",
-    "layer": "overlay",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S04-onboarding.md"
-   },
-   {
-    "id": "session_replaced",
-    "name_vi": "Phiên bị thay",
-    "layer": "L5",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
-   },
-   {
-    "id": "offline_banner",
-    "name_vi": "Banner mất mạng",
-    "layer": "L5",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
-   },
-   {
-    "id": "offline_full",
-    "name_vi": "Màn mất kết nối",
-    "layer": "L5",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
-   },
-   {
-    "id": "playtime_limit",
-    "name_vi": "Hết giờ chơi",
-    "layer": "L5",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
-   },
-   {
-    "id": "welcome_back",
-    "name_vi": "Khi bạn vắng mặt",
-    "layer": "L4",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S13-welcome-back.md"
-   },
-   {
-    "id": "todo",
-    "name_vi": "Việc cần làm",
-    "layer": "L2",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S21-todo.md"
-   },
-   {
-    "id": "build_catalog",
-    "name_vi": "Danh mục xây",
-    "layer": "L3",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S24-build-placement.md"
-   },
-   {
-    "id": "placement",
-    "name_vi": "Chế độ đặt",
-    "layer": "L1",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S24-build-placement.md"
-   },
-   {
-    "id": "leader_profile",
-    "name_vi": "Hồ sơ thủ lĩnh",
-    "layer": "L3",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S26-leader-profile.md"
-   },
-   {
-    "id": "dragon_list",
-    "name_vi": "Đàn rồng",
-    "layer": "L3",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S30-dragon-list.md"
-   },
-   {
-    "id": "dragon_panel",
-    "name_vi": "Panel rồng",
-    "layer": "L2",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
-   },
-   {
-    "id": "pve_prep",
-    "name_vi": "Chuẩn bị trận",
-    "layer": "L3",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S41-pve-prep.md"
-   },
-   {
-    "id": "battle_replay",
-    "name_vi": "Phát lại trận",
-    "layer": "L3",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S42-battle-replay.md"
-   },
-   {
-    "id": "hatch_reveal",
-    "name_vi": "Rồng nở",
-    "layer": "L4",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S36-hatch.md"
-   },
-   {
-    "id": "progress",
-    "name_vi": "Tiến trình nhà chính",
-    "layer": "L3",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S50-quest.md"
-   },
-   {
-    "id": "account_link",
-    "name_vi": "Liên kết tài khoản",
-    "layer": "L4",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S56-account.md"
-   },
-   {
-    "id": "account_delete",
-    "name_vi": "Xóa tài khoản",
-    "layer": "L3",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S56-account.md"
-   },
-   {
-    "id": "link_reminder",
-    "name_vi": "Thẻ nhắc liên kết",
-    "layer": "L4",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S56-account.md"
-   },
-   {
-    "id": "confirm_cost",
-    "name_vi": "Xác nhận có giá",
-    "layer": "L4",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S60-dialogs.md"
-   },
-   {
-    "id": "confirm_irreversible",
-    "name_vi": "Xác nhận không hoàn tác",
-    "layer": "L4",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S60-dialogs.md"
-   },
-   {
-    "id": "reward_popup",
-    "name_vi": "Phần thưởng",
-    "layer": "L4",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S60-dialogs.md"
-   },
-   {
-    "id": "exit_confirm",
-    "name_vi": "Xác nhận thoát",
-    "layer": "L4",
-    "feature": "P1",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S60-dialogs.md"
-   },
-   {
-    "id": "shop",
-    "name_vi": "Cửa hàng",
-    "layer": "L3",
-    "feature": "off",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S77-off-features.md"
-   },
-   {
-    "id": "tower",
-    "name_vi": "Tháp thử thách",
-    "layer": "L3",
-    "feature": "experiment",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S77-off-features.md"
-   },
-   {
-    "id": "tournament",
-    "name_vi": "Giải đấu mùa",
-    "layer": "L3",
-    "feature": "P3",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
-   },
-   {
-    "id": "tournament_lineup",
-    "name_vi": "Đội hình giải đấu",
-    "layer": "L3",
-    "feature": "P3",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
-   },
-   {
-    "id": "landmark_gallery",
-    "name_vi": "Đại công trình",
-    "layer": "L3",
-    "feature": "P4",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S75-skin-gallery.md"
-   },
-   {
-    "id": "player_card",
-    "name_vi": "Hồ sơ người chơi khác",
-    "layer": "L4",
-    "feature": "P3",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
-   },
-   {
-    "id": "lineup_inspect",
-    "name_vi": "Đội hình người khác",
-    "layer": "L3",
-    "feature": "P3",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S85-lineup-inspect.md"
-   },
-   {
-    "id": "dragon_inspect",
-    "name_vi": "Rồng của người khác (chỉ đọc)",
-    "layer": "L3",
-    "feature": "P3",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S86-dragon-inspect.md"
-   },
-   {
-    "id": "island_visit",
-    "name_vi": "Thăm đảo người khác",
-    "layer": "L1",
-    "feature": "P3",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
-   },
-   {
-    "id": "map_island_card",
-    "name_vi": "Thẻ đảo trên bản đồ",
-    "layer": "L4",
-    "feature": "P2",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
-   }
-  ],
-  "actions": [
-   {
-    "id": "UI_island_clear_obstacle",
-    "screen_id": "island",
-    "label_vi": "Dọn chướng ngại",
-    "endpoint": "island.clear_obstacle",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "INSUFFICIENT",
-     "NOT_OWNED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
+  "schema_version": "1.0.0",
+  "status": "ux_decision_pending_gsd_import",
+  "source": "Docs/GDD-2.0/06-UX-UI/screens/README.md",
+  "notes": "Mã màn và thao tác do khung UX/UI 06 thêm, chưa có trong ui_screens.json/screen_actions.json. Không đổi luật gameplay; endpoint là tên đề xuất.",
+  "data": {
+    "screens": [
+      {
+        "id": "boot",
+        "name_vi": "Khởi động",
+        "layer": "L5",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
+      },
+      {
+        "id": "force_update",
+        "name_vi": "Bắt cập nhật",
+        "layer": "L5",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
+      },
+      {
+        "id": "maintenance",
+        "name_vi": "Bảo trì",
+        "layer": "L5",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
+      },
+      {
+        "id": "region_gate",
+        "name_vi": "Khu vực, tuổi, điều khoản",
+        "layer": "L3",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S04-onboarding.md"
+      },
+      {
+        "id": "vn_phone_verify",
+        "name_vi": "Xác thực số điện thoại",
+        "layer": "L3",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S04-onboarding.md"
+      },
+      {
+        "id": "guardian_consent",
+        "name_vi": "Phụ huynh xác nhận",
+        "layer": "L3",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S04-onboarding.md"
+      },
+      {
+        "id": "leader_create",
+        "name_vi": "Tạo thủ lĩnh",
+        "layer": "L3",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S04-onboarding.md"
+      },
+      {
+        "id": "tutorial",
+        "name_vi": "Lớp hướng dẫn",
+        "layer": "overlay",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S04-onboarding.md"
+      },
+      {
+        "id": "session_replaced",
+        "name_vi": "Phiên bị thay",
+        "layer": "L5",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
+      },
+      {
+        "id": "offline_banner",
+        "name_vi": "Banner mất mạng",
+        "layer": "L5",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
+      },
+      {
+        "id": "offline_full",
+        "name_vi": "Màn mất kết nối",
+        "layer": "L5",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
+      },
+      {
+        "id": "playtime_limit",
+        "name_vi": "Hết giờ chơi",
+        "layer": "L5",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S01-system.md"
+      },
+      {
+        "id": "welcome_back",
+        "name_vi": "Khi bạn vắng mặt",
+        "layer": "L4",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S13-welcome-back.md"
+      },
+      {
+        "id": "todo",
+        "name_vi": "Việc cần làm",
+        "layer": "L2",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S21-todo.md"
+      },
+      {
+        "id": "build_catalog",
+        "name_vi": "Danh mục xây",
+        "layer": "L3",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S24-build-placement.md"
+      },
+      {
+        "id": "placement",
+        "name_vi": "Chế độ đặt",
+        "layer": "L1",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S24-build-placement.md"
+      },
+      {
+        "id": "leader_profile",
+        "name_vi": "Hồ sơ thủ lĩnh",
+        "layer": "L3",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S26-leader-profile.md"
+      },
+      {
+        "id": "dragon_list",
+        "name_vi": "Đàn rồng",
+        "layer": "L3",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S30-dragon-list.md"
+      },
+      {
+        "id": "dragon_panel",
+        "name_vi": "Panel rồng",
+        "layer": "L2",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
+      },
+      {
+        "id": "pve_prep",
+        "name_vi": "Chuẩn bị trận",
+        "layer": "L3",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S41-pve-prep.md"
+      },
+      {
+        "id": "battle_replay",
+        "name_vi": "Phát lại trận",
+        "layer": "L3",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S42-battle-replay.md"
+      },
+      {
+        "id": "hatch_reveal",
+        "name_vi": "Rồng nở",
+        "layer": "L4",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S36-hatch.md"
+      },
+      {
+        "id": "progress",
+        "name_vi": "Tiến trình nhà chính",
+        "layer": "L3",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S50-quest.md"
+      },
+      {
+        "id": "account_link",
+        "name_vi": "Liên kết tài khoản",
+        "layer": "L4",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S56-account.md"
+      },
+      {
+        "id": "account_delete",
+        "name_vi": "Xóa tài khoản",
+        "layer": "L3",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S56-account.md"
+      },
+      {
+        "id": "link_reminder",
+        "name_vi": "Thẻ nhắc liên kết",
+        "layer": "L4",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S56-account.md"
+      },
+      {
+        "id": "confirm_cost",
+        "name_vi": "Xác nhận có giá",
+        "layer": "L4",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S60-dialogs.md"
+      },
+      {
+        "id": "confirm_irreversible",
+        "name_vi": "Xác nhận không hoàn tác",
+        "layer": "L4",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S60-dialogs.md"
+      },
+      {
+        "id": "reward_popup",
+        "name_vi": "Phần thưởng",
+        "layer": "L4",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S60-dialogs.md"
+      },
+      {
+        "id": "exit_confirm",
+        "name_vi": "Xác nhận thoát",
+        "layer": "L4",
+        "feature": "P1",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S60-dialogs.md"
+      },
+      {
+        "id": "shop",
+        "name_vi": "Cửa hàng",
+        "layer": "L3",
+        "feature": "off",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S77-off-features.md"
+      },
+      {
+        "id": "tower",
+        "name_vi": "Tháp thử thách",
+        "layer": "L3",
+        "feature": "experiment",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S77-off-features.md"
+      },
+      {
+        "id": "tournament",
+        "name_vi": "Giải đấu mùa",
+        "layer": "L3",
+        "feature": "P3",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
+      },
+      {
+        "id": "tournament_lineup",
+        "name_vi": "Đội hình giải đấu",
+        "layer": "L3",
+        "feature": "P3",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
+      },
+      {
+        "id": "landmark_gallery",
+        "name_vi": "Đại công trình",
+        "layer": "L3",
+        "feature": "P4",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S75-skin-gallery.md"
+      },
+      {
+        "id": "player_card",
+        "name_vi": "Hồ sơ người chơi khác",
+        "layer": "L4",
+        "feature": "P3",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
+      },
+      {
+        "id": "lineup_inspect",
+        "name_vi": "Đội hình người khác",
+        "layer": "L3",
+        "feature": "P3",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S85-lineup-inspect.md"
+      },
+      {
+        "id": "dragon_inspect",
+        "name_vi": "Rồng của người khác (chỉ đọc)",
+        "layer": "L3",
+        "feature": "P3",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S86-dragon-inspect.md"
+      },
+      {
+        "id": "island_visit",
+        "name_vi": "Thăm đảo người khác",
+        "layer": "L1",
+        "feature": "P3",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
+      },
+      {
+        "id": "map_island_card",
+        "name_vi": "Thẻ đảo trên bản đồ",
+        "layer": "L4",
+        "feature": "P2",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
+      }
     ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S20-island.md"
-   },
-   {
-    "id": "UI_island_expand",
-    "screen_id": "island",
-    "label_vi": "Mở rộng đảo",
-    "endpoint": "island.expand",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "INSUFFICIENT",
-     "HQ_LOCKED",
-     "NO_BUILDER",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S20-island.md"
-   },
-   {
-    "id": "UI_island_place_road",
-    "screen_id": "placement",
-    "label_vi": "Lát đường",
-    "endpoint": "island.place_road",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "INSUFFICIENT",
-     "CELL_OCCUPIED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S24-build-placement.md"
-   },
-   {
-    "id": "UI_island_remove_road",
-    "screen_id": "placement",
-    "label_vi": "Gỡ đường",
-    "endpoint": "island.remove_road",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "NOT_OWNED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S24-build-placement.md"
-   },
-   {
-    "id": "UI_building_move",
-    "screen_id": "placement",
-    "label_vi": "Di chuyển công trình",
-    "endpoint": "building.move",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "CELL_OCCUPIED",
-     "NOT_OWNED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S24-build-placement.md"
-   },
-   {
-    "id": "UI_building_assign_builder",
-    "screen_id": "building",
-    "label_vi": "Thêm/bớt thợ cho việc",
-    "endpoint": "building.assign_builder",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "NO_BUILDER",
-     "JOB_FINISHED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S23-building.md"
-   },
-   {
-    "id": "UI_building_assign_dragon",
-    "screen_id": "building",
-    "label_vi": "Gán rồng hỗ trợ",
-    "endpoint": "building.assign_dragon",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "DRAGON_BUSY",
-     "BIOLOGY_LOW",
-     "JOB_FINISHED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S23-building.md"
-   },
-   {
-    "id": "UI_building_speedup_item",
-    "screen_id": "building",
-    "label_vi": "Dùng vật phẩm tăng tốc",
-    "endpoint": "item.use",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "ITEM_MISSING",
-     "JOB_FINISHED",
-     "PREVIEW_EXPIRED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S23-building.md"
-   },
-   {
-    "id": "UI_building_finish_free",
-    "screen_id": "building",
-    "label_vi": "Hoàn thành miễn phí dưới ngưỡng",
-    "endpoint": "building.finish_free",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "NOT_READY",
-     "JOB_FINISHED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S23-building.md"
-   },
-   {
-    "id": "UI_building_finish_diamond",
-    "screen_id": "building",
-    "label_vi": "Hoàn thành bằng kim cương (≤ 48 giờ)",
-    "endpoint": "building.finish_diamond",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "INSUFFICIENT",
-     "NOT_READY",
-     "PREVIEW_EXPIRED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S23-building.md"
-   },
-   {
-    "id": "UI_building_specialize",
-    "screen_id": "building",
-    "label_vi": "Chọn/đổi chuyên môn",
-    "endpoint": "building.specialize",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "INSUFFICIENT",
-     "FEATURE_LOCKED",
-     "BUSY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S23-building.md"
-   },
-   {
-    "id": "UI_dragon_assign_task",
-    "screen_id": "dragon_profile",
-    "label_vi": "Giao việc cho rồng",
-    "endpoint": "dragon.assign_task",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "DRAGON_BUSY",
-     "BIOLOGY_LOW",
-     "NOT_OWNED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
-   },
-   {
-    "id": "UI_dragon_rest",
-    "screen_id": "dragon_profile",
-    "label_vi": "Cho rồng nghỉ",
-    "endpoint": "dragon.rest",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "DRAGON_BUSY",
-     "NOT_OWNED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
-   },
-   {
-    "id": "UI_dragon_wake",
-    "screen_id": "dragon_profile",
-    "label_vi": "Đánh thức rồng",
-    "endpoint": "dragon.wake",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "NOT_READY",
-     "NOT_OWNED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
-   },
-   {
-    "id": "UI_dragon_autofeed_settings",
-    "screen_id": "dragon_profile",
-    "label_vi": "Cài tự cho ăn",
-    "endpoint": "dragon.autofeed_settings",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "INVALID_QUANTITY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
-   },
-   {
-    "id": "UI_dragon_release",
-    "screen_id": "dragon_profile",
-    "label_vi": "Thả rồng",
-    "endpoint": "dragon.release",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "hold",
-    "confirmation_required": true,
-    "error_codes": [
-     "DRAGON_BUSY",
-     "NOT_OWNED",
-     "PREVIEW_EXPIRED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
-   },
-   {
-    "id": "UI_dragon_rename",
-    "screen_id": "hatch_reveal",
-    "label_vi": "Đặt tên rồng",
-    "endpoint": "dragon.rename",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "NOT_OWNED",
-     "INVALID_QUANTITY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S36-hatch.md"
-   },
-   {
-    "id": "UI_dragon_treat_preview",
-    "screen_id": "dragon_profile",
-    "label_vi": "Xem giá trị thương",
-    "endpoint": "treatment.preview",
-    "operation": "preview",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "NOT_READY",
-     "BUSY",
-     "SESSION_REPLACED",
-     "OFFLINE"
-    ],
-    "request_id_required": false,
-    "optional_module_flag": "paid_treatment",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
-   },
-   {
-    "id": "UI_dragon_treat",
-    "screen_id": "dragon_profile",
-    "label_vi": "Trị thương",
-    "endpoint": "treatment.commit",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "INSUFFICIENT",
-     "PREVIEW_EXPIRED",
-     "BUSY",
-     "NOT_READY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": "paid_treatment",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
-   },
-   {
-    "id": "UI_skills_teach",
-    "screen_id": "skills",
-    "label_vi": "Giảng dạy kỹ năng",
-    "endpoint": "skill.teach",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "INSUFFICIENT",
-     "SKILL_CAP",
-     "ALREADY_LEARNED",
-     "DRAGON_BUSY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S34-skills.md"
-   },
-   {
-    "id": "UI_gear_salvage",
-    "screen_id": "gear_view",
-    "label_vi": "Phân rã trang bị",
-    "endpoint": "gear.salvage",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "irreversible",
-    "confirmation_required": true,
-    "error_codes": [
-     "GEAR_ALREADY_EQUIPPED",
-     "NOT_OWNED",
-     "PREVIEW_EXPIRED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S35-gear.md"
-   },
-   {
-    "id": "UI_evolve_cancel",
-    "screen_id": "evolve",
-    "label_vi": "Hủy tiến hóa",
-    "endpoint": "evolution.cancel",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "irreversible",
-    "confirmation_required": true,
-    "error_codes": [
-     "JOB_FINISHED",
-     "NOT_OWNED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S38-evolve.md"
-   },
-   {
-    "id": "UI_evolve_change_branch",
-    "screen_id": "evolve",
-    "label_vi": "Đổi nhánh",
-    "endpoint": "evolution.change_branch",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "NO_EVOLUTION_ATTEMPT",
-     "NOT_READY",
-     "INSUFFICIENT",
-     "BUSY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S38-evolve.md"
-   },
-   {
-    "id": "UI_evolve_revert",
-    "screen_id": "evolve",
-    "label_vi": "Hoàn nguyên",
-    "endpoint": "evolution.revert",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "NOT_READY",
-     "INSUFFICIENT",
-     "ITEM_MISSING",
-     "BUSY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S38-evolve.md"
-   },
-   {
-    "id": "UI_evolve_add_attempt",
-    "screen_id": "evolve",
-    "label_vi": "Thêm lượt tiến hóa",
-    "endpoint": "evolution.add_attempt",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "INSUFFICIENT",
-     "ITEM_MISSING",
-     "NOT_READY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S38-evolve.md"
-   },
-   {
-    "id": "UI_codex_claim",
-    "screen_id": "codex",
-    "label_vi": "Nhận mốc codex",
-    "endpoint": "codex.claim",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "NOT_READY",
-     "ALREADY_CLAIMED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S53-codex.md"
-   },
-   {
-    "id": "UI_leader_rename",
-    "screen_id": "leader_profile",
-    "label_vi": "Đổi tên thủ lĩnh",
-    "endpoint": "leader.rename",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "INVALID_QUANTITY",
-     "NOT_READY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S26-leader-profile.md"
-   },
-   {
-    "id": "UI_leader_title_equip",
-    "screen_id": "leader_profile",
-    "label_vi": "Đeo danh hiệu",
-    "endpoint": "leader.title_equip",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "NOT_OWNED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S26-leader-profile.md"
-   },
-   {
-    "id": "UI_leader_title_claim",
-    "screen_id": "leader_profile",
-    "label_vi": "Nhận quà danh hiệu",
-    "endpoint": "leader.title_claim",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "NOT_READY",
-     "ALREADY_CLAIMED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S26-leader-profile.md"
-   },
-   {
-    "id": "UI_settings_report_bug",
-    "screen_id": "settings",
-    "label_vi": "Gửi báo lỗi",
-    "endpoint": "support.report",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S55-settings.md"
-   },
-   {
-    "id": "UI_account_delete_request",
-    "screen_id": "account_delete",
-    "label_vi": "Lên lịch xóa tài khoản",
-    "endpoint": "account.delete_request",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "type_word",
-    "confirmation_required": true,
-    "error_codes": [
-     "NOT_READY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S56-account.md"
-   },
-   {
-    "id": "UI_account_delete_cancel",
-    "screen_id": "account_delete",
-    "label_vi": "Hủy xóa tài khoản",
-    "endpoint": "account.delete_cancel",
-    "operation": "mutation",
-    "feature": "P1",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "NOT_READY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S56-account.md"
-   },
-   {
-    "id": "UI_alliance_manage_member",
-    "screen_id": "alliance",
-    "label_vi": "Duyệt đơn, đổi vai trò, mời ra, chuyển thủ lĩnh",
-    "endpoint": "alliance.manage_member",
-    "operation": "mutation",
-    "feature": "P3",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "ROLE_FORBIDDEN",
-     "FEATURE_LOCKED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": null,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S73-alliance.md"
-   },
-   {
-    "id": "UI_tournament_register",
-    "screen_id": "tournament",
-    "label_vi": "Đăng ký giải",
-    "endpoint": "tournament.register",
-    "operation": "mutation",
-    "feature": "P3",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "FEATURE_LOCKED",
-     "REGION_LOCKED",
-     "NOT_READY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": "tournaments",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
-   },
-   {
-    "id": "UI_tournament_snapshot",
-    "screen_id": "tournament_lineup",
-    "label_vi": "Chụp đội hình",
-    "endpoint": "tournament.snapshot",
-    "operation": "mutation",
-    "feature": "P3",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "BUSY",
-     "NOT_READY",
-     "PREVIEW_EXPIRED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": "tournaments",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
-   },
-   {
-    "id": "UI_tournament_challenge",
-    "screen_id": "tournament",
-    "label_vi": "Thách đấu",
-    "endpoint": "tournament.challenge",
-    "operation": "mutation",
-    "feature": "P3",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "RAID_CAP",
-     "NOT_READY",
-     "FEATURE_LOCKED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": "tournaments",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
-   },
-   {
-    "id": "UI_tournament_withdraw",
-    "screen_id": "tournament",
-    "label_vi": "Rút khỏi giải",
-    "endpoint": "tournament.withdraw",
-    "operation": "mutation",
-    "feature": "P3",
-    "confirmation": "irreversible",
-    "confirmation_required": true,
-    "error_codes": [
-     "NOT_READY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": "tournaments",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
-   },
-   {
-    "id": "UI_tournament_claim",
-    "screen_id": "tournament",
-    "label_vi": "Nhận danh hiệu giải",
-    "endpoint": "tournament.claim",
-    "operation": "mutation",
-    "feature": "P3",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "ALREADY_CLAIMED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": "tournaments",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
-   },
-   {
-    "id": "UI_landmark_preview",
-    "screen_id": "landmark_gallery",
-    "label_vi": "Xem giá đại công trình",
-    "endpoint": "landmark.preview",
-    "operation": "preview",
-    "feature": "P4",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "NOT_READY",
-     "BUSY",
-     "SESSION_REPLACED",
-     "OFFLINE"
-    ],
-    "request_id_required": false,
-    "optional_module_flag": "landmark_projects",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S75-skin-gallery.md"
-   },
-   {
-    "id": "UI_landmark_start",
-    "screen_id": "landmark_gallery",
-    "label_vi": "Xây bậc đại công trình",
-    "endpoint": "landmark.start",
-    "operation": "mutation",
-    "feature": "P4",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "INSUFFICIENT",
-     "PREVIEW_EXPIRED",
-     "BUSY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": "landmark_projects",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S75-skin-gallery.md"
-   },
-   {
-    "id": "UI_landmark_cancel",
-    "screen_id": "landmark_gallery",
-    "label_vi": "Hủy đại công trình",
-    "endpoint": "landmark.cancel",
-    "operation": "mutation",
-    "feature": "P4",
-    "confirmation": "irreversible",
-    "confirmation_required": true,
-    "error_codes": [
-     "NOT_READY",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": "landmark_projects",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S75-skin-gallery.md"
-   },
-   {
-    "id": "UI_archive_preview",
-    "screen_id": "codex",
-    "label_vi": "Xem giá khắc lưu niệm",
-    "endpoint": "archive.preview",
-    "operation": "preview",
-    "feature": "P4",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "NOT_READY",
-     "ALREADY_CLAIMED",
-     "SESSION_REPLACED",
-     "OFFLINE"
-    ],
-    "request_id_required": false,
-    "optional_module_flag": "archive_commissions",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S53-codex.md"
-   },
-   {
-    "id": "UI_archive_commit",
-    "screen_id": "codex",
-    "label_vi": "Khắc lưu niệm",
-    "endpoint": "archive.commit",
-    "operation": "mutation",
-    "feature": "P4",
-    "confirmation": "cost",
-    "confirmation_required": true,
-    "error_codes": [
-     "INSUFFICIENT",
-     "PREVIEW_EXPIRED",
-     "ALREADY_CLAIMED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "optional_module_flag": "archive_commissions",
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S53-codex.md"
-   },
-   {
-    "id": "UI_player_card_open",
-    "screen_id": "player_card",
-    "label_vi": "Mở hồ sơ người chơi",
-    "endpoint": "profile.get_public",
-    "operation": "query",
-    "feature": "P3",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "TARGET_INVALID",
-     "REGION_LOCKED",
-     "OFFLINE"
-    ],
-    "request_id_required": false,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
-   },
-   {
-    "id": "UI_player_card_add_friend",
-    "screen_id": "player_card",
-    "label_vi": "Gửi lời mời kết bạn",
-    "endpoint": "friend.request",
-    "operation": "mutation",
-    "feature": "P3",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "TARGET_INVALID",
-     "ROLE_FORBIDDEN",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
-   },
-   {
-    "id": "UI_player_card_invite_alliance",
-    "screen_id": "player_card",
-    "label_vi": "Mời vào liên minh",
-    "endpoint": "alliance.invite",
-    "operation": "mutation",
-    "feature": "P3",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "TARGET_INVALID",
-     "ROLE_FORBIDDEN",
-     "HQ_LOCKED",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
-   },
-   {
-    "id": "UI_player_card_visit",
-    "screen_id": "player_card",
-    "label_vi": "Thăm đảo",
-    "endpoint": "island.visit_get",
-    "operation": "query",
-    "feature": "P3",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "TARGET_INVALID",
-     "ROLE_FORBIDDEN",
-     "ASSET_NOT_READY",
-     "OFFLINE"
-    ],
-    "request_id_required": false,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
-   },
-   {
-    "id": "UI_player_card_block",
-    "screen_id": "player_card",
-    "label_vi": "Chặn người chơi",
-    "endpoint": "chat.block",
-    "operation": "mutation",
-    "feature": "P3",
-    "confirmation": "irreversible",
-    "confirmation_required": true,
-    "error_codes": [
-     "TARGET_INVALID",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
-   },
-   {
-    "id": "UI_player_card_report",
-    "screen_id": "player_card",
-    "label_vi": "Báo cáo hồ sơ",
-    "endpoint": "chat.report",
-    "operation": "mutation",
-    "feature": "P3",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "TARGET_INVALID",
-     "SESSION_REPLACED",
-     "OFFLINE",
-     "REQUEST_CONFLICT"
-    ],
-    "request_id_required": true,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
-   },
-   {
-    "id": "UI_lineup_inspect_open",
-    "screen_id": "lineup_inspect",
-    "label_vi": "Xem đội hình người khác",
-    "endpoint": "lineup.get_public",
-    "operation": "query",
-    "feature": "P3",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "TARGET_INVALID",
-     "PREVIEW_EXPIRED",
-     "OFFLINE"
-    ],
-    "request_id_required": false,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S85-lineup-inspect.md"
-   },
-   {
-    "id": "UI_lineup_inspect_dragon",
-    "screen_id": "lineup_inspect",
-    "label_vi": "Xem một rồng trong đội hình",
-    "endpoint": "—",
-    "operation": "local",
-    "feature": "P3",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [],
-    "request_id_required": false,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S86-dragon-inspect.md"
-   },
-   {
-    "id": "UI_dragon_inspect_codex",
-    "screen_id": "dragon_inspect",
-    "label_vi": "Mở loài trong Codex",
-    "endpoint": "—",
-    "operation": "local",
-    "feature": "P3",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [],
-    "request_id_required": false,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S86-dragon-inspect.md"
-   },
-   {
-    "id": "UI_map_island_select",
-    "screen_id": "map_island_card",
-    "label_vi": "Chạm đảo bạn bè/cùng hội trên bản đồ",
-    "endpoint": "map.island_card",
-    "operation": "query",
-    "feature": "P2",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [
-     "TARGET_INVALID",
-     "OFFLINE"
-    ],
-    "request_id_required": false,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
-   },
-   {
-    "id": "UI_island_visit_building",
-    "screen_id": "island_visit",
-    "label_vi": "Xem thẻ công trình khi thăm",
-    "endpoint": "—",
-    "operation": "local",
-    "feature": "P3",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [],
-    "request_id_required": false,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
-   },
-   {
-    "id": "UI_island_visit_leave",
-    "screen_id": "island_visit",
-    "label_vi": "Về đảo của mình",
-    "endpoint": "—",
-    "operation": "local",
-    "feature": "P3",
-    "confirmation": "none",
-    "confirmation_required": false,
-    "error_codes": [],
-    "request_id_required": false,
-    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
-   }
-  ]
- }
+    "actions": [
+      {
+        "id": "UI_island_clear_obstacle",
+        "screen_id": "island",
+        "label_vi": "Dọn chướng ngại",
+        "endpoint": "island.clear_obstacle",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "INSUFFICIENT",
+          "NOT_OWNED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S20-island.md"
+      },
+      {
+        "id": "UI_island_expand",
+        "screen_id": "island",
+        "label_vi": "Mở rộng đảo",
+        "endpoint": "island.expand",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "INSUFFICIENT",
+          "HQ_LOCKED",
+          "NO_BUILDER",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S20-island.md"
+      },
+      {
+        "id": "UI_island_place_road",
+        "screen_id": "placement",
+        "label_vi": "Lát đường",
+        "endpoint": "island.place_road",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "INSUFFICIENT",
+          "CELL_OCCUPIED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S24-build-placement.md"
+      },
+      {
+        "id": "UI_island_remove_road",
+        "screen_id": "placement",
+        "label_vi": "Gỡ đường",
+        "endpoint": "island.remove_road",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "NOT_OWNED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S24-build-placement.md"
+      },
+      {
+        "id": "UI_building_move",
+        "screen_id": "placement",
+        "label_vi": "Di chuyển công trình",
+        "endpoint": "building.move",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "CELL_OCCUPIED",
+          "NOT_OWNED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S24-build-placement.md"
+      },
+      {
+        "id": "UI_building_assign_builder",
+        "screen_id": "building",
+        "label_vi": "Thêm/bớt thợ cho việc",
+        "endpoint": "building.assign_builder",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "NO_BUILDER",
+          "JOB_FINISHED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S23-building.md"
+      },
+      {
+        "id": "UI_building_assign_dragon",
+        "screen_id": "building",
+        "label_vi": "Gán rồng hỗ trợ",
+        "endpoint": "building.assign_dragon",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "DRAGON_BUSY",
+          "BIOLOGY_LOW",
+          "JOB_FINISHED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S23-building.md"
+      },
+      {
+        "id": "UI_building_speedup_item",
+        "screen_id": "building",
+        "label_vi": "Dùng vật phẩm tăng tốc",
+        "endpoint": "item.use",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "ITEM_MISSING",
+          "JOB_FINISHED",
+          "PREVIEW_EXPIRED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S23-building.md"
+      },
+      {
+        "id": "UI_building_finish_free",
+        "screen_id": "building",
+        "label_vi": "Hoàn thành miễn phí dưới ngưỡng",
+        "endpoint": "building.finish_free",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "NOT_READY",
+          "JOB_FINISHED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S23-building.md"
+      },
+      {
+        "id": "UI_building_finish_diamond",
+        "screen_id": "building",
+        "label_vi": "Hoàn thành bằng kim cương (≤ 48 giờ)",
+        "endpoint": "building.finish_diamond",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "INSUFFICIENT",
+          "NOT_READY",
+          "PREVIEW_EXPIRED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S23-building.md"
+      },
+      {
+        "id": "UI_building_specialize",
+        "screen_id": "building",
+        "label_vi": "Chọn/đổi chuyên môn",
+        "endpoint": "building.specialize",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "INSUFFICIENT",
+          "FEATURE_LOCKED",
+          "BUSY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S23-building.md"
+      },
+      {
+        "id": "UI_dragon_assign_task",
+        "screen_id": "dragon_profile",
+        "label_vi": "Giao việc cho rồng",
+        "endpoint": "dragon.assign_task",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "DRAGON_BUSY",
+          "BIOLOGY_LOW",
+          "NOT_OWNED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
+      },
+      {
+        "id": "UI_dragon_rest",
+        "screen_id": "dragon_profile",
+        "label_vi": "Cho rồng nghỉ",
+        "endpoint": "dragon.rest",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "DRAGON_BUSY",
+          "NOT_OWNED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
+      },
+      {
+        "id": "UI_dragon_wake",
+        "screen_id": "dragon_profile",
+        "label_vi": "Đánh thức rồng",
+        "endpoint": "dragon.wake",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "NOT_READY",
+          "NOT_OWNED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
+      },
+      {
+        "id": "UI_dragon_autofeed_settings",
+        "screen_id": "dragon_profile",
+        "label_vi": "Cài tự cho ăn",
+        "endpoint": "dragon.autofeed_settings",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "INVALID_QUANTITY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
+      },
+      {
+        "id": "UI_dragon_release",
+        "screen_id": "dragon_profile",
+        "label_vi": "Thả rồng",
+        "endpoint": "dragon.release",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "hold",
+        "confirmation_required": true,
+        "error_codes": [
+          "DRAGON_BUSY",
+          "NOT_OWNED",
+          "PREVIEW_EXPIRED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
+      },
+      {
+        "id": "UI_dragon_rename",
+        "screen_id": "hatch_reveal",
+        "label_vi": "Đặt tên rồng",
+        "endpoint": "dragon.rename",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "NOT_OWNED",
+          "INVALID_QUANTITY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S36-hatch.md"
+      },
+      {
+        "id": "UI_dragon_treat_preview",
+        "screen_id": "dragon_profile",
+        "label_vi": "Xem giá trị thương",
+        "endpoint": "treatment.preview",
+        "operation": "preview",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "NOT_READY",
+          "BUSY",
+          "SESSION_REPLACED",
+          "OFFLINE"
+        ],
+        "request_id_required": false,
+        "optional_module_flag": "paid_treatment",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
+      },
+      {
+        "id": "UI_dragon_treat",
+        "screen_id": "dragon_profile",
+        "label_vi": "Trị thương",
+        "endpoint": "treatment.commit",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "INSUFFICIENT",
+          "PREVIEW_EXPIRED",
+          "BUSY",
+          "NOT_READY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": "paid_treatment",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md"
+      },
+      {
+        "id": "UI_skills_teach",
+        "screen_id": "skills",
+        "label_vi": "Giảng dạy kỹ năng",
+        "endpoint": "skill.teach",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "INSUFFICIENT",
+          "SKILL_CAP",
+          "ALREADY_LEARNED",
+          "DRAGON_BUSY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S34-skills.md"
+      },
+      {
+        "id": "UI_gear_salvage",
+        "screen_id": "gear_view",
+        "label_vi": "Phân rã trang bị",
+        "endpoint": "gear.salvage",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "irreversible",
+        "confirmation_required": true,
+        "error_codes": [
+          "GEAR_ALREADY_EQUIPPED",
+          "NOT_OWNED",
+          "PREVIEW_EXPIRED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S35-gear.md"
+      },
+      {
+        "id": "UI_evolve_cancel",
+        "screen_id": "evolve",
+        "label_vi": "Hủy tiến hóa",
+        "endpoint": "evolution.cancel",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "irreversible",
+        "confirmation_required": true,
+        "error_codes": [
+          "JOB_FINISHED",
+          "NOT_OWNED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S38-evolve.md"
+      },
+      {
+        "id": "UI_evolve_change_branch",
+        "screen_id": "evolve",
+        "label_vi": "Đổi nhánh",
+        "endpoint": "evolution.change_branch",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "NO_EVOLUTION_ATTEMPT",
+          "NOT_READY",
+          "INSUFFICIENT",
+          "BUSY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S38-evolve.md"
+      },
+      {
+        "id": "UI_evolve_revert",
+        "screen_id": "evolve",
+        "label_vi": "Hoàn nguyên",
+        "endpoint": "evolution.revert",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "NOT_READY",
+          "INSUFFICIENT",
+          "ITEM_MISSING",
+          "BUSY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S38-evolve.md"
+      },
+      {
+        "id": "UI_evolve_add_attempt",
+        "screen_id": "evolve",
+        "label_vi": "Thêm lượt tiến hóa",
+        "endpoint": "evolution.add_attempt",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "INSUFFICIENT",
+          "ITEM_MISSING",
+          "NOT_READY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S38-evolve.md"
+      },
+      {
+        "id": "UI_codex_claim",
+        "screen_id": "codex",
+        "label_vi": "Nhận mốc codex",
+        "endpoint": "codex.claim",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "NOT_READY",
+          "ALREADY_CLAIMED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S53-codex.md"
+      },
+      {
+        "id": "UI_leader_rename",
+        "screen_id": "leader_profile",
+        "label_vi": "Đổi tên thủ lĩnh",
+        "endpoint": "leader.rename",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "INVALID_QUANTITY",
+          "NOT_READY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S26-leader-profile.md"
+      },
+      {
+        "id": "UI_leader_title_equip",
+        "screen_id": "leader_profile",
+        "label_vi": "Đeo danh hiệu",
+        "endpoint": "leader.title_equip",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "NOT_OWNED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S26-leader-profile.md"
+      },
+      {
+        "id": "UI_leader_title_claim",
+        "screen_id": "leader_profile",
+        "label_vi": "Nhận quà danh hiệu",
+        "endpoint": "leader.title_claim",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "NOT_READY",
+          "ALREADY_CLAIMED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S26-leader-profile.md"
+      },
+      {
+        "id": "UI_settings_report_bug",
+        "screen_id": "settings",
+        "label_vi": "Gửi báo lỗi",
+        "endpoint": "support.report",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S55-settings.md"
+      },
+      {
+        "id": "UI_account_delete_request",
+        "screen_id": "account_delete",
+        "label_vi": "Lên lịch xóa tài khoản",
+        "endpoint": "account.delete_request",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "type_word",
+        "confirmation_required": true,
+        "error_codes": [
+          "NOT_READY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S56-account.md"
+      },
+      {
+        "id": "UI_account_delete_cancel",
+        "screen_id": "account_delete",
+        "label_vi": "Hủy xóa tài khoản",
+        "endpoint": "account.delete_cancel",
+        "operation": "mutation",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "NOT_READY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S56-account.md"
+      },
+      {
+        "id": "UI_alliance_manage_member",
+        "screen_id": "alliance",
+        "label_vi": "Duyệt đơn, đổi vai trò, mời ra, chuyển thủ lĩnh",
+        "endpoint": "alliance.manage_member",
+        "operation": "mutation",
+        "feature": "P3",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "ROLE_FORBIDDEN",
+          "FEATURE_LOCKED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": null,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S73-alliance.md"
+      },
+      {
+        "id": "UI_tournament_register",
+        "screen_id": "tournament",
+        "label_vi": "Đăng ký giải",
+        "endpoint": "tournament.register",
+        "operation": "mutation",
+        "feature": "P3",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "FEATURE_LOCKED",
+          "REGION_LOCKED",
+          "NOT_READY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": "tournaments",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
+      },
+      {
+        "id": "UI_tournament_snapshot",
+        "screen_id": "tournament_lineup",
+        "label_vi": "Chụp đội hình",
+        "endpoint": "tournament.snapshot",
+        "operation": "mutation",
+        "feature": "P3",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "BUSY",
+          "NOT_READY",
+          "PREVIEW_EXPIRED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": "tournaments",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
+      },
+      {
+        "id": "UI_tournament_challenge",
+        "screen_id": "tournament",
+        "label_vi": "Thách đấu",
+        "endpoint": "tournament.challenge",
+        "operation": "mutation",
+        "feature": "P3",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "RAID_CAP",
+          "NOT_READY",
+          "FEATURE_LOCKED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": "tournaments",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
+      },
+      {
+        "id": "UI_tournament_withdraw",
+        "screen_id": "tournament",
+        "label_vi": "Rút khỏi giải",
+        "endpoint": "tournament.withdraw",
+        "operation": "mutation",
+        "feature": "P3",
+        "confirmation": "irreversible",
+        "confirmation_required": true,
+        "error_codes": [
+          "NOT_READY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": "tournaments",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
+      },
+      {
+        "id": "UI_tournament_claim",
+        "screen_id": "tournament",
+        "label_vi": "Nhận danh hiệu giải",
+        "endpoint": "tournament.claim",
+        "operation": "mutation",
+        "feature": "P3",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "ALREADY_CLAIMED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": "tournaments",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S82-tournament.md"
+      },
+      {
+        "id": "UI_landmark_preview",
+        "screen_id": "landmark_gallery",
+        "label_vi": "Xem giá đại công trình",
+        "endpoint": "landmark.preview",
+        "operation": "preview",
+        "feature": "P4",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "NOT_READY",
+          "BUSY",
+          "SESSION_REPLACED",
+          "OFFLINE"
+        ],
+        "request_id_required": false,
+        "optional_module_flag": "landmark_projects",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S75-skin-gallery.md"
+      },
+      {
+        "id": "UI_landmark_start",
+        "screen_id": "landmark_gallery",
+        "label_vi": "Xây bậc đại công trình",
+        "endpoint": "landmark.start",
+        "operation": "mutation",
+        "feature": "P4",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "INSUFFICIENT",
+          "PREVIEW_EXPIRED",
+          "BUSY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": "landmark_projects",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S75-skin-gallery.md"
+      },
+      {
+        "id": "UI_landmark_cancel",
+        "screen_id": "landmark_gallery",
+        "label_vi": "Hủy đại công trình",
+        "endpoint": "landmark.cancel",
+        "operation": "mutation",
+        "feature": "P4",
+        "confirmation": "irreversible",
+        "confirmation_required": true,
+        "error_codes": [
+          "NOT_READY",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": "landmark_projects",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S75-skin-gallery.md"
+      },
+      {
+        "id": "UI_archive_preview",
+        "screen_id": "codex",
+        "label_vi": "Xem giá khắc lưu niệm",
+        "endpoint": "archive.preview",
+        "operation": "preview",
+        "feature": "P4",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "NOT_READY",
+          "ALREADY_CLAIMED",
+          "SESSION_REPLACED",
+          "OFFLINE"
+        ],
+        "request_id_required": false,
+        "optional_module_flag": "archive_commissions",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S53-codex.md"
+      },
+      {
+        "id": "UI_archive_commit",
+        "screen_id": "codex",
+        "label_vi": "Khắc lưu niệm",
+        "endpoint": "archive.commit",
+        "operation": "mutation",
+        "feature": "P4",
+        "confirmation": "cost",
+        "confirmation_required": true,
+        "error_codes": [
+          "INSUFFICIENT",
+          "PREVIEW_EXPIRED",
+          "ALREADY_CLAIMED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "optional_module_flag": "archive_commissions",
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S53-codex.md"
+      },
+      {
+        "id": "UI_player_card_open",
+        "screen_id": "player_card",
+        "label_vi": "Mở hồ sơ người chơi",
+        "endpoint": "profile.get_public",
+        "operation": "query",
+        "feature": "P3",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "TARGET_INVALID",
+          "REGION_LOCKED",
+          "OFFLINE"
+        ],
+        "request_id_required": false,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
+      },
+      {
+        "id": "UI_player_card_add_friend",
+        "screen_id": "player_card",
+        "label_vi": "Gửi lời mời kết bạn",
+        "endpoint": "friend.request",
+        "operation": "mutation",
+        "feature": "P3",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "TARGET_INVALID",
+          "ROLE_FORBIDDEN",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
+      },
+      {
+        "id": "UI_player_card_invite_alliance",
+        "screen_id": "player_card",
+        "label_vi": "Mời vào liên minh",
+        "endpoint": "alliance.invite",
+        "operation": "mutation",
+        "feature": "P3",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "TARGET_INVALID",
+          "ROLE_FORBIDDEN",
+          "HQ_LOCKED",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
+      },
+      {
+        "id": "UI_player_card_visit",
+        "screen_id": "player_card",
+        "label_vi": "Thăm đảo",
+        "endpoint": "island.visit_get",
+        "operation": "query",
+        "feature": "P3",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "TARGET_INVALID",
+          "ROLE_FORBIDDEN",
+          "ASSET_NOT_READY",
+          "OFFLINE"
+        ],
+        "request_id_required": false,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
+      },
+      {
+        "id": "UI_player_card_block",
+        "screen_id": "player_card",
+        "label_vi": "Chặn người chơi",
+        "endpoint": "chat.block",
+        "operation": "mutation",
+        "feature": "P3",
+        "confirmation": "irreversible",
+        "confirmation_required": true,
+        "error_codes": [
+          "TARGET_INVALID",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
+      },
+      {
+        "id": "UI_player_card_report",
+        "screen_id": "player_card",
+        "label_vi": "Báo cáo hồ sơ",
+        "endpoint": "chat.report",
+        "operation": "mutation",
+        "feature": "P3",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "TARGET_INVALID",
+          "SESSION_REPLACED",
+          "OFFLINE",
+          "REQUEST_CONFLICT"
+        ],
+        "request_id_required": true,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
+      },
+      {
+        "id": "UI_lineup_inspect_open",
+        "screen_id": "lineup_inspect",
+        "label_vi": "Xem đội hình người khác",
+        "endpoint": "lineup.get_public",
+        "operation": "query",
+        "feature": "P3",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "TARGET_INVALID",
+          "PREVIEW_EXPIRED",
+          "OFFLINE"
+        ],
+        "request_id_required": false,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S85-lineup-inspect.md"
+      },
+      {
+        "id": "UI_lineup_inspect_dragon",
+        "screen_id": "lineup_inspect",
+        "label_vi": "Xem một rồng trong đội hình",
+        "endpoint": "—",
+        "operation": "local",
+        "feature": "P3",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [],
+        "request_id_required": false,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S86-dragon-inspect.md"
+      },
+      {
+        "id": "UI_dragon_inspect_codex",
+        "screen_id": "dragon_inspect",
+        "label_vi": "Mở loài trong Codex",
+        "endpoint": "—",
+        "operation": "local",
+        "feature": "P3",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [],
+        "request_id_required": false,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S86-dragon-inspect.md"
+      },
+      {
+        "id": "UI_map_island_select",
+        "screen_id": "map_island_card",
+        "label_vi": "Chạm đảo bạn bè/cùng hội trên bản đồ",
+        "endpoint": "map.island_card",
+        "operation": "query",
+        "feature": "P2",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [
+          "TARGET_INVALID",
+          "OFFLINE"
+        ],
+        "request_id_required": false,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
+      },
+      {
+        "id": "UI_island_visit_building",
+        "screen_id": "island_visit",
+        "label_vi": "Xem thẻ công trình khi thăm",
+        "endpoint": "—",
+        "operation": "local",
+        "feature": "P3",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [],
+        "request_id_required": false,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
+      },
+      {
+        "id": "UI_island_visit_leave",
+        "screen_id": "island_visit",
+        "label_vi": "Về đảo của mình",
+        "endpoint": "—",
+        "operation": "local",
+        "feature": "P3",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [],
+        "request_id_required": false,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
+      },
+      {
+        "id": "UI_island_showcase",
+        "screen_id": "island",
+        "label_vi": "Chụp đảo",
+        "endpoint": "—",
+        "operation": "local",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [],
+        "request_id_required": false,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S20-island.md",
+        "contract": "SHOWCASE_V1",
+        "required_policy": "local_showcase",
+        "runtime_enabled": false,
+        "local_preview_required": true,
+        "server_mutation": false,
+        "upload": false,
+        "share_reward": false
+      },
+      {
+        "id": "UI_dragon_profile_showcase",
+        "screen_id": "dragon_profile",
+        "label_vi": "Chia sẻ rồng",
+        "endpoint": "—",
+        "operation": "local",
+        "feature": "P1",
+        "confirmation": "none",
+        "confirmation_required": false,
+        "error_codes": [],
+        "request_id_required": false,
+        "spec": "Docs/GDD-2.0/06-UX-UI/screens/S32-dragon-profile.md",
+        "contract": "SHOWCASE_V1",
+        "required_policy": "local_showcase",
+        "runtime_enabled": false,
+        "local_preview_required": true,
+        "server_mutation": false,
+        "upload": false,
+        "share_reward": false
+      }
+    ]
+  }
 }
