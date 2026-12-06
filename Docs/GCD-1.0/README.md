@@ -2,6 +2,10 @@
 
 Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`. GDD và các DIR đã chốt ưu tiên tuyệt đối. Đây là bản đề xuất có số liệu, **không phải cấu hình production hoặc cân bằng đã xác nhận**. Bản GCD ban đầu không sửa GDD; Consistency 1.3 đồng bộ các luật liên quan. Không sửa Unity, schema Supabase. P2–P4 tắt khi phát hành P1; DIR.09–12 là đề xuất cần xác nhận riêng. Mọi ID nội dung ổn định, tên tiếng Việt không dùng làm khóa; JSON có đơn vị trong tên trường, giá số nguyên, server quyết định thưởng.
 
+## Điểm vào lập trình
+
+[CURRENT](../CURRENT.md) · [Manifest](../../GameData/implementation-profile.json). Bảng dưới là mục lục nội dung, gồm cả thử nghiệm và module chưa mở, không phải danh sách import. Dùng release aliases qua resolver.
+
 ## 33 nhóm
 
 | ID | Nhóm | Catalog | Số bản ghi |
@@ -15,7 +19,7 @@ Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`.
 | C07 | Nguyên tố | [elements](../../GameData/GCD-1.0/elements.json), [statuses](../../GameData/GCD-1.0/statuses.json) | 9 / 9 |
 | C08 | Kỹ năng | [skills](../../GameData/GCD-1.0/skills.json) | 60 |
 | C09 | Công trình | [buildings](../../GameData/GCD-1.0/buildings.json) | 17 |
-| C10 | Từng cấp | [hq_levels](../../GameData/GCD-1.0/hq_levels.json), [building_levels](../../GameData/GCD-1.0/building_levels.json) | 25 / 376 |
+| C10 | Từng cấp | [hq_levels_release](../../GameData/GCD-1.0/hq_levels_release.json), [building_levels_release](../../GameData/GCD-1.0/building_levels_release.json) | 25 / 376 |
 | C11 | Chuyên môn | [specializations](../../GameData/GCD-1.0/specializations.json) | 16 |
 | C12 | Tài nguyên | [resources](../../GameData/GCD-1.0/resources.json) | 6 |
 | C13 | Vật phẩm | [items](../../GameData/GCD-1.0/items.json) | 88 |
@@ -69,7 +73,7 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 
 [DETAIL-1.2](DETAIL-1.2.md) — thêm hồ sơ rồng, hình thái, item, gear, công trình, XP, effect spec; [GSD](../GSD-1.0/README.md) và [GBD](../GBD-1.0/README.md) là đặc tả/kiểm chứng ứng viên, không cấu hình production.
 
-## Consistency 1.3 — tài liệu hiện hành
+## Consistency 1.3 — audit và nguồn truy vết
 
 [CONSISTENCY-1.3](CONSISTENCY-1.3.md) thay thế các ghi chú mâu thuẫn cũ của DETAIL-1.2/COMPLETENESS-1.1. 52 công nghệ, 14 màn, 61 thao tác, 50 mã lỗi, 33 ca chấp nhận chưa chạy. Hai profile dữ liệu đã có bảng riêng nhưng đều fail closed đối với production; không import production.
 

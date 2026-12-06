@@ -17,27 +17,9 @@
 
 Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới đọc trước [Tóm tắt một trang](00-Product/ONE_PAGER.md). Mã nhóm D01–D24 giữ nguyên khi đổi thư mục.
 
-## Thứ tự ưu tiên và nguồn đúng
-Khi hai tài liệu nói khác nhau, tài liệu đứng trên thắng:
+## Điểm vào triển khai duy nhất
 
-1. [Định hướng sản phẩm DIR](00-Product/DIR-2026-12-06-Direction.md) (người dùng chốt).
-2. [Consistency Audit 1.3](../GCD-1.0/CONSISTENCY-1.3.md) và các quyết định người dùng duyệt sau đó (ghi trong CHANGELOG).
-3. [Cải tiến 2026-12-05](01-Gameplay/IMP-2026-12-05-Improvements.md).
-4. Đặc tả nhóm `Dxx-*.md` (bảng truy vết quyết định).
-5. Đặc tả chi tiết `Dxx-*-Detail.md` và dữ liệu GameData (GCD). Dữ liệu JSON là bản máy đọc của đặc tả; lệch thì sửa JSON theo đặc tả trừ khi Consistency Audit đã chốt khác.
-6. Tài liệu đề xuất trong 00, 02, 04, 05 (chưa duyệt).
-7. [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md), [CHECKPOINT](CHECKPOINT_2026-12-04.md): chỉ dùng truy vết lịch sử.
-
-| Chủ đề | Nguồn đúng |
-|---|---|
-| Số liệu cân bằng (giá, thời gian, sản lượng) | [NUMBERS_BASELINE](Appendix/NUMBERS_BASELINE.md) và `GameData/GCD-1.0/*` theo profile `release_candidate`; profile `experiment_round2` (DIR.09–12) chưa dùng cho phát hành |
-| Hồ sơ từng loài rồng (tên tiếng Anh, giải phẫu, màu, hành vi) | `GameData/GCD-1.0/dragon_profiles.json` |
-| Thông số UX và hiệu năng | [D21 chi tiết](03-Tech/D21-Interface-Detail.md), `ux_specs.json`, `perf_budgets.json` |
-| Hợp đồng thao tác, mã lỗi | [GSD](../GSD-1.0/README.md): `screen_actions.json`, `error_catalog.json`, `mutation_contract.json` |
-| Engine trận | [D13 chi tiết](01-Gameplay/D13-Combat-Detail.md), `combat_rules.json` |
-| Schema, endpoint, hồ sơ khu vực | [D23 chi tiết](03-Tech/D23-Server-Detail.md) |
-| Nhiệm vụ, thành tựu, codex | [D20 chi tiết](01-Gameplay/D20-Progression-Detail.md), `quests.json`, `achievements.json`, `reward_tables.json` |
-| Bằng chứng cân bằng và gate | [GBD](../GBD-1.0/README.md) |
+Đọc [CURRENT.md](../CURRENT.md) và [manifest](../../GameData/implementation-profile.json) trước. CURRENT ghi ngoại lệ đã phân giải và đường tra cứu từng domain; không dùng danh sách ưu tiên cũ để tự ghép luật. Các tài liệu bên dưới là đặc tả, chi tiết, đề xuất hoặc lịch sử tùy trạng thái. Không dùng bảng thử nghiệm hoặc triển khai khi còn xung đột chưa giải quyết.
 
 ## Đọc theo thứ tự
 - [MASTER_GDD.md](MASTER_GDD.md): tầm nhìn, vòng lặp, giao diện, liên kết các hệ thống và tiêu chuẩn kỹ thuật.

@@ -1,0 +1,106 @@
+# Dravio — CURRENT: luật và cấu hình triển khai (v1)
+
+**Baseline lập trình/test, không production.** [Manifest duy nhất](../GameData/implementation-profile.json) khóa profile, cờ, vai trò và blob từng catalog. [AGENTS](../AGENTS.md) hướng dẫn người và AI. Không tạo tầng ưu tiên thứ tám: đây là điểm vào và bản phân giải các ngoại lệ đã nhận diện; luật người dùng đã chốt không bị hạ quyền.
+
+## 1. Ba nhóm, một đường đọc
+
+- **Hiện hành để lập trình:** CURRENT → domain ở §4 → catalog qua manifest/resolver. Ngoại lệ đã phân giải ở §3. Detail chỉ bổ trợ phần không mâu thuẫn. Nếu gặp xung đột chưa phân giải, dừng phần việc liên quan, ghi ID, hai nguồn và tác động; không tự chọn theo ngày mới nhất.
+- **Đề xuất/thử nghiệm:** DIR09–12, GCD 1.6–1.10, locale mới, các module chưa mở. Dùng khi nhiệm vụ rõ là thử nghiệm/thiết kế tương ứng; merge không đồng nghĩa bật.
+- **Lịch sử/bằng chứng:** IMP, consistency audit, CHANGELOG, DESIGN_DECISIONS, checkpoint, GBD, mô phỏng. Dùng truy vết, không import giá hoặc override trực tiếp. Quyết định mới được duyệt phải cập nhật CURRENT, catalog và manifest cùng PR.
+
+## 2. Một profile kinh tế: release_candidate
+
+P0 nền tảng, P1 bật, P2–P4 tắt; PvE đơn giản thuộc P1. DIR09–12 false. Production chưa được phép. Không chồng lớp giá. Hai alias bắt buộc: hq_levels → hq_levels_release.json; building_levels → building_levels_release.json. Catalog hỗn hợp vẫn chứa record tương lai, phải kiểm phase, HQ, quyền, unlock và prerequisite từng record trước thực thi; manifest không phải quyền grant.
+
+| Nhóm | Baseline dùng để lập trình | Chưa áp dụng |
+|---|---|---|
+| HQ/công trình | bảng release, một cấp một bậc, sàn HQ cứng | DIR09/10, experiment_round2, giá 1.8 |
+| Mùa giải/chi tự nguyện | không mở | GCD1.6: tournament, landmark, archive, skill fee, treatment, exertion |
+| Chống lạm phát | source/sink hiện có D11 | GCD1.7 dịch vụ và giá đề xuất |
+| Chế tạo, gear, evolution | recipes, equipment_rules, gear_upgrade_paths, evolutions gốc; kiểm gate | GCD1.8/1.9 tăng giá, phí ghép mới, tăng thưởng tuần |
+| Nghiên cứu | research gốc cho thiết kế P2, không thực thi P1 | 1.8/1.9, không nhân chồng |
+| Food | biology_rules, XP; Chợ theo market_rules khi P3 được mở | quote 1.9, NPC bán food |
+| Shop | tắt | 41 SKU 1.10, tiền thật |
+| Trị thương | hồi phục tự nhiên; không có nhà mới | paid treatment 1.6, clinic 1.8 |
+
+GCD1.9 thay quote 1.8 khi mô phỏng cùng bộ thử nghiệm, không nhân hai lần. 1.8 rarity-only không thay công thức enhancement theo era hiện có. Không chọn thêm giá mới, không phê duyệt balance. Cấu hình gốc release_profiles vẫn giữ nguyên.
+
+## 3. Các ngoại lệ đã phân giải
+
+| Chủ đề | Luật triển khai | Truy vết |
+|---|---|---|
+| Battle | Server tính một lần 10Hz, tối đa 180s, đội 5, replay, không lệnh tay | DIR01 |
+| PvP | Chỉ loot phần vượt bảo vệ; P3 tắt | DIR02/04, D14 |
+| Nhịp chơi | 5–10 phút, 2–4 phiên/ngày; HQ25 khoảng 180 ngày trở lên, sàn cứng; research ≤48h | DIR03/05 |
+| Phase | P0+P1 cộng PvE đơn giản; nghiên cứu, map, market, raid, xã hội, skin tắt | DIR04, CA06 |
+| Nguyên tố | 1 chủ đạo + tối đa 2 phụ; E2 giữ primary/secondary cá thể | DIR06, CA04 |
+| Tiền thật | Không bán bản đầu; F2P; chi phí beta theo quyền đã duyệt | DIR07/08 |
+| Food | 1 tài nguyên; ITM_087 xúc tác growth 30 phút, cap 25% xúc tác/50% tổng, không no/EXP | CA01 |
+| Đảo | HQ chỉ mở trần diện tích; mở đất bằng job/chi phí/claim, EXP_001 khởi tạo hoàn tất | CA02 |
+| Huyết thống | E3: LINEAGE_E3, tổ tiên E2 trong 2 thế hệ lúc tạo trứng hoặc GEN_ANCIENT | CA03/10 |
+| Gear | kiểm gate cao nhất nguồn/đích, không cấp output P2 ở P1 | CA05/11 |
+| Nghiên cứu | 52 node/110 cấp, tách gỗ/đá, P2 tắt, không bán slot | CA07, D12 |
+| Queue | 2 cơ bản + 3 node II/IV/V, max5; P2 tắt thì 2 | CA08 |
+| Sách F2P | 5 mốc tuần, không reward tổng trùng; claim theo UID/tuần/mốc | CA09 |
+| Skill | học tối đa 8, slot 2/3/4/5 ở Lv1/10/25/40, một loadout | CA12 |
+| Mastery | cap min(10,6+số lần tiến hóa thành công); thắng/thua 10/4; memory max(cũ,floor(EXP/2)) | CA13 |
+| Primordial | EX refinement cùng form, một lần thành công HQ25 Lv50, LINEAGE_PRIMORDIAL, 5 lượt thành công từ E0; không tăng rarity/stat lặp | CA15; chưa playtest |
+| Thợ | thợ 3 qua Journey hoặc HQ4 | IMP §1, D24 |
+| Bố cục | slot 3/4/5 miễn phí HQ10/18/25; giữ phase gate | IMP §2, D14.35 |
+| Farm/mỏ | farm thứ hai HQ10, gold mine thứ hai HQ18; kho không nhân bản | IMP §7, D11 |
+| Journey | Học viện và nghiên cứu miễn phí hoãn đến P2, không dời thưởng thợ 3 | DIR04, tutorial_steps |
+| Kho/chợ | ngưỡng bảo vệ không trần số dư; không đổi trực tiếp sáu tài nguyên; P2P phí 5% seller khi P3 mở | D11.36–50, D17 |
+| Camera | rồng 3D, camera 2.5D cố định; không xuất toàn bộ rồng thành sprite 2D | UX10, CHANGELOG |
+| Chat | thiết kế P3, không mở P1; lưu 24 tháng, UI 30 ngày (thế giới 7); giữ tuổi/vùng/moderation | CH01–CH06, CHANGELOG |
+| Locale | vi/en nền, locale mới sau LQA; không đổi region | D21.41, L10N |
+
+Không tuyên bố đã audit từng dòng 1.150 quyết định. Ngoài bảng, dùng domain ở §4; nếu luật/chi tiết/JSON mâu thuẫn chưa được giải quyết thì block, không tự quyết. Nguồn truy vết: [DIR](GDD-2.0/00-Product/DIR-2026-12-06-Direction.md), [Consistency 1.3](GCD-1.0/CONSISTENCY-1.3.md), [IMP](GDD-2.0/01-Gameplay/IMP-2026-12-05-Improvements.md), [CHANGELOG](GDD-2.0/CHANGELOG.md).
+
+## 4. Domain luật nhóm
+
+| Domain | Đặc tả |
+|---|---|
+| D01 | [D01-Account.md](../Docs/GDD-2.0/01-Gameplay/D01-Account.md) |
+| D02 | [D02-Tutorial.md](../Docs/GDD-2.0/01-Gameplay/D02-Tutorial.md) |
+| D03 | [D03-Island.md](../Docs/GDD-2.0/01-Gameplay/D03-Island.md) |
+| D04 | [D04-Buildings.md](../Docs/GDD-2.0/01-Gameplay/D04-Buildings.md) |
+| D05 | [D05-Dragons.md](../Docs/GDD-2.0/01-Gameplay/D05-Dragons.md) |
+| D06 | [D06-Biology.md](../Docs/GDD-2.0/01-Gameplay/D06-Biology.md) |
+| D07 | [D07-Genetics.md](../Docs/GDD-2.0/01-Gameplay/D07-Genetics.md) |
+| D08 | [D08-Evolution.md](../Docs/GDD-2.0/01-Gameplay/D08-Evolution.md) |
+| D09 | [D09-Elements.md](../Docs/GDD-2.0/01-Gameplay/D09-Elements.md) |
+| D10 | [D10-Skills.md](../Docs/GDD-2.0/01-Gameplay/D10-Skills.md) |
+| D11 | [D11-Economy.md](../Docs/GDD-2.0/01-Gameplay/D11-Economy.md) |
+| D12 | [D12-Research.md](../Docs/GDD-2.0/01-Gameplay/D12-Research.md) |
+| D13 | [D13-Combat.md](../Docs/GDD-2.0/01-Gameplay/D13-Combat.md) |
+| D14 | [D14-Defense.md](../Docs/GDD-2.0/01-Gameplay/D14-Defense.md) |
+| D15 | [D15-WorldMap.md](../Docs/GDD-2.0/01-Gameplay/D15-WorldMap.md) |
+| D16 | [D16-Alliance.md](../Docs/GDD-2.0/01-Gameplay/D16-Alliance.md) |
+| D17 | [D17-Trade.md](../Docs/GDD-2.0/01-Gameplay/D17-Trade.md) |
+| D18 | [D18-IslandSkin.md](../Docs/GDD-2.0/01-Gameplay/D18-IslandSkin.md) |
+| D19 | [D19-Items.md](../Docs/GDD-2.0/01-Gameplay/D19-Items.md) |
+| D20 | [D20-Progression.md](../Docs/GDD-2.0/01-Gameplay/D20-Progression.md) |
+| D21 | [D21-Interface.md](../Docs/GDD-2.0/03-Tech/D21-Interface.md) |
+| D22 | [D22-Audio.md](../Docs/GDD-2.0/02-World-Art-Audio/D22-Audio.md) |
+| D23 | [D23-Server.md](../Docs/GDD-2.0/03-Tech/D23-Server.md) |
+| D24 | [D24-Balance.md](../Docs/GDD-2.0/01-Gameplay/D24-Balance.md) |
+
+Hợp đồng [GSD](GSD-1.0/README.md), [UX/UI](GDD-2.0/06-UX-UI/README.md), [Animation](GDD-2.0/07-Animation/README.md), [Chat](GDD-2.0/08-Chat/README.md), [L10N](GDD-2.0/04-Business-LiveOps/LOCALIZATION-MULTILINGUAL.md) dùng theo phase; không đổi luật kinh tế. [GBD](GBD-1.0/README.md) là bằng chứng.
+
+## 5. Resolver và gate CI
+
+```sh
+node GameData/resolve-implementation.mjs --list
+node GameData/resolve-implementation.mjs --catalog hq_levels
+node GameData/resolve-implementation.mjs --catalog recipes
+node GameData/resolve-implementation.mjs --contract screen_actions
+node GameData/check-all.mjs
+```
+
+Resolver trả đúng JSON envelope, không deep merge, không đọc filename tùy ý, từ chối production/experiment. Role baseline dùng lập trình/test; contract là thiết kế kỹ thuật, không import runtime; gated_design là thiết kế tương lai; experiment, evidence và control không cấp catalog qua resolver. CI kiểm đủ mọi JSON, blob pin, alias, flags và chặn lookup sai. Khi thay đổi catalog, cập nhật pin đã review cùng PR; không tự regenerate để bỏ qua guard. Runtime chưa triển khai gate từng record.
+
+Promotion: đề xuất rõ nguồn/ID → quyết định người dùng → chọn duy nhất một giá cuối mỗi field, mô phỏng và integration → cập nhật CURRENT/manifest/catalog/test → giữ version job/receipt → phê duyệt production riêng. Không dùng profile latest. Nếu chưa quyết, giữ blocked.
+
+## 6. Chưa giải quyết
+
+DIR09–12: tiêu đề vòng 2 nói người dùng duyệt theo đề xuất nhưng bảng đầu ghi đề xuất, CA06 và release_profiles đặt false. Giữ false, cần quyết định promotion rõ. GCD1.6–1.10 chưa chọn bật; trị thương tức thời vs clinic, enhancement era vs rarity, NPC food vs D11.45, item supply chưa chốt production. Chưa audit từng điều khoản 24 nhóm, chưa full economy simulator, runtime, playtest, security/load/legal gates. Manifest chỉ ngăn đọc/trộn nhầm và kiểm drift, không chứng minh balance.
