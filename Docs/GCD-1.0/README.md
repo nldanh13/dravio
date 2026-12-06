@@ -94,3 +94,8 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ## GCD 1.7 — chống lạm phát (thử nghiệm)
 
 [D11-ANTI-INFLATION](../GDD-2.0/01-Gameplay/D11-ANTI-INFLATION.md) · [Catalog](../../GameData/GCD-1.0/anti_inflation_rules.json) · [Mô phỏng 730 ngày](../../GameData/GCD-1.0/simulate-anti-inflation.mjs). 25 mốc tham chiếu, 40 giá thử nghiệm, 75 kịch bản × 1000 seed; không đổi rule/flag cũ, không production.
+
+
+## GCD 1.8 — rà soát giá và Nhà trị thương
+
+[COST-REVIEW-1.8](COST-REVIEW-1.8.md) · [Catalog ứng viên](../../GameData/GCD-1.0/economy_cost_review.json) · [Mô phỏng 365 ngày](../../GameData/GCD-1.0/simulate-cost-review-365.mjs). Profile riêng disabled, 24 giá HQ, 376 công trình, 110 cấp research, 490 cấp gear, 41 recipe, 210 evolution và 25 cấp Nhà trị thương; không đổi bảng gốc, chưa triển khai.
