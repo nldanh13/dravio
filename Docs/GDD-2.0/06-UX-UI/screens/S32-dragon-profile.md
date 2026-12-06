@@ -23,6 +23,8 @@ Panel L2 cao 194 dp. Trái: tên + cấp + chip nguyên tố. Giữa: 3 thanh si
 ## 2. `dragon_profile`
 
 ### 2.1 Bố cục
+**DRAGON_DISCLOSURE_V1:** phần bố cục 5 tab bên dưới là chế độ Chi tiết. Mặc định hồ sơ Đơn giản: 3 nhóm (danh tính/cấp, chăm sóc/việc, một CTA theo ngữ cảnh). Lối Chi tiết rồng sau tutorial_done; không khóa theo HQ/ngày. Xem [đặc tả](../DRAGON-DISCLOSURE-P1.md). Các tab giữ guard hiện hành; mọi preview/confirm đầy đủ điều kiện.
+
 Thanh trên: ← · tên rồng · số dư thức ăn · ⋯ · ×. Trái (248 × 312 dp): mô hình 3D xoay bằng kéo ngang, ‹ › để đổi rồng. Giữa: cột 5 tab dọc (132 dp rộng, 56 dp mỗi tab). Phải: nội dung tab. Nút chính DP.
 
 Menu ⋯: **Đổi tên** · **Đặt làm rồng đại diện** (chờ 24 giờ giữa hai lần đổi, D05-Detail §8) · **Tự cho ăn** (công tắc toàn đàn, dẫn tới cài đặt §2.7) · **Thả về tự nhiên**.
@@ -124,3 +126,5 @@ Giao diện: trong tab Tổng quan, dưới thanh sức khỏe, nút phụ **Tr�
 ## SHOWCASE_V1 — Chia sẻ rồng (P1)
 
 Menu ⋯ thêm Chia sẻ rồng khi đủ gate. Dùng preview của cá thể own (kể cả preserved), chỉ tên loài catalog/form/rarity/cấp/tuổi/nguyên tố và đột biến đã khám phá, không tên tự đặt/gen ẩn/ID/owner. Preview 720×900 → native share hoặc hủy; không kích hoạt rồng bảo tồn, không mutation, không reward. UI_dragon_profile_showcase local. [SHOWCASE_V1](../SHOWCASE-P1.md); W06 cũ cần LQA/visual update.
+
+DRAGON_DISCLOSURE_V1: tuổi và cấp có nhãn riêng; tip tối đa 1/context, 2/phiên, có thể bỏ qua. Không auto equip; preserved read-only, Showcase không đổi whitelist. W06/W26–29 là minh họa cũ cần prototype/LQA lại.

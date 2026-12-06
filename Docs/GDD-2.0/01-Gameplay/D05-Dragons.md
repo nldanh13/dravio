@@ -127,3 +127,6 @@ Hồ sơ hiển thị tên/loài/độ hiếm/cấp/tuổi/nhánh/vai trò/trạ
 |D05.48|E|Danh hiệu đa dạng, một số có lợi ích; thay A.|
 |D05.49|E|Lịch sử mốc quan trọng, thống kê tổng hợp, phả hệ/ký ức có giới hạn.|
 |D05.50|E|Hồ sơ rồng thông minh đa tầng, tổng quan/chi tiết/nhiệm vụ/đề xuất.|
+
+## DRAGON_DISCLOSURE_V1 — trình bày 7 trục
+Bảy trục gồm độ hiếm, tuổi, cấp, nguyên tố, tiềm năng, tiến hóa và kỹ năng. Độc lập về khái niệm, có quan hệ điều kiện/cap theo D05–D10 hiện hành. Không đổi công thức. Hồ sơ đơn giản mặc định; sau tutorial người chơi tự mở Chi tiết, không đợi HQ/ngày riêng. [Đặc tả](../06-UX-UI/DRAGON-DISCLOSURE-P1.md).

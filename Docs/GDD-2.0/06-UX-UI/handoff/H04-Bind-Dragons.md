@@ -126,3 +126,6 @@
 
 
 ROSTER_V1: roster page ≤50, chỉ active trong bootstrap, preserved không rig. Claim honor reservation; `dragon.roster_move` server authoritative. Không đọc dragon_cap làm owned cap.
+
+## DRAGON_DISCLOSURE_V1 — view state
+Mode simple|advanced và seen_concepts[version] local theo UID; không server mutation, không dùng seen flags làm quyền. Ba nhóm summary dùng chung authoritative view model; tab/deep link lazy query hiện hành, không gen ẩn. Sau tutorial_done cho chọn Chi tiết; tooltip theo trigger, không thêm screen. [Đặc tả](../DRAGON-DISCLOSURE-P1.md).

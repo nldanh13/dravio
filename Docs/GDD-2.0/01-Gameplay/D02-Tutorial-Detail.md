@@ -138,3 +138,6 @@ Tiến độ vẫn được ghi ngầm. Nhà chính lên cấp 4 thì tự mở 
 - Bước 10: nghiên cứu "Canh tác" cấp 1 không trừ tài nguyên, xong ngay.
 - Ẩn chuỗi rồi lên nhà chính 4 thì có 3 thợ; đã có thợ 3 thì không cộng thêm.
 - Ngắt mạng ở từng bước 1–10 rồi vào lại: không mất, không nhân đôi thưởng.
+
+## DRAGON_DISCLOSURE_V1 — hướng dẫn theo ngữ cảnh
+TUT_007 chỉ giới thiệu cá thể, TUT_010 giải thích cấp ≠ tuổi; TUT_011 trả quyền điều khiển, không thêm bài học bắt buộc. Các mốc skill/element/rarity/potential/evolution sau đó là tip tùy chọn khi có ngữ cảnh. Giữ reward, timer, optional Journey và P2 defer. [Chi tiết](../06-UX-UI/DRAGON-DISCLOSURE-P1.md).
