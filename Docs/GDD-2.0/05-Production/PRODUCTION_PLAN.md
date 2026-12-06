@@ -27,7 +27,7 @@ Khi Claude làm, giới hạn tốc độ không còn là số giờ viết code
 | Tiền sản xuất | Pipeline asset bằng script, Rồng Mộc mẫu, cảnh đảo mẫu trên máy yếu | 2–4 tuần | Duy Anh duyệt phong cách; cảnh mẫu đạt ngân sách D21 trên máy hạng thấp | [Art bible](../02-World-Art-Audio/ART_BIBLE.md) chốt, prototype |
 | P0 | Nền máy chủ: UID/session, RLS, idempotency, ledger, scheduler, config version, test harness | 3–6 tuần | 2 UID cách ly, retry không nhân đôi, timestamp offline đúng | Backend chạy staging |
 | P1 | Tân thủ, đảo 32→64, nhà/thợ/kho/thu hoạch, sở hữu và sinh học rồng, lai/ấp/tiến hóa, kỹ năng | 2–4 tháng | Vòng lõi hoàn chỉnh, không mất tài sản, đo máy thấp | Bản alpha |
-| PvE bản đầu | 20 màn + Tháp Thử thách, engine trận một lần gọi (DIR.01) | 3–5 tuần, song song cuối P1 | Trận dưới 500 ms CPU, retry không nhân thưởng | Có trong alpha |
+| PvE bản đầu | 20 màn PvE đơn giản, engine trận một lần gọi (DIR.01); Tháp Thử thách DIR.12 tắt | 3–5 tuần, song song cuối P1 | Trận dưới 500 ms CPU, retry không nhân thưởng | Có trong alpha |
 | Alpha → beta | Sửa lỗi, cân bằng, KPI tân thủ | 1–2 tháng | [KPI gate](../03-Tech/KPI_ANALYTICS.md) | Bản beta |
 | Soft launch | Bản ra mắt ở nước thử | 2–3 tháng (thời gian đo người chơi, không rút ngắn được) | KPI soft launch | Quyết định ra mắt toàn cầu |
 | P2 | Học viện, bản đồ, PvE đầy đủ, nhiệm vụ | 2–3 tháng, sau ra mắt | Gate P2 trong D24 | Cập nhật lớn 1 |
@@ -38,19 +38,21 @@ Khi Claude làm, giới hạn tốc độ không còn là số giờ viết code
 ## 3. Asset do Claude làm
 | Loại | Số lượng | Cách làm |
 |---|---|---|
-| Rig rồng theo họ | 6 | Script Blender dựng khung xương và mesh gốc theo bảng hình khối art bible; làm trước |
+| Rig tổng | 10 (6 rồng + 3 địch + 1 người) | Script Blender dựng khung xương và mesh gốc theo bảng hình khối art bible; làm trước |
 | Rồng gốc | 30 | Mesh tham số trên rig họ (sừng, gai, vây, đuôi là mô-đun ghép), texture màu phẳng + gradient theo nguyên tố; 3 LOD theo ngân sách 4.500 / 1.800 / 450 tam giác |
 | Biến thể tiến hóa | 210 | Thay mô-đun phụ, hoa văn, VFX; không đổi khung (D08.13) |
-| Animation | 10 clip × 6 rig | Keyframe sinh bằng code (idle, walk, sleep, eat, work, attack, skill, hit, defeat, hatch); dùng chung cho mọi loài cùng họ |
+| Animation | 25 định nghĩa cơ sở + 49 clip keyframe mở rộng | 78 brief theo họ là dẫn xuất (13 × 6), không cộng như clip độc lập; chỉ áp dụng clip tương thích rig/phase. Xem [AN](../07-Animation/README.md). |
 | Công trình | 17 (× cấp) | Mô-đun low-poly, mỗi cấp thêm chi tiết |
 | Địch | 25 | Dùng lại rig rồng hoặc 3 rig địch riêng (côn trùng, golem, linh thể; [AN01](../07-Animation/AN01-Rigs.md)), đổi màu và mô-đun |
 | Trang trí | 30 | Procedural, ưu tiên thấp |
 | Âm thanh/VFX | 24 cue (GCD C29) | SFX tổng hợp; VFX bằng particle Unity |
-| UI | 13 màn hình (GCD C27) | Vector theo D21 |
+| UI | 70 mã UX + 11 mã chat = 81 mã màn/hộp thoại | 30 wireframe GSD là tập con cũ; 79 ảnh UX và 23 ảnh chat là trạng thái, không phải 102 màn. Phạm vi P1: 50 mã UX; chat P3a/b tắt. |
 
 **Giới hạn cần biết:** phong cách low-poly làm bằng script sẽ gọn và đồng nhất, nhưng không đạt độ chi tiết như một họa sĩ 3D chuyên nghiệp vẽ tay. Nếu sau khi xem Rồng Mộc mẫu Duy Anh muốn chất lượng cao hơn, có hai cách thay thế mà vẫn không thuê người: mua asset có giấy phép thương mại trên Unity Asset Store và chỉnh lại, hoặc dùng công cụ AI tạo 3D rồi Claude làm sạch, giảm tam giác và gắn rig. Cả hai đều ghi vào sổ giấy phép ([pháp lý](../04-Business-LiveOps/LEGAL_COMPLIANCE.md)).
 
 **Đề xuất cắt cho bản đầu:** 30 loài gốc đầy đủ; biến thể tiến hóa chỉ làm nhánh đầu (E1) cho mỗi loài, nhánh sau ra theo cập nhật. Dữ liệu 210 hình thái trong GCD giữ nguyên, chỉ khóa bằng cờ.
+
+**Nguồn đếm:** [CURRENT](../../CURRENT.md) và các catalog/hình thực trong repo; số liệu là backlog thiết kế, không phải asset đã sản xuất. Không lấy tích số clip × mọi rig.
 
 ## 4. Chi phí
 Không có chi phí nhân sự hay thuê ngoài. Chỉ còn chi phí dịch vụ và thủ tục:

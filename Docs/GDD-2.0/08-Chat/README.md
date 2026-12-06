@@ -44,7 +44,7 @@
 
 ## Mã mới bộ này thêm
 
-- **Màn [Mới]:** `chat_panel` (4 tab), `chat_full`, `chat_message_menu`, `chat_report`, `chat_mute_member`, `chat_rules`, `chat_blocklist`, `group_create`, `group_info`, `social` (Bạn bè · Lời mời · Thêm bạn · Nhóm · Đã chặn), `friend_card`; tab `alliance?tab=chat`, `settings?tab=chat`, `settings?tab=privacy`. Khi duyệt, thêm vào `ui_screens.json`, `screen_actions.json`.
+- **Màn [Mới]:** `chat_panel` (4 tab), `chat_full`, `chat_message_menu`, `chat_report`, `chat_mute_member`, `chat_rules`, `chat_blocklist`, `group_create`, `group_info`, `social` (Bạn bè · Lời mời · Thêm bạn · Nhóm · Đã chặn), `friend_card`; tab `alliance?tab=chat`, `settings?tab=chat`, `settings?tab=privacy`. Đã đăng ký 11 mã màn vào `ui_screens.json`, 54 endpoint vào `screen_actions.json`; 23 wireframe ánh xạ màn/tab/trạng thái. P3 tắt. Tất cả action chat đánh dấu `payload_review_required`: `payload_spec_text` giữ mô tả gốc, chưa phải schema request có thể dùng để code; `request_fields` rỗng không có nghĩa endpoint không cần tham số.
 - **Endpoint:** `chat.*` ([CH04 §3](CH04-Backend.md#3-endpoint)), `friend.*`, `group.*`, `privacy.*`, `player_code.*` ([CH06 §8.2](CH06-Friends.md#82-endpoint)).
-- **Mã lỗi:** `CHAT_*`, `FRIEND_*`, `GROUP_*`. Khi duyệt, thêm vào `error_catalog.json`.
+- **Mã lỗi:** `CHAT_*`, `FRIEND_*`, `GROUP_*`. Đã đồng bộ 47 mã lỗi cụ thể từ CH04/CH06 vào `error_catalog.json`; chưa có runtime. Lỗi riêng của chat dùng thông báo chung không tiết lộ bị chặn hoặc sự tồn tại tài khoản.
 - **Cờ tính năng:** [CH01 §6](CH01-Scope-Channels.md#6-cờ-tính-năng).

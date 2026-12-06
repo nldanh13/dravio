@@ -7,7 +7,7 @@ Thiết kế chính tấm bản đồ (không gian, vùng cảnh, 3 mức zoom, 
 ## 1. Luật hiển thị lấy từ dữ liệu
 | Mục | Giá trị |
 |---|---|
-| Mở | Nhà chính 3; công trình Bến viễn chinh (BLD_015) |
+| Mở | P2 bật và Nhà chính ≥ 3 (`entry_hq = 3`, `require_bench_building = false`); không yêu cầu Bến viễn chinh BLD_015 |
 | Số đoàn | NC 3: 1 · 8: 2 · 13: 3 · 18: 4 · 23: 5 |
 | Rồng mỗi đoàn | NC 3: 2 · NC 10: 3 (đoàn chiến đấu tối đa 5) |
 | Điều kiện rồng | ≥ Thiếu niên, sức khỏe ≥ 40, năng lượng ≥ 40 để xuất phát; tốn 8 năng lượng/giờ |

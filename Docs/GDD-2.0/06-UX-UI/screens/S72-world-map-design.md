@@ -172,6 +172,8 @@ Vòng tồn kho (Z3): cung tròn quanh marker, đầy = `stock` tối đa. Số 
 
 ## 9. Điều khiển và lối vào
 
+Cổng chung: P2 bật và HQ ≥ 3, không yêu cầu BLD_015. Deep link, preview và gửi đoàn cũng kiểm cổng; giữ mọi guard khác trong mission_rules. Khi P2 tắt, không mở map hoặc gửi đoàn.
+
 | Điều khiển | Vị trí | Tác dụng |
 |---|---|---|
 | ← / × | Thanh trên | Về đảo |
@@ -208,7 +210,7 @@ Mất mạng: bản đồ chỉ đọc với dữ liệu cũ, nút **Gửi đoà
 
 ## 12. Điểm lệch cần chốt
 
-1. **Điều kiện mở bản đồ:** S72 ghi "Nhà chính 3 + công trình Bến viễn chinh (BLD_015)", nhưng `buildings.json` cho BLD_015 mở ở Nhà chính 5 còn `mission_rules.json` ghi `entry_hq = 3` và `require_bench_building = false`. Đề xuất theo GameData: mở bản đồ ở Nhà chính 3, không cần BLD_015; BLD_015 chỉ là công trình trang trí hoặc tăng ô đoàn khi GDD chốt.
+1. **Đã đồng bộ baseline mở bản đồ:** P2 bật và Nhà chính ≥ 3; `require_bench_building = false`. BLD_015 vẫn mở HQ5 P2 nhưng không là điều kiện truy cập/gửi đoàn; không tự thêm buff/slot hoặc xác định vai trò mới. Số đoàn theo `slots_by_hq`. P2 hiện tắt.
 2. **Biển đảo nhà** (y 8–23) là đề xuất UX vì dữ liệu chưa dùng hai hàng chunk này.
 3. **Tên bốn vùng cảnh** là đề xuất, cần duyệt cùng LORE.
 
