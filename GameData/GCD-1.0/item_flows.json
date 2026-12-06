@@ -327,6 +327,48 @@
      "feature": "P1",
      "reset": "lifetime",
      "qty": 1
+    },
+    {
+     "source_id": "STQ_005",
+     "reset": "lifetime",
+     "qty": 1,
+     "feature": "P1"
+    },
+    {
+     "source_id": "STQ_010",
+     "reset": "lifetime",
+     "qty": 1,
+     "feature": "P1"
+    },
+    {
+     "source_id": "STQ_015",
+     "reset": "lifetime",
+     "qty": 1,
+     "feature": "P1"
+    },
+    {
+     "source_id": "STQ_020",
+     "reset": "lifetime",
+     "qty": 1,
+     "feature": "P1"
+    },
+    {
+     "source_id": "STQ_025",
+     "reset": "lifetime",
+     "qty": 1,
+     "feature": "P1"
+    },
+    {
+     "source_id": "EVT_HARVEST:60",
+     "feature": "P4",
+     "reset": "per_event_instance",
+     "qty": 2
+    },
+    {
+     "source_id": "ALB_001:personal_milestones:5000",
+     "feature": "P3",
+     "reset": "UTC Monday",
+     "qty": 1
     }
    ],
    "sinks": [
@@ -837,6 +879,24 @@
      "feature": "P1",
      "reset": "lifetime",
      "qty": 1
+    },
+    {
+     "source_id": "EVT_CARE:50",
+     "feature": "P4",
+     "reset": "per_event_instance",
+     "qty": 2
+    },
+    {
+     "source_id": "ALB_001:personal_milestones:20000",
+     "feature": "P3",
+     "reset": "UTC Monday",
+     "qty": 2
+    },
+    {
+     "source_id": "ALB_001:group_milestones:300000",
+     "feature": "P3",
+     "reset": "UTC Monday",
+     "qty": 3
     }
    ],
    "sinks": [
@@ -4769,6 +4829,12 @@
      "reset": "UTC Monday",
      "claim_rule": "once_per_period_or_condition",
      "qty": 2
+    },
+    {
+     "source_id": "EVT_CARE:15",
+     "feature": "P4",
+     "reset": "per_event_instance",
+     "qty": 1
     }
    ],
    "sinks": [

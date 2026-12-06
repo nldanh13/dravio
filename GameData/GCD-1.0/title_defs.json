@@ -1,0 +1,135 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "0d4e65c39bc40fadf744a4228110b957642ad249",
+ "data": [
+  {
+   "id": "TITLE_BRONZE",
+   "name_vi": "Người giữ đảo Đồng",
+   "source_id": "SEASON_BRONZE",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TITLE_SILVER",
+   "name_vi": "Người giữ đảo Bạc",
+   "source_id": "SEASON_SILVER",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TITLE_GOLD",
+   "name_vi": "Người giữ đảo Vàng",
+   "source_id": "SEASON_GOLD",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TITLE_JADE",
+   "name_vi": "Người giữ đảo Ngọc",
+   "source_id": "SEASON_JADE",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_PART_001",
+   "name_vi": "Kỳ thủ Mầm Xanh",
+   "source_id": "TOUR_001",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_CHAMP_001",
+   "name_vi": "Quán quân Mầm Xanh",
+   "source_id": "TOUR_001",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_PART_002",
+   "name_vi": "Kỳ thủ Triều Lam",
+   "source_id": "TOUR_002",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_CHAMP_002",
+   "name_vi": "Quán quân Triều Lam",
+   "source_id": "TOUR_002",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_PART_003",
+   "name_vi": "Kỳ thủ Lôi Phong",
+   "source_id": "TOUR_003",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_CHAMP_003",
+   "name_vi": "Quán quân Lôi Phong",
+   "source_id": "TOUR_003",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_PART_004",
+   "name_vi": "Kỳ thủ Thạch Giáp",
+   "source_id": "TOUR_004",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_CHAMP_004",
+   "name_vi": "Quán quân Thạch Giáp",
+   "source_id": "TOUR_004",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_PART_005",
+   "name_vi": "Kỳ thủ Tinh Vân",
+   "source_id": "TOUR_005",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_CHAMP_005",
+   "name_vi": "Quán quân Tinh Vân",
+   "source_id": "TOUR_005",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_PART_006",
+   "name_vi": "Kỳ thủ Long Vương",
+   "source_id": "TOUR_006",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_CHAMP_006",
+   "name_vi": "Quán quân Long Vương",
+   "source_id": "TOUR_006",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  }
+ ]
+}

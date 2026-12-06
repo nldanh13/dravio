@@ -61,7 +61,14 @@
     "QST_089",
     "QST_093",
     "QST_096",
-    "QST_099"
+    "QST_099",
+    "STQ_005",
+    "STQ_010",
+    "STQ_015",
+    "STQ_020",
+    "STQ_025",
+    "EVT_HARVEST:60",
+    "ALB_001:personal_milestones:5000"
    ],
    "sellable": false
   },
@@ -189,7 +196,10 @@
     "ACH_046",
     "ACH_047",
     "ACH_048",
-    "ACH_049"
+    "ACH_049",
+    "EVT_CARE:50",
+    "ALB_001:personal_milestones:20000",
+    "ALB_001:group_milestones:300000"
    ],
    "sellable": false
   },
@@ -1408,7 +1418,8 @@
    "feature": "P1",
    "sellable": false,
    "sources": [
-    "WEEKLY_MATERIALS"
+    "WEEKLY_MATERIALS",
+    "EVT_CARE:15"
    ],
    "consumption": {
     "target": "growing_dragon",

@@ -81,3 +81,11 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ## Kiểm tra tự động
 
 `node GameData/check-all.mjs` kiểm tra mọi file JSON (envelope, ID trùng, tham chiếu loài/vật phẩm/kỹ năng/địch/họ/nguyên tố/trạng thái, trigger theo [D20 chi tiết](../GDD-2.0/01-Gameplay/D20-Progression-Detail.md) §2) rồi chạy các `validate-*.mjs`. CI chạy lệnh này và kiểm tra liên kết Markdown trên mọi PR (`.github/workflows/gamedata.yml`).
+
+## GCD 1.5 — phần còn thiếu
+
+[DEPTH-1.5](DEPTH-1.5.md) · [Catalog hiện hành](Catalog/README.md). Thêm P2/P3/P4 baseline, 25 quest truyện, 30 màn wireframe, phép thử ngân sách và prototype chiến đấu. Không production. Báo cáo cũ là lịch sử.
+
+## GCD 1.6 — mùa giải và nguồn chi
+
+[SEASONS-ECONOMY-1.6](SEASONS-ECONOMY-1.6.md) — 6 mùa giải, trị thương, phí skill, 40 cấp đại công trình, 12 kịch bản ngân sách; module đều tắt.

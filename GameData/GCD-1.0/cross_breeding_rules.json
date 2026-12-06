@@ -1,0 +1,47 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": {
+  "feature": "P3",
+  "requires_subflag": "cross_player_breed",
+  "enabled": false,
+  "hq_min": 10,
+  "contract_timeout_seconds": 86400,
+  "max_active_per_account": 1,
+  "parents": "one owned eligible adult per account; normal genetics rules and kinship",
+  "egg_owner": "explicitly selected, reserve one egg slot at start",
+  "fee_gold": {
+   "min": 0,
+   "max_by_era": [
+    0,
+    0,
+    2000,
+    10000,
+    30000
+   ]
+  },
+  "cost_payer": "egg owner pays base breeding costs; fee transfers to other parent owner; no fee buys genes",
+  "confirmation": "both sign identical revision; no locks before atomic start",
+  "states": {
+   "draft": [
+    "awaiting_confirmation",
+    "cancelled"
+   ],
+   "awaiting_confirmation": [
+    "started",
+    "expired",
+    "cancelled"
+   ],
+   "started": [
+    "completed",
+    "failed_system"
+   ],
+   "completed": [],
+   "failed_system": [],
+   "cancelled": [],
+   "expired": []
+  },
+  "system_failure": "refund exact cost and fee in same transaction; release locks; no reroll committed egg"
+ }
+}

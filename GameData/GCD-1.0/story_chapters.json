@@ -1,0 +1,87 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "1605c731dae22f3a02ecf104495e9387f534c051",
+ "data": [
+  {
+   "id": "CHP_001",
+   "name_vi": "Mầm sống",
+   "npc_name_vi": "Người giữ bến",
+   "summary_vi": "Hòn đảo cần nền móng để đàn rồng có chỗ trở về.",
+   "quest_ids": [
+    "STQ_001",
+    "STQ_002",
+    "STQ_003",
+    "STQ_004",
+    "STQ_005"
+   ],
+   "recommended_hq": 3,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "CHP_002",
+   "name_vi": "Bờ đá",
+   "npc_name_vi": "Thợ đá",
+   "summary_vi": "Những vết khắc dẫn tới một tổ cổ.",
+   "quest_ids": [
+    "STQ_006",
+    "STQ_007",
+    "STQ_008",
+    "STQ_009",
+    "STQ_010"
+   ],
+   "recommended_hq": 5,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "CHP_003",
+   "name_vi": "Hang sương",
+   "npc_name_vi": "Người ghi chép",
+   "summary_vi": "Ánh sáng dưới hang hé lộ nguồn tinh thể.",
+   "quest_ids": [
+    "STQ_011",
+    "STQ_012",
+    "STQ_013",
+    "STQ_014",
+    "STQ_015"
+   ],
+   "recommended_hq": 10,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "CHP_004",
+   "name_vi": "Đỉnh gió",
+   "npc_name_vi": "Người canh đỉnh",
+   "summary_vi": "Những ngọn gió giữ đường đến di tích.",
+   "quest_ids": [
+    "STQ_016",
+    "STQ_017",
+    "STQ_018",
+    "STQ_019",
+    "STQ_020"
+   ],
+   "recommended_hq": 18,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  },
+  {
+   "id": "CHP_005",
+   "name_vi": "Di tích",
+   "npc_name_vi": "Người giữ di tích",
+   "summary_vi": "Hộ Thần chỉ thử lòng người giữ đảo, không cần bị hủy diệt.",
+   "quest_ids": [
+    "STQ_021",
+    "STQ_022",
+    "STQ_023",
+    "STQ_024",
+    "STQ_025"
+   ],
+   "recommended_hq": 25,
+   "mandatory_for_hq": false,
+   "feature": "P1"
+  }
+ ]
+}

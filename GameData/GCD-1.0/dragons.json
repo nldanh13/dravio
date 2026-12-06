@@ -72,7 +72,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_001",
-   "profile_id": "DRG_001"
+   "profile_id": "DRG_001",
+   "role_template_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "species_stat_delta": {
+    "hp": 0,
+    "atk": 0,
+    "def": 0,
+    "speed": 0
+   },
+   "species_combat_niche_vi": "Hồi phục ổn định"
   },
   {
    "id": "DRG_002",
@@ -82,10 +95,10 @@
    "role": "exploration",
    "size": "small",
    "base_stats": {
-    "hp": 420,
-    "atk": 40,
-    "def": 28,
-    "speed": 14
+    "hp": 435,
+    "atk": 38,
+    "def": 30,
+    "speed": 13
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -144,7 +157,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_001",
-   "profile_id": "DRG_002"
+   "profile_id": "DRG_002",
+   "role_template_stats": {
+    "hp": 420,
+    "atk": 40,
+    "def": 28,
+    "speed": 14
+   },
+   "species_stat_delta": {
+    "hp": 15,
+    "atk": -2,
+    "def": 2,
+    "speed": -1
+   },
+   "species_combat_niche_vi": "Thăm dò bền bỉ"
   },
   {
    "id": "DRG_003",
@@ -154,9 +180,9 @@
    "role": "production",
    "size": "small",
    "base_stats": {
-    "hp": 420,
-    "atk": 35,
-    "def": 30,
+    "hp": 410,
+    "atk": 36,
+    "def": 32,
     "speed": 10
    },
    "base_rarity": "Common",
@@ -215,7 +241,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_001",
-   "profile_id": "DRG_003"
+   "profile_id": "DRG_003",
+   "role_template_stats": {
+    "hp": 420,
+    "atk": 35,
+    "def": 30,
+    "speed": 10
+   },
+   "species_stat_delta": {
+    "hp": -10,
+    "atk": 1,
+    "def": 2,
+    "speed": 0
+   },
+   "species_combat_niche_vi": "Sản xuất nhanh nhẹn"
   },
   {
    "id": "DRG_004",
@@ -225,9 +264,9 @@
    "role": "attack",
    "size": "small",
    "base_stats": {
-    "hp": 400,
-    "atk": 60,
-    "def": 25,
+    "hp": 380,
+    "atk": 64,
+    "def": 23,
     "speed": 12
    },
    "base_rarity": "Common",
@@ -242,7 +281,7 @@
     5,
     6
    ],
-   "innate_skill_id": "SKL_001",
+   "innate_skill_id": "SKL_009",
    "adult_length_m": 1.8,
    "colors": [
     "#856B9E",
@@ -286,7 +325,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_001",
-   "profile_id": "DRG_004"
+   "profile_id": "DRG_004",
+   "role_template_stats": {
+    "hp": 400,
+    "atk": 60,
+    "def": 25,
+    "speed": 12
+   },
+   "species_stat_delta": {
+    "hp": -20,
+    "atk": 4,
+    "def": -2,
+    "speed": 0
+   },
+   "species_combat_niche_vi": "Đòn đơn mạnh, thân mỏng"
   },
   {
    "id": "DRG_005",
@@ -296,10 +348,10 @@
    "role": "defense",
    "size": "small",
    "base_stats": {
-    "hp": 600,
-    "atk": 35,
-    "def": 45,
-    "speed": 9
+    "hp": 625,
+    "atk": 33,
+    "def": 47,
+    "speed": 8
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -313,7 +365,7 @@
     5,
     4
    ],
-   "innate_skill_id": "SKL_002",
+   "innate_skill_id": "SKL_025",
    "adult_length_m": 1.8,
    "colors": [
     "#6D6040",
@@ -357,7 +409,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_001",
-   "profile_id": "DRG_005"
+   "profile_id": "DRG_005",
+   "role_template_stats": {
+    "hp": 600,
+    "atk": 35,
+    "def": 45,
+    "speed": 9
+   },
+   "species_stat_delta": {
+    "hp": 25,
+    "atk": -2,
+    "def": 2,
+    "speed": -1
+   },
+   "species_combat_niche_vi": "Chắn tuyến đầu"
   },
   {
    "id": "DRG_006",
@@ -367,10 +432,10 @@
    "role": "exploration",
    "size": "medium",
    "base_stats": {
-    "hp": 420,
-    "atk": 40,
-    "def": 28,
-    "speed": 14
+    "hp": 400,
+    "atk": 44,
+    "def": 26,
+    "speed": 15
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -384,7 +449,7 @@
     7,
     7
    ],
-   "innate_skill_id": "SKL_002",
+   "innate_skill_id": "SKL_010",
    "adult_length_m": 3.2,
    "colors": [
     "#C84E38",
@@ -429,7 +494,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_002",
-   "profile_id": "DRG_006"
+   "profile_id": "DRG_006",
+   "role_template_stats": {
+    "hp": 420,
+    "atk": 40,
+    "def": 28,
+    "speed": 14
+   },
+   "species_stat_delta": {
+    "hp": -20,
+    "atk": 4,
+    "def": -2,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Thăm dò thiên sát thương"
   },
   {
    "id": "DRG_007",
@@ -439,10 +517,10 @@
    "role": "production",
    "size": "medium",
    "base_stats": {
-    "hp": 420,
+    "hp": 405,
     "atk": 35,
-    "def": 30,
-    "speed": 10
+    "def": 29,
+    "speed": 11
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -500,7 +578,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_002",
-   "profile_id": "DRG_007"
+   "profile_id": "DRG_007",
+   "role_template_stats": {
+    "hp": 420,
+    "atk": 35,
+    "def": 30,
+    "speed": 10
+   },
+   "species_stat_delta": {
+    "hp": -15,
+    "atk": 0,
+    "def": -1,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Lao động cơ động"
   },
   {
    "id": "DRG_008",
@@ -510,10 +601,10 @@
    "role": "attack",
    "size": "medium",
    "base_stats": {
-    "hp": 400,
-    "atk": 60,
-    "def": 25,
-    "speed": 12
+    "hp": 375,
+    "atk": 63,
+    "def": 23,
+    "speed": 13
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -527,7 +618,7 @@
     5,
     6
    ],
-   "innate_skill_id": "SKL_001",
+   "innate_skill_id": "SKL_010",
    "adult_length_m": 3.2,
    "colors": [
     "#4F649C",
@@ -571,7 +662,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_002",
-   "profile_id": "DRG_008"
+   "profile_id": "DRG_008",
+   "role_template_stats": {
+    "hp": 400,
+    "atk": 60,
+    "def": 25,
+    "speed": 12
+   },
+   "species_stat_delta": {
+    "hp": -25,
+    "atk": 3,
+    "def": -2,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Đòn nhanh, giáp mỏng"
   },
   {
    "id": "DRG_009",
@@ -581,9 +685,9 @@
    "role": "defense",
    "size": "medium",
    "base_stats": {
-    "hp": 600,
-    "atk": 35,
-    "def": 45,
+    "hp": 580,
+    "atk": 36,
+    "def": 47,
     "speed": 9
    },
    "base_rarity": "Common",
@@ -598,7 +702,7 @@
     5,
     4
    ],
-   "innate_skill_id": "SKL_002",
+   "innate_skill_id": "SKL_023",
    "adult_length_m": 3.2,
    "colors": [
     "#D8A46D",
@@ -642,7 +746,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_002",
-   "profile_id": "DRG_009"
+   "profile_id": "DRG_009",
+   "role_template_stats": {
+    "hp": 600,
+    "atk": 35,
+    "def": 45,
+    "speed": 9
+   },
+   "species_stat_delta": {
+    "hp": -20,
+    "atk": 1,
+    "def": 2,
+    "speed": 0
+   },
+   "species_combat_niche_vi": "Hộ vệ có giáp"
   },
   {
    "id": "DRG_010",
@@ -652,9 +769,9 @@
    "role": "support",
    "size": "medium",
    "base_stats": {
-    "hp": 450,
-    "atk": 40,
-    "def": 30,
+    "hp": 440,
+    "atk": 43,
+    "def": 28,
     "speed": 11
    },
    "base_rarity": "Common",
@@ -669,7 +786,7 @@
     5,
     5
    ],
-   "innate_skill_id": "SKL_004",
+   "innate_skill_id": "SKL_057",
    "adult_length_m": 3.2,
    "colors": [
     "#514668",
@@ -713,7 +830,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_002",
-   "profile_id": "DRG_010"
+   "profile_id": "DRG_010",
+   "role_template_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "species_stat_delta": {
+    "hp": -10,
+    "atk": 3,
+    "def": -2,
+    "speed": 0
+   },
+   "species_combat_niche_vi": "Hỗ trợ thiên công"
   },
   {
    "id": "DRG_011",
@@ -723,10 +853,10 @@
    "role": "production",
    "size": "large",
    "base_stats": {
-    "hp": 420,
-    "atk": 35,
-    "def": 30,
-    "speed": 10
+    "hp": 440,
+    "atk": 33,
+    "def": 32,
+    "speed": 9
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -740,7 +870,7 @@
     5,
     5
    ],
-   "innate_skill_id": "SKL_006",
+   "innate_skill_id": "SKL_007",
    "adult_length_m": 5.5,
    "colors": [
     "#817C73",
@@ -784,7 +914,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_003",
-   "profile_id": "DRG_011"
+   "profile_id": "DRG_011",
+   "role_template_stats": {
+    "hp": 420,
+    "atk": 35,
+    "def": 30,
+    "speed": 10
+   },
+   "species_stat_delta": {
+    "hp": 20,
+    "atk": -2,
+    "def": 2,
+    "speed": -1
+   },
+   "species_combat_niche_vi": "Lao động bền sức"
   },
   {
    "id": "DRG_012",
@@ -794,10 +937,10 @@
    "role": "attack",
    "size": "large",
    "base_stats": {
-    "hp": 400,
-    "atk": 60,
-    "def": 25,
-    "speed": 12
+    "hp": 425,
+    "atk": 57,
+    "def": 27,
+    "speed": 11
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -811,7 +954,7 @@
     5,
     6
    ],
-   "innate_skill_id": "SKL_001",
+   "innate_skill_id": "SKL_013",
    "adult_length_m": 5.5,
    "colors": [
     "#74675A",
@@ -855,7 +998,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_003",
-   "profile_id": "DRG_012"
+   "profile_id": "DRG_012",
+   "role_template_stats": {
+    "hp": 400,
+    "atk": 60,
+    "def": 25,
+    "speed": 12
+   },
+   "species_stat_delta": {
+    "hp": 25,
+    "atk": -3,
+    "def": 2,
+    "speed": -1
+   },
+   "species_combat_niche_vi": "Tấn công chịu đòn"
   },
   {
    "id": "DRG_013",
@@ -865,10 +1021,10 @@
    "role": "defense",
    "size": "large",
    "base_stats": {
-    "hp": 600,
-    "atk": 35,
-    "def": 45,
-    "speed": 9
+    "hp": 630,
+    "atk": 36,
+    "def": 46,
+    "speed": 8
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -926,7 +1082,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_003",
-   "profile_id": "DRG_013"
+   "profile_id": "DRG_013",
+   "role_template_stats": {
+    "hp": 600,
+    "atk": 35,
+    "def": 45,
+    "speed": 9
+   },
+   "species_stat_delta": {
+    "hp": 30,
+    "atk": 1,
+    "def": 1,
+    "speed": -1
+   },
+   "species_combat_niche_vi": "Chắn tuyến nặng"
   },
   {
    "id": "DRG_014",
@@ -936,9 +1105,9 @@
    "role": "support",
    "size": "large",
    "base_stats": {
-    "hp": 450,
-    "atk": 40,
-    "def": 30,
+    "hp": 470,
+    "atk": 38,
+    "def": 31,
     "speed": 11
    },
    "base_rarity": "Common",
@@ -953,7 +1122,7 @@
     5,
     5
    ],
-   "innate_skill_id": "SKL_004",
+   "innate_skill_id": "SKL_033",
    "adult_length_m": 5.5,
    "colors": [
     "#C8A374",
@@ -997,7 +1166,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_003",
-   "profile_id": "DRG_014"
+   "profile_id": "DRG_014",
+   "role_template_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "species_stat_delta": {
+    "hp": 20,
+    "atk": -2,
+    "def": 1,
+    "speed": 0
+   },
+   "species_combat_niche_vi": "Hỗ trợ chịu đòn"
   },
   {
    "id": "DRG_015",
@@ -1007,10 +1189,10 @@
    "role": "exploration",
    "size": "large",
    "base_stats": {
-    "hp": 420,
-    "atk": 40,
-    "def": 28,
-    "speed": 14
+    "hp": 445,
+    "atk": 37,
+    "def": 31,
+    "speed": 13
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1069,7 +1251,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_003",
-   "profile_id": "DRG_015"
+   "profile_id": "DRG_015",
+   "role_template_stats": {
+    "hp": 420,
+    "atk": 40,
+    "def": 28,
+    "speed": 14
+   },
+   "species_stat_delta": {
+    "hp": 25,
+    "atk": -3,
+    "def": 3,
+    "speed": -1
+   },
+   "species_combat_niche_vi": "Thăm dò giáp cao"
   },
   {
    "id": "DRG_016",
@@ -1079,10 +1274,10 @@
    "role": "attack",
    "size": "medium",
    "base_stats": {
-    "hp": 400,
-    "atk": 60,
-    "def": 25,
-    "speed": 12
+    "hp": 390,
+    "atk": 62,
+    "def": 24,
+    "speed": 13
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1096,7 +1291,7 @@
     5,
     6
    ],
-   "innate_skill_id": "SKL_001",
+   "innate_skill_id": "SKL_014",
    "adult_length_m": 4.2,
    "colors": [
     "#3B91A2",
@@ -1140,7 +1335,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_004",
-   "profile_id": "DRG_016"
+   "profile_id": "DRG_016",
+   "role_template_stats": {
+    "hp": 400,
+    "atk": 60,
+    "def": 25,
+    "speed": 12
+   },
+   "species_stat_delta": {
+    "hp": -10,
+    "atk": 2,
+    "def": -1,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Tấn công cơ động"
   },
   {
    "id": "DRG_017",
@@ -1150,10 +1358,10 @@
    "role": "defense",
    "size": "medium",
    "base_stats": {
-    "hp": 600,
-    "atk": 35,
-    "def": 45,
-    "speed": 9
+    "hp": 570,
+    "atk": 37,
+    "def": 44,
+    "speed": 10
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1167,7 +1375,7 @@
     5,
     4
    ],
-   "innate_skill_id": "SKL_002",
+   "innate_skill_id": "SKL_025",
    "adult_length_m": 4.2,
    "colors": [
     "#739C98",
@@ -1211,7 +1419,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_004",
-   "profile_id": "DRG_017"
+   "profile_id": "DRG_017",
+   "role_template_stats": {
+    "hp": 600,
+    "atk": 35,
+    "def": 45,
+    "speed": 9
+   },
+   "species_stat_delta": {
+    "hp": -30,
+    "atk": 2,
+    "def": -1,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Hộ vệ nhanh"
   },
   {
    "id": "DRG_018",
@@ -1221,10 +1442,10 @@
    "role": "support",
    "size": "medium",
    "base_stats": {
-    "hp": 450,
-    "atk": 40,
-    "def": 30,
-    "speed": 11
+    "hp": 435,
+    "atk": 42,
+    "def": 29,
+    "speed": 12
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1238,7 +1459,7 @@
     5,
     5
    ],
-   "innate_skill_id": "SKL_004",
+   "innate_skill_id": "SKL_057",
    "adult_length_m": 4.2,
    "colors": [
     "#524F89",
@@ -1282,7 +1503,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_004",
-   "profile_id": "DRG_018"
+   "profile_id": "DRG_018",
+   "role_template_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "species_stat_delta": {
+    "hp": -15,
+    "atk": 2,
+    "def": -1,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Hỗ trợ cơ động"
   },
   {
    "id": "DRG_019",
@@ -1292,10 +1526,10 @@
    "role": "exploration",
    "size": "medium",
    "base_stats": {
-    "hp": 420,
-    "atk": 40,
-    "def": 28,
-    "speed": 14
+    "hp": 410,
+    "atk": 41,
+    "def": 26,
+    "speed": 15
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1354,7 +1588,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_004",
-   "profile_id": "DRG_019"
+   "profile_id": "DRG_019",
+   "role_template_stats": {
+    "hp": 420,
+    "atk": 40,
+    "def": 28,
+    "speed": 14
+   },
+   "species_stat_delta": {
+    "hp": -10,
+    "atk": 1,
+    "def": -2,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Thăm dò linh hoạt"
   },
   {
    "id": "DRG_020",
@@ -1364,10 +1611,10 @@
    "role": "production",
    "size": "medium",
    "base_stats": {
-    "hp": 420,
-    "atk": 35,
-    "def": 30,
-    "speed": 10
+    "hp": 435,
+    "atk": 36,
+    "def": 29,
+    "speed": 9
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1425,7 +1672,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_004",
-   "profile_id": "DRG_020"
+   "profile_id": "DRG_020",
+   "role_template_stats": {
+    "hp": 420,
+    "atk": 35,
+    "def": 30,
+    "speed": 10
+   },
+   "species_stat_delta": {
+    "hp": 15,
+    "atk": 1,
+    "def": -1,
+    "speed": -1
+   },
+   "species_combat_niche_vi": "Lao động thể lực cao"
   },
   {
    "id": "DRG_021",
@@ -1435,10 +1695,10 @@
    "role": "defense",
    "size": "small",
    "base_stats": {
-    "hp": 600,
-    "atk": 35,
-    "def": 45,
-    "speed": 9
+    "hp": 565,
+    "atk": 37,
+    "def": 43,
+    "speed": 10
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1452,7 +1712,7 @@
     5,
     4
    ],
-   "innate_skill_id": "SKL_002",
+   "innate_skill_id": "SKL_028",
    "adult_length_m": 2.1,
    "colors": [
     "#78AF9B",
@@ -1496,7 +1756,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_005",
-   "profile_id": "DRG_021"
+   "profile_id": "DRG_021",
+   "role_template_stats": {
+    "hp": 600,
+    "atk": 35,
+    "def": 45,
+    "speed": 9
+   },
+   "species_stat_delta": {
+    "hp": -35,
+    "atk": 2,
+    "def": -2,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Hộ vệ nhẹ nhanh"
   },
   {
    "id": "DRG_022",
@@ -1506,10 +1779,10 @@
    "role": "support",
    "size": "small",
    "base_stats": {
-    "hp": 450,
+    "hp": 430,
     "atk": 40,
-    "def": 30,
-    "speed": 11
+    "def": 32,
+    "speed": 12
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1523,7 +1796,7 @@
     5,
     5
    ],
-   "innate_skill_id": "SKL_004",
+   "innate_skill_id": "SKL_029",
    "adult_length_m": 2.1,
    "colors": [
     "#E3EAF0",
@@ -1567,7 +1840,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_005",
-   "profile_id": "DRG_022"
+   "profile_id": "DRG_022",
+   "role_template_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "species_stat_delta": {
+    "hp": -20,
+    "atk": 0,
+    "def": 2,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Hỗ trợ chống đòn"
   },
   {
    "id": "DRG_023",
@@ -1577,10 +1863,10 @@
    "role": "exploration",
    "size": "small",
    "base_stats": {
-    "hp": 420,
-    "atk": 40,
-    "def": 28,
-    "speed": 14
+    "hp": 390,
+    "atk": 42,
+    "def": 26,
+    "speed": 15
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1594,7 +1880,7 @@
     7,
     7
    ],
-   "innate_skill_id": "SKL_002",
+   "innate_skill_id": "SKL_010",
    "adult_length_m": 2.1,
    "colors": [
     "#D8BE5C",
@@ -1639,7 +1925,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_005",
-   "profile_id": "DRG_023"
+   "profile_id": "DRG_023",
+   "role_template_stats": {
+    "hp": 420,
+    "atk": 40,
+    "def": 28,
+    "speed": 14
+   },
+   "species_stat_delta": {
+    "hp": -30,
+    "atk": 2,
+    "def": -2,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Thăm dò tốc độ"
   },
   {
    "id": "DRG_024",
@@ -1649,10 +1948,10 @@
    "role": "production",
    "size": "small",
    "base_stats": {
-    "hp": 420,
-    "atk": 35,
-    "def": 30,
-    "speed": 10
+    "hp": 415,
+    "atk": 34,
+    "def": 29,
+    "speed": 11
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1666,7 +1965,7 @@
     5,
     5
    ],
-   "innate_skill_id": "SKL_006",
+   "innate_skill_id": "SKL_047",
    "adult_length_m": 2.1,
    "colors": [
     "#DBA445",
@@ -1710,7 +2009,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_005",
-   "profile_id": "DRG_024"
+   "profile_id": "DRG_024",
+   "role_template_stats": {
+    "hp": 420,
+    "atk": 35,
+    "def": 30,
+    "speed": 10
+   },
+   "species_stat_delta": {
+    "hp": -5,
+    "atk": -1,
+    "def": -1,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Lao động nhanh"
   },
   {
    "id": "DRG_025",
@@ -1720,10 +2032,10 @@
    "role": "attack",
    "size": "small",
    "base_stats": {
-    "hp": 400,
-    "atk": 60,
-    "def": 25,
-    "speed": 12
+    "hp": 395,
+    "atk": 58,
+    "def": 26,
+    "speed": 13
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1737,7 +2049,7 @@
     5,
     6
    ],
-   "innate_skill_id": "SKL_001",
+   "innate_skill_id": "SKL_015",
    "adult_length_m": 2.1,
    "colors": [
     "#A6AFBD",
@@ -1781,7 +2093,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_005",
-   "profile_id": "DRG_025"
+   "profile_id": "DRG_025",
+   "role_template_stats": {
+    "hp": 400,
+    "atk": 60,
+    "def": 25,
+    "speed": 12
+   },
+   "species_stat_delta": {
+    "hp": -5,
+    "atk": -2,
+    "def": 1,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Tấn công linh hoạt"
   },
   {
    "id": "DRG_026",
@@ -1791,9 +2116,9 @@
    "role": "support",
    "size": "medium",
    "base_stats": {
-    "hp": 450,
-    "atk": 40,
-    "def": 30,
+    "hp": 460,
+    "atk": 39,
+    "def": 31,
     "speed": 11
    },
    "base_rarity": "Common",
@@ -1808,7 +2133,7 @@
     5,
     5
    ],
-   "innate_skill_id": "SKL_004",
+   "innate_skill_id": "SKL_030",
    "adult_length_m": 3.5,
    "colors": [
     "#4779A9",
@@ -1852,7 +2177,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_006",
-   "profile_id": "DRG_026"
+   "profile_id": "DRG_026",
+   "role_template_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "species_stat_delta": {
+    "hp": 10,
+    "atk": -1,
+    "def": 1,
+    "speed": 0
+   },
+   "species_combat_niche_vi": "Hỗ trợ ổn định"
   },
   {
    "id": "DRG_027",
@@ -1862,10 +2200,10 @@
    "role": "exploration",
    "size": "medium",
    "base_stats": {
-    "hp": 420,
-    "atk": 40,
-    "def": 28,
-    "speed": 14
+    "hp": 440,
+    "atk": 39,
+    "def": 29,
+    "speed": 13
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1924,7 +2262,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_006",
-   "profile_id": "DRG_027"
+   "profile_id": "DRG_027",
+   "role_template_stats": {
+    "hp": 420,
+    "atk": 40,
+    "def": 28,
+    "speed": 14
+   },
+   "species_stat_delta": {
+    "hp": 20,
+    "atk": -1,
+    "def": 1,
+    "speed": -1
+   },
+   "species_combat_niche_vi": "Thăm dò bền sức"
   },
   {
    "id": "DRG_028",
@@ -1934,10 +2285,10 @@
    "role": "production",
    "size": "medium",
    "base_stats": {
-    "hp": 420,
-    "atk": 35,
-    "def": 30,
-    "speed": 10
+    "hp": 400,
+    "atk": 37,
+    "def": 29,
+    "speed": 11
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -1995,7 +2346,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_006",
-   "profile_id": "DRG_028"
+   "profile_id": "DRG_028",
+   "role_template_stats": {
+    "hp": 420,
+    "atk": 35,
+    "def": 30,
+    "speed": 10
+   },
+   "species_stat_delta": {
+    "hp": -20,
+    "atk": 2,
+    "def": -1,
+    "speed": 1
+   },
+   "species_combat_niche_vi": "Lao động nhanh, thân nhẹ"
   },
   {
    "id": "DRG_029",
@@ -2005,10 +2369,10 @@
    "role": "attack",
    "size": "medium",
    "base_stats": {
-    "hp": 400,
-    "atk": 60,
-    "def": 25,
-    "speed": 12
+    "hp": 415,
+    "atk": 61,
+    "def": 26,
+    "speed": 11
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -2022,7 +2386,7 @@
     5,
     6
    ],
-   "innate_skill_id": "SKL_001",
+   "innate_skill_id": "SKL_016",
    "adult_length_m": 3.5,
    "colors": [
     "#80AFC7",
@@ -2066,7 +2430,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_006",
-   "profile_id": "DRG_029"
+   "profile_id": "DRG_029",
+   "role_template_stats": {
+    "hp": 400,
+    "atk": 60,
+    "def": 25,
+    "speed": 12
+   },
+   "species_stat_delta": {
+    "hp": 15,
+    "atk": 1,
+    "def": 1,
+    "speed": -1
+   },
+   "species_combat_niche_vi": "Tấn công giáp khá"
   },
   {
    "id": "DRG_030",
@@ -2076,10 +2453,10 @@
    "role": "defense",
    "size": "medium",
    "base_stats": {
-    "hp": 600,
-    "atk": 35,
-    "def": 45,
-    "speed": 9
+    "hp": 635,
+    "atk": 34,
+    "def": 48,
+    "speed": 8
    },
    "base_rarity": "Common",
    "rarity_is_individual": true,
@@ -2093,7 +2470,7 @@
     5,
     4
    ],
-   "innate_skill_id": "SKL_002",
+   "innate_skill_id": "SKL_025",
    "adult_length_m": 3.5,
    "colors": [
     "#37465E",
@@ -2137,7 +2514,20 @@
     "age_seconds": 0
    },
    "basic_attack_id": "ATK_006",
-   "profile_id": "DRG_030"
+   "profile_id": "DRG_030",
+   "role_template_stats": {
+    "hp": 600,
+    "atk": 35,
+    "def": 45,
+    "speed": 9
+   },
+   "species_stat_delta": {
+    "hp": 35,
+    "atk": -1,
+    "def": 3,
+    "speed": -1
+   },
+   "species_combat_niche_vi": "Chắn tuyến chậm chắc"
   }
  ]
 }

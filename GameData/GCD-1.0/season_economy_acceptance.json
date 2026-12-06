@@ -1,0 +1,126 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "a532006f426ad016d28795e5af89345befe9fc6d",
+ "data": [
+  {
+   "id": "TOURN_01",
+   "system": "ranked cap",
+   "given": "24 committed matches, retry or new request",
+   "expected": "same receipt for retry; 25th new match rejected",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "TOURN_02",
+   "system": "matchmaking",
+   "given": "no same-division opponent",
+   "expected": "no points, no attempt debit",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "TOURN_03",
+   "system": "snapshot",
+   "given": "dragon evolves after snapshot",
+   "expected": "frozen stats; no real job lock, no HP mutation",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "TOURN_04",
+   "system": "bracket",
+   "given": "7 eligible qualifiers",
+   "expected": "no bracket, participation rewards retain",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "TOURN_05",
+   "system": "final",
+   "given": "both dead or timeout",
+   "expected": "draw; deterministic BO3 tiebreak",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "TOURN_06",
+   "system": "claim",
+   "given": "duplicate champion title from repeated theme",
+   "expected": "one title ownership, new season placement record only",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "CARE_01",
+   "system": "treatment",
+   "given": "health=95, request 30",
+   "expected": "quote 5 points only, pay 5-point price",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "CARE_02",
+   "system": "treatment",
+   "given": "natural recovery reaches 100 before commit",
+   "expected": "reject stale quote; zero charge",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "CARE_03",
+   "system": "treatment",
+   "given": "health<40, food insufficient",
+   "expected": "free rest still works; no paid action",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "CARE_04",
+   "system": "exertion",
+   "given": "health=35 or tournament/defense snapshot",
+   "expected": "zero strain, no implicit healing",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "CARE_05",
+   "system": "treatment",
+   "given": "retry concurrent same UID request",
+   "expected": "one receipt, one cost, one health update",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "FEE_01",
+   "system": "skill fee",
+   "given": "upgrade fails",
+   "expected": "existing book/pity outcome; zero gold fee",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "LAND_01",
+   "system": "landmark",
+   "given": "attempt rank 3 without rank 2",
+   "expected": "reject, no debit",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "LAND_02",
+   "system": "landmark",
+   "given": "cancel accepted job",
+   "expected": "refund 50% once, release existing builder",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "LAND_03",
+   "system": "landmark",
+   "given": "complete final rank",
+   "expected": "cosmetic only; no grid/stat/protection change",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "ARCH_01",
+   "system": "commission",
+   "given": "same target bought again",
+   "expected": "reject, no debit",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "GATE_01",
+   "system": "disabled modules",
+   "given": "all optional flags false",
+   "expected": "no new cost or reward, no production mutation",
+   "execution_status": "specified_not_run"
+  }
+ ]
+}

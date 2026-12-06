@@ -122,4 +122,4 @@ Mỗi tab có câu trống riêng: "Chưa có cuộn kỹ năng. Kiếm từ PvE
 
 ## 6. Hộp thư như kho chờ
 
-Phần thưởng không vào được (kho trứng đầy, trang bị vượt giới hạn) đi vào **Hộp thư** tab Phần thưởng, không mất. Thư loại này có nhãn "Chờ chỗ trống" và nút **Nhận** khóa với lý do cho tới khi có chỗ. Thư có hạn hiện "Còn {n} ngày"; báo trước 3 ngày bằng chấm trên nút Hộp thư.
+Phần thưởng không vào được (kho trứng đầy, trang bị vượt giới hạn) đi vào **Hộp thư** tab Phần thưởng, không mất. Thư loại này có nhãn "Chờ chỗ trống" và nút **Nhận** khóa với lý do cho tới khi có chỗ. Thư đang chờ chỗ **không hết hạn**; hạn 30 ngày đếm từ lúc có chỗ ([S51](screens/S51-mail.md)). Thư có hạn hiện "Còn {n} ngày"; báo trước 3 ngày bằng chấm trên nút Hộp thư.

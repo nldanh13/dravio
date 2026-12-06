@@ -1,0 +1,122 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": {
+  "source": "D17",
+  "feature": "P3",
+  "enabled": false,
+  "linked_account": true,
+  "hq_min": 10,
+  "tutorial_required": true,
+  "regional_gate": true,
+  "listing_max": 5,
+  "successful_transactions_per_account_day": 10,
+  "expires_seconds": 86400,
+  "listing_fee_gold": 10,
+  "seller_fee_bp": 500,
+  "fee_rounding": "floor(gross*500/10000)",
+  "daily_gross_cap_by_hq": [
+   {
+    "min_hq": 10,
+    "max_hq": 14,
+    "gold": 10000
+   },
+   {
+    "min_hq": 15,
+    "max_hq": 19,
+    "gold": 50000
+   },
+   {
+    "min_hq": 20,
+    "max_hq": 24,
+    "gold": 150000
+   },
+   {
+    "min_hq": 25,
+    "max_hq": 25,
+    "gold": 300000
+   }
+  ],
+  "allowed_goods": [
+   {
+    "resource": "wood",
+    "min_qty": 100,
+    "qty_step": 50,
+    "max_qty": 10000,
+    "min_gold_per_unit": 1,
+    "max_gold_per_unit": 4,
+    "min_hq": 10
+   },
+   {
+    "resource": "stone",
+    "min_qty": 100,
+    "qty_step": 50,
+    "max_qty": 10000,
+    "min_gold_per_unit": 1,
+    "max_gold_per_unit": 5,
+    "min_hq": 10
+   },
+   {
+    "resource": "food",
+    "min_qty": 100,
+    "qty_step": 50,
+    "max_qty": 15000,
+    "min_gold_per_unit": 1,
+    "max_gold_per_unit": 3,
+    "min_hq": 10
+   },
+   {
+    "resource": "crystal",
+    "min_qty": 10,
+    "qty_step": 5,
+    "max_qty": 500,
+    "min_gold_per_unit": 12,
+    "max_gold_per_unit": 36,
+    "min_hq": 15,
+    "requires_subflag": "crystal_market"
+   }
+  ],
+  "subflags": {
+   "crystal_market": false,
+   "cross_player_breed": false
+  },
+  "listing_states": {
+   "active": [
+    "partially_filled",
+    "filled",
+    "blocked",
+    "cancelled",
+    "expired"
+   ],
+   "partially_filled": [
+    "partially_filled",
+    "filled",
+    "blocked",
+    "cancelled",
+    "expired"
+   ],
+   "blocked": [
+    "active",
+    "cancelled",
+    "expired"
+   ],
+   "filled": [],
+   "cancelled": [],
+   "expired": []
+  },
+  "reservation": "same wallet; loot may reduce available; block listing until seller confirms reduced qty or replenishes",
+  "commit": "lock accounts sorted UID then listing; verify revision, stock, cap, fee; buyer gold debit = seller credit + fee sink; seller resource debit = buyer credit; no mint",
+  "forbidden": [
+   "self",
+   "same_owner",
+   "real_money",
+   "diamond",
+   "dragon",
+   "egg",
+   "gear",
+   "bound_item"
+  ],
+  "history_days": 30
+ }
+}

@@ -1,0 +1,177 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": [
+  {
+   "id": "SKIN_001",
+   "name_vi": "Đảo xanh",
+   "palette": {
+    "ground": "#78A867",
+    "water": "#67A9C2",
+    "shore": "#D7CEAA"
+   },
+   "cost_diamond": 0,
+   "acquisition": "default",
+   "feature": "P1",
+   "default": true,
+   "visual_only": true,
+   "changes": [
+    "ground_material",
+    "shore_mesh_visual",
+    "water_tint",
+    "ambient_color"
+   ],
+   "preserve": [
+    "grid",
+    "collision",
+    "spawn",
+    "route",
+    "production",
+    "combat",
+    "biology",
+    "layout_revision"
+   ],
+   "download_budget_mb": 0,
+   "manifest_status": "asset_not_produced",
+   "fallback_id": "SKIN_001",
+   "acquisition_type": "default"
+  },
+  {
+   "id": "SKIN_002",
+   "name_vi": "Bờ đá",
+   "palette": {
+    "ground": "#83978A",
+    "water": "#6996AF",
+    "shore": "#A5A8A1"
+   },
+   "cost_diamond": 0,
+   "acquisition": "ACH_031",
+   "feature": "P4",
+   "default": false,
+   "visual_only": true,
+   "changes": [
+    "ground_material",
+    "shore_mesh_visual",
+    "water_tint",
+    "ambient_color"
+   ],
+   "preserve": [
+    "grid",
+    "collision",
+    "spawn",
+    "route",
+    "production",
+    "combat",
+    "biology",
+    "layout_revision"
+   ],
+   "download_budget_mb": 12,
+   "manifest_status": "asset_not_produced",
+   "fallback_id": "SKIN_001",
+   "acquisition_type": "achievement"
+  },
+  {
+   "id": "SKIN_003",
+   "name_vi": "Rừng sương",
+   "palette": {
+    "ground": "#4D816F",
+    "water": "#709D9B",
+    "shore": "#B6C7B6"
+   },
+   "cost_diamond": 100,
+   "acquisition": "shop",
+   "feature": "P4",
+   "default": false,
+   "visual_only": true,
+   "changes": [
+    "ground_material",
+    "shore_mesh_visual",
+    "water_tint",
+    "ambient_color"
+   ],
+   "preserve": [
+    "grid",
+    "collision",
+    "spawn",
+    "route",
+    "production",
+    "combat",
+    "biology",
+    "layout_revision"
+   ],
+   "download_budget_mb": 12,
+   "manifest_status": "asset_not_produced",
+   "fallback_id": "SKIN_001",
+   "acquisition_type": "direct_diamond"
+  },
+  {
+   "id": "SKIN_004",
+   "name_vi": "Bãi cát",
+   "palette": {
+    "ground": "#B1AA73",
+    "water": "#69B8C8",
+    "shore": "#E8D9AD"
+   },
+   "cost_diamond": 150,
+   "acquisition": "shop",
+   "feature": "P4",
+   "default": false,
+   "visual_only": true,
+   "changes": [
+    "ground_material",
+    "shore_mesh_visual",
+    "water_tint",
+    "ambient_color"
+   ],
+   "preserve": [
+    "grid",
+    "collision",
+    "spawn",
+    "route",
+    "production",
+    "combat",
+    "biology",
+    "layout_revision"
+   ],
+   "download_budget_mb": 12,
+   "manifest_status": "asset_not_produced",
+   "fallback_id": "SKIN_001",
+   "acquisition_type": "direct_diamond"
+  },
+  {
+   "id": "SKIN_005",
+   "name_vi": "Tuyết nhẹ",
+   "palette": {
+    "ground": "#B4C8C6",
+    "water": "#779FBD",
+    "shore": "#E2E9E8"
+   },
+   "cost_diamond": 0,
+   "acquisition": "EVT_WINTER",
+   "feature": "P4",
+   "default": false,
+   "visual_only": true,
+   "changes": [
+    "ground_material",
+    "shore_mesh_visual",
+    "water_tint",
+    "ambient_color"
+   ],
+   "preserve": [
+    "grid",
+    "collision",
+    "spawn",
+    "route",
+    "production",
+    "combat",
+    "biology",
+    "layout_revision"
+   ],
+   "download_budget_mb": 12,
+   "manifest_status": "asset_not_produced",
+   "fallback_id": "SKIN_001",
+   "acquisition_type": "event"
+  }
+ ]
+}

@@ -109,7 +109,7 @@ Phần chung của mọi màn toàn phần (không nhắc lại ở từng màn)
 | `island.hud.avatar` | C-04 | Ảnh thủ lĩnh, vòng XP, chip cấp | 64 | TT | có chấm khi có danh hiệu mới | `leader_profile` |
 | `island.hud.res.gold` … `.diamond` | C-03 ×6 | Vàng, Thức ăn, Gỗ, Đá, Tinh thể, Kim cương | 32 biểu tượng | TG–TP | Tinh thể ẩn tới nhà chính 10 | `UI_island_hud_resources` → `resource_ledger` |
 | `island.side.quest` | C-02 | 📜 Nhiệm vụ | 48 | GP | ẩn tới xong tân thủ · huy hiệu số | `UI_island_quest` |
-| `island.side.mail` | C-02 | ✉ Hộp thư | 48 | GP | ẩn tới nhà chính 2 · huy hiệu | `mailbox` [Mới] |
+| `island.side.mail` | C-02 | ✉ Hộp thư | 48 | GP | ẩn tới nhà chính 2 · huy hiệu | `mail` |
 | `island.side.bag` | C-02 | 🎒 Túi | 48 | GP | ẩn tới nhà chính 2 · chấm "Mới" | `bag` [Mới] |
 | `island.side.codex` | C-02 | 📖 Codex | 48 | GP | ẩn tới nhà chính 3 · huy hiệu mốc | `codex` [Mới] |
 | `island.side.settings` | C-02 | ⚙ Cài đặt | 48 | GP | chấm khi có bản cập nhật khuyến nghị | `settings` [Mới] |
@@ -143,7 +143,7 @@ Phần chung của mọi màn toàn phần (không nhắc lại ở từng màn)
 | `todo.row.builder` | C-09 + C-01b | "Thợ rảnh · đủ tài nguyên nâng {công trình}" · **Xem** | 72, 48 | danh sách | — | `island?focus=building` |
 | `todo.row.hatch` | C-09 + C-01b | "Ô ấp trống · {n} trứng chờ" · **Ấp** | 72, 48 | danh sách | — | `hatch` |
 | `todo.row.pve` | C-09 + C-01b | "PvE còn {n} lượt thưởng" · **Đánh** | 72, 48 | danh sách | — | `pve` |
-| `todo.row.mail` | C-09 + C-01b | "{n} thư chưa nhận" · **Mở** | 72, 48 | danh sách | — | `mailbox` |
+| `todo.row.mail` | C-09 + C-01b | "{n} thư chưa nhận" · **Mở** | 72, 48 | danh sách | — | `mail` |
 | `todo.empty` | C-25 | "Đảo đang ổn. Việc tiếp theo lúc {giờ}." | — | giữa | — | — |
 
 ### B4. `resource_ledger` — W64
@@ -416,8 +416,8 @@ Chung: `dprof.model` (mô hình xoay, 300 × 300), `dprof.prev` / `dprof.next` (
 ### E1. `quest` — W15, W35
 | Mã | Loại | Nội dung | Cỡ | Vị trí | Trạng thái | Khi chạm |
 |---|---|---|---|---|---|---|
-| `quest.tabs` | C-07 ×3 | Chính · Ngày · Tuần | 56 | dưới thanh trên | chấm khi có cái nhận | Đổi tab |
-| `quest.reset` | chữ | "Làm mới lúc 00:00" (Ngày/Tuần) | 12 sp | cạnh tab | — | — |
+| `quest.tabs` | C-07 ×4 | Chính · Ngày · Tuần · Hành trình | 56 | dưới thanh trên | chấm khi có cái nhận | Đổi tab |
+| `quest.reset` | chữ | "Làm mới sau {thời gian}" (Ngày/Tuần; làm mới 00:00 UTC = 07:00 giờ Việt Nam) | 12 sp | cạnh tab | — | — |
 | `quest.claim_all` | C-01b | "Nhận tất cả ({n})" | 48 | TP dưới thanh | ẩn khi < 2 | `UI_quest_claim` (lặp) |
 | `quest.row` | C-09 | Mô tả, thanh tiến độ "2/3", thưởng | 72 | danh sách | khóa · đang làm · nhận được · đã nhận (mờ, cuối danh sách) | — |
 | `quest.row.claim` | C-01 | "Nhận" | 64 | phải dòng | chờ | `UI_quest_claim` |
@@ -431,14 +431,14 @@ Chung: `dprof.model` (mô hình xoay, 300 × 300), `dprof.prev` / `dprof.next` (
 | `progress.unlocks` | danh sách | Tính năng/công trình mở ở cấp kế | 72 | GP | — | — |
 | `progress.go` | C-01 | "Tới Nhà chính" | 64 | DP | — | `island?focus=building:BLD_001` |
 
-### E3. `mailbox` — W37
+### E3. `mail` — W37
 | Mã | Loại | Nội dung | Cỡ | Vị trí | Trạng thái | Khi chạm |
 |---|---|---|---|---|---|---|
 | `mail.tabs` | C-07 ×3 | Phần thưởng · Báo cáo · Thông báo | 56 | dưới thanh trên | huy hiệu số | Đổi tab |
 | `mail.row` | C-09 | Biểu tượng loại, tiêu đề, ngày, "Còn {n} ngày" | 72 | trái | chưa đọc (đậm + chấm) · đã đọc · đã nhận (✓) · chờ chỗ trống | Mở thư |
 | `mail.detail` | thẻ | Nội dung, phần thưởng (C-18) | 60% rộng | phải | — | — |
-| `mail.claim` | C-01 | "Nhận" | 64 | DP | khóa "Chờ chỗ trống" · chờ | [Mới] `UI_mailbox_claim` |
-| `mail.claim_all` | C-01b | "Nhận tất cả" (chỉ thư an toàn) | 48 | thanh trên | ẩn khi không có | [Mới] `UI_mailbox_claim_all` |
+| `mail.claim` | C-01 | "Nhận" | 64 | DP | khóa "Chờ chỗ trống" · chờ | `UI_mail_claim` |
+| `mail.claim_all` | C-01b | "Nhận tất cả" (chỉ thư an toàn) | 48 | thanh trên | ẩn khi không có | `UI_mail_claim_all` |
 | `mail.delete_read` | C-01b | "Xóa thư đã nhận" | 48 | trong ⋯ | — | Xác nhận một bước |
 
 ### E4. `bag` — W38, W39
@@ -497,6 +497,27 @@ Chung: `settings.tabs` (cột tab dọc trái, 8 tab, cuộn được, 56 mỗi 
 | `remind.card` | C-08 | "Liên kết để giữ đảo và rồng khi đổi máy" + quà | 320 × 120 | GT | — | — |
 | `remind.link` / `remind.later` | C-01b ×2 | "Liên kết" / "Để sau 7 ngày" | 48 | trên thẻ | — | `account_link` / ẩn 7 ngày |
 
+### E8. `story` — Hành trình đảo
+| Mã | Loại | Nội dung | Cỡ | Vị trí | Trạng thái | Khi chạm |
+|---|---|---|---|---|---|---|
+| `story.chapters` | C-07 dọc ×5 | Chương 1–5: tên, NPC, ✓ | 240 × 88 | trái | xong · đang mở · gợi ý NC (mờ, vẫn chạm được) | Đổi chương |
+| `story.npc` | ảnh + chữ | Chân dung NPC, tên, tóm tắt chương | 96 | trên phải | — | — |
+| `story.row` | C-09 | Tên nhiệm vụ, mục tiêu, thanh "{a}/{b}", thưởng | 72 | phải | khóa ("Sau: …") · đang làm · nhận được · đã nhận | — |
+| `story.row.go` | C-01b | "Đi tới" | 48 | phải dòng | — | Điểm vào sâu theo `progress_event_id` |
+| `story.row.claim` | C-01 | "Nhận" | 64 | phải dòng | chờ | `UI_story_claim` |
+| `story.bubble` | bong bóng | Thoại NPC ≤ 60 ký tự | 16 sp | dưới | — | Chạm để qua |
+
+### E9. `craft` — Chế tạo
+| Mã | Loại | Nội dung | Cỡ | Vị trí | Trạng thái | Khi chạm |
+|---|---|---|---|---|---|---|
+| `craft.station_tabs` | C-07 | Nhà chính · Tổ rồng | 56 | thanh trên | ẩn trạm chưa xây | Đổi trạm |
+| `craft.filter` | C-01b | Tất cả · Làm được · Trang bị · Vật phẩm | 48 | trên danh sách | — | Lọc |
+| `craft.row` | C-09 | Đầu ra, tên, "Làm được ×{n}" | 72 | trái | đủ · thiếu · khóa (NC, nghiên cứu) | Chọn |
+| `craft.output` | ô | Đầu ra + số; trang bị có chỉ số chính, độ hiếm, "Chỉ số phụ ngẫu nhiên" | 96 | phải trên | — | — |
+| `craft.inputs` | danh sách | "{tên} {cần} · có {có}" | 48 mỗi dòng | phải | thiếu (đỏ + ✕) | C-16 nguồn kiếm |
+| `craft.qty` | C-23 | Số lần 1–10 | 48 | phải | — | `UI_craft_preview` |
+| `craft.confirm` | C-01 | "Chế tạo" | 64 | DP | khóa (thiếu) · chờ | `UI_craft_confirm` |
+
 ---
 
 ## F. Phase sau (chỉ khung)
@@ -514,5 +535,5 @@ Chung: `settings.tabs` (cột tab dọc trái, 8 tab, cuộn được, 56 mỗi 
 
 ## Kiểm đếm
 
-- Mọi 61 mã `UI_*` trong `screen_actions.json` xuất hiện ít nhất một lần ở cột "Khi chạm".
-- Thao tác **[Mới]** cần thêm vào `screen_actions.json` khi duyệt: `UI_mailbox_claim`, `UI_mailbox_claim_all`, `UI_building_specialize`, `UI_codex_claim`, cùng các điều hướng cục bộ `island.side.*` tới `mailbox`, `bag`, `codex`, `settings`.
+- 61 mã `UI_*` gốc của P1 xuất hiện ít nhất một lần ở cột "Khi chạm". 42 mã GSD 1.5 thêm sau (`story`, `mail`, `craft`, các `target_view` và màn P2–P4) nằm trong bảng thao tác UX03 §21–30 và bảng phần tử E8–E9 dưới đây; phần tử của màn P2–P4 ở từng file trong [screens/](screens/README.md).
+- Thao tác **[Mới]** chưa có trong `screen_actions.json`: xem [danh sách đầy đủ](screens/README.md#2-thao-tác-mới-đề-xuất) và bản máy đọc `GameData/GCD-1.0/ux_action_additions.json`.

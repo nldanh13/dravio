@@ -1,6 +1,6 @@
 # 06 — Khung UX/UI Dravio
 
-**Phiên bản 1.0 | 2026-12-06.** Bộ khung sườn UX/UI đầy đủ cho bản phát hành đầu (P0 + P1 + 20 màn PvE, theo [DIR](../00-Product/DIR-2026-12-06-Direction.md)), có phác khung cho P2–P4. Bộ này **không thêm luật gameplay**; nó sắp xếp các quyết định đã có (D21, D01–D20, GSD) thành bản thiết kế trước khi dựng: sơ đồ, đặc tả màn, hệ thống thiết kế và wireframe. Bộ này chưa dựng gì trong Unity.
+**Phiên bản 1.1 | 2026-12-06.** Bộ khung sườn UX/UI đầy đủ cho bản phát hành đầu (P0 + P1 + 20 màn PvE, theo [DIR](../00-Product/DIR-2026-12-06-Direction.md)), và đặc tả các màn P2–P4 cùng module tùy chọn của GCD 1.6 (đều đang tắt). Bộ này **không thêm luật gameplay**; nó sắp xếp các quyết định đã có (D21, D01–D20, GSD) thành bản thiết kế trước khi dựng: sơ đồ, đặc tả màn, hệ thống thiết kế và wireframe. Bộ này chưa dựng gì trong Unity.
 
 ## Đọc theo thứ tự
 
@@ -15,7 +15,9 @@
 | 7 | [UX07 — Trợ năng và kiểm thử UX](UX07-Accessibility-QA.md) | Checklist duyệt từng màn trước khi merge |
 | 8 | [UX08 — Bảng phần tử từng màn và tab](UX08-Element-Inventory.md) | Mọi nút, tab, ô, danh sách của từng màn: nhãn, cỡ, vị trí, trạng thái, khi chạm |
 | 9 | [UX09 — Các kho](UX09-Storage-Inventory.md) | Kho tài nguyên, kho trứng, túi đồ, trang bị, đàn rồng, hộp thư chờ |
-| — | [Wireframe tĩnh](wireframes/README.md) | 68 hình khung 1920 × 1080: cả 48 màn, mọi tab, các kho và hộp thoại |
+| 10 | [Đặc tả sâu từng màn](screens/README.md) | Mỗi màn một file: bố cục có kích thước, mọi trạng thái, câu chữ, chuyển động, trường hợp biên, tiêu chí chấp nhận; 43 thao tác và 35 mã màn mới cần thêm vào GSD; 9 điểm lệch đã chốt |
+| 11 | [Bàn giao lập trình UI](handoff/README.md) | Khung nào dùng mẫu nào và cây node; 6 nguồn dữ liệu, kho client, bootstrap/delta/biên nhận; bảng gắn dữ liệu cho từng phần tử của mọi màn P1 (nguồn, định dạng, khi nào cập nhật, khi rỗng); cổng cờ P2–P4; định dạng, bản địa hóa, asset, analytics, lỗi, mất mạng, kiểm thử |
+| — | [Wireframe tĩnh](wireframes/README.md) | 70 hình khung 1920 × 1080: cả 50 màn, mọi tab, các kho và hộp thoại |
 
 ## Nguồn đúng khi lệch nhau
 

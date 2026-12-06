@@ -98,7 +98,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_001"
+   "phenotype_catalog_id": "DRG_001",
+   "combat_niche_vi": "Hồi phục ổn định",
+   "base_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_004",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 0.8,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_002",
@@ -195,7 +212,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_002"
+   "phenotype_catalog_id": "DRG_002",
+   "combat_niche_vi": "Thăm dò bền bỉ",
+   "base_stats": {
+    "hp": 435,
+    "atk": 38,
+    "def": 30,
+    "speed": 13
+   },
+   "innate_skill_id": "SKL_002",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 0.8,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_003",
@@ -292,7 +326,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_003"
+   "phenotype_catalog_id": "DRG_003",
+   "combat_niche_vi": "Sản xuất nhanh nhẹn",
+   "base_stats": {
+    "hp": 410,
+    "atk": 36,
+    "def": 32,
+    "speed": 10
+   },
+   "innate_skill_id": "SKL_006",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 0.8,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_004",
@@ -389,7 +440,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_004"
+   "phenotype_catalog_id": "DRG_004",
+   "combat_niche_vi": "Đòn đơn mạnh, thân mỏng",
+   "base_stats": {
+    "hp": 380,
+    "atk": 64,
+    "def": 23,
+    "speed": 12
+   },
+   "innate_skill_id": "SKL_009",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 0.8,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_005",
@@ -486,7 +554,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_005"
+   "phenotype_catalog_id": "DRG_005",
+   "combat_niche_vi": "Chắn tuyến đầu",
+   "base_stats": {
+    "hp": 625,
+    "atk": 33,
+    "def": 47,
+    "speed": 8
+   },
+   "innate_skill_id": "SKL_025",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 0.8,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_006",
@@ -583,7 +668,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_006"
+   "phenotype_catalog_id": "DRG_006",
+   "combat_niche_vi": "Thăm dò thiên sát thương",
+   "base_stats": {
+    "hp": 400,
+    "atk": 44,
+    "def": 26,
+    "speed": 15
+   },
+   "innate_skill_id": "SKL_010",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.9,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_007",
@@ -680,7 +782,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_007"
+   "phenotype_catalog_id": "DRG_007",
+   "combat_niche_vi": "Lao động cơ động",
+   "base_stats": {
+    "hp": 405,
+    "atk": 35,
+    "def": 29,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_006",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.9,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_008",
@@ -777,7 +896,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_008"
+   "phenotype_catalog_id": "DRG_008",
+   "combat_niche_vi": "Đòn nhanh, giáp mỏng",
+   "base_stats": {
+    "hp": 375,
+    "atk": 63,
+    "def": 23,
+    "speed": 13
+   },
+   "innate_skill_id": "SKL_010",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.9,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_009",
@@ -874,7 +1010,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_009"
+   "phenotype_catalog_id": "DRG_009",
+   "combat_niche_vi": "Hộ vệ có giáp",
+   "base_stats": {
+    "hp": 580,
+    "atk": 36,
+    "def": 47,
+    "speed": 9
+   },
+   "innate_skill_id": "SKL_023",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.9,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_010",
@@ -971,7 +1124,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_010"
+   "phenotype_catalog_id": "DRG_010",
+   "combat_niche_vi": "Hỗ trợ thiên công",
+   "base_stats": {
+    "hp": 440,
+    "atk": 43,
+    "def": 28,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_057",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.9,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_011",
@@ -1068,7 +1238,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_011"
+   "phenotype_catalog_id": "DRG_011",
+   "combat_niche_vi": "Lao động bền sức",
+   "base_stats": {
+    "hp": 440,
+    "atk": 33,
+    "def": 32,
+    "speed": 9
+   },
+   "innate_skill_id": "SKL_007",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 120,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_012",
@@ -1165,7 +1352,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_012"
+   "phenotype_catalog_id": "DRG_012",
+   "combat_niche_vi": "Tấn công chịu đòn",
+   "base_stats": {
+    "hp": 425,
+    "atk": 57,
+    "def": 27,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_013",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 120,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_013",
@@ -1262,7 +1466,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_013"
+   "phenotype_catalog_id": "DRG_013",
+   "combat_niche_vi": "Chắn tuyến nặng",
+   "base_stats": {
+    "hp": 630,
+    "atk": 36,
+    "def": 46,
+    "speed": 8
+   },
+   "innate_skill_id": "SKL_002",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 120,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_014",
@@ -1359,7 +1580,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_014"
+   "phenotype_catalog_id": "DRG_014",
+   "combat_niche_vi": "Hỗ trợ chịu đòn",
+   "base_stats": {
+    "hp": 470,
+    "atk": 38,
+    "def": 31,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_033",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 120,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_015",
@@ -1456,7 +1694,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_015"
+   "phenotype_catalog_id": "DRG_015",
+   "combat_niche_vi": "Thăm dò giáp cao",
+   "base_stats": {
+    "hp": 445,
+    "atk": 37,
+    "def": 31,
+    "speed": 13
+   },
+   "innate_skill_id": "SKL_002",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 120,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_016",
@@ -1553,7 +1808,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_016"
+   "phenotype_catalog_id": "DRG_016",
+   "combat_niche_vi": "Tấn công cơ động",
+   "base_stats": {
+    "hp": 390,
+    "atk": 62,
+    "def": 24,
+    "speed": 13
+   },
+   "innate_skill_id": "SKL_014",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_017",
@@ -1650,7 +1922,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_017"
+   "phenotype_catalog_id": "DRG_017",
+   "combat_niche_vi": "Hộ vệ nhanh",
+   "base_stats": {
+    "hp": 570,
+    "atk": 37,
+    "def": 44,
+    "speed": 10
+   },
+   "innate_skill_id": "SKL_025",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_018",
@@ -1747,7 +2036,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_018"
+   "phenotype_catalog_id": "DRG_018",
+   "combat_niche_vi": "Hỗ trợ cơ động",
+   "base_stats": {
+    "hp": 435,
+    "atk": 42,
+    "def": 29,
+    "speed": 12
+   },
+   "innate_skill_id": "SKL_057",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_019",
@@ -1844,7 +2150,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_019"
+   "phenotype_catalog_id": "DRG_019",
+   "combat_niche_vi": "Thăm dò linh hoạt",
+   "base_stats": {
+    "hp": 410,
+    "atk": 41,
+    "def": 26,
+    "speed": 15
+   },
+   "innate_skill_id": "SKL_002",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_020",
@@ -1941,7 +2264,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_020"
+   "phenotype_catalog_id": "DRG_020",
+   "combat_niche_vi": "Lao động thể lực cao",
+   "base_stats": {
+    "hp": 435,
+    "atk": 36,
+    "def": 29,
+    "speed": 9
+   },
+   "innate_skill_id": "SKL_006",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_021",
@@ -2038,7 +2378,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_021"
+   "phenotype_catalog_id": "DRG_021",
+   "combat_niche_vi": "Hộ vệ nhẹ nhanh",
+   "base_stats": {
+    "hp": 565,
+    "atk": 37,
+    "def": 43,
+    "speed": 10
+   },
+   "innate_skill_id": "SKL_028",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.7,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_022",
@@ -2135,7 +2492,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_022"
+   "phenotype_catalog_id": "DRG_022",
+   "combat_niche_vi": "Hỗ trợ chống đòn",
+   "base_stats": {
+    "hp": 430,
+    "atk": 40,
+    "def": 32,
+    "speed": 12
+   },
+   "innate_skill_id": "SKL_029",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.7,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_023",
@@ -2232,7 +2606,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_023"
+   "phenotype_catalog_id": "DRG_023",
+   "combat_niche_vi": "Thăm dò tốc độ",
+   "base_stats": {
+    "hp": 390,
+    "atk": 42,
+    "def": 26,
+    "speed": 15
+   },
+   "innate_skill_id": "SKL_010",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.7,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_024",
@@ -2329,7 +2720,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_024"
+   "phenotype_catalog_id": "DRG_024",
+   "combat_niche_vi": "Lao động nhanh",
+   "base_stats": {
+    "hp": 415,
+    "atk": 34,
+    "def": 29,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_047",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.7,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_025",
@@ -2426,7 +2834,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_025"
+   "phenotype_catalog_id": "DRG_025",
+   "combat_niche_vi": "Tấn công linh hoạt",
+   "base_stats": {
+    "hp": 395,
+    "atk": 58,
+    "def": 26,
+    "speed": 13
+   },
+   "innate_skill_id": "SKL_015",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.7,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_026",
@@ -2523,7 +2948,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_026"
+   "phenotype_catalog_id": "DRG_026",
+   "combat_niche_vi": "Hỗ trợ ổn định",
+   "base_stats": {
+    "hp": 460,
+    "atk": 39,
+    "def": 31,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_030",
+   "movement_mode": "swim",
+   "motion": {
+    "walk_cycle_seconds": 1,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_027",
@@ -2620,7 +3062,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_027"
+   "phenotype_catalog_id": "DRG_027",
+   "combat_niche_vi": "Thăm dò bền sức",
+   "base_stats": {
+    "hp": 440,
+    "atk": 39,
+    "def": 29,
+    "speed": 13
+   },
+   "innate_skill_id": "SKL_002",
+   "movement_mode": "swim",
+   "motion": {
+    "walk_cycle_seconds": 1,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_028",
@@ -2717,7 +3176,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_028"
+   "phenotype_catalog_id": "DRG_028",
+   "combat_niche_vi": "Lao động nhanh, thân nhẹ",
+   "base_stats": {
+    "hp": 400,
+    "atk": 37,
+    "def": 29,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_006",
+   "movement_mode": "swim",
+   "motion": {
+    "walk_cycle_seconds": 1,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_029",
@@ -2814,7 +3290,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_029"
+   "phenotype_catalog_id": "DRG_029",
+   "combat_niche_vi": "Tấn công giáp khá",
+   "base_stats": {
+    "hp": 415,
+    "atk": 61,
+    "def": 26,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_016",
+   "movement_mode": "swim",
+   "motion": {
+    "walk_cycle_seconds": 1,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   },
   {
    "id": "DRG_030",
@@ -2911,7 +3404,24 @@
     }
    },
    "source_status": "authored_proposal_no_art_produced",
-   "phenotype_catalog_id": "DRG_030"
+   "phenotype_catalog_id": "DRG_030",
+   "combat_niche_vi": "Chắn tuyến chậm chắc",
+   "base_stats": {
+    "hp": 635,
+    "atk": 34,
+    "def": 48,
+    "speed": 8
+   },
+   "innate_skill_id": "SKL_025",
+   "movement_mode": "swim",
+   "motion": {
+    "walk_cycle_seconds": 1,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
   }
  ]
 }
