@@ -27,7 +27,8 @@
    "entitlement_key": "uid:STQ_001",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_002",
@@ -53,7 +54,8 @@
    "entitlement_key": "uid:STQ_002",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_003",
@@ -79,7 +81,8 @@
    "entitlement_key": "uid:STQ_003",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_004",
@@ -105,7 +108,8 @@
    "entitlement_key": "uid:STQ_004",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_005",
@@ -136,7 +140,8 @@
    "entitlement_key": "uid:STQ_005",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_006",
@@ -162,7 +167,8 @@
    "entitlement_key": "uid:STQ_006",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_007",
@@ -188,7 +194,8 @@
    "entitlement_key": "uid:STQ_007",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_008",
@@ -214,7 +221,8 @@
    "entitlement_key": "uid:STQ_008",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_009",
@@ -240,7 +248,8 @@
    "entitlement_key": "uid:STQ_009",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_010",
@@ -271,7 +280,8 @@
    "entitlement_key": "uid:STQ_010",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_011",
@@ -297,7 +307,8 @@
    "entitlement_key": "uid:STQ_011",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_012",
@@ -323,7 +334,8 @@
    "entitlement_key": "uid:STQ_012",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_013",
@@ -349,7 +361,8 @@
    "entitlement_key": "uid:STQ_013",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_014",
@@ -375,7 +388,8 @@
    "entitlement_key": "uid:STQ_014",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_015",
@@ -406,7 +420,8 @@
    "entitlement_key": "uid:STQ_015",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_016",
@@ -432,7 +447,8 @@
    "entitlement_key": "uid:STQ_016",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_017",
@@ -458,7 +474,8 @@
    "entitlement_key": "uid:STQ_017",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_018",
@@ -484,7 +501,8 @@
    "entitlement_key": "uid:STQ_018",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_019",
@@ -510,7 +528,8 @@
    "entitlement_key": "uid:STQ_019",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_020",
@@ -541,7 +560,8 @@
    "entitlement_key": "uid:STQ_020",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_021",
@@ -567,7 +587,8 @@
    "entitlement_key": "uid:STQ_021",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_022",
@@ -593,7 +614,8 @@
    "entitlement_key": "uid:STQ_022",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_023",
@@ -619,7 +641,8 @@
    "entitlement_key": "uid:STQ_023",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_024",
@@ -645,7 +668,8 @@
    "entitlement_key": "uid:STQ_024",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   },
   {
    "id": "STQ_025",
@@ -676,7 +700,8 @@
    "entitlement_key": "uid:STQ_025",
    "claim_once": true,
    "optional": true,
-   "mandatory_for_hq": false
+   "mandatory_for_hq": false,
+   "feature": "P1"
   }
  ]
 }

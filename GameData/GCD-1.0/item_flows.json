@@ -331,27 +331,32 @@
     {
      "source_id": "STQ_005",
      "reset": "lifetime",
-     "qty": 1
+     "qty": 1,
+     "feature": "P1"
     },
     {
      "source_id": "STQ_010",
      "reset": "lifetime",
-     "qty": 1
+     "qty": 1,
+     "feature": "P1"
     },
     {
      "source_id": "STQ_015",
      "reset": "lifetime",
-     "qty": 1
+     "qty": 1,
+     "feature": "P1"
     },
     {
      "source_id": "STQ_020",
      "reset": "lifetime",
-     "qty": 1
+     "qty": 1,
+     "feature": "P1"
     },
     {
      "source_id": "STQ_025",
      "reset": "lifetime",
-     "qty": 1
+     "qty": 1,
+     "feature": "P1"
     },
     {
      "source_id": "EVT_HARVEST:60",

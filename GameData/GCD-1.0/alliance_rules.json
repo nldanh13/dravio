@@ -102,6 +102,12 @@
    "moderation_required": true
   },
   "boss_subflag": false,
-  "region_gate": true
+  "region_gate": true,
+  "level_progression": {
+   "start_level": 1,
+   "max_level": 7,
+   "advance": "on sequential project completion; set level=completed_project_required_level+1; atomically once",
+   "project_concurrency": 1
+  }
  }
 }

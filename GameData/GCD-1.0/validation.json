@@ -68,7 +68,8 @@
    "story_quests": 25,
    "animation_clip_specs": 72,
    "sound_cue_specs": 24,
-   "wireframes": 30
+   "wireframes": 30,
+   "title_defs": 4
   },
   "hq_base_timer_days": 180.91666666666666,
   "economy_sensitivity": [
@@ -3048,6 +3049,26 @@
     },
     {
      "name": "Wireframe regions fit canvas",
+     "pass": true
+    },
+    {
+     "name": "Story grant source feature defined",
+     "pass": true
+    },
+    {
+     "name": "Sequential alliance projects unlock next level",
+     "pass": true
+    },
+    {
+     "name": "Event skins resolve",
+     "pass": true
+    },
+    {
+     "name": "Season title definitions",
+     "pass": true
+    },
+    {
+     "name": "10Hz repeated sample deterministic",
      "pass": true
     }
    ],

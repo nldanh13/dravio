@@ -34,7 +34,8 @@
    ],
    "download_budget_mb": 0,
    "manifest_status": "asset_not_produced",
-   "fallback_id": "SKIN_001"
+   "fallback_id": "SKIN_001",
+   "acquisition_type": "default"
   },
   {
    "id": "SKIN_002",
@@ -67,7 +68,8 @@
    ],
    "download_budget_mb": 12,
    "manifest_status": "asset_not_produced",
-   "fallback_id": "SKIN_001"
+   "fallback_id": "SKIN_001",
+   "acquisition_type": "achievement"
   },
   {
    "id": "SKIN_003",
@@ -100,7 +102,8 @@
    ],
    "download_budget_mb": 12,
    "manifest_status": "asset_not_produced",
-   "fallback_id": "SKIN_001"
+   "fallback_id": "SKIN_001",
+   "acquisition_type": "direct_diamond"
   },
   {
    "id": "SKIN_004",
@@ -133,7 +136,8 @@
    ],
    "download_budget_mb": 12,
    "manifest_status": "asset_not_produced",
-   "fallback_id": "SKIN_001"
+   "fallback_id": "SKIN_001",
+   "acquisition_type": "direct_diamond"
   },
   {
    "id": "SKIN_005",
@@ -144,7 +148,7 @@
     "shore": "#E2E9E8"
    },
    "cost_diamond": 0,
-   "acquisition": "event_winter",
+   "acquisition": "EVT_WINTER",
    "feature": "P4",
    "default": false,
    "visual_only": true,
@@ -166,7 +170,8 @@
    ],
    "download_budget_mb": 12,
    "manifest_status": "asset_not_produced",
-   "fallback_id": "SKIN_001"
+   "fallback_id": "SKIN_001",
+   "acquisition_type": "event"
   }
  ]
 }
