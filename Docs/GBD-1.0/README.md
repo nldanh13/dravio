@@ -28,3 +28,5 @@ Không chỉnh hệ số chỉ để ép số liệu đạt mục tiêu. Báo c�
 ## Hồi quy trên pull request
 
 Chạy `node GameData/check-balance-regression.mjs` từ gốc repo. CI đối chiếu số trận thắng của từng màn qua ba đội hình × ba seed và số vàng cuối kỳ trong sáu kịch bản 365 ngày. Mốc tham chiếu lấy từ main tại dbf07df. Giảm số trận thắng hoặc tăng tồn vàng so với từng mốc sẽ làm job thất bại. PVE_004 và PVE_020 đang có 0/9 trận thắng, được ghi cảnh báo riêng; mức tồn vàng lớn được in theo từng kịch bản. Đây là điểm yếu đã biết của mô hình. Khi thay đổi cân bằng có chủ ý, review cả kết quả trước/sau và nguyên nhân trước khi sửa mốc. Cổng phát hành vẫn cần mô hình đầy đủ và playtest.
+
+Sau sửa sai số ở biên tầm đánh, cùng 180 trận trên seed 11/29/73 giảm từ 17 timeout xuống 0. Cập nhật ngưỡng số trận thắng theo kết quả mới. PVE_004 và PVE_020 đều còn 9 trận thua do đội bị hạ; dùng kết quả này để phân tích đội hình trước khi đổi chỉ số boss.

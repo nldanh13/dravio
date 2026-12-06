@@ -3,6 +3,8 @@ import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const get=k=>JSON.parse(readFileSync(new URL(k+'.json',import.meta.url),'utf8')).data;
 export const D=Object.fromEntries(["skills","elements","combat_rules","basic_attacks","enemies","pve_stages","dragons"].map(k=>[k,get(k)]));
+// Movement stops at the attack radius; roundoff at that boundary must still allow an attack.
+const rangeEpsilonTiles = 1e-8;
 export function battle(d,stage,profile,seed,options={}){
  let rng=seed>>>0;const rand=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
  const rules=d.combat_rules,S=new Map(d.skills.map(x=>[x.id,x])),E=new Map(d.elements.map(x=>[x.id,x])),B=new Map(d.basic_attacks.map(x=>[x.id,x]));const hz=rules.tick_hz,log=[];let tick=0,hash=2166136261;const metrics={player_damage:0,enemy_damage:0,player_heal:0,player_shield_absorbed:0,boss_heal:0};
@@ -19,7 +21,7 @@ export function battle(d,stage,profile,seed,options={}){
  function damage(a,b,coef,elemental=true){if(b.hp<=0)return;let ratio=1;if(elemental)ratio=.6+.4*(E.get(a.element)?.matchups[b.element]??1)*(a.element===b.element?.85:1);let v=Math.max(1,Math.round(atk(a)*coef*100/(100+def(b))*ratio));if(b.shieldUntil>tick){let ab=Math.min(b.shield,v);b.shield-=ab;v-=ab;if(b.side===0)metrics.player_shield_absorbed+=ab;}const actual=Math.min(b.hp,v);b.hp=Math.max(0,b.hp-v);metrics[a.side===0?"player_damage":"enemy_damage"]+=actual;event("hit",a,b,v);}
  const shield=(b,percent,seconds)=>{b.shield=Math.min(b.maxHp*.25,Math.max(b.shieldUntil>tick?b.shield:0,b.maxHp*percent/100));b.shieldUntil=tick+Math.ceil(seconds*hz);};
  function targets(a,s){
-  const ally=s.effect.includes("heal")||s.effect.includes("shield")||s.effect.includes("buff"),pool=alive(ally?a.side:1-a.side),type=s.target,range=s.range_tiles||0,rad=s.area_radius_tiles||0,limit=s.max_targets||1;let eligible=pool.filter(b=>dist(a,b)<=range+1e-8);
+  const ally=s.effect.includes("heal")||s.effect.includes("shield")||s.effect.includes("buff"),pool=alive(ally?a.side:1-a.side),type=s.target,range=s.range_tiles||0,rad=s.area_radius_tiles||0,limit=s.max_targets||1;let eligible=pool.filter(b=>dist(a,b)<=range+rangeEpsilonTiles);
   if(type==="self")eligible=[a];
   else if(type==="allies_circle_self"||type==="enemy_circle_self"||type==="radius_2_tiles")eligible=pool.filter(b=>dist(a,b)<=rad+1e-8);
   else if(type==="enemy_circle_target"){const center=eligible.sort((b,c)=>dist(a,b)-dist(a,c)||b.id-c.id)[0];eligible=center?pool.filter(b=>dist(b,center)<=rad):[];}
@@ -42,7 +44,7 @@ export function battle(d,stage,profile,seed,options={}){
    if(a.pending){if(a.pending.at<=tick){const pend=a.pending;a.pending=null;if(pend.skill){const ts=targets(a,pend.skill);if(ts.length)cast(a,pend.skill,ts);}else{const b=all.find(x=>x.id===pend.target);if(b?.hp>0&&dist(a,b)<=a.basic.range_tiles+.2)damage(a,b,a.basic.damage_coefficient);}}continue;}
    if(tick<a.next)continue;
    let used=false;for(const s of a.skills){if(s.kind!=="active"||tick<(a.cd[s.id]||0))continue;const ts=targets(a,s);if(!ts.length)continue;const wind=Math.max(1,Math.ceil((s.windup_seconds||.5)*hz)),recover=Math.ceil((s.recovery_seconds||.4)*hz);a.pending={skill:s,at:tick+wind};a.next=tick+wind+recover;a.cd[s.id]=a.next+Math.ceil(s.cooldown_seconds_by_level[0]*hz);used=true;break;}if(used)continue;
-   const b=foe.sort((b,c)=>dist(a,b)-dist(a,c)||b.id-c.id)[0],distance=dist(a,b);if(distance<=a.basic.range_tiles){a.pending={target:b.id,at:tick+Math.ceil((a.basic.windup_seconds||.4)*hz)};a.next=tick+Math.ceil(a.basic.interval_seconds*hz);}else{const step=Math.min(distance-a.basic.range_tiles,(.65+a.speed*.035)*(a.slowUntil>tick?.7:1)/hz);a.x+=(b.x-a.x)/distance*step;a.y+=(b.y-a.y)/distance*step;}
+   const b=foe.sort((b,c)=>dist(a,b)-dist(a,c)||b.id-c.id)[0],distance=dist(a,b);if(distance<=a.basic.range_tiles+rangeEpsilonTiles){a.pending={target:b.id,at:tick+Math.ceil((a.basic.windup_seconds||.4)*hz)};a.next=tick+Math.ceil(a.basic.interval_seconds*hz);}else{const step=Math.min(distance-a.basic.range_tiles,(.65+a.speed*.035)*(a.slowUntil>tick?.7:1)/hz);a.x+=(b.x-a.x)/distance*step;a.y+=(b.y-a.y)/distance*step;}
   }
  }
  const win=alive(0).length>0&&!alive(1).length;
