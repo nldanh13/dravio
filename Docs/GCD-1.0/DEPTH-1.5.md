@@ -13,7 +13,7 @@ Nguồn main trước sửa: `f5725e5c773e626c02a38963b76cc952cb7a5e59`. Tất c
 | Skin/sự kiện | 5 skin, 4 event, 4 mốc mùa và title |
 | Truyện | 5 chương, 25 quest (125 quest tổng cộng tính cả 100 mốc cũ) |
 | UI | 30 màn, 103 action, 59 lỗi, 42 ca kiểm thử đặc tả |
-| Art/audio | 72 animation brief, 24 cue brief; chưa có asset thực |
+| Art/audio | 78 animation brief, 24 cue brief; chưa có asset thực |
 
 ## Kiểm tra
 
@@ -33,7 +33,7 @@ Nguồn main trước sửa: `f5725e5c773e626c02a38963b76cc952cb7a5e59`. Tất c
 - PASS: no change to body bounds
 - PASS: 25 story quests with existing progress events
 - PASS: story reward entitlements unique
-- PASS: 72 animation specifications, no simulation dependence
+- PASS: 78 animation specifications, no simulation dependence
 - PASS: tower counts consistent with buildings
 - PASS: Screen action references
 - PASS: Localized action errors
@@ -72,3 +72,7 @@ Dư vàng lớn: không khóa balance; cần mô hình nguồn/sink và điều 
 - Các số chỉ số loài, bẩm sinh, giá chợ, giá/dự án liên minh, tower, event, story rewards, tên evolution và bố cục do tác giả đề xuất. Không sửa luật lõi GDD hay bật production.
 - Chưa sản xuất model/rig/texture/animation/audio; wireframe chỉ bố cục thô; UI chi tiết từng màn cần thiết kế hình ảnh và test thiết bị.
 - Chưa có mô phỏng lai nhiều thế hệ có phả hệ; prototype combat chưa đủ all mechanics; ngân sách chưa mô phỏng toàn bộ game. Chưa có Unity/Supabase, race/RLS và playtest. Không đánh dấu hoàn thiện production.
+
+## Đồng bộ cập nhật song song trên main
+
+Main đã có bộ UX/UI 68 wireframe và AN01–AN06 tại commit `b88d5f527632836c6acf12a824eb3a32beeec49b`. Bộ đó là nguồn chính thức về layout, rig, marker và clip; 30 màn GSD là **tập con mô phỏng hợp đồng thao tác**, không phải tổng số màn hay thay thế UX. `animation_clip_specs.json` được dẫn xuất 78 clip rồng (6 rig × 13 clip) từ `animation_specs.json`, không dùng timing độc lập. Hiệu lực animation không điều khiển kết quả server. Bản đồ tên màn alias lưu trong wireframes.json; cần nhập UI contracts vào UX đầy đủ khi triển khai.

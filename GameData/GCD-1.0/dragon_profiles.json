@@ -109,10 +109,12 @@
    "innate_skill_id": "SKL_004",
    "movement_mode": "walk",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 0.8,
     "idle_cycle_seconds": 3,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -221,10 +223,12 @@
    "innate_skill_id": "SKL_002",
    "movement_mode": "walk",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 0.8,
     "idle_cycle_seconds": 3.5,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -333,10 +337,12 @@
    "innate_skill_id": "SKL_006",
    "movement_mode": "walk",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 0.8,
     "idle_cycle_seconds": 4,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -445,10 +451,12 @@
    "innate_skill_id": "SKL_009",
    "movement_mode": "walk",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 0.8,
     "idle_cycle_seconds": 3,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -557,10 +565,12 @@
    "innate_skill_id": "SKL_025",
    "movement_mode": "walk",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 0.8,
     "idle_cycle_seconds": 3.5,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -672,7 +682,9 @@
     "walk_cycle_seconds": 0.9,
     "idle_cycle_seconds": 4,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -784,7 +796,9 @@
     "walk_cycle_seconds": 0.9,
     "idle_cycle_seconds": 3,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -896,7 +910,9 @@
     "walk_cycle_seconds": 0.9,
     "idle_cycle_seconds": 3.5,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -1008,7 +1024,9 @@
     "walk_cycle_seconds": 0.9,
     "idle_cycle_seconds": 4,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -1120,7 +1138,9 @@
     "walk_cycle_seconds": 0.9,
     "idle_cycle_seconds": 3,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -1229,10 +1249,12 @@
    "innate_skill_id": "SKL_007",
    "movement_mode": "walk",
    "motion": {
-    "walk_cycle_seconds": 1.3,
+    "walk_cycle_seconds": 1.2,
     "idle_cycle_seconds": 3.5,
     "turn_deg_per_second": 120,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -1341,10 +1363,12 @@
    "innate_skill_id": "SKL_013",
    "movement_mode": "walk",
    "motion": {
-    "walk_cycle_seconds": 1.3,
+    "walk_cycle_seconds": 1.2,
     "idle_cycle_seconds": 4,
     "turn_deg_per_second": 120,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -1453,10 +1477,12 @@
    "innate_skill_id": "SKL_002",
    "movement_mode": "walk",
    "motion": {
-    "walk_cycle_seconds": 1.3,
+    "walk_cycle_seconds": 1.2,
     "idle_cycle_seconds": 3,
     "turn_deg_per_second": 120,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -1565,10 +1591,12 @@
    "innate_skill_id": "SKL_033",
    "movement_mode": "walk",
    "motion": {
-    "walk_cycle_seconds": 1.3,
+    "walk_cycle_seconds": 1.2,
     "idle_cycle_seconds": 3.5,
     "turn_deg_per_second": 120,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -1677,10 +1705,12 @@
    "innate_skill_id": "SKL_002",
    "movement_mode": "walk",
    "motion": {
-    "walk_cycle_seconds": 1.3,
+    "walk_cycle_seconds": 1.2,
     "idle_cycle_seconds": 4,
     "turn_deg_per_second": 120,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -1792,7 +1822,9 @@
     "walk_cycle_seconds": 1.2,
     "idle_cycle_seconds": 3,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -1904,7 +1936,9 @@
     "walk_cycle_seconds": 1.2,
     "idle_cycle_seconds": 3.5,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -2016,7 +2050,9 @@
     "walk_cycle_seconds": 1.2,
     "idle_cycle_seconds": 4,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -2128,7 +2164,9 @@
     "walk_cycle_seconds": 1.2,
     "idle_cycle_seconds": 3,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -2240,7 +2278,9 @@
     "walk_cycle_seconds": 1.2,
     "idle_cycle_seconds": 3.5,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -2349,10 +2389,12 @@
    "innate_skill_id": "SKL_028",
    "movement_mode": "fly",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 0.7,
     "idle_cycle_seconds": 4,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -2461,10 +2503,12 @@
    "innate_skill_id": "SKL_029",
    "movement_mode": "fly",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 0.7,
     "idle_cycle_seconds": 3,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -2573,10 +2617,12 @@
    "innate_skill_id": "SKL_010",
    "movement_mode": "fly",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 0.7,
     "idle_cycle_seconds": 3.5,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -2685,10 +2731,12 @@
    "innate_skill_id": "SKL_047",
    "movement_mode": "fly",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 0.7,
     "idle_cycle_seconds": 4,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -2797,10 +2845,12 @@
    "innate_skill_id": "SKL_015",
    "movement_mode": "fly",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 0.7,
     "idle_cycle_seconds": 3,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -2909,10 +2959,12 @@
    "innate_skill_id": "SKL_030",
    "movement_mode": "swim",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 1,
     "idle_cycle_seconds": 3.5,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -3021,10 +3073,12 @@
    "innate_skill_id": "SKL_002",
    "movement_mode": "swim",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 1,
     "idle_cycle_seconds": 4,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -3133,10 +3187,12 @@
    "innate_skill_id": "SKL_006",
    "movement_mode": "swim",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 1,
     "idle_cycle_seconds": 3,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -3245,10 +3301,12 @@
    "innate_skill_id": "SKL_016",
    "movement_mode": "swim",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 1,
     "idle_cycle_seconds": 3.5,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   },
   {
@@ -3357,10 +3415,12 @@
    "innate_skill_id": "SKL_025",
    "movement_mode": "swim",
    "motion": {
-    "walk_cycle_seconds": 0.9,
+    "walk_cycle_seconds": 1,
     "idle_cycle_seconds": 4,
     "turn_deg_per_second": 180,
-    "visual_speed_not_simulation": true
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
    }
   }
  ]

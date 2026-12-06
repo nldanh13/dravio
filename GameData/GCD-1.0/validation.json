@@ -66,7 +66,7 @@
    "season_rewards": 4,
    "story_chapters": 5,
    "story_quests": 25,
-   "animation_clip_specs": 72,
+   "animation_clip_specs": 78,
    "sound_cue_specs": 24,
    "wireframes": 30,
    "title_defs": 4
@@ -3032,7 +3032,7 @@
      "pass": true
     },
     {
-     "name": "72 animation specifications, no simulation dependence",
+     "name": "78 derived animation specifications, no simulation dependence",
      "pass": true
     },
     {
@@ -3070,6 +3070,10 @@
     {
      "name": "10Hz repeated sample deterministic",
      "pass": true
+    },
+    {
+     "name": "Derived dragon clips match concurrent main animation source",
+     "pass": true
     }
    ],
    "production_ready": false,
@@ -3080,7 +3084,8 @@
     "Story rewards introduce additional sources; no live economy test. Animation and sound specifications are not actual assets.",
     "Wireframes are low fidelity; UI contracts and acceptance cases not implemented.",
     "Budget stress test, not actual player simulation: 15-minute production/construction; fixed visit schedules, assumed roster growth and PvE success from HQ/day gates; budget debits for care, XP, breeding, evolution, and crafting, not real biological eligibility or job resolution. No quests, weekly rewards, gear enhancement, expansions, research, trade, raid or speedups; no catchup discount. No claimed actual combat or inheritance.",
-    "10Hz prototype: movement toward nearest enemy, windup, basic attacks, selected active effects, basic passive stats, seeded order, boss phases. Single innate skill per player; no complete elemental statuses/reactions, collision/pathfinding, gear, loadouts, all tactics/AI selectors, reflect, crit, accuracy, full stacking or runtime integration. JSON character length is not compressed replay byte size. No CPU benchmark. Not production battle engine or measured win rate."
+    "10Hz prototype: movement toward nearest enemy, windup, basic attacks, selected active effects, basic passive stats, seeded order, boss phases. Single innate skill per player; no complete elemental statuses/reactions, collision/pathfinding, gear, loadouts, all tactics/AI selectors, reflect, crit, accuracy, full stacking or runtime integration. JSON character length is not compressed replay byte size. No CPU benchmark. Not production battle engine or measured win rate.",
+    "Concurrent main added 68 UX wireframes and full animation_specs.json; the 30 GSD low-fidelity interaction panels are a subset, not alternative UI authority. Derived clip index follows canonical animation_specs; canonical rig and marker values take precedence."
    ],
    "economy_budget": {
     "assumptions": "Budget stress test, not actual player simulation: 15-minute production/construction; fixed visit schedules, assumed roster growth and PvE success from HQ/day gates; budget debits for care, XP, breeding, evolution, and crafting, not real biological eligibility or job resolution. No quests, weekly rewards, gear enhancement, expansions, research, trade, raid or speedups; no catchup discount. No claimed actual combat or inheritance.",

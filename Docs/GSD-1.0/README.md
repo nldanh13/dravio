@@ -13,3 +13,5 @@ Thêm `gear_view` với 10 thao tác, 7 mã lỗi và 13 ca kiểm thử hồi q
 ## GSD 1.5
 
 30 màn, 103 thao tác, 59 lỗi, 42 ca acceptance chưa chạy. [Wireframe HTML](Dravio-Wireframes-1.5.html) tải file và mở trình duyệt; [tọa độ JSON](../../GameData/GCD-1.0/wireframes.json). Bố cục thô, chưa phải Unity.
+
+**Nguồn chính:** [UX/UI 06](../GDD-2.0/06-UX-UI/README.md) có 68 wireframe chi tiết. HTML GSD chỉ là 30 mẫu panel để xem action contract, không phải danh mục UX đầy đủ. Tên màn alias ghi trong wireframes.json.

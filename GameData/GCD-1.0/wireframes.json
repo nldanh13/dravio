@@ -89,7 +89,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "island",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "dragon_profile",
@@ -175,7 +178,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "dragon_profile",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "hatch",
@@ -260,7 +266,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "hatch",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "breed",
@@ -344,7 +353,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "breed",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "evolve",
@@ -429,7 +441,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "evolve",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "building",
@@ -514,7 +529,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "building",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "skills",
@@ -599,7 +617,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "skills",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "bag",
@@ -683,7 +704,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "bag",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "pve",
@@ -770,7 +794,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "pve",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "quest",
@@ -853,7 +880,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "quest",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "settings",
@@ -937,7 +967,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "settings",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "codex",
@@ -1021,7 +1054,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "codex",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "research",
@@ -1105,7 +1141,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "research",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "gear_view",
@@ -1196,7 +1235,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "gear_view",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "resource_ledger",
@@ -1278,7 +1320,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "resource_ledger",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "genetics_view",
@@ -1359,7 +1404,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "dragon_profile"
+   "back_view": "dragon_profile",
+   "ux_inventory_id": "genetics_view",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "account_view",
@@ -1440,7 +1488,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "settings"
+   "back_view": "settings",
+   "ux_inventory_id": "account_view",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "pve_result",
@@ -1524,7 +1575,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "pve"
+   "back_view": "pve",
+   "ux_inventory_id": "pve_result",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "story",
@@ -1606,7 +1660,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "quest"
+   "back_view": "quest",
+   "ux_inventory_id": "quest",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "mail",
@@ -1688,7 +1745,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "mailbox",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "craft",
@@ -1771,7 +1831,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "bag"
+   "back_view": "bag",
+   "ux_inventory_id": "bag",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "world_map",
@@ -1854,7 +1917,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "world_map",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "expedition",
@@ -1938,7 +2004,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "world_map"
+   "back_view": "world_map",
+   "ux_inventory_id": "world_map",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "defense",
@@ -2022,7 +2091,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "defense_layout",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "raid",
@@ -2106,7 +2178,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "world_map"
+   "back_view": "world_map",
+   "ux_inventory_id": "defense_layout",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "alliance",
@@ -2194,7 +2269,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "alliance",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "market",
@@ -2280,7 +2358,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "world_map"
+   "back_view": "world_map",
+   "ux_inventory_id": "market",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "breed_contract",
@@ -2364,7 +2445,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "breed"
+   "back_view": "breed",
+   "ux_inventory_id": "market",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "skin_gallery",
@@ -2448,7 +2532,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "skin_gallery",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   },
   {
    "id": "events",
@@ -2531,7 +2618,10 @@
     "offline": "Read-only; reconnect"
    },
    "large_text": "150/200%: single scroll column, preserve 48dp target",
-   "back_view": "island"
+   "back_view": "island",
+   "ux_inventory_id": "event_hub",
+   "design_authority": "Docs/GDD-2.0/06-UX-UI/UX02-Screen-Inventory.md and UX03/UX08/UX09",
+   "status": "low_fidelity_interaction_subset_not_full_inventory"
   }
  ]
 }
