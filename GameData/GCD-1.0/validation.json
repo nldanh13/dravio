@@ -63,7 +63,11 @@
    "alliance_bosses": 1,
    "island_skins": 5,
    "event_catalog": 4,
-   "season_rewards": 4
+   "season_rewards": 4,
+   "story_chapters": 5,
+   "story_quests": 25,
+   "animation_clip_specs": 72,
+   "sound_cue_specs": 24
   },
   "hq_base_timer_days": 180.91666666666666,
   "economy_sensitivity": [
@@ -3016,13 +3020,30 @@
     {
      "name": "no change to body bounds",
      "pass": true
+    },
+    {
+     "name": "25 story quests with existing progress events",
+     "pass": true
+    },
+    {
+     "name": "story reward entitlements unique",
+     "pass": true
+    },
+    {
+     "name": "72 animation specifications, no simulation dependence",
+     "pass": true
+    },
+    {
+     "name": "tower counts consistent with buildings",
+     "pass": true
     }
    ],
    "production_ready": false,
    "limitations": [
     "P2–P4 proposed catalog, no backend, legal or runtime enable.",
     "Coordinates, trade bounds, tower values, alliance project costs and rewards authored proposals; balance not validated.",
-    "Species-specific stats and innate skill changes need balance review. Form names and visual design briefs are not rendered assets."
+    "Species-specific stats and innate skill changes need balance review. Form names and visual design briefs are not rendered assets.",
+    "Story rewards introduce additional sources; no live economy test. Animation and sound specifications are not actual assets."
    ]
   }
  }

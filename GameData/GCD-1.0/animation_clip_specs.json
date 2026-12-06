@@ -1,0 +1,1387 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "1605c731dae22f3a02ecf104495e9387f534c051",
+ "data": [
+  {
+   "id": "ANIM_F1_idle",
+   "family_id": "FAM_001",
+   "clip": "idle",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F1_walk",
+   "family_id": "FAM_001",
+   "clip": "walk",
+   "seconds": 1,
+   "loop": true,
+   "markers": [
+    {
+     "event": "footstep",
+     "time_seconds": 0.25
+    },
+    {
+     "event": "footstep",
+     "time_seconds": 0.75
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F1_sleep",
+   "family_id": "FAM_001",
+   "clip": "sleep",
+   "seconds": 4,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F1_eat",
+   "family_id": "FAM_001",
+   "clip": "eat",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [
+    {
+     "event": "bite",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F1_work",
+   "family_id": "FAM_001",
+   "clip": "work",
+   "seconds": 2,
+   "loop": true,
+   "markers": [
+    {
+     "event": "work_visual",
+     "time_seconds": 1
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F1_attack",
+   "family_id": "FAM_001",
+   "clip": "attack",
+   "seconds": 2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "impact_visual",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F1_skill",
+   "family_id": "FAM_001",
+   "clip": "skill",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "cast_visual",
+     "time_seconds": 0.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F1_hit",
+   "family_id": "FAM_001",
+   "clip": "hit",
+   "seconds": 0.3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F1_defeat",
+   "family_id": "FAM_001",
+   "clip": "defeat",
+   "seconds": 1.2,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F1_hatch",
+   "family_id": "FAM_001",
+   "clip": "hatch",
+   "seconds": 7,
+   "loop": false,
+   "markers": [
+    {
+     "event": "shell_crack",
+     "time_seconds": 5
+    },
+    {
+     "event": "reveal",
+     "time_seconds": 7
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F1_idle_signature",
+   "family_id": "FAM_001",
+   "clip": "idle_signature",
+   "seconds": 3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F1_interact",
+   "family_id": "FAM_001",
+   "clip": "interact",
+   "seconds": 2,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F2_idle",
+   "family_id": "FAM_002",
+   "clip": "idle",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F2_walk",
+   "family_id": "FAM_002",
+   "clip": "walk",
+   "seconds": 1,
+   "loop": true,
+   "markers": [
+    {
+     "event": "footstep",
+     "time_seconds": 0.25
+    },
+    {
+     "event": "footstep",
+     "time_seconds": 0.75
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F2_sleep",
+   "family_id": "FAM_002",
+   "clip": "sleep",
+   "seconds": 4,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F2_eat",
+   "family_id": "FAM_002",
+   "clip": "eat",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [
+    {
+     "event": "bite",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F2_work",
+   "family_id": "FAM_002",
+   "clip": "work",
+   "seconds": 2,
+   "loop": true,
+   "markers": [
+    {
+     "event": "work_visual",
+     "time_seconds": 1
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F2_attack",
+   "family_id": "FAM_002",
+   "clip": "attack",
+   "seconds": 2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "impact_visual",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F2_skill",
+   "family_id": "FAM_002",
+   "clip": "skill",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "cast_visual",
+     "time_seconds": 0.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F2_hit",
+   "family_id": "FAM_002",
+   "clip": "hit",
+   "seconds": 0.3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F2_defeat",
+   "family_id": "FAM_002",
+   "clip": "defeat",
+   "seconds": 1.2,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F2_hatch",
+   "family_id": "FAM_002",
+   "clip": "hatch",
+   "seconds": 7,
+   "loop": false,
+   "markers": [
+    {
+     "event": "shell_crack",
+     "time_seconds": 5
+    },
+    {
+     "event": "reveal",
+     "time_seconds": 7
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F2_idle_signature",
+   "family_id": "FAM_002",
+   "clip": "idle_signature",
+   "seconds": 3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F2_interact",
+   "family_id": "FAM_002",
+   "clip": "interact",
+   "seconds": 2,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F3_idle",
+   "family_id": "FAM_003",
+   "clip": "idle",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F3_walk",
+   "family_id": "FAM_003",
+   "clip": "walk",
+   "seconds": 1,
+   "loop": true,
+   "markers": [
+    {
+     "event": "footstep",
+     "time_seconds": 0.25
+    },
+    {
+     "event": "footstep",
+     "time_seconds": 0.75
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F3_sleep",
+   "family_id": "FAM_003",
+   "clip": "sleep",
+   "seconds": 4,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F3_eat",
+   "family_id": "FAM_003",
+   "clip": "eat",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [
+    {
+     "event": "bite",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F3_work",
+   "family_id": "FAM_003",
+   "clip": "work",
+   "seconds": 2,
+   "loop": true,
+   "markers": [
+    {
+     "event": "work_visual",
+     "time_seconds": 1
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F3_attack",
+   "family_id": "FAM_003",
+   "clip": "attack",
+   "seconds": 2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "impact_visual",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F3_skill",
+   "family_id": "FAM_003",
+   "clip": "skill",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "cast_visual",
+     "time_seconds": 0.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F3_hit",
+   "family_id": "FAM_003",
+   "clip": "hit",
+   "seconds": 0.3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F3_defeat",
+   "family_id": "FAM_003",
+   "clip": "defeat",
+   "seconds": 1.2,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F3_hatch",
+   "family_id": "FAM_003",
+   "clip": "hatch",
+   "seconds": 7,
+   "loop": false,
+   "markers": [
+    {
+     "event": "shell_crack",
+     "time_seconds": 5
+    },
+    {
+     "event": "reveal",
+     "time_seconds": 7
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F3_idle_signature",
+   "family_id": "FAM_003",
+   "clip": "idle_signature",
+   "seconds": 3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F3_interact",
+   "family_id": "FAM_003",
+   "clip": "interact",
+   "seconds": 2,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F4_idle",
+   "family_id": "FAM_004",
+   "clip": "idle",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F4_walk",
+   "family_id": "FAM_004",
+   "clip": "walk",
+   "seconds": 1,
+   "loop": true,
+   "markers": [
+    {
+     "event": "footstep",
+     "time_seconds": 0.25
+    },
+    {
+     "event": "footstep",
+     "time_seconds": 0.75
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F4_sleep",
+   "family_id": "FAM_004",
+   "clip": "sleep",
+   "seconds": 4,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F4_eat",
+   "family_id": "FAM_004",
+   "clip": "eat",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [
+    {
+     "event": "bite",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F4_work",
+   "family_id": "FAM_004",
+   "clip": "work",
+   "seconds": 2,
+   "loop": true,
+   "markers": [
+    {
+     "event": "work_visual",
+     "time_seconds": 1
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F4_attack",
+   "family_id": "FAM_004",
+   "clip": "attack",
+   "seconds": 2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "impact_visual",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F4_skill",
+   "family_id": "FAM_004",
+   "clip": "skill",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "cast_visual",
+     "time_seconds": 0.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F4_hit",
+   "family_id": "FAM_004",
+   "clip": "hit",
+   "seconds": 0.3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F4_defeat",
+   "family_id": "FAM_004",
+   "clip": "defeat",
+   "seconds": 1.2,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F4_hatch",
+   "family_id": "FAM_004",
+   "clip": "hatch",
+   "seconds": 7,
+   "loop": false,
+   "markers": [
+    {
+     "event": "shell_crack",
+     "time_seconds": 5
+    },
+    {
+     "event": "reveal",
+     "time_seconds": 7
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F4_idle_signature",
+   "family_id": "FAM_004",
+   "clip": "idle_signature",
+   "seconds": 3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F4_interact",
+   "family_id": "FAM_004",
+   "clip": "interact",
+   "seconds": 2,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F5_idle",
+   "family_id": "FAM_005",
+   "clip": "idle",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F5_walk",
+   "family_id": "FAM_005",
+   "clip": "walk",
+   "seconds": 1,
+   "loop": true,
+   "markers": [
+    {
+     "event": "footstep",
+     "time_seconds": 0.25
+    },
+    {
+     "event": "footstep",
+     "time_seconds": 0.75
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F5_sleep",
+   "family_id": "FAM_005",
+   "clip": "sleep",
+   "seconds": 4,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F5_eat",
+   "family_id": "FAM_005",
+   "clip": "eat",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [
+    {
+     "event": "bite",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F5_work",
+   "family_id": "FAM_005",
+   "clip": "work",
+   "seconds": 2,
+   "loop": true,
+   "markers": [
+    {
+     "event": "work_visual",
+     "time_seconds": 1
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F5_attack",
+   "family_id": "FAM_005",
+   "clip": "attack",
+   "seconds": 2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "impact_visual",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F5_skill",
+   "family_id": "FAM_005",
+   "clip": "skill",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "cast_visual",
+     "time_seconds": 0.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F5_hit",
+   "family_id": "FAM_005",
+   "clip": "hit",
+   "seconds": 0.3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F5_defeat",
+   "family_id": "FAM_005",
+   "clip": "defeat",
+   "seconds": 1.2,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F5_hatch",
+   "family_id": "FAM_005",
+   "clip": "hatch",
+   "seconds": 7,
+   "loop": false,
+   "markers": [
+    {
+     "event": "shell_crack",
+     "time_seconds": 5
+    },
+    {
+     "event": "reveal",
+     "time_seconds": 7
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F5_idle_signature",
+   "family_id": "FAM_005",
+   "clip": "idle_signature",
+   "seconds": 3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F5_interact",
+   "family_id": "FAM_005",
+   "clip": "interact",
+   "seconds": 2,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F6_idle",
+   "family_id": "FAM_006",
+   "clip": "idle",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F6_walk",
+   "family_id": "FAM_006",
+   "clip": "walk",
+   "seconds": 1,
+   "loop": true,
+   "markers": [
+    {
+     "event": "footstep",
+     "time_seconds": 0.25
+    },
+    {
+     "event": "footstep",
+     "time_seconds": 0.75
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F6_sleep",
+   "family_id": "FAM_006",
+   "clip": "sleep",
+   "seconds": 4,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F6_eat",
+   "family_id": "FAM_006",
+   "clip": "eat",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [
+    {
+     "event": "bite",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F6_work",
+   "family_id": "FAM_006",
+   "clip": "work",
+   "seconds": 2,
+   "loop": true,
+   "markers": [
+    {
+     "event": "work_visual",
+     "time_seconds": 1
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F6_attack",
+   "family_id": "FAM_006",
+   "clip": "attack",
+   "seconds": 2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "impact_visual",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F6_skill",
+   "family_id": "FAM_006",
+   "clip": "skill",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "cast_visual",
+     "time_seconds": 0.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F6_hit",
+   "family_id": "FAM_006",
+   "clip": "hit",
+   "seconds": 0.3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F6_defeat",
+   "family_id": "FAM_006",
+   "clip": "defeat",
+   "seconds": 1.2,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F6_hatch",
+   "family_id": "FAM_006",
+   "clip": "hatch",
+   "seconds": 7,
+   "loop": false,
+   "markers": [
+    {
+     "event": "shell_crack",
+     "time_seconds": 5
+    },
+    {
+     "event": "reveal",
+     "time_seconds": 7
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F6_idle_signature",
+   "family_id": "FAM_006",
+   "clip": "idle_signature",
+   "seconds": 3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  },
+  {
+   "id": "ANIM_F6_interact",
+   "family_id": "FAM_006",
+   "clip": "interact",
+   "seconds": 2,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "export": {
+    "fps": 30,
+    "format": "FBX",
+    "compression": "keyframe reduction after pose QA"
+   },
+   "status": "brief_only"
+  }
+ ]
+}
