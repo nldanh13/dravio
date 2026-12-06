@@ -253,14 +253,17 @@
     "target_seconds": 10,
     "previous_event": "farm_1_built",
     "cost": {},
-    "reward": {
-     "food": 200
-    },
+    "reward": {},
     "server_once_key": "uid:TUT_009",
     "advance_only_after_commit": true,
     "replay_safe": true,
     "can_skip_visual_only": false,
-    "note": "Legal step time excluded from hatch target; gameplay timing proposal."
+    "note": "Collect existing buffer only, never mint a second tutorial reward.",
+    "transfer_from_existing_buffer": {
+     "building_id": "BLD_004",
+     "resource": "food",
+     "qty": 200
+    }
    }
   },
   {
@@ -491,7 +494,9 @@
     "completion_event": "dragon_support_assigned",
     "event_type": "build_support_assigned",
     "event_filter": {
-     "dragon_species_id": "DRG_001"
+     "dragon_species_id": "DRG_001",
+     "min_age": "juvenile_or_adult_or_tutorial_first_farm_exception",
+     "allow_tutorial_first_farm_support": true
     },
     "display_cost": {},
     "quest_reward": {
@@ -515,7 +520,8 @@
     "retroactive": true,
     "optional": true,
     "feature": "P1",
-    "display_cost_not_second_debit": true
+    "display_cost_not_second_debit": true,
+    "note": "If first-farm baby support did not count retroactively, wait for juvenile (90 min base); optional first journey timing target cannot assume this step at minute 14. First-farm tutorial support is counted by server even if journey not visible."
    }
   },
   {

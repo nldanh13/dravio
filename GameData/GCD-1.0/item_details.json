@@ -37,8 +37,9 @@
     "PVE_018:first_win",
     "PVE_019:first_win",
     "PVE_020:first_win",
-    "DAILY",
-    "WEEKLY",
+    "DAILY:claim_all",
+    "WEEKLY:WKL_05",
+    "WEEKLY_PVE_BOOKS",
     "QST_013",
     "QST_016",
     "QST_019",
@@ -65,12 +66,12 @@
     "QST_089",
     "QST_093",
     "QST_096",
-    "QST_099",
-    "WEEKLY_PVE_BOOKS"
+    "QST_099"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_001"
   },
   {
    "id": "ITM_002",
@@ -90,7 +91,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_002"
   },
   {
    "id": "ITM_003",
@@ -106,11 +108,13 @@
    "icon_key": "item/ITM_003",
    "feature": "P1",
    "acquisition_refs": [
+    "WEEKLY:WKL_01",
     "WEEKLY_MATERIALS"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_003"
   },
   {
    "id": "ITM_004",
@@ -130,7 +134,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_004"
   },
   {
    "id": "ITM_005",
@@ -150,7 +155,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_005"
   },
   {
    "id": "ITM_006",
@@ -177,17 +183,63 @@
     "PVE_018:first_win",
     "PVE_019:first_win",
     "PVE_020:first_win",
+    "WEEKLY:WKL_03",
     "TOWER",
     "WEEKLY_MATERIALS",
-    "EVOLUTION_CODEX",
-    "EVOLUTION_CODEX",
-    "EVOLUTION_CODEX",
-    "EVOLUTION_CODEX",
-    "ACH_001–050 excluding tier-10"
+    "EVOLUTION_CODEX:E1",
+    "EVOLUTION_CODEX:E2",
+    "EVOLUTION_CODEX:E3",
+    "EVOLUTION_CODEX:EX",
+    "ACH_001",
+    "ACH_002",
+    "ACH_003",
+    "ACH_004",
+    "ACH_005",
+    "ACH_006",
+    "ACH_007",
+    "ACH_008",
+    "ACH_009",
+    "ACH_011",
+    "ACH_012",
+    "ACH_013",
+    "ACH_014",
+    "ACH_015",
+    "ACH_016",
+    "ACH_017",
+    "ACH_018",
+    "ACH_019",
+    "ACH_021",
+    "ACH_022",
+    "ACH_023",
+    "ACH_024",
+    "ACH_025",
+    "ACH_026",
+    "ACH_027",
+    "ACH_028",
+    "ACH_029",
+    "ACH_031",
+    "ACH_032",
+    "ACH_033",
+    "ACH_034",
+    "ACH_035",
+    "ACH_036",
+    "ACH_037",
+    "ACH_038",
+    "ACH_039",
+    "ACH_041",
+    "ACH_042",
+    "ACH_043",
+    "ACH_044",
+    "ACH_045",
+    "ACH_046",
+    "ACH_047",
+    "ACH_048",
+    "ACH_049"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_006"
   },
   {
    "id": "ITM_007",
@@ -208,7 +260,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_007"
   },
   {
    "id": "ITM_008",
@@ -230,7 +283,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_008"
   },
   {
    "id": "ITM_009",
@@ -246,11 +300,16 @@
    "icon_key": "item/ITM_009",
    "feature": "P1",
    "acquisition_refs": [
-    "ACH_010/020/030/040/050"
+    "ACH_010",
+    "ACH_020",
+    "ACH_030",
+    "ACH_040",
+    "ACH_050"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_009"
   },
   {
    "id": "ITM_010",
@@ -274,7 +333,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_010"
   },
   {
    "id": "ITM_011",
@@ -298,7 +358,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_011"
   },
   {
    "id": "ITM_012",
@@ -322,7 +383,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_012"
   },
   {
    "id": "ITM_013",
@@ -346,7 +408,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_013"
   },
   {
    "id": "ITM_014",
@@ -366,7 +429,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_014"
   },
   {
    "id": "ITM_015",
@@ -386,7 +450,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_015"
   },
   {
    "id": "ITM_016",
@@ -406,7 +471,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_016"
   },
   {
    "id": "ITM_017",
@@ -426,7 +492,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_017"
   },
   {
    "id": "ITM_018",
@@ -446,7 +513,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_018"
   },
   {
    "id": "ITM_019",
@@ -462,11 +530,12 @@
    "icon_key": "item/ITM_019",
    "feature": "P2",
    "acquisition_refs": [
-    "WEEKLY_MATERIALS"
+    "P2_WEEKLY_CRAFT"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_019"
   },
   {
    "id": "ITM_020",
@@ -486,7 +555,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_020"
   },
   {
    "id": "ITM_021",
@@ -502,11 +572,13 @@
    "icon_key": "item/ITM_021",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_001:first_win"
+    "PVE_001:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_021"
   },
   {
    "id": "ITM_022",
@@ -522,11 +594,13 @@
    "icon_key": "item/ITM_022",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_002:first_win"
+    "PVE_002:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_022"
   },
   {
    "id": "ITM_023",
@@ -542,11 +616,13 @@
    "icon_key": "item/ITM_023",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_003:first_win"
+    "PVE_003:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_023"
   },
   {
    "id": "ITM_024",
@@ -562,11 +638,13 @@
    "icon_key": "item/ITM_024",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_004:first_win"
+    "PVE_004:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_024"
   },
   {
    "id": "ITM_025",
@@ -582,11 +660,13 @@
    "icon_key": "item/ITM_025",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_005:first_win"
+    "PVE_005:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_025"
   },
   {
    "id": "ITM_026",
@@ -602,11 +682,13 @@
    "icon_key": "item/ITM_026",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_006:first_win"
+    "PVE_006:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_026"
   },
   {
    "id": "ITM_027",
@@ -622,11 +704,13 @@
    "icon_key": "item/ITM_027",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_007:first_win"
+    "PVE_007:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_027"
   },
   {
    "id": "ITM_028",
@@ -642,11 +726,13 @@
    "icon_key": "item/ITM_028",
    "feature": "P2",
    "acquisition_refs": [
-    "PVE_008:P2_entitlement"
+    "PVE_008:ITM_028",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_028"
   },
   {
    "id": "ITM_029",
@@ -662,11 +748,13 @@
    "icon_key": "item/ITM_029",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_009:first_win"
+    "PVE_009:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_029"
   },
   {
    "id": "ITM_030",
@@ -682,11 +770,13 @@
    "icon_key": "item/ITM_030",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_010:first_win"
+    "PVE_010:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_030"
   },
   {
    "id": "ITM_031",
@@ -702,11 +792,13 @@
    "icon_key": "item/ITM_031",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_011:first_win"
+    "PVE_011:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_031"
   },
   {
    "id": "ITM_032",
@@ -722,11 +814,13 @@
    "icon_key": "item/ITM_032",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_012:first_win"
+    "PVE_012:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_032"
   },
   {
    "id": "ITM_033",
@@ -742,11 +836,13 @@
    "icon_key": "item/ITM_033",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_013:first_win"
+    "PVE_013:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_033"
   },
   {
    "id": "ITM_034",
@@ -762,11 +858,13 @@
    "icon_key": "item/ITM_034",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_014:first_win"
+    "PVE_014:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_034"
   },
   {
    "id": "ITM_035",
@@ -782,11 +880,13 @@
    "icon_key": "item/ITM_035",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_015:first_win"
+    "PVE_015:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_035"
   },
   {
    "id": "ITM_036",
@@ -802,11 +902,13 @@
    "icon_key": "item/ITM_036",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_016:first_win"
+    "PVE_016:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_036"
   },
   {
    "id": "ITM_037",
@@ -822,11 +924,13 @@
    "icon_key": "item/ITM_037",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_017:first_win"
+    "PVE_017:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_037"
   },
   {
    "id": "ITM_038",
@@ -842,11 +946,13 @@
    "icon_key": "item/ITM_038",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_018:first_win"
+    "PVE_018:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_038"
   },
   {
    "id": "ITM_039",
@@ -862,11 +968,13 @@
    "icon_key": "item/ITM_039",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_019:first_win"
+    "PVE_019:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_039"
   },
   {
    "id": "ITM_040",
@@ -882,11 +990,13 @@
    "icon_key": "item/ITM_040",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_020:first_win"
+    "PVE_020:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_040"
   },
   {
    "id": "ITM_041",
@@ -902,11 +1012,13 @@
    "icon_key": "item/ITM_041",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_001:first_win"
+    "PVE_001:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_041"
   },
   {
    "id": "ITM_042",
@@ -922,11 +1034,13 @@
    "icon_key": "item/ITM_042",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_002:first_win"
+    "PVE_002:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_042"
   },
   {
    "id": "ITM_043",
@@ -942,11 +1056,13 @@
    "icon_key": "item/ITM_043",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_003:first_win"
+    "PVE_003:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_043"
   },
   {
    "id": "ITM_044",
@@ -962,11 +1078,13 @@
    "icon_key": "item/ITM_044",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_004:first_win"
+    "PVE_004:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_044"
   },
   {
    "id": "ITM_045",
@@ -982,11 +1100,13 @@
    "icon_key": "item/ITM_045",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_005:first_win"
+    "PVE_005:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_045"
   },
   {
    "id": "ITM_046",
@@ -1002,11 +1122,13 @@
    "icon_key": "item/ITM_046",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_006:first_win"
+    "PVE_006:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_046"
   },
   {
    "id": "ITM_047",
@@ -1022,11 +1144,13 @@
    "icon_key": "item/ITM_047",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_007:first_win"
+    "PVE_007:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_047"
   },
   {
    "id": "ITM_048",
@@ -1042,11 +1166,13 @@
    "icon_key": "item/ITM_048",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_008:first_win"
+    "PVE_008:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_048"
   },
   {
    "id": "ITM_049",
@@ -1062,11 +1188,13 @@
    "icon_key": "item/ITM_049",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_009:first_win"
+    "PVE_009:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_049"
   },
   {
    "id": "ITM_050",
@@ -1082,11 +1210,13 @@
    "icon_key": "item/ITM_050",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_010:first_win"
+    "PVE_010:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_050"
   },
   {
    "id": "ITM_051",
@@ -1102,11 +1232,13 @@
    "icon_key": "item/ITM_051",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_011:first_win"
+    "PVE_011:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_051"
   },
   {
    "id": "ITM_052",
@@ -1122,11 +1254,13 @@
    "icon_key": "item/ITM_052",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_012:first_win"
+    "PVE_012:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_052"
   },
   {
    "id": "ITM_053",
@@ -1142,11 +1276,13 @@
    "icon_key": "item/ITM_053",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_013:first_win"
+    "PVE_013:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_053"
   },
   {
    "id": "ITM_054",
@@ -1162,11 +1298,13 @@
    "icon_key": "item/ITM_054",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_014:first_win"
+    "PVE_014:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_054"
   },
   {
    "id": "ITM_055",
@@ -1182,11 +1320,13 @@
    "icon_key": "item/ITM_055",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_015:first_win"
+    "PVE_015:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_055"
   },
   {
    "id": "ITM_056",
@@ -1202,11 +1342,13 @@
    "icon_key": "item/ITM_056",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_016:first_win"
+    "PVE_016:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_056"
   },
   {
    "id": "ITM_057",
@@ -1222,11 +1364,13 @@
    "icon_key": "item/ITM_057",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_017:first_win"
+    "PVE_017:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_057"
   },
   {
    "id": "ITM_058",
@@ -1242,11 +1386,13 @@
    "icon_key": "item/ITM_058",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_018:first_win"
+    "PVE_018:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_058"
   },
   {
    "id": "ITM_059",
@@ -1262,11 +1408,13 @@
    "icon_key": "item/ITM_059",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_019:first_win"
+    "PVE_019:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_059"
   },
   {
    "id": "ITM_060",
@@ -1282,11 +1430,13 @@
    "icon_key": "item/ITM_060",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_020:first_win"
+    "PVE_020:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_060"
   },
   {
    "id": "ITM_061",
@@ -1302,11 +1452,13 @@
    "icon_key": "item/ITM_061",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_001:first_win"
+    "PVE_001:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_061"
   },
   {
    "id": "ITM_062",
@@ -1322,11 +1474,13 @@
    "icon_key": "item/ITM_062",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_002:first_win"
+    "PVE_002:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_062"
   },
   {
    "id": "ITM_063",
@@ -1342,11 +1496,13 @@
    "icon_key": "item/ITM_063",
    "feature": "P2",
    "acquisition_refs": [
-    "PVE_003:P2_entitlement"
+    "PVE_003:ITM_063",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_063"
   },
   {
    "id": "ITM_064",
@@ -1362,11 +1518,13 @@
    "icon_key": "item/ITM_064",
    "feature": "P2",
    "acquisition_refs": [
-    "PVE_004:P2_entitlement"
+    "PVE_004:ITM_064",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_064"
   },
   {
    "id": "ITM_065",
@@ -1382,11 +1540,13 @@
    "icon_key": "item/ITM_065",
    "feature": "P2",
    "acquisition_refs": [
-    "PVE_005:P2_entitlement"
+    "PVE_005:ITM_065",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_065"
   },
   {
    "id": "ITM_066",
@@ -1402,11 +1562,13 @@
    "icon_key": "item/ITM_066",
    "feature": "P2",
    "acquisition_refs": [
-    "PVE_006:P2_entitlement"
+    "PVE_006:ITM_066",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_066"
   },
   {
    "id": "ITM_067",
@@ -1422,11 +1584,13 @@
    "icon_key": "item/ITM_067",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_007:first_win"
+    "PVE_007:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_067"
   },
   {
    "id": "ITM_068",
@@ -1442,11 +1606,13 @@
    "icon_key": "item/ITM_068",
    "feature": "P2",
    "acquisition_refs": [
-    "PVE_008:P2_entitlement"
+    "PVE_008:ITM_068",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_068"
   },
   {
    "id": "ITM_069",
@@ -1462,11 +1628,13 @@
    "icon_key": "item/ITM_069",
    "feature": "P2",
    "acquisition_refs": [
-    "PVE_009:P2_entitlement"
+    "PVE_009:ITM_069",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_069"
   },
   {
    "id": "ITM_070",
@@ -1482,11 +1650,13 @@
    "icon_key": "item/ITM_070",
    "feature": "P2",
    "acquisition_refs": [
-    "PVE_010:P2_entitlement"
+    "PVE_010:ITM_070",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_070"
   },
   {
    "id": "ITM_071",
@@ -1502,11 +1672,13 @@
    "icon_key": "item/ITM_071",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_011:first_win"
+    "PVE_011:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_071"
   },
   {
    "id": "ITM_072",
@@ -1522,11 +1694,13 @@
    "icon_key": "item/ITM_072",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_012:first_win"
+    "PVE_012:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_072"
   },
   {
    "id": "ITM_073",
@@ -1542,11 +1716,13 @@
    "icon_key": "item/ITM_073",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_013:first_win"
+    "PVE_013:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_073"
   },
   {
    "id": "ITM_074",
@@ -1562,11 +1738,13 @@
    "icon_key": "item/ITM_074",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_014:first_win"
+    "PVE_014:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_074"
   },
   {
    "id": "ITM_075",
@@ -1582,11 +1760,13 @@
    "icon_key": "item/ITM_075",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_015:first_win"
+    "PVE_015:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_075"
   },
   {
    "id": "ITM_076",
@@ -1602,11 +1782,13 @@
    "icon_key": "item/ITM_076",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_016:first_win"
+    "PVE_016:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_076"
   },
   {
    "id": "ITM_077",
@@ -1622,11 +1804,13 @@
    "icon_key": "item/ITM_077",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_017:first_win"
+    "PVE_017:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_077"
   },
   {
    "id": "ITM_078",
@@ -1642,11 +1826,13 @@
    "icon_key": "item/ITM_078",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_018:first_win"
+    "PVE_018:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_078"
   },
   {
    "id": "ITM_079",
@@ -1662,11 +1848,13 @@
    "icon_key": "item/ITM_079",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_019:first_win"
+    "PVE_019:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_079"
   },
   {
    "id": "ITM_080",
@@ -1682,11 +1870,13 @@
    "icon_key": "item/ITM_080",
    "feature": "P1",
    "acquisition_refs": [
-    "PVE_020:first_win"
+    "PVE_020:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_080"
   },
   {
    "id": "ITM_081",
@@ -1706,7 +1896,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_081"
   },
   {
    "id": "ITM_082",
@@ -1726,7 +1917,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_082"
   },
   {
    "id": "ITM_083",
@@ -1746,7 +1938,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_083"
   },
   {
    "id": "ITM_084",
@@ -1766,7 +1959,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_084"
   },
   {
    "id": "ITM_085",
@@ -1786,7 +1980,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_085"
   },
   {
    "id": "ITM_086",
@@ -1806,7 +2001,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_086"
   },
   {
    "id": "ITM_087",
@@ -1826,7 +2022,8 @@
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_087"
   },
   {
    "id": "ITM_088",
@@ -1842,16 +2039,17 @@
    "icon_key": "item/ITM_088",
    "feature": "P1",
    "acquisition_refs": [
-    "WEEKLY_ENHANCE",
     "PVE_004:repeat_win",
     "PVE_008:repeat_win",
     "PVE_012:repeat_win",
     "PVE_016:repeat_win",
-    "PVE_020:repeat_win"
+    "PVE_020:repeat_win",
+    "WEEKLY_ENHANCE"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
-   "status": "baseline_proposal"
+   "status": "baseline_proposal",
+   "flow_id": "ITM_088"
   }
  ]
 }

@@ -27,7 +27,7 @@
   "locus_max": 10,
   "polygenic_sigma": 1.5,
   "polygenic_mean": "(parentA+parentB)/2",
-  "normalize": "subtract 1 from largest locus until within budget; tie stable locus order (proposal)",
+  "normalize": "normalize inherited base to rarity budget; valid potential mutation may add up to +2 total above budget, never locus >10; record extra budget provenance",
   "stat_multiplier": "0.90+0.02*p",
   "star_thresholds": [
    2,
@@ -183,6 +183,7 @@
    "Mutation is event-based; probability combination and rare special genes still require review."
   ],
   "special_gene_rule_id": "GEN_ANCIENT",
-  "special_gene_catalog": "lineage_rules.json"
+  "special_gene_catalog": "lineage_rules.json",
+  "potential_mutation_extra_budget_cap": 2
  }
 }

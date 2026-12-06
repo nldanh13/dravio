@@ -97,7 +97,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_001"
   },
   {
    "id": "DRG_002",
@@ -193,7 +194,8 @@
      "gather": 4
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_002"
   },
   {
    "id": "DRG_003",
@@ -289,7 +291,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_003"
   },
   {
    "id": "DRG_004",
@@ -385,7 +388,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_004"
   },
   {
    "id": "DRG_005",
@@ -481,7 +485,8 @@
      "gather": 2
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_005"
   },
   {
    "id": "DRG_006",
@@ -577,7 +582,8 @@
      "gather": 4
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_006"
   },
   {
    "id": "DRG_007",
@@ -673,7 +679,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_007"
   },
   {
    "id": "DRG_008",
@@ -769,7 +776,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_008"
   },
   {
    "id": "DRG_009",
@@ -865,7 +873,8 @@
      "gather": 2
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_009"
   },
   {
    "id": "DRG_010",
@@ -961,7 +970,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_010"
   },
   {
    "id": "DRG_011",
@@ -1057,7 +1067,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_011"
   },
   {
    "id": "DRG_012",
@@ -1153,7 +1164,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_012"
   },
   {
    "id": "DRG_013",
@@ -1249,7 +1261,8 @@
      "gather": 2
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_013"
   },
   {
    "id": "DRG_014",
@@ -1345,7 +1358,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_014"
   },
   {
    "id": "DRG_015",
@@ -1441,7 +1455,8 @@
      "gather": 4
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_015"
   },
   {
    "id": "DRG_016",
@@ -1537,7 +1552,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_016"
   },
   {
    "id": "DRG_017",
@@ -1633,7 +1649,8 @@
      "gather": 2
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_017"
   },
   {
    "id": "DRG_018",
@@ -1729,7 +1746,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_018"
   },
   {
    "id": "DRG_019",
@@ -1825,7 +1843,8 @@
      "gather": 4
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_019"
   },
   {
    "id": "DRG_020",
@@ -1921,7 +1940,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_020"
   },
   {
    "id": "DRG_021",
@@ -2017,7 +2037,8 @@
      "gather": 2
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_021"
   },
   {
    "id": "DRG_022",
@@ -2113,7 +2134,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_022"
   },
   {
    "id": "DRG_023",
@@ -2209,7 +2231,8 @@
      "gather": 4
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_023"
   },
   {
    "id": "DRG_024",
@@ -2305,7 +2328,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_024"
   },
   {
    "id": "DRG_025",
@@ -2401,7 +2425,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_025"
   },
   {
    "id": "DRG_026",
@@ -2497,7 +2522,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_026"
   },
   {
    "id": "DRG_027",
@@ -2593,7 +2619,8 @@
      "gather": 4
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_027"
   },
   {
    "id": "DRG_028",
@@ -2689,7 +2716,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_028"
   },
   {
    "id": "DRG_029",
@@ -2785,7 +2813,8 @@
      "gather": 3
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_029"
   },
   {
    "id": "DRG_030",
@@ -2881,7 +2910,8 @@
      "gather": 2
     }
    },
-   "source_status": "authored_proposal_no_art_produced"
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_030"
   }
  ]
 }

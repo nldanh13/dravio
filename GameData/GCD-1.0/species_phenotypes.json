@@ -1,0 +1,3697 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "52d8b53aee1adc9bc34ccbdac5519f03780c6a74",
+ "data": [
+  {
+   "id": "DRG_001",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#6B9E52"
+     },
+     "palette_b": {
+      "hex": "#ABC76E"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#6B9E52",
+      "accent": "#ABC76E",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#ABC76E"
+     },
+     "palette_b": {
+      "hex": "#6B9E52"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#ABC76E",
+      "accent": "#6B9E52",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt hổ phách"
+     },
+     "variant": {
+      "hex": "#84B6A5"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "gân lá",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "gân lá",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "gân lá",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy dạng lá",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy dạng lá nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#ABC76E",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng lá non",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng lá non cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi chồi",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi chồi viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#ABC76E",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_002",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#4B7444"
+     },
+     "palette_b": {
+      "hex": "#B7C990"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#4B7444",
+      "accent": "#B7C990",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#B7C990"
+     },
+     "palette_b": {
+      "hex": "#4B7444"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#B7C990",
+      "accent": "#4B7444",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt xanh oliu"
+     },
+     "variant": {
+      "hex": "#CFBA72"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "đốm rêu",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "đốm rêu",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "đốm rêu",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy sần",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy sần nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#B7C990",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng phủ rêu",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng phủ rêu cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi chổi rêu",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi chổi rêu viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#B7C990",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_003",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#3C8B65"
+     },
+     "palette_b": {
+      "hex": "#9ED6AE"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#3C8B65",
+      "accent": "#9ED6AE",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#9ED6AE"
+     },
+     "palette_b": {
+      "hex": "#3C8B65"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#9ED6AE",
+      "accent": "#3C8B65",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt vàng lục"
+     },
+     "variant": {
+      "hex": "#6F91A8"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "nhánh dương xỉ",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "nhánh dương xỉ",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "nhánh dương xỉ",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy phiến dài",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy phiến dài nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#9ED6AE",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng cuộn xoắn",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng cuộn xoắn cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi lá kép",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi lá kép viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#9ED6AE",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_004",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#856B9E"
+     },
+     "palette_b": {
+      "hex": "#E3B6CC"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#856B9E",
+      "accent": "#E3B6CC",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#E3B6CC"
+     },
+     "palette_b": {
+      "hex": "#856B9E"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#E3B6CC",
+      "accent": "#856B9E",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt tím"
+     },
+     "variant": {
+      "hex": "#E3C872"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "chấm nấm",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "chấm nấm",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "chấm nấm",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy đốm tròn",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy đốm tròn nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#E3B6CC",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "mào nấm",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "mào nấm cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi mập",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi mập viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#E3B6CC",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_005",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#6D6040"
+     },
+     "palette_b": {
+      "hex": "#7EA65C"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#6D6040",
+      "accent": "#7EA65C",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#7EA65C"
+     },
+     "palette_b": {
+      "hex": "#6D6040"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#7EA65C",
+      "accent": "#6D6040",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt vàng đồng"
+     },
+     "variant": {
+      "hex": "#B7C98B"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "vân gỗ",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "vân gỗ",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "vân gỗ",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy vỏ cây",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy vỏ cây nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#7EA65C",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng nhánh gỗ",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng nhánh gỗ cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi rễ",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi rễ viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#7EA65C",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_006",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#C84E38"
+     },
+     "palette_b": {
+      "hex": "#F8B060"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#C84E38",
+      "accent": "#F8B060",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#F8B060"
+     },
+     "palette_b": {
+      "hex": "#C84E38"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#F8B060",
+      "accent": "#C84E38",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt cam"
+     },
+     "variant": {
+      "hex": "#F1D183"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "vệt than",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "vệt than",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "vệt than",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy đỏ viền đen",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy đỏ viền đen nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#F8B060",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng cong về sau",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng cong về sau cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi chóp lửa",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi chóp lửa viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#F8B060",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_007",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#B6CADF"
+     },
+     "palette_b": {
+      "hex": "#F3F0DF"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#B6CADF",
+      "accent": "#F3F0DF",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#F3F0DF"
+     },
+     "palette_b": {
+      "hex": "#B6CADF"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#F3F0DF",
+      "accent": "#B6CADF",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt xanh nhạt"
+     },
+     "variant": {
+      "hex": "#9D8BCA"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "dải mây",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "dải mây",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "dải mây",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy mờ xanh",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy mờ xanh nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#F3F0DF",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng tròn",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng tròn cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi tua",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi tua viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#F3F0DF",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_008",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#4F649C"
+     },
+     "palette_b": {
+      "hex": "#F0D04B"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#4F649C",
+      "accent": "#F0D04B",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#F0D04B"
+     },
+     "palette_b": {
+      "hex": "#4F649C"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#F0D04B",
+      "accent": "#4F649C",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt vàng"
+     },
+     "variant": {
+      "hex": "#C0E4ED"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "tia sét",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "tia sét",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "tia sét",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy góc cạnh",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy góc cạnh nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#F0D04B",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng chạc sét",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng chạc sét cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi hình tia",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi hình tia viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#F0D04B",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_009",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#D8A46D"
+     },
+     "palette_b": {
+      "hex": "#F7D6AD"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#D8A46D",
+      "accent": "#F7D6AD",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#F7D6AD"
+     },
+     "palette_b": {
+      "hex": "#D8A46D"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#F7D6AD",
+      "accent": "#D8A46D",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt vàng nhạt"
+     },
+     "variant": {
+      "hex": "#A6BCC8"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "quầng bình minh",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "quầng bình minh",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "quầng bình minh",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy ánh hồng",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy ánh hồng nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#F7D6AD",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng hướng lên",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng hướng lên cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi quạt",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi quạt viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#F7D6AD",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_010",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#514668"
+     },
+     "palette_b": {
+      "hex": "#B58CB5"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#514668",
+      "accent": "#B58CB5",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#B58CB5"
+     },
+     "palette_b": {
+      "hex": "#514668"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#B58CB5",
+      "accent": "#514668",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt bạc"
+     },
+     "variant": {
+      "hex": "#F2C16D"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "viền hoàng hôn",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "viền hoàng hôn",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "viền hoàng hôn",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy tím sẫm",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy tím sẫm nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#B58CB5",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng quặp",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng quặp cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi chẻ",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi chẻ viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#B58CB5",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_011",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#817C73"
+     },
+     "palette_b": {
+      "hex": "#C8BCA4"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#817C73",
+      "accent": "#C8BCA4",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#C8BCA4"
+     },
+     "palette_b": {
+      "hex": "#817C73"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#C8BCA4",
+      "accent": "#817C73",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt nâu"
+     },
+     "variant": {
+      "hex": "#B4D1B2"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "vết nứt đá",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "vết nứt đá",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "vết nứt đá",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "giáp phiến đá",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "giáp phiến đá nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#C8BCA4",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng khối",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng khối cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi chùy",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi chùy viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#C8BCA4",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_012",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#74675A"
+     },
+     "palette_b": {
+      "hex": "#9EBCA0"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#74675A",
+      "accent": "#9EBCA0",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#9EBCA0"
+     },
+     "palette_b": {
+      "hex": "#74675A"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#9EBCA0",
+      "accent": "#74675A",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt xanh lục"
+     },
+     "variant": {
+      "hex": "#D9BB91"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "mạch quặng",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "mạch quặng",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "mạch quặng",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy quặng",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy quặng nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#9EBCA0",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng tinh thể",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng tinh thể cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi khối đa diện",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi khối đa diện viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#9EBCA0",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_013",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#453B3B"
+     },
+     "palette_b": {
+      "hex": "#E26838"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#453B3B",
+      "accent": "#E26838",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#E26838"
+     },
+     "palette_b": {
+      "hex": "#453B3B"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#E26838",
+      "accent": "#453B3B",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt đỏ cam"
+     },
+     "variant": {
+      "hex": "#EAC68C"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "rãnh nham",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "rãnh nham",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "rãnh nham",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy rãnh đỏ",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy rãnh đỏ nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#E26838",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng nham",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng nham cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi khối nứt",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi khối nứt viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#E26838",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_014",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#C8A374"
+     },
+     "palette_b": {
+      "hex": "#E4CEAA"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#C8A374",
+      "accent": "#E4CEAA",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#E4CEAA"
+     },
+     "palette_b": {
+      "hex": "#C8A374"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#E4CEAA",
+      "accent": "#C8A374",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt nâu vàng"
+     },
+     "variant": {
+      "hex": "#89BDB5"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "sọc cát",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "sọc cát",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "sọc cát",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy tầng cát",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy tầng cát nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#E4CEAA",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng bản rộng",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng bản rộng cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi dẹt",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi dẹt viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#E4CEAA",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_015",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#7EA9C4"
+     },
+     "palette_b": {
+      "hex": "#E2EFF7"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#7EA9C4",
+      "accent": "#E2EFF7",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#E2EFF7"
+     },
+     "palette_b": {
+      "hex": "#7EA9C4"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#E2EFF7",
+      "accent": "#7EA9C4",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt xanh lạnh"
+     },
+     "variant": {
+      "hex": "#C6D1E8"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "vân băng",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "vân băng",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "vân băng",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "giáp xanh trong",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "giáp xanh trong nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#E2EFF7",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng băng lăng trụ",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng băng lăng trụ cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi chùy băng",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi chùy băng viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#E2EFF7",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_016",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#3B91A2"
+     },
+     "palette_b": {
+      "hex": "#A6D4CB"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#3B91A2",
+      "accent": "#A6D4CB",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#A6D4CB"
+     },
+     "palette_b": {
+      "hex": "#3B91A2"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#A6D4CB",
+      "accent": "#3B91A2",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt xanh ngọc"
+     },
+     "variant": {
+      "hex": "#E8CF83"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "gợn nước",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "gợn nước",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "gợn nước",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy giọt nước",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy giọt nước nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#A6D4CB",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "mào mềm",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "mào mềm cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi lượn",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi lượn viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#A6D4CB",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_017",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#739C98"
+     },
+     "palette_b": {
+      "hex": "#C2DEDC"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#739C98",
+      "accent": "#C2DEDC",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#C2DEDC"
+     },
+     "palette_b": {
+      "hex": "#739C98"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#C2DEDC",
+      "accent": "#739C98",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt bạc xanh"
+     },
+     "variant": {
+      "hex": "#C7A7D4"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "vòng gió",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "vòng gió",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "vòng gió",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy vòng",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy vòng nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#C2DEDC",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "mào xoắn",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "mào xoắn cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi cuộn",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi cuộn viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#C2DEDC",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_018",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#524F89"
+     },
+     "palette_b": {
+      "hex": "#B4A5E2"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#524F89",
+      "accent": "#B4A5E2",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#B4A5E2"
+     },
+     "palette_b": {
+      "hex": "#524F89"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#B4A5E2",
+      "accent": "#524F89",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt tím lam"
+     },
+     "variant": {
+      "hex": "#F0C8A0"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "đốm sao",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "đốm sao",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "đốm sao",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy chấm nhỏ",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy chấm nhỏ nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#B4A5E2",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "mào đốm sáng",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "mào đốm sáng cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi dải",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi dải viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#B4A5E2",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_019",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#A4A9C0"
+     },
+     "palette_b": {
+      "hex": "#F1E8D0"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#A4A9C0",
+      "accent": "#F1E8D0",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#F1E8D0"
+     },
+     "palette_b": {
+      "hex": "#A4A9C0"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#F1E8D0",
+      "accent": "#A4A9C0",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt lam nhạt"
+     },
+     "variant": {
+      "hex": "#9ACFC8"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "lưỡi trăng",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "lưỡi trăng",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "lưỡi trăng",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy bạc",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy bạc nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#F1E8D0",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "mào bán nguyệt",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "mào bán nguyệt cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi lưỡi liềm",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi lưỡi liềm viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#F1E8D0",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_020",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#393444"
+     },
+     "palette_b": {
+      "hex": "#9E688F"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#393444",
+      "accent": "#9E688F",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#9E688F"
+     },
+     "palette_b": {
+      "hex": "#393444"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#9E688F",
+      "accent": "#393444",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt tím hồng"
+     },
+     "variant": {
+      "hex": "#C4B2E5"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "vằn tối",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "vằn tối",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "vằn tối",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy đen tím",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy đen tím nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#9E688F",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "mào nhọn",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "mào nhọn cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi mũi nhọn",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi mũi nhọn viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#9E688F",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_021",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#78AF9B"
+     },
+     "palette_b": {
+      "hex": "#D8E4C5"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#78AF9B",
+      "accent": "#D8E4C5",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#D8E4C5"
+     },
+     "palette_b": {
+      "hex": "#78AF9B"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#D8E4C5",
+      "accent": "#78AF9B",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt nâu"
+     },
+     "variant": {
+      "hex": "#9CAED8"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "vệt lông",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "vệt lông",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "vệt lông",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "lông xanh ngọc",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "lông xanh ngọc nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#D8E4C5",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "mào lông cong",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "mào lông cong cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi lông dài",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi lông dài viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#D8E4C5",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_022",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#E3EAF0"
+     },
+     "palette_b": {
+      "hex": "#91B4D3"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#E3EAF0",
+      "accent": "#91B4D3",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#91B4D3"
+     },
+     "palette_b": {
+      "hex": "#E3EAF0"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#91B4D3",
+      "accent": "#E3EAF0",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt xanh"
+     },
+     "variant": {
+      "hex": "#C7B7E2"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "bông tuyết",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "bông tuyết",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "bông tuyết",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "lông viền lam",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "lông viền lam nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#91B4D3",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "mào lông trắng",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "mào lông trắng cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi bông",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi bông viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#91B4D3",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_023",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#D8BE5C"
+     },
+     "palette_b": {
+      "hex": "#666B99"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#D8BE5C",
+      "accent": "#666B99",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#666B99"
+     },
+     "palette_b": {
+      "hex": "#D8BE5C"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#666B99",
+      "accent": "#D8BE5C",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt cam"
+     },
+     "variant": {
+      "hex": "#89B6D2"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "tia sáng",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "tia sáng",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "tia sáng",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "lông vệt sét",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "lông vệt sét nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#666B99",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "mào vàng dựng",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "mào vàng dựng cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi chẻ lông",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi chẻ lông viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#666B99",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_024",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#DBA445"
+     },
+     "palette_b": {
+      "hex": "#F6DE8D"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#DBA445",
+      "accent": "#F6DE8D",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#F6DE8D"
+     },
+     "palette_b": {
+      "hex": "#DBA445"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#F6DE8D",
+      "accent": "#DBA445",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt đỏ nâu"
+     },
+     "variant": {
+      "hex": "#B5C8C9"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "tia nắng",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "tia nắng",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "tia nắng",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "lông vàng sáng",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "lông vàng sáng nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#F6DE8D",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "mào tia tròn",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "mào tia tròn cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi quạt",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi quạt viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#F6DE8D",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_025",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#A6AFBD"
+     },
+     "palette_b": {
+      "hex": "#DCE4EA"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#A6AFBD",
+      "accent": "#DCE4EA",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#DCE4EA"
+     },
+     "palette_b": {
+      "hex": "#A6AFBD"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#DCE4EA",
+      "accent": "#A6AFBD",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt xám xanh"
+     },
+     "variant": {
+      "hex": "#E0C190"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "sương đốm",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "sương đốm",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "sương đốm",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "lông mờ tím",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "lông mờ tím nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#DCE4EA",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "mào lông xám",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "mào lông xám cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi mềm",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi mềm viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#DCE4EA",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_026",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#4779A9"
+     },
+     "palette_b": {
+      "hex": "#89D3E2"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#4779A9",
+      "accent": "#89D3E2",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#89D3E2"
+     },
+     "palette_b": {
+      "hex": "#4779A9"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#89D3E2",
+      "accent": "#4779A9",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt xanh đậm"
+     },
+     "variant": {
+      "hex": "#C1CFA3"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "gợn sóng",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "gợn sóng",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "gợn sóng",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy xanh bóng",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy xanh bóng nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#89D3E2",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng vây",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng vây cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi chèo",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi chèo viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#89D3E2",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_027",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#CE887D"
+     },
+     "palette_b": {
+      "hex": "#69B9AB"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#CE887D",
+      "accent": "#69B9AB",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#69B9AB"
+     },
+     "palette_b": {
+      "hex": "#CE887D"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#69B9AB",
+      "accent": "#CE887D",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt xanh ngọc"
+     },
+     "variant": {
+      "hex": "#D7B2E1"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "nhánh san hô",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "nhánh san hô",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "nhánh san hô",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy hồng xanh",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy hồng xanh nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#69B9AB",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng phân nhánh san hô",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng phân nhánh san hô cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi vây tròn",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi vây tròn viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#69B9AB",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_028",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#367E9B"
+     },
+     "palette_b": {
+      "hex": "#D0E9E9"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#367E9B",
+      "accent": "#D0E9E9",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#D0E9E9"
+     },
+     "palette_b": {
+      "hex": "#367E9B"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#D0E9E9",
+      "accent": "#367E9B",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt xanh lam"
+     },
+     "variant": {
+      "hex": "#F0CD95"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "bọt sóng",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "bọt sóng",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "bọt sóng",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy xanh trắng",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy xanh trắng nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#D0E9E9",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "mào lượn sóng",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "mào lượn sóng cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi vây đôi",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi vây đôi viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#D0E9E9",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_029",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#80AFC7"
+     },
+     "palette_b": {
+      "hex": "#E3F2F4"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#80AFC7",
+      "accent": "#E3F2F4",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#E3F2F4"
+     },
+     "palette_b": {
+      "hex": "#80AFC7"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#E3F2F4",
+      "accent": "#80AFC7",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt bạc"
+     },
+     "variant": {
+      "hex": "#B5B9DB"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "vân băng biển",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "vân băng biển",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "vân băng biển",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy xanh nhạt",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy xanh nhạt nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#E3F2F4",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng băng bẹt",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng băng bẹt cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi vây nhọn",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi vây nhọn viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#E3F2F4",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  },
+  {
+   "id": "DRG_030",
+   "phenotype_version": 1,
+   "loci": {
+    "base_color": {
+     "palette_a": {
+      "hex": "#37465E"
+     },
+     "palette_b": {
+      "hex": "#77B5C3"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#37465E",
+      "accent": "#77B5C3",
+      "coverage": [
+       0.65,
+       0.35
+      ]
+     }
+    },
+    "secondary_color": {
+     "palette_a": {
+      "hex": "#77B5C3"
+     },
+     "palette_b": {
+      "hex": "#37465E"
+     },
+     "heterozygous": {
+      "mode": "two_tone",
+      "base": "#77B5C3",
+      "accent": "#37465E",
+      "coverage": [
+       0.7,
+       0.3
+      ]
+     }
+    },
+    "eye_color": {
+     "standard": {
+      "label": "mắt xanh phát sáng"
+     },
+     "variant": {
+      "hex": "#E8BF9D"
+     }
+    },
+    "pattern_a": {
+     "standard": {
+      "motif": "đốm vực sâu",
+      "placement": "dorsal_midline",
+      "coverage": 0.12
+     },
+     "variant": {
+      "motif": "đốm vực sâu",
+      "placement": "left_right_flanks",
+      "coverage": 0.22
+     }
+    },
+    "pattern_b": {
+     "standard": {
+      "motif": "none",
+      "coverage": 0
+     },
+     "variant": {
+      "motif": "đốm vực sâu",
+      "placement": "tail_and_neck",
+      "coverage": 0.1
+     }
+    },
+    "scale_a": {
+     "standard": {
+      "label": "vảy tím đen",
+      "roughness": 0.65
+     },
+     "variant": {
+      "label": "vảy tím đen nổi rõ",
+      "roughness": 0.8
+     }
+    },
+    "scale_b": {
+     "standard": {
+      "accent_edge": false
+     },
+     "variant": {
+      "accent_edge": true,
+      "accent_color": "#77B5C3",
+      "edge_width_ratio": 0.06
+     }
+    },
+    "horn": {
+     "standard": {
+      "label": "sừng ngắn hướng sau",
+      "length_multiplier": 1
+     },
+     "variant": {
+      "label": "sừng ngắn hướng sau cong nhẹ",
+      "length_multiplier": 1.2
+     }
+    },
+    "tail": {
+     "standard": {
+      "label": "đuôi vây hẹp",
+      "tip_scale": 1
+     },
+     "variant": {
+      "label": "đuôi vây hẹp viền đôi",
+      "tip_scale": 1.15
+     }
+    },
+    "vfx": {
+     "standard": {
+      "emission": 0
+     },
+     "variant": {
+      "emission": 0.12,
+      "color": "#77B5C3",
+      "active_when": "idle_signature_only"
+     }
+    }
+   },
+   "expression": "use genetics.json dominance; visual only, no changed combat hitbox, scale or extra limbs",
+   "asset_review": "not_rendered"
+  }
+ ]
+}
