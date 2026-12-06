@@ -134,9 +134,8 @@ Mục tiêu ≤ 64 KB với trận 5 đấu 5, 180 giây. Định dạng nhị p
 | 7 | Gục | bước, thực thể |
 | 8 | Kết thúc | bước, kết quả |
 
-- Chỉ ghi di chuyển khi đổi hướng hoặc dừng; Unity nội suy giữa các điểm.
-- Ước tính: khoảng 10 thực thể × 1 hành động mỗi 2 giây × 180 giây ≈ 900 lần thi triển và 900 lần trúng, cộng di chuyển và trạng thái, khoảng 3.000 bản ghi × 6–10 byte ≈ 18–30 KB. Dưới 64 KB.
-- Vượt 64 KB: gộp các sự kiện di chuyển liên tiếp; vẫn vượt thì bỏ sự kiện trạng thái không đổi HP; ghi cờ `log_compacted`.
+- Dùng [hợp đồng replay trong battle.resolve](../03-Tech/D23-Battle-Transaction-Contract.md) cho delta tick, tọa độ, khóa cast/hit, nội suy và fallback summary.
+- Mục tiêu 65.536 byte áp dụng trước lớp vận chuyển base64. Đo kích thước thực trên trace 5v5 đủ 180 giây.
 - Báo cáo trận (D13.44) lưu riêng: kết quả, đội, thưởng, 3 mốc nổi bật; nhật ký đầy đủ giữ theo thời hạn lưu báo cáo (D23.38: 30 ngày).
 
 ## 12. Ngân sách CPU

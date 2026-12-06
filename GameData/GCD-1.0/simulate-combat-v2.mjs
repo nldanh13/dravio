@@ -20,6 +20,6 @@ export function run({full=false,focused=true}={}){
  }
  const s=D.pve_stages.at(-1),opts={roles:profiles.balanced,teamSize:s.recommended_team_size,distinctSpecies:true};
  assert.deepEqual(battle(D,s,'balanced',11,opts),battle(D,s,'balanced',11,opts),'deterministic replay');
- return {model:'COMBAT_SIM_V2 prototype',full,trials,rows,limits:'Single innate skill, no full gear, tactics, collisions, elemental effects, all skills or runtime; roster sampling deterministic but not measured player cohorts. Five-r dragon test is exploratory even if eligibility differs; no boss stats changed. Replay size and CPU not benchmarked.'};
+ return {model:'COMBAT_SIM_V2 prototype',full,trials,rows,limits:'Single innate skill, no full gear, tactics, collisions, elemental effects, all skills or runtime; roster sampling deterministic but not measured player cohorts. Five-dragon test is exploratory even if eligibility differs; no boss stats changed. Replay size and CPU not benchmarked.'};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)console.log(JSON.stringify(run({full:process.argv.includes('--full')}),null,2));

@@ -75,7 +75,7 @@ function triggers(file, node) {
 
 // Chạy các script kiểm tra có sẵn.
 for (const s of readdirSync(dir).filter(f => /^validate-.*\.mjs$/.test(f)).sort()) {
-  try { execFileSync(process.execPath, [join(dir, s)], {stdio: 'pipe'}); console.log(`PASS ${s}`); }
+  try { const output=execFileSync(process.execPath, [join(dir, s)], {stdio: 'pipe'}); if(s==='validate-quality-gate-v2.mjs')console.log(output.toString()); console.log(`PASS ${s}`); }
   catch (e) { errors.push(`${s} thất bại: ${(e.stdout || '').toString().slice(-500)}${(e.stderr || '').toString().slice(-500)}`); }
 }
 
