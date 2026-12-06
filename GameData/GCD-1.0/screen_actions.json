@@ -142,7 +142,8 @@
       "server_preconditions": [
         "positive_maximum",
         "server_snapshot",
-        "respect_food_reserve"
+        "respect_food_reserve",
+        "active_roster_only"
       ],
       "error_codes": [
         "INVALID_QUANTITY",
@@ -175,7 +176,8 @@
         "owned",
         "not_evolving",
         "positive_quantity",
-        "food_available"
+        "food_available",
+        "active_roster"
       ],
       "error_codes": [
         "NOT_OWNED",
@@ -184,7 +186,8 @@
         "INSUFFICIENT_FOOD",
         "SESSION_REPLACED",
         "OFFLINE",
-        "REQUEST_CONFLICT"
+        "REQUEST_CONFLICT",
+        "DRAGON_PRESERVED"
       ],
       "confirmation_required": false,
       "pending_behavior": "disable action; show progress; retry with same request_id",
@@ -329,7 +332,7 @@
       "server_preconditions": [
         "owned_egg",
         "free_hatch_slot",
-        "dragon_capacity",
+        "owned_count_plus_pending_reservations_below_owned_cap",
         "valid_preview"
       ],
       "error_codes": [
@@ -343,7 +346,7 @@
       ],
       "confirmation_required": false,
       "pending_behavior": "disable action; show progress; retry with same request_id",
-      "result": "refresh authoritative state or navigate",
+      "result": "reserve ownership slot atomically with hatch job; active capacity not required",
       "offline_enabled": false,
       "request_id_required": true,
       "feature": "P1",
@@ -363,13 +366,12 @@
       "server_preconditions": [
         "owned_job",
         "job_ready",
-        "dragon_capacity",
+        "valid_reserved_owned_slot_honor_even_if_cap_decreased",
         "unclaimed"
       ],
       "error_codes": [
         "NOT_OWNED",
         "NOT_READY",
-        "DRAGON_CAP_FULL",
         "ALREADY_CLAIMED",
         "SESSION_REPLACED",
         "OFFLINE",
@@ -377,7 +379,7 @@
       ],
       "confirmation_required": false,
       "pending_behavior": "disable action; show progress; retry with same request_id",
-      "result": "refresh authoritative state or navigate",
+      "result": "claim once; activate if active slot free, otherwise preserve; report destination and updated counts",
       "offline_enabled": false,
       "request_id_required": true,
       "feature": "P1",
@@ -4832,6 +4834,49 @@
       "required_flag": "chat.group",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
       "contract_status": "payload_review_required"
+    },
+    {
+      "id": "UI_dragon_profile_roster_move",
+      "screen_id": "dragon_profile",
+      "action": "roster_move",
+      "label_vi": "Chuyển khu bảo tồn / Đưa ra đảo",
+      "target_view": "dragon_profile",
+      "endpoint": "dragon.roster_move",
+      "request_fields": [
+        "dragon_id",
+        "destination",
+        "swap_dragon_id?",
+        "expected_revision"
+      ],
+      "operation": "mutation",
+      "server_preconditions": [
+        "owned",
+        "idle",
+        "no_job_or_battle_reservation",
+        "active_cap",
+        "minimum_active_one",
+        "representative_active",
+        "per_dragon_move_cooldown",
+        "server_revision"
+      ],
+      "error_codes": [
+        "NOT_OWNED",
+        "DRAGON_BUSY",
+        "ACTIVE_ROSTER_FULL",
+        "ROSTER_MOVE_BLOCKED",
+        "ROSTER_MOVE_COOLDOWN",
+        "VERSION_MISMATCH",
+        "SESSION_REPLACED",
+        "OFFLINE",
+        "REQUEST_CONFLICT"
+      ],
+      "confirmation_required": false,
+      "pending_behavior": "wait authoritative receipt; retry same request_id",
+      "result": "atomic move or swap; preserve identity/stats; refresh counts and active scene delta",
+      "offline_enabled": false,
+      "request_id_required": true,
+      "feature": "P1",
+      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md"
     }
   ]
 }

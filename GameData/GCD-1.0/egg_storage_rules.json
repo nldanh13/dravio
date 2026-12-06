@@ -1,47 +1,53 @@
 {
- "schema_version": "1.0.0",
- "status": "baseline_proposal",
- "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
- "data": {
-  "source": "D07-Detail",
-  "base_slots": 6,
-  "slots_per_two_nest_levels": 1,
-  "max_slots": 26,
-  "specialization_add": [
-   4,
-   8
-  ],
-  "base_hatch_slots": 1,
-  "research_extra_slots": [
-   {
-    "tech_id": "ii-r-slot-ap-2",
-    "add": 1
-   },
-   {
-    "tech_id": "iv-r-slot-ap-3",
-    "add": 1
-   }
-  ],
-  "max_hatch_slots": 3,
-  "egg_never_expires": true,
-  "no_hatch_when_dragon_cap_full": true,
-  "no_breed_when_egg_storage_full": true,
-  "reserve_egg_slot_on_breed_start": true,
-  "overflow_earned_egg_to_pending_entitlement": true,
-  "egg_instance_fields": [
-   "egg_id",
-   "owner_id",
-   "species_id",
-   "genome_server_only",
-   "rarity",
-   "parent_ids",
-   "created_at",
-   "state",
-   "config_version"
-  ],
-  "proposal_fields": [
-   "reserve_egg_slot_on_breed_start",
-   "overflow_earned_egg_to_pending_entitlement"
-  ]
- }
+  "schema_version": "1.0.0",
+  "status": "baseline_proposal",
+  "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+  "data": {
+    "source": "D07-Detail",
+    "base_slots": 6,
+    "slots_per_two_nest_levels": 1,
+    "max_slots": 26,
+    "specialization_add": [
+      4,
+      8
+    ],
+    "base_hatch_slots": 1,
+    "research_extra_slots": [
+      {
+        "tech_id": "ii-r-slot-ap-2",
+        "add": 1
+      },
+      {
+        "tech_id": "iv-r-slot-ap-3",
+        "add": 1
+      }
+    ],
+    "max_hatch_slots": 3,
+    "egg_never_expires": true,
+    "no_hatch_when_dragon_cap_full": false,
+    "no_breed_when_egg_storage_full": true,
+    "reserve_egg_slot_on_breed_start": true,
+    "overflow_earned_egg_to_pending_entitlement": true,
+    "egg_instance_fields": [
+      "egg_id",
+      "owner_id",
+      "species_id",
+      "genome_server_only",
+      "rarity",
+      "parent_ids",
+      "created_at",
+      "state",
+      "config_version"
+    ],
+    "proposal_fields": [
+      "reserve_egg_slot_on_breed_start",
+      "overflow_earned_egg_to_pending_entitlement"
+    ],
+    "no_hatch_when_owned_cap_full": true,
+    "reserve_owned_slot_on_hatch_start": true,
+    "hatch_claim_honors_reserved_slot": true,
+    "hatch_destination": "active_if_free_else_preserved",
+    "active_cap_full_blocks_hatch": false,
+    "roster_policy_id": "ROSTER_V1"
+  }
 }

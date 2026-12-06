@@ -36,7 +36,7 @@
     {
       "path": "GameData/GCD-1.0/acceptance_cases.json",
       "role": "evidence",
-      "git_blob_sha": "6dca02041c72875e45f362f207b16b9c5383587d"
+      "git_blob_sha": "7b4e0313789ebe1c6963bf7b9454f1e7b4ac98f2"
     },
     {
       "path": "GameData/GCD-1.0/achievements.json",
@@ -96,7 +96,7 @@
     {
       "path": "GameData/GCD-1.0/biology_rules.json",
       "role": "baseline",
-      "git_blob_sha": "e44ba10d26397962785a920662dd310f7d39bf2f"
+      "git_blob_sha": "a236a88a4ab67b18ed1f053a9612f7781f61da9c"
     },
     {
       "path": "GameData/GCD-1.0/boss_profiles.json",
@@ -191,7 +191,7 @@
     {
       "path": "GameData/GCD-1.0/egg_storage_rules.json",
       "role": "baseline",
-      "git_blob_sha": "0c2c5e2904af93479080c01ff154adf0962fe2b8"
+      "git_blob_sha": "527beee3d5fd18eaf74b394138d6b1875b4bcde4"
     },
     {
       "path": "GameData/GCD-1.0/element_rules.json",
@@ -226,7 +226,7 @@
     {
       "path": "GameData/GCD-1.0/error_catalog.json",
       "role": "contract",
-      "git_blob_sha": "cc6dbd60e02f8d474a9ebf2c20e7ae6b36790155"
+      "git_blob_sha": "916fc1a7e22b22ed6d19a85fc0d665752dfb4b5e"
     },
     {
       "path": "GameData/GCD-1.0/event_catalog.json",
@@ -381,7 +381,7 @@
     {
       "path": "GameData/GCD-1.0/progression_rules.json",
       "role": "baseline",
-      "git_blob_sha": "444311ac62d6666e465f26213d8686c9eece80c0"
+      "git_blob_sha": "ef594e2cb4f9c3229435367fe4b89c30aae9e42e"
     },
     {
       "path": "GameData/GCD-1.0/pve_stages.json",
@@ -431,7 +431,7 @@
     {
       "path": "GameData/GCD-1.0/screen_actions.json",
       "role": "contract",
-      "git_blob_sha": "b554c3c1ea7defc4dbfa519ef2422fccf1f8a359"
+      "git_blob_sha": "c685673ed2fd164f6c2649e0e42809eabc736d9f"
     },
     {
       "path": "GameData/GCD-1.0/season_economy_acceptance.json",
@@ -541,7 +541,7 @@
     {
       "path": "GameData/GCD-1.0/ui_screens.json",
       "role": "contract",
-      "git_blob_sha": "5a559f2f064b27263e715ac713278771374e826b"
+      "git_blob_sha": "7179007a97708e674a2c9efbba449b3b9513720b"
     },
     {
       "path": "GameData/GCD-1.0/ux_action_additions.json",
@@ -727,5 +727,14 @@
     "simulation_db_io": false,
     "simulation_db_connection_held": false,
     "atomic_prepare_finalize": true
+  },
+  "dragon_roster_policy": {
+    "contract": "ROSTER_V1",
+    "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md",
+    "contract_path": "GameData/GCD-1.0/progression_rules.json",
+    "runtime_deployed": false,
+    "active_cap_source": "hq_levels.dragon_cap",
+    "owned_cap_source": "progression_rules.dragon_roster_policy.ownership_cap_by_hq",
+    "paid_capacity": false
   }
 }

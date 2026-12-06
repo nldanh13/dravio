@@ -46,13 +46,15 @@
         "skills",
         "genetics",
         "evolution",
-        "gear"
+        "gear",
+        "roster_move"
       ],
       "states": [
         "ready",
         "busy",
         "locked",
-        "insufficient"
+        "insufficient",
+        "preserved"
       ],
       "feature": "P1",
       "error_message_rule": "show reason + next valid action",
@@ -62,7 +64,8 @@
         "UI_dragon_profile_skills",
         "UI_dragon_profile_genetics",
         "UI_dragon_profile_evolution",
-        "UI_dragon_profile_gear"
+        "UI_dragon_profile_gear",
+        "UI_dragon_profile_roster_move"
       ]
     },
     {
