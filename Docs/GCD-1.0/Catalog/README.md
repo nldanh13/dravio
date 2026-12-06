@@ -10,3 +10,12 @@ Các bảng này được xuất từ catalog JSON ở cùng commit, giúp kiể
 - [Nhiệm vụ và thành tựu](06-QUESTS.md)
 
 [Phạm vi và các giới hạn](../CONTENT-DEPTH-1.4.md).
+
+## Bổ sung 1.5
+
+- [Thế giới và phòng thủ](07-WORLD-DEFENSE.md)
+- [Liên minh, chợ, skin, sự kiện](08-ALLIANCE-MARKET-EVENTS.md)
+- [Cốt truyện](09-STORY.md)
+- [210 hình thái](10-EVOLUTIONS.md)
+
+Danh mục rồng đã cập nhật 1.5. Các bảng 1.4 còn lại giữ lịch sử; nguồn nhận item bổ sung từ story/event/boss nằm trong item_flows.json. [Báo cáo 1.5](../DEPTH-1.5.md).

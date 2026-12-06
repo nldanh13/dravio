@@ -9,3 +9,7 @@ Dữ liệu [screen_actions](../../GameData/GCD-1.0/screen_actions.json), [error
 ## Consistency 1.3
 
 Thêm `gear_view` với 10 thao tác, 7 mã lỗi và 13 ca kiểm thử hồi quy. Các hành động khảm/nâng rarity thuộc P2; kiểm tra phía server, không chỉ UI. Tất cả 33 ca vẫn ở trạng thái specified_not_run. [Audit](../GCD-1.0/CONSISTENCY-1.3.md).
+
+## GSD 1.5
+
+30 màn, 103 thao tác, 59 lỗi, 42 ca acceptance chưa chạy. [Wireframe HTML](Dravio-Wireframes-1.5.html) tải file và mở trình duyệt; [tọa độ JSON](../../GameData/GCD-1.0/wireframes.json). Bố cục thô, chưa phải Unity.

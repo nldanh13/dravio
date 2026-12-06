@@ -6039,6 +6039,43 @@
       "survivors": 1
      }
     ]
+   },
+   "independent_regression": {
+    "passed": true,
+    "checks": [
+     {
+      "name": "24 unique POIs and 26 valid edges",
+      "pass": true
+     },
+     {
+      "name": "30 unique species stat sets",
+      "pass": true
+     },
+     {
+      "name": "210 unique form names",
+      "pass": true
+     },
+     {
+      "name": "25 unique story quests and all reward feature links",
+      "pass": true
+     },
+     {
+      "name": "30 UI screens and corresponding wireframes",
+      "pass": true
+     },
+     {
+      "name": "P2-P4 disabled and no deployment",
+      "pass": true
+     },
+     {
+      "name": "5 visual-only skins",
+      "pass": true
+     },
+     {
+      "name": "6 sequential alliance projects",
+      "pass": true
+     }
+    ]
    }
   }
  }
