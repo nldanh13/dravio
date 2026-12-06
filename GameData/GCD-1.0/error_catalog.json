@@ -1,361 +1,831 @@
 {
- "schema_version": "1.0.0",
- "status": "baseline_proposal",
- "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
- "data": [
-  {
-   "id": "NOT_OWNED",
-   "message_vi": "Không tìm thấy nội dung thuộc tài khoản.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "ITEM_MISSING",
-   "message_vi": "Không đủ vật phẩm.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "BUSY",
-   "message_vi": "Đang có công việc khác.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "DRAGON_BUSY",
-   "message_vi": "Rồng đang bận.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "INSUFFICIENT_FOOD",
-   "message_vi": "Không đủ thức ăn khả dụng.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "INSUFFICIENT",
-   "message_vi": "Không đủ tài nguyên.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "INVALID_QUANTITY",
-   "message_vi": "Số lượng không hợp lệ.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "PREVIEW_EXPIRED",
-   "message_vi": "Thông tin đã thay đổi, hãy xem lại.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_preview"
-  },
-  {
-   "id": "DRAGON_CAP_FULL",
-   "message_vi": "Đàn rồng đã đầy.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "HATCH_SLOT_FULL",
-   "message_vi": "Không còn ô ấp.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "NOT_READY",
-   "message_vi": "Chưa đủ điều kiện.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "ALREADY_CLAIMED",
-   "message_vi": "Đã nhận phần thưởng.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "PAIR_INVALID",
-   "message_vi": "Cặp bố mẹ không hợp lệ.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "AGE_LOCKED",
-   "message_vi": "Rồng chưa trưởng thành.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "KINSHIP_BLOCKED",
-   "message_vi": "Cặp này có quan hệ huyết thống gần.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "BIOLOGY_LOW",
-   "message_vi": "Rồng cần nghỉ ngơi hoặc chăm sóc.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "EGG_CAP_FULL",
-   "message_vi": "Kho trứng đã đầy.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "REQ_MISSING",
-   "message_vi": "Chưa đạt điều kiện.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "NO_EVOLUTION_ATTEMPT",
-   "message_vi": "Không còn lượt tiến hóa.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "FEATURE_LOCKED",
-   "message_vi": "Tính năng chưa mở.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "HQ_LOCKED",
-   "message_vi": "Cần nâng cấp nhà chính.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "CELL_OCCUPIED",
-   "message_vi": "Vị trí không hợp lệ hoặc đã có vật thể.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "NO_BUILDER",
-   "message_vi": "Không có thợ rảnh.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "LEVEL_INVALID",
-   "message_vi": "Cấp đích không hợp lệ.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "NOT_PRODUCER",
-   "message_vi": "Công trình không sản xuất tài nguyên.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "JOB_FINISHED",
-   "message_vi": "Công việc đã hoàn tất.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "ALREADY_LEARNED",
-   "message_vi": "Rồng đã học kỹ năng này.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "SKILL_CAP",
-   "message_vi": "Đã đạt giới hạn học.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "SKILL_NOT_LEARNED",
-   "message_vi": "Rồng chưa học kỹ năng.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "SLOT_CAP",
-   "message_vi": "Không đủ ô kỹ năng.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "DUPLICATE_SKILL",
-   "message_vi": "Kỹ năng bị trùng.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "TARGET_INVALID",
-   "message_vi": "Không thể sử dụng với mục tiêu này.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "STAGE_LOCKED",
-   "message_vi": "Màn chưa mở.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "LINEUP_INVALID",
-   "message_vi": "Đội hình không hợp lệ.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "DRAGON_INELIGIBLE",
-   "message_vi": "Có rồng chưa đủ điều kiện tham chiến.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "TACTICS_INVALID",
-   "message_vi": "Chiến thuật không hợp lệ.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "VERSION_MISMATCH",
-   "message_vi": "Dữ liệu đã cập nhật; hãy đồng bộ lại.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "SLOT_BUSY",
-   "message_vi": "Ô đang hoạt động.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "QUEUE_FULL",
-   "message_vi": "Hàng chờ đã đầy.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "PREREQ_MISSING",
-   "message_vi": "Thiếu công nghệ tiên quyết.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "SESSION_REPLACED",
-   "message_vi": "Tài khoản đang được sử dụng ở thiết bị khác.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "return_login"
-  },
-  {
-   "id": "OFFLINE",
-   "message_vi": "Mất kết nối. Thử lại khi có mạng.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "retry_same_request"
-  },
-  {
-   "id": "REQUEST_CONFLICT",
-   "message_vi": "Yêu cầu trùng mã nhưng khác nội dung.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "GEAR_INCOMPATIBLE",
-   "message_vi": "Trang bị không tương thích với rồng hoặc ô.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "GEAR_ALREADY_EQUIPPED",
-   "message_vi": "Trang bị đang được rồng khác sử dụng.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "GEAR_NOT_EQUIPPED",
-   "message_vi": "Ô này chưa có trang bị.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "SOCKET_CAP",
-   "message_vi": "Không đủ ô khảm hợp lệ.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "SOCKET_OCCUPIED",
-   "message_vi": "Ô khảm đã có ngọc.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "SOCKET_EMPTY",
-   "message_vi": "Ô khảm chưa có ngọc.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "GEAR_RECIPE_INVALID",
-   "message_vi": "Ba trang bị hoặc đầu ra nâng độ hiếm không hợp lệ.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "ROUTE_BLOCKED",
-   "message_vi": "Tuyến đường không hợp lệ.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "NODE_OCCUPIED",
-   "message_vi": "Điểm tài nguyên đang có đoàn khác.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "SHIELD_ACTIVE",
-   "message_vi": "Đảo đang được bảo vệ.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "RAID_CAP",
-   "message_vi": "Đã đạt giới hạn đột kích.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "MARKET_BLOCKED",
-   "message_vi": "Lô hàng không còn đủ số lượng.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "PRICE_CHANGED",
-   "message_vi": "Giá hoặc số lượng thay đổi.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "ROLE_FORBIDDEN",
-   "message_vi": "Vai trò không có quyền.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "REGION_LOCKED",
-   "message_vi": "Tính năng chưa khả dụng ở khu vực.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  },
-  {
-   "id": "ASSET_NOT_READY",
-   "message_vi": "Tài sản đồ họa chưa tải xong.",
-   "no_side_effect_on_rejection": true,
-   "recovery": "refresh_state_show_requirement"
-  }
- ]
+  "schema_version": "1.0.0",
+  "status": "baseline_proposal",
+  "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+  "data": [
+    {
+      "id": "NOT_OWNED",
+      "message_vi": "Không tìm thấy nội dung thuộc tài khoản.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "ITEM_MISSING",
+      "message_vi": "Không đủ vật phẩm.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "BUSY",
+      "message_vi": "Đang có công việc khác.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "DRAGON_BUSY",
+      "message_vi": "Rồng đang bận.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "INSUFFICIENT_FOOD",
+      "message_vi": "Không đủ thức ăn khả dụng.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "INSUFFICIENT",
+      "message_vi": "Không đủ tài nguyên.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "INVALID_QUANTITY",
+      "message_vi": "Số lượng không hợp lệ.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "PREVIEW_EXPIRED",
+      "message_vi": "Thông tin đã thay đổi, hãy xem lại.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_preview"
+    },
+    {
+      "id": "DRAGON_CAP_FULL",
+      "message_vi": "Đàn rồng đã đầy.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "HATCH_SLOT_FULL",
+      "message_vi": "Không còn ô ấp.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "NOT_READY",
+      "message_vi": "Chưa đủ điều kiện.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "ALREADY_CLAIMED",
+      "message_vi": "Đã nhận phần thưởng.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "PAIR_INVALID",
+      "message_vi": "Cặp bố mẹ không hợp lệ.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "AGE_LOCKED",
+      "message_vi": "Rồng chưa trưởng thành.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "KINSHIP_BLOCKED",
+      "message_vi": "Cặp này có quan hệ huyết thống gần.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "BIOLOGY_LOW",
+      "message_vi": "Rồng cần nghỉ ngơi hoặc chăm sóc.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "EGG_CAP_FULL",
+      "message_vi": "Kho trứng đã đầy.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "REQ_MISSING",
+      "message_vi": "Chưa đạt điều kiện.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "NO_EVOLUTION_ATTEMPT",
+      "message_vi": "Không còn lượt tiến hóa.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "FEATURE_LOCKED",
+      "message_vi": "Tính năng chưa mở.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "HQ_LOCKED",
+      "message_vi": "Cần nâng cấp nhà chính.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "CELL_OCCUPIED",
+      "message_vi": "Vị trí không hợp lệ hoặc đã có vật thể.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "NO_BUILDER",
+      "message_vi": "Không có thợ rảnh.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "LEVEL_INVALID",
+      "message_vi": "Cấp đích không hợp lệ.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "NOT_PRODUCER",
+      "message_vi": "Công trình không sản xuất tài nguyên.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "JOB_FINISHED",
+      "message_vi": "Công việc đã hoàn tất.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "ALREADY_LEARNED",
+      "message_vi": "Rồng đã học kỹ năng này.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "SKILL_CAP",
+      "message_vi": "Đã đạt giới hạn học.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "SKILL_NOT_LEARNED",
+      "message_vi": "Rồng chưa học kỹ năng.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "SLOT_CAP",
+      "message_vi": "Không đủ ô kỹ năng.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "DUPLICATE_SKILL",
+      "message_vi": "Kỹ năng bị trùng.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "TARGET_INVALID",
+      "message_vi": "Không thể sử dụng với mục tiêu này.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "STAGE_LOCKED",
+      "message_vi": "Màn chưa mở.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "LINEUP_INVALID",
+      "message_vi": "Đội hình không hợp lệ.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "DRAGON_INELIGIBLE",
+      "message_vi": "Có rồng chưa đủ điều kiện tham chiến.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "TACTICS_INVALID",
+      "message_vi": "Chiến thuật không hợp lệ.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "VERSION_MISMATCH",
+      "message_vi": "Dữ liệu đã cập nhật; hãy đồng bộ lại.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "SLOT_BUSY",
+      "message_vi": "Ô đang hoạt động.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "QUEUE_FULL",
+      "message_vi": "Hàng chờ đã đầy.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "PREREQ_MISSING",
+      "message_vi": "Thiếu công nghệ tiên quyết.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "SESSION_REPLACED",
+      "message_vi": "Tài khoản đang được sử dụng ở thiết bị khác.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "return_login"
+    },
+    {
+      "id": "OFFLINE",
+      "message_vi": "Mất kết nối. Thử lại khi có mạng.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "retry_same_request"
+    },
+    {
+      "id": "REQUEST_CONFLICT",
+      "message_vi": "Yêu cầu trùng mã nhưng khác nội dung.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "GEAR_INCOMPATIBLE",
+      "message_vi": "Trang bị không tương thích với rồng hoặc ô.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "GEAR_ALREADY_EQUIPPED",
+      "message_vi": "Trang bị đang được rồng khác sử dụng.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "GEAR_NOT_EQUIPPED",
+      "message_vi": "Ô này chưa có trang bị.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "SOCKET_CAP",
+      "message_vi": "Không đủ ô khảm hợp lệ.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "SOCKET_OCCUPIED",
+      "message_vi": "Ô khảm đã có ngọc.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "SOCKET_EMPTY",
+      "message_vi": "Ô khảm chưa có ngọc.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "GEAR_RECIPE_INVALID",
+      "message_vi": "Ba trang bị hoặc đầu ra nâng độ hiếm không hợp lệ.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "ROUTE_BLOCKED",
+      "message_vi": "Tuyến đường không hợp lệ.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "NODE_OCCUPIED",
+      "message_vi": "Điểm tài nguyên đang có đoàn khác.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "SHIELD_ACTIVE",
+      "message_vi": "Đảo đang được bảo vệ.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "RAID_CAP",
+      "message_vi": "Đã đạt giới hạn đột kích.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "MARKET_BLOCKED",
+      "message_vi": "Lô hàng không còn đủ số lượng.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "PRICE_CHANGED",
+      "message_vi": "Giá hoặc số lượng thay đổi.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "ROLE_FORBIDDEN",
+      "message_vi": "Vai trò không có quyền.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "REGION_LOCKED",
+      "message_vi": "Tính năng chưa khả dụng ở khu vực.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "ASSET_NOT_READY",
+      "message_vi": "Tài sản đồ họa chưa tải xong.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement"
+    },
+    {
+      "id": "ALLIANCE_ROLE_REQUIRED",
+      "message_vi": "Bạn không có quyền thực hiện thao tác liên minh này.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_BLOCKED_CONTENT",
+      "message_vi": "Không gửi: {category}.",
+      "recovery": "`mark_message_blocked`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_BLOCK_LIMIT",
+      "message_vi": "Danh sách chặn đã đầy (200).",
+      "recovery": "`open_screen:chat_blocklist`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_DELETE_WINDOW_PASSED",
+      "message_vi": "Chỉ xóa được trong 2 phút sau khi gửi.",
+      "recovery": "`toast`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_DISABLED",
+      "message_vi": "Trò chuyện đang tạm tắt.",
+      "recovery": "`hide_feature`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_DM_NOT_ALLOWED",
+      "message_vi": "Không thể mở hoặc gửi tin nhắn riêng.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_DUPLICATE",
+      "message_vi": "Bạn vừa gửi tin này rồi.",
+      "recovery": "`toast`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_EMPTY",
+      "message_vi": "Tin trống.",
+      "recovery": "`inline`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_FREE_TEXT_RESTRICTED",
+      "message_vi": "Bạn chỉ dùng được tin nhắn nhanh.",
+      "recovery": "`show_quick_chat`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_MOD_DAILY_LIMIT",
+      "message_vi": "Hôm nay bạn đã dùng hết lượt cấm chat.",
+      "recovery": "`toast`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_MOD_TARGET_ROLE",
+      "message_vi": "Bạn không quản trị được người này.",
+      "recovery": "`toast`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_MUTED",
+      "message_vi": "Bạn bị cấm chat đến {ends_at}.",
+      "recovery": "`show_muted_bar`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_NOT_MEMBER",
+      "message_vi": "Bạn không còn ở kênh này.",
+      "recovery": "`refresh_state` → về danh sách",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_PIN_LIMIT",
+      "message_vi": "Chỉ ghim được 3 hội thoại.",
+      "recovery": "`toast`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_RATE_LIMIT",
+      "message_vi": "Gửi chậm lại một chút.",
+      "recovery": "`cooldown:{retry_after_ms}` (không toast)",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_READ_ONLY",
+      "message_vi": "Kênh này chỉ đọc.",
+      "recovery": "`inline`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_RECRUIT_COOLDOWN",
+      "message_vi": "Liên minh đã đăng tuyển ở phòng này. Đăng lại sau {giờ}.",
+      "recovery": "`toast`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_REPORT_DUPLICATE",
+      "message_vi": "Bạn đã báo cáo tin này.",
+      "recovery": "`toast`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_REPORT_LIMIT",
+      "message_vi": "Bạn đã gửi nhiều báo cáo. Thử lại sau.",
+      "recovery": "`toast`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_ROOM_BUSY",
+      "message_vi": "Phòng đang đông, thử lại sau ít giây.",
+      "recovery": "`cooldown:3000`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_ROOM_FULL",
+      "message_vi": "Phòng đã đầy.",
+      "recovery": "`refresh_rooms`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_ROOM_SWITCH_LIMIT",
+      "message_vi": "Bạn đổi phòng nhiều quá. Thử lại sau.",
+      "recovery": "`toast`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_RULES_NOT_ACCEPTED",
+      "message_vi": "Đọc quy tắc để bắt đầu trò chuyện.",
+      "recovery": "`open_screen:chat_rules`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_SETTING_LOCKED",
+      "message_vi": "Cài đặt này cố định với tài khoản dưới 18 tuổi.",
+      "recovery": "`inline`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_TOO_LONG",
+      "message_vi": "Tin dài quá {n} ký tự.",
+      "recovery": "`inline`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CHAT_WORLD_LOCKED",
+      "message_vi": "Bạn gửi được ở kênh Thế giới từ Nhà chính 6.",
+      "recovery": "`inline` (câu theo điều kiện thiếu)",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "CODE_ROTATE_COOLDOWN",
+      "message_vi": "Chưa thể đổi mã người chơi. Thử lại sau.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "FRIEND_ALREADY",
+      "message_vi": "Hai người đã là bạn bè.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "FRIEND_CODE_NOT_FOUND",
+      "message_vi": "Không tìm thấy mã người chơi khả dụng.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "FRIEND_COOLDOWN",
+      "message_vi": "Chưa thể gửi lại lời mời.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "FRIEND_LIMIT",
+      "message_vi": "Không thể kết bạn vì danh sách bạn đã đầy.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "FRIEND_NOT_ALLOWED",
+      "message_vi": "Không thể gửi lời mời này.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "FRIEND_PIN_LIMIT",
+      "message_vi": "Đã đạt giới hạn ghim bạn bè.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "FRIEND_REQUEST_GONE",
+      "message_vi": "Lời mời không còn hiệu lực.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "FRIEND_REQUEST_LIMIT",
+      "message_vi": "Đã đạt giới hạn lời mời. Thử lại sau.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "FRIEND_REQUEST_PENDING",
+      "message_vi": "Đã có lời mời đang chờ.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "FRIEND_SELF",
+      "message_vi": "Không thể kết bạn với chính mình.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "GROUP_FULL",
+      "message_vi": "Nhóm đã đầy.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "GROUP_LIMIT",
+      "message_vi": "Đã đạt giới hạn nhóm.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "GROUP_MINOR_RULE",
+      "message_vi": "Không thể tham gia nhóm theo quy tắc an toàn.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "GROUP_NOT_FRIEND",
+      "message_vi": "Không thể mời người chơi này vào nhóm.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "GROUP_OWNER_MUST_TRANSFER",
+      "message_vi": "Hãy chuyển quyền chủ nhóm trước khi rời.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "GROUP_ROLE_REQUIRED",
+      "message_vi": "Bạn không có quyền thực hiện thao tác này.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "GROUP_SIZE",
+      "message_vi": "Số thành viên không hợp lệ.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "GROUP_TOO_SMALL",
+      "message_vi": "Nhóm cần ít nhất 3 người.",
+      "recovery": "`inline`",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "NAME_REJECTED",
+      "message_vi": "Tên không phù hợp quy tắc đặt tên.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "PLAYTIME_LIMIT",
+      "message_vi": "Đã hết thời gian chơi được phép.",
+      "recovery": "inline",
+      "no_side_effect_on_rejection": true,
+      "feature": "P3",
+      "status": "specified_not_implemented",
+      "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    }
+  ]
 }

@@ -104,3 +104,10 @@ Promotion: đề xuất rõ nguồn/ID → quyết định người dùng → ch
 ## 6. Chưa giải quyết
 
 DIR09–12: tiêu đề vòng 2 nói người dùng duyệt theo đề xuất nhưng bảng đầu ghi đề xuất, CA06 và release_profiles đặt false. Giữ false, cần quyết định promotion rõ. GCD1.6–1.10 chưa chọn bật; trị thương tức thời vs clinic, enhancement era vs rarity, NPC food vs D11.45, item supply chưa chốt production. Chưa audit từng điều khoản 24 nhóm, chưa full economy simulator, runtime, playtest, security/load/legal gates. Manifest chỉ ngăn đọc/trộn nhầm và kiểm drift, không chứng minh balance.
+
+
+## 7. Đồng bộ phạm vi UI/animation/chat/map
+
+- UI: 70 mã UX (50 P1) + 11 chat = 81 mã, 41 GSD + 40 UX extension; 30 wireframe JSON là tập con, 79 ảnh UX và 23 ảnh chat. 47 mã lỗi và 54 endpoint chat đăng ký trong GSD, P3 tắt; tất cả payload chat có `payload_review_required`, không code từ request_fields rỗng.
+- Animation: 10 rig, 25 định nghĩa clip cơ sở, 78 brief dẫn xuất theo họ, 49 clip keyframe mở rộng; không nhân chồng hay coi là asset hoàn thành.
+- Bản đồ P2 mở HQ3, không cần BLD_015 (HQ5); `mission_rules.entry_hq=3`, `require_bench_building=false`, `enabled=false`. Số ô theo HQ; không suy diễn buff/slot cho công trình. Kiểm gate server/deep link; P2 vẫn tắt.

@@ -226,7 +226,7 @@
     {
       "path": "GameData/GCD-1.0/error_catalog.json",
       "role": "contract",
-      "git_blob_sha": "b824f164dd702642b80bb53df049785d03089c80"
+      "git_blob_sha": "ec6501b4c9711de800fd9e87c5dccdebeb1da5ee"
     },
     {
       "path": "GameData/GCD-1.0/event_catalog.json",
@@ -431,7 +431,7 @@
     {
       "path": "GameData/GCD-1.0/screen_actions.json",
       "role": "contract",
-      "git_blob_sha": "ef39864ef761b722777ae3800a4b67b5f3d59782"
+      "git_blob_sha": "77032b58cf5cca4d6e986877e99c6dc644387faf"
     },
     {
       "path": "GameData/GCD-1.0/season_economy_acceptance.json",
@@ -541,7 +541,7 @@
     {
       "path": "GameData/GCD-1.0/ui_screens.json",
       "role": "contract",
-      "git_blob_sha": "6f9b5589fca1ef5c61771addaf0cc94074705e43"
+      "git_blob_sha": "5a559f2f064b27263e715ac713278771374e826b"
     },
     {
       "path": "GameData/GCD-1.0/ux_action_additions.json",

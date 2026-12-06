@@ -18,11 +18,11 @@
 | 10 | [Đặc tả sâu từng màn](screens/README.md) | Mỗi màn một file: bố cục có kích thước, mọi trạng thái, câu chữ, chuyển động, trường hợp biên, tiêu chí chấp nhận; 55 thao tác và 40 mã màn mới cần thêm vào GSD (gồm 5 màn xem người chơi khác); 9 điểm lệch đã chốt |
 | 10b | [UX10 — Camera và khung hình 2.5D](UX10-Camera-2.5D.md) | Giữ rồng 3D, camera cố định góc 2.5D cho đảo, trận, hồ sơ; ảnh chụp/xuất sẵn cho chân dung và bản đồ; chống giật và rồng ở xa đổi sang ảnh |
 | 11 | [Bàn giao lập trình UI](handoff/README.md) | Khung nào dùng mẫu nào và cây node; 6 nguồn dữ liệu, kho client, bootstrap/delta/biên nhận; bảng gắn dữ liệu cho từng phần tử của mọi màn P1 (nguồn, định dạng, khi nào cập nhật, khi rỗng); cổng cờ P2–P4; định dạng, bản địa hóa, asset, analytics, lỗi, mất mạng, kiểm thử |
-| — | [Wireframe tĩnh](wireframes/README.md) | 70 hình khung 1920 × 1080: cả 50 màn, mọi tab, các kho và hộp thoại |
+| — | [Wireframe tĩnh](wireframes/README.md) | 79 hình khung 1920 × 1080; 70 mã UX, trong đó 50 mã P1; 23 hình chat riêng |
 
 ## Nguồn đúng khi lệch nhau
 
-Theo thứ tự ưu tiên chung trong [README GDD](../README.md): DIR > Consistency 1.3 > IMP > D-spec > Detail/GameData. Trong phạm vi UI:
+Đọc [CURRENT](../../CURRENT.md) và manifest trước; không tự ghép luật theo tài liệu cũ. Trong phạm vi UI:
 
 1. [D21-Interface.md](../03-Tech/D21-Interface.md) (50 quyết định) và [D21-Interface-Detail.md](../03-Tech/D21-Interface-Detail.md) (con số đo được) là nguồn luật.
 2. `GameData/GCD-1.0/ui_screens.json`, `screen_actions.json`, `error_catalog.json`, `ux_specs.json` là hợp đồng dữ liệu. Bộ 06 dùng đúng mã màn (`island`, `dragon_profile`…), mã thao tác (`UI_*`) và mã lỗi trong các file này.

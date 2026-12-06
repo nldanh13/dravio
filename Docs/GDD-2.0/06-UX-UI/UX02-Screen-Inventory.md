@@ -118,6 +118,11 @@ Module tùy chọn không có màn riêng: **trị thương** (trong S32), **ph�
 
 ## 8. Đối chiếu với GSD
 
-Cả 30 màn của `ui_screens.json` (GSD 1.5) đều có đặc tả: 20 màn P1 (`island`, `dragon_profile`, `hatch`, `breed`, `evolve`, `building`, `skills`, `bag`, `pve`, `quest`, `settings`, `codex`, `gear_view`, `resource_ledger`, `genetics_view`, `account_view`, `pve_result`, `story`, `mail`, `craft`) và 10 màn P2–P4 (`research`, `world_map`, `expedition`, `defense`, `raid`, `alliance`, `market`, `breed_contract`, `skin_gallery`, `events`). Cả 103 thao tác trong `screen_actions.json` nằm trong bảng thao tác của màn tương ứng ở UX03.
+30 màn gốc GSD 1.5 (tập con của `ui_screens.json`) đều có đặc tả: 20 màn P1 (`island`, `dragon_profile`, `hatch`, `breed`, `evolve`, `building`, `skills`, `bag`, `pve`, `quest`, `settings`, `codex`, `gear_view`, `resource_ledger`, `genetics_view`, `account_view`, `pve_result`, `story`, `mail`, `craft`) và 10 màn P2–P4 (`research`, `world_map`, `expedition`, `defense`, `raid`, `alliance`, `market`, `breed_contract`, `skin_gallery`, `events`). 103 thao tác gốc GSD 1.5 trong `screen_actions.json` nằm trong bảng thao tác của màn tương ứng ở UX03.
 
 Tổng bản phát hành đầu: **50 màn và hộp thoại** (S01–S63): 20 mã có trong `ui_screens.json` và 30 mã do bộ 06 thêm. Mã mới và thao tác mới ở dạng máy đọc trong `GameData/GCD-1.0/ux_action_additions.json`.
+
+
+## 9. Đồng bộ chat và tổng danh mục
+
+70 mã UX (69 hàng, S82 có hai mã), 50 mã P1. Chat bổ sung 11 mã riêng (P3a/b tắt); tổng 81 mã = 41 trong `ui_screens.json` + 40 trong `ux_action_additions.json`, không trùng. 23 khung CW là trạng thái/tab, không phải 23 mã màn. 30 wireframe JSON GSD là tập con lịch sử. Xem [Chat](../08-Chat/README.md).

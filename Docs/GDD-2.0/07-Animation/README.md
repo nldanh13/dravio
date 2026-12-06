@@ -35,3 +35,8 @@ Toàn bộ phương án kỹ thuật (kiểu rig, Animator, giảm tần số, n
 | AN.Q1 | Thêm 3 rig địch (côn trùng nhiều chân, golem, linh thể) hay chỉ dùng lại rig rồng | **Đã chốt 2026-12-06: thêm 3 rig** (Duy Anh chọn) |
 | AN.Q2 | Làm 3 clip mở rộng (vui, mệt, chiến thắng) trong P1 hay để sau | **Đã chốt: làm trong P1** ([AN09](AN09-Research-Decisions.md)) |
 | AN.Q3 | Dực long bay, Hải long bơi trên đảo | **Đã chốt: bản đầu chỉ đi bộ; bay/bơi sau P1** ([AN09](AN09-Research-Decisions.md)) |
+
+
+## Đếm phạm vi sản xuất
+
+10 rig (6 rồng, 3 địch, 1 người); `animation_specs.json` có 25 định nghĩa clip cơ sở; `animation_clip_specs.json` có 78 brief dẫn xuất theo họ (13 × 6); `animation_keyframes.json` có 49 clip keyframe mở rộng (20 AN11 + 29 AN12). Không cộng brief dẫn xuất thành clip mới hoặc nhân tất cả clip với tất cả rig. Backlog theo phase và rig tương thích; chưa có asset runtime.
