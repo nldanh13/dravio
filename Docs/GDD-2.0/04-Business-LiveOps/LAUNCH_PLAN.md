@@ -1,30 +1,31 @@
 # Kế hoạch phát hành
 
-**Trạng thái:** đề xuất, cần duyệt. Gắn với gate trong D24 và [KPI](../03-Tech/KPI_ANALYTICS.md). Bối cảnh thị trường và nguồn ở tài liệu nghiên cứu [Những mảng một doanh nghiệp game cần ngoài GDD](https://claude.ai/artifact/4QYLBHtw4fLib8Pd3JXbd1).
+**Trạng thái:** đề xuất, cần duyệt. Alpha ưu tiên tìm lỗi và hiểu trải nghiệm với một nhóm nhỏ. Quyết định mở thị trường, pháp lý, cửa hàng và thanh toán được xem xét riêng. Xem [KPI](../03-Tech/KPI_ANALYTICS.md) và [đề xuất P1](../00-Product/P1-EXPERIENCE-REVIEW.md).
 
 ## 1. Quyết định cần chốt trước
 | Câu hỏi | Lựa chọn | Đề xuất |
 |---|---|---|
-| Thị trường đầu tiên | (A) Quốc tế trước, chặn Việt Nam; (B) Việt Nam trước; (C) Cả hai | **A**: tránh thủ tục giấy phép trước khi game được kiểm chứng; Việt Nam sau khi có pháp nhân và hạ tầng dữ liệu trong nước ([pháp lý](LEGAL_COMPLIANCE.md)) |
-| Ngôn ngữ ra mắt | Tiếng Anh, tiếng Việt | Cả hai đã có key (D21.41); A thì tiếng Anh là chính |
-| Tài khoản Google Play | Cá nhân hay tổ chức | Tổ chức: không bị yêu cầu 12 người thử × 14 ngày, uy tín hơn |
+| Thị trường đầu tiên | Quốc tế trước, Việt Nam trước hoặc song song | Đánh giá pháp lý, sức hỗ trợ và dữ liệu thị trường trước khi chọn. Nếu thử quốc tế trước, chỉ mở những nước đã duyệt. [Hồ sơ pháp lý](LEGAL_COMPLIANCE.md) |
+| Ngôn ngữ ra mắt | Tiếng Anh, tiếng Việt | Nếu chọn quốc tế trước, biên tập tiếng Anh làm bản tham chiếu cho tên loài, UI copy, lore và ASO. Giữ vi/en theo [L10N](LOCALIZATION-MULTILINGUAL.md). |
+| Tài khoản Google Play | Cá nhân hay tổ chức | Xác minh điều kiện Play Console cho loại tài khoản thực tế trước khi lập lịch thử kín. |
 
 ## 2. Các giai đoạn
 | Giai đoạn | Phạm vi | Người chơi | Thời lượng | Điều kiện đi tiếp |
 |---|---|---|---|---|
 | Thử nội bộ | P0 + phần đầu P1 | Đội và bạn bè, 10–20 người | 2–4 tuần | Không lỗi chặn, không mất dữ liệu |
-| Alpha (thử kín Google Play) | P0 + P1 + PvE | 100–300 người từ Discord | 4–6 tuần | Gate Alpha → beta (KPI §5) |
-| Beta (thử mở) | Như alpha, đã sửa; sandbox IAP, không tiền thật | 1.000–5.000 người | 4–8 tuần | Gate Beta → soft launch |
+| Alpha khám phá (thử kín) | P0 + P1 + PvE | 30–50 người đúng nhóm mục tiêu, chia lứa nhỏ | 4–6 tuần dự kiến | Sửa lỗi chặn và xác định vấn đề trải nghiệm. Mở rộng cohort sau khi xử lý lỗi chính để đánh giá gate Alpha → Beta theo KPI §5. |
+| Beta (thử mở) | Bản Alpha đã sửa, IAP sandbox | Mở theo lứa dựa trên sức hỗ trợ và gate KPI | 4–8 tuần dự kiến | Gate Beta → soft launch |
 | Soft launch | Bản ra mắt; IAP mỹ phẩm chỉ khi qua gate riêng | 1–2 nước thử, có quảng cáo nhỏ | 2–3 tháng | Gate Soft launch → toàn cầu |
 | Ra mắt toàn cầu | Bản ra mắt | Các nước mục tiêu | — | — |
 
-**Nước thử:** chọn theo hành vi người chơi giống thị trường đích chứ không mặc định Canada hay Úc. Với game midcore, các chuyên gia thường gợi ý Thổ Nhĩ Kỳ hoặc Brazil (PocketGamer.biz, 01/2026). Philippines phù hợp nếu dùng quảng cáo có thưởng. Tránh ra mắt toàn cầu vào quý 4.
+**Nước thử** được chọn theo độ phù hợp với nhóm mục tiêu, khả năng hỗ trợ ngôn ngữ, chi phí tuyển và yêu cầu phát hành đã xác minh.
 
-## 3. Cộng đồng trước ra mắt
-- Discord: kênh thông báo, góp ý, báo lỗi, khoe rồng; quy tắc ứng xử ([hỗ trợ](SUPPORT_COMMUNITY.md)).
-- Video ngắn (TikTok, YouTube Shorts, Reels) 2–3 lần mỗi tuần: nở trứng, lai ra rồng lạ, tiến hóa, đảo về đêm. Đây là các khoảnh khắc dễ chia sẻ nhất của Dravio.
-- Nhật ký phát triển mỗi 2 tuần.
-- Mục tiêu: 500 thành viên Discord trước alpha, 3.000 trước beta (đề xuất).
+## 3. Tuyển và hỗ trợ người chơi Alpha
+
+- Tuyển người thích sưu tầm rồng và xây căn cứ qua cộng đồng phù hợp, tuân thủ nội quy từng nhóm. Mời theo lứa để đủ thời gian quan sát, phản hồi và sửa lỗi.
+- Dùng một kênh thông báo/phản hồi và mẫu báo lỗi. Discord là một lựa chọn nếu có sức hỗ trợ. [Hướng dẫn hỗ trợ](SUPPORT_COMMUNITY.md)
+- Khi có đoạn gameplay thật, chọn một cảnh nở trứng, lai, tiến hóa hoặc PvE để đăng cùng lời mời thử. Đánh giá theo số người đúng nhóm mục tiêu nhận lời và phản hồi sử dụng được.
+- Tổng hợp câu hỏi, lỗi và clip có đồng ý sau mỗi lứa. Đợt 30–50 người dùng để tìm vấn đề; gate chuyển Beta giữ cỡ mẫu và KPI hiện hành.
 
 ## 4. Trang cửa hàng (ASO)
 - **Tên:** "Dravio: Dragon Island" (đề xuất; tra trùng trước).

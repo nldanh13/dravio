@@ -8,5 +8,6 @@
 | [Tóm tắt một trang](ONE_PAGER.md) | Tóm tắt từ GDD |
 | [Người chơi mục tiêu, đối thủ, điểm khác biệt](AUDIENCE_COMPETITORS.md) | Đề xuất, cần duyệt |
 | [Bảng thuật ngữ Việt–Anh–ID](GLOSSARY.md) | Đề xuất, cần duyệt |
+| [Trải nghiệm P1 và chuẩn bị Alpha](P1-EXPERIENCE-REVIEW.md) | Đề xuất, cần duyệt |
 
 Tầm nhìn và trụ cột gốc: [MASTER_GDD.md §1](../MASTER_GDD.md).
