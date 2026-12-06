@@ -59,7 +59,7 @@ flowchart LR
   TODO -->|dòng| DP & BP & HT[hatch] & PVE & Q
   DL --> DP
   DP --> SK[skills] & GE[genetics_view] & EV[evolve] & GV[gear_view] & BR[breed]
-  BP -->|Tổ ấp| HT
+  BP -->|Tổ rồng| HT
   BP -->|Học viện P2| RS[research]
   BC --> PLC[placement: Chế độ đặt]
   PVE --> PREP[pve_prep] --> BTL[battle_replay] --> RES[pve_result]

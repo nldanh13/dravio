@@ -127,7 +127,7 @@ Mỗi thành phần có: kích thước, biến thể, trạng thái, luật. Tr
 48 dp, biểu tượng 24–32 dp. Luôn có nhãn trợ năng; nhãn chữ hiện khi chạm giữ.
 
 ### C-03 Ô tài nguyên HUD
-Biểu tượng 32 dp + số `type.number`. Rút gọn: < 10.000 hiện đủ có dấu chấm nhóm theo locale; ≥ 10.000 → "12,4K"; ≥ 1.000.000 → "1,2M". Đầy kho: số chuyển `color.state.warning` + biểu tượng "đầy".
+Biểu tượng 32 dp + số `type.number`. Rút gọn: < 10.000 hiện đủ có dấu chấm nhóm theo locale; ≥ 10.000 → "12,4K"; ≥ 1.000.000 → "1,2M". Không đổi màu hay thêm cảnh báo khi vượt ngưỡng bảo vệ (D11.47).
 
 ### C-04 Avatar
 64 dp tròn, vòng XP quanh viền, chip cấp ở góc.
