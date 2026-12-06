@@ -2436,9 +2436,478 @@
     "Quest thresholds retained; event semantics revised, especially complete level rather than half-step, requires economy review.",
     "World map P2 not completed; local regions only.",
     "Phenotype outputs and biological gene coefficients are proposed and not measured or rendered; full genotype simulation not run.",
-    "Item flows reflect catalog-defined reward and recipe edges, not all feature-dependent reachability. P2 blueprint and material sinks now defined; reachability still not simulated."
+    "Item flows reflect catalog-defined reward and recipe edges, not all feature-dependent reachability. P2 blueprint and material sinks now defined; reachability still not simulated.",
+    "Basic-attack proxy rerun with revised stats and formations; not a win-rate prediction. New mechanics are not executed by proxy."
    ],
-   "open_item_sinks": []
+   "open_item_sinks": [],
+   "combat_diagnostic": {
+    "model": "same previous 2s simultaneous basic attacks proxy; no skills, new enemy attack cadence, phases, range, movement, gear, crit or RNG",
+    "scenarios": 60,
+    "wins": 48,
+    "in_target": 29,
+    "stages": [
+     {
+      "stage": "PVE_001",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 28,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 32,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 20,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_002",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 14,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 14,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 10,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_003",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 10,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 12,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 8,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_004",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 42,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 60,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 32,
+        "win": false,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "stage": "PVE_005",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 34,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 22,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_006",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 14,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 14,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 10,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_007",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 26,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 22,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 20,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_008",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 36,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 44,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 32,
+        "win": false,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "stage": "PVE_009",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 18,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 14,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 10,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_010",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 22,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 18,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 16,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_011",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 32,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 22,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_012",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 48,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 74,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 52,
+        "win": false,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "stage": "PVE_013",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 32,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 26,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 22,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_014",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 20,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 18,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 14,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_015",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 24,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 22,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 18,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_016",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 54,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 60,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 74,
+        "win": true,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "stage": "PVE_017",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 40,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 28,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_018",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 44,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "stage": "PVE_019",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 46,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "stage": "PVE_020",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 48,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 52,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 40,
+        "win": false,
+        "in_target": true
+       }
+      ]
+     }
+    ]
+   }
   }
  }
 }
