@@ -339,3 +339,6 @@ Chưa kiểm thử trên Unity hay backend. Tài liệu này chỉ là thiết k
 ## Đồng bộ Consistency 1.3
 
 52 nút (29 S, 23 U), thời đại I–V lần lượt 12/10/12/9/9. Hai nút hàng chờ bổ sung thực hiện D04.34. Số giờ trên tính từ catalog, không bao gồm buff, chờ tài nguyên, khoảng trống lịch chơi, cạnh tranh slot hay các tiền đề. [Audit](../../GCD-1.0/CONSISTENCY-1.3.md). P2 vẫn tắt.
+
+## RESEARCH_SCHEMA_V2
+[Đặc tả](../00-Product/GAMEDATA-SCHEMA-V2.md): 52 canonical TEC IDs, giữ legacy key và references; 47 mapped design-only, 5 effect ambiguous bị block. Cumulative level, cap theo luật domain, không parse effect_vi. P2 vẫn tắt, không đổi giá/cấp/time. Chưa cutover storage hoặc apply runtime.

@@ -17,7 +17,7 @@
 | Cảnh | Chiếu | Góc nghiêng | Hướng | Zoom | Xoay | Ghi chú |
 |---|---|---|---|---|---|---|
 | **Đảo** (L1) | Phối cảnh FOV hẹp 20° (gần trực giao, vẫn có chiều sâu nhẹ) | 50° so với mặt đất | Cố định, lưới đảo thành hình thoi (xoay 45°) | 3 mức liên tục: xa (cả đảo), vừa (mặc định), gần (1 công trình 5×5 chiếm ~40% màn) | Không | Toàn đảo ưu tiên công trình và zoom vào vùng chạm. Ở mức vừa/gần, rồng có mục tiêu chạm ≥ 48 dp. |
-| **Trận PvE / đột kích** | Phối cảnh FOV 25° | 40° | Ngang, hai đội trái–phải | Cố định, không tự zoom (AN04 §5) | Không | Đủ 5 vs 5 trong khung |
+| **Trận PvE / đột kích** | Phối cảnh FOV 25° | 35° | Ngang, hai đội trái–phải | Cố định, không tự zoom (AN04 §5) | Không | Đủ 5 vs 5 trong khung |
 | **Hồ sơ rồng, tiến hóa, nở** | Phối cảnh FOV 30° | 15° (gần ngang để thấy rõ dáng) | Rồng quay mặt 30° về phía camera | Cố định | Người chơi kéo để xoay mô hình (không xoay camera) | Render texture 30 FPS (AN04 §6) |
 | **Thăm đảo** (S87) | Như đảo | Như đảo | Như đảo | Như đảo | Không | — |
 | **Bản đồ thế giới** | Không 3D: ảnh 2.5D vẽ sẵn theo chunk (D15.05, [thiết kế bản đồ](screens/S72-world-map-design.md#10-hiệu-năng)) | — | — | 3 mức | Không | — |

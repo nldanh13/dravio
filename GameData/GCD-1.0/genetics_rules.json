@@ -1,189 +1,195 @@
 {
- "schema_version": "1.0.0",
- "status": "baseline_proposal",
- "source_gdd_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
- "data": {
-  "source": "D07-Detail,DIR06",
-  "potential_loci": [
-   "hp",
-   "atk",
-   "def",
-   "speed",
-   "build",
-   "production",
-   "cargo",
-   "gather"
-  ],
-  "potential_budgets": [
-   40,
-   44,
-   48,
-   52,
-   56,
-   60,
-   64
-  ],
-  "locus_min": 0,
-  "locus_max": 10,
-  "polygenic_sigma": 1.5,
-  "polygenic_mean": "(parentA+parentB)/2",
-  "normalize": "normalize inherited base to rarity budget; valid potential mutation may add up to +2 total above budget, never locus >10; record extra budget provenance",
-  "stat_multiplier": "0.90+0.02*p",
-  "star_thresholds": [
-   2,
-   4,
-   6,
-   8,
-   10
-  ],
-  "diploid_parent_draw_probability": 0.5,
-  "rarity_delta_weights": [
-   {
-    "delta": -1,
-    "p": 0.08
-   },
-   {
-    "delta": 0,
-    "p": 0.62
-   },
-   {
-    "delta": 1,
-    "p": 0.22
-   },
-   {
-    "delta": 2,
-    "p": 0.065
-   },
-   {
-    "delta": 3,
-    "p": 0.013
-   },
-   {
-    "delta": 4,
-    "p": 0.002
-   }
-  ],
-  "rarity_cap_index": 4,
-  "forbidden_kinship_generations": 2,
-  "breed_requirements": {
-   "age": "adult",
-   "hunger": 50,
-   "energy": 40,
-   "health": 80
-  },
-  "breed_cost": {
-   "food": 500,
-   "gold": 300,
-   "rarity_multipliers": [
-    1,
-    1.5,
-    2.2,
-    3.2,
-    4.5,
-    6,
-    8
-   ],
-   "era_multipliers": [
-    1,
-    2,
-    4.5,
-    17,
-    53
-   ]
-  },
-  "breed_time": {
-   "base_seconds": 1800,
-   "rarity_multipliers": [
-    1,
-    1.5,
-    2,
-    3,
-    4,
-    6,
-    8
-   ],
-   "size_multipliers": {
-    "small": 1,
-    "medium": 1,
-    "large": 1.5
-   },
-   "max_seconds": 86400
-  },
-  "cooldown": {
-   "base_seconds": 21600,
-   "size_multipliers": {
-    "small": 1,
-    "medium": 1.5,
-    "large": 2
-   },
-   "rarity_increment": 0.25,
-   "max_seconds": 86400
-  },
-  "hatch": {
-   "base_seconds_by_size": {
-    "small": 1800,
-    "medium": 2700,
-    "large": 3600
-   },
-   "rarity_multipliers": [
-    1,
-    2,
-    4,
-    8,
-    16,
-    24,
-    32
-   ],
-   "max_seconds": 86400,
-   "first_tutorial_seconds": 7
-  },
-  "mutation": [
-   {
-    "kind": "appearance",
-    "base": 0.02,
-    "cap": 0.05
-   },
-   {
-    "kind": "potential",
-    "base": 0.005,
-    "cap": 0.015
-   },
-   {
-    "kind": "element",
-    "base": 0.003,
-    "cap": 0.01
-   },
-   {
-    "kind": "skill",
-    "base": 0.002,
-    "cap": 0.005
-   }
-  ],
-  "element": {
-   "primary_parent_probability": 0.5,
-   "secondary_probability_per_distinct_parent_allele": 0.35,
-   "max_secondary": 2,
-   "keep_highest_affinity": true,
-   "tie_break": "element_id"
-  },
-  "inherit_exclusions": [
-   "level",
-   "xp",
-   "gear",
-   "skill_level",
-   "mastery",
-   "pity",
-   "current_biology"
-  ],
-  "same_family_required": true,
-  "no_birth_failure": true,
-  "one_egg": true,
-  "proposal_notes": [
-   "Dedup shared secondary and tie order are implementation proposals; need approved exact handling.",
-   "Mutation is event-based; probability combination and rare special genes still require review."
-  ],
-  "special_gene_rule_id": "GEN_ANCIENT",
-  "special_gene_catalog": "lineage_rules.json",
-  "potential_mutation_extra_budget_cap": 2
- }
+  "schema_version": "1.0.0",
+  "status": "baseline_proposal",
+  "source_gdd_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
+  "data": {
+    "source": "D07-Detail,DIR06",
+    "potential_loci": [
+      "hp",
+      "atk",
+      "def",
+      "speed",
+      "build",
+      "production",
+      "cargo",
+      "gather"
+    ],
+    "potential_budgets": [
+      40,
+      44,
+      48,
+      52,
+      56,
+      60,
+      64
+    ],
+    "locus_min": 0,
+    "locus_max": 10,
+    "polygenic_sigma": 1.5,
+    "polygenic_mean": "(parentA+parentB)/2",
+    "normalize": "normalize inherited base to rarity budget; valid potential mutation may add up to +2 total above budget, never locus >10; record extra budget provenance",
+    "stat_multiplier": "0.90+0.02*p",
+    "star_thresholds": [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "diploid_parent_draw_probability": 0.5,
+    "rarity_delta_weights": [
+      {
+        "delta": -1,
+        "p": 0.08
+      },
+      {
+        "delta": 0,
+        "p": 0.62
+      },
+      {
+        "delta": 1,
+        "p": 0.22
+      },
+      {
+        "delta": 2,
+        "p": 0.065
+      },
+      {
+        "delta": 3,
+        "p": 0.013
+      },
+      {
+        "delta": 4,
+        "p": 0.002
+      }
+    ],
+    "rarity_cap_index": 4,
+    "forbidden_kinship_generations": 2,
+    "breed_requirements": {
+      "age": "adult",
+      "hunger": 50,
+      "energy": 40,
+      "health": 80
+    },
+    "breed_cost": {
+      "food": 500,
+      "gold": 300,
+      "rarity_multipliers": [
+        1,
+        1.5,
+        2.2,
+        3.2,
+        4.5,
+        6,
+        8
+      ],
+      "era_multipliers": [
+        1,
+        2,
+        4.5,
+        17,
+        53
+      ]
+    },
+    "breed_time": {
+      "base_seconds": 1800,
+      "rarity_multipliers": [
+        1,
+        1.5,
+        2,
+        3,
+        4,
+        6,
+        8
+      ],
+      "size_multipliers": {
+        "small": 1,
+        "medium": 1,
+        "large": 1.5
+      },
+      "max_seconds": 86400
+    },
+    "cooldown": {
+      "base_seconds": 21600,
+      "size_multipliers": {
+        "small": 1,
+        "medium": 1.5,
+        "large": 2
+      },
+      "rarity_increment": 0.25,
+      "max_seconds": 86400
+    },
+    "hatch": {
+      "base_seconds_by_size": {
+        "small": 1800,
+        "medium": 2700,
+        "large": 3600
+      },
+      "rarity_multipliers": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        24,
+        32
+      ],
+      "max_seconds": 86400,
+      "first_tutorial_seconds": 7
+    },
+    "mutation": [
+      {
+        "kind": "appearance",
+        "base": 0.02,
+        "cap": 0.05
+      },
+      {
+        "kind": "potential",
+        "base": 0.005,
+        "cap": 0.015
+      },
+      {
+        "kind": "element",
+        "base": 0.003,
+        "cap": 0.01
+      },
+      {
+        "kind": "skill",
+        "base": 0.002,
+        "cap": 0.005
+      }
+    ],
+    "element": {
+      "primary_parent_probability": 0.5,
+      "secondary_probability_per_distinct_parent_allele": 0.35,
+      "max_secondary": 2,
+      "keep_highest_affinity": true,
+      "tie_break": "element_id"
+    },
+    "inherit_exclusions": [
+      "level",
+      "xp",
+      "gear",
+      "skill_level",
+      "mastery",
+      "pity",
+      "current_biology"
+    ],
+    "same_family_required": true,
+    "no_birth_failure": true,
+    "one_egg": true,
+    "proposal_notes": [
+      "Dedup shared secondary and tie order are implementation proposals; need approved exact handling.",
+      "Mutation is event-based; probability combination and rare special genes still require review."
+    ],
+    "special_gene_rule_id": "GEN_ANCIENT",
+    "special_gene_catalog": "lineage_rules.json",
+    "potential_mutation_extra_budget_cap": 2,
+    "rule_id": "BREED_STANDARD_V1",
+    "breed_result": {
+      "egg_count": 1,
+      "species_independent_of_rarity": true,
+      "hybrids_enabled": false
+    }
+  }
 }

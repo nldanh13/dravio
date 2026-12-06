@@ -106,7 +106,7 @@
     {
       "path": "GameData/GCD-1.0/breeding.json",
       "role": "baseline",
-      "git_blob_sha": "6560bf566bd37ff78086a2b6a423b6b779a5aa78"
+      "git_blob_sha": "9386dd59dafcce94d3ffc356e1e46b575637de5f"
     },
     {
       "path": "GameData/GCD-1.0/builder_rules.json",
@@ -114,14 +114,14 @@
       "git_blob_sha": "49b44f42a9701166c043985a73c6b1516d0169f1"
     },
     {
-      "path": "GameData/GCD-1.0/building_levels.json",
-      "role": "experiment",
-      "git_blob_sha": "9f1b3bf55bc0277875c2a142ccbf336ac696a9a6"
-    },
-    {
       "path": "GameData/GCD-1.0/building_levels_release.json",
       "role": "baseline",
       "git_blob_sha": "2cae63a644b2ab3c716767c3f7cfbdc4ee2ca0f7"
+    },
+    {
+      "path": "GameData/GCD-1.0/building_levels.json",
+      "role": "experiment",
+      "git_blob_sha": "9f1b3bf55bc0277875c2a142ccbf336ac696a9a6"
     },
     {
       "path": "GameData/GCD-1.0/building_profiles.json",
@@ -206,7 +206,7 @@
     {
       "path": "GameData/GCD-1.0/enemies.json",
       "role": "baseline",
-      "git_blob_sha": "a548c75adae86f0b03c8aa1276cac18fa47aa3b5"
+      "git_blob_sha": "f56728c367aeb93a2cdc4b6fd1cd1e95ec181b2c"
     },
     {
       "path": "GameData/GCD-1.0/enemy_profiles.json",
@@ -214,19 +214,19 @@
       "git_blob_sha": "5d5eba40d789330e8297f935b12854422294c782"
     },
     {
-      "path": "GameData/GCD-1.0/equipment.json",
-      "role": "baseline",
-      "git_blob_sha": "8599d8de35e4165694f83ce458fa19b8281a36be"
-    },
-    {
       "path": "GameData/GCD-1.0/equipment_rules.json",
       "role": "baseline",
       "git_blob_sha": "c0024ab9e95c1ee8295c5071fc2086fe5dc2d005"
     },
     {
+      "path": "GameData/GCD-1.0/equipment.json",
+      "role": "baseline",
+      "git_blob_sha": "8599d8de35e4165694f83ce458fa19b8281a36be"
+    },
+    {
       "path": "GameData/GCD-1.0/error_catalog.json",
       "role": "contract",
-      "git_blob_sha": "916fc1a7e22b22ed6d19a85fc0d665752dfb4b5e"
+      "git_blob_sha": "b7dbedc430ec9849d39eb9ca5d3e090c69a2ec79"
     },
     {
       "path": "GameData/GCD-1.0/event_catalog.json",
@@ -236,7 +236,7 @@
     {
       "path": "GameData/GCD-1.0/evolution_rules.json",
       "role": "baseline",
-      "git_blob_sha": "c81fe4d151885ac3cfd8812f22bdf485aed6e6b8"
+      "git_blob_sha": "cc1e4fe012ded5fa68a77231a55ebc790e8abfdf"
     },
     {
       "path": "GameData/GCD-1.0/evolution_visuals.json",
@@ -246,7 +246,7 @@
     {
       "path": "GameData/GCD-1.0/evolutions.json",
       "role": "baseline",
-      "git_blob_sha": "07af43c9d057e93cc1d157173506b75d46711971"
+      "git_blob_sha": "b35a0445e10dcadfad27d76608e24f8877538456"
     },
     {
       "path": "GameData/GCD-1.0/families.json",
@@ -259,14 +259,14 @@
       "git_blob_sha": "5aedfdcf40ca0c59471b3c7f754a820767cd5f8a"
     },
     {
+      "path": "GameData/GCD-1.0/genetics_rules.json",
+      "role": "baseline",
+      "git_blob_sha": "543ccbe3d8d615b7f2e79abd4e77ced790212e12"
+    },
+    {
       "path": "GameData/GCD-1.0/genetics.json",
       "role": "baseline",
       "git_blob_sha": "a8705c0bcdf8481db78b3ef4e15eb61bd092b5a1"
-    },
-    {
-      "path": "GameData/GCD-1.0/genetics_rules.json",
-      "role": "baseline",
-      "git_blob_sha": "58fcacfb1d7036d4af6012883fe73556116845fa"
     },
     {
       "path": "GameData/GCD-1.0/genome_expression_rules.json",
@@ -274,14 +274,19 @@
       "git_blob_sha": "2310ec6f57cd023798c6d5852ddca64befaaa3bc"
     },
     {
+      "path": "GameData/GCD-1.0/hq_levels_release.json",
+      "role": "baseline",
+      "git_blob_sha": "0a203c895d87058803783893100be8d4015f5124"
+    },
+    {
       "path": "GameData/GCD-1.0/hq_levels.json",
       "role": "experiment",
       "git_blob_sha": "62a515a83c15894d1e807624c11968f416ec52f0"
     },
     {
-      "path": "GameData/GCD-1.0/hq_levels_release.json",
-      "role": "baseline",
-      "git_blob_sha": "0a203c895d87058803783893100be8d4015f5124"
+      "path": "GameData/GCD-1.0/hybrid_species_candidates.json",
+      "role": "experiment",
+      "git_blob_sha": "ff509632f58183ceeec4d8a2a9d1cd9e2609a21c"
     },
     {
       "path": "GameData/GCD-1.0/island_expansions.json",
@@ -406,12 +411,12 @@
     {
       "path": "GameData/GCD-1.0/release_profiles.json",
       "role": "control",
-      "git_blob_sha": "029f16767d10020af5faeedca97158d082ec269d"
+      "git_blob_sha": "fc508aac6ce1b82bbd16e13e3f56052a9301e2eb"
     },
     {
       "path": "GameData/GCD-1.0/research.json",
       "role": "gated_design",
-      "git_blob_sha": "a3a0e46bc01da8a66b41b46d2fcdeeb640669944"
+      "git_blob_sha": "fac00a02fbf8c2d7684869067d8f928ec0803e09"
     },
     {
       "path": "GameData/GCD-1.0/resources.json",
@@ -953,5 +958,34 @@
       "purchase_approved": false,
       "assets_acquired": false
     }
+  },
+  "content_release_policy": {
+    "id": "EVOLUTION_RELEASE_GATE_V1",
+    "flags": {
+      "evolution_e1": false,
+      "evolution_e2": false,
+      "evolution_e3": false,
+      "evolution_ex": false,
+      "evolution_primordial": false,
+      "hybrid_species": false
+    },
+    "source": "Docs/GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md",
+    "runtime_enabled": false,
+    "required_asset_status": "approved",
+    "initial_art_candidate_count": 90,
+    "deferred_evolution_count": 150
+  },
+  "schema_v2_policy": {
+    "id": "GAMEDATA_SCHEMA_V2",
+    "source": "Docs/GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md",
+    "runtime_enabled": false,
+    "legacy_physical_ids_preserved": true,
+    "research_mapped": 47,
+    "research_blocked": 5,
+    "hybrid_candidate_count": 12,
+    "hybrid_enabled": false,
+    "error_lqa_approved": false,
+    "adapter": "GameData/GCD-1.0/schema-v2.mjs",
+    "schema": "GameData/schemas/gamedata-v2.schema.json"
   }
 }

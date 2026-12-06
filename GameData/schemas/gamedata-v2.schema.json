@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dravio canonical record shapes (select $defs per record)",
+  "$defs": {
+    "effect": {
+      "type": "object",
+      "required": [
+        "stat_key",
+        "modifier_type",
+        "values_by_level",
+        "value_mode",
+        "stack_group"
+      ],
+      "properties": {
+        "stat_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]+$"
+        },
+        "modifier_type": {
+          "enum": [
+            "add_percent",
+            "reduce_percent",
+            "add_flat",
+            "add_percentage_points",
+            "unlock",
+            "set_level",
+            "add_seconds"
+          ]
+        },
+        "values_by_level": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": [
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "value_mode": {
+          "const": "cumulative"
+        },
+        "stack_group": {
+          "type": "string"
+        }
+      }
+    },
+    "research": {
+      "type": "object",
+      "required": [
+        "id",
+        "legacy_id",
+        "branch",
+        "levels",
+        "effects",
+        "effect_status",
+        "prerequisites"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^TEC_[0-9]{3}$"
+        },
+        "branch": {
+          "enum": [
+            "economy",
+            "dragon",
+            "combat",
+            "exploration"
+          ]
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "level",
+              "cost",
+              "duration_seconds"
+            ],
+            "properties": {
+              "duration_seconds": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "effect_status": {
+          "enum": [
+            "mapped_design_only",
+            "blocked_ambiguous"
+          ]
+        }
+      }
+    },
+    "breeding": {
+      "type": "object",
+      "required": [
+        "id",
+        "legacy_id",
+        "parent_species_ids",
+        "rule_id",
+        "child_species_weights",
+        "feature"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^BRD_[0-9]{3}$"
+        },
+        "rule_id": {
+          "const": "BREED_STANDARD_V1"
+        },
+        "parent_species_ids": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "child_species_weights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "probability_bp"
+            ],
+            "properties": {
+              "probability_bp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            }
+          }
+        }
+      }
+    },
+    "enemy": {
+      "type": "object",
+      "required": [
+        "id",
+        "primary_element"
+      ],
+      "properties": {
+        "primary_element": {
+          "type": "string"
+        }
+      }
+    },
+    "evolution": {
+      "type": "object",
+      "required": [
+        "id",
+        "duration_seconds",
+        "required_subflag",
+        "asset_approval_required",
+        "asset_id",
+        "tier"
+      ],
+      "properties": {
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tier": {
+          "enum": [
+            "E1",
+            "E2",
+            "E3",
+            "EX"
+          ]
+        },
+        "required_subflag": {
+          "enum": [
+            "evolution_e1",
+            "evolution_e2",
+            "evolution_e3",
+            "evolution_ex"
+          ]
+        },
+        "asset_approval_required": {
+          "const": true
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "id",
+        "message_key",
+        "message_vi",
+        "message_en",
+        "parameter_keys",
+        "recovery",
+        "no_side_effect_on_rejection"
+      ],
+      "properties": {
+        "message_key": {
+          "type": "string",
+          "pattern": "^error\\.[A-Z0-9_]+$"
+        },
+        "message_vi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameter_keys": {
+          "type": "array",
+          "uniqueItems": true
+        },
+        "no_side_effect_on_rejection": {
+          "const": true
+        }
+      }
+    }
+  }
+}

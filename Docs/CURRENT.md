@@ -145,3 +145,6 @@ Sách trong túi tích lũy tới giá cố định 1/2/3/5 cho Lv2/3/4/5. Thanh
 
 ## QUALITY_GATE_V2 — offline quality review
 [QUALITY_GATE_V2](GDD-2.0/00-Product/QUALITY-GATE-V2.md) bổ sung simulator độc lập, combat readiness ứng viên, lore/PvP presentation, LQA vi/en, licensed audio. Không thay catalog pins, phase, gameplay, release gates, tên chính thức hay mua asset.
+
+## GAMEDATA_SCHEMA_V2
+[Đặc tả](GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md): canonical TEC/BRD adapter, 47 mapped/5 blocked research, breeding shared rule, 112 vi/en draft, six content subflags false; giữ phase, giá, ownership, production. 12 hybrid experiment không import.
