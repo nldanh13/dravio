@@ -19,6 +19,7 @@
 | [AN07 Keyframe rồng](AN07-Dragon-Keyframes.md) | Dòng thời gian từng khung, góc xương, easing cho 13 clip rồng và khác biệt của 6 họ |
 | [AN08 Keyframe người, quái, boss](AN08-Human-Enemy-Keyframes.md) | Keyframe 11 clip người, 3 rig quái, hệ số quái trên rig rồng, tư thế telegraph từng boss |
 | [AN09 Nghiên cứu và phương án đã chốt](AN09-Research-Decisions.md) | Người làm game xử lý animation thế nào (GDC, Unity, Android, game cùng thể loại) và 15 quyết định chốt kèm nguồn |
+| [AN10 Hợp đồng khung xương và ngoại hình](AN10-Skeleton-Contract-Appearance.md) | Đặc tả để lập trình làm ngay: bảng xương từng rig (tên, cha, kênh, LOD, đường dẫn Unity, hash), tỷ lệ loài, mô-đun tiến hóa, shader bề mặt, quy trình Blender, code Unity đổi hình thái, kiểm tra tự động, checklist |
 | [AN05 Pipeline, hiệu năng và QA](AN05-Pipeline-Performance-QA.md) | Quy ước đặt tên, sinh clip bằng Blender, import Unity, ngân sách, hạ chất lượng theo nhiệt, kiểm thử và gate duyệt |
 
 **Dữ liệu máy đọc:** [animation_specs.json](../../../GameData/GCD-1.0/animation_specs.json), kiểm chéo bằng `node GameData/GCD-1.0/validate-animation.mjs` (rig khớp `families.json`, marker trúng `basic_attacks.json`/`skills.json`, thời lượng khớp `audio_vfx.json`, xương trong giới hạn D21).

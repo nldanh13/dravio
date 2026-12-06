@@ -4,6 +4,7 @@
 - [AN07](07-Animation/AN07-Dragon-Keyframes.md): dòng thời gian từng khung (30 fps), tư thế, góc xương, easing cho 13 clip rồng; bảng khác biệt của 6 họ.
 - [AN08](07-Animation/AN08-Human-Enemy-Keyframes.md): keyframe clip thủ lĩnh, thợ xây, NPC; 3 rig quái; hệ số quái trên rig rồng; tư thế telegraph từng boss.
 - [AN09](07-Animation/AN09-Research-Decisions.md): đối chiếu cách người làm game xử lý animation (GDC, Unity, Android ADPF, game cùng thể loại) và chốt AN.Q2, AN.Q3 cùng 12 quyết định kỹ thuật kèm nguồn.
+- [AN10](07-Animation/AN10-Skeleton-Contract-Appearance.md): hợp đồng khung xương (tên, cha, thứ tự, kênh, LOD, đường dẫn Unity, hash) cho 10 rig; tỷ lệ loài và bộ bù kênh vị trí; mô-đun tiến hóa theo khe và mức; shader bề mặt; quy trình Blender; code Unity đổi hình thái không dựng lại Animator; mã lỗi kiểm tra; checklist thêm loài/hình thái/mô-đun/clip. Số xương LOD1/LOD2 cập nhật theo bảng hợp đồng.
 - Chu kỳ đi chỉnh về số khung chẵn: Dực long 1,0 s, Vũ long 0,6 s, côn trùng 0,6 s, linh thể 1,4 s.
 
 ## 2026-12-06 — Khung UX/UI: đặc tả sâu từng màn

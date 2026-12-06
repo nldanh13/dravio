@@ -1,6 +1,6 @@
 # AN08 — Bảng keyframe người, quái và boss
 
-**Trạng thái:** đề xuất. Cùng quy ước với [AN07 §0](AN07-Dragon-Keyframes.md#0-quy-ước) (30 fps, trục X gật / Y nghiêng / Z quay, easing, P0 là tư thế đứng). Rig người `HUM` và 3 rig quái ở [AN01](AN01-Rigs.md); danh sách clip ở [AN02 §4](AN02-Clip-Catalog.md) và [AN06](AN06-Characters-Interactions.md).
+**Trạng thái:** đề xuất. Cùng quy ước với [AN07 §0](AN07-Dragon-Keyframes.md#0-quy-ước); rig người chỉ có `pelvis` được tịnh tiến, rig quái chỉ có `pelvis` (GLM) hoặc `body` (ARP, SPR) (30 fps, trục X gật / Y nghiêng / Z quay, easing, P0 là tư thế đứng). Rig người `HUM` và 3 rig quái ở [AN01](AN01-Rigs.md); danh sách clip ở [AN02 §4](AN02-Clip-Catalog.md) và [AN06](AN06-Characters-Interactions.md).
 
 ---
 
@@ -12,7 +12,7 @@ Thủ lĩnh nam và nữ dùng chung clip; khác biệt là mesh và một hệ 
 ### A1. `idle` (lặp, 3,0 s = 90 khung)
 | Khung | Chuyển động | Easing |
 |---:|---|---|
-| 0→45 | Thở: `chest` X +2°, vai nâng 0,005 m | `inout` |
+| 0→45 | Thở: `chest` X +2°, `shoulder_l/r` Z ±2° (vai nâng) | `inout` |
 | 30→40 | Đổi trọng tâm sang chân trái (`pelvis` Y +2° → −2°, tịnh tiến 0,02 m) | `inout` |
 | 50→60 | Nhìn quanh: `head` Z +20°, giữ đến f70 | `inout` |
 | 70→80 | `head` về 0 | `inout` |
@@ -45,7 +45,7 @@ Chọn biến thể theo độ cao đầu rồng (AN06 §4.1): thấp < 0,8 m, v
 | 0→15 | Tiến nửa bước (`pelvis` +0,1 m), đưa tay phải ra | `inout` |
 | 15→24 | Tay chạm đầu rồng | `out` |
 | 24 | **`ev_touch`**: rồng bắt đầu `happy` cùng khung | |
-| 24→48 | Xoa 2 lần: `hand` tịnh tiến ±0,06 m dọc đầu rồng, mỗi lần 12 khung | `inout` |
+| 24→48 | Xoa 2 lần: `upper_arm_r` X ±8° và `lower_arm_r` X ∓10° (bàn tay trượt khoảng ±0,06 m dọc đầu rồng), mỗi lần 12 khung | `inout` |
 | 48→60 | Rút tay, lùi về P0 | `inout` |
 
 | Biến thể | Tư thế thân | Tay |

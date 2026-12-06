@@ -5,19 +5,19 @@
 ## 1. Danh sách rig
 | Mã | Rig (`families.json`) | Dùng cho | Xương LOD0 | LOD1 | LOD2 | Dáng đặc trưng cần đọc được |
 |---|---|---|---:|---:|---:|---|
-| `QWL` | `quadruped_wingless` | Lâm long (5 loài), địch dạng thú 4 chân | 25 | 15 | 9 | Thấp, tròn, bước ngắn nảy nhẹ |
-| `QWG` | `quadruped_winged` | Dực long (5 loài), địch có cánh | 33 | 19 | 9 | Cánh gập sát thân khi đi, bung khi tấn công |
-| `HQD` | `heavy_quadruped` | Thạch long (5 loài), quái thú nặng | 24 | 14 | 9 | Chân trụ, bước chậm, có độ "nặng" khi đặt chân |
-| `SRP` | `serpentine` | Xà long (5 loài), rắn | 18 | 10 | 6 | Thân uốn chữ S, sóng chạy dọc thân |
-| `FBP` | `feathered_biped` | Vũ long (5 loài), chim | 25 | 14 | 8 | Đứng hai chân, đầu gật theo bước |
-| `AQD` | `aquatic_quadruped` | Hải long (5 loài), cá sấu | 23 | 13 | 8 | Thân thuôn, đuôi chèo, vây làm chân |
-| `ARP` | `arthropod` (chốt AN.Q1) | Bọ, cua, nhện, Vua Bọ | 18 | 12 | 6 | Nhiều chân, thân cứng, đi lạch bạch |
-| `GLM` | `golem_biped` (chốt AN.Q1) | Golem, hộ vệ đá, Hộ Thần Đảo | 17 | 11 | 7 | Người đá hai tay, nặng |
-| `HUM` | `humanoid` | Thủ lĩnh, thợ xây, NPC ([AN06](AN06-Characters-Interactions.md)) | 22 | 12 | 6 | Chibi nhẹ, đầu 1/4 chiều cao |
+| `QWL` | `quadruped_wingless` | Lâm long (5 loài), địch dạng thú 4 chân | 25 | 16 | 9 | Thấp, tròn, bước ngắn nảy nhẹ |
+| `QWG` | `quadruped_winged` | Dực long (5 loài), địch có cánh | 33 | 20 | 9 | Cánh gập sát thân khi đi, bung khi tấn công |
+| `HQD` | `heavy_quadruped` | Thạch long (5 loài), quái thú nặng | 24 | 16 | 9 | Chân trụ, bước chậm, có độ "nặng" khi đặt chân |
+| `SRP` | `serpentine` | Xà long (5 loài), rắn | 18 | 12 | 6 | Thân uốn chữ S, sóng chạy dọc thân |
+| `FBP` | `feathered_biped` | Vũ long (5 loài), chim | 25 | 16 | 7 | Đứng hai chân, đầu gật theo bước |
+| `AQD` | `aquatic_quadruped` | Hải long (5 loài), cá sấu | 23 | 13 | 9 | Thân thuôn, đuôi chèo, vây làm chân |
+| `ARP` | `arthropod` (chốt AN.Q1) | Bọ, cua, nhện, Vua Bọ | 18 | 10 | 3 | Nhiều chân, thân cứng, đi lạch bạch |
+| `GLM` | `golem_biped` (chốt AN.Q1) | Golem, hộ vệ đá, Hộ Thần Đảo | 17 | 13 | 8 | Người đá hai tay, nặng |
+| `HUM` | `humanoid` | Thủ lĩnh, thợ xây, NPC ([AN06](AN06-Characters-Interactions.md)) | 22 | 13 | 8 | Chibi nhẹ, đầu 1/4 chiều cao |
 | `SPR` | `spirit_float` (chốt AN.Q1) | Hồn sương, bóng đêm, linh thú gió | 6 | 4 | 2 | Lơ lửng, chuyển động chủ yếu procedural |
 
 ## 2. Cây xương
-Tên xương viết thường, gạch dưới, hậu tố `_l`/`_r`. Mọi rig có `root` ở mặt đất (không biến dạng, chỉ để đặt vị trí) và `pelvis` là gốc biến dạng.
+Tên xương viết thường, gạch dưới, hậu tố `_l`/`_r`. **Tên, thứ tự và cây chính xác (bắt buộc) nằm ở [AN10 §2](AN10-Skeleton-Contract-Appearance.md); bảng dưới là tóm tắt.** Mọi rig có `root` ở mặt đất (không biến dạng, chỉ để đặt vị trí) và `pelvis` là gốc biến dạng.
 
 **Lõi chung rồng (9):** `root` → `pelvis` → `spine_01` → `spine_02` → `chest` → `neck_01` → `neck_02` → `head` → `jaw`.
 
@@ -33,7 +33,7 @@ Tên xương viết thường, gạch dưới, hậu tố `_l`/`_r`. Mọi rig c
 | GLM | `root`, `pelvis`, `spine`, `chest`, `head`; 2 tay × 3; 2 chân × 3 | 17 |
 | SPR | `root`, `body`, `head`, `trail_01..03` | 6 |
 
-**LOD1:** gộp chuỗi đuôi/cổ còn một nửa, chân còn 2 xương (bỏ `foot`/`toe`), cánh còn 2 xương, bỏ `jaw`. **LOD2:** chỉ `root`, `pelvis` (hoặc `body`), `chest`, `head`, `tail_01` và một xương mỗi chân hoặc mỗi đoạn lớn. Clip LOD0 được ánh xạ sang LOD1/2 bằng cách bỏ curve của xương không còn, không làm clip riêng.
+**LOD:** mọi LOD dùng **cùng một bộ xương**; LOD chỉ khác ở chỗ mesh LOD1/LOD2 được skin vào ít xương hơn (trọng số của xương bị bỏ dồn về xương tổ tiên gần nhất còn giữ). Danh sách xương nào còn ở LOD nào (`max_lod`) nằm trong [AN10 §2](AN10-Skeleton-Contract-Appearance.md) và `animation_specs.json`. Clip dùng chung cho mọi LOD, không làm clip riêng.
 
 **Skin weight:** tối đa 2 xương/đỉnh ở máy thấp, 4 ở máy trung/cao (Unity `Skin Weights`). Mesh low-poly làm cạnh khớp đủ dày để 2 xương vẫn gập không gãy.
 

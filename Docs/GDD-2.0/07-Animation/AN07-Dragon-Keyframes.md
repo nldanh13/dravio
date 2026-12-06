@@ -7,11 +7,13 @@
 |---|---|
 | Khung hình | 30 fps. `f12` = khung 12 = 0,4 s. Marker luôn ở khung chia hết cho 3 (bội số 0,1 s) |
 | Trục xoay (local của xương) | **X = gật** (+ ngẩng lên, − cúi xuống) · **Y = nghiêng** (+ nghiêng phải) · **Z = quay** (+ quay trái) |
-| Tịnh tiến | Chỉ `pelvis` (hoặc `spine_01` với Xà long) được tịnh tiến, đơn vị mét ở kích thước trưởng thành. `root` luôn đứng yên (in-place) |
+| Tịnh tiến | Chỉ các xương trong danh sách "kênh vị trí được phép" của rig được tịnh tiến: `pelvis` (QWL, QWG, HQD, AQD, FBP), `neck_01` (FBP, gật đầu kiểu chim), `spine_01` (SRP). Đơn vị mét ở kích thước tham chiếu của rig. `root` luôn đứng yên (in-place). Mọi xương khác chỉ có kênh xoay ([AN10 §2](AN10-Skeleton-Contract-Appearance.md)) |
 | Easing | `lin` tuyến tính · `in` chậm đầu nhanh cuối · `out` nhanh đầu chậm cuối · `inout` chậm hai đầu · `back` vượt quá rồi về (overshoot) · `step` nhảy |
 | Đuôi và chuỗi | "Sóng đuôi A°, trễ k khung" = mỗi đốt sau lặp lại đốt trước với trễ k khung và biên độ ×0,85 |
 | Tư thế gốc | **P0 Đứng**: tư thế `idle` khung 0. Mọi clip one-shot bắt đầu và kết thúc gần P0 để crossfade không giật |
 | Nguyên tắc đọc | Mỗi hành động có 3 nhịp: **chuẩn bị** (ngược hướng, chậm) → **hành động** (nhanh, 2–4 khung) → **lắng** (vượt nhẹ rồi về). Tư thế chính phải đọc được bằng bóng đen ở zoom xa |
+
+Tên xương viết tắt trong bảng: `upper`/`lower`/`foot` = `leg_<fl|fr|hl|hr>_<…>` (với AQD là `fin_<…>_upper/lower`), `thigh`/`shin`/`tarsus`/`toe` = `leg_<l|r>_<…>` của FBP, `wing_upper` = `wing_<l|r>_upper`. Tên đầy đủ theo hợp đồng [AN10 §2.3](AN10-Skeleton-Contract-Appearance.md).
 
 Ký hiệu họ: **QWL** Lâm long · **QWG** Dực long · **HQD** Thạch long · **SRP** Xà long · **FBP** Vũ long · **AQD** Hải long.
 
