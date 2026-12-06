@@ -20,6 +20,9 @@ Mỗi loài một hàng: dạng gốc → các nhánh E1/E2/E3/EX (ô nhỏ 96 d
 ## 4. Tương tác
 `UI_codex_species`, `UI_codex_forms`, `UI_codex_filter` (cục bộ); nhận mốc: [Mới] `UI_codex_claim`. Mọi thứ khác chỉ đọc.
 
+## 4a. Khắc lưu niệm (module P4 `archive_commissions`, tắt)
+Từ NC 18, thẻ chi tiết loài có nút phụ **Khắc bia phả hệ** (gốc phả hệ đã khám phá) và Túi/Trang bị có **Bệ trưng bày** (trang bị đang có). Mỗi loại 1 lần/tuần; giá ≈ 0,5 ngày vàng + 0,25 ngày đá (bia) hoặc 0,25 ngày vàng + 0,25 ngày gỗ (bệ) theo sản lượng tham chiếu, làm tròn lên 100. Hộp xem trước ghi "Chỉ để lưu niệm, không tăng sức mạnh, không tiêu hủy vật được khắc" → `archive.commit` (L16_04–05).
+
 ## 5. Chấp nhận
 1. Thả rồng không làm codex lùi trạng thái.
 2. Loài chưa biết không lộ tên hay hình.

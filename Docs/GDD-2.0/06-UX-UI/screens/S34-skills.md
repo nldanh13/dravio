@@ -37,6 +37,8 @@ Thanh trên: ← · "Kỹ năng · {tên rồng}" · "📕 {n} sách" · ×. Tr�
 | Giảng dạy (đề xuất) | Trong hộp học, tab "Giảng dạy": chọn rồng thầy cùng họ có kỹ năng Lv3+; giá "● 300 × hệ số thời đại" | Thao tác mới `UI_skills_teach` |
 | Nâng cấp | Nút chính; xem trước tự tải (`UI_skills_preview`) | Tỷ lệ < 100% → `confirm_cost`; = 100% → gửi ngay |
 
+**Phí luyện kỹ năng (module thí nghiệm `skill_training_fee`, mặc định tắt):** khi bật, khối nâng cấp thêm dòng "Phí luyện {g} ● · chỉ trừ khi thành công" với `g = ceil(gốc × hệ số thời đại)`, gốc 50/150/400/1.000 cho cấp 2/3/4/5, hệ số thời đại 1/2/4,5/17/53. Thiếu vàng thì nút khóa trước khi tung (không cho thử rồi mới báo). Học lần đầu, đổi ô vẫn miễn phí. Xem trước dùng `skill.upgrade_preview` (C16_03).
+
 Kết quả nâng: thành công → biểu tượng sáng, cấp tăng, âm "thành công"; trượt → "Chưa thành. Lần sau {x}%." (không hoạt ảnh buồn), số sách đã dùng trừ đúng.
 
 ## 6. Trạng thái

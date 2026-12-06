@@ -24,7 +24,7 @@ Không đặt trên đảo: bảng kinh tế, biểu đồ, quảng cáo, đếm
 |---|---|
 | Panel công trình / rồng / chướng ngại | Chạm đối tượng |
 | `todo`, `dragon_list`, `pve`, `build_catalog` | 4 nút chính |
-| `quest`, `mailbox`, `bag`, `codex`, `settings` | Menu phụ |
+| `quest`, `mail`, `bag`, `codex`, `settings` | Menu phụ |
 | `leader_profile` | Avatar |
 | `resource_ledger` | Chạm số dư |
 | Thoát app | Back Android khi không có panel → `exit_confirm` |

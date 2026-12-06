@@ -106,6 +106,12 @@ Nguồn: [D02-Tutorial-Detail](../01-Gameplay/D02-Tutorial-Detail.md), `tutorial
 
 Hộp thoại nhỏ neo dưới thanh tài nguyên: số chính xác của sáu tài nguyên (nhóm hàng nghìn theo locale, D21.41–42) và nút **Tới Kho** để xem ngưỡng bảo vệ (D21.02). Không sản lượng/giờ, không biểu đồ (D11.47). Chạm ngoài để đóng. Chi tiết các kho: [UX09](UX09-Storage-Inventory.md).
 
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_resource_ledger_close` | Đóng | L | — | `resource_ledger` | — | — |
+
 ## 8. `building` — Panel công trình
 
 **Mục đích:** một chỗ để xem và làm mọi việc với công trình đã chọn (D21.11). Wireframe W03.
@@ -188,6 +194,14 @@ Ba tab: **Hồ sơ** (tên, mẫu, cấp và XP, danh hiệu đang đeo, số r�
 | `UI_dragon_profile_genetics` | Di truyền | L | — | `genetics_view` | — | — |
 | `UI_dragon_profile_evolution` | Tiến hóa | L | — | `evolve` | — | — |
 | `UI_dragon_profile_gear` | Trang bị | L | — | `gear_view` | — | — |
+
+**`genetics_view`:**
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_genetics_view_pedigree` | Phả hệ | L | — | `genetics_view` | — | — |
 
 ## 13. `skills` — Kỹ năng
 
@@ -338,6 +352,14 @@ Theo D21.28 và [D13-Combat-Detail](../01-Gameplay/D13-Combat-Detail.md). Wirefr
 
 Hộp thoại L4: **Thắng** hoặc **Thua** (chữ lớn + biểu tượng, không chỉ màu), phần thưởng (C-18), XP mỗi rồng, lượt thưởng lặp còn lại. Nút: **Đánh lại** · **Màn kế tiếp** (chính khi thắng) · **Về đảo**. Thua: một dòng gợi ý khách quan ("Kẻ địch hệ Thủy mạnh hơn rồng hệ Hỏa") — không gợi ý mua gì.
 
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_pve_result_replay` | Phát lại | L | — | `pve_result` | — | — |
+| `UI_pve_result_skip` | Bỏ qua | L | — | `pve_result` | — | — |
+| `UI_pve_result_back` | Về đảo | L | — | `pve_result` | — | — |
+
 ## 22. `quest` — Nhiệm vụ
 
 Theo [D20-Progression-Detail §10](../01-Gameplay/D20-Progression-Detail.md#10-ui). Wireframe W15.
@@ -356,9 +378,16 @@ Theo [D20-Progression-Detail §10](../01-Gameplay/D20-Progression-Detail.md#10-u
 | `UI_quest_track` | Theo dõi | L | — | `quest` | — | — |
 | `UI_quest_claim` | Nhận thưởng | M | `quest.claim` | `quest` | — | `NOT_OWNED`, `NOT_READY`, `ALREADY_CLAIMED` |
 
-## 23. `mailbox` — Hộp thư
+## 23. `mail` — Hộp thư
 
-Theo D21.33 và D20-Detail §9. Ba nhóm tab: **Phần thưởng · Báo cáo · Thông báo**. Thư có hạn hiện "Hết hạn sau {n} ngày". **Nhận tất cả** chỉ nhận thư không cần chọn (an toàn); thư có lựa chọn phải mở. Báo cáo trận (P3) mở `battle_replay`. Thao tác ghi: `mail.claim`, `mail.claim_all` (mã thao tác mới `UI_mailbox_claim`, `UI_mailbox_claim_all`; thêm vào `screen_actions.json` khi chốt).
+Theo D21.33 và D20-Detail §9. Mã màn theo GSD là `mail` (trước đây khung này gọi `mailbox`). Ba nhóm tab: **Phần thưởng · Báo cáo · Thông báo**. Thư có hạn hiện "Còn {n} ngày". **Nhận tất cả** chỉ nhận thư không cần chọn (an toàn); thư có lựa chọn phải mở. Báo cáo trận (P3) mở `battle_replay`. Đặc tả sâu: [S51](screens/S51-mail.md).
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_mail_claim` | Nhận | M | `mail.claim` | `mail` | Có | `FEATURE_LOCKED`, `ALREADY_CLAIMED` |
+| `UI_mail_claim_all` | Nhận tất cả | M | `mail.claim_all` | `mail` | Có | `FEATURE_LOCKED`, `ALREADY_CLAIMED` |
 
 ## 24. `bag` — Túi đồ
 
@@ -419,6 +448,14 @@ Cài đặt hiển thị lưu local (D21.43); đổi có hiệu lực ngay, khô
 | `UI_settings_language` | Ngôn ngữ | L | — | `settings` | — | — |
 | `UI_settings_account` | Tài khoản | L | — | `account_view` | — | — |
 
+**`account_view`:**
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_account_view_link` | Liên kết | M | `account.link` | `account_view` | Có | `FEATURE_LOCKED`, `NOT_READY` |
+
 ## 27. `research` — Học viện (P2, khung)
 
 5 tab thời đại, mỗi tab 4 nhánh dạng cột; nút U/S rõ; thẻ công nghệ hiện cấp, tiền đề, giá, thời gian; 2 slot chạy + 1 đặt trước mỗi slot theo pattern hàng chờ C-12; thời đại kế tiếp hiện mờ (D21.24).
@@ -430,3 +467,122 @@ Cài đặt hiển thị lưu local (D21.43); đổi có hiệu lực ngay, khô
 | `UI_research_tree` | Cây nghiên cứu | L | — | `research` | — | — |
 | `UI_research_start` | Nghiên cứu | M | `research.start` | `research` | — | `FEATURE_LOCKED`, `SLOT_BUSY`, `PREREQ_MISSING`, `LEVEL_INVALID`, `INSUFFICIENT` |
 | `UI_research_queue` | Xếp hàng | M | `research.queue` | `research` | — | `FEATURE_LOCKED`, `QUEUE_FULL`, `PREREQ_MISSING`, `LEVEL_INVALID` |
+
+## 28. `story` — Hành trình đảo
+
+5 chương × 5 nhiệm vụ cốt truyện, mỗi chương một NPC; không bắt buộc để nâng Nhà chính, tính cả việc đã làm trước. Mở từ tab **Hành trình** trong `quest`. Đặc tả sâu: [S27](screens/S27-story.md).
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_story_claim` | Nhận thưởng | M | `story.claim` | `story` | Có | `FEATURE_LOCKED`, `NOT_READY`, `ALREADY_CLAIMED` |
+
+## 29. `craft` — Chế tạo
+
+Công thức theo trạm (Nhà chính: trang bị; Tổ rồng: Tinh hoa), tức thời, xem trước bắt buộc, tối đa 10 lần một lệnh. Đặc tả sâu: [S28](screens/S28-craft.md).
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_craft_preview` | Xem trước | P | `craft.preview` | `craft` | — | `FEATURE_LOCKED`, `INSUFFICIENT`, `PREVIEW_EXPIRED` |
+| `UI_craft_confirm` | Chế tạo | M | `craft.commit` | `craft` | Có | `FEATURE_LOCKED`, `INSUFFICIENT`, `PREVIEW_EXPIRED` |
+
+## 30. Màn P2–P4 có trong GSD
+
+Đặc tả sâu từng màn ở thư mục [screens/](screens/README.md). Bảng thao tác dưới đây sinh từ `screen_actions.json`.
+
+### 30.1 `world_map` — Quần đảo (P2) · [S72](screens/S72-world-map.md)
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_world_map_select` | Chọn điểm | L | — | `world_map` | — | — |
+| `UI_world_map_preview` | Xem đường | P | `mission.preview` | `world_map` | — | `FEATURE_LOCKED`, `ROUTE_BLOCKED`, `NODE_OCCUPIED`, `BUSY` |
+
+### 30.2 `expedition` — Đoàn viễn chinh (P2) · [S72](screens/S72-world-map.md)
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_expedition_start` | Xuất phát | M | `mission.start` | `expedition` | Có | `FEATURE_LOCKED`, `ROUTE_BLOCKED`, `NODE_OCCUPIED`, `BUSY` |
+| `UI_expedition_recall` | Thu hồi | M | `mission.recall` | `expedition` | Có | `FEATURE_LOCKED`, `ROUTE_BLOCKED`, `NODE_OCCUPIED`, `BUSY` |
+| `UI_expedition_claim` | Nhận hàng | M | `mission.claim` | `expedition` | Có | `FEATURE_LOCKED`, `ROUTE_BLOCKED`, `NODE_OCCUPIED`, `BUSY` |
+
+### 30.3 `defense` — Phòng thủ (P3) · [S71](screens/S71-defense.md)
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_defense_assign` | Gán hộ vệ | M | `defense.assign` | `defense` | Có | `FEATURE_LOCKED`, `NOT_READY` |
+| `UI_defense_save` | Lưu bố cục | M | `defense.save_layout` | `defense` | Có | `FEATURE_LOCKED`, `NOT_READY` |
+| `UI_defense_activate` | Đổi bố cục | M | `defense.activate_layout` | `defense` | Có | `FEATURE_LOCKED`, `NOT_READY` |
+
+### 30.4 `raid` — Đột kích (P3) · [S80](screens/S80-raid.md)
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_raid_search` | Tìm đối thủ | P | `raid.search_preview` | `raid` | — | `FEATURE_LOCKED`, `SHIELD_ACTIVE`, `RAID_CAP`, `REGION_LOCKED` |
+| `UI_raid_preview` | Xem đối thủ | P | `raid.preview` | `raid` | — | `FEATURE_LOCKED`, `SHIELD_ACTIVE`, `RAID_CAP`, `REGION_LOCKED` |
+| `UI_raid_resolve` | Đột kích | M | `raid.resolve` | `raid` | Có | `FEATURE_LOCKED`, `SHIELD_ACTIVE`, `RAID_CAP`, `REGION_LOCKED` |
+
+### 30.5 `alliance` — Liên minh (P3) · [S73](screens/S73-alliance.md)
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_alliance_create` | Tạo hội | M | `alliance.create` | `alliance` | Có | `FEATURE_LOCKED`, `ROLE_FORBIDDEN`, `REGION_LOCKED` |
+| `UI_alliance_join` | Gia nhập | M | `alliance.join` | `alliance` | Có | `FEATURE_LOCKED`, `ROLE_FORBIDDEN`, `REGION_LOCKED` |
+| `UI_alliance_leave` | Rời hội | M | `alliance.leave` | `alliance` | Có | `FEATURE_LOCKED`, `ROLE_FORBIDDEN`, `REGION_LOCKED` |
+| `UI_alliance_help` | Trợ giúp | M | `alliance.help` | `alliance` | Có | `FEATURE_LOCKED`, `ROLE_FORBIDDEN`, `REGION_LOCKED` |
+| `UI_alliance_donate` | Đóng góp | M | `alliance.donate` | `alliance` | Có | `FEATURE_LOCKED`, `ROLE_FORBIDDEN`, `REGION_LOCKED` |
+| `UI_alliance_boss` | Đánh boss | M | `alliance.boss_resolve` | `alliance` | Có | `FEATURE_LOCKED`, `ROLE_FORBIDDEN`, `REGION_LOCKED` |
+| `UI_alliance_claim` | Nhận mốc | M | `alliance.claim` | `alliance` | Có | `FEATURE_LOCKED`, `ROLE_FORBIDDEN`, `REGION_LOCKED` |
+
+### 30.6 `market` — Chợ (P3) · [S74](screens/S74-market.md)
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_market_filter` | Lọc | L | — | `market` | — | — |
+| `UI_market_list` | Đăng bán | M | `market.list` | `market` | Có | `FEATURE_LOCKED`, `MARKET_BLOCKED`, `PRICE_CHANGED`, `REGION_LOCKED` |
+| `UI_market_preview` | Xem tổng tiền | P | `market.buy_preview` | `market` | — | `FEATURE_LOCKED`, `MARKET_BLOCKED`, `PRICE_CHANGED`, `REGION_LOCKED` |
+| `UI_market_buy` | Mua | M | `market.buy` | `market` | Có | `FEATURE_LOCKED`, `MARKET_BLOCKED`, `PRICE_CHANGED`, `REGION_LOCKED` |
+| `UI_market_cancel` | Hủy đăng | M | `market.cancel` | `market` | Có | `FEATURE_LOCKED`, `MARKET_BLOCKED`, `PRICE_CHANGED`, `REGION_LOCKED` |
+
+### 30.7 `breed_contract` — Hợp đồng lai (P3) · [S74](screens/S74-market.md)
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_breed_contract_preview` | Xem trước | P | `contract.preview` | `breed_contract` | — | `FEATURE_LOCKED`, `PREVIEW_EXPIRED`, `BUSY`, `REGION_LOCKED` |
+| `UI_breed_contract_confirm` | Xác nhận | M | `contract.confirm` | `breed_contract` | Có | `FEATURE_LOCKED`, `PREVIEW_EXPIRED`, `BUSY`, `REGION_LOCKED` |
+| `UI_breed_contract_cancel` | Rút yêu cầu | M | `contract.cancel` | `breed_contract` | Có | `FEATURE_LOCKED`, `PREVIEW_EXPIRED`, `BUSY`, `REGION_LOCKED` |
+
+### 30.8 `skin_gallery` — Cảnh quan đảo (P4) · [S75](screens/S75-skin-gallery.md)
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_skin_gallery_preview` | Xem thử | L | — | `skin_gallery` | — | — |
+| `UI_skin_gallery_buy` | Mua bằng kim cương | M | `skin.buy` | `skin_gallery` | Có | `FEATURE_LOCKED`, `ASSET_NOT_READY` |
+| `UI_skin_gallery_apply` | Áp dụng | M | `skin.apply` | `skin_gallery` | Có | `FEATURE_LOCKED`, `ASSET_NOT_READY` |
+
+### 30.9 `events` — Sự kiện (P4) · [S76](screens/S76-events.md)
+
+**Thao tác (từ `screen_actions.json`):**
+
+| Mã | Nhãn | Loại | Endpoint | Đích | XN | Lỗi riêng |
+|---|---|---|---|---|---|---|
+| `UI_events_detail` | Chi tiết | L | — | `events` | — | — |
+| `UI_events_claim` | Nhận mốc | M | `event.claim` | `events` | Có | `FEATURE_LOCKED`, `NOT_READY`, `ALREADY_CLAIMED` |

@@ -95,7 +95,18 @@ Nút chính: "Nâng bậc {k}" · "Xếp hàng" · "Thiếu tài nguyên" (khóa
 
 ## 7. Tab Chuyên môn
 
-Ẩn tới khi nghiên cứu "Chuyên môn công trình" xong (D04-Detail §5). Hai thẻ A/B cạnh nhau; thẻ đang dùng có viền vàng + "✓"; đổi bất cứ lúc nào, miễn phí; nút **Áp dụng** chỉ hiện khi chọn khác thẻ đang dùng. Cấp 2 của chuyên môn hiện mờ với "Mở ở thời đại IV".
+Ẩn tới khi nghiên cứu "Chuyên môn công trình" xong (D04-Detail §5). Hai thẻ A/B cạnh nhau (tên, hiệu ứng cấp 1 và cấp 2); thẻ đang dùng có viền vàng + "✓". Cấp 2 hiện mờ với "Mở ở thời đại IV".
+
+| Bước | Hiện |
+|---|---|
+| Chọn thẻ khác | Khối giá: **20% giá nâng cấp hiện tại** của công trình (từng tài nguyên, số dư sau), thời gian **2 giờ** (thời đại II–III) hoặc **6 giờ** (IV–V), "Không cần thợ", "Chuyên môn cũ vẫn chạy tới khi đổi xong" |
+| **Đổi chuyên môn** (C-01) | `confirm_cost` → [Mới] `UI_building_specialize` |
+| Đang đổi | Thẻ mới có vòng tiến độ + đếm ngược; ⋯ **Hủy đổi** (hoàn theo luật hủy chung của D04: 50%) |
+| Xong | Thẻ mới nhận "✓", toast "Đã đổi chuyên môn {tên}" |
+
+**Chốt:** lần **chọn đầu tiên** (công trình chưa có chuyên môn) là chọn, không phải đổi, nên miễn phí và có hiệu lực ngay sau một hộp xác nhận một bước "Chọn {tên}? Đổi về sau sẽ tốn 20% giá nâng cấp và {2/6} giờ." Từ lần thứ hai áp luật đổi ở trên (D04.32).
+
+> Sửa so với bản trước: bản trước ghi "đổi miễn phí, bất cứ lúc nào". D04.32 và D04-Detail §5 quy định đổi chuyên môn tốn tài nguyên và thời gian.
 
 ---
 
@@ -142,7 +153,7 @@ Quy tắc chọn nút chính: Thu hoạch (nếu đệm ≥ 50%) > Xong miễn p
 2. Hai người dùng cùng tài khoản (phiên bị thay): xử lý toàn cục `SESSION_REPLACED`.
 3. Thêm thợ khi thợ đó vừa bị việc khác lấy: `NO_BUILDER`, ô "+" tự làm mới.
 4. Rồng hỗ trợ hết năng lượng giữa chừng: dòng rồng hiện "Đã nghỉ (hết năng lượng)"; tốc độ tự giảm; không thông báo đẩy.
-5. Chuyên môn đổi khi đang có hàng trong đệm: hàng giữ nguyên, áp dụng từ thời điểm đổi.
+5. Đổi chuyên môn khi đang có hàng trong đệm: hàng giữ nguyên; hiệu ứng mới áp từ lúc việc đổi xong, chuyên môn cũ chạy đủ tới lúc đó (D04.33).
 6. Giá đổi do cấu hình mới (`VERSION_MISMATCH`): tự đồng bộ rồi hiện lại giá, không gửi lại tự động.
 
 ---

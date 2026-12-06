@@ -7,6 +7,22 @@
 - [AN10](07-Animation/AN10-Skeleton-Contract-Appearance.md): hợp đồng khung xương (tên, cha, thứ tự, kênh, LOD, đường dẫn Unity, hash) cho 10 rig; tỷ lệ loài và bộ bù kênh vị trí; mô-đun tiến hóa theo khe và mức; shader bề mặt; quy trình Blender; code Unity đổi hình thái không dựng lại Animator; mã lỗi kiểm tra; checklist thêm loài/hình thái/mô-đun/clip. Số xương LOD1/LOD2 cập nhật theo bảng hợp đồng.
 - Chu kỳ đi chỉnh về số khung chẵn: Dực long 1,0 s, Vũ long 0,6 s, côn trùng 0,6 s, linh thể 1,4 s.
 
+## 2026-12-06 — Bàn giao lập trình UI
+- Thư mục mới [06-UX-UI/handoff](06-UX-UI/handoff/README.md), 9 file cho lập trình viên dựng UI:
+  - H01: 6 lớp hiển thị, 7 mẫu khung (HUD, panel dưới, danh sách + chi tiết, hồ sơ, màn thao tác, hộp thoại, màn hệ thống), cây node chuẩn và mẫu khung của từng màn.
+  - H02: 6 nguồn dữ liệu (máy chủ, catalog, xem trước, biên nhận, suy ra, cục bộ), 17 kho client theo schema D23, vòng đời bootstrap/delta/biên nhận, công thức hiển thị (đệm sản xuất, đếm ngược, sinh học, ngưỡng bảo vệ, ô kho trứng), view-model, và 11 bảng/cột máy chủ còn thiếu cho UI (đề xuất).
+  - H03–H06: bảng gắn dữ liệu cho từng mã phần tử UX08 của mọi màn P1: nguồn, cách hiển thị, khi nào cập nhật, khi rỗng hoặc lỗi.
+  - H07: cờ tính năng và nguồn dữ liệu của 13 màn P2–P4 và 5 mô-đun tùy chọn.
+  - H08: định dạng số và giờ, khóa bản địa hóa, khóa asset, analytics phía client, xử lý lỗi, luồng chờ và biên nhận, mất mạng, cờ tính năng, phân trang, mã kiểm thử `ux_id` và ca kiểm thử tối thiểu mỗi màn.
+
+## 2026-12-06 — Khung UX/UI 1.1: rà soát theo GCD 1.5–1.6, bổ sung và chốt
+- Rà toàn bộ màn và luồng so với `ui_screens.json` (30 màn), `screen_actions.json` (103 thao tác) và `season_economy_actions.json`. Bổ sung 2 màn P1 còn thiếu: [Hành trình đảo](06-UX-UI/screens/S27-story.md) và [Chế tạo](06-UX-UI/screens/S28-craft.md), kèm wireframe W70, W71.
+- Đặc tả sâu 10 màn P2–P4 có trong GSD (Học viện, Quần đảo và viễn chinh, Phòng thủ, Đột kích, Liên minh, Chợ và hợp đồng lai, Cảnh quan, Sự kiện) và các module GCD 1.6: giải đấu mùa, đại công trình, trị thương, phí luyện kỹ năng, khắc lưu niệm (đều đang tắt).
+- Đổi mã `mailbox` thành `mail` cho khớp GSD. Sửa tab Chuyên môn công trình: đổi tốn 20% giá nâng cấp và 2/6 giờ theo D04.32 (bản trước ghi miễn phí); W21 vẽ lại.
+- UX03 có bảng thao tác cho cả 103 mã; UX04 thêm 14 luồng F-18–F-31; UX06 thêm 9 mã lỗi mới; UX08 thêm phần tử của `story`, `craft`.
+- Tự chốt 9 điểm lệch ([danh sách](06-UX-UI/screens/README.md#3-các-điểm-đã-chốt)), trong đó số ô ấp tối đa 3, nhận thưởng miễn phí không cần hộp xác nhận, bước 10 Hành trình đầu tiên khi Học viện còn ở P2.
+- `GameData/GCD-1.0/ux_action_additions.json` và `validate-ux-additions.mjs`: 35 mã màn và 43 thao tác mới do khung UX thêm, kiểm không trùng GSD và mã lỗi có trong `error_catalog.json`.
+
 ## 2026-12-06 — Khung UX/UI: đặc tả sâu từng màn
 - Thư mục mới [06-UX-UI/screens](06-UX-UI/screens/README.md): 26 file phủ cả 48 màn của bản đầu. Mỗi file có bố cục kèm kích thước, luật hiển thị lấy từ D-spec và GameData, mọi trạng thái, tương tác và thao tác server, khóa câu chữ `ui.*`, chuyển động, trường hợp biên và tiêu chí chấp nhận.
 - Danh sách 31 thao tác `UI_*` mới cần thêm vào `screen_actions.json` (dọn chướng ngại, mở rộng đảo, đường, gán thợ và rồng, hoàn thành miễn phí/kim cương, nghỉ/đánh thức/thả rồng, giảng dạy kỹ năng, phân rã, hủy/đổi nhánh/hoàn nguyên tiến hóa, hộp thư, codex, danh hiệu, xóa tài khoản…).

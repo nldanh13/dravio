@@ -81,6 +81,20 @@ Công tắc Bật (mặc định) · "Cho ăn khi no dưới" (thanh 10–50, m�
 
 ---
 
+## 3a. Trị thương có phí (module thí nghiệm, mặc định tắt)
+
+Theo `treatment_rules.json` và `season_economy_actions.json` (C16_01–02), cờ `paid_treatment`. Khi cờ tắt: không có nút nào. Khi bật:
+
+| Mục | Giá trị |
+|---|---|
+| Điều kiện | NC ≥ 3; rồng rảnh trên đảo, không tiến hóa, không đi xa; sức khỏe < 100; no ≥ 50 |
+| Hồi tự nhiên | Giữ nguyên, **miễn phí**: 5 điểm/giờ khi no ≥ 50 |
+| Mỗi lần | 1–30 điểm; chờ 4 giờ giữa hai lần; tối đa 2 lần/rồng/ngày UTC |
+| Giá mỗi điểm | Vàng `ceil((2 + floor(cấp/5)) × hệ số thời đại × hệ số cỡ)`; thức ăn `ceil((1 + floor(cấp/10)) × hệ số cỡ)`; không dùng kim cương |
+| Kết quả | Hồi sức khỏe sinh học ngay; không cộng EXP, năng lượng hay no; không liên quan HP trận |
+
+Giao diện: trong tab Tổng quan, dưới thanh sức khỏe, nút phụ **Trị thương** (48) chỉ hiện khi đủ điều kiện. Hộp: C-23 số điểm (mặc định = số còn thiếu, tối đa 30), dòng "Hồi tự nhiên miễn phí: đầy sau {t}" luôn hiện **trước** giá, giá vàng + thức ăn, "Lần này {n}/2 hôm nay". **Trị thương** → `treatment.commit` (thao tác mới `UI_dragon_treat`). Không có tự động mua.
+
 ## 4. Câu chữ chính
 | Khóa | Tiếng Việt |
 |---|---|
@@ -94,6 +108,7 @@ Công tắc Bật (mặc định) · "Cho ăn khi no dưới" (thanh 10–50, m�
 | `ui.dprof.release.title` | Thả {tên} về tự nhiên? |
 | `ui.dprof.release.keep` | Codex và phả hệ vẫn giữ. |
 | `ui.dprof.rep.cooldown` | Đổi rồng đại diện sau {thời gian} |
+| `ui.dprof.treat.free` | Hồi tự nhiên miễn phí: đầy sau {thời gian} |
 
 ## 5. Trường hợp biên
 1. Rồng đổi giai đoạn tuổi khi đang mở hồ sơ: mô hình đổi cỡ với hiệu ứng 600 ms, toast "{tên} đã lớn".

@@ -16,6 +16,7 @@
 ## 2. `account_link`
 1. Chọn nhà cung cấp: **Google**, **Email** (Android); iOS thêm Apple. Nút 64 dp cao, có logo + chữ.
 2. Đăng nhập nhà cung cấp (giao diện hệ thống). Hủy → về bước 1, không lỗi.
+   Gửi bằng `UI_account_view_link` (GSD; `provider`, `proof`).
 3. Tài khoản đích **chưa có dữ liệu** → gắn vào UID hiện tại → C-18 quà liên kết một lần (ví dụ 100 ◇) → toast "Đã liên kết".
 4. Tài khoản đích **đã có dữ liệu** → màn xung đột:
    - Hai thẻ 480 × 360: tên thủ lĩnh, Nhà chính, số rồng, kim cương, lần chơi cuối; nhãn "Máy này" / "Tài khoản {nhà cung cấp}".
