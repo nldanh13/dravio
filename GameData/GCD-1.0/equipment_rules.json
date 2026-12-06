@@ -184,6 +184,7 @@
    ],
    "pity": false,
    "no_paid_reroll": true
-  }
+  },
+  "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places"
  }
 }

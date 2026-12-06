@@ -33,3 +33,5 @@ Tên · độ hiếm · mô tả ≤ 3 dòng · "Đang có {n}" · **Nguồn ki�
 ## 6. Chấp nhận
 1. Mọi vật phẩm có ít nhất một dòng nguồn kiếm hoặc nơi dùng.
 2. Tăng tốc không bao giờ dùng quá mà không cảnh báo.
+
+S52 đọc bag_presentation trong ux_specs. Lưới mặc định chỉ hiển thị stack có số lượng dương theo phase đang bật, gom cuộn thành một nhóm. Mở nhóm để chọn đúng ID, xem biểu tượng kỹ năng, số lượng và điều kiện dùng.

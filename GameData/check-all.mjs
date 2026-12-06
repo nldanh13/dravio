@@ -64,7 +64,7 @@ for (const [name, data] of Object.entries(cat)) walk(name, data, name);
 // Trigger phải nằm trong danh mục D20 chi tiết §2.
 const TRIGGERS = new Set(['hq_level','collect_gold','collect_food','collect_wood','collect_stone','collect_any','feed_food',
   'build_steps','build_steps_or_pve_win','hatch_eggs','breed_eggs','evolve_success','pve_first_wins','rewarded_pve_wins',
-  'rewarded_pve_wins_with_family','owned_species_discovered','visit_dragon_profile','daily_complete']);
+  'rewarded_pve_wins_with_family','owned_species_discovered','bred_mutation_discovered','boss_flawless_win','family_collection_complete','visit_dragon_profile','daily_complete']);
 function triggers(file, node) {
   if (Array.isArray(node)) return node.forEach(n => triggers(file, n));
   if (!node || typeof node !== 'object') return;

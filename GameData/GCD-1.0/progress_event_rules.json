@@ -128,6 +128,45 @@
    "filter": null,
    "retroactive": true,
    "negative_delta_allowed": false
+  },
+  {
+   "id": "bred_mutation_discovered",
+   "event": "mutation_discovery_committed",
+   "aggregate": "sum",
+   "dedupe": "server event_id",
+   "filter": {
+    "origin": "bred",
+    "expressed": true,
+    "owner_discovered": true
+   },
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "boss_flawless_win",
+   "event": "battle_finalize_committed",
+   "aggregate": "sum",
+   "dedupe": "server event_id",
+   "filter": {
+    "boss_stage": true,
+    "outcome": "win",
+    "starting_team_nonempty": true,
+    "starting_team_knockouts": 0
+   },
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "family_collection_complete",
+   "event": "codex_species_unlocked",
+   "aggregate": "sum",
+   "dedupe": "server event_id",
+   "filter": {
+    "family_set_complete": true,
+    "membership_version": "p1_launch_30"
+   },
+   "retroactive": true,
+   "negative_delta_allowed": false
   }
  ]
 }

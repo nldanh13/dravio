@@ -846,6 +846,18 @@
         "retention": "measure_D1_D7_existing_targets_no_claim",
         "runtime_tests": "specified_not_run"
       }
+    },
+    "bag_presentation": {
+      "screen_id": "bag",
+      "default_stack_min_qty": 1,
+      "group_by_kind": [
+        "skill_scroll"
+      ],
+      "group_count": "distinct_owned_item_ids",
+      "scroll_icon_template": "shared_scroll_frame",
+      "scroll_symbol_lookup": "skills.learn_scroll_id",
+      "use_selection_key": "item_id",
+      "feature_source": "implementation-profile.feature_flags"
     }
   }
 }

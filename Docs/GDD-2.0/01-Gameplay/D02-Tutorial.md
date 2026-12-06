@@ -79,3 +79,7 @@ Lưu bước tân thủ và cờ hoàn thành giao dịch trên máy chủ. Nế
 
 ## DRAGON_DISCLOSURE_V1 — tân thủ không quá tải
 Giữ TUT_001–011 và Journey nguyên trạng; nở → chăm sóc → first_feed Lv2, không dạy 7 trục cùng lúc. Sau tutorial, mốc hành động kích hoạt trợ giúp ngắn, tối đa 1 concept/context và 2 tip/phiên; skip giải thích, không skip mutation bắt buộc. [Đặc tả](../06-UX-UI/DRAGON-DISCLOSURE-P1.md). Không khóa gameplay theo ngày/seen flags.
+
+### Đọc tutorial_steps theo sự kiện
+
+Lọc theo phase đang bật và section. Với phần bắt buộc, sự kiện đã commit dẫn tới bước có structured.previous_event tương ứng. Sự kiện tutorial_done tại TUT_011 kết thúc hướng dẫn. First Journey là chuỗi tùy chọn, P1 có chín bước. TUT_026 chờ P2; khi P2 tắt, thợ thứ ba vẫn có đường mở theo HQ4. Giữ nguyên ID trong dữ liệu lưu và receipt. Số bản ghi, thứ tự lưu JSON và khoảng trống TUT_012–016 không tham gia tính hoàn thành.

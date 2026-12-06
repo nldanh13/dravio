@@ -10,6 +10,7 @@
    "rarity": "Common",
    "min_dragon_level": 5,
    "compatible_family_ids": [
+    "FAM_001",
     "FAM_002",
     "FAM_003",
     "FAM_004",
@@ -19,30 +20,6 @@
    "stat": "atk",
    "base_value": 8,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_002",
@@ -70,115 +47,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
-   "description_vi": "Nanh Gỗ I: +8 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
+   "description_vi": "Nanh Gỗ I: +8 atk. Tương thích 6/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 1,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -197,30 +71,6 @@
    "stat": "def",
    "base_value": 6,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_003",
@@ -248,115 +98,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Đá I: +6 def. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 1,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -375,30 +122,6 @@
    "stat": "speed",
    "base_value": 1,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_004",
@@ -426,115 +149,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Bùa Đồng I: +1 speed. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 1,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -553,30 +173,6 @@
    "stat": "atk",
    "base_value": 8,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_005",
@@ -604,115 +200,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Bạc I: +8 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 1,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -731,30 +224,6 @@
    "stat": "hp",
    "base_value": 48,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_006",
@@ -782,115 +251,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Tinh thể I: +48 hp. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 1,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -909,30 +275,6 @@
    "stat": "production_pct",
    "base_value": 3,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_007",
@@ -960,115 +302,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "percent",
    "description_vi": "Bùa Cổ I: +3% production_pct. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 1,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -1087,30 +326,6 @@
    "stat": "atk",
    "base_value": 8,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_008",
@@ -1138,115 +353,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Mây I: +8 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 1,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -1265,30 +377,6 @@
    "stat": "def",
    "base_value": 6,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_009",
@@ -1316,115 +404,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Sóng I: +6 def. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 1,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -1443,30 +428,6 @@
    "stat": "build_pct",
    "base_value": 3,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_010",
@@ -1494,115 +455,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "percent",
    "description_vi": "Bùa Lá I: +3% build_pct. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 1,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -1621,30 +479,6 @@
    "stat": "atk",
    "base_value": 8,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_011",
@@ -1672,115 +506,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Sương I: +8 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 1,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -1799,30 +530,6 @@
    "stat": "def",
    "base_value": 9,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_012",
@@ -1850,115 +557,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Gỗ II: +9 def. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 5,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -1977,30 +581,6 @@
    "stat": "speed",
    "base_value": 1,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_013",
@@ -2028,115 +608,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Bùa Đá II: +1 speed. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 5,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -2155,30 +632,6 @@
    "stat": "atk",
    "base_value": 11,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_014",
@@ -2206,115 +659,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Đồng II: +11 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 5,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -2333,30 +683,6 @@
    "stat": "hp",
    "base_value": 72,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_015",
@@ -2384,115 +710,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Bạc II: +72 hp. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 5,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -2511,30 +734,6 @@
    "stat": "production_pct",
    "base_value": 4,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_016",
@@ -2562,115 +761,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "percent",
    "description_vi": "Bùa Tinh thể II: +4% production_pct. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 5,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -2689,30 +785,6 @@
    "stat": "atk",
    "base_value": 11,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_017",
@@ -2740,115 +812,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Cổ II: +11 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 5,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -2867,30 +836,6 @@
    "stat": "def",
    "base_value": 9,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_018",
@@ -2918,115 +863,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Mây II: +9 def. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 5,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -3045,30 +887,6 @@
    "stat": "build_pct",
    "base_value": 4,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_019",
@@ -3096,115 +914,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "percent",
    "description_vi": "Bùa Sóng II: +4% build_pct. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 5,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -3223,30 +938,6 @@
    "stat": "atk",
    "base_value": 11,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_020",
@@ -3274,115 +965,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Lá II: +11 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 5,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -3401,30 +989,6 @@
    "stat": "hp",
    "base_value": 72,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_021",
@@ -3452,115 +1016,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Sương II: +72 hp. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 5,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -3579,30 +1040,6 @@
    "stat": "speed",
    "base_value": 2,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_022",
@@ -3630,115 +1067,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Bùa Gỗ III: +2 speed. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 10,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -3757,30 +1091,6 @@
    "stat": "atk",
    "base_value": 15,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_023",
@@ -3808,115 +1118,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Đá III: +15 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 10,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -3935,30 +1142,6 @@
    "stat": "def",
    "base_value": 12,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_024",
@@ -3986,115 +1169,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Đồng III: +12 def. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 10,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -4113,30 +1193,6 @@
    "stat": "production_pct",
    "base_value": 5,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_025",
@@ -4164,115 +1220,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "percent",
    "description_vi": "Bùa Bạc III: +5% production_pct. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 10,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -4291,30 +1244,6 @@
    "stat": "atk",
    "base_value": 15,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_026",
@@ -4342,115 +1271,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Tinh thể III: +15 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 10,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -4469,30 +1295,6 @@
    "stat": "hp",
    "base_value": 96,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_027",
@@ -4520,115 +1322,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Cổ III: +96 hp. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 10,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -4647,30 +1346,6 @@
    "stat": "build_pct",
    "base_value": 5,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_028",
@@ -4698,115 +1373,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "percent",
    "description_vi": "Bùa Mây III: +5% build_pct. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 10,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -4825,30 +1397,6 @@
    "stat": "atk",
    "base_value": 15,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_029",
@@ -4876,115 +1424,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Sóng III: +15 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 10,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -5003,30 +1448,6 @@
    "stat": "def",
    "base_value": 12,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_030",
@@ -5054,115 +1475,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Lá III: +12 def. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 10,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -5181,30 +1499,6 @@
    "stat": "speed",
    "base_value": 2,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_031",
@@ -5232,115 +1526,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Bùa Sương III: +2 speed. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 10,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -5359,30 +1550,6 @@
    "stat": "atk",
    "base_value": 20,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_032",
@@ -5410,115 +1577,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Gỗ IV: +20 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -5537,30 +1601,6 @@
    "stat": "def",
    "base_value": 16,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_033",
@@ -5588,115 +1628,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Đá IV: +16 def. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -5715,30 +1652,6 @@
    "stat": "speed",
    "base_value": 2,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_034",
@@ -5766,115 +1679,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Bùa Đồng IV: +2 speed. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -5893,30 +1703,6 @@
    "stat": "atk",
    "base_value": 20,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_035",
@@ -5944,115 +1730,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Bạc IV: +20 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -6071,30 +1754,6 @@
    "stat": "hp",
    "base_value": 128,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_036",
@@ -6122,115 +1781,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Tinh thể IV: +128 hp. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -6249,30 +1805,6 @@
    "stat": "production_pct",
    "base_value": 6,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_037",
@@ -6300,115 +1832,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "percent",
    "description_vi": "Bùa Cổ IV: +6% production_pct. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -6427,30 +1856,6 @@
    "stat": "atk",
    "base_value": 20,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_038",
@@ -6478,115 +1883,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Mây IV: +20 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -6605,30 +1907,6 @@
    "stat": "def",
    "base_value": 16,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_039",
@@ -6656,115 +1934,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Giáp Sóng IV: +16 def. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -6783,30 +1958,6 @@
    "stat": "build_pct",
    "base_value": 6,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_040",
@@ -6834,115 +1985,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "percent",
    "description_vi": "Bùa Lá IV: +6% build_pct. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -6961,30 +2009,6 @@
    "stat": "atk",
    "base_value": 20,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_041",
@@ -7012,115 +2036,12 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05-Detail atk and slot; defense/support/substat values proposal",
    "durability": null,
    "compatibility_rule": "matching listed body family; no element restriction",
    "stat_unit": "flat",
    "description_vi": "Nanh Sương IV: +20 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -7140,30 +2061,6 @@
    "stat": "atk",
    "base_value": 26,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 2,
    "feature": "P2",
    "recipe_id": null,
@@ -7191,108 +2088,6 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
    "durability": null,
    "acquisition": "rarity_upgrade_only",
@@ -7300,7 +2095,6 @@
    "stat_unit": "flat",
    "description_vi": "Nanh Cổ đại: +26 atk. Tương thích 6/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -7320,30 +2114,6 @@
    "stat": "def",
    "base_value": 21,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 2,
    "feature": "P2",
    "recipe_id": null,
@@ -7371,108 +2141,6 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
    "durability": null,
    "acquisition": "rarity_upgrade_only",
@@ -7480,7 +2148,6 @@
    "stat_unit": "flat",
    "description_vi": "Giáp Cổ đại: +21 def. Tương thích 6/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -7500,30 +2167,6 @@
    "stat": "speed",
    "base_value": 3,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 2,
    "feature": "P2",
    "recipe_id": null,
@@ -7551,108 +2194,6 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
    "durability": null,
    "acquisition": "rarity_upgrade_only",
@@ -7660,7 +2201,6 @@
    "stat_unit": "flat",
    "description_vi": "Bùa Cổ đại: +3 speed. Tương thích 6/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 18,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -7680,30 +2220,6 @@
    "stat": "atk",
    "base_value": 33,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 2,
    "feature": "P2",
    "recipe_id": null,
@@ -7732,108 +2248,6 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
    "durability": null,
    "acquisition": "rarity_upgrade_only",
@@ -7841,7 +2255,6 @@
    "stat_unit": "flat",
    "description_vi": "Nanh Thần thoại: +33 atk. Tương thích 6/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 25,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -7861,30 +2274,6 @@
    "stat": "def",
    "base_value": 27,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 2,
    "feature": "P2",
    "recipe_id": null,
@@ -7913,108 +2302,6 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
    "durability": null,
    "acquisition": "rarity_upgrade_only",
@@ -8022,7 +2309,6 @@
    "stat_unit": "flat",
    "description_vi": "Giáp Thần thoại: +27 def. Tương thích 6/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 25,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -8042,30 +2328,6 @@
    "stat": "speed",
    "base_value": 4,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 2,
    "feature": "P2",
    "recipe_id": null,
@@ -8094,108 +2356,6 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
    "durability": null,
    "acquisition": "rarity_upgrade_only",
@@ -8203,7 +2363,6 @@
    "stat_unit": "flat",
    "description_vi": "Bùa Thần thoại: +4 speed. Tương thích 6/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 25,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -8223,30 +2382,6 @@
    "stat": "atk",
    "base_value": 41,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 3,
    "feature": "P2",
    "recipe_id": null,
@@ -8275,108 +2410,6 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
    "durability": null,
    "acquisition": "rarity_upgrade_only",
@@ -8384,7 +2417,6 @@
    "stat_unit": "flat",
    "description_vi": "Nanh Nguyên thủy: +41 atk. Tương thích 6/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 25,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -8404,30 +2436,6 @@
    "stat": "def",
    "base_value": 34,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 3,
    "feature": "P2",
    "recipe_id": null,
@@ -8456,108 +2464,6 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
    "durability": null,
    "acquisition": "rarity_upgrade_only",
@@ -8565,7 +2471,6 @@
    "stat_unit": "flat",
    "description_vi": "Giáp Nguyên thủy: +34 def. Tương thích 6/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 25,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   },
   {
@@ -8585,30 +2490,6 @@
    "stat": "speed",
    "base_value": 5,
    "max_enhance": 10,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
    "socket_count": 3,
    "feature": "P2",
    "recipe_id": null,
@@ -8637,108 +2518,6 @@
     10,
     10
    ],
-   "enhance_costs": [
-    {
-     "target": 1,
-     "gold_base": 200,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 2,
-     "gold_base": 400,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 3,
-     "gold_base": 600,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 4,
-     "gold_base": 800,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 5,
-     "gold_base": 1000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 1
-      }
-     ]
-    },
-    {
-     "target": 6,
-     "gold_base": 1500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "target": 7,
-     "gold_base": 2000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 3
-      }
-     ]
-    },
-    {
-     "target": 8,
-     "gold_base": 2500,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 4
-      }
-     ]
-    },
-    {
-     "target": 9,
-     "gold_base": 3000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 5
-      }
-     ]
-    },
-    {
-     "target": 10,
-     "gold_base": 4000,
-     "items": [
-      {
-       "id": "ITM_088",
-       "qty": 6
-      }
-     ]
-    }
-   ],
    "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
    "durability": null,
    "acquisition": "rarity_upgrade_only",
@@ -8746,7 +2525,6 @@
    "stat_unit": "flat",
    "description_vi": "Bùa Nguyên thủy: +5 speed. Tương thích 6/6 họ; không thay đổi model 3D.",
    "required_unlock_hq": 25,
-   "enhancement_formula": "base_value*(1+sum(enhance_step_pct[0:level])/100); round down to 2 decimal places",
    "spec_proposal": true
   }
  ]

@@ -1,4 +1,4 @@
-# 100 nhiệm vụ và 50 thành tựu
+# 100 nhiệm vụ và 53 thành tựu
 
 Tiến trình tích lũy toàn tài khoản; không cấp trùng do nhận lại. Mốc và phần thưởng chưa cân bằng.
 
@@ -159,3 +159,15 @@ Tiến trình tích lũy toàn tài khoản; không cấp trùng do nhận lại
 | ACH_048 | Người bảo vệ đảo — Bền bỉ | Đạt 16 màn PvE thắng lần đầu trên toàn tài khoản. | EXP 800; Mảnh Tinh hoa ×1 | Người bảo vệ đảo 8 |
 | ACH_049 | Người bảo vệ đảo — Chuyên nghiệp | Đạt 18 màn PvE thắng lần đầu trên toàn tài khoản. | EXP 900; Mảnh Tinh hoa ×1 | Người bảo vệ đảo 9 |
 | ACH_050 | Người bảo vệ đảo — Bậc thầy | Đạt 20 màn PvE thắng lần đầu trên toàn tài khoản. | EXP 1000; Đá hoàn nguyên ×1 | Người bảo vệ đảo 10 |
+
+### Ba mốc kỷ niệm ACH_051–053
+
+Ba chuỗi thành tựu hiện dùng cùng sự kiện với nhiệm vụ: lai nhận trứng, bước xây dựng và thắng PvE lần đầu. Giữ ID và quyền nhận đã ghi. Ba mốc mới cấp danh hiệu mỹ phẩm một lần:
+
+| Mốc | Điều kiện và nguồn xác nhận |
+|---|---|
+| Đột biến đầu tiên | Trứng lai đã nở và biểu hiện đột biến được khám phá. Chỉ ghi nhận sau commit khám phá, giữ kín gen chưa biết. |
+| Toàn đội trở về | Thắng màn boss, ít nhất một rồng tham chiến và tất cả rồng của snapshot đầu trận đều chưa từng gục. Lấy dữ liệu từ finalize, không phụ thuộc việc xem replay. |
+| Trọn một họ rồng | Codex của cùng UID đã ghi nhận đủ các ID loài cần thiết trong họ theo phiên bản bộ sưu tập. Loài đã khám phá vẫn được tính sau khi thả rồng. |
+
+Mỗi mốc dùng ID mới, nhận thưởng tối đa một lần theo UID và ID mốc. Khi thiếu lịch sử đủ chi tiết, đánh giá ở lần đủ điều kiện kế tiếp. Ba mốc chỉ cấp danh hiệu. Bộ loài p1_launch_30 gồm DRG_001–030, nhóm theo family_id tại bản ra mắt. Máy chủ đánh giá từ lịch sử khám phá của UID, kể cả rồng đã thả.
