@@ -15,4 +15,4 @@ Không chỉnh hệ số chỉ để ép số liệu đạt mục tiêu. Báo c�
 
 ## Consistency 1.3
 
-17 kiểm tra tĩnh đã qua; [validate-consistency.mjs](../../GameData/GCD-1.0/validate-consistency.mjs) tái chạy độc lập. HQ/build hiện dùng profile experiment; số liệu 248–254 ngày không phải release forecast. Chưa chạy full economy, combat hoặc integration. [Audit](../GCD-1.0/CONSISTENCY-1.3.md).
+21 kiểm tra tĩnh và scheduler đã qua; 13 kiểm tra độc lập đọc lại catalog từ branch cũng PASS; [validate-consistency.mjs](../../GameData/GCD-1.0/validate-consistency.mjs) tái chạy độc lập. Đã có hai bảng riêng. So sánh [PROFILE-COMPARISON-1.3](PROFILE-COMPARISON-1.3.md): release_candidate 185,75–189,5 ngày, experiment_round2 248,5–254 ngày trong scheduler đơn giản, không phải release forecast. Chưa chạy full economy, combat hoặc integration. [Audit](../GCD-1.0/CONSISTENCY-1.3.md).

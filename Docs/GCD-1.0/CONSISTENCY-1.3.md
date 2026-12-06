@@ -30,3 +30,5 @@ Người dùng đồng ý giải quyết theo đề xuất. Bản này chốt c�
 [JSON checks](../../GameData/GCD-1.0/consistency_checks.json) · [Release profiles](../../GameData/GCD-1.0/release_profiles.json) · [Regression cases](../../GameData/GCD-1.0/acceptance_cases.json).
 
 Đã tạo bảng riêng và chạy 6 kịch bản: [PROFILE-COMPARISON-1.3](../GBD-1.0/PROFILE-COMPARISON-1.3.md). Không dùng kết quả giới hạn để khóa cân bằng.
+
+Kiểm tra lại 13 điều kiện cốt lõi trên các file đã đọc lại từ branch: PASS. [Script](../../GameData/GCD-1.0/validate-consistency.mjs) · [Kết quả](../../GameData/GCD-1.0/consistency_regression_result.json). Kiểm thử 33 ca runtime vẫn chưa chạy.

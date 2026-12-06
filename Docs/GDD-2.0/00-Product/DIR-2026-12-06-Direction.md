@@ -117,4 +117,4 @@ Sinh ra từ nhịp 6 tháng (DIR.05). Kiểm tra bằng [bảng gốc §9](../A
 
 ## Phân tách cấu hình Consistency 1.3
 
-DIR.09–12 vẫn là giả thuyết cân bằng; chỉ bật trong `experiment_round2`, không bật trong `release_candidate`. Catalog HQ/công trình hiện chứa số liệu vòng 2; thiếu bảng release riêng thì chặn import/deploy, không tự lấy số liệu giả thuyết. Không thay đổi DIR.01–08. [Audit](../../GCD-1.0/CONSISTENCY-1.3.md).
+DIR.09–12 vẫn là giả thuyết cân bằng; chỉ bật trong `experiment_round2`, không bật trong `release_candidate`. Hai bảng HQ/công trình riêng đã được tạo từ công thức D24: `hq_levels_release.json`, `building_levels_release.json` cho release_candidate; catalog cũ cho experiment_round2. Cả hai là baseline, chưa được phép import/deploy. Xem [so sánh](../../GBD-1.0/PROFILE-COMPARISON-1.3.md). Không thay đổi DIR.01–08. [Audit](../../GCD-1.0/CONSISTENCY-1.3.md).

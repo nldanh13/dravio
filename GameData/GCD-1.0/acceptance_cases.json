@@ -262,9 +262,9 @@
   {
    "id": "T33",
    "endpoint": "config.load",
-   "given": "release candidate; no approved alternative HQ/build data",
+   "given": "release_candidate and experiment_round2 tables generated; deployment_allowed false",
    "when": "attempt deployment",
-   "then": "fail closed; do not silently select experimental profile",
+   "then": "reject production import until validation and approval; never silently select experiment",
    "execution_status": "specified_not_run"
   }
  ]
