@@ -13,6 +13,11 @@ if (an.schema_version !== '1.0.0' || !an.source_gdd_commit) errors.push('header 
 
 const clips = new Map(A.clips.map((c) => [c.name, c]));
 for (const c of A.clips) {
+  if (c.marker_unit === 'cycle_fraction') {
+    if (c.length_rule !== 'rig.walk_cycle_s') errors.push(`${c.name}: thiếu length_rule`);
+    for (const [m, t] of Object.entries(c.markers)) if (t < 0 || t >= 1) errors.push(`${c.name}.${m}: phân số chu kỳ sai`);
+    continue;
+  }
   if (!(c.length_s > 0) || !isQ(c.length_s)) errors.push(`${c.name}: độ dài phải > 0 và bội số 0,1 s`);
   for (const [m, t] of Object.entries(c.markers)) {
     if (!isQ(t)) errors.push(`${c.name}.${m}: marker không phải bội số 0,1 s`);
@@ -25,6 +30,8 @@ const rigByName = new Map(A.rigs.map((r) => [r.rig, r])), rigByCode = new Map(A.
 for (const r of A.rigs) {
   r.bones_by_lod.forEach((b, i) => { if (b > A.bone_limits_by_lod[i]) errors.push(`${r.code}: LOD${i} ${b} xương > ${A.bone_limits_by_lod[i]}`); });
   if (!(r.bones_by_lod[0] >= r.bones_by_lod[1] && r.bones_by_lod[1] >= r.bones_by_lod[2])) errors.push(`${r.code}: xương không giảm theo LOD`);
+  const wf = Math.round(r.walk_cycle_s * A.keyframe_fps);
+  if (!eq(wf, r.walk_cycle_s * A.keyframe_fps) || wf % 2) errors.push(`${r.code}: chu kỳ đi phải là số khung chẵn`);
   if (r.sockets.length > 7) errors.push(`${r.code}: quá 7 socket`);
   if (!A.clip_sets[r.clip_set]) errors.push(`${r.code}: clip_set ${r.clip_set} không có`);
   if (A.rideable_rigs.includes(r.code) !== r.sockets.includes('sk_saddle')) errors.push(`${r.code}: sk_saddle không khớp rideable_rigs`);

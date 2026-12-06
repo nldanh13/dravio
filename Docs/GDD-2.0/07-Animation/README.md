@@ -16,6 +16,8 @@
 | [AN03 State machine](AN03-State-Machines.md) | Máy trạng thái trên đảo, trong trận phát lại, ấp nở, tiến hóa; thời gian chuyển |
 | [AN04 Chiến đấu, VFX và UI](AN04-Combat-VFX-UI.md) | Ánh xạ tick 10 Hz sang clip, tốc độ 1×/2×/4×, trạng thái hiệu ứng, telegraph boss, VFX theo nguyên tố, chỗ giao với UX05 |
 | [AN06 Thủ lĩnh, thợ và tương tác](AN06-Characters-Interactions.md) | Rig người dùng chung, clip thủ lĩnh và thợ xây, cưỡi rồng, giao lưu thủ lĩnh–rồng, rồng với rồng, lai tạo, NPC |
+| [AN07 Keyframe rồng](AN07-Dragon-Keyframes.md) | Dòng thời gian từng khung, góc xương, easing cho 13 clip rồng và khác biệt của 6 họ |
+| [AN08 Keyframe người, quái, boss](AN08-Human-Enemy-Keyframes.md) | Keyframe 11 clip người, 3 rig quái, hệ số quái trên rig rồng, tư thế telegraph từng boss |
 | [AN05 Pipeline, hiệu năng và QA](AN05-Pipeline-Performance-QA.md) | Quy ước đặt tên, sinh clip bằng Blender, import Unity, ngân sách, hạ chất lượng theo nhiệt, kiểm thử và gate duyệt |
 
 **Dữ liệu máy đọc:** [animation_specs.json](../../../GameData/GCD-1.0/animation_specs.json), kiểm chéo bằng `node GameData/GCD-1.0/validate-animation.mjs` (rig khớp `families.json`, marker trúng `basic_attacks.json`/`skills.json`, thời lượng khớp `audio_vfx.json`, xương trong giới hạn D21).

@@ -1,5 +1,10 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Keyframe animation chi tiết (đề xuất)
+- [AN07](07-Animation/AN07-Dragon-Keyframes.md): dòng thời gian từng khung (30 fps), tư thế, góc xương, easing cho 13 clip rồng; bảng khác biệt của 6 họ.
+- [AN08](07-Animation/AN08-Human-Enemy-Keyframes.md): keyframe clip thủ lĩnh, thợ xây, NPC; 3 rig quái; hệ số quái trên rig rồng; tư thế telegraph từng boss.
+- Chu kỳ đi chỉnh về số khung chẵn: Dực long 1,0 s, Vũ long 0,6 s, côn trùng 0,6 s, linh thể 1,4 s.
+
 ## 2026-12-06 — Thiết kế animation (đề xuất)
 - Thư mục mới [07-Animation](07-Animation/README.md): 6 rig rồng + 3 rig địch (đã chốt) với cây xương theo LOD và socket; 10 clip lõi + 3 clip mở rộng có marker sự kiện; state machine đảo, trận phát lại, ấp nở, tiến hóa; thủ lĩnh, thợ xây và tương tác giữa rồng (AN06); ánh xạ nhật ký trận 10 bước/giây sang clip ở 1×/2×/4×; VFX theo mẫu hình dạng × nguyên tố; ngân sách theo hạng máy và nhiệt; pipeline Blender Python và gate sản xuất A0–A4.
 - `GameData/GCD-1.0/animation_specs.json` và `validate-animation.mjs`: kiểm marker khớp windup + commit của 6 đòn thường, 25 địch, 39 kỹ năng chủ động; rig khớp `families.json`; xương trong giới hạn D21.

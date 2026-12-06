@@ -44,7 +44,7 @@
      19,
      9
     ],
-    "walk_cycle_s": 0.9,
+    "walk_cycle_s": 1.0,
     "family_id": "FAM_002",
     "sockets": [
      "sk_mouth",
@@ -110,7 +110,7 @@
      14,
      8
     ],
-    "walk_cycle_s": 0.7,
+    "walk_cycle_s": 0.6,
     "family_id": "FAM_005",
     "sockets": [
      "sk_mouth",
@@ -153,7 +153,7 @@
      12,
      6
     ],
-    "walk_cycle_s": 0.8,
+    "walk_cycle_s": 0.6,
     "family_id": null,
     "sockets": [
      "sk_mouth",
@@ -195,7 +195,7 @@
      4,
      2
     ],
-    "walk_cycle_s": 1.5,
+    "walk_cycle_s": 1.4,
     "family_id": null,
     "sockets": [
      "sk_mouth",
@@ -291,13 +291,15 @@
    {
     "name": "walk",
     "loop": true,
-    "length_s": 1.0,
+    "length_s": null,
     "additive": false,
     "tier": "core",
     "markers": {
      "ev_foot_l": 0.0,
      "ev_foot_r": 0.5
-    }
+    },
+    "length_rule": "rig.walk_cycle_s",
+    "marker_unit": "cycle_fraction"
    },
    {
     "name": "sleep",
@@ -486,13 +488,15 @@
    {
     "name": "carry",
     "loop": true,
-    "length_s": 1.0,
+    "length_s": null,
     "additive": false,
     "tier": "human",
     "markers": {
      "ev_foot_l": 0.0,
      "ev_foot_r": 0.5
-    }
+    },
+    "length_rule": "rig.walk_cycle_s",
+    "marker_unit": "cycle_fraction"
    },
    {
     "name": "rest",
@@ -720,6 +724,10 @@
     "breed_meet"
    ],
    "server_synced": false
-  }
+  },
+  "keyframe_docs": [
+   "Docs/GDD-2.0/07-Animation/AN07-Dragon-Keyframes.md",
+   "Docs/GDD-2.0/07-Animation/AN08-Human-Enemy-Keyframes.md"
+  ]
  }
 }
