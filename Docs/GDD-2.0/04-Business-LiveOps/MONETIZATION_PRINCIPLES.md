@@ -9,7 +9,7 @@
 4. **Không làm khó để bán:** không tăng thời gian chờ hoặc giảm thưởng chỉ để đẩy người chơi trả tiền. Mọi thay đổi cân bằng làm chậm tiến trình phải qua simulator D24.
 5. **Giá như nhau cho mọi người:** không cá nhân hóa giá theo mức chi tiêu (D19.39, D24.44).
 6. **Minh bạch:** mỗi lần tiêu kim cương phải xác nhận, hiện giá và số dư sau (D19.38). Không tự động tiêu.
-7. **Không bán trong 24 giờ đầu:** không hiện ưu đãi trong phần tân thủ (Research §1).
+7. **Không bán trong tutorial:** IAP starter mỹ phẩm cố định trước 24h chỉ là ứng viên sau tutorial, liên kết tài khoản, đủ tuổi/vùng và người chơi tự mở Shop; cần duyệt riêng. Không popup, không hạn giờ giả, không nhắm theo khó khăn. Alpha/beta F2P; GCD1.10 vẫn giữ 24h.
 8. **Bảo vệ trẻ vị thành niên:** tài khoản dưới 18 tuổi (khi biết tuổi) có trần chi tiêu mỗi tháng; tài khoản dưới 16 cần phụ huynh đồng ý.
 
 ## 2. Các mô hình ứng viên (không tự kích hoạt)
@@ -34,3 +34,6 @@
 - [ ] Tích hợp Google Play Billing, xác minh giao dịch phía máy chủ, xử lý hoàn tiền.
 - [ ] Cập nhật điều khoản, chính sách hoàn tiền, Data safety.
 - [ ] Nếu bán tại Việt Nam: thanh toán qua tổ chức được cấp phép (điều kiện G1) ([pháp lý](LEGAL_COMPLIANCE.md)).
+
+## 5. Khả năng tự duy trì
+[FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md): gói tân thủ cosmetic 0,99–1,99 USD, tháng/pass, tiện lợi có đường F2P đều là ứng viên, không phải giá/SKU đã duyệt. Đo net LTV theo cohort và chi phí đóng góp; không tăng UA khi chưa đủ chứng cứ. Không bán trực tiếp thợ/slot ấp trước gate mô phỏng; không bán slot sở hữu rồng.

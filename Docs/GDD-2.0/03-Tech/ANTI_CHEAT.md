@@ -19,7 +19,7 @@
 
 ## 3. Lớp máy chủ
 - **Rate limit** theo tài khoản và theo IP băm: ví dụ tối đa 2 lệnh `battle/resolve` mỗi 10 giây, 60 lệnh ghi mỗi phút. Chốt số sau đo P0.
-- **Kiểm tra hợp lệ thời gian:** một trận không thể kết thúc trước thời lượng tối thiểu đã phát lại ở 4× trước khi trận tiếp theo; nếu liên tục bỏ qua phát lại là bình thường, nhưng tần suất trận vượt giới hạn vật lý của người thì gắn cờ.
+- **Kiểm tra hợp lệ transaction:** BATTLE_TX_V1: request_id/battle_id, quyền đội hình, snapshot/version, reservation, lease/fence, finalize/receipt đúng một lần, server time và quota. Replay 1×–4×, Skip, đóng app hoặc xem lại sau commit không tạo reward/command mới; không dùng thời lượng xem hoặc số lần Skip làm bằng chứng gian lận. Rate limit dựa trên server admission và load, không tính retry idempotent thành trận mới; chỉ gắn cờ bằng tín hiệu server độc lập.
 - **Bất biến ledger:** tổng số dư = tổng giao dịch; không có giao dịch tạo tài nguyên ngoài nguồn cấu hình. Chạy kiểm tra hằng giờ, cảnh báo khi lệch.
 - **Trần ngày:** thưởng PvE lặp, Tháp (5 trận/ngày), kim cương miễn phí đều có trần (D20.38, DIR.12) nên bot chỉ đạt tối đa như người chơi chăm.
 
@@ -35,9 +35,12 @@
 | 1. Cảnh cáo | Tín hiệu lặp lại, giá trị nhỏ | Thư cảnh báo trong game | Admin |
 | 2. Thu hồi | Lợi ích bất hợp lệ xác định được | Rollback giao dịch từ ledger, giữ phần hợp lệ | Admin, có audit |
 | 3. Khóa tính năng | Gian lận giao thương/PvP | Tắt giao thương/PvP 7–30 ngày | Admin |
-| 4. Khóa tạm | Bot, khai thác lỗi có chủ ý | Khóa tài khoản 7–30 ngày | Admin, 2 người duyệt |
-| 5. Khóa vĩnh viễn | Tái phạm, gian lận quy mô | Khóa vĩnh viễn, thông báo lý do | Admin, 2 người duyệt |
+| 4. Khóa tạm | Bot, khai thác lỗi có chủ ý | Khóa tài khoản 7–30 ngày | Admin, hồ sơ bằng chứng và audit |
+| 5. Khóa vĩnh viễn | Tái phạm, gian lận quy mô | Khóa vĩnh viễn, thông báo lý do | Admin xác nhận lại sau ≥24h |
 
 - Mọi biện pháp ghi audit (D23), có thông báo lý do và **kênh khiếu nại** trong 30 ngày ([hỗ trợ](../04-Business-LiveOps/SUPPORT_COMMUNITY.md)).
 - Lỗi do game (không phải người chơi cố ý): thu hồi phần thừa, không phạt, kèm quà xin lỗi nếu ảnh hưởng nhiều người.
 - Điều khoản sử dụng phải nêu rõ các hành vi bị cấm và mức xử lý ([pháp lý](../04-Business-LiveOps/LEGAL_COMPLIANCE.md)).
+
+## 6. Solo review
+[FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md): review lần hai là cùng admin, không phải kiểm duyệt độc lập. AI chỉ tổng hợp bằng chứng, không ra quyết định ban. Ghi case ID, receipt/ledger, rule version, lý do, scope, expiry, bằng chứng phản chứng, audit 2 thời điểm và đường khiếu nại. Khóa tính năng có thời hạn khi cần bảo vệ khẩn, không ban vĩnh viễn tự động; khôi phục khi sai. Không phạt chỉ dựa vào IP/thiết bị/Skip.

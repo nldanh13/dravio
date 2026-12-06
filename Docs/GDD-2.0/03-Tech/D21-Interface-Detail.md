@@ -231,3 +231,6 @@ Theo [hướng dẫn tối ưu UI của Unity](https://unity.com/how-to/unity-ui
 | §9 | D21.47, D24.47 | Kiểm thử |
 
 Mọi số **[Đề xuất]** là baseline; chỉnh sau khi đo trên ma trận thiết bị. Ngưỡng **[Nền tảng]** có thể đổi theo thời gian: kiểm tra lại trang nguồn trước mỗi đợt phát hành.
+
+## Tỷ lệ và cue nguyên tố FEASIBILITY_V1
+[FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md): visual extent độc lập với kích thước sinh học; icon chủ đạo cạnh HP và vòng chân có shape/màu, cue không bị cosmetic che. Test 6 họ, 9 nguyên tố, đủ 10 rồng ở 5v5, zoom xa/đêm và mù màu. Không đổi camera/hitbox server/size gameplay; prototype trước chốt.
