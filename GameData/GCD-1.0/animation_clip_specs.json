@@ -1,0 +1,1405 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "1605c731dae22f3a02ecf104495e9387f534c051",
+ "data": [
+  {
+   "id": "ANIM_F1_idle",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "idle",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F1_walk",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "walk",
+   "seconds": 1,
+   "loop": true,
+   "markers": [
+    {
+     "event": "ev_foot_l",
+     "time_seconds": 0
+    },
+    {
+     "event": "ev_foot_r",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F1_sleep",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "sleep",
+   "seconds": 4,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F1_eat",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "eat",
+   "seconds": 0.8,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_bite",
+     "time_seconds": 0.3
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F1_work",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "work",
+   "seconds": 2,
+   "loop": true,
+   "markers": [
+    {
+     "event": "ev_work",
+     "time_seconds": 0.6
+    },
+    {
+     "event": "ev_work_2",
+     "time_seconds": 1.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F1_attack",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "attack",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_contact",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F1_skill",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "skill",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_cast",
+     "time_seconds": 0
+    },
+    {
+     "event": "ev_release",
+     "time_seconds": 0.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F1_hit",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "hit",
+   "seconds": 0.3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F1_defeat",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "defeat",
+   "seconds": 1.2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_down",
+     "time_seconds": 0.8
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F1_hatch",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "hatch",
+   "seconds": 2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_break",
+     "time_seconds": 0.4
+    },
+    {
+     "event": "ev_reveal",
+     "time_seconds": 1
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F1_happy",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "happy",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F1_tired",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "tired",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F1_victory",
+   "family_id": "FAM_001",
+   "rig_code": "QWL",
+   "clip": "victory",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_idle",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "idle",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_walk",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "walk",
+   "seconds": 1,
+   "loop": true,
+   "markers": [
+    {
+     "event": "ev_foot_l",
+     "time_seconds": 0
+    },
+    {
+     "event": "ev_foot_r",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_sleep",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "sleep",
+   "seconds": 4,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_eat",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "eat",
+   "seconds": 0.8,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_bite",
+     "time_seconds": 0.3
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_work",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "work",
+   "seconds": 2,
+   "loop": true,
+   "markers": [
+    {
+     "event": "ev_work",
+     "time_seconds": 0.6
+    },
+    {
+     "event": "ev_work_2",
+     "time_seconds": 1.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_attack",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "attack",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_contact",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_skill",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "skill",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_cast",
+     "time_seconds": 0
+    },
+    {
+     "event": "ev_release",
+     "time_seconds": 0.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_hit",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "hit",
+   "seconds": 0.3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_defeat",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "defeat",
+   "seconds": 1.2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_down",
+     "time_seconds": 0.8
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_hatch",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "hatch",
+   "seconds": 2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_break",
+     "time_seconds": 0.4
+    },
+    {
+     "event": "ev_reveal",
+     "time_seconds": 1
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_happy",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "happy",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_tired",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "tired",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F2_victory",
+   "family_id": "FAM_002",
+   "rig_code": "QWG",
+   "clip": "victory",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_idle",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "idle",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_walk",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "walk",
+   "seconds": 1,
+   "loop": true,
+   "markers": [
+    {
+     "event": "ev_foot_l",
+     "time_seconds": 0
+    },
+    {
+     "event": "ev_foot_r",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_sleep",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "sleep",
+   "seconds": 4,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_eat",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "eat",
+   "seconds": 0.8,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_bite",
+     "time_seconds": 0.3
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_work",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "work",
+   "seconds": 2,
+   "loop": true,
+   "markers": [
+    {
+     "event": "ev_work",
+     "time_seconds": 0.6
+    },
+    {
+     "event": "ev_work_2",
+     "time_seconds": 1.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_attack",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "attack",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_contact",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_skill",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "skill",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_cast",
+     "time_seconds": 0
+    },
+    {
+     "event": "ev_release",
+     "time_seconds": 0.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_hit",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "hit",
+   "seconds": 0.3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_defeat",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "defeat",
+   "seconds": 1.2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_down",
+     "time_seconds": 0.8
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_hatch",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "hatch",
+   "seconds": 2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_break",
+     "time_seconds": 0.4
+    },
+    {
+     "event": "ev_reveal",
+     "time_seconds": 1
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_happy",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "happy",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_tired",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "tired",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F3_victory",
+   "family_id": "FAM_003",
+   "rig_code": "HQD",
+   "clip": "victory",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_idle",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "idle",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_walk",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "walk",
+   "seconds": 1,
+   "loop": true,
+   "markers": [
+    {
+     "event": "ev_foot_l",
+     "time_seconds": 0
+    },
+    {
+     "event": "ev_foot_r",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_sleep",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "sleep",
+   "seconds": 4,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_eat",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "eat",
+   "seconds": 0.8,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_bite",
+     "time_seconds": 0.3
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_work",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "work",
+   "seconds": 2,
+   "loop": true,
+   "markers": [
+    {
+     "event": "ev_work",
+     "time_seconds": 0.6
+    },
+    {
+     "event": "ev_work_2",
+     "time_seconds": 1.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_attack",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "attack",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_contact",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_skill",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "skill",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_cast",
+     "time_seconds": 0
+    },
+    {
+     "event": "ev_release",
+     "time_seconds": 0.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_hit",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "hit",
+   "seconds": 0.3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_defeat",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "defeat",
+   "seconds": 1.2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_down",
+     "time_seconds": 0.8
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_hatch",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "hatch",
+   "seconds": 2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_break",
+     "time_seconds": 0.4
+    },
+    {
+     "event": "ev_reveal",
+     "time_seconds": 1
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_happy",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "happy",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_tired",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "tired",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F4_victory",
+   "family_id": "FAM_004",
+   "rig_code": "SRP",
+   "clip": "victory",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_idle",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "idle",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_walk",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "walk",
+   "seconds": 1,
+   "loop": true,
+   "markers": [
+    {
+     "event": "ev_foot_l",
+     "time_seconds": 0
+    },
+    {
+     "event": "ev_foot_r",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_sleep",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "sleep",
+   "seconds": 4,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_eat",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "eat",
+   "seconds": 0.8,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_bite",
+     "time_seconds": 0.3
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_work",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "work",
+   "seconds": 2,
+   "loop": true,
+   "markers": [
+    {
+     "event": "ev_work",
+     "time_seconds": 0.6
+    },
+    {
+     "event": "ev_work_2",
+     "time_seconds": 1.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_attack",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "attack",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_contact",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_skill",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "skill",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_cast",
+     "time_seconds": 0
+    },
+    {
+     "event": "ev_release",
+     "time_seconds": 0.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_hit",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "hit",
+   "seconds": 0.3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_defeat",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "defeat",
+   "seconds": 1.2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_down",
+     "time_seconds": 0.8
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_hatch",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "hatch",
+   "seconds": 2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_break",
+     "time_seconds": 0.4
+    },
+    {
+     "event": "ev_reveal",
+     "time_seconds": 1
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_happy",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "happy",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_tired",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "tired",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F5_victory",
+   "family_id": "FAM_005",
+   "rig_code": "FBP",
+   "clip": "victory",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_idle",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "idle",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_walk",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "walk",
+   "seconds": 1,
+   "loop": true,
+   "markers": [
+    {
+     "event": "ev_foot_l",
+     "time_seconds": 0
+    },
+    {
+     "event": "ev_foot_r",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_sleep",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "sleep",
+   "seconds": 4,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_eat",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "eat",
+   "seconds": 0.8,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_bite",
+     "time_seconds": 0.3
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_work",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "work",
+   "seconds": 2,
+   "loop": true,
+   "markers": [
+    {
+     "event": "ev_work",
+     "time_seconds": 0.6
+    },
+    {
+     "event": "ev_work_2",
+     "time_seconds": 1.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_attack",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "attack",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_contact",
+     "time_seconds": 0.5
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_skill",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "skill",
+   "seconds": 1,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_cast",
+     "time_seconds": 0
+    },
+    {
+     "event": "ev_release",
+     "time_seconds": 0.6
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_hit",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "hit",
+   "seconds": 0.3,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_defeat",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "defeat",
+   "seconds": 1.2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_down",
+     "time_seconds": 0.8
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_hatch",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "hatch",
+   "seconds": 2,
+   "loop": false,
+   "markers": [
+    {
+     "event": "ev_break",
+     "time_seconds": 0.4
+    },
+    {
+     "event": "ev_reveal",
+     "time_seconds": 1
+    }
+   ],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_happy",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "happy",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_tired",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "tired",
+   "seconds": 3,
+   "loop": true,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  },
+  {
+   "id": "ANIM_F6_victory",
+   "family_id": "FAM_006",
+   "rig_code": "AQD",
+   "clip": "victory",
+   "seconds": 1.5,
+   "loop": false,
+   "markers": [],
+   "root_motion": false,
+   "server_events_authoritative": true,
+   "source_of_truth": "animation_specs.json",
+   "source_commit": "b88d5f527632836c6acf12a824eb3a32beeec49b",
+   "status": "derived_brief_only"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "12dbb9607e2a82be3d5feb678306e1eb46e99c60",
+ "data": {
+  "feature": "P1",
+  "enabled": false,
+  "proposal": true,
+  "scope": "successful skill upgrade only; existing books and pity unchanged",
+  "gold_by_target_level_base": {
+   "2": 50,
+   "3": 150,
+   "4": 400,
+   "5": 1000
+  },
+  "era_multipliers": [
+   1,
+   2,
+   4.5,
+   17,
+   53
+  ],
+  "gold_formula": "ceil(base[target_level]*era_multiplier)",
+  "failure_gold": 0,
+  "book_rule": "existing D10 books and pity apply; reserve ability to pay before rolling, debit gold only if success; do not allow reroll on insufficient",
+  "first_learn_free_except_existing_scroll_or_teacher_cost": true,
+  "loadout_change_free": true,
+  "manual_confirm": true,
+  "no_diamond": true,
+  "not_mandatory_for_HQ": true
+ }
+}

@@ -1,0 +1,4912 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "52d8b53aee1adc9bc34ccbdac5519f03780c6a74",
+ "data": [
+  {
+   "id": "ITM_001",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_001:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_002:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_003:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_004:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_005:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_006:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_007:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_008:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_009:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_010:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_011:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_012:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_013:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_014:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_015:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_016:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_017:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_018:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_019:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_020:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "DAILY:claim_all",
+     "feature": "P1",
+     "reset": "UTC day",
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY:WKL_05",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "qty": 5
+    },
+    {
+     "source_id": "WEEKLY_PVE_BOOKS",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 3
+    },
+    {
+     "source_id": "QST_013",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_016",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_019",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_023",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_026",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_029",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_033",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_036",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_039",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_043",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_046",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_049",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_053",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_056",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_059",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_063",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_066",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_069",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_073",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_076",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_079",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_083",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_086",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_089",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_093",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_096",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "QST_099",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "STQ_005",
+     "reset": "lifetime",
+     "qty": 1,
+     "feature": "P1"
+    },
+    {
+     "source_id": "STQ_010",
+     "reset": "lifetime",
+     "qty": 1,
+     "feature": "P1"
+    },
+    {
+     "source_id": "STQ_015",
+     "reset": "lifetime",
+     "qty": 1,
+     "feature": "P1"
+    },
+    {
+     "source_id": "STQ_020",
+     "reset": "lifetime",
+     "qty": 1,
+     "feature": "P1"
+    },
+    {
+     "source_id": "STQ_025",
+     "reset": "lifetime",
+     "qty": 1,
+     "feature": "P1"
+    },
+    {
+     "source_id": "EVT_HARVEST:60",
+     "feature": "P4",
+     "reset": "per_event_instance",
+     "qty": 2
+    },
+    {
+     "source_id": "ALB_001:personal_milestones:5000",
+     "feature": "P3",
+     "reset": "UTC Monday",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "skill.upgrade",
+     "feature": "P1",
+     "action": "skill.upgrade",
+     "qty": "1/2/3/5 per attempt"
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_002",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "WEEKLY_MATERIALS",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 3
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "job.speedup",
+     "feature": "P1",
+     "action": "job.speedup",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_003",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "WEEKLY:WKL_01",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_MATERIALS",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 2
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "job.speedup",
+     "feature": "P1",
+     "action": "job.speedup",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_004",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "WEEKLY_MATERIALS",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "job.speedup",
+     "feature": "P1",
+     "action": "job.speedup",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_005",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "WEEKLY_MATERIALS",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "job.speedup",
+     "feature": "P1",
+     "action": "job.speedup",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_006",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_010:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_011:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_012:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_013:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_014:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_015:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_016:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_017:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_018:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_019:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_020:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY:WKL_03",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "qty": 1
+    },
+    {
+     "source_id": "TOWER",
+     "feature": "proposal_DIR12",
+     "reset": "lifetime",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_MATERIALS",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 2
+    },
+    {
+     "source_id": "EVOLUTION_CODEX:E1",
+     "feature": "P1",
+     "reset": "once_per_form",
+     "qty": 2
+    },
+    {
+     "source_id": "EVOLUTION_CODEX:E2",
+     "feature": "P1",
+     "reset": "once_per_form",
+     "qty": 2
+    },
+    {
+     "source_id": "EVOLUTION_CODEX:E3",
+     "feature": "P1",
+     "reset": "once_per_form",
+     "qty": 2
+    },
+    {
+     "source_id": "EVOLUTION_CODEX:EX",
+     "feature": "P1",
+     "reset": "once_per_form",
+     "qty": 2
+    },
+    {
+     "source_id": "ACH_001",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_002",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_003",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_004",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_005",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_006",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_007",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_008",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_009",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_011",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_012",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_013",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_014",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_015",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_016",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_017",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_018",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_019",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_021",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_022",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_023",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_024",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_025",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_026",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_027",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_028",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_029",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_031",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_032",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_033",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_034",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_035",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_036",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_037",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_038",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_039",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_041",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_042",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_043",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_044",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_045",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_046",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_047",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_048",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_049",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "EVT_CARE:50",
+     "feature": "P4",
+     "reset": "per_event_instance",
+     "qty": 2
+    },
+    {
+     "source_id": "ALB_001:personal_milestones:20000",
+     "feature": "P3",
+     "reset": "UTC Monday",
+     "qty": 2
+    },
+    {
+     "source_id": "ALB_001:group_milestones:300000",
+     "feature": "P3",
+     "reset": "UTC Monday",
+     "qty": 3
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "REC_001",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 10
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_007",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "EVOLUTION_MILESTONES",
+     "feature": "P1",
+     "reset": "lifetime",
+     "claim_rule": "once_per_tier",
+     "qty": 1
+    },
+    {
+     "source_id": "REC_001",
+     "feature": "P1",
+     "reset": "repeatable_cost",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "evolution.extend",
+     "feature": "P1",
+     "action": "evolution.extend",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_008",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_015:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_020:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 3
+    },
+    {
+     "source_id": "PVE_DAILY_SCALE",
+     "feature": "P1",
+     "reset": "UTC day",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "EVO_003",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_006",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_009",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_012",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_015",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_018",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_021",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_024",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_027",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_030",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_033",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_036",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_039",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_042",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_045",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_048",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_051",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_054",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_057",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_060",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_063",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_066",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_069",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_072",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_075",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_078",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_081",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_084",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_087",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_090",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_093",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_096",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_099",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_102",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_105",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_108",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_111",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_114",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_117",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_120",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_123",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_126",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_129",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_132",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_135",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_138",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_141",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_144",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_147",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_150",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_153",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_156",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_159",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_162",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_165",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_168",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_171",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_174",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_177",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_180",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_181",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_182",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_183",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_184",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_185",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_186",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_187",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_188",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_189",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_190",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_191",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_192",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_193",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_194",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_195",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_196",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_197",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_198",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_199",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_200",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_201",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_202",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_203",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_204",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_205",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_206",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_207",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_208",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_209",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    },
+    {
+     "sink_id": "EVO_210",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 3
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_009",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "ACH_010",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_020",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_030",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_040",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    },
+    {
+     "source_id": "ACH_050",
+     "feature": "P1",
+     "reset": "lifetime",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "evolution.revert",
+     "feature": "P1",
+     "action": "evolution.revert",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_010",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_001:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_005:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_009:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_013:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_017:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "REC_002",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_005",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_006",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_008",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_010",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_011",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_014",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_017",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_018",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_020",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_022",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 6
+    },
+    {
+     "sink_id": "REC_023",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_026",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 6
+    },
+    {
+     "sink_id": "REC_029",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_030",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 6
+    },
+    {
+     "sink_id": "REC_032",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_034",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_035",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_038",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_041",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_011",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_002:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_006:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_010:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_014:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_018:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "REC_002",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_003",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_007",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_009",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_011",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_012",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_014",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_015",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_019",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_021",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_023",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 6
+    },
+    {
+     "sink_id": "REC_024",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_026",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_027",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 6
+    },
+    {
+     "sink_id": "REC_031",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 6
+    },
+    {
+     "sink_id": "REC_033",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_035",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_036",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_038",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_039",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 9
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_012",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_003:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_007:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_011:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_015:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_019:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "REC_003",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_004",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_006",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_008",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_012",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_013",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_015",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_016",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_018",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_020",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_024",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 6
+    },
+    {
+     "sink_id": "REC_025",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_027",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_028",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 6
+    },
+    {
+     "sink_id": "REC_030",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_032",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_036",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_037",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_039",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_040",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 9
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_013",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_004:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_008:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_012:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_016:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_020:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "REC_004",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_005",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_007",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_009",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_010",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_013",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_016",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_017",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_019",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_021",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_022",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_025",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 6
+    },
+    {
+     "sink_id": "REC_028",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_029",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 6
+    },
+    {
+     "sink_id": "REC_031",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_033",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_034",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_037",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_040",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_041",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 9
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_014",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "P2_WEEKLY_CRAFT",
+     "feature": "P2",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "gear.socket",
+     "feature": "P2",
+     "action": "gear.socket",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_015",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "P2_WEEKLY_CRAFT",
+     "feature": "P2",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "gear.socket",
+     "feature": "P2",
+     "action": "gear.socket",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_016",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "P2_WEEKLY_CRAFT",
+     "feature": "P2",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "gear.socket",
+     "feature": "P2",
+     "action": "gear.socket",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_017",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "P2_BLUEPRINT",
+     "feature": "P2",
+     "reset": "lifetime",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "blueprint.unlock",
+     "feature": "P2",
+     "action": "blueprint.unlock",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_018",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "P2_WEEKLY_CRAFT",
+     "feature": "P2",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "REC_022",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_023",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_024",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_025",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_026",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_027",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_028",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_029",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_030",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_031",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_032",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_033",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_034",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_035",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_036",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_037",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_038",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_039",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_040",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_041",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_019",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "P2_WEEKLY_CRAFT",
+     "feature": "P2",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 3
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "REC_012",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_013",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_014",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_015",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_016",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_017",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_018",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_019",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_020",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_021",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_022",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_023",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_024",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_025",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_026",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_027",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_028",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_029",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_030",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_031",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_032",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_033",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_034",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_035",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_036",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_037",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_038",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_039",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_040",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_041",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_020",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "ISLAND_BADGE",
+     "feature": "P2",
+     "reset": "lifetime",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "cosmetic.apply",
+     "feature": "P2",
+     "action": "cosmetic.apply",
+     "qty": 0
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_021",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_001:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_001",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_022",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_002:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_002",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_023",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_003:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_003",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_024",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_004:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_004",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_025",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_005:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_005",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_026",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_006:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_006",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_027",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_007:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_007",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_028",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "PVE_008:ITM_028",
+     "feature": "P2",
+     "reset": "lifetime_deferred_entitlement",
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P2",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_008",
+     "feature": "P2",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_029",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_009:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_009",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_030",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_010:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_010",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_031",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_011:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_011",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_032",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_012:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_012",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_033",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_013:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_013",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_034",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_014:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_014",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_035",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_015:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_015",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_036",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_016:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_016",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_037",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_017:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_017",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_038",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_018:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_018",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_039",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_019:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_019",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_040",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_020:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_020",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_041",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_001:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_021",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_042",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_002:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_022",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_043",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_003:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_023",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_044",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_004:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_024",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_045",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_005:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_025",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_046",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_006:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_026",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_047",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_007:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_027",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_048",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_008:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_028",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_049",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_009:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_029",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_050",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_010:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_030",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_051",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_011:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_031",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_052",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_012:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_032",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_053",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_013:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_033",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_054",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_014:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_034",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_055",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_015:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_035",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_056",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_016:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_036",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_057",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_017:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_037",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_058",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_018:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_038",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_059",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_019:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_039",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_060",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_020:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_040",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_061",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_001:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_041",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_062",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_002:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_042",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_063",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "PVE_003:ITM_063",
+     "feature": "P2",
+     "reset": "lifetime_deferred_entitlement",
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P2",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_043",
+     "feature": "P2",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_064",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "PVE_004:ITM_064",
+     "feature": "P2",
+     "reset": "lifetime_deferred_entitlement",
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P2",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_044",
+     "feature": "P2",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_065",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "PVE_005:ITM_065",
+     "feature": "P2",
+     "reset": "lifetime_deferred_entitlement",
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P2",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_045",
+     "feature": "P2",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_066",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "PVE_006:ITM_066",
+     "feature": "P2",
+     "reset": "lifetime_deferred_entitlement",
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P2",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_046",
+     "feature": "P2",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_067",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_007:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_047",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_068",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "PVE_008:ITM_068",
+     "feature": "P2",
+     "reset": "lifetime_deferred_entitlement",
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P2",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_048",
+     "feature": "P2",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_069",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "PVE_009:ITM_069",
+     "feature": "P2",
+     "reset": "lifetime_deferred_entitlement",
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P2",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_049",
+     "feature": "P2",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_070",
+   "feature": "P2",
+   "sources": [
+    {
+     "source_id": "PVE_010:ITM_070",
+     "feature": "P2",
+     "reset": "lifetime_deferred_entitlement",
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P2",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_050",
+     "feature": "P2",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_071",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_011:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_051",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_072",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_012:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_052",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_073",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_013:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_053",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_074",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_014:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_054",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_075",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_015:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_055",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_076",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_016:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_056",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_077",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_017:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_057",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_078",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_018:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_058",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_079",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_019:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_059",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_080",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_020:first_win",
+     "feature": "P1",
+     "reset": "lifetime",
+     "account_repeat_cap": null,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_SCROLL_CHOICE",
+     "feature": "P1",
+     "reset": "UTC Monday choice of one across all eligible scrolls",
+     "conditional": "original first clear and feature enabled",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "SKL_060",
+     "feature": "P1",
+     "action": "skill.learn",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_081",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "FAMILY_RELIC_1",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "EVO_181",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_182",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_183",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_184",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_185",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_082",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "FAMILY_RELIC_2",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "EVO_186",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_187",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_188",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_189",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_190",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_083",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "FAMILY_RELIC_3",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "EVO_191",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_192",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_193",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_194",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_195",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_084",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "FAMILY_RELIC_4",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "EVO_196",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_197",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_198",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_199",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_200",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_085",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "FAMILY_RELIC_5",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "EVO_201",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_202",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_203",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_204",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_205",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_086",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "FAMILY_RELIC_6",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "EVO_206",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_207",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_208",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_209",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    },
+    {
+     "sink_id": "EVO_210",
+     "feature": "P1",
+     "action": "evolution_attempt",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_087",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "WEEKLY_MATERIALS",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 2
+    },
+    {
+     "source_id": "EVT_CARE:15",
+     "feature": "P4",
+     "reset": "per_event_instance",
+     "qty": 1
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "dragon.growth_speedup",
+     "feature": "P1",
+     "action": "dragon.growth_speedup",
+     "qty": 1
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  },
+  {
+   "id": "ITM_088",
+   "feature": "P1",
+   "sources": [
+    {
+     "source_id": "PVE_004:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_008:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_012:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_016:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "PVE_020:repeat_win",
+     "feature": "P1",
+     "reset": "UTC_day",
+     "account_repeat_cap": 3,
+     "qty": 1
+    },
+    {
+     "source_id": "WEEKLY_ENHANCE",
+     "feature": "P1",
+     "reset": "UTC Monday",
+     "claim_rule": "once_per_period_or_condition",
+     "qty": 8
+    }
+   ],
+   "sinks": [
+    {
+     "sink_id": "gear.enhance",
+     "feature": "P1",
+     "action": "gear.enhance",
+     "qty": "1/1/1/1/1/2/3/4/5/6 per attempt"
+    }
+   ],
+   "source_status": "defined",
+   "sink_status": "defined",
+   "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
+  }
+ ]
+}

@@ -1,0 +1,1707 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": [
+  {
+   "id": "BLD_012_01",
+   "building_id": "BLD_012",
+   "level": 1,
+   "min_hq": 5,
+   "required_tech": null,
+   "combat_hp": 450,
+   "atk": 35,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_02",
+   "building_id": "BLD_012",
+   "level": 2,
+   "min_hq": 5,
+   "required_tech": null,
+   "combat_hp": 495,
+   "atk": 37,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_03",
+   "building_id": "BLD_012",
+   "level": 3,
+   "min_hq": 5,
+   "required_tech": null,
+   "combat_hp": 540,
+   "atk": 39,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_04",
+   "building_id": "BLD_012",
+   "level": 4,
+   "min_hq": 5,
+   "required_tech": null,
+   "combat_hp": 585,
+   "atk": 41,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_05",
+   "building_id": "BLD_012",
+   "level": 5,
+   "min_hq": 5,
+   "required_tech": null,
+   "combat_hp": 630,
+   "atk": 43,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_06",
+   "building_id": "BLD_012",
+   "level": 6,
+   "min_hq": 6,
+   "required_tech": null,
+   "combat_hp": 675,
+   "atk": 46,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_07",
+   "building_id": "BLD_012",
+   "level": 7,
+   "min_hq": 7,
+   "required_tech": null,
+   "combat_hp": 720,
+   "atk": 48,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_08",
+   "building_id": "BLD_012",
+   "level": 8,
+   "min_hq": 8,
+   "required_tech": null,
+   "combat_hp": 765,
+   "atk": 50,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_09",
+   "building_id": "BLD_012",
+   "level": 9,
+   "min_hq": 9,
+   "required_tech": null,
+   "combat_hp": 810,
+   "atk": 52,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_10",
+   "building_id": "BLD_012",
+   "level": 10,
+   "min_hq": 10,
+   "required_tech": null,
+   "combat_hp": 855,
+   "atk": 54,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_11",
+   "building_id": "BLD_012",
+   "level": 11,
+   "min_hq": 11,
+   "required_tech": null,
+   "combat_hp": 900,
+   "atk": 56,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_12",
+   "building_id": "BLD_012",
+   "level": 12,
+   "min_hq": 12,
+   "required_tech": null,
+   "combat_hp": 945,
+   "atk": 58,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_13",
+   "building_id": "BLD_012",
+   "level": 13,
+   "min_hq": 13,
+   "required_tech": null,
+   "combat_hp": 990,
+   "atk": 60,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_14",
+   "building_id": "BLD_012",
+   "level": 14,
+   "min_hq": 14,
+   "required_tech": null,
+   "combat_hp": 1035,
+   "atk": 62,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_15",
+   "building_id": "BLD_012",
+   "level": 15,
+   "min_hq": 15,
+   "required_tech": null,
+   "combat_hp": 1080,
+   "atk": 64,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 2,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_16",
+   "building_id": "BLD_012",
+   "level": 16,
+   "min_hq": 16,
+   "required_tech": null,
+   "combat_hp": 1125,
+   "atk": 67,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 2,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_17",
+   "building_id": "BLD_012",
+   "level": 17,
+   "min_hq": 17,
+   "required_tech": null,
+   "combat_hp": 1170,
+   "atk": 69,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 2,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_18",
+   "building_id": "BLD_012",
+   "level": 18,
+   "min_hq": 18,
+   "required_tech": null,
+   "combat_hp": 1215,
+   "atk": 71,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 2,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_19",
+   "building_id": "BLD_012",
+   "level": 19,
+   "min_hq": 19,
+   "required_tech": null,
+   "combat_hp": 1260,
+   "atk": 73,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 2,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_20",
+   "building_id": "BLD_012",
+   "level": 20,
+   "min_hq": 20,
+   "required_tech": null,
+   "combat_hp": 1305,
+   "atk": 75,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 2,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_21",
+   "building_id": "BLD_012",
+   "level": 21,
+   "min_hq": 21,
+   "required_tech": null,
+   "combat_hp": 1350,
+   "atk": 77,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 2,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_22",
+   "building_id": "BLD_012",
+   "level": 22,
+   "min_hq": 22,
+   "required_tech": null,
+   "combat_hp": 1395,
+   "atk": 79,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 2,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_23",
+   "building_id": "BLD_012",
+   "level": 23,
+   "min_hq": 23,
+   "required_tech": null,
+   "combat_hp": 1440,
+   "atk": 81,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 2,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_24",
+   "building_id": "BLD_012",
+   "level": 24,
+   "min_hq": 24,
+   "required_tech": null,
+   "combat_hp": 1485,
+   "atk": 83,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 2,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_012_25",
+   "building_id": "BLD_012",
+   "level": 25,
+   "min_hq": 25,
+   "required_tech": null,
+   "combat_hp": 1530,
+   "atk": 85,
+   "range_tiles": 5,
+   "interval_seconds": 2.5,
+   "max_instances": 2,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 5,
+     "max": 1
+    },
+    {
+     "min_hq": 15,
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_01",
+   "building_id": "BLD_013",
+   "level": 1,
+   "min_hq": 10,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 800,
+   "atk": 48,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_02",
+   "building_id": "BLD_013",
+   "level": 2,
+   "min_hq": 10,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 880,
+   "atk": 51,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_03",
+   "building_id": "BLD_013",
+   "level": 3,
+   "min_hq": 10,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 960,
+   "atk": 54,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_04",
+   "building_id": "BLD_013",
+   "level": 4,
+   "min_hq": 10,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 1040,
+   "atk": 57,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_05",
+   "building_id": "BLD_013",
+   "level": 5,
+   "min_hq": 10,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 1120,
+   "atk": 60,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_06",
+   "building_id": "BLD_013",
+   "level": 6,
+   "min_hq": 10,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 1200,
+   "atk": 62,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_07",
+   "building_id": "BLD_013",
+   "level": 7,
+   "min_hq": 10,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 1280,
+   "atk": 65,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_08",
+   "building_id": "BLD_013",
+   "level": 8,
+   "min_hq": 10,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 1360,
+   "atk": 68,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_09",
+   "building_id": "BLD_013",
+   "level": 9,
+   "min_hq": 10,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 1440,
+   "atk": 71,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_10",
+   "building_id": "BLD_013",
+   "level": 10,
+   "min_hq": 10,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 1520,
+   "atk": 74,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_11",
+   "building_id": "BLD_013",
+   "level": 11,
+   "min_hq": 11,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 1600,
+   "atk": 77,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_12",
+   "building_id": "BLD_013",
+   "level": 12,
+   "min_hq": 12,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 1680,
+   "atk": 80,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_13",
+   "building_id": "BLD_013",
+   "level": 13,
+   "min_hq": 13,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 1760,
+   "atk": 83,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_14",
+   "building_id": "BLD_013",
+   "level": 14,
+   "min_hq": 14,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 1840,
+   "atk": 85,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_15",
+   "building_id": "BLD_013",
+   "level": 15,
+   "min_hq": 15,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 1920,
+   "atk": 88,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_16",
+   "building_id": "BLD_013",
+   "level": 16,
+   "min_hq": 16,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 2000,
+   "atk": 91,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_17",
+   "building_id": "BLD_013",
+   "level": 17,
+   "min_hq": 17,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 2080,
+   "atk": 94,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_18",
+   "building_id": "BLD_013",
+   "level": 18,
+   "min_hq": 18,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 2160,
+   "atk": 97,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_19",
+   "building_id": "BLD_013",
+   "level": 19,
+   "min_hq": 19,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 2240,
+   "atk": 100,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_20",
+   "building_id": "BLD_013",
+   "level": 20,
+   "min_hq": 20,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 2320,
+   "atk": 103,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_21",
+   "building_id": "BLD_013",
+   "level": 21,
+   "min_hq": 21,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 2400,
+   "atk": 106,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_22",
+   "building_id": "BLD_013",
+   "level": 22,
+   "min_hq": 22,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 2480,
+   "atk": 108,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_23",
+   "building_id": "BLD_013",
+   "level": 23,
+   "min_hq": 23,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 2560,
+   "atk": 111,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_24",
+   "building_id": "BLD_013",
+   "level": 24,
+   "min_hq": 24,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 2640,
+   "atk": 114,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_013_25",
+   "building_id": "BLD_013",
+   "level": 25,
+   "min_hq": 25,
+   "required_tech": "iii-cd-thap-ho-ve",
+   "combat_hp": 2720,
+   "atk": 117,
+   "range_tiles": 4,
+   "interval_seconds": 3,
+   "max_instances": 1,
+   "effect": null,
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 10,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_01",
+   "building_id": "BLD_014",
+   "level": 1,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 650,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 5,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_02",
+   "building_id": "BLD_014",
+   "level": 2,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 715,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 5.3,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_03",
+   "building_id": "BLD_014",
+   "level": 3,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 780,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 5.6,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_04",
+   "building_id": "BLD_014",
+   "level": 4,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 845,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 5.9,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_05",
+   "building_id": "BLD_014",
+   "level": 5,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 910,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 6.2,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_06",
+   "building_id": "BLD_014",
+   "level": 6,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 975,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 6.5,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_07",
+   "building_id": "BLD_014",
+   "level": 7,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1040,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 6.8,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_08",
+   "building_id": "BLD_014",
+   "level": 8,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1105,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 7.1,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_09",
+   "building_id": "BLD_014",
+   "level": 9,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1170,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 7.4,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_10",
+   "building_id": "BLD_014",
+   "level": 10,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1235,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 7.699999999999999,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_11",
+   "building_id": "BLD_014",
+   "level": 11,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1300,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 8,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_12",
+   "building_id": "BLD_014",
+   "level": 12,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1365,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 8.3,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_13",
+   "building_id": "BLD_014",
+   "level": 13,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1430,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 8.6,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_14",
+   "building_id": "BLD_014",
+   "level": 14,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1495,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 8.9,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_15",
+   "building_id": "BLD_014",
+   "level": 15,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1560,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 9.2,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_16",
+   "building_id": "BLD_014",
+   "level": 16,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1625,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 9.5,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_17",
+   "building_id": "BLD_014",
+   "level": 17,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1690,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 9.8,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_18",
+   "building_id": "BLD_014",
+   "level": 18,
+   "min_hq": 18,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1755,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 10.1,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_19",
+   "building_id": "BLD_014",
+   "level": 19,
+   "min_hq": 19,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1820,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 10.399999999999999,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_20",
+   "building_id": "BLD_014",
+   "level": 20,
+   "min_hq": 20,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1885,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 10.7,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_21",
+   "building_id": "BLD_014",
+   "level": 21,
+   "min_hq": 21,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 1950,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 11,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_22",
+   "building_id": "BLD_014",
+   "level": 22,
+   "min_hq": 22,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 2015,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 11.3,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_23",
+   "building_id": "BLD_014",
+   "level": 23,
+   "min_hq": 23,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 2080,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 11.6,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_24",
+   "building_id": "BLD_014",
+   "level": 24,
+   "min_hq": 24,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 2145,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 11.899999999999999,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "BLD_014_25",
+   "building_id": "BLD_014",
+   "level": 25,
+   "min_hq": 25,
+   "required_tech": "iv-cd-tram-ho-tro",
+   "combat_hp": 2210,
+   "atk": 0,
+   "range_tiles": 4,
+   "interval_seconds": 0,
+   "max_instances": 1,
+   "effect": {
+    "kind": "ally_def_pct",
+    "value": 12,
+    "stack": "strongest_only"
+   },
+   "feature": "P3",
+   "max_instances_at_hq": [
+    {
+     "min_hq": 18,
+     "max": 1
+    }
+   ]
+  }
+ ]
+}

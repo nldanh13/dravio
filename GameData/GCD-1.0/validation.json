@@ -1,0 +1,8399 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "0859d3915ee004c0ca3fc0d65af57ad36092a289",
+ "data": {
+  "passed": true,
+  "errors": [],
+  "counts": {
+   "elements": 9,
+   "statuses": 9,
+   "families": 6,
+   "skills": 60,
+   "dragons": 30,
+   "genetics": 23,
+   "breeding": 90,
+   "evolutions": 210,
+   "hq_levels": 25,
+   "buildings": 17,
+   "building_levels": 376,
+   "specializations": 16,
+   "resources": 6,
+   "items": 88,
+   "equipment": 49,
+   "recipes": 41,
+   "enemies": 25,
+   "pve_stages": 20,
+   "quests": 100,
+   "achievements": 50,
+   "decorations": 30,
+   "world_locations": 20,
+   "reward_tables": 20,
+   "ui_screens": 30,
+   "art_assets": 312,
+   "audio_vfx": 24,
+   "research": 52,
+   "tutorial_steps": 21,
+   "island_expansions": 5,
+   "obstacles": 5,
+   "roads": 5,
+   "basic_attacks": 6,
+   "dragon_profiles": 30,
+   "evolution_visuals": 210,
+   "item_details": 88,
+   "building_profiles": 17,
+   "screen_actions": 103,
+   "error_catalog": 59,
+   "acceptance_cases": 42,
+   "skill_effect_specs": 60,
+   "dragon_xp_levels": 64,
+   "leader_xp_levels": 50,
+   "gear_upgrade_paths": 46,
+   "enemy_profiles": 25,
+   "boss_profiles": 5,
+   "local_challenge_regions": 5,
+   "progress_event_rules": 12,
+   "species_phenotypes": 30,
+   "item_flows": 88,
+   "world_regions": 1,
+   "world_pois": 24,
+   "world_routes": 26,
+   "defense_tower_levels": 75,
+   "alliance_projects": 6,
+   "alliance_bosses": 1,
+   "island_skins": 5,
+   "event_catalog": 4,
+   "season_rewards": 4,
+   "story_chapters": 5,
+   "story_quests": 25,
+   "animation_clip_specs": 78,
+   "sound_cue_specs": 24,
+   "wireframes": 30,
+   "title_defs": 16,
+   "tournament_seasons": 6,
+   "treatment_price_examples": 60,
+   "landmark_projects": 4,
+   "landmark_levels": 40,
+   "season_economy_actions": 13,
+   "season_economy_acceptance": 17
+  },
+  "hq_base_timer_days": 180.91666666666666,
+  "economy_sensitivity": [
+   {
+    "profile": "casual",
+    "visits_per_day": 2,
+    "by_hq": [
+     {
+      "hq": 1,
+      "collected_hours": 16,
+      "food_per_day": 2880,
+      "maintenance_small_adult_work_all_day": 576,
+      "food_surplus": 2304
+     },
+     {
+      "hq": 5,
+      "collected_hours": 19.2,
+      "food_per_day": 6681,
+      "maintenance_small_adult_work_all_day": 1440,
+      "food_surplus": 5241
+     },
+     {
+      "hq": 10,
+      "collected_hours": 23.2,
+      "food_per_day": 37027,
+      "maintenance_small_adult_work_all_day": 2304,
+      "food_surplus": 34723
+     },
+     {
+      "hq": 18,
+      "collected_hours": 24,
+      "food_per_day": 144048,
+      "maintenance_small_adult_work_all_day": 4032,
+      "food_surplus": 140016
+     },
+     {
+      "hq": 25,
+      "collected_hours": 24,
+      "food_per_day": 458832,
+      "maintenance_small_adult_work_all_day": 5760,
+      "food_surplus": 453072
+     }
+    ]
+   },
+   {
+    "profile": "regular",
+    "visits_per_day": 3,
+    "by_hq": [
+     {
+      "hq": 1,
+      "collected_hours": 24,
+      "food_per_day": 4320,
+      "maintenance_small_adult_work_all_day": 576,
+      "food_surplus": 3744
+     },
+     {
+      "hq": 5,
+      "collected_hours": 24,
+      "food_per_day": 8352,
+      "maintenance_small_adult_work_all_day": 1440,
+      "food_surplus": 6912
+     },
+     {
+      "hq": 10,
+      "collected_hours": 24,
+      "food_per_day": 38304,
+      "maintenance_small_adult_work_all_day": 2304,
+      "food_surplus": 36000
+     },
+     {
+      "hq": 18,
+      "collected_hours": 24,
+      "food_per_day": 144048,
+      "maintenance_small_adult_work_all_day": 4032,
+      "food_surplus": 140016
+     },
+     {
+      "hq": 25,
+      "collected_hours": 24,
+      "food_per_day": 458832,
+      "maintenance_small_adult_work_all_day": 5760,
+      "food_surplus": 453072
+     }
+    ]
+   },
+   {
+    "profile": "active",
+    "visits_per_day": 4,
+    "by_hq": [
+     {
+      "hq": 1,
+      "collected_hours": 24,
+      "food_per_day": 4320,
+      "maintenance_small_adult_work_all_day": 576,
+      "food_surplus": 3744
+     },
+     {
+      "hq": 5,
+      "collected_hours": 24,
+      "food_per_day": 8352,
+      "maintenance_small_adult_work_all_day": 1440,
+      "food_surplus": 6912
+     },
+     {
+      "hq": 10,
+      "collected_hours": 24,
+      "food_per_day": 38304,
+      "maintenance_small_adult_work_all_day": 2304,
+      "food_surplus": 36000
+     },
+     {
+      "hq": 18,
+      "collected_hours": 24,
+      "food_per_day": 144048,
+      "maintenance_small_adult_work_all_day": 4032,
+      "food_surplus": 140016
+     },
+     {
+      "hq": 25,
+      "collected_hours": 24,
+      "food_per_day": 458832,
+      "maintenance_small_adult_work_all_day": 5760,
+      "food_surplus": 453072
+     }
+    ]
+   }
+  ],
+  "warnings": [
+   "DIR.09/10/12 are proposals in direction doc but used by baseline; kept marked; compare old single-step scenario before adoption.",
+   "P1 species/gear/quest catalog is not evidence of feasibility; PvE tests and material accessibility need verification.",
+   "E3 and high-level progression have potential level-cap/lineage bottlenecks; verify reachable with genotype, XP and resource simulation.",
+   "Food model assumes buildings equal HQ, no bonuses, automatic maintenance at 144 per adult/day; not an implementation or measured retention.",
+   "Research 49 nodes: missing 1 in original era II count, later prerequisites proposed; DAG verified.",
+   "210 forms including 30 EX; workload exceeds initial 60 estimate, needs production prioritization.",
+   "Sources for 86 items now enumerated; some generic acquisition assumptions remain, e.g. gear recipes, achievement and reward mechanics; verify full drop/sink balance.",
+   "HQ scheduler is a limited 15-minute step approximation of gold/wood/stone/crystal producer construction with 2/3/4 visits; no food, quests, PvE, buffs, research, builder support, free speedup or full job semantics. Actual HQ25 time may differ substantially.",
+   "No actual combat simulation, full economy simulation, Unity playtest or retention test. Static check PASS does not equal production readiness.",
+   "Completeness pass fixes specific inconsistencies and adds parameters; no full combat engine, whole economy simulation, completed UI, or player validation. P2–P4 still incomplete.",
+   "Superseded older 49-node count and prior unresolved milk/lineage/feature issues by consistency 1.3; historical reports retained. Full simulation and runtime gates remain.",
+   "HQ/build schedules regenerated using baseline.py 3-significant-digit rounding and separated release/experiment. Previous scheduler report is historical. Both variants non-deployable; current diagnostic excludes full economy."
+  ],
+  "method": "in-memory JS checks on generated records",
+  "additional_checks": [
+   {
+    "pass": true,
+    "test": "i-kt-khai-khoang-vang prerequisite i-kt-canh-tac"
+   },
+   {
+    "pass": true,
+    "test": "i-kt-ky-thuat-xay prerequisite i-kt-canh-tac"
+   },
+   {
+    "pass": true,
+    "test": "i-kt-bao-quan prerequisite i-kt-canh-tac"
+   },
+   {
+    "pass": true,
+    "test": "ii-kt-san-luong-go-da prerequisite i-kt-khai-khoang-vang"
+   },
+   {
+    "pass": true,
+    "test": "ii-kt-chuyen-mon prerequisite i-kt-ky-thuat-xay"
+   },
+   {
+    "pass": true,
+    "test": "ii-kt-hang-cho-xay prerequisite i-kt-ky-thuat-xay"
+   },
+   {
+    "pass": true,
+    "test": "ii-r-slot-ap-2 prerequisite i-r-dinh-duong"
+   },
+   {
+    "pass": true,
+    "test": "ii-r-pha-he prerequisite i-r-phan-tich-gen"
+   },
+   {
+    "pass": true,
+    "test": "ii-cd-khang prerequisite i-cd-phong-thu"
+   },
+   {
+    "pass": true,
+    "test": "ii-cd-thap-canh prerequisite i-cd-phong-thu"
+   },
+   {
+    "pass": true,
+    "test": "ii-kp-toc-do-hanh-trinh prerequisite i-kp-tham-do"
+   },
+   {
+    "pass": true,
+    "test": "ii-kp-di-tich-2 prerequisite i-kp-tham-do"
+   },
+   {
+    "pass": true,
+    "test": "iii-kt-tinh-the prerequisite ii-kt-san-luong-go-da"
+   },
+   {
+    "pass": true,
+    "test": "iii-kt-slot-2 prerequisite ii-kt-hang-cho-xay"
+   },
+   {
+    "pass": true,
+    "test": "iii-kt-khai-thac prerequisite ii-kt-chuyen-mon"
+   },
+   {
+    "pass": true,
+    "test": "iii-kt-bao-ve prerequisite i-kt-bao-quan"
+   },
+   {
+    "pass": true,
+    "test": "iii-r-tiem-nang prerequisite ii-r-pha-he"
+   },
+   {
+    "pass": true,
+    "test": "iii-r-hang-cho prerequisite ii-r-slot-ap-2"
+   },
+   {
+    "pass": true,
+    "test": "iii-r-cham-soc prerequisite i-r-dinh-duong"
+   },
+   {
+    "pass": true,
+    "test": "iii-cd-ho-ve prerequisite ii-cd-khang"
+   },
+   {
+    "pass": true,
+    "test": "iii-cd-thap-ho-ve prerequisite ii-cd-thap-canh"
+   },
+   {
+    "pass": true,
+    "test": "iii-cd-gia-co prerequisite i-cd-phong-thu"
+   },
+   {
+    "pass": true,
+    "test": "iii-kp-van-chuyen prerequisite i-kp-suc-tai"
+   },
+   {
+    "pass": true,
+    "test": "iii-kp-van-chuyen prerequisite ii-kp-toc-do-hanh-trinh"
+   },
+   {
+    "pass": true,
+    "test": "iii-kp-di-tich-3 prerequisite ii-kp-di-tich-2"
+   },
+   {
+    "pass": true,
+    "test": "iv-kt-hieu-suat prerequisite iii-kt-khai-thac"
+   },
+   {
+    "pass": true,
+    "test": "iv-kt-dem prerequisite iii-kt-bao-ve"
+   },
+   {
+    "pass": true,
+    "test": "iv-r-du-bao prerequisite iii-r-tiem-nang"
+   },
+   {
+    "pass": true,
+    "test": "iv-r-slot-ap-3 prerequisite ii-r-slot-ap-2"
+   },
+   {
+    "pass": true,
+    "test": "iv-cd-xuyen-khang prerequisite iii-cd-ho-ve"
+   },
+   {
+    "pass": true,
+    "test": "iv-cd-tram-ho-tro prerequisite iii-cd-thap-ho-ve"
+   },
+   {
+    "pass": true,
+    "test": "iv-kp-suc-tai prerequisite iii-kp-van-chuyen"
+   },
+   {
+    "pass": true,
+    "test": "iv-kp-di-tich-4 prerequisite iii-kp-di-tich-3"
+   },
+   {
+    "pass": true,
+    "test": "v-kt-san-xuat prerequisite iv-kt-hieu-suat"
+   },
+   {
+    "pass": true,
+    "test": "v-kt-bao-ve-tinh-the prerequisite iii-kt-bao-ve"
+   },
+   {
+    "pass": true,
+    "test": "v-r-di-truyen prerequisite iv-r-du-bao"
+   },
+   {
+    "pass": true,
+    "test": "v-r-hang-cho prerequisite iii-r-hang-cho"
+   },
+   {
+    "pass": true,
+    "test": "v-cd-khang-hieu-ung prerequisite iv-cd-xuyen-khang"
+   },
+   {
+    "pass": true,
+    "test": "v-cd-boss prerequisite iv-cd-tram-ho-tro"
+   },
+   {
+    "pass": true,
+    "test": "v-kp-tham-hiem prerequisite iv-kp-di-tich-4"
+   },
+   {
+    "pass": true,
+    "test": "v-kp-van-chuyen prerequisite iv-kp-suc-tai"
+   },
+   {
+    "pass": true,
+    "test": "research DAG acyclic"
+   },
+   {
+    "pass": true,
+    "test": "all item sources listed"
+   },
+   {
+    "pass": true,
+    "test": "all evolution references"
+   },
+   {
+    "pass": true,
+    "test": "all founder innate skills enabled P1"
+   },
+   {
+    "pass": true,
+    "test": "pve item references"
+   },
+   {
+    "pass": true,
+    "test": "reward sources refer to actual items"
+   },
+   {
+    "pass": true,
+    "test": "expected EX and materials counts"
+   },
+   {
+    "pass": true,
+    "test": "original research tutorial exists"
+   }
+  ],
+  "hq_scheduler_sensitivity": [
+   {
+    "visits_per_day": 2,
+    "completed": true,
+    "days": 254,
+    "milestones": [
+     {
+      "hq": 1,
+      "day": 0
+     },
+     {
+      "hq": 2,
+      "day": 0.51
+     },
+     {
+      "hq": 3,
+      "day": 1.01
+     },
+     {
+      "hq": 4,
+      "day": 1.51
+     },
+     {
+      "hq": 5,
+      "day": 2.02
+     },
+     {
+      "hq": 6,
+      "day": 2.54
+     },
+     {
+      "hq": 7,
+      "day": 3.08
+     },
+     {
+      "hq": 8,
+      "day": 4.17
+     },
+     {
+      "hq": 9,
+      "day": 5.25
+     },
+     {
+      "hq": 10,
+      "day": 6.83
+     },
+     {
+      "hq": 11,
+      "day": 9.5
+     },
+     {
+      "hq": 12,
+      "day": 12.5
+     },
+     {
+      "hq": 13,
+      "day": 17.5
+     },
+     {
+      "hq": 14,
+      "day": 26.5
+     },
+     {
+      "hq": 15,
+      "day": 35
+     },
+     {
+      "hq": 16,
+      "day": 46
+     },
+     {
+      "hq": 17,
+      "day": 56
+     },
+     {
+      "hq": 18,
+      "day": 69.5
+     },
+     {
+      "hq": 19,
+      "day": 94
+     },
+     {
+      "hq": 20,
+      "day": 110
+     },
+     {
+      "hq": 21,
+      "day": 129.5
+     },
+     {
+      "hq": 22,
+      "day": 153.5
+     },
+     {
+      "hq": 23,
+      "day": 177.5
+     },
+     {
+      "hq": 24,
+      "day": 205.5
+     },
+     {
+      "hq": 25,
+      "day": 254
+     }
+    ],
+    "resources": {
+     "gold": 14095046,
+     "food": 500,
+     "wood": 8243648,
+     "stone": 2565729,
+     "crystal": 343727
+    },
+    "hq_wait_hours_at_visits": 1308,
+    "build_hours": 7818
+   },
+   {
+    "visits_per_day": 3,
+    "completed": true,
+    "days": 249,
+    "milestones": [
+     {
+      "hq": 1,
+      "day": 0
+     },
+     {
+      "hq": 2,
+      "day": 0.34
+     },
+     {
+      "hq": 3,
+      "day": 0.68
+     },
+     {
+      "hq": 4,
+      "day": 1.01
+     },
+     {
+      "hq": 5,
+      "day": 1.35
+     },
+     {
+      "hq": 6,
+      "day": 1.71
+     },
+     {
+      "hq": 7,
+      "day": 2.08
+     },
+     {
+      "hq": 8,
+      "day": 3.17
+     },
+     {
+      "hq": 9,
+      "day": 4.25
+     },
+     {
+      "hq": 10,
+      "day": 5.33
+     },
+     {
+      "hq": 11,
+      "day": 7.33
+     },
+     {
+      "hq": 12,
+      "day": 10.33
+     },
+     {
+      "hq": 13,
+      "day": 15.33
+     },
+     {
+      "hq": 14,
+      "day": 22
+     },
+     {
+      "hq": 15,
+      "day": 30.33
+     },
+     {
+      "hq": 16,
+      "day": 41.33
+     },
+     {
+      "hq": 17,
+      "day": 51
+     },
+     {
+      "hq": 18,
+      "day": 62
+     },
+     {
+      "hq": 19,
+      "day": 88.33
+     },
+     {
+      "hq": 20,
+      "day": 104.33
+     },
+     {
+      "hq": 21,
+      "day": 124
+     },
+     {
+      "hq": 22,
+      "day": 147.33
+     },
+     {
+      "hq": 23,
+      "day": 173.33
+     },
+     {
+      "hq": 24,
+      "day": 201.33
+     },
+     {
+      "hq": 25,
+      "day": 249
+     }
+    ],
+    "resources": {
+     "gold": 14459103,
+     "food": 500,
+     "wood": 8270943,
+     "stone": 2590785,
+     "crystal": 344783
+    },
+    "hq_wait_hours_at_visits": 1184,
+    "build_hours": 7818
+   },
+   {
+    "visits_per_day": 4,
+    "completed": true,
+    "days": 248.25,
+    "milestones": [
+     {
+      "hq": 1,
+      "day": 0
+     },
+     {
+      "hq": 2,
+      "day": 0.26
+     },
+     {
+      "hq": 3,
+      "day": 0.51
+     },
+     {
+      "hq": 4,
+      "day": 0.76
+     },
+     {
+      "hq": 5,
+      "day": 1.02
+     },
+     {
+      "hq": 6,
+      "day": 1.29
+     },
+     {
+      "hq": 7,
+      "day": 1.83
+     },
+     {
+      "hq": 8,
+      "day": 2.67
+     },
+     {
+      "hq": 9,
+      "day": 3.5
+     },
+     {
+      "hq": 10,
+      "day": 4.33
+     },
+     {
+      "hq": 11,
+      "day": 7.25
+     },
+     {
+      "hq": 12,
+      "day": 9.75
+     },
+     {
+      "hq": 13,
+      "day": 13.75
+     },
+     {
+      "hq": 14,
+      "day": 21.75
+     },
+     {
+      "hq": 15,
+      "day": 30.75
+     },
+     {
+      "hq": 16,
+      "day": 40.75
+     },
+     {
+      "hq": 17,
+      "day": 50.5
+     },
+     {
+      "hq": 18,
+      "day": 61.25
+     },
+     {
+      "hq": 19,
+      "day": 88
+     },
+     {
+      "hq": 20,
+      "day": 104
+     },
+     {
+      "hq": 21,
+      "day": 123.5
+     },
+     {
+      "hq": 22,
+      "day": 147
+     },
+     {
+      "hq": 23,
+      "day": 173
+     },
+     {
+      "hq": 24,
+      "day": 201
+     },
+     {
+      "hq": 25,
+      "day": 248.25
+     }
+    ],
+    "resources": {
+     "gold": 14489079,
+     "food": 500,
+     "wood": 8253310,
+     "stone": 2578148,
+     "crystal": 345231
+    },
+    "hq_wait_hours_at_visits": 1128,
+    "build_hours": 7818
+   }
+  ],
+  "completeness_pass": {
+   "checks": [
+    {
+     "pass": true,
+     "test": "founder potential budget <=40"
+    },
+    {
+     "pass": true,
+     "test": "founder work stars match genes"
+    },
+    {
+     "pass": true,
+     "test": "growth by size"
+    },
+    {
+     "pass": true,
+     "test": "16 specialization records"
+    },
+    {
+     "pass": true,
+     "test": "daily 5 choose 3"
+    },
+    {
+     "pass": true,
+     "test": "weekly 5 milestones"
+    },
+    {
+     "pass": true,
+     "test": "30k seeded inheritance potential tests"
+    },
+    {
+     "pass": true,
+     "test": "rarity approximate distribution"
+    },
+    {
+     "pass": true,
+     "test": "initial obstacle cells"
+    },
+    {
+     "pass": true,
+     "test": "60 skill timing and range fields"
+    },
+    {
+     "pass": true,
+     "test": "20 encounter team and timeout caps"
+    }
+   ],
+   "genetics_monte_carlo": {
+    "samples": 30000,
+    "seed": 122606,
+    "rarity_counts": [
+     21108,
+     6478,
+     1926,
+     417,
+     71
+    ],
+    "rarity_fractions": [
+     0.7036,
+     0.21593333333333334,
+     0.0642,
+     0.0139,
+     0.0023666666666666667
+    ],
+    "expected": [
+     0.7,
+     0.22,
+     0.065,
+     0.013,
+     0.002
+    ],
+    "budget_violations": 0,
+    "locus_min": 0,
+    "locus_max": 10,
+    "mean_potential_total": 38.6997,
+    "limits": "two Common parents with all 5 potential; not full breeding engine"
+   },
+   "new_catalogs": [
+    "biology_rules",
+    "genetics_rules",
+    "island_expansions",
+    "obstacles",
+    "roads",
+    "island_rules",
+    "builder_rules",
+    "basic_attacks"
+   ],
+   "source_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
+   "production_ready": false
+  },
+  "detail_pass_1_2": {
+   "checks": [
+    {
+     "test": "30 unique dragon profiles",
+     "pass": true
+    },
+    {
+     "test": "210 evolution visual specifications",
+     "pass": true
+    },
+    {
+     "test": "all gear level >= slot unlock",
+     "pass": true
+    },
+    {
+     "test": "gear socket cap matches rarity",
+     "pass": true
+    },
+    {
+     "test": "all 88 items have action definitions",
+     "pass": true
+    },
+    {
+     "test": "enhancement material exists",
+     "pass": true
+    },
+    {
+     "test": "all building profiles",
+     "pass": true
+    },
+    {
+     "test": "evolution keeps anatomy",
+     "pass": true
+    },
+    {
+     "test": "all existing screen actions have spec",
+     "pass": true
+    },
+    {
+     "test": "all defined error codes localized",
+     "pass": true
+    },
+    {
+     "test": "60 typed skill effects",
+     "pass": true
+    },
+    {
+     "test": "skill values always five levels",
+     "pass": true
+    },
+    {
+     "test": "enhancement materials refer to actual catalog",
+     "pass": true
+    },
+    {
+     "test": "all PVE reward items exist",
+     "pass": true
+    },
+    {
+     "test": "dragon XP table monotonic",
+     "pass": true
+    }
+   ],
+   "production_ready": false,
+   "limitations": [
+    "Visual briefs are authored text, not models or reviewed concept art.",
+    "Item action specs do not constitute runtime implementation; Sữa rồng conflicts with D19.31 unless approved as growth item.",
+    "Individual combat balance, multi-system economy and playtests still open.",
+    "Screen actions and 20 acceptance cases are design contracts only; no Unity/Supabase execution. Local subviews such as gear and genetics need independent full screens. Combat effects not simulated here.",
+    "Higher rarity gear definitions are P2 disabled; upgrade paths explicit, stat values still baseline.",
+    "Combat proxy is a negative/positive diagnostic, not a 10Hz combat simulation; skill balancing remains open."
+   ],
+   "combat_proxy": {
+    "status": "proxy_only",
+    "method": "focus sequentially, simultaneous basic attacks every 2 s, using level scaling, primary matchup and juvenile penalty; no active/passive skills, gear, movement, effects, resist, boss phases or RNG",
+    "stage_results": [
+     {
+      "id": "PVE_001",
+      "level": 1,
+      "team_size": 1,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 18,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 12,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_002",
+      "level": 3,
+      "team_size": 1,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 14,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 10,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_003",
+      "level": 5,
+      "team_size": 1,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 14,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 10,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_004",
+      "level": 8,
+      "team_size": 1,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": false,
+        "seconds": 30,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "win": false,
+        "seconds": 46,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "win": false,
+        "seconds": 24,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_005",
+      "level": 10,
+      "team_size": 1,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 18,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 12,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_006",
+      "level": 12,
+      "team_size": 2,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 12,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 12,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_007",
+      "level": 14,
+      "team_size": 2,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 14,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 12,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_008",
+      "level": 16,
+      "team_size": 2,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": false,
+        "seconds": 36,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 32,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 34,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "id": "PVE_009",
+      "level": 19,
+      "team_size": 2,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 22,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 18,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 14,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_010",
+      "level": 21,
+      "team_size": 2,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 14,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_011",
+      "level": 23,
+      "team_size": 3,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 18,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 12,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_012",
+      "level": 25,
+      "team_size": 3,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 42,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 30,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 30,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "id": "PVE_013",
+      "level": 27,
+      "team_size": 3,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_014",
+      "level": 30,
+      "team_size": 3,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 18,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_015",
+      "level": 32,
+      "team_size": 3,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 18,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 14,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_016",
+      "level": 34,
+      "team_size": 4,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 48,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 28,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 26,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_017",
+      "level": 36,
+      "team_size": 4,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 22,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_018",
+      "level": 38,
+      "team_size": 4,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 24,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_019",
+      "level": 41,
+      "team_size": 4,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 20,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 16,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "id": "PVE_020",
+      "level": 43,
+      "team_size": 4,
+      "results": [
+       {
+        "profile": "support_only",
+        "win": true,
+        "seconds": 38,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "win": true,
+        "seconds": 28,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "win": true,
+        "seconds": 24,
+        "in_target": false
+       }
+      ]
+     }
+    ],
+    "scenarios": 60,
+    "wins": 56,
+    "within_30_90_seconds": 10
+   },
+   "catalog_validation": {
+    "passed": true,
+    "errors": [],
+    "scope": "ID uniqueness, selected references, gear slot/socket and rarity pathways; not full JSON schema or balance test"
+   }
+  },
+  "consistency_1_3": {
+   "checks": [
+    {
+     "name": "HQ grid is unlock only",
+     "pass": true
+    },
+    {
+     "name": "Only starter expansion automatic",
+     "pass": true
+    },
+    {
+     "name": "52 unique research nodes and DAG",
+     "pass": true
+    },
+    {
+     "name": "5 build queue slots attainable",
+     "pass": true
+    },
+    {
+     "name": "All 60 E3 have concrete rule",
+     "pass": true
+    },
+    {
+     "name": "All E2 avoid species-element lock",
+     "pass": true
+    },
+    {
+     "name": "Weekly book entitlement only once",
+     "pass": true
+    },
+    {
+     "name": "No P1 gear path to P2",
+     "pass": true
+    },
+    {
+     "name": "Release flags all experimental false",
+     "pass": true
+    },
+    {
+     "name": "Catalyst not food",
+     "pass": true
+    },
+    {
+     "name": "Skill slots at 1 10 25 40",
+     "pass": true
+    },
+    {
+     "name": "Mastery cap and memory",
+     "pass": true
+    },
+    {
+     "name": "Legendary -> Mythic -> Primordial possible within six attempts",
+     "pass": true
+    },
+    {
+     "name": "Gear screen 10 actions with scoped feature flags",
+     "pass": true
+    },
+    {
+     "name": "All UI error references resolved",
+     "pass": true
+    },
+    {
+     "name": "All UI action references resolved",
+     "pass": true
+    },
+    {
+     "name": "Regression cases unique and specified not run",
+     "pass": true
+    },
+    {
+     "name": "Both profiles have equal HQ timers and separate cost schedules",
+     "pass": true
+    },
+    {
+     "name": "Release building levels use one step",
+     "pass": true
+    },
+    {
+     "name": "Experiment building levels use two steps above level 1",
+     "pass": true
+    },
+    {
+     "name": "All six simplified HQ simulations reach 25 without negative balances",
+     "pass": true
+    }
+   ],
+   "acceptance_cases": 33,
+   "scope": "21 static and simplified scheduler checks; 33 acceptance cases not run",
+   "production_ready": false,
+   "profile_comparison": [
+    {
+     "profile": "release_candidate",
+     "results": [
+      {
+       "visits_per_day": 2,
+       "completed": true,
+       "days": 189.5,
+       "milestones": [
+        {
+         "hq": 1,
+         "day": 0
+        },
+        {
+         "hq": 2,
+         "day": 0.51
+        },
+        {
+         "hq": 3,
+         "day": 1.01
+        },
+        {
+         "hq": 4,
+         "day": 1.51
+        },
+        {
+         "hq": 5,
+         "day": 2.02
+        },
+        {
+         "hq": 6,
+         "day": 2.54
+        },
+        {
+         "hq": 7,
+         "day": 3.08
+        },
+        {
+         "hq": 8,
+         "day": 3.67
+        },
+        {
+         "hq": 9,
+         "day": 4.75
+        },
+        {
+         "hq": 10,
+         "day": 5.83
+        },
+        {
+         "hq": 11,
+         "day": 9
+        },
+        {
+         "hq": 12,
+         "day": 12.5
+        },
+        {
+         "hq": 13,
+         "day": 15.5
+        },
+        {
+         "hq": 14,
+         "day": 19.5
+        },
+        {
+         "hq": 15,
+         "day": 24.5
+        },
+        {
+         "hq": 16,
+         "day": 30.5
+        },
+        {
+         "hq": 17,
+         "day": 37.5
+        },
+        {
+         "hq": 18,
+         "day": 45.5
+        },
+        {
+         "hq": 19,
+         "day": 59.5
+        },
+        {
+         "hq": 20,
+         "day": 75.5
+        },
+        {
+         "hq": 21,
+         "day": 93.5
+        },
+        {
+         "hq": 22,
+         "day": 113.5
+        },
+        {
+         "hq": 23,
+         "day": 135.5
+        },
+        {
+         "hq": 24,
+         "day": 159.5
+        },
+        {
+         "hq": 25,
+         "day": 189.5
+        }
+       ],
+       "resources": {
+        "gold": 20938005,
+        "food": 500,
+        "wood": 10312454,
+        "stone": 4634620,
+        "crystal": 471603
+       },
+       "hq_wait_hours_at_visits": 108,
+       "build_hours": 4525
+      },
+      {
+       "visits_per_day": 3,
+       "completed": true,
+       "days": 186.33,
+       "milestones": [
+        {
+         "hq": 1,
+         "day": 0
+        },
+        {
+         "hq": 2,
+         "day": 0.34
+        },
+        {
+         "hq": 3,
+         "day": 0.68
+        },
+        {
+         "hq": 4,
+         "day": 1.01
+        },
+        {
+         "hq": 5,
+         "day": 1.35
+        },
+        {
+         "hq": 6,
+         "day": 1.71
+        },
+        {
+         "hq": 7,
+         "day": 2.08
+        },
+        {
+         "hq": 8,
+         "day": 2.83
+        },
+        {
+         "hq": 9,
+         "day": 3.58
+        },
+        {
+         "hq": 10,
+         "day": 4.33
+        },
+        {
+         "hq": 11,
+         "day": 6.67
+        },
+        {
+         "hq": 12,
+         "day": 9
+        },
+        {
+         "hq": 13,
+         "day": 12.33
+        },
+        {
+         "hq": 14,
+         "day": 16.33
+        },
+        {
+         "hq": 15,
+         "day": 21.33
+        },
+        {
+         "hq": 16,
+         "day": 27.33
+        },
+        {
+         "hq": 17,
+         "day": 34.33
+        },
+        {
+         "hq": 18,
+         "day": 42.33
+        },
+        {
+         "hq": 19,
+         "day": 56.33
+        },
+        {
+         "hq": 20,
+         "day": 72.33
+        },
+        {
+         "hq": 21,
+         "day": 90.33
+        },
+        {
+         "hq": 22,
+         "day": 110.33
+        },
+        {
+         "hq": 23,
+         "day": 132.33
+        },
+        {
+         "hq": 24,
+         "day": 156.33
+        },
+        {
+         "hq": 25,
+         "day": 186.33
+        }
+       ],
+       "resources": {
+        "gold": 21114619,
+        "food": 500,
+        "wood": 10319278,
+        "stone": 4639564,
+        "crystal": 472599
+       },
+       "hq_wait_hours_at_visits": 72,
+       "build_hours": 4525
+      },
+      {
+       "visits_per_day": 4,
+       "completed": true,
+       "days": 185.75,
+       "milestones": [
+        {
+         "hq": 1,
+         "day": 0
+        },
+        {
+         "hq": 2,
+         "day": 0.26
+        },
+        {
+         "hq": 3,
+         "day": 0.51
+        },
+        {
+         "hq": 4,
+         "day": 0.76
+        },
+        {
+         "hq": 5,
+         "day": 1.02
+        },
+        {
+         "hq": 6,
+         "day": 1.54
+        },
+        {
+         "hq": 7,
+         "day": 2.08
+        },
+        {
+         "hq": 8,
+         "day": 2.67
+        },
+        {
+         "hq": 9,
+         "day": 3.25
+        },
+        {
+         "hq": 10,
+         "day": 3.83
+        },
+        {
+         "hq": 11,
+         "day": 6.25
+        },
+        {
+         "hq": 12,
+         "day": 8.5
+        },
+        {
+         "hq": 13,
+         "day": 11.75
+        },
+        {
+         "hq": 14,
+         "day": 15.75
+        },
+        {
+         "hq": 15,
+         "day": 20.75
+        },
+        {
+         "hq": 16,
+         "day": 26.75
+        },
+        {
+         "hq": 17,
+         "day": 33.75
+        },
+        {
+         "hq": 18,
+         "day": 41.75
+        },
+        {
+         "hq": 19,
+         "day": 55.75
+        },
+        {
+         "hq": 20,
+         "day": 71.75
+        },
+        {
+         "hq": 21,
+         "day": 89.75
+        },
+        {
+         "hq": 22,
+         "day": 109.75
+        },
+        {
+         "hq": 23,
+         "day": 131.75
+        },
+        {
+         "hq": 24,
+         "day": 155.75
+        },
+        {
+         "hq": 25,
+         "day": 185.75
+        }
+       ],
+       "resources": {
+        "gold": 21202063,
+        "food": 500,
+        "wood": 10325120,
+        "stone": 4645326,
+        "crystal": 472943
+       },
+       "hq_wait_hours_at_visits": 72,
+       "build_hours": 4525
+      }
+     ]
+    },
+    {
+     "profile": "experiment_round2",
+     "results": [
+      {
+       "visits_per_day": 2,
+       "completed": true,
+       "days": 254,
+       "milestones": [
+        {
+         "hq": 1,
+         "day": 0
+        },
+        {
+         "hq": 2,
+         "day": 0.51
+        },
+        {
+         "hq": 3,
+         "day": 1.01
+        },
+        {
+         "hq": 4,
+         "day": 1.51
+        },
+        {
+         "hq": 5,
+         "day": 2.02
+        },
+        {
+         "hq": 6,
+         "day": 2.54
+        },
+        {
+         "hq": 7,
+         "day": 3.08
+        },
+        {
+         "hq": 8,
+         "day": 4.17
+        },
+        {
+         "hq": 9,
+         "day": 5.25
+        },
+        {
+         "hq": 10,
+         "day": 6.83
+        },
+        {
+         "hq": 11,
+         "day": 9.5
+        },
+        {
+         "hq": 12,
+         "day": 13
+        },
+        {
+         "hq": 13,
+         "day": 17.5
+        },
+        {
+         "hq": 14,
+         "day": 26.5
+        },
+        {
+         "hq": 15,
+         "day": 35
+        },
+        {
+         "hq": 16,
+         "day": 46
+        },
+        {
+         "hq": 17,
+         "day": 56
+        },
+        {
+         "hq": 18,
+         "day": 69.5
+        },
+        {
+         "hq": 19,
+         "day": 94
+        },
+        {
+         "hq": 20,
+         "day": 110
+        },
+        {
+         "hq": 21,
+         "day": 129.5
+        },
+        {
+         "hq": 22,
+         "day": 153.5
+        },
+        {
+         "hq": 23,
+         "day": 177.5
+        },
+        {
+         "hq": 24,
+         "day": 205.5
+        },
+        {
+         "hq": 25,
+         "day": 254
+        }
+       ],
+       "resources": {
+        "gold": 14088403,
+        "food": 500,
+        "wood": 8248419,
+        "stone": 2567054,
+        "crystal": 344006
+       },
+       "hq_wait_hours_at_visits": 1308,
+       "build_hours": 7818
+      },
+      {
+       "visits_per_day": 3,
+       "completed": true,
+       "days": 249.33,
+       "milestones": [
+        {
+         "hq": 1,
+         "day": 0
+        },
+        {
+         "hq": 2,
+         "day": 0.34
+        },
+        {
+         "hq": 3,
+         "day": 0.68
+        },
+        {
+         "hq": 4,
+         "day": 1.01
+        },
+        {
+         "hq": 5,
+         "day": 1.35
+        },
+        {
+         "hq": 6,
+         "day": 1.71
+        },
+        {
+         "hq": 7,
+         "day": 2.08
+        },
+        {
+         "hq": 8,
+         "day": 3.17
+        },
+        {
+         "hq": 9,
+         "day": 4.25
+        },
+        {
+         "hq": 10,
+         "day": 5.33
+        },
+        {
+         "hq": 11,
+         "day": 7.33
+        },
+        {
+         "hq": 12,
+         "day": 10
+        },
+        {
+         "hq": 13,
+         "day": 16.33
+        },
+        {
+         "hq": 14,
+         "day": 22.33
+        },
+        {
+         "hq": 15,
+         "day": 32
+        },
+        {
+         "hq": 16,
+         "day": 42
+        },
+        {
+         "hq": 17,
+         "day": 51.67
+        },
+        {
+         "hq": 18,
+         "day": 62.67
+        },
+        {
+         "hq": 19,
+         "day": 89
+        },
+        {
+         "hq": 20,
+         "day": 105
+        },
+        {
+         "hq": 21,
+         "day": 124.67
+        },
+        {
+         "hq": 22,
+         "day": 148
+        },
+        {
+         "hq": 23,
+         "day": 174
+        },
+        {
+         "hq": 24,
+         "day": 202
+        },
+        {
+         "hq": 25,
+         "day": 249.33
+        }
+       ],
+       "resources": {
+        "gold": 14397589,
+        "food": 500,
+        "wood": 8240037,
+        "stone": 2565751,
+        "crystal": 343811
+       },
+       "hq_wait_hours_at_visits": 1160,
+       "build_hours": 7818
+      },
+      {
+       "visits_per_day": 4,
+       "completed": true,
+       "days": 248.5,
+       "milestones": [
+        {
+         "hq": 1,
+         "day": 0
+        },
+        {
+         "hq": 2,
+         "day": 0.26
+        },
+        {
+         "hq": 3,
+         "day": 0.51
+        },
+        {
+         "hq": 4,
+         "day": 0.76
+        },
+        {
+         "hq": 5,
+         "day": 1.02
+        },
+        {
+         "hq": 6,
+         "day": 1.29
+        },
+        {
+         "hq": 7,
+         "day": 1.83
+        },
+        {
+         "hq": 8,
+         "day": 2.67
+        },
+        {
+         "hq": 9,
+         "day": 3.5
+        },
+        {
+         "hq": 10,
+         "day": 4.33
+        },
+        {
+         "hq": 11,
+         "day": 6.5
+        },
+        {
+         "hq": 12,
+         "day": 10.25
+        },
+        {
+         "hq": 13,
+         "day": 14.25
+        },
+        {
+         "hq": 14,
+         "day": 21
+        },
+        {
+         "hq": 15,
+         "day": 32.25
+        },
+        {
+         "hq": 16,
+         "day": 40.75
+        },
+        {
+         "hq": 17,
+         "day": 50.5
+        },
+        {
+         "hq": 18,
+         "day": 61.5
+        },
+        {
+         "hq": 19,
+         "day": 88.25
+        },
+        {
+         "hq": 20,
+         "day": 104.25
+        },
+        {
+         "hq": 21,
+         "day": 123.75
+        },
+        {
+         "hq": 22,
+         "day": 147.25
+        },
+        {
+         "hq": 23,
+         "day": 173.25
+        },
+        {
+         "hq": 24,
+         "day": 201.25
+        },
+        {
+         "hq": 25,
+         "day": 248.5
+        }
+       ],
+       "resources": {
+        "gold": 14504897,
+        "food": 500,
+        "wood": 8257115,
+        "stone": 2581161,
+        "crystal": 345633
+       },
+       "hq_wait_hours_at_visits": 1152,
+       "build_hours": 7818
+      }
+     ]
+    }
+   ],
+   "rarity_drift": {
+    "model": "analytic random mating within nonrelated hypothetical infinite population, one new generation replaces all parents; no selection, time, costs, genealogy, mutation or finite roster",
+    "rows": [
+     {
+      "generation": 0,
+      "distribution": [
+       1,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "generation": 1,
+      "distribution": [
+       0.7,
+       0.22,
+       0.065,
+       0.013,
+       0.002
+      ],
+      "legendary_percent": 0.2
+     },
+     {
+      "generation": 2,
+      "distribution": [
+       0.573496,
+       0.2922292,
+       0.10236778,
+       0.02614484,
+       0.00576218
+      ],
+      "legendary_percent": 0.576
+     },
+     {
+      "generation": 3,
+      "distribution": [
+       0.488268,
+       0.33081619,
+       0.13319269,
+       0.03803843,
+       0.0096847
+      ],
+      "legendary_percent": 0.968
+     },
+     {
+      "generation": 4,
+      "distribution": [
+       0.42220387,
+       0.35519549,
+       0.15984855,
+       0.04912969,
+       0.0136224
+      ],
+      "legendary_percent": 1.362
+     },
+     {
+      "generation": 5,
+      "distribution": [
+       0.36802468,
+       0.37102069,
+       0.18364116,
+       0.0597243,
+       0.01758917
+      ],
+      "legendary_percent": 1.759
+     },
+     {
+      "generation": 6,
+      "distribution": [
+       0.32221657,
+       0.38084896,
+       0.20530199,
+       0.07001842,
+       0.02161405
+      ],
+      "legendary_percent": 2.161
+     },
+     {
+      "generation": 7,
+      "distribution": [
+       0.28278662,
+       0.38609283,
+       0.22525962,
+       0.08013874,
+       0.0257222
+      ],
+      "legendary_percent": 2.572
+     },
+     {
+      "generation": 8,
+      "distribution": [
+       0.24849123,
+       0.38763982,
+       0.24376953,
+       0.09016701,
+       0.02993241
+      ],
+      "legendary_percent": 2.993
+     },
+     {
+      "generation": 9,
+      "distribution": [
+       0.21849584,
+       0.38611035,
+       0.26098224,
+       0.10015433,
+       0.03425724
+      ],
+      "legendary_percent": 3.426
+     },
+     {
+      "generation": 10,
+      "distribution": [
+       0.19220167,
+       0.38198226,
+       0.27698271,
+       0.11012976,
+       0.0387036
+      ],
+      "legendary_percent": 3.87
+     }
+    ]
+   }
+  },
+  "content_depth_1_4": {
+   "checks": [
+    {
+     "name": "60 skill descriptions and guards",
+     "pass": true
+    },
+    {
+     "name": "all skill specs synchronized",
+     "pass": true
+    },
+    {
+     "name": "all enemy skill IDs exist",
+     "pass": true
+    },
+    {
+     "name": "25 distinct enemy stat profiles",
+     "pass": true
+    },
+    {
+     "name": "5 distinct boss phase profiles",
+     "pass": true
+    },
+    {
+     "name": "20 stages and location names match",
+     "pass": true
+    },
+    {
+     "name": "all quests and achievements have typed event IDs",
+     "pass": true
+    },
+    {
+     "name": "100 quests and 50 achievement entitlement keys unique",
+     "pass": true
+    },
+    {
+     "name": "all tutorial steps structured",
+     "pass": true
+    },
+    {
+     "name": "30 species each with 10 defined appearance loci",
+     "pass": true
+    },
+    {
+     "name": "88 item source and sink records",
+     "pass": true
+    },
+    {
+     "name": "No P2 item directly granted by P1 source",
+     "pass": true
+    },
+    {
+     "name": "Every P1 item has a P1 source",
+     "pass": true
+    },
+    {
+     "name": "Every item has source evidence",
+     "pass": true
+    },
+    {
+     "name": "Every item has at least one defined sink or cosmetic use",
+     "pass": true
+    },
+    {
+     "name": "P1 gear covers each family in all slots",
+     "pass": true
+    },
+    {
+     "name": "Recipes consume feature-compatible existing items and output gear",
+     "pass": true
+    },
+    {
+     "name": "All 25 enemies used by PVE",
+     "pass": true
+    },
+    {
+     "name": "Substat pool supports distinct line count",
+     "pass": true
+    },
+    {
+     "name": "Advanced recipes only in P2 with explicit unlock",
+     "pass": true
+    }
+   ],
+   "status": "design_baseline_only",
+   "limitations": [
+    "Skill and enemy authored variants need combat engine and balance verification.",
+    "Tutorial structured actions are design labels, not implemented endpoints.",
+    "Quest thresholds retained; event semantics revised, especially complete level rather than half-step, requires economy review.",
+    "World map P2 not completed; local regions only.",
+    "Phenotype outputs and biological gene coefficients are proposed and not measured or rendered; full genotype simulation not run.",
+    "Item flows reflect catalog-defined reward and recipe edges, not all feature-dependent reachability. P2 blueprint and material sinks now defined; reachability still not simulated.",
+    "Basic-attack proxy rerun with revised stats and formations; not a win-rate prediction. New mechanics are not executed by proxy."
+   ],
+   "open_item_sinks": [],
+   "combat_diagnostic": {
+    "model": "same previous 2s simultaneous basic attacks proxy; no skills, new enemy attack cadence, phases, range, movement, gear, crit or RNG",
+    "scenarios": 60,
+    "wins": 48,
+    "in_target": 29,
+    "stages": [
+     {
+      "stage": "PVE_001",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 28,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 32,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 20,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_002",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 14,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 14,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 10,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_003",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 10,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 12,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 8,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_004",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 42,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 60,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 32,
+        "win": false,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "stage": "PVE_005",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 34,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 22,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_006",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 14,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 14,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 10,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_007",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 26,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 22,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 20,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_008",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 36,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 44,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 32,
+        "win": false,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "stage": "PVE_009",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 18,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 14,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 10,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_010",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 22,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 18,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 16,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_011",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 32,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 22,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_012",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 48,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 74,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 52,
+        "win": false,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "stage": "PVE_013",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 32,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 26,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 22,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_014",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 20,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 18,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 14,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_015",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 24,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "balanced",
+        "seconds": 22,
+        "win": true,
+        "in_target": false
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 18,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_016",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 54,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 60,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 74,
+        "win": true,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "stage": "PVE_017",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 40,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 28,
+        "win": true,
+        "in_target": false
+       }
+      ]
+     },
+     {
+      "stage": "PVE_018",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 44,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "stage": "PVE_019",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 46,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 30,
+        "win": true,
+        "in_target": true
+       }
+      ]
+     },
+     {
+      "stage": "PVE_020",
+      "results": [
+       {
+        "profile": "support_only",
+        "seconds": 48,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "balanced",
+        "seconds": 52,
+        "win": false,
+        "in_target": true
+       },
+       {
+        "profile": "attack_only",
+        "seconds": 40,
+        "win": false,
+        "in_target": true
+       }
+      ]
+     }
+    ]
+   },
+   "independent_regression": {
+    "passed": true,
+    "checks": [
+     {
+      "name": "unique skills and five-level data",
+      "pass": true
+     },
+     {
+      "name": "skill effect specs match",
+      "pass": true
+     },
+     {
+      "name": "enemy references and usage",
+      "pass": true
+     },
+     {
+      "name": "all item source/sink records",
+      "pass": true
+     },
+     {
+      "name": "all recipe input edges match",
+      "pass": true
+     },
+     {
+      "name": "P2 sources not assigned to P1 item issuance",
+      "pass": true
+     },
+     {
+      "name": "unique entitlement keys",
+      "pass": true
+     },
+     {
+      "name": "tutorial steps typed",
+      "pass": true
+     },
+     {
+      "name": "phenotypes defined",
+      "pass": true
+     }
+    ]
+   }
+  },
+  "depth_1_5": {
+   "checks": [
+    {
+     "name": "24 connected POIs",
+     "pass": true
+    },
+    {
+     "name": "no diamond node",
+     "pass": true
+    },
+    {
+     "name": "resource tiers and crystal unlock",
+     "pass": true
+    },
+    {
+     "name": "75 defense level records and research references",
+     "pass": true
+    },
+    {
+     "name": "five skins, no gameplay effect",
+     "pass": true
+    },
+    {
+     "name": "all event item rewards reference existing items",
+     "pass": true
+    },
+    {
+     "name": "all later feature gates disabled",
+     "pass": true
+    },
+    {
+     "name": "boss enemy exists",
+     "pass": true
+    },
+    {
+     "name": "role permission and help caps",
+     "pass": true
+    },
+    {
+     "name": "30 distinct dragon stat tuples",
+     "pass": true
+    },
+    {
+     "name": "bounded species stat deviations",
+     "pass": true
+    },
+    {
+     "name": "all innate skill references enabled P1",
+     "pass": true
+    },
+    {
+     "name": "210 distinct form names and matching visual refs",
+     "pass": true
+    },
+    {
+     "name": "no change to body bounds",
+     "pass": true
+    },
+    {
+     "name": "25 story quests with existing progress events",
+     "pass": true
+    },
+    {
+     "name": "story reward entitlements unique",
+     "pass": true
+    },
+    {
+     "name": "78 derived animation specifications, no simulation dependence",
+     "pass": true
+    },
+    {
+     "name": "tower counts consistent with buildings",
+     "pass": true
+    },
+    {
+     "name": "Screen action references",
+     "pass": true
+    },
+    {
+     "name": "Localized action errors",
+     "pass": true
+    },
+    {
+     "name": "Wireframe regions fit canvas",
+     "pass": true
+    },
+    {
+     "name": "Story grant source feature defined",
+     "pass": true
+    },
+    {
+     "name": "Sequential alliance projects unlock next level",
+     "pass": true
+    },
+    {
+     "name": "Event skins resolve",
+     "pass": true
+    },
+    {
+     "name": "Season title definitions",
+     "pass": true
+    },
+    {
+     "name": "10Hz repeated sample deterministic",
+     "pass": true
+    },
+    {
+     "name": "Derived dragon clips match concurrent main animation source",
+     "pass": true
+    }
+   ],
+   "production_ready": false,
+   "limitations": [
+    "P2–P4 proposed catalog, no backend, legal or runtime enable.",
+    "Coordinates, trade bounds, tower values, alliance project costs and rewards authored proposals; balance not validated.",
+    "Species-specific stats and innate skill changes need balance review. Form names and visual design briefs are not rendered assets.",
+    "Story rewards introduce additional sources; no live economy test. Animation and sound specifications are not actual assets.",
+    "Wireframes are low fidelity; UI contracts and acceptance cases not implemented.",
+    "Budget stress test, not actual player simulation: 15-minute production/construction; fixed visit schedules, assumed roster growth and PvE success from HQ/day gates; budget debits for care, XP, breeding, evolution, and crafting, not real biological eligibility or job resolution. No quests, weekly rewards, gear enhancement, expansions, research, trade, raid or speedups; no catchup discount. No claimed actual combat or inheritance.",
+    "10Hz prototype: movement toward nearest enemy, windup, basic attacks, selected active effects, basic passive stats, seeded order, boss phases. Single innate skill per player; no complete elemental statuses/reactions, collision/pathfinding, gear, loadouts, all tactics/AI selectors, reflect, crit, accuracy, full stacking or runtime integration. JSON character length is not compressed replay byte size. No CPU benchmark. Not production battle engine or measured win rate.",
+    "Concurrent main added 68 UX wireframes and full animation_specs.json; the 30 GSD low-fidelity interaction panels are a subset, not alternative UI authority. Derived clip index follows canonical animation_specs; canonical rig and marker values take precedence."
+   ],
+   "economy_budget": {
+    "assumptions": "Budget stress test, not actual player simulation: 15-minute production/construction; fixed visit schedules, assumed roster growth and PvE success from HQ/day gates; budget debits for care, XP, breeding, evolution, and crafting, not real biological eligibility or job resolution. No quests, weekly rewards, gear enhancement, expansions, research, trade, raid or speedups; no catchup discount. No claimed actual combat or inheritance.",
+    "results": [
+     {
+      "visits_per_day": 2,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 196,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 112364039,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 65883973,
+       "food": 4254494,
+       "wood": 30882608,
+       "stone": 16692020,
+       "crystal": 1379796,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 112364039
+       },
+       "breed_budget": {
+        "food": 848250,
+        "gold": 508950
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 119049123,
+        "wood": 33118381,
+        "stone": 26468571,
+        "gold": 78010511,
+        "crystal": 1565313
+       },
+       "assumed_pve": {
+        "gold": 413058,
+        "food": 516563
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 1.01
+       },
+       {
+        "hq": 3,
+        "day": 1.51
+       },
+       {
+        "hq": 4,
+        "day": 2.01
+       },
+       {
+        "hq": 5,
+        "day": 2.52
+       },
+       {
+        "hq": 6,
+        "day": 3.04
+       },
+       {
+        "hq": 7,
+        "day": 3.58
+       },
+       {
+        "hq": 8,
+        "day": 4.67
+       },
+       {
+        "hq": 9,
+        "day": 5.75
+       },
+       {
+        "hq": 10,
+        "day": 6.83
+       },
+       {
+        "hq": 11,
+        "day": 10.5
+       },
+       {
+        "hq": 12,
+        "day": 14
+       },
+       {
+        "hq": 13,
+        "day": 17.5
+       },
+       {
+        "hq": 14,
+        "day": 22.5
+       },
+       {
+        "hq": 15,
+        "day": 28
+       },
+       {
+        "hq": 16,
+        "day": 35
+       },
+       {
+        "hq": 17,
+        "day": 42.5
+       },
+       {
+        "hq": 18,
+        "day": 50.5
+       },
+       {
+        "hq": 19,
+        "day": 65.5
+       },
+       {
+        "hq": 20,
+        "day": 82
+       },
+       {
+        "hq": 21,
+        "day": 100
+       },
+       {
+        "hq": 22,
+        "day": 120
+       },
+       {
+        "hq": 23,
+        "day": 142
+       },
+       {
+        "hq": 24,
+        "day": 166
+       },
+       {
+        "hq": 25,
+        "day": 196
+       }
+      ]
+     },
+     {
+      "visits_per_day": 2,
+      "policy": "casual",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 197,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 27,
+      "care_demand": 533628,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 106042414,
+      "breeding_budget_paid": 26,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 20,
+      "resources": {
+       "gold": 65621803,
+       "food": 11099528,
+       "wood": 30786884,
+       "stone": 16618491,
+       "crystal": 1379854,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 533628
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 106042414
+       },
+       "breed_budget": {
+        "food": 418250,
+        "gold": 250950
+       },
+       "craft_budget": {
+        "gold": 2000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 118717640,
+        "wood": 33022657,
+        "stone": 26395042,
+        "gold": 77775272,
+        "crystal": 1565371
+       },
+       "assumed_pve": {
+        "gold": 127127,
+        "food": 158923
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 1.01
+       },
+       {
+        "hq": 3,
+        "day": 1.51
+       },
+       {
+        "hq": 4,
+        "day": 2.01
+       },
+       {
+        "hq": 5,
+        "day": 2.52
+       },
+       {
+        "hq": 6,
+        "day": 3.04
+       },
+       {
+        "hq": 7,
+        "day": 3.58
+       },
+       {
+        "hq": 8,
+        "day": 4.67
+       },
+       {
+        "hq": 9,
+        "day": 5.75
+       },
+       {
+        "hq": 10,
+        "day": 6.83
+       },
+       {
+        "hq": 11,
+        "day": 10.5
+       },
+       {
+        "hq": 12,
+        "day": 14
+       },
+       {
+        "hq": 13,
+        "day": 20
+       },
+       {
+        "hq": 14,
+        "day": 24.5
+       },
+       {
+        "hq": 15,
+        "day": 29.5
+       },
+       {
+        "hq": 16,
+        "day": 36
+       },
+       {
+        "hq": 17,
+        "day": 43
+       },
+       {
+        "hq": 18,
+        "day": 51
+       },
+       {
+        "hq": 19,
+        "day": 66
+       },
+       {
+        "hq": 20,
+        "day": 83
+       },
+       {
+        "hq": 21,
+        "day": 101
+       },
+       {
+        "hq": 22,
+        "day": 121
+       },
+       {
+        "hq": 23,
+        "day": 143
+       },
+       {
+        "hq": 24,
+        "day": 167
+       },
+       {
+        "hq": 25,
+        "day": 197
+       }
+      ]
+     },
+     {
+      "visits_per_day": 3,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 190.67,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 114859162,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 67650399,
+       "food": 4330006,
+       "wood": 31583452,
+       "stone": 17262125,
+       "crystal": 1416223,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 114859162
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121623563,
+        "wood": 33819225,
+        "stone": 27038676,
+        "gold": 79778722,
+        "crystal": 1601740
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.68
+       },
+       {
+        "hq": 3,
+        "day": 1.01
+       },
+       {
+        "hq": 4,
+        "day": 1.34
+       },
+       {
+        "hq": 5,
+        "day": 1.69
+       },
+       {
+        "hq": 6,
+        "day": 2.04
+       },
+       {
+        "hq": 7,
+        "day": 2.42
+       },
+       {
+        "hq": 8,
+        "day": 3.17
+       },
+       {
+        "hq": 9,
+        "day": 4.25
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.33
+       },
+       {
+        "hq": 12,
+        "day": 11.67
+       },
+       {
+        "hq": 13,
+        "day": 16
+       },
+       {
+        "hq": 14,
+        "day": 20.33
+       },
+       {
+        "hq": 15,
+        "day": 25.33
+       },
+       {
+        "hq": 16,
+        "day": 31.33
+       },
+       {
+        "hq": 17,
+        "day": 38.33
+       },
+       {
+        "hq": 18,
+        "day": 46.33
+       },
+       {
+        "hq": 19,
+        "day": 60.33
+       },
+       {
+        "hq": 20,
+        "day": 76.67
+       },
+       {
+        "hq": 21,
+        "day": 94.67
+       },
+       {
+        "hq": 22,
+        "day": 114.67
+       },
+       {
+        "hq": 23,
+        "day": 136.67
+       },
+       {
+        "hq": 24,
+        "day": 160.67
+       },
+       {
+        "hq": 25,
+        "day": 190.67
+       }
+      ]
+     },
+     {
+      "visits_per_day": 3,
+      "policy": "casual",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 190.67,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 27,
+      "care_demand": 533628,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 108884204,
+      "breeding_budget_paid": 26,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 20,
+      "resources": {
+       "gold": 67654343,
+       "food": 11176189,
+       "wood": 31589364,
+       "stone": 17266837,
+       "crystal": 1412503,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 533628
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 108884204
+       },
+       "breed_budget": {
+        "food": 436250,
+        "gold": 261750
+       },
+       "craft_budget": {
+        "gold": 2000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121653563,
+        "wood": 33825137,
+        "stone": 27043388,
+        "gold": 79818186,
+        "crystal": 1598020
+       },
+       "assumed_pve": {
+        "gold": 127553,
+        "food": 159451
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.68
+       },
+       {
+        "hq": 3,
+        "day": 1.01
+       },
+       {
+        "hq": 4,
+        "day": 1.34
+       },
+       {
+        "hq": 5,
+        "day": 1.69
+       },
+       {
+        "hq": 6,
+        "day": 2.04
+       },
+       {
+        "hq": 7,
+        "day": 2.42
+       },
+       {
+        "hq": 8,
+        "day": 3.17
+       },
+       {
+        "hq": 9,
+        "day": 3.92
+       },
+       {
+        "hq": 10,
+        "day": 5
+       },
+       {
+        "hq": 11,
+        "day": 9.33
+       },
+       {
+        "hq": 12,
+        "day": 12
+       },
+       {
+        "hq": 13,
+        "day": 15.67
+       },
+       {
+        "hq": 14,
+        "day": 20
+       },
+       {
+        "hq": 15,
+        "day": 25
+       },
+       {
+        "hq": 16,
+        "day": 31
+       },
+       {
+        "hq": 17,
+        "day": 38
+       },
+       {
+        "hq": 18,
+        "day": 46
+       },
+       {
+        "hq": 19,
+        "day": 60
+       },
+       {
+        "hq": 20,
+        "day": 76.67
+       },
+       {
+        "hq": 21,
+        "day": 94.67
+       },
+       {
+        "hq": 22,
+        "day": 114.67
+       },
+       {
+        "hq": 23,
+        "day": 136.67
+       },
+       {
+        "hq": 24,
+        "day": 160.67
+       },
+       {
+        "hq": 25,
+        "day": 190.67
+       }
+      ]
+     },
+     {
+      "visits_per_day": 4,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 191,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 114970174,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 26,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 67804327,
+       "food": 4367762,
+       "wood": 31629290,
+       "stone": 17300109,
+       "crystal": 1421835,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 114970174
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 312000,
+        "gold": 156000,
+        "crystal": 5200
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121784331,
+        "wood": 33865063,
+        "stone": 27076660,
+        "gold": 79938650,
+        "crystal": 1607552
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.51
+       },
+       {
+        "hq": 3,
+        "day": 0.76
+       },
+       {
+        "hq": 4,
+        "day": 1.01
+       },
+       {
+        "hq": 5,
+        "day": 1.27
+       },
+       {
+        "hq": 6,
+        "day": 1.54
+       },
+       {
+        "hq": 7,
+        "day": 2.08
+       },
+       {
+        "hq": 8,
+        "day": 2.92
+       },
+       {
+        "hq": 9,
+        "day": 4
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.75
+       },
+       {
+        "hq": 12,
+        "day": 10.25
+       },
+       {
+        "hq": 13,
+        "day": 14.5
+       },
+       {
+        "hq": 14,
+        "day": 19
+       },
+       {
+        "hq": 15,
+        "day": 24
+       },
+       {
+        "hq": 16,
+        "day": 30
+       },
+       {
+        "hq": 17,
+        "day": 37.75
+       },
+       {
+        "hq": 18,
+        "day": 45.75
+       },
+       {
+        "hq": 19,
+        "day": 61
+       },
+       {
+        "hq": 20,
+        "day": 77
+       },
+       {
+        "hq": 21,
+        "day": 95
+       },
+       {
+        "hq": 22,
+        "day": 115
+       },
+       {
+        "hq": 23,
+        "day": 137
+       },
+       {
+        "hq": 24,
+        "day": 161
+       },
+       {
+        "hq": 25,
+        "day": 191
+       }
+      ]
+     },
+     {
+      "visits_per_day": 4,
+      "policy": "casual",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 190.75,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 27,
+      "care_demand": 533628,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 109021139,
+      "breeding_budget_paid": 26,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 20,
+      "resources": {
+       "gold": 67790689,
+       "food": 11214188,
+       "wood": 31636298,
+       "stone": 17307771,
+       "crystal": 1421795,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 533628
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 109021139
+       },
+       "breed_budget": {
+        "food": 436250,
+        "gold": 261750
+       },
+       "craft_budget": {
+        "gold": 2000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121828497,
+        "wood": 33872071,
+        "stone": 27084322,
+        "gold": 79954532,
+        "crystal": 1607312
+       },
+       "assumed_pve": {
+        "gold": 127553,
+        "food": 159451
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.51
+       },
+       {
+        "hq": 3,
+        "day": 0.76
+       },
+       {
+        "hq": 4,
+        "day": 1.01
+       },
+       {
+        "hq": 5,
+        "day": 1.27
+       },
+       {
+        "hq": 6,
+        "day": 1.54
+       },
+       {
+        "hq": 7,
+        "day": 2.08
+       },
+       {
+        "hq": 8,
+        "day": 2.92
+       },
+       {
+        "hq": 9,
+        "day": 4
+       },
+       {
+        "hq": 10,
+        "day": 4.83
+       },
+       {
+        "hq": 11,
+        "day": 7
+       },
+       {
+        "hq": 12,
+        "day": 10.5
+       },
+       {
+        "hq": 13,
+        "day": 14.5
+       },
+       {
+        "hq": 14,
+        "day": 19
+       },
+       {
+        "hq": 15,
+        "day": 25
+       },
+       {
+        "hq": 16,
+        "day": 31
+       },
+       {
+        "hq": 17,
+        "day": 38
+       },
+       {
+        "hq": 18,
+        "day": 46
+       },
+       {
+        "hq": 19,
+        "day": 60.75
+       },
+       {
+        "hq": 20,
+        "day": 76.75
+       },
+       {
+        "hq": 21,
+        "day": 94.75
+       },
+       {
+        "hq": 22,
+        "day": 114.75
+       },
+       {
+        "hq": 23,
+        "day": 136.75
+       },
+       {
+        "hq": 24,
+        "day": 160.75
+       },
+       {
+        "hq": 25,
+        "day": 190.75
+       }
+      ]
+     }
+    ]
+   },
+   "arithmetic_checks": {
+    "checks": [
+     {
+      "name": "scalar loot bounds",
+      "pass": true,
+      "violations": 0,
+      "samples": 10000
+     },
+     {
+      "name": "market fee conservation",
+      "pass": true,
+      "violations": 0,
+      "samples": 10000
+     },
+     {
+      "name": "help cap arithmetic",
+      "pass": true,
+      "violations": 0,
+      "samples": 10000
+     },
+     {
+      "name": "POI graph connectivity",
+      "pass": true,
+      "violations": 0,
+      "samples": 24
+     }
+    ],
+    "scope": "pure arithmetic and graph checks; not actual server concurrency"
+   },
+   "combat_prototype": {
+    "summary": {
+     "scenarios": 180,
+     "wins": 136,
+     "duration_target": 85,
+     "max_event_log_json_chars": 5711,
+     "deterministic_sample": true,
+     "by_stage": [
+      {
+       "id": "PVE_001",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 29.8
+      },
+      {
+       "id": "PVE_002",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 12.9
+      },
+      {
+       "id": "PVE_003",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 11.1
+      },
+      {
+       "id": "PVE_004",
+       "wins": 0,
+       "scenarios": 9,
+       "mean_seconds": 54.9
+      },
+      {
+       "id": "PVE_005",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 39.1
+      },
+      {
+       "id": "PVE_006",
+       "wins": 8,
+       "scenarios": 9,
+       "mean_seconds": 33.1
+      },
+      {
+       "id": "PVE_007",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 34.9
+      },
+      {
+       "id": "PVE_008",
+       "wins": 1,
+       "scenarios": 9,
+       "mean_seconds": 143.8
+      },
+      {
+       "id": "PVE_009",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 21.4
+      },
+      {
+       "id": "PVE_010",
+       "wins": 8,
+       "scenarios": 9,
+       "mean_seconds": 39.3
+      },
+      {
+       "id": "PVE_011",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 41.8
+      },
+      {
+       "id": "PVE_012",
+       "wins": 3,
+       "scenarios": 9,
+       "mean_seconds": 89.8
+      },
+      {
+       "id": "PVE_013",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 33.5
+      },
+      {
+       "id": "PVE_014",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 24.2
+      },
+      {
+       "id": "PVE_015",
+       "wins": 8,
+       "scenarios": 9,
+       "mean_seconds": 39.7
+      },
+      {
+       "id": "PVE_016",
+       "wins": 1,
+       "scenarios": 9,
+       "mean_seconds": 101.3
+      },
+      {
+       "id": "PVE_017",
+       "wins": 8,
+       "scenarios": 9,
+       "mean_seconds": 53.9
+      },
+      {
+       "id": "PVE_018",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 51.5
+      },
+      {
+       "id": "PVE_019",
+       "wins": 9,
+       "scenarios": 9,
+       "mean_seconds": 51.1
+      },
+      {
+       "id": "PVE_020",
+       "wins": 0,
+       "scenarios": 9,
+       "mean_seconds": 138.2
+      }
+     ]
+    },
+    "limitations": "10Hz prototype: movement toward nearest enemy, windup, basic attacks, selected active effects, basic passive stats, seeded order, boss phases. Single innate skill per player; no complete elemental statuses/reactions, collision/pathfinding, gear, loadouts, all tactics/AI selectors, reflect, crit, accuracy, full stacking or runtime integration. JSON character length is not compressed replay byte size. No CPU benchmark. Not production battle engine or measured win rate.",
+    "results": [
+     {
+      "stage": "PVE_001",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 37.7,
+      "log_bytes_estimate": 634,
+      "hash": "463ce22d",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 37.7,
+      "log_bytes_estimate": 634,
+      "hash": "463ce22d",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 35.6,
+      "log_bytes_estimate": 594,
+      "hash": "9cc16a8c",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 20.1,
+      "log_bytes_estimate": 333,
+      "hash": "71154392",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 20.1,
+      "log_bytes_estimate": 333,
+      "hash": "280669a2",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 18.8,
+      "log_bytes_estimate": 313,
+      "hash": "c8757864",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 33.5,
+      "log_bytes_estimate": 574,
+      "hash": "c6fd815a",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 33.5,
+      "log_bytes_estimate": 574,
+      "hash": "b9455c7a",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_001",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 30.9,
+      "log_bytes_estimate": 534,
+      "hash": "510db4cd",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 17.7,
+      "log_bytes_estimate": 313,
+      "hash": "571bebca",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 17.7,
+      "log_bytes_estimate": 313,
+      "hash": "571bebca",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 15.6,
+      "log_bytes_estimate": 293,
+      "hash": "f7b1cd37",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 6,
+      "log_bytes_estimate": 97,
+      "hash": "9377f5ba",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 6,
+      "log_bytes_estimate": 97,
+      "hash": "628fbc82",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 7.9,
+      "log_bytes_estimate": 134,
+      "hash": "f4eac3c7",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 15.5,
+      "log_bytes_estimate": 273,
+      "hash": "6b1091dc",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 15.5,
+      "log_bytes_estimate": 293,
+      "hash": "da25987d",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_002",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 14,
+      "log_bytes_estimate": 252,
+      "hash": "836abbe2",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 13.7,
+      "log_bytes_estimate": 252,
+      "hash": "2d91d47d",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 13.7,
+      "log_bytes_estimate": 252,
+      "hash": "2d91d47d",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 13.6,
+      "log_bytes_estimate": 252,
+      "hash": "f6179d52",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 5.9,
+      "log_bytes_estimate": 116,
+      "hash": "b8434fc1",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 5.9,
+      "log_bytes_estimate": 116,
+      "hash": "1c29a13d",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 7.9,
+      "log_bytes_estimate": 153,
+      "hash": "9874f691",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 13.5,
+      "log_bytes_estimate": 252,
+      "hash": "20a52dd4",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 13.5,
+      "log_bytes_estimate": 252,
+      "hash": "7916543c",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_003",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 11.9,
+      "log_bytes_estimate": 231,
+      "hash": "87e5ea6c",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "balanced",
+      "seed": 11,
+      "win": false,
+      "seconds": 85.4,
+      "log_bytes_estimate": 1680,
+      "hash": "e61a14e1",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "balanced",
+      "seed": 29,
+      "win": false,
+      "seconds": 89.9,
+      "log_bytes_estimate": 1756,
+      "hash": "23e62202",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "balanced",
+      "seed": 73,
+      "win": false,
+      "seconds": 80.1,
+      "log_bytes_estimate": 1555,
+      "hash": "4511ef1d",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 37.8,
+      "log_bytes_estimate": 754,
+      "hash": "21ff2871",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 37.7,
+      "log_bytes_estimate": 754,
+      "hash": "2ecb15b9",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 33.2,
+      "log_bytes_estimate": 654,
+      "hash": "c6405a5c",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "support_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 43.9,
+      "log_bytes_estimate": 835,
+      "hash": "f4c1fce5",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "support_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 43.8,
+      "log_bytes_estimate": 835,
+      "hash": "ace8b06a",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_004",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 42.1,
+      "log_bytes_estimate": 838,
+      "hash": "72353e04",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 52.5,
+      "log_bytes_estimate": 938,
+      "hash": "38e09fac",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 52.4,
+      "log_bytes_estimate": 938,
+      "hash": "93dedf90",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 49.5,
+      "log_bytes_estimate": 876,
+      "hash": "df860fba",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 22.7,
+      "log_bytes_estimate": 414,
+      "hash": "39bde3bf",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 22.8,
+      "log_bytes_estimate": 414,
+      "hash": "905fab89",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 24.8,
+      "log_bytes_estimate": 455,
+      "hash": "37af890a",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 45.4,
+      "log_bytes_estimate": 818,
+      "hash": "ab0934f9",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 45.4,
+      "log_bytes_estimate": 818,
+      "hash": "92449d98",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_005",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 36.8,
+      "log_bytes_estimate": 656,
+      "hash": "c91a188c",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 19.7,
+      "log_bytes_estimate": 524,
+      "hash": "1107c7a4",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 14.4,
+      "log_bytes_estimate": 444,
+      "hash": "40b8194c",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 13.4,
+      "log_bytes_estimate": 406,
+      "hash": "dc3d143b",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 9.4,
+      "log_bytes_estimate": 306,
+      "hash": "e79a73ed",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 15.9,
+      "log_bytes_estimate": 311,
+      "hash": "622d1733",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 10,
+      "log_bytes_estimate": 325,
+      "hash": "f5c34474",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 17.4,
+      "log_bytes_estimate": 643,
+      "hash": "6bdb61d1",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 17.4,
+      "log_bytes_estimate": 623,
+      "hash": "15619d50",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_006",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 851,
+      "hash": "503fb8fe",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 47.6,
+      "log_bytes_estimate": 987,
+      "hash": "3c6b0999",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 25.6,
+      "log_bytes_estimate": 707,
+      "hash": "e5997ace",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 35.2,
+      "log_bytes_estimate": 729,
+      "hash": "d0c1137c",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 20,
+      "log_bytes_estimate": 606,
+      "hash": "ff055f50",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 22.9,
+      "log_bytes_estimate": 606,
+      "hash": "2195c89d",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 20.8,
+      "log_bytes_estimate": 545,
+      "hash": "deb013b0",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 43.3,
+      "log_bytes_estimate": 1086,
+      "hash": "ec4bda9a",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 43.2,
+      "log_bytes_estimate": 1086,
+      "hash": "3bce2716",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_007",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 55.9,
+      "log_bytes_estimate": 1672,
+      "hash": "2d719752",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "balanced",
+      "seed": 11,
+      "win": false,
+      "seconds": 94.5,
+      "log_bytes_estimate": 2311,
+      "hash": "83debda2",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "balanced",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 1789,
+      "hash": "49250d4b",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 71.4,
+      "log_bytes_estimate": 2249,
+      "hash": "2a1ddb50",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 48.3,
+      "log_bytes_estimate": 1336,
+      "hash": "e2df7f5e",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 986,
+      "hash": "5ffc227a",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 1230,
+      "hash": "cca3ec97",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "support_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 1048,
+      "hash": "6a74d58f",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "support_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 1047,
+      "hash": "915d7ee1",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_008",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 1311,
+      "hash": "29d78bd7",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 14.2,
+      "log_bytes_estimate": 445,
+      "hash": "4b1c13db",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 21.3,
+      "log_bytes_estimate": 545,
+      "hash": "41800a3d",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 19.8,
+      "log_bytes_estimate": 433,
+      "hash": "97c0724b",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 9.9,
+      "log_bytes_estimate": 325,
+      "hash": "f16caec5",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 50.3,
+      "log_bytes_estimate": 315,
+      "hash": "a3d5c67f",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 10.5,
+      "log_bytes_estimate": 327,
+      "hash": "66df951d",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 18.1,
+      "log_bytes_estimate": 664,
+      "hash": "f35b6eff",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 30.1,
+      "log_bytes_estimate": 592,
+      "hash": "d8f0d8c1",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_009",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 18,
+      "log_bytes_estimate": 586,
+      "hash": "3b32c460",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 21.4,
+      "log_bytes_estimate": 689,
+      "hash": "1b0f382",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 21.4,
+      "log_bytes_estimate": 689,
+      "hash": "f24dc806",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 20.4,
+      "log_bytes_estimate": 650,
+      "hash": "c8a31ee4",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 17.2,
+      "log_bytes_estimate": 528,
+      "hash": "3958e5c8",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 18.9,
+      "log_bytes_estimate": 529,
+      "hash": "9c9cff4f",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 14.2,
+      "log_bytes_estimate": 451,
+      "hash": "712980d7",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 26.2,
+      "log_bytes_estimate": 847,
+      "hash": "852fa09f",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 34.2,
+      "log_bytes_estimate": 867,
+      "hash": "dd36e385",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_010",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 1297,
+      "hash": "da56bc06",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 31.1,
+      "log_bytes_estimate": 1425,
+      "hash": "acaabbc1",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 31.1,
+      "log_bytes_estimate": 1425,
+      "hash": "5acbb091",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 50.3,
+      "log_bytes_estimate": 1641,
+      "hash": "ce726e77",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 23.4,
+      "log_bytes_estimate": 1104,
+      "hash": "ebcdc179",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 23.4,
+      "log_bytes_estimate": 1104,
+      "hash": "fe396504",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 31,
+      "log_bytes_estimate": 1011,
+      "hash": "7d738e54",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 42,
+      "log_bytes_estimate": 2172,
+      "hash": "d704dad3",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 43.1,
+      "log_bytes_estimate": 2192,
+      "hash": "c22a82e9",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_011",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 101.2,
+      "log_bytes_estimate": 2639,
+      "hash": "cb3daf3a",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "balanced",
+      "seed": 11,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 3328,
+      "hash": "6d14b5f9",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "balanced",
+      "seed": 29,
+      "win": false,
+      "seconds": 111.9,
+      "log_bytes_estimate": 3482,
+      "hash": "898392dc",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 96,
+      "log_bytes_estimate": 3192,
+      "hash": "9ca25667",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 41.5,
+      "log_bytes_estimate": 1955,
+      "hash": "703926b6",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 66,
+      "log_bytes_estimate": 2297,
+      "hash": "1ddc9132",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 64.7,
+      "log_bytes_estimate": 2285,
+      "hash": "54173ba7",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "support_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 74.6,
+      "log_bytes_estimate": 3298,
+      "hash": "ea7101c4",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "support_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 90.8,
+      "log_bytes_estimate": 3302,
+      "hash": "b8385f01",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_012",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 82.6,
+      "log_bytes_estimate": 3171,
+      "hash": "8969e008",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 36.6,
+      "log_bytes_estimate": 1364,
+      "hash": "b30baf88",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 50.1,
+      "log_bytes_estimate": 1273,
+      "hash": "138a4073",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 37.7,
+      "log_bytes_estimate": 997,
+      "hash": "e91fa5aa",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 21.7,
+      "log_bytes_estimate": 793,
+      "hash": "bf983905",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 22.7,
+      "log_bytes_estimate": 890,
+      "hash": "50bcd544",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 17.4,
+      "log_bytes_estimate": 785,
+      "hash": "cc236432",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 39.9,
+      "log_bytes_estimate": 1642,
+      "hash": "c8bc68cc",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 38.1,
+      "log_bytes_estimate": 1720,
+      "hash": "a02392d4",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_013",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 37.7,
+      "log_bytes_estimate": 1326,
+      "hash": "70ceb6f9",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 22.3,
+      "log_bytes_estimate": 848,
+      "hash": "20bd136b",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 28.4,
+      "log_bytes_estimate": 907,
+      "hash": "c9fa02e6",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 39.1,
+      "log_bytes_estimate": 1169,
+      "hash": "1f06f959",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 14.9,
+      "log_bytes_estimate": 590,
+      "hash": "90ab222d",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 15.6,
+      "log_bytes_estimate": 551,
+      "hash": "4c772413",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 13.7,
+      "log_bytes_estimate": 550,
+      "hash": "d9a1c0f5",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 22.4,
+      "log_bytes_estimate": 1000,
+      "hash": "5aa17bde",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 29.5,
+      "log_bytes_estimate": 1182,
+      "hash": "95fd1505",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_014",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 31.9,
+      "log_bytes_estimate": 969,
+      "hash": "9e545772",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 34.9,
+      "log_bytes_estimate": 1567,
+      "hash": "9ae7f59f",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 29.6,
+      "log_bytes_estimate": 1125,
+      "hash": "2a2f77b6",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 39.1,
+      "log_bytes_estimate": 1397,
+      "hash": "b67f0883",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 18.5,
+      "log_bytes_estimate": 813,
+      "hash": "b5521a02",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 19.6,
+      "log_bytes_estimate": 810,
+      "hash": "2bda887c",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 23.6,
+      "log_bytes_estimate": 801,
+      "hash": "8107f233",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 53.3,
+      "log_bytes_estimate": 1872,
+      "hash": "c028be81",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "support_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 109.6,
+      "log_bytes_estimate": 2712,
+      "hash": "56902e92",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_015",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 29.3,
+      "log_bytes_estimate": 1405,
+      "hash": "1a4a9d52",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "balanced",
+      "seed": 11,
+      "win": false,
+      "seconds": 57.1,
+      "log_bytes_estimate": 3230,
+      "hash": "2ba63eef",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "balanced",
+      "seed": 29,
+      "win": false,
+      "seconds": 74.1,
+      "log_bytes_estimate": 3535,
+      "hash": "d5661294",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 61.2,
+      "log_bytes_estimate": 3059,
+      "hash": "bf6428b5",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 77.8,
+      "log_bytes_estimate": 2774,
+      "hash": "5f91ce46",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 2445,
+      "hash": "9c308658",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 46.6,
+      "log_bytes_estimate": 2814,
+      "hash": "9ed4f03e",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "support_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 4458,
+      "hash": "e1956586",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "support_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 4078,
+      "hash": "76179953",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_016",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 54.9,
+      "log_bytes_estimate": 3214,
+      "hash": "2fb8ef0c",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 40,
+      "log_bytes_estimate": 2368,
+      "hash": "a02ffcac",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 40,
+      "log_bytes_estimate": 2248,
+      "hash": "e29c7eee",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 39.1,
+      "log_bytes_estimate": 2020,
+      "hash": "30c09bc4",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 32,
+      "log_bytes_estimate": 1632,
+      "hash": "35984bf5",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 28.4,
+      "log_bytes_estimate": 1566,
+      "hash": "2803a87e",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 32.7,
+      "log_bytes_estimate": 1655,
+      "hash": "2b1b51f6",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 51.8,
+      "log_bytes_estimate": 2862,
+      "hash": "5ccf39c6",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 48.6,
+      "log_bytes_estimate": 2921,
+      "hash": "229f9cb3",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_017",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 172.4,
+      "log_bytes_estimate": 4735,
+      "hash": "a9419c37",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 71.4,
+      "log_bytes_estimate": 2803,
+      "hash": "47fb39ec",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 46.2,
+      "log_bytes_estimate": 2231,
+      "hash": "b4195516",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 54.9,
+      "log_bytes_estimate": 2432,
+      "hash": "998c1a9a",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 62.9,
+      "log_bytes_estimate": 2001,
+      "hash": "2855bac4",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 28.5,
+      "log_bytes_estimate": 1553,
+      "hash": "7a671e0e",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 29.4,
+      "log_bytes_estimate": 1597,
+      "hash": "7c51bcaa",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 64.9,
+      "log_bytes_estimate": 3332,
+      "hash": "8703eb40",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 58.5,
+      "log_bytes_estimate": 3168,
+      "hash": "4115d1c1",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_018",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 46.5,
+      "log_bytes_estimate": 2655,
+      "hash": "a7239b52",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "balanced",
+      "seed": 11,
+      "win": true,
+      "seconds": 62,
+      "log_bytes_estimate": 2748,
+      "hash": "ec13910a",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "balanced",
+      "seed": 29,
+      "win": true,
+      "seconds": 57.3,
+      "log_bytes_estimate": 2817,
+      "hash": "5334945",
+      "survivors": 3
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "balanced",
+      "seed": 73,
+      "win": true,
+      "seconds": 38,
+      "log_bytes_estimate": 2152,
+      "hash": "2404b577",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 36.2,
+      "log_bytes_estimate": 1837,
+      "hash": "11b2b9c",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 35.9,
+      "log_bytes_estimate": 1842,
+      "hash": "f9f63b98",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 33.8,
+      "log_bytes_estimate": 1793,
+      "hash": "5f27fad6",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "support_only",
+      "seed": 11,
+      "win": true,
+      "seconds": 61.5,
+      "log_bytes_estimate": 3499,
+      "hash": "2482363a",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "support_only",
+      "seed": 29,
+      "win": true,
+      "seconds": 53.5,
+      "log_bytes_estimate": 3397,
+      "hash": "7df2851c",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_019",
+      "profile": "support_only",
+      "seed": 73,
+      "win": true,
+      "seconds": 81.3,
+      "log_bytes_estimate": 3541,
+      "hash": "1e3e2c4a",
+      "survivors": 4
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "balanced",
+      "seed": 11,
+      "win": false,
+      "seconds": 79.5,
+      "log_bytes_estimate": 4646,
+      "hash": "ce8e894e",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "balanced",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 3788,
+      "hash": "c39fe64e",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "balanced",
+      "seed": 73,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 5711,
+      "hash": "a7635df",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "attack_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 3116,
+      "hash": "12916cf3",
+      "survivors": 2
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "attack_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 58.8,
+      "log_bytes_estimate": 3326,
+      "hash": "fa448275",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "attack_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 73.8,
+      "log_bytes_estimate": 3537,
+      "hash": "3d86d0c9",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "support_only",
+      "seed": 11,
+      "win": false,
+      "seconds": 131.7,
+      "log_bytes_estimate": 5114,
+      "hash": "3899196d",
+      "survivors": 0
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "support_only",
+      "seed": 29,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 5251,
+      "hash": "c885153a",
+      "survivors": 1
+     },
+     {
+      "stage": "PVE_020",
+      "profile": "support_only",
+      "seed": 73,
+      "win": false,
+      "seconds": 180,
+      "log_bytes_estimate": 5618,
+      "hash": "fe206a31",
+      "survivors": 1
+     }
+    ]
+   },
+   "independent_regression": {
+    "passed": true,
+    "checks": [
+     {
+      "name": "24 unique POIs and 26 valid edges",
+      "pass": true
+     },
+     {
+      "name": "30 unique species stat sets",
+      "pass": true
+     },
+     {
+      "name": "210 unique form names",
+      "pass": true
+     },
+     {
+      "name": "25 unique story quests and all reward feature links",
+      "pass": true
+     },
+     {
+      "name": "30 UI screens and corresponding wireframes",
+      "pass": true
+     },
+     {
+      "name": "P2-P4 disabled and no deployment",
+      "pass": true
+     },
+     {
+      "name": "5 visual-only skins",
+      "pass": true
+     },
+     {
+      "name": "6 sequential alliance projects",
+      "pass": true
+     }
+    ]
+   }
+  },
+  "season_economy_1_6": {
+   "checks": [
+    {
+     "name": "six 28-day tournament definitions",
+     "pass": true
+    },
+    {
+     "name": "phases contiguous exactly 28 days",
+     "pass": true
+    },
+    {
+     "name": "tournament title IDs unique and valid",
+     "pass": true
+    },
+    {
+     "name": "60 treatment price examples",
+     "pass": true
+    },
+    {
+     "name": "free recovery preserved and no HP coupling",
+     "pass": true
+    },
+    {
+     "name": "40 finite positive cost landmark levels",
+     "pass": true
+    },
+    {
+     "name": "optional modules all off",
+     "pass": true
+    },
+    {
+     "name": "tournament mints no resources",
+     "pass": true
+    },
+    {
+     "name": "baseline replay exact",
+     "pass": true
+    },
+    {
+     "name": "all scenario balances nonnegative",
+     "pass": true
+    },
+    {
+     "name": "landmark rank bounded",
+     "pass": true
+    },
+    {
+     "name": "no mandatory project spending",
+     "pass": true
+    },
+    {
+     "name": "10000 healing arithmetic cases",
+     "pass": true,
+     "violations": 0
+    },
+    {
+     "name": "325 qualifier point combinations",
+     "pass": true,
+     "violations": 0
+    },
+    {
+     "name": "tournament caps and bracket seeding valid",
+     "pass": true
+    },
+    {
+     "name": "new endpoint contract identifiers unique",
+     "pass": true
+    },
+    {
+     "name": "treatment free path and exertion trial opt-out",
+     "pass": true
+    }
+   ],
+   "limitations": [
+    "New modules not approved production. Exertion is a separate experiment, no direct HP damage. Tournament bracket, treatment and fees require backend implementation and player testing.",
+    "Optional prestige spend is not guaranteed; economic balance cannot rely on cosmetics alone."
+   ],
+   "budget": {
+    "scope": "12 deterministic budget stress scenarios from existing 365-day model; all active playstyle; participation variants purchase optional landmark jobs with one builder, wallet reserve, and synthetic healing/skill fee budgets; no actual heal demand/skill books, no ownership model, no archive commissions. No player behavior inference.",
+    "results": [
+     {
+      "visits_per_day": 2,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 196,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 112364039,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 65883973,
+       "food": 4254494,
+       "wood": 30882608,
+       "stone": 16692020,
+       "crystal": 1379796,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 112364039
+       },
+       "breed_budget": {
+        "food": 848250,
+        "gold": 508950
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 119049123,
+        "wood": 33118381,
+        "stone": 26468571,
+        "gold": 78010511,
+        "crystal": 1565313
+       },
+       "assumed_pve": {
+        "gold": 413058,
+        "food": 516563
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 1.01
+       },
+       {
+        "hq": 3,
+        "day": 1.51
+       },
+       {
+        "hq": 4,
+        "day": 2.01
+       },
+       {
+        "hq": 5,
+        "day": 2.52
+       },
+       {
+        "hq": 6,
+        "day": 3.04
+       },
+       {
+        "hq": 7,
+        "day": 3.58
+       },
+       {
+        "hq": 8,
+        "day": 4.67
+       },
+       {
+        "hq": 9,
+        "day": 5.75
+       },
+       {
+        "hq": 10,
+        "day": 6.83
+       },
+       {
+        "hq": 11,
+        "day": 10.5
+       },
+       {
+        "hq": 12,
+        "day": 14
+       },
+       {
+        "hq": 13,
+        "day": 17.5
+       },
+       {
+        "hq": 14,
+        "day": 22.5
+       },
+       {
+        "hq": 15,
+        "day": 28
+       },
+       {
+        "hq": 16,
+        "day": 35
+       },
+       {
+        "hq": 17,
+        "day": 42.5
+       },
+       {
+        "hq": 18,
+        "day": 50.5
+       },
+       {
+        "hq": 19,
+        "day": 65.5
+       },
+       {
+        "hq": 20,
+        "day": 82
+       },
+       {
+        "hq": 21,
+        "day": 100
+       },
+       {
+        "hq": 22,
+        "day": 120
+       },
+       {
+        "hq": 23,
+        "day": 142
+       },
+       {
+        "hq": 24,
+        "day": 166
+       },
+       {
+        "hq": 25,
+        "day": 196
+       }
+      ],
+      "participation": "none",
+      "landmarkStarts": 0,
+      "landmarkCompleted": 0,
+      "landmarkRanks": {},
+      "treatment_budget_purchases": 0,
+      "skill_fee_budget_purchases": 0
+     },
+     {
+      "visits_per_day": 2,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 197,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 105289030,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 45229348,
+       "food": 3865045,
+       "wood": 26921620,
+       "stone": 14161552,
+       "crystal": 1280668,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 105289030
+       },
+       "breed_budget": {
+        "food": 830250,
+        "gold": 498150
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       },
+       "landmarks": {
+        "gold": 20027300,
+        "food": 7274400,
+        "wood": 3904300,
+        "stone": 2481100,
+        "crystal": 80300
+       },
+       "treatment_budget": {
+        "gold": 93000,
+        "food": 3650
+       },
+       "skill_fee_budget": {
+        "gold": 403000
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 118844979,
+        "wood": 33061693,
+        "stone": 26419203,
+        "gold": 77868599,
+        "crystal": 1546485
+       },
+       "assumed_pve": {
+        "gold": 412845,
+        "food": 516299
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 1.01
+       },
+       {
+        "hq": 3,
+        "day": 1.51
+       },
+       {
+        "hq": 4,
+        "day": 2.01
+       },
+       {
+        "hq": 5,
+        "day": 2.52
+       },
+       {
+        "hq": 6,
+        "day": 3.04
+       },
+       {
+        "hq": 7,
+        "day": 3.58
+       },
+       {
+        "hq": 8,
+        "day": 4.67
+       },
+       {
+        "hq": 9,
+        "day": 5.75
+       },
+       {
+        "hq": 10,
+        "day": 6.83
+       },
+       {
+        "hq": 11,
+        "day": 10.5
+       },
+       {
+        "hq": 12,
+        "day": 14
+       },
+       {
+        "hq": 13,
+        "day": 17.5
+       },
+       {
+        "hq": 14,
+        "day": 22.5
+       },
+       {
+        "hq": 15,
+        "day": 28
+       },
+       {
+        "hq": 16,
+        "day": 35
+       },
+       {
+        "hq": 17,
+        "day": 42.5
+       },
+       {
+        "hq": 18,
+        "day": 50.5
+       },
+       {
+        "hq": 19,
+        "day": 65.5
+       },
+       {
+        "hq": 20,
+        "day": 82
+       },
+       {
+        "hq": 21,
+        "day": 100
+       },
+       {
+        "hq": 22,
+        "day": 121
+       },
+       {
+        "hq": 23,
+        "day": 143
+       },
+       {
+        "hq": 24,
+        "day": 167
+       },
+       {
+        "hq": 25,
+        "day": 197
+       }
+      ],
+      "participation": "low",
+      "landmarkStarts": 26,
+      "landmarkCompleted": 26,
+      "landmarkRanks": {
+       "LMP_001": 7,
+       "LMP_004": 6,
+       "LMP_003": 6,
+       "LMP_002": 7
+      },
+      "treatment_budget_purchases": 55,
+      "skill_fee_budget_purchases": 11
+     },
+     {
+      "visits_per_day": 2,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 196,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 94142634,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 13992633,
+       "food": 4156257,
+       "wood": 19710192,
+       "stone": 10706352,
+       "crystal": 1101020,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 94142634
+       },
+       "breed_budget": {
+        "food": 848250,
+        "gold": 508950
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       },
+       "treatment_budget": {
+        "gold": 193800,
+        "food": 7450
+       },
+       "skill_fee_budget": {
+        "gold": 842000
+       },
+       "landmarks": {
+        "gold": 50827400,
+        "food": 18257400,
+        "wood": 11157200,
+        "stone": 5966900,
+        "crystal": 234400
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 118994331,
+        "wood": 33103165,
+        "stone": 26449803,
+        "gold": 77982371,
+        "crystal": 1520937
+       },
+       "assumed_pve": {
+        "gold": 413058,
+        "food": 516563
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 1.01
+       },
+       {
+        "hq": 3,
+        "day": 1.51
+       },
+       {
+        "hq": 4,
+        "day": 2.01
+       },
+       {
+        "hq": 5,
+        "day": 2.52
+       },
+       {
+        "hq": 6,
+        "day": 3.04
+       },
+       {
+        "hq": 7,
+        "day": 3.58
+       },
+       {
+        "hq": 8,
+        "day": 4.67
+       },
+       {
+        "hq": 9,
+        "day": 5.75
+       },
+       {
+        "hq": 10,
+        "day": 6.83
+       },
+       {
+        "hq": 11,
+        "day": 10.5
+       },
+       {
+        "hq": 12,
+        "day": 14
+       },
+       {
+        "hq": 13,
+        "day": 17.5
+       },
+       {
+        "hq": 14,
+        "day": 22.5
+       },
+       {
+        "hq": 15,
+        "day": 28
+       },
+       {
+        "hq": 16,
+        "day": 35
+       },
+       {
+        "hq": 17,
+        "day": 42.5
+       },
+       {
+        "hq": 18,
+        "day": 50.5
+       },
+       {
+        "hq": 19,
+        "day": 65.5
+       },
+       {
+        "hq": 20,
+        "day": 82
+       },
+       {
+        "hq": 21,
+        "day": 100
+       },
+       {
+        "hq": 22,
+        "day": 120
+       },
+       {
+        "hq": 23,
+        "day": 142
+       },
+       {
+        "hq": 24,
+        "day": 166
+       },
+       {
+        "hq": 25,
+        "day": 196
+       }
+      ],
+      "participation": "medium",
+      "landmarkStarts": 40,
+      "landmarkCompleted": 40,
+      "landmarkRanks": {
+       "LMP_001": 10,
+       "LMP_004": 10,
+       "LMP_003": 10,
+       "LMP_002": 10
+      },
+      "treatment_budget_purchases": 110,
+      "skill_fee_budget_purchases": 22
+     },
+     {
+      "visits_per_day": 2,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 196.5,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 93965886,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 13010856,
+       "food": 4241126,
+       "wood": 19672068,
+       "stone": 10686828,
+       "crystal": 1039124,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 93965886
+       },
+       "breed_budget": {
+        "food": 830250,
+        "gold": 498150
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       },
+       "treatment_budget": {
+        "gold": 372000,
+        "food": 14600
+       },
+       "skill_fee_budget": {
+        "gold": 1559000
+       },
+       "landmarks": {
+        "gold": 50827400,
+        "food": 18257400,
+        "wood": 11157200,
+        "stone": 5966900,
+        "crystal": 234400
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 118892091,
+        "wood": 33065041,
+        "stone": 26430279,
+        "gold": 77885387,
+        "crystal": 1459041
+       },
+       "assumed_pve": {
+        "gold": 412665,
+        "food": 516074
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 1.01
+       },
+       {
+        "hq": 3,
+        "day": 1.51
+       },
+       {
+        "hq": 4,
+        "day": 2.01
+       },
+       {
+        "hq": 5,
+        "day": 2.52
+       },
+       {
+        "hq": 6,
+        "day": 3.04
+       },
+       {
+        "hq": 7,
+        "day": 3.58
+       },
+       {
+        "hq": 8,
+        "day": 4.67
+       },
+       {
+        "hq": 9,
+        "day": 5.75
+       },
+       {
+        "hq": 10,
+        "day": 6.83
+       },
+       {
+        "hq": 11,
+        "day": 10.5
+       },
+       {
+        "hq": 12,
+        "day": 14
+       },
+       {
+        "hq": 13,
+        "day": 17.5
+       },
+       {
+        "hq": 14,
+        "day": 22.5
+       },
+       {
+        "hq": 15,
+        "day": 28
+       },
+       {
+        "hq": 16,
+        "day": 35
+       },
+       {
+        "hq": 17,
+        "day": 42.5
+       },
+       {
+        "hq": 18,
+        "day": 50.5
+       },
+       {
+        "hq": 19,
+        "day": 65.5
+       },
+       {
+        "hq": 20,
+        "day": 82
+       },
+       {
+        "hq": 21,
+        "day": 100.5
+       },
+       {
+        "hq": 22,
+        "day": 120.5
+       },
+       {
+        "hq": 23,
+        "day": 142.5
+       },
+       {
+        "hq": 24,
+        "day": 166.5
+       },
+       {
+        "hq": 25,
+        "day": 196.5
+       }
+      ],
+      "participation": "high",
+      "landmarkStarts": 40,
+      "landmarkCompleted": 40,
+      "landmarkRanks": {
+       "LMP_001": 10,
+       "LMP_004": 10,
+       "LMP_003": 10,
+       "LMP_002": 10
+      },
+      "treatment_budget_purchases": 220,
+      "skill_fee_budget_purchases": 43
+     },
+     {
+      "visits_per_day": 3,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 190.67,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 114859162,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 67650399,
+       "food": 4330006,
+       "wood": 31583452,
+       "stone": 17262125,
+       "crystal": 1416223,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 114859162
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121623563,
+        "wood": 33819225,
+        "stone": 27038676,
+        "gold": 79778722,
+        "crystal": 1601740
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.68
+       },
+       {
+        "hq": 3,
+        "day": 1.01
+       },
+       {
+        "hq": 4,
+        "day": 1.34
+       },
+       {
+        "hq": 5,
+        "day": 1.69
+       },
+       {
+        "hq": 6,
+        "day": 2.04
+       },
+       {
+        "hq": 7,
+        "day": 2.42
+       },
+       {
+        "hq": 8,
+        "day": 3.17
+       },
+       {
+        "hq": 9,
+        "day": 4.25
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.33
+       },
+       {
+        "hq": 12,
+        "day": 11.67
+       },
+       {
+        "hq": 13,
+        "day": 16
+       },
+       {
+        "hq": 14,
+        "day": 20.33
+       },
+       {
+        "hq": 15,
+        "day": 25.33
+       },
+       {
+        "hq": 16,
+        "day": 31.33
+       },
+       {
+        "hq": 17,
+        "day": 38.33
+       },
+       {
+        "hq": 18,
+        "day": 46.33
+       },
+       {
+        "hq": 19,
+        "day": 60.33
+       },
+       {
+        "hq": 20,
+        "day": 76.67
+       },
+       {
+        "hq": 21,
+        "day": 94.67
+       },
+       {
+        "hq": 22,
+        "day": 114.67
+       },
+       {
+        "hq": 23,
+        "day": 136.67
+       },
+       {
+        "hq": 24,
+        "day": 160.67
+       },
+       {
+        "hq": 25,
+        "day": 190.67
+       }
+      ],
+      "participation": "none",
+      "landmarkStarts": 0,
+      "landmarkCompleted": 0,
+      "landmarkRanks": {},
+      "treatment_budget_purchases": 0,
+      "skill_fee_budget_purchases": 0
+     },
+     {
+      "visits_per_day": 3,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 192,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 107520347,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 46857926,
+       "food": 4099867,
+       "wood": 27600224,
+       "stone": 14715201,
+       "crystal": 1315403,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 107520347
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       },
+       "treatment_budget": {
+        "gold": 105000,
+        "food": 4050
+       },
+       "skill_fee_budget": {
+        "gold": 456000
+       },
+       "landmarks": {
+        "gold": 20027300,
+        "food": 7274400,
+        "wood": 3904300,
+        "stone": 2481100,
+        "crystal": 80300
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121333323,
+        "wood": 33740297,
+        "stone": 26972852,
+        "gold": 79574762,
+        "crystal": 1581220
+       },
+       "assumed_pve": {
+        "gold": 414810,
+        "food": 518744
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.68
+       },
+       {
+        "hq": 3,
+        "day": 1.01
+       },
+       {
+        "hq": 4,
+        "day": 1.34
+       },
+       {
+        "hq": 5,
+        "day": 1.69
+       },
+       {
+        "hq": 6,
+        "day": 2.04
+       },
+       {
+        "hq": 7,
+        "day": 2.42
+       },
+       {
+        "hq": 8,
+        "day": 3.17
+       },
+       {
+        "hq": 9,
+        "day": 4.25
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.33
+       },
+       {
+        "hq": 12,
+        "day": 11.67
+       },
+       {
+        "hq": 13,
+        "day": 16
+       },
+       {
+        "hq": 14,
+        "day": 20.33
+       },
+       {
+        "hq": 15,
+        "day": 25.33
+       },
+       {
+        "hq": 16,
+        "day": 31.33
+       },
+       {
+        "hq": 17,
+        "day": 38.33
+       },
+       {
+        "hq": 18,
+        "day": 46.33
+       },
+       {
+        "hq": 19,
+        "day": 60.33
+       },
+       {
+        "hq": 20,
+        "day": 76.67
+       },
+       {
+        "hq": 21,
+        "day": 94.67
+       },
+       {
+        "hq": 22,
+        "day": 116
+       },
+       {
+        "hq": 23,
+        "day": 138
+       },
+       {
+        "hq": 24,
+        "day": 162
+       },
+       {
+        "hq": 25,
+        "day": 192
+       }
+      ],
+      "participation": "low",
+      "landmarkStarts": 26,
+      "landmarkCompleted": 26,
+      "landmarkRanks": {
+       "LMP_001": 7,
+       "LMP_004": 6,
+       "LMP_003": 6,
+       "LMP_002": 7
+      },
+      "treatment_budget_purchases": 60,
+      "skill_fee_budget_purchases": 12
+     },
+     {
+      "visits_per_day": 3,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 190.67,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 96610975,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 15749335,
+       "food": 4282749,
+       "wood": 20416108,
+       "stone": 11278985,
+       "crystal": 1137575,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 96610975
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       },
+       "treatment_budget": {
+        "gold": 198000,
+        "food": 7700
+       },
+       "skill_fee_budget": {
+        "gold": 859000
+       },
+       "landmarks": {
+        "gold": 50827400,
+        "food": 18257400,
+        "wood": 11157200,
+        "stone": 5966900,
+        "crystal": 234400
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121593219,
+        "wood": 33809081,
+        "stone": 27022436,
+        "gold": 79762058,
+        "crystal": 1557492
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.68
+       },
+       {
+        "hq": 3,
+        "day": 1.01
+       },
+       {
+        "hq": 4,
+        "day": 1.34
+       },
+       {
+        "hq": 5,
+        "day": 1.69
+       },
+       {
+        "hq": 6,
+        "day": 2.04
+       },
+       {
+        "hq": 7,
+        "day": 2.42
+       },
+       {
+        "hq": 8,
+        "day": 3.17
+       },
+       {
+        "hq": 9,
+        "day": 4.25
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.33
+       },
+       {
+        "hq": 12,
+        "day": 11.67
+       },
+       {
+        "hq": 13,
+        "day": 16
+       },
+       {
+        "hq": 14,
+        "day": 20.33
+       },
+       {
+        "hq": 15,
+        "day": 25.33
+       },
+       {
+        "hq": 16,
+        "day": 31.33
+       },
+       {
+        "hq": 17,
+        "day": 38.33
+       },
+       {
+        "hq": 18,
+        "day": 46.33
+       },
+       {
+        "hq": 19,
+        "day": 60.33
+       },
+       {
+        "hq": 20,
+        "day": 76.67
+       },
+       {
+        "hq": 21,
+        "day": 94.67
+       },
+       {
+        "hq": 22,
+        "day": 114.67
+       },
+       {
+        "hq": 23,
+        "day": 136.67
+       },
+       {
+        "hq": 24,
+        "day": 160.67
+       },
+       {
+        "hq": 25,
+        "day": 190.67
+       }
+      ],
+      "participation": "medium",
+      "landmarkStarts": 40,
+      "landmarkCompleted": 40,
+      "landmarkRanks": {
+       "LMP_001": 10,
+       "LMP_004": 10,
+       "LMP_003": 10,
+       "LMP_002": 10
+      },
+      "treatment_budget_purchases": 115,
+      "skill_fee_budget_purchases": 23
+     },
+     {
+      "visits_per_day": 3,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 190.67,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 96551050,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 25,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 14762423,
+       "food": 4322542,
+       "wood": 20411772,
+       "stone": 11282425,
+       "crystal": 1077783,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 96551050
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 300000,
+        "gold": 150000,
+        "crystal": 5000
+       },
+       "treatment_budget": {
+        "gold": 384000,
+        "food": 15000
+       },
+       "skill_fee_budget": {
+        "gold": 1648000
+       },
+       "landmarks": {
+        "gold": 50827400,
+        "food": 18257400,
+        "wood": 11157200,
+        "stone": 5966900,
+        "crystal": 234400
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121580387,
+        "wood": 33804745,
+        "stone": 27025876,
+        "gold": 79750146,
+        "crystal": 1497700
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.68
+       },
+       {
+        "hq": 3,
+        "day": 1.01
+       },
+       {
+        "hq": 4,
+        "day": 1.34
+       },
+       {
+        "hq": 5,
+        "day": 1.69
+       },
+       {
+        "hq": 6,
+        "day": 2.04
+       },
+       {
+        "hq": 7,
+        "day": 2.42
+       },
+       {
+        "hq": 8,
+        "day": 3.17
+       },
+       {
+        "hq": 9,
+        "day": 4.25
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.33
+       },
+       {
+        "hq": 12,
+        "day": 11.67
+       },
+       {
+        "hq": 13,
+        "day": 16
+       },
+       {
+        "hq": 14,
+        "day": 20.33
+       },
+       {
+        "hq": 15,
+        "day": 25.33
+       },
+       {
+        "hq": 16,
+        "day": 31.33
+       },
+       {
+        "hq": 17,
+        "day": 38.33
+       },
+       {
+        "hq": 18,
+        "day": 46.33
+       },
+       {
+        "hq": 19,
+        "day": 60.33
+       },
+       {
+        "hq": 20,
+        "day": 76.67
+       },
+       {
+        "hq": 21,
+        "day": 94.67
+       },
+       {
+        "hq": 22,
+        "day": 114.67
+       },
+       {
+        "hq": 23,
+        "day": 136.67
+       },
+       {
+        "hq": 24,
+        "day": 160.67
+       },
+       {
+        "hq": 25,
+        "day": 190.67
+       }
+      ],
+      "participation": "high",
+      "landmarkStarts": 40,
+      "landmarkCompleted": 40,
+      "landmarkRanks": {
+       "LMP_001": 10,
+       "LMP_004": 10,
+       "LMP_003": 10,
+       "LMP_002": 10
+      },
+      "treatment_budget_purchases": 225,
+      "skill_fee_budget_purchases": 44
+     },
+     {
+      "visits_per_day": 4,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 191,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 114970174,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 26,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 67804327,
+       "food": 4367762,
+       "wood": 31629290,
+       "stone": 17300109,
+       "crystal": 1421835,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 114970174
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 312000,
+        "gold": 156000,
+        "crystal": 5200
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121784331,
+        "wood": 33865063,
+        "stone": 27076660,
+        "gold": 79938650,
+        "crystal": 1607552
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.51
+       },
+       {
+        "hq": 3,
+        "day": 0.76
+       },
+       {
+        "hq": 4,
+        "day": 1.01
+       },
+       {
+        "hq": 5,
+        "day": 1.27
+       },
+       {
+        "hq": 6,
+        "day": 1.54
+       },
+       {
+        "hq": 7,
+        "day": 2.08
+       },
+       {
+        "hq": 8,
+        "day": 2.92
+       },
+       {
+        "hq": 9,
+        "day": 4
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.75
+       },
+       {
+        "hq": 12,
+        "day": 10.25
+       },
+       {
+        "hq": 13,
+        "day": 14.5
+       },
+       {
+        "hq": 14,
+        "day": 19
+       },
+       {
+        "hq": 15,
+        "day": 24
+       },
+       {
+        "hq": 16,
+        "day": 30
+       },
+       {
+        "hq": 17,
+        "day": 37.75
+       },
+       {
+        "hq": 18,
+        "day": 45.75
+       },
+       {
+        "hq": 19,
+        "day": 61
+       },
+       {
+        "hq": 20,
+        "day": 77
+       },
+       {
+        "hq": 21,
+        "day": 95
+       },
+       {
+        "hq": 22,
+        "day": 115
+       },
+       {
+        "hq": 23,
+        "day": 137
+       },
+       {
+        "hq": 24,
+        "day": 161
+       },
+       {
+        "hq": 25,
+        "day": 191
+       }
+      ],
+      "participation": "none",
+      "landmarkStarts": 0,
+      "landmarkCompleted": 0,
+      "landmarkRanks": {},
+      "treatment_budget_purchases": 0,
+      "skill_fee_budget_purchases": 0
+     },
+     {
+      "visits_per_day": 4,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 191,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 107581684,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 26,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 45448889,
+       "food": 4188714,
+       "wood": 27190030,
+       "stone": 14655909,
+       "crystal": 1293365,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 107581684
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 312000,
+        "gold": 156000,
+        "crystal": 5200
+       },
+       "treatment_budget": {
+        "gold": 105000,
+        "food": 4050
+       },
+       "skill_fee_budget": {
+        "gold": 456000
+       },
+       "landmarks": {
+        "gold": 21788600,
+        "food": 7568000,
+        "wood": 4434400,
+        "stone": 2644200,
+        "crystal": 106900
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121788843,
+        "wood": 33860203,
+        "stone": 27076660,
+        "gold": 79932812,
+        "crystal": 1585982
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.51
+       },
+       {
+        "hq": 3,
+        "day": 0.76
+       },
+       {
+        "hq": 4,
+        "day": 1.01
+       },
+       {
+        "hq": 5,
+        "day": 1.27
+       },
+       {
+        "hq": 6,
+        "day": 1.54
+       },
+       {
+        "hq": 7,
+        "day": 2.08
+       },
+       {
+        "hq": 8,
+        "day": 2.92
+       },
+       {
+        "hq": 9,
+        "day": 4
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.75
+       },
+       {
+        "hq": 12,
+        "day": 10.25
+       },
+       {
+        "hq": 13,
+        "day": 14.5
+       },
+       {
+        "hq": 14,
+        "day": 19
+       },
+       {
+        "hq": 15,
+        "day": 24
+       },
+       {
+        "hq": 16,
+        "day": 30
+       },
+       {
+        "hq": 17,
+        "day": 37.75
+       },
+       {
+        "hq": 18,
+        "day": 45.75
+       },
+       {
+        "hq": 19,
+        "day": 61
+       },
+       {
+        "hq": 20,
+        "day": 77
+       },
+       {
+        "hq": 21,
+        "day": 95
+       },
+       {
+        "hq": 22,
+        "day": 115
+       },
+       {
+        "hq": 23,
+        "day": 137
+       },
+       {
+        "hq": 24,
+        "day": 161
+       },
+       {
+        "hq": 25,
+        "day": 191
+       }
+      ],
+      "participation": "low",
+      "landmarkStarts": 27,
+      "landmarkCompleted": 27,
+      "landmarkRanks": {
+       "LMP_001": 7,
+       "LMP_004": 6,
+       "LMP_003": 7,
+       "LMP_002": 7
+      },
+      "treatment_budget_purchases": 60,
+      "skill_fee_budget_purchases": 12
+     },
+     {
+      "visits_per_day": 4,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 192.75,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 96359687,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 26,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 15633913,
+       "food": 4315313,
+       "wood": 20356896,
+       "stone": 11246815,
+       "crystal": 1147229,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 96359687
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 312000,
+        "gold": 156000,
+        "crystal": 5200
+       },
+       "treatment_budget": {
+        "gold": 198000,
+        "food": 7700
+       },
+       "skill_fee_budget": {
+        "gold": 859000
+       },
+       "landmarks": {
+        "gold": 50827400,
+        "food": 18257400,
+        "wood": 11157200,
+        "stone": 5966900,
+        "crystal": 234400
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121387023,
+        "wood": 33749869,
+        "stone": 26990266,
+        "gold": 79653062,
+        "crystal": 1567346
+       },
+       "assumed_pve": {
+        "gold": 414597,
+        "food": 518480
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.51
+       },
+       {
+        "hq": 3,
+        "day": 0.76
+       },
+       {
+        "hq": 4,
+        "day": 1.01
+       },
+       {
+        "hq": 5,
+        "day": 1.27
+       },
+       {
+        "hq": 6,
+        "day": 1.54
+       },
+       {
+        "hq": 7,
+        "day": 2.08
+       },
+       {
+        "hq": 8,
+        "day": 2.92
+       },
+       {
+        "hq": 9,
+        "day": 4
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.75
+       },
+       {
+        "hq": 12,
+        "day": 10.25
+       },
+       {
+        "hq": 13,
+        "day": 14.5
+       },
+       {
+        "hq": 14,
+        "day": 19
+       },
+       {
+        "hq": 15,
+        "day": 24
+       },
+       {
+        "hq": 16,
+        "day": 30
+       },
+       {
+        "hq": 17,
+        "day": 37.75
+       },
+       {
+        "hq": 18,
+        "day": 45.75
+       },
+       {
+        "hq": 19,
+        "day": 61
+       },
+       {
+        "hq": 20,
+        "day": 77
+       },
+       {
+        "hq": 21,
+        "day": 95
+       },
+       {
+        "hq": 22,
+        "day": 116.75
+       },
+       {
+        "hq": 23,
+        "day": 138.75
+       },
+       {
+        "hq": 24,
+        "day": 162.75
+       },
+       {
+        "hq": 25,
+        "day": 192.75
+       }
+      ],
+      "participation": "medium",
+      "landmarkStarts": 40,
+      "landmarkCompleted": 40,
+      "landmarkRanks": {
+       "LMP_001": 10,
+       "LMP_004": 10,
+       "LMP_003": 10,
+       "LMP_002": 10
+      },
+      "treatment_budget_purchases": 115,
+      "skill_fee_budget_purchases": 23
+     },
+     {
+      "visits_per_day": 4,
+      "policy": "active",
+      "days": 365,
+      "hq": 25,
+      "hq25_day": 191,
+      "assumed_first_clears": 20,
+      "assumed_roster_size": 40,
+      "care_demand": 1316160,
+      "care_shortfall_visits": 0,
+      "xp_food_budget": 96661655,
+      "breeding_budget_paid": 52,
+      "evolution_budget_paid": 26,
+      "craft_budget_paid": 30,
+      "resources": {
+       "gold": 14960749,
+       "food": 4360919,
+       "wood": 20467974,
+       "stone": 11323825,
+       "crystal": 1085525,
+       "diamond": 50
+      },
+      "spent": {
+       "care_budget": {
+        "food": 1316160
+       },
+       "construction": {
+        "gold": 11879146,
+        "wood": 2236773,
+        "stone": 9777151,
+        "crystal": 180517,
+        "food": 483393
+       },
+       "xp_budget": {
+        "food": 96661655
+       },
+       "breed_budget": {
+        "food": 854500,
+        "gold": 512700
+       },
+       "craft_budget": {
+        "gold": 3000
+       },
+       "evolution_budget": {
+        "food": 312000,
+        "gold": 156000,
+        "crystal": 5200
+       },
+       "treatment_budget": {
+        "gold": 372000,
+        "food": 14600
+       },
+       "skill_fee_budget": {
+        "gold": 1612000
+       },
+       "landmarks": {
+        "gold": 50827400,
+        "food": 18257400,
+        "wood": 11157200,
+        "stone": 5966900,
+        "crystal": 234400
+       }
+      },
+      "earned": {
+       "production": {
+        "food": 121740969,
+        "wood": 33860947,
+        "stone": 27067276,
+        "gold": 79906472,
+        "crystal": 1505642
+       },
+       "assumed_pve": {
+        "gold": 415023,
+        "food": 519008
+       }
+      },
+      "milestones": [
+       {
+        "hq": 1,
+        "day": 0
+       },
+       {
+        "hq": 2,
+        "day": 0.51
+       },
+       {
+        "hq": 3,
+        "day": 0.76
+       },
+       {
+        "hq": 4,
+        "day": 1.01
+       },
+       {
+        "hq": 5,
+        "day": 1.27
+       },
+       {
+        "hq": 6,
+        "day": 1.54
+       },
+       {
+        "hq": 7,
+        "day": 2.08
+       },
+       {
+        "hq": 8,
+        "day": 2.92
+       },
+       {
+        "hq": 9,
+        "day": 4
+       },
+       {
+        "hq": 10,
+        "day": 5.33
+       },
+       {
+        "hq": 11,
+        "day": 7.75
+       },
+       {
+        "hq": 12,
+        "day": 10.25
+       },
+       {
+        "hq": 13,
+        "day": 14.5
+       },
+       {
+        "hq": 14,
+        "day": 19
+       },
+       {
+        "hq": 15,
+        "day": 24
+       },
+       {
+        "hq": 16,
+        "day": 30
+       },
+       {
+        "hq": 17,
+        "day": 37.75
+       },
+       {
+        "hq": 18,
+        "day": 45.75
+       },
+       {
+        "hq": 19,
+        "day": 61
+       },
+       {
+        "hq": 20,
+        "day": 77
+       },
+       {
+        "hq": 21,
+        "day": 95
+       },
+       {
+        "hq": 22,
+        "day": 115
+       },
+       {
+        "hq": 23,
+        "day": 137
+       },
+       {
+        "hq": 24,
+        "day": 161
+       },
+       {
+        "hq": 25,
+        "day": 191
+       }
+      ],
+      "participation": "high",
+      "landmarkStarts": 40,
+      "landmarkCompleted": 40,
+      "landmarkRanks": {
+       "LMP_001": 10,
+       "LMP_004": 10,
+       "LMP_003": 10,
+       "LMP_002": 10
+      },
+      "treatment_budget_purchases": 220,
+      "skill_fee_budget_purchases": 44
+     }
+    ]
+   }
+  }
+ }
+}

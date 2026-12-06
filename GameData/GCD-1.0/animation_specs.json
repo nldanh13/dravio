@@ -1,0 +1,2115 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "13e0ef86c74290874bcc48c743a92f670f1e220f",
+ "source": "Docs/GDD-2.0/07-Animation (AN01–AN05); ART_BIBLE §2/§6; D21-Detail §7; DIR.01",
+ "data": {
+  "keyframe_fps": 30,
+  "marker_quantum_s": 0.1,
+  "root_motion": false,
+  "scale_curves": false,
+  "bone_limits_by_lod": [
+   40,
+   20,
+   10
+  ],
+  "rigs": [
+   {
+    "code": "QWL",
+    "rig": "quadruped_wingless",
+    "kind": "dragon",
+    "bones_by_lod": [
+     25,
+     16,
+     9
+    ],
+    "walk_cycle_s": 0.8,
+    "family_id": "FAM_001",
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "dragon_full",
+    "bones": [
+     {
+      "name": "root",
+      "parent": null,
+      "max_lod": 2
+     },
+     {
+      "name": "pelvis",
+      "parent": "root",
+      "max_lod": 2
+     },
+     {
+      "name": "spine_01",
+      "parent": "pelvis",
+      "max_lod": 1
+     },
+     {
+      "name": "spine_02",
+      "parent": "spine_01",
+      "max_lod": 0
+     },
+     {
+      "name": "chest",
+      "parent": "spine_02",
+      "max_lod": 2
+     },
+     {
+      "name": "neck_01",
+      "parent": "chest",
+      "max_lod": 1
+     },
+     {
+      "name": "neck_02",
+      "parent": "neck_01",
+      "max_lod": 0
+     },
+     {
+      "name": "head",
+      "parent": "neck_02",
+      "max_lod": 2
+     },
+     {
+      "name": "jaw",
+      "parent": "head",
+      "max_lod": 0
+     },
+     {
+      "name": "tail_01",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "tail_02",
+      "parent": "tail_01",
+      "max_lod": 1
+     },
+     {
+      "name": "tail_03",
+      "parent": "tail_02",
+      "max_lod": 0
+     },
+     {
+      "name": "tail_04",
+      "parent": "tail_03",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_fl_upper",
+      "parent": "chest",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_fl_lower",
+      "parent": "leg_fl_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_fl_foot",
+      "parent": "leg_fl_lower",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_fr_upper",
+      "parent": "chest",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_fr_lower",
+      "parent": "leg_fr_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_fr_foot",
+      "parent": "leg_fr_lower",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_hl_upper",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_hl_lower",
+      "parent": "leg_hl_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_hl_foot",
+      "parent": "leg_hl_lower",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_hr_upper",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_hr_lower",
+      "parent": "leg_hr_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_hr_foot",
+      "parent": "leg_hr_lower",
+      "max_lod": 0
+     }
+    ],
+    "animated_position_bones": [
+     "pelvis"
+    ],
+    "module_slots": [
+     {
+      "slot": "horn",
+      "attach": "head",
+      "skin": "rigid"
+     },
+     {
+      "slot": "crest",
+      "attach": "head",
+      "skin": "rigid"
+     },
+     {
+      "slot": "back_spikes",
+      "attach": "spine_02",
+      "skin": "blended"
+     },
+     {
+      "slot": "tail_tip",
+      "attach": "tail_04",
+      "skin": "rigid"
+     },
+     {
+      "slot": "armor",
+      "attach": "chest",
+      "skin": "blended"
+     },
+     {
+      "slot": "whiskers",
+      "attach": "jaw",
+      "skin": "rigid"
+     }
+    ],
+    "contract_hash": "ef6a24f03b12"
+   },
+   {
+    "code": "QWG",
+    "rig": "quadruped_winged",
+    "kind": "dragon",
+    "bones_by_lod": [
+     33,
+     20,
+     9
+    ],
+    "walk_cycle_s": 1.0,
+    "family_id": "FAM_002",
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip",
+     "sk_saddle"
+    ],
+    "clip_set": "dragon_full",
+    "bones": [
+     {
+      "name": "root",
+      "parent": null,
+      "max_lod": 2
+     },
+     {
+      "name": "pelvis",
+      "parent": "root",
+      "max_lod": 2
+     },
+     {
+      "name": "spine_01",
+      "parent": "pelvis",
+      "max_lod": 1
+     },
+     {
+      "name": "spine_02",
+      "parent": "spine_01",
+      "max_lod": 0
+     },
+     {
+      "name": "chest",
+      "parent": "spine_02",
+      "max_lod": 2
+     },
+     {
+      "name": "neck_01",
+      "parent": "chest",
+      "max_lod": 1
+     },
+     {
+      "name": "neck_02",
+      "parent": "neck_01",
+      "max_lod": 0
+     },
+     {
+      "name": "head",
+      "parent": "neck_02",
+      "max_lod": 2
+     },
+     {
+      "name": "jaw",
+      "parent": "head",
+      "max_lod": 0
+     },
+     {
+      "name": "tail_01",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "tail_02",
+      "parent": "tail_01",
+      "max_lod": 1
+     },
+     {
+      "name": "tail_03",
+      "parent": "tail_02",
+      "max_lod": 0
+     },
+     {
+      "name": "tail_04",
+      "parent": "tail_03",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_fl_upper",
+      "parent": "chest",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_fl_lower",
+      "parent": "leg_fl_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_fl_foot",
+      "parent": "leg_fl_lower",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_fr_upper",
+      "parent": "chest",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_fr_lower",
+      "parent": "leg_fr_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_fr_foot",
+      "parent": "leg_fr_lower",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_hl_upper",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_hl_lower",
+      "parent": "leg_hl_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_hl_foot",
+      "parent": "leg_hl_lower",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_hr_upper",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_hr_lower",
+      "parent": "leg_hr_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_hr_foot",
+      "parent": "leg_hr_lower",
+      "max_lod": 0
+     },
+     {
+      "name": "wing_l_upper",
+      "parent": "chest",
+      "max_lod": 1
+     },
+     {
+      "name": "wing_l_fore",
+      "parent": "wing_l_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "wing_l_hand",
+      "parent": "wing_l_fore",
+      "max_lod": 0
+     },
+     {
+      "name": "wing_l_tip",
+      "parent": "wing_l_hand",
+      "max_lod": 0
+     },
+     {
+      "name": "wing_r_upper",
+      "parent": "chest",
+      "max_lod": 1
+     },
+     {
+      "name": "wing_r_fore",
+      "parent": "wing_r_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "wing_r_hand",
+      "parent": "wing_r_fore",
+      "max_lod": 0
+     },
+     {
+      "name": "wing_r_tip",
+      "parent": "wing_r_hand",
+      "max_lod": 0
+     }
+    ],
+    "animated_position_bones": [
+     "pelvis"
+    ],
+    "module_slots": [
+     {
+      "slot": "horn",
+      "attach": "head",
+      "skin": "rigid"
+     },
+     {
+      "slot": "crest",
+      "attach": "head",
+      "skin": "rigid"
+     },
+     {
+      "slot": "back_spikes",
+      "attach": "spine_02",
+      "skin": "blended"
+     },
+     {
+      "slot": "tail_tip",
+      "attach": "tail_04",
+      "skin": "rigid"
+     },
+     {
+      "slot": "armor",
+      "attach": "chest",
+      "skin": "blended"
+     },
+     {
+      "slot": "wing_edge",
+      "attach": "wing_l_hand|wing_r_hand",
+      "skin": "blended"
+     }
+    ],
+    "contract_hash": "7e46399b34df"
+   },
+   {
+    "code": "HQD",
+    "rig": "heavy_quadruped",
+    "kind": "dragon",
+    "bones_by_lod": [
+     24,
+     16,
+     9
+    ],
+    "walk_cycle_s": 1.2,
+    "family_id": "FAM_003",
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip",
+     "sk_saddle"
+    ],
+    "clip_set": "dragon_full",
+    "bones": [
+     {
+      "name": "root",
+      "parent": null,
+      "max_lod": 2
+     },
+     {
+      "name": "pelvis",
+      "parent": "root",
+      "max_lod": 2
+     },
+     {
+      "name": "spine_01",
+      "parent": "pelvis",
+      "max_lod": 1
+     },
+     {
+      "name": "spine_02",
+      "parent": "spine_01",
+      "max_lod": 0
+     },
+     {
+      "name": "chest",
+      "parent": "spine_02",
+      "max_lod": 2
+     },
+     {
+      "name": "neck_01",
+      "parent": "chest",
+      "max_lod": 1
+     },
+     {
+      "name": "neck_02",
+      "parent": "neck_01",
+      "max_lod": 0
+     },
+     {
+      "name": "head",
+      "parent": "neck_02",
+      "max_lod": 2
+     },
+     {
+      "name": "jaw",
+      "parent": "head",
+      "max_lod": 0
+     },
+     {
+      "name": "tail_01",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "tail_02",
+      "parent": "tail_01",
+      "max_lod": 1
+     },
+     {
+      "name": "tail_03",
+      "parent": "tail_02",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_fl_upper",
+      "parent": "chest",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_fl_lower",
+      "parent": "leg_fl_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_fl_foot",
+      "parent": "leg_fl_lower",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_fr_upper",
+      "parent": "chest",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_fr_lower",
+      "parent": "leg_fr_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_fr_foot",
+      "parent": "leg_fr_lower",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_hl_upper",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_hl_lower",
+      "parent": "leg_hl_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_hl_foot",
+      "parent": "leg_hl_lower",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_hr_upper",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_hr_lower",
+      "parent": "leg_hr_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_hr_foot",
+      "parent": "leg_hr_lower",
+      "max_lod": 0
+     }
+    ],
+    "animated_position_bones": [
+     "pelvis"
+    ],
+    "module_slots": [
+     {
+      "slot": "horn",
+      "attach": "head",
+      "skin": "rigid"
+     },
+     {
+      "slot": "crest",
+      "attach": "head",
+      "skin": "rigid"
+     },
+     {
+      "slot": "back_spikes",
+      "attach": "spine_02",
+      "skin": "blended"
+     },
+     {
+      "slot": "tail_tip",
+      "attach": "tail_03",
+      "skin": "rigid"
+     },
+     {
+      "slot": "armor",
+      "attach": "chest",
+      "skin": "blended"
+     },
+     {
+      "slot": "whiskers",
+      "attach": "jaw",
+      "skin": "rigid"
+     }
+    ],
+    "contract_hash": "8ff06803e884"
+   },
+   {
+    "code": "SRP",
+    "rig": "serpentine",
+    "kind": "dragon",
+    "bones_by_lod": [
+     18,
+     12,
+     6
+    ],
+    "walk_cycle_s": 1.2,
+    "family_id": "FAM_004",
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip",
+     "sk_saddle"
+    ],
+    "clip_set": "dragon_full",
+    "bones": [
+     {
+      "name": "root",
+      "parent": null,
+      "max_lod": 2
+     },
+     {
+      "name": "spine_01",
+      "parent": "root",
+      "max_lod": 2
+     },
+     {
+      "name": "spine_02",
+      "parent": "spine_01",
+      "max_lod": 1
+     },
+     {
+      "name": "spine_03",
+      "parent": "spine_02",
+      "max_lod": 1
+     },
+     {
+      "name": "spine_04",
+      "parent": "spine_03",
+      "max_lod": 2
+     },
+     {
+      "name": "spine_05",
+      "parent": "spine_04",
+      "max_lod": 1
+     },
+     {
+      "name": "spine_06",
+      "parent": "spine_05",
+      "max_lod": 1
+     },
+     {
+      "name": "spine_07",
+      "parent": "spine_06",
+      "max_lod": 2
+     },
+     {
+      "name": "spine_08",
+      "parent": "spine_07",
+      "max_lod": 1
+     },
+     {
+      "name": "spine_09",
+      "parent": "spine_08",
+      "max_lod": 1
+     },
+     {
+      "name": "spine_10",
+      "parent": "spine_09",
+      "max_lod": 2
+     },
+     {
+      "name": "spine_11",
+      "parent": "spine_10",
+      "max_lod": 0
+     },
+     {
+      "name": "spine_12",
+      "parent": "spine_11",
+      "max_lod": 0
+     },
+     {
+      "name": "spine_13",
+      "parent": "spine_12",
+      "max_lod": 0
+     },
+     {
+      "name": "spine_14",
+      "parent": "spine_13",
+      "max_lod": 0
+     },
+     {
+      "name": "head",
+      "parent": "spine_01",
+      "max_lod": 2
+     },
+     {
+      "name": "jaw",
+      "parent": "head",
+      "max_lod": 0
+     },
+     {
+      "name": "crest",
+      "parent": "head",
+      "max_lod": 0
+     }
+    ],
+    "animated_position_bones": [
+     "spine_01"
+    ],
+    "module_slots": [
+     {
+      "slot": "horn",
+      "attach": "head",
+      "skin": "rigid"
+     },
+     {
+      "slot": "crest",
+      "attach": "crest",
+      "skin": "rigid"
+     },
+     {
+      "slot": "back_spikes",
+      "attach": "spine_03..spine_12",
+      "skin": "blended"
+     },
+     {
+      "slot": "tail_tip",
+      "attach": "spine_14",
+      "skin": "rigid"
+     },
+     {
+      "slot": "armor",
+      "attach": "spine_02",
+      "skin": "blended"
+     },
+     {
+      "slot": "whiskers",
+      "attach": "jaw",
+      "skin": "rigid"
+     }
+    ],
+    "contract_hash": "a5c92947678e"
+   },
+   {
+    "code": "FBP",
+    "rig": "feathered_biped",
+    "kind": "dragon",
+    "bones_by_lod": [
+     25,
+     16,
+     7
+    ],
+    "walk_cycle_s": 0.6,
+    "family_id": "FAM_005",
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "dragon_full",
+    "bones": [
+     {
+      "name": "root",
+      "parent": null,
+      "max_lod": 2
+     },
+     {
+      "name": "pelvis",
+      "parent": "root",
+      "max_lod": 2
+     },
+     {
+      "name": "spine_01",
+      "parent": "pelvis",
+      "max_lod": 1
+     },
+     {
+      "name": "spine_02",
+      "parent": "spine_01",
+      "max_lod": 0
+     },
+     {
+      "name": "chest",
+      "parent": "spine_02",
+      "max_lod": 2
+     },
+     {
+      "name": "neck_01",
+      "parent": "chest",
+      "max_lod": 1
+     },
+     {
+      "name": "neck_02",
+      "parent": "neck_01",
+      "max_lod": 0
+     },
+     {
+      "name": "head",
+      "parent": "neck_02",
+      "max_lod": 2
+     },
+     {
+      "name": "jaw",
+      "parent": "head",
+      "max_lod": 0
+     },
+     {
+      "name": "tail_01",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "tail_02",
+      "parent": "tail_01",
+      "max_lod": 1
+     },
+     {
+      "name": "tail_03",
+      "parent": "tail_02",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_l_thigh",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_l_shin",
+      "parent": "leg_l_thigh",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_l_tarsus",
+      "parent": "leg_l_shin",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_l_toe",
+      "parent": "leg_l_tarsus",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_r_thigh",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_r_shin",
+      "parent": "leg_r_thigh",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_r_tarsus",
+      "parent": "leg_r_shin",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_r_toe",
+      "parent": "leg_r_tarsus",
+      "max_lod": 0
+     },
+     {
+      "name": "wing_l_upper",
+      "parent": "chest",
+      "max_lod": 1
+     },
+     {
+      "name": "wing_l_lower",
+      "parent": "wing_l_upper",
+      "max_lod": 0
+     },
+     {
+      "name": "wing_r_upper",
+      "parent": "chest",
+      "max_lod": 1
+     },
+     {
+      "name": "wing_r_lower",
+      "parent": "wing_r_upper",
+      "max_lod": 0
+     },
+     {
+      "name": "crest",
+      "parent": "head",
+      "max_lod": 0
+     }
+    ],
+    "animated_position_bones": [
+     "pelvis",
+     "neck_01"
+    ],
+    "module_slots": [
+     {
+      "slot": "horn",
+      "attach": "head",
+      "skin": "rigid"
+     },
+     {
+      "slot": "crest",
+      "attach": "crest",
+      "skin": "rigid"
+     },
+     {
+      "slot": "back_spikes",
+      "attach": "spine_02",
+      "skin": "blended"
+     },
+     {
+      "slot": "tail_tip",
+      "attach": "tail_03",
+      "skin": "rigid"
+     },
+     {
+      "slot": "armor",
+      "attach": "chest",
+      "skin": "blended"
+     },
+     {
+      "slot": "wing_edge",
+      "attach": "wing_l_lower|wing_r_lower",
+      "skin": "blended"
+     }
+    ],
+    "contract_hash": "205d306dd42c"
+   },
+   {
+    "code": "AQD",
+    "rig": "aquatic_quadruped",
+    "kind": "dragon",
+    "bones_by_lod": [
+     23,
+     13,
+     9
+    ],
+    "walk_cycle_s": 1.0,
+    "family_id": "FAM_006",
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip",
+     "sk_saddle"
+    ],
+    "clip_set": "dragon_full",
+    "bones": [
+     {
+      "name": "root",
+      "parent": null,
+      "max_lod": 2
+     },
+     {
+      "name": "pelvis",
+      "parent": "root",
+      "max_lod": 2
+     },
+     {
+      "name": "spine_01",
+      "parent": "pelvis",
+      "max_lod": 1
+     },
+     {
+      "name": "spine_02",
+      "parent": "spine_01",
+      "max_lod": 0
+     },
+     {
+      "name": "chest",
+      "parent": "spine_02",
+      "max_lod": 2
+     },
+     {
+      "name": "neck_01",
+      "parent": "chest",
+      "max_lod": 1
+     },
+     {
+      "name": "neck_02",
+      "parent": "neck_01",
+      "max_lod": 0
+     },
+     {
+      "name": "head",
+      "parent": "neck_02",
+      "max_lod": 2
+     },
+     {
+      "name": "jaw",
+      "parent": "head",
+      "max_lod": 0
+     },
+     {
+      "name": "tail_01",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "tail_02",
+      "parent": "tail_01",
+      "max_lod": 1
+     },
+     {
+      "name": "tail_03",
+      "parent": "tail_02",
+      "max_lod": 1
+     },
+     {
+      "name": "tail_04",
+      "parent": "tail_03",
+      "max_lod": 0
+     },
+     {
+      "name": "tail_fin",
+      "parent": "tail_04",
+      "max_lod": 0
+     },
+     {
+      "name": "fin_fl_upper",
+      "parent": "chest",
+      "max_lod": 2
+     },
+     {
+      "name": "fin_fl_lower",
+      "parent": "fin_fl_upper",
+      "max_lod": 0
+     },
+     {
+      "name": "fin_fr_upper",
+      "parent": "chest",
+      "max_lod": 2
+     },
+     {
+      "name": "fin_fr_lower",
+      "parent": "fin_fr_upper",
+      "max_lod": 0
+     },
+     {
+      "name": "fin_hl_upper",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "fin_hl_lower",
+      "parent": "fin_hl_upper",
+      "max_lod": 0
+     },
+     {
+      "name": "fin_hr_upper",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "fin_hr_lower",
+      "parent": "fin_hr_upper",
+      "max_lod": 0
+     },
+     {
+      "name": "fin_dorsal",
+      "parent": "spine_02",
+      "max_lod": 0
+     }
+    ],
+    "animated_position_bones": [
+     "pelvis"
+    ],
+    "module_slots": [
+     {
+      "slot": "horn",
+      "attach": "head",
+      "skin": "rigid"
+     },
+     {
+      "slot": "crest",
+      "attach": "head",
+      "skin": "rigid"
+     },
+     {
+      "slot": "back_spikes",
+      "attach": "fin_dorsal",
+      "skin": "rigid"
+     },
+     {
+      "slot": "tail_tip",
+      "attach": "tail_fin",
+      "skin": "blended"
+     },
+     {
+      "slot": "armor",
+      "attach": "chest",
+      "skin": "blended"
+     },
+     {
+      "slot": "whiskers",
+      "attach": "jaw",
+      "skin": "rigid"
+     }
+    ],
+    "contract_hash": "8b1232b378bf"
+   },
+   {
+    "code": "ARP",
+    "rig": "arthropod",
+    "kind": "enemy",
+    "bones_by_lod": [
+     18,
+     10,
+     3
+    ],
+    "walk_cycle_s": 0.6,
+    "family_id": null,
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "combat",
+    "bones": [
+     {
+      "name": "root",
+      "parent": null,
+      "max_lod": 2
+     },
+     {
+      "name": "body",
+      "parent": "root",
+      "max_lod": 2
+     },
+     {
+      "name": "abdomen",
+      "parent": "body",
+      "max_lod": 1
+     },
+     {
+      "name": "head",
+      "parent": "body",
+      "max_lod": 2
+     },
+     {
+      "name": "mandible_l",
+      "parent": "head",
+      "max_lod": 0
+     },
+     {
+      "name": "mandible_r",
+      "parent": "head",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_1l_upper",
+      "parent": "body",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_1l_lower",
+      "parent": "leg_1l_upper",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_1r_upper",
+      "parent": "body",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_1r_lower",
+      "parent": "leg_1r_upper",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_2l_upper",
+      "parent": "body",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_2l_lower",
+      "parent": "leg_2l_upper",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_2r_upper",
+      "parent": "body",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_2r_lower",
+      "parent": "leg_2r_upper",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_3l_upper",
+      "parent": "body",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_3l_lower",
+      "parent": "leg_3l_upper",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_3r_upper",
+      "parent": "body",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_3r_lower",
+      "parent": "leg_3r_upper",
+      "max_lod": 0
+     }
+    ],
+    "animated_position_bones": [
+     "body"
+    ],
+    "contract_hash": "985f50f39946"
+   },
+   {
+    "code": "GLM",
+    "rig": "golem_biped",
+    "kind": "enemy",
+    "bones_by_lod": [
+     17,
+     13,
+     8
+    ],
+    "walk_cycle_s": 1.2,
+    "family_id": null,
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "combat",
+    "bones": [
+     {
+      "name": "root",
+      "parent": null,
+      "max_lod": 2
+     },
+     {
+      "name": "pelvis",
+      "parent": "root",
+      "max_lod": 2
+     },
+     {
+      "name": "spine",
+      "parent": "pelvis",
+      "max_lod": 1
+     },
+     {
+      "name": "chest",
+      "parent": "spine",
+      "max_lod": 2
+     },
+     {
+      "name": "head",
+      "parent": "chest",
+      "max_lod": 2
+     },
+     {
+      "name": "arm_l_upper",
+      "parent": "chest",
+      "max_lod": 2
+     },
+     {
+      "name": "arm_l_lower",
+      "parent": "arm_l_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "arm_l_hand",
+      "parent": "arm_l_lower",
+      "max_lod": 0
+     },
+     {
+      "name": "arm_r_upper",
+      "parent": "chest",
+      "max_lod": 2
+     },
+     {
+      "name": "arm_r_lower",
+      "parent": "arm_r_upper",
+      "max_lod": 1
+     },
+     {
+      "name": "arm_r_hand",
+      "parent": "arm_r_lower",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_l_thigh",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_l_shin",
+      "parent": "leg_l_thigh",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_l_foot",
+      "parent": "leg_l_shin",
+      "max_lod": 0
+     },
+     {
+      "name": "leg_r_thigh",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "leg_r_shin",
+      "parent": "leg_r_thigh",
+      "max_lod": 1
+     },
+     {
+      "name": "leg_r_foot",
+      "parent": "leg_r_shin",
+      "max_lod": 0
+     }
+    ],
+    "animated_position_bones": [
+     "pelvis"
+    ],
+    "contract_hash": "d1b8382ee302"
+   },
+   {
+    "code": "SPR",
+    "rig": "spirit_float",
+    "kind": "enemy",
+    "bones_by_lod": [
+     6,
+     4,
+     2
+    ],
+    "walk_cycle_s": 1.4,
+    "family_id": null,
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "combat",
+    "bones": [
+     {
+      "name": "root",
+      "parent": null,
+      "max_lod": 2
+     },
+     {
+      "name": "body",
+      "parent": "root",
+      "max_lod": 2
+     },
+     {
+      "name": "head",
+      "parent": "body",
+      "max_lod": 1
+     },
+     {
+      "name": "trail_01",
+      "parent": "body",
+      "max_lod": 1
+     },
+     {
+      "name": "trail_02",
+      "parent": "trail_01",
+      "max_lod": 0
+     },
+     {
+      "name": "trail_03",
+      "parent": "trail_02",
+      "max_lod": 0
+     }
+    ],
+    "animated_position_bones": [
+     "body"
+    ],
+    "contract_hash": "0286d6821d91"
+   },
+   {
+    "code": "HUM",
+    "rig": "humanoid",
+    "kind": "human",
+    "bones_by_lod": [
+     22,
+     13,
+     8
+    ],
+    "walk_cycle_s": 1.0,
+    "family_id": null,
+    "sockets": [
+     "sk_ground",
+     "sk_head_top",
+     "sk_prop"
+    ],
+    "clip_set": "leader",
+    "bones": [
+     {
+      "name": "root",
+      "parent": null,
+      "max_lod": 2
+     },
+     {
+      "name": "pelvis",
+      "parent": "root",
+      "max_lod": 2
+     },
+     {
+      "name": "spine_01",
+      "parent": "pelvis",
+      "max_lod": 1
+     },
+     {
+      "name": "spine_02",
+      "parent": "spine_01",
+      "max_lod": 0
+     },
+     {
+      "name": "chest",
+      "parent": "spine_02",
+      "max_lod": 2
+     },
+     {
+      "name": "neck",
+      "parent": "chest",
+      "max_lod": 0
+     },
+     {
+      "name": "head",
+      "parent": "neck",
+      "max_lod": 2
+     },
+     {
+      "name": "shoulder_l",
+      "parent": "chest",
+      "max_lod": 0
+     },
+     {
+      "name": "upper_arm_l",
+      "parent": "shoulder_l",
+      "max_lod": 2
+     },
+     {
+      "name": "lower_arm_l",
+      "parent": "upper_arm_l",
+      "max_lod": 1
+     },
+     {
+      "name": "hand_l",
+      "parent": "lower_arm_l",
+      "max_lod": 0
+     },
+     {
+      "name": "shoulder_r",
+      "parent": "chest",
+      "max_lod": 0
+     },
+     {
+      "name": "upper_arm_r",
+      "parent": "shoulder_r",
+      "max_lod": 2
+     },
+     {
+      "name": "lower_arm_r",
+      "parent": "upper_arm_r",
+      "max_lod": 1
+     },
+     {
+      "name": "hand_r",
+      "parent": "lower_arm_r",
+      "max_lod": 0
+     },
+     {
+      "name": "thigh_l",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "shin_l",
+      "parent": "thigh_l",
+      "max_lod": 1
+     },
+     {
+      "name": "foot_l",
+      "parent": "shin_l",
+      "max_lod": 0
+     },
+     {
+      "name": "thigh_r",
+      "parent": "pelvis",
+      "max_lod": 2
+     },
+     {
+      "name": "shin_r",
+      "parent": "thigh_r",
+      "max_lod": 1
+     },
+     {
+      "name": "foot_r",
+      "parent": "shin_r",
+      "max_lod": 0
+     },
+     {
+      "name": "prop_r",
+      "parent": "hand_r",
+      "max_lod": 0
+     }
+    ],
+    "animated_position_bones": [
+     "pelvis"
+    ],
+    "contract_hash": "ac4928a205b2"
+   }
+  ],
+  "clip_sets": {
+   "dragon_full": [
+    "idle",
+    "walk",
+    "sleep",
+    "eat",
+    "work",
+    "attack",
+    "skill",
+    "hit",
+    "defeat",
+    "hatch",
+    "happy",
+    "tired",
+    "victory"
+   ],
+   "combat": [
+    "idle",
+    "walk",
+    "attack",
+    "skill",
+    "hit",
+    "defeat"
+   ],
+   "boss_extra": [
+    "telegraph"
+   ],
+   "leader": [
+    "idle",
+    "walk",
+    "wave",
+    "pet_low",
+    "pet_mid",
+    "pet_high",
+    "point",
+    "cheer",
+    "ride"
+   ],
+   "builder": [
+    "idle",
+    "walk",
+    "hammer",
+    "carry",
+    "cheer",
+    "rest"
+   ],
+   "npc": [
+    "idle",
+    "walk",
+    "talk",
+    "wave"
+   ]
+  },
+  "clips": [
+   {
+    "name": "idle",
+    "loop": true,
+    "length_s": 3.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {}
+   },
+   {
+    "name": "walk",
+    "loop": true,
+    "length_s": null,
+    "additive": false,
+    "tier": "core",
+    "markers": {
+     "ev_foot_l": 0.0,
+     "ev_foot_r": 0.5
+    },
+    "length_rule": "rig.walk_cycle_s",
+    "marker_unit": "cycle_fraction"
+   },
+   {
+    "name": "sleep",
+    "loop": true,
+    "length_s": 4.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {}
+   },
+   {
+    "name": "eat",
+    "loop": false,
+    "length_s": 0.8,
+    "additive": false,
+    "tier": "core",
+    "markers": {
+     "ev_bite": 0.3
+    }
+   },
+   {
+    "name": "work",
+    "loop": true,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {
+     "ev_work": 0.6,
+     "ev_work_2": 1.6
+    }
+   },
+   {
+    "name": "attack",
+    "loop": false,
+    "length_s": 1.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {
+     "ev_contact": 0.5
+    }
+   },
+   {
+    "name": "skill",
+    "loop": false,
+    "length_s": 1.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {
+     "ev_cast": 0.0,
+     "ev_release": 0.6
+    }
+   },
+   {
+    "name": "hit",
+    "loop": false,
+    "length_s": 0.3,
+    "additive": true,
+    "tier": "core",
+    "markers": {}
+   },
+   {
+    "name": "defeat",
+    "loop": false,
+    "length_s": 1.2,
+    "additive": false,
+    "tier": "core",
+    "hold_last_frame": true,
+    "markers": {
+     "ev_down": 0.8
+    }
+   },
+   {
+    "name": "hatch",
+    "loop": false,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {
+     "ev_break": 0.4,
+     "ev_reveal": 1.0
+    }
+   },
+   {
+    "name": "happy",
+    "loop": false,
+    "length_s": 1.5,
+    "additive": false,
+    "tier": "extension",
+    "markers": {}
+   },
+   {
+    "name": "tired",
+    "loop": true,
+    "length_s": 3.0,
+    "additive": false,
+    "tier": "extension",
+    "markers": {}
+   },
+   {
+    "name": "victory",
+    "loop": false,
+    "length_s": 1.5,
+    "additive": false,
+    "tier": "extension",
+    "markers": {}
+   },
+   {
+    "name": "telegraph",
+    "loop": true,
+    "length_s": 0.5,
+    "additive": false,
+    "tier": "boss",
+    "markers": {}
+   },
+   {
+    "name": "wave",
+    "loop": false,
+    "length_s": 1.5,
+    "additive": false,
+    "tier": "human",
+    "markers": {}
+   },
+   {
+    "name": "pet_low",
+    "loop": false,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {
+     "ev_touch": 0.8
+    }
+   },
+   {
+    "name": "pet_mid",
+    "loop": false,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {
+     "ev_touch": 0.8
+    }
+   },
+   {
+    "name": "pet_high",
+    "loop": false,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {
+     "ev_touch": 0.8
+    }
+   },
+   {
+    "name": "point",
+    "loop": false,
+    "length_s": 1.2,
+    "additive": false,
+    "tier": "human",
+    "markers": {}
+   },
+   {
+    "name": "cheer",
+    "loop": false,
+    "length_s": 1.5,
+    "additive": false,
+    "tier": "human",
+    "markers": {}
+   },
+   {
+    "name": "ride",
+    "loop": true,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {}
+   },
+   {
+    "name": "hammer",
+    "loop": true,
+    "length_s": 1.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {
+     "ev_hammer": 0.4
+    }
+   },
+   {
+    "name": "carry",
+    "loop": true,
+    "length_s": null,
+    "additive": false,
+    "tier": "human",
+    "markers": {
+     "ev_foot_l": 0.0,
+     "ev_foot_r": 0.5
+    },
+    "length_rule": "rig.walk_cycle_s",
+    "marker_unit": "cycle_fraction"
+   },
+   {
+    "name": "rest",
+    "loop": true,
+    "length_s": 3.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {}
+   },
+   {
+    "name": "talk",
+    "loop": true,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "human",
+    "markers": {}
+   }
+  ],
+  "enemy_rig_map": {
+   "ENM_001": "ARP",
+   "ENM_002": "QWL",
+   "ENM_003": "QWG",
+   "ENM_004": "ARP",
+   "ENM_005": "SRP",
+   "ENM_006": "FBP",
+   "ENM_007": "GLM",
+   "ENM_008": "ARP",
+   "ENM_009": "QWL",
+   "ENM_010": "SPR",
+   "ENM_011": "AQD",
+   "ENM_012": "ARP",
+   "ENM_013": "GLM",
+   "ENM_014": "FBP",
+   "ENM_015": "SPR",
+   "ENM_016": "SPR",
+   "ENM_017": "GLM",
+   "ENM_018": "QWL",
+   "ENM_019": "GLM",
+   "ENM_020": "HQD",
+   "ENM_021": "ARP",
+   "ENM_022": "GLM",
+   "ENM_023": "AQD",
+   "ENM_024": "HQD",
+   "ENM_025": "GLM"
+  },
+  "stage_offsets": {
+   "baby": {
+    "head_scale": 1.3,
+    "leg_scale": 0.9,
+    "idle_rate": 1.15
+   },
+   "juvenile": {
+    "head_scale": 1.12,
+    "leg_scale": 0.95,
+    "idle_rate": 1.05
+   },
+   "adult": {
+    "head_scale": 1.0,
+    "leg_scale": 1.0,
+    "idle_rate": 1.0
+   }
+  },
+  "crossfade_s": {
+   "idle_walk": 0.2,
+   "to_eat": 0.15,
+   "idle_sleep": 0.5,
+   "to_work": 0.25,
+   "to_tired": 0.4,
+   "happy_return": 0.25,
+   "combat_interrupt": 0.05,
+   "attack_to_idle": 0.2
+  },
+  "walk_rate_clamp": [
+   0.8,
+   1.25
+  ],
+  "replay": {
+   "speeds": [
+    1,
+    2,
+    4
+   ],
+   "schedule": "clip_start = event_tick/10 - marker_s; playback_rate = speed",
+   "min_visible_s": {
+    "hit": 0.1,
+    "damage_number": 0.4
+   }
+  },
+  "runtime_by_tier": {
+   "low": {
+    "full_rate_max": 10,
+    "near_hz": 30,
+    "mid_hz": 15,
+    "far_hz": 10,
+    "offscreen": "stop",
+    "skin_weights": 2,
+    "procedural_layers": false,
+    "max_particles": 300,
+    "far_rate_reduction": "only_if_measured_anim_ms_gt_5"
+   },
+   "mid": {
+    "full_rate_max": 15,
+    "near_hz": 30,
+    "mid_hz": 15,
+    "far_hz": 15,
+    "offscreen": "stop",
+    "skin_weights": 4,
+    "procedural_layers": true,
+    "max_particles": 600
+   },
+   "high": {
+    "full_rate_max": 20,
+    "near_hz": 60,
+    "mid_hz": 30,
+    "far_hz": 30,
+    "offscreen": "stop",
+    "skin_weights": 4,
+    "procedural_layers": true,
+    "max_particles": 1000
+   }
+  },
+  "thermal": [
+   {
+    "headroom_above": 0.85,
+    "actions": [
+     "vfx_secondary_off",
+     "procedural_off",
+     "lod1_hz_10"
+    ]
+   },
+   {
+    "headroom_above": 0.95,
+    "actions": [
+     "full_rate_max_5",
+     "lod2_hz_5"
+    ]
+   }
+  ],
+  "budgets": {
+   "anim_cpu_ms_low": 5,
+   "clip_memory_target_mb": 8,
+   "clip_memory_cap_mb": 40,
+   "alloc_per_frame_bytes": 0
+  },
+  "vfx_templates": {
+   "fx_cone": [
+    "enemy_cone",
+    "cone_3_tiles"
+   ],
+   "fx_circle_self": [
+    "enemy_circle_self",
+    "allies_circle_self",
+    "radius_2_tiles"
+   ],
+   "fx_circle_target": [
+    "enemy_circle_target"
+   ],
+   "fx_ally_beam": [
+    "lowest_hp_ally",
+    "highest_atk_ally",
+    "frontline_ally_pair",
+    "nearest_other_ally",
+    "lowest_hp_other_ally",
+    "highest_missing_hp_ally"
+   ],
+   "fx_self_aura": [
+    "self"
+   ],
+   "fx_projectile": [
+    "nearest_enemy",
+    "highest_atk_enemy_in_range",
+    "furthest_enemy_in_range",
+    "lowest_hp_enemy",
+    "lowest_def_enemy_in_range",
+    "highest_def_enemy_in_range",
+    "highest_hp_fraction_enemy",
+    "highest_max_hp_enemy",
+    "fastest_enemy_in_range",
+    "attacker"
+   ]
+  },
+  "open_questions": [],
+  "rideable_rigs": [
+   "QWG",
+   "HQD",
+   "SRP",
+   "AQD"
+  ],
+  "interactions": {
+   "max_concurrent_by_tier": {
+    "low": 2,
+    "mid": 4,
+    "high": 6
+   },
+   "leader_pet_cooldown_s": 60,
+   "pet_head_height_m": {
+    "pet_low": [
+     0,
+     0.8
+    ],
+    "pet_mid": [
+     0.8,
+     1.6
+    ],
+    "pet_high": [
+     1.6,
+     99
+    ]
+   },
+   "nuzzle_max_head_height_diff": 0.3,
+   "face_turn_s": 0.3,
+   "cancel_offscreen_s": 2,
+   "builder_teleport_after_walk_s": 3,
+   "builder_hammer_phase_s": 0.25,
+   "max_humans_on_screen": 6,
+   "types": [
+    "greet",
+    "follow",
+    "chase",
+    "sleep_together",
+    "nuzzle",
+    "leader_pet",
+    "breed_meet"
+   ],
+   "server_synced": false
+  },
+  "keyframe_docs": [
+   "Docs/GDD-2.0/07-Animation/AN07-Dragon-Keyframes.md",
+   "Docs/GDD-2.0/07-Animation/AN08-Human-Enemy-Keyframes.md"
+  ],
+  "decisions": {
+   "AN.Q1": "enemy_rigs_ARP_GLM_SPR",
+   "AN.Q2": "extension_clips_in_P1",
+   "AN.Q3": "walk_only_fly_swim_after_P1",
+   "AN-D01": "generic_rig_all",
+   "AN-D02": "no_runtime_ik_physics_P1",
+   "AN-D03": "animator_controller_per_rig_plus_override",
+   "AN-D04": "normal_update_cull_completely; manual_reduced_rate_only_if_anim_ms_gt_5",
+   "AN-D05": "optimize_game_objects_dragon_enemy_on_hum_off",
+   "AN-D06": "no_gpu_animation_instancing_P1",
+   "AN-D07": "optimal_rot0.5_pos0.5pct_locomotion_rot0.2",
+   "AN-D08": "hitstop_in_clip",
+   "AN-D09": "thermal_order_resolution_vfx_animation",
+   "AN-D10": "replay_hud_from_log",
+   "AN-D11": "one_skinned_mesh_max2_materials",
+   "AN-D12": "blender_python_generated_keyframes"
+  },
+  "hitstop_frames_by_speed": {
+   "1": 2,
+   "2": 1,
+   "4": 0,
+   "crit_1x": 3
+  },
+  "thermal_order": [
+   "render_scale",
+   "vfx_secondary_and_procedural",
+   "far_animation_rate"
+  ],
+  "rig_contract": {
+   "version": "1.0.0",
+   "hierarchy_path_prefix": "Armature/",
+   "rest_rotation_rule": "identical_per_rig_for_all_species_and_forms",
+   "length_rule": "species_may_scale_bone_local_position_by_proportion_group",
+   "rotation_channels": "all_bones_except_root",
+   "position_channels": "only_animated_position_bones",
+   "scale_channels": "none",
+   "proportion_limits": {
+    "neck": [
+     0.8,
+     1.3
+    ],
+    "tail": [
+     0.8,
+     1.4
+    ],
+    "leg": [
+     0.85,
+     1.15
+    ],
+    "spine": [
+     0.9,
+     1.15
+    ],
+    "wing": [
+     0.85,
+     1.25
+    ]
+   },
+   "max_influences": {
+    "low": 2,
+    "mid": 4,
+    "high": 4
+   },
+   "module_budget_tris": {
+    "lod0_body_max": 3600,
+    "lod0_total_max": 4500,
+    "lod1_total_max": 1800,
+    "lod2_total_max": 450
+   },
+   "module_levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ }
+}

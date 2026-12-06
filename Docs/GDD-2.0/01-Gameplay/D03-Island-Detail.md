@@ -14,7 +14,7 @@
 | 3 | 56 × 56 | +832 | Nhà chính 18 | 44.900 vàng, 35.900 gỗ, 26.900 đá, 897 tinh thể | 12 giờ | 1 |
 | 4 | 64 × 64 | +960 | Nhà chính 25 | 313.000 vàng, 250.000 gỗ, 188.000 đá, 6.260 tinh thể | 24 giờ | 1 |
 
-- Chi phí mỗi lần mở rộng bằng chi phí nâng nhà chính ở cấp vừa đạt (bảng gốc §2; cấp 25 dùng công thức `400 × 1,32^24`), để mở rộng là phần thưởng có giá trị nhưng không vượt mặt nhà chính.
+- Chi phí mỗi lần mở rộng bằng công thức gốc của nhà chính ở cấp vừa đạt: vàng `400 × 1,32^(n−1)`, gỗ 80%, đá 60% (không áp phần tăng giá cuối game DIR.10), để mở rộng là phần thưởng có giá trị nhưng không vượt mặt nhà chính.
 - Đang mở rộng: vùng mới hiện viền nhấp nháy nhẹ; vẫn xây và đặt trong vùng cũ bình thường.
 - Tâm và tọa độ cũ giữ nguyên (D03.04). Tọa độ lưu theo tâm: ô (0, 0) là tâm đảo, phạm vi từ −16..15 đến −32..31.
 
@@ -153,3 +153,7 @@ Máy chủ chỉ lưu tọa độ ô; không lưu vị trí di chuyển của r�
 - Đổi bố cục trước 24 giờ bị từ chối, kèm thời gian còn lại.
 - Công trình cất tạm vẫn tích đệm sản xuất.
 - 400 vật thể và 40 rồng trên Android tầm thấp: ≥ 30 FPS.
+
+## Consistency 1.3
+
+Cấp nhà chính chỉ mở quyền mở rộng (`max_unlock_grid`), diện tích sử dụng lấy từ lần EXP hoàn thành đã claim. EXP_001 hoàn thành khi tạo đảo; EXP_002–005 yêu cầu job/chi phí và lần trước. Không tăng diện tích tự động khi nâng HQ. [Audit](../../GCD-1.0/CONSISTENCY-1.3.md).

@@ -3,7 +3,7 @@
 **2026-12-05:** giữ 547 quyết định có sẵn trên main; bổ sung 603 quyết định theo ủy quyền, tổng 1.150 mục. Baseline thiết kế thử nghiệm, chưa triển khai hoặc kiểm thử runtime.
 
 ## 0. Định hướng 2026-12-06 (ưu tiên cao nhất)
-Người dùng chốt 8 định hướng, thắng mọi đặc tả khác khi mâu thuẫn. Chi tiết: [DIR-2026-12-06-Direction.md](01-Gameplay/DIR-2026-12-06-Direction.md).
+Người dùng chốt 8 định hướng, thắng mọi đặc tả khác khi mâu thuẫn. Chi tiết: [DIR-2026-12-06-Direction.md](00-Product/DIR-2026-12-06-Direction.md).
 - **Chiến đấu:** server tính trọn trận trong một lần gọi từ đội hình và chiến thuật đặt trước; Unity phát lại, không lệnh tay trong trận.
 - **PvP:** giữ luật cướp phần vượt ngưỡng bảo vệ (D14).
 - **Phiên chơi:** 5–10 phút, 2–4 lần mỗi ngày.
@@ -12,6 +12,7 @@ Người dùng chốt 8 định hướng, thắng mọi đặc tả khác khi m�
 - **Nguyên tố:** tối đa 3 mỗi rồng (1 chủ đạo, 2 phụ).
 - **Kiếm tiền:** quyết định sau; bản đầu không bán bằng tiền thật.
 - **Máy chủ:** Supabase miễn phí đến alpha; từ beta được dùng gói Pro khoảng 25 USD/tháng có spend cap.
+- **Vòng 2:** mỗi cấp công trình 2 bậc, thời gian gắn với nhà chính (thợ luôn có việc); giá nhà chính cuối game gắn với thu nhập (giảm tài nguyên dư); kim cương chỉ xong ngay khi còn ≤ 48 giờ; Tháp Thử thách PvE lặp có trần 5 trận thưởng/ngày.
 
 ## 1. Tầm nhìn sản phẩm
 Dravio là game chiến thuật nuôi rồng, xây dựng hòn đảo và phát triển vương quốc trên quần đảo chung. Người chơi trực tiếp điều khiển vương quốc; thủ lĩnh là hình ảnh đại diện, bắt đầu từ đảo hoang với trứng cổ; Rồng Mộc dẫn dắt vòng lặp đầu tiên. Hòn đảo mang cảm giác sinh sống, chăm sóc và phát triển lâu dài. Thế giới bên ngoài có khám phá, chiến đấu, liên minh, giao thương. Rồng là cá thể có danh tính, sinh học, gen, huyết thống, tiến hóa và vai trò, không phải quân tiêu hao.
@@ -129,4 +130,4 @@ D12.48–50 và D13–D24 đã có đặc tả theo ủy quyền; giữ nguyên 
 - D23–24: kiến trúc logic, API, schema, baseline số, backlog theo phụ thuộc, kiểm thử, release gates. Giữ Supabase Seoul; gói miễn phí đến alpha, Pro khoảng 25 USD/tháng từ beta (DIR.08); không phát hành tự động. PvP/market/realtime giữ tắt đến khi có kiểm thử bảo mật, tải, công bằng và pháp lý phù hợp.
 
 ## 9. Việc cần làm sau GDD
-Rà soát code Unity và schema thật so với đặc tả, tạo migration/test trên môi trường an toàn; dựng simulator nguồn/sink, stat, time-to-unlock và test thiết bị thấp; bổ sung catalog nội dung/gen/skill/asset cụ thể theo từng milestone. Tài liệu chưa chứng minh performance, pháp lý hoặc cân bằng live. Xem [D24](01-Gameplay/D24-Balance.md) và [D23](01-Gameplay/D23-Server.md).
+Rà soát code Unity và schema thật so với đặc tả, tạo migration/test trên môi trường an toàn; dựng simulator nguồn/sink, stat, time-to-unlock và test thiết bị thấp; bổ sung catalog nội dung/gen/skill/asset cụ thể theo từng milestone. Tài liệu chưa chứng minh performance, pháp lý hoặc cân bằng live. Xem [D24](01-Gameplay/D24-Balance.md) và [D23](03-Tech/D23-Server.md).

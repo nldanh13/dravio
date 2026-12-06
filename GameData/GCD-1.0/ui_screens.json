@@ -1,0 +1,625 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "island",
+   "name_vi": "Đảo",
+   "actions": [
+    "hud_resources",
+    "dragon",
+    "building",
+    "quest",
+    "pve"
+   ],
+   "states": [
+    "loading",
+    "ready",
+    "offline_reconnect"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_island_hud_resources",
+    "UI_island_dragon",
+    "UI_island_building",
+    "UI_island_quest",
+    "UI_island_pve",
+    "UI_island_harvest_all",
+    "UI_island_feed_all"
+   ]
+  },
+  {
+   "id": "dragon_profile",
+   "name_vi": "Hồ sơ rồng",
+   "actions": [
+    "feed",
+    "skills",
+    "genetics",
+    "evolution",
+    "gear"
+   ],
+   "states": [
+    "ready",
+    "busy",
+    "locked",
+    "insufficient"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_dragon_profile_feed",
+    "UI_dragon_profile_skills",
+    "UI_dragon_profile_genetics",
+    "UI_dragon_profile_evolution",
+    "UI_dragon_profile_gear"
+   ]
+  },
+  {
+   "id": "hatch",
+   "name_vi": "Ấp trứng",
+   "actions": [
+    "select",
+    "preview",
+    "start",
+    "claim"
+   ],
+   "states": [
+    "empty",
+    "active",
+    "ready",
+    "cap_full"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_hatch_select",
+    "UI_hatch_preview",
+    "UI_hatch_start",
+    "UI_hatch_claim"
+   ]
+  },
+  {
+   "id": "breed",
+   "name_vi": "Lai tạo",
+   "actions": [
+    "select_parents",
+    "preview",
+    "confirm"
+   ],
+   "states": [
+    "invalid_pair",
+    "busy",
+    "ready",
+    "insufficient"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_breed_select_parents",
+    "UI_breed_preview",
+    "UI_breed_confirm"
+   ]
+  },
+  {
+   "id": "evolve",
+   "name_vi": "Tiến hóa",
+   "actions": [
+    "branch",
+    "preview",
+    "confirm",
+    "claim"
+   ],
+   "states": [
+    "locked",
+    "active",
+    "failed",
+    "pity",
+    "ready"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_evolve_branch",
+    "UI_evolve_preview",
+    "UI_evolve_confirm",
+    "UI_evolve_claim"
+   ]
+  },
+  {
+   "id": "building",
+   "name_vi": "Công trình",
+   "actions": [
+    "build",
+    "upgrade",
+    "collect",
+    "cancel"
+   ],
+   "states": [
+    "locked",
+    "active",
+    "ready",
+    "insufficient"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_building_build",
+    "UI_building_upgrade",
+    "UI_building_collect",
+    "UI_building_cancel"
+   ]
+  },
+  {
+   "id": "skills",
+   "name_vi": "Kỹ năng",
+   "actions": [
+    "learn",
+    "equip",
+    "upgrade",
+    "preview"
+   ],
+   "states": [
+    "locked",
+    "ready",
+    "insufficient",
+    "pity"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_skills_learn",
+    "UI_skills_equip",
+    "UI_skills_upgrade",
+    "UI_skills_preview"
+   ]
+  },
+  {
+   "id": "bag",
+   "name_vi": "Túi đồ",
+   "actions": [
+    "filter",
+    "inspect",
+    "use"
+   ],
+   "states": [
+    "empty",
+    "ready",
+    "pending"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_bag_filter",
+    "UI_bag_inspect",
+    "UI_bag_use"
+   ]
+  },
+  {
+   "id": "pve",
+   "name_vi": "PvE quanh đảo",
+   "actions": [
+    "stage",
+    "lineup",
+    "tactics",
+    "resolve",
+    "replay",
+    "skip"
+   ],
+   "states": [
+    "locked",
+    "ready",
+    "busy",
+    "result",
+    "reconnect"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_pve_stage",
+    "UI_pve_lineup",
+    "UI_pve_tactics",
+    "UI_pve_resolve",
+    "UI_pve_replay",
+    "UI_pve_skip"
+   ]
+  },
+  {
+   "id": "quest",
+   "name_vi": "Nhiệm vụ",
+   "actions": [
+    "track",
+    "claim"
+   ],
+   "states": [
+    "locked",
+    "active",
+    "claimable",
+    "claimed"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_quest_track",
+    "UI_quest_claim"
+   ]
+  },
+  {
+   "id": "settings",
+   "name_vi": "Cài đặt",
+   "actions": [
+    "audio",
+    "language",
+    "account"
+   ],
+   "states": [
+    "ready",
+    "reconnect"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_settings_audio",
+    "UI_settings_language",
+    "UI_settings_account"
+   ]
+  },
+  {
+   "id": "codex",
+   "name_vi": "Codex",
+   "actions": [
+    "species",
+    "forms",
+    "filter"
+   ],
+   "states": [
+    "unknown",
+    "discovered"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_codex_species",
+    "UI_codex_forms",
+    "UI_codex_filter"
+   ]
+  },
+  {
+   "id": "research",
+   "name_vi": "Học viện",
+   "actions": [
+    "tree",
+    "start",
+    "queue"
+   ],
+   "states": [
+    "locked",
+    "active",
+    "queued",
+    "ready"
+   ],
+   "feature": "P2",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_research_tree",
+    "UI_research_start",
+    "UI_research_queue"
+   ]
+  },
+  {
+   "id": "gear_view",
+   "name_vi": "Trang bị",
+   "actions": [
+    "inspect",
+    "equip",
+    "unequip",
+    "enhance_preview",
+    "enhance",
+    "socket",
+    "unsocket",
+    "rarity_preview",
+    "rarity_upgrade",
+    "preset_apply"
+   ],
+   "states": [
+    "empty",
+    "ready",
+    "locked",
+    "preview",
+    "pending",
+    "result",
+    "insufficient",
+    "offline_reconnect"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_gear_view_inspect",
+    "UI_gear_view_equip",
+    "UI_gear_view_unequip",
+    "UI_gear_view_enhance_preview",
+    "UI_gear_view_enhance",
+    "UI_gear_view_socket",
+    "UI_gear_view_unsocket",
+    "UI_gear_view_rarity_preview",
+    "UI_gear_view_rarity_upgrade",
+    "UI_gear_view_preset_apply"
+   ]
+  },
+  {
+   "id": "resource_ledger",
+   "name_vi": "Tài nguyên",
+   "feature": "P1",
+   "actions": [
+    "close"
+   ],
+   "action_spec_ids": [
+    "UI_resource_ledger_close"
+   ],
+   "back_view": "island",
+   "server_authoritative": true
+  },
+  {
+   "id": "genetics_view",
+   "name_vi": "Di truyền",
+   "feature": "P1",
+   "actions": [
+    "pedigree"
+   ],
+   "action_spec_ids": [
+    "UI_genetics_view_pedigree"
+   ],
+   "back_view": "dragon_profile",
+   "server_authoritative": true
+  },
+  {
+   "id": "account_view",
+   "name_vi": "Tài khoản",
+   "feature": "P1",
+   "actions": [
+    "link"
+   ],
+   "action_spec_ids": [
+    "UI_account_view_link"
+   ],
+   "back_view": "settings",
+   "server_authoritative": true
+  },
+  {
+   "id": "pve_result",
+   "name_vi": "Kết quả trận",
+   "feature": "P1",
+   "actions": [
+    "replay",
+    "skip",
+    "back"
+   ],
+   "action_spec_ids": [
+    "UI_pve_result_replay",
+    "UI_pve_result_skip",
+    "UI_pve_result_back"
+   ],
+   "back_view": "pve",
+   "server_authoritative": true
+  },
+  {
+   "id": "story",
+   "name_vi": "Hành trình đảo",
+   "feature": "P1",
+   "actions": [
+    "claim"
+   ],
+   "action_spec_ids": [
+    "UI_story_claim"
+   ],
+   "back_view": "quest",
+   "server_authoritative": true
+  },
+  {
+   "id": "mail",
+   "name_vi": "Hộp thư",
+   "feature": "P1",
+   "actions": [
+    "claim",
+    "claim_all"
+   ],
+   "action_spec_ids": [
+    "UI_mail_claim",
+    "UI_mail_claim_all"
+   ],
+   "back_view": "island",
+   "server_authoritative": true
+  },
+  {
+   "id": "craft",
+   "name_vi": "Chế tạo",
+   "feature": "P1",
+   "actions": [
+    "preview",
+    "confirm"
+   ],
+   "action_spec_ids": [
+    "UI_craft_preview",
+    "UI_craft_confirm"
+   ],
+   "back_view": "bag",
+   "server_authoritative": true
+  },
+  {
+   "id": "world_map",
+   "name_vi": "Quần đảo",
+   "feature": "P2",
+   "actions": [
+    "select",
+    "preview"
+   ],
+   "action_spec_ids": [
+    "UI_world_map_select",
+    "UI_world_map_preview"
+   ],
+   "back_view": "island",
+   "server_authoritative": true
+  },
+  {
+   "id": "expedition",
+   "name_vi": "Đoàn viễn chinh",
+   "feature": "P2",
+   "actions": [
+    "start",
+    "recall",
+    "claim"
+   ],
+   "action_spec_ids": [
+    "UI_expedition_start",
+    "UI_expedition_recall",
+    "UI_expedition_claim"
+   ],
+   "back_view": "world_map",
+   "server_authoritative": true
+  },
+  {
+   "id": "defense",
+   "name_vi": "Phòng thủ",
+   "feature": "P3",
+   "actions": [
+    "assign",
+    "save",
+    "activate"
+   ],
+   "action_spec_ids": [
+    "UI_defense_assign",
+    "UI_defense_save",
+    "UI_defense_activate"
+   ],
+   "back_view": "island",
+   "server_authoritative": true
+  },
+  {
+   "id": "raid",
+   "name_vi": "Đột kích",
+   "feature": "P3",
+   "actions": [
+    "search",
+    "preview",
+    "resolve"
+   ],
+   "action_spec_ids": [
+    "UI_raid_search",
+    "UI_raid_preview",
+    "UI_raid_resolve"
+   ],
+   "back_view": "world_map",
+   "server_authoritative": true
+  },
+  {
+   "id": "alliance",
+   "name_vi": "Liên minh",
+   "feature": "P3",
+   "actions": [
+    "create",
+    "join",
+    "leave",
+    "help",
+    "donate",
+    "boss",
+    "claim"
+   ],
+   "action_spec_ids": [
+    "UI_alliance_create",
+    "UI_alliance_join",
+    "UI_alliance_leave",
+    "UI_alliance_help",
+    "UI_alliance_donate",
+    "UI_alliance_boss",
+    "UI_alliance_claim"
+   ],
+   "back_view": "island",
+   "server_authoritative": true
+  },
+  {
+   "id": "market",
+   "name_vi": "Chợ",
+   "feature": "P3",
+   "actions": [
+    "filter",
+    "list",
+    "preview",
+    "buy",
+    "cancel"
+   ],
+   "action_spec_ids": [
+    "UI_market_filter",
+    "UI_market_list",
+    "UI_market_preview",
+    "UI_market_buy",
+    "UI_market_cancel"
+   ],
+   "back_view": "world_map",
+   "server_authoritative": true
+  },
+  {
+   "id": "breed_contract",
+   "name_vi": "Hợp đồng lai",
+   "feature": "P3",
+   "actions": [
+    "preview",
+    "confirm",
+    "cancel"
+   ],
+   "action_spec_ids": [
+    "UI_breed_contract_preview",
+    "UI_breed_contract_confirm",
+    "UI_breed_contract_cancel"
+   ],
+   "back_view": "breed",
+   "server_authoritative": true
+  },
+  {
+   "id": "skin_gallery",
+   "name_vi": "Cảnh quan đảo",
+   "feature": "P4",
+   "actions": [
+    "preview",
+    "buy",
+    "apply"
+   ],
+   "action_spec_ids": [
+    "UI_skin_gallery_preview",
+    "UI_skin_gallery_buy",
+    "UI_skin_gallery_apply"
+   ],
+   "back_view": "island",
+   "server_authoritative": true
+  },
+  {
+   "id": "events",
+   "name_vi": "Sự kiện",
+   "feature": "P4",
+   "actions": [
+    "detail",
+    "claim"
+   ],
+   "action_spec_ids": [
+    "UI_events_detail",
+    "UI_events_claim"
+   ],
+   "back_view": "island",
+   "server_authoritative": true
+  }
+ ]
+}

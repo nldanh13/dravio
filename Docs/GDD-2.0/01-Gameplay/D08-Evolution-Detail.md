@@ -23,8 +23,8 @@ Tên E4–E5 trong D08 §2 để dành cho bản cập nhật; bản đầu dùn
 | Bậc | Cấp rồng tối thiểu | Tuổi | Thời đại | Điều kiện khác (chọn theo nhánh, không bắt buộc đủ cả) |
 |---|---:|---|---|---|
 | E1 | 15 | Thiếu niên trở lên | II | Tiềm năng locus liên quan ≥ 4 |
-| E2 | 30 | Trưởng thành | III | Nguyên tố chủ đạo khớp nhánh; ≥ 1 kỹ năng Lv3 |
-| E3 | 42 | Trưởng thành | IV | Huyết thống hoặc gen đặc biệt theo nhánh |
+| E2 | 30 | Trưởng thành | III | Bất kỳ nguyên tố chủ đạo hợp lệ đang sở hữu; ≥ 1 kỹ năng Lv3; giữ nguyên nguyên tố |
+| E3 | 42 | Trưởng thành | IV | Locus liên quan ≥6 và LINEAGE_E3 (tổ tiên E2 trong 2 thế hệ hoặc GEN_ANCIENT) |
 | EX | 45 | Trưởng thành | IV–V | Điều kiện đặc biệt (thành tựu, vùng D15, sự kiện) |
 
 Tiến hóa là cơ chế lõi nên không bị khóa sau nút nghiên cứu (D12.49); nhánh Rồng chỉ thêm hàng chờ tiến hóa ("Hàng chờ tiến hóa thêm" thời đại III và V). Rồng non chỉ có nhánh ngoại lệ riêng (nếu loài có). Trứng không tiến hóa (D08.05).
@@ -83,7 +83,7 @@ Cộng dồn theo bậc: E3 nhánh Chiến đấu có tấn công +48%. Đổi n
 | Kỹ năng | Giữ nguyên toàn bộ (D08.17) |
 | Vai trò chính | Có thể đổi theo nhánh |
 | Nguyên tố | Theo nhánh: giữ, thêm hoặc thay (D08.18; D09 chi tiết) |
-| Độ hiếm | Bậc thường: không đổi. EX: +1 bậc, tối đa Mythic; Primordial chỉ khi EX của Mythic có huyết thống cổ (D08.14) |
+| Độ hiếm | Bậc thường: không đổi. EX thường chỉ một lần tăng rarity, tối đa Mythic; Mythic có LINEAGE_PRIMORDIAL có thể đạt Primordial qua EX hoặc tinh luyện EX riêng. Không cộng lại bonus hình thái. |
 
 ---
 
@@ -156,3 +156,9 @@ Nguồn Tinh hoa của người chơi miễn phí: khoảng 1 Tinh hoa mỗi 2�
 - Tiến hóa giữ cấp, EXP, kỹ năng, kích thước; trần cấp +2.
 - Đổi nhánh trước 7 ngày bị từ chối; chỉ số tính lại, không cộng dồn.
 - Rồng đang tiến hóa: no, năng lượng, tuổi không đổi trong suốt thời gian chạy.
+
+## Đồng bộ Consistency 1.3
+
+- E2 không khóa rồng lai theo nguyên tố chủ đạo nền loài. E3 dùng bằng chứng tổ tiên E2 tại lúc tạo trứng hoặc GEN_ANCIENT, không truyền hình thái đã đạt.
+- EX tinh luyện: rồng Mythic ở EX, HQ25, Lv50, có cả tổ tiên E2 trong 2 thế hệ và GEN_ANCIENT; tiêu một lượt khi thành công, cùng hình thái EX, không cộng thêm bonus hình thái; +2 trần cấp theo lượt thành công. Giá và pity theo EX. Một lần thành công duy nhất, tối đa 6 lượt trọn đời. Giữ rarity khi hoàn nguyên; không tái nhận rarity khi làm lại EX. Đây là baseline đề xuất được cụ thể hóa theo yêu cầu giải quyết nhất quán, chưa cân bằng qua playtest.
+- Quy tắc cụ thể: [lineage_rules](../../../GameData/GCD-1.0/lineage_rules.json), [evolution_rules](../../../GameData/GCD-1.0/evolution_rules.json).

@@ -1,0 +1,80 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": [
+  {
+   "id": "ALB_001",
+   "name_vi": "Hộ vệ Thạch Đảo",
+   "enemy_id": "ENM_022",
+   "min_alliance_level": 3,
+   "min_hq": 10,
+   "weekly_hp": 300000,
+   "encounter_level": 20,
+   "attempts_per_member_day": 1,
+   "max_damage_credited_per_attempt": 10000,
+   "personal_milestones": [
+    {
+     "damage": 1000,
+     "reward": {
+      "gold": 500
+     }
+    },
+    {
+     "damage": 5000,
+     "reward": {
+      "items": [
+       {
+        "id": "ITM_001",
+        "qty": 1
+       }
+      ]
+     }
+    },
+    {
+     "damage": 20000,
+     "reward": {
+      "items": [
+       {
+        "id": "ITM_006",
+        "qty": 2
+       }
+      ]
+     }
+    }
+   ],
+   "group_milestones": [
+    {
+     "damage": 75000,
+     "reward": {
+      "gold": 500
+     }
+    },
+    {
+     "damage": 150000,
+     "reward": {
+      "gold": 1000
+     }
+    },
+    {
+     "damage": 300000,
+     "reward": {
+      "items": [
+       {
+        "id": "ITM_006",
+        "qty": 3
+       }
+      ]
+     }
+    }
+   ],
+   "group_min_personal_damage": 1000,
+   "reset": "UTC Monday",
+   "claim_key": "uid:boss_id:utc_week:milestone",
+   "feature": "P3",
+   "subflag": "alliance_boss",
+   "damage_commit": "min(actual_damage,remaining_weekly_hp,attempt_cap); atomic; no damage twice",
+   "not_live": true
+  }
+ ]
+}

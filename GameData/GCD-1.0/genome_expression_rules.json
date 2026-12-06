@@ -1,0 +1,91 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "52d8b53aee1adc9bc34ccbdac5519f03780c6a74",
+ "data": {
+  "source": "D07 Detail + proposed biological trait coefficients",
+  "loci_count": 23,
+  "appearance_diploid_count": 10,
+  "personality_diploid_count": 2,
+  "polygenic_count": 11,
+  "founder_sampling": {
+   "visual_weights": "as genetics.json",
+   "potential": "dragon genome_baseline",
+   "biology": [
+    5,
+    5,
+    5
+   ],
+   "personality_weights": [
+    0.5,
+    0.5
+   ]
+  },
+  "biology": {
+   "growth": {
+    "formula": "base_stage_seconds * (1.15 - 0.03*p)",
+    "min_multiplier": 0.85,
+    "max_multiplier": 1.15
+   },
+   "food_efficiency": {
+    "formula": "food_cost_per_hunger_point * (1.15 - 0.03*p)",
+    "fractional_accounting": "keep fixed-point remainder; no integer rounding each point",
+    "min_multiplier": 0.85,
+    "max_multiplier": 1.15
+   },
+   "energy_recovery": {
+    "formula": "15 * (0.85 + 0.03*p)",
+    "min_per_hour": 12.75,
+    "max_per_hour": 17.25
+   }
+  },
+  "personality": {
+   "activity": {
+    "calm_calm": {
+     "walk": 20,
+     "rest": 40,
+     "observe": 20,
+     "signature": 20
+    },
+    "calm_active": {
+     "walk": 35,
+     "rest": 25,
+     "observe": 20,
+     "signature": 20
+    },
+    "active_active": {
+     "walk": 50,
+     "rest": 10,
+     "observe": 20,
+     "signature": 20
+    }
+   },
+   "sociability": {
+    "calm_calm": {
+     "social_attempt_probability": 0.15
+    },
+    "calm_active": {
+     "social_attempt_probability": 0.3
+    },
+    "active_active": {
+     "social_attempt_probability": 0.45
+    }
+   },
+   "visual_only": true
+  },
+  "mutation_order": [
+   "inherit",
+   "normalize_base_potential",
+   "apply_eligible_mutation",
+   "clamp_locus",
+   "check_final_budget_with_mutation_bonus"
+  ],
+  "potential_mutation_extra_budget_cap": 2,
+  "founder_mutation_extra_budget": 0,
+  "mutation_extra_budget_inherited": false,
+  "privacy": {
+   "client_visible": "known phenotype and discovered locus only",
+   "server_only": "raw genotype, unknown loci, RNG"
+  }
+ }
+}

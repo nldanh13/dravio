@@ -31,8 +31,8 @@
 | I Khởi nguyên | 1 (Học viện từ nhà chính 3) | 12 (10 + 2) | 1–30 phút | 1 | Cơ bản | Phân tích gen cơ bản, thao luyện đội hình |
 | II Khai phá | 5 | 10 (4 + 6) | 30 phút–2 giờ | 1 | Cơ bản | Chuyên môn công trình, hàng chờ xây thêm, slot ấp thứ hai |
 | III Phát triển | 10 | 12 (7 + 5) | 2–8 giờ | **2** | Thêm tinh thể 5% | Slot nghiên cứu thứ hai, tháp hộ vệ, di tích III |
-| IV Thịnh vượng | 18 | 8 (4 + 4) | 8–24 giờ | 2 | Như trên, vật phẩm cho nút hiếm | Slot ấp thứ ba, trạm hỗ trợ phòng thủ |
-| V Đỉnh cao | 25 | 8 (4 + 4) | 12–48 giờ | 2 | Như trên | Phân tích di truyền hoàn chỉnh, thám hiểm cao cấp |
+| IV Thịnh vượng | 18 | 9 (4 + 5) | 8–24 giờ | 2 | Như trên, vật phẩm cho nút hiếm | Slot ấp thứ ba, trạm hỗ trợ phòng thủ |
+| V Đỉnh cao | 25 | 9 (4 + 5) | 12–48 giờ | 2 | Như trên | Phân tích di truyền hoàn chỉnh, thám hiểm cao cấp |
 
 - Mỗi slot có 1 nghiên cứu đang chạy và tối đa 1 đặt trước (D12.20, D12.49).
 - Slot 2 là nút "Slot nghiên cứu thứ hai" (Kinh tế III, §4.3); chỉ cần thời đại III, không tự mở vì cấp Học viện (D12.21, D12.49).
@@ -99,12 +99,12 @@ S có 3 cấp (1 + 1,6 + 2,56 = 5,16 × T_min), U có 1 cấp (1,5 × T_min).
 
 | Thời đại | S | U | Tổng giờ | Slot | Số ngày nếu chạy liên tục |
 |---|---:|---:|---:|---:|---:|
-| I | 10 | 2 | ~0,9 | 1 | <1 |
-| II | 4 | 6 | ~15 | 1 | <1 |
-| III | 7 | 5 | ~87 | 2 | ~1,8 |
-| IV | 4 | 4 | ~213 | 2 | ~4,4 |
-| V | 4 | 4 | ~426 | 2 | ~8,9 |
-| Tổng | 29 | 21 | ~742 | | **~16 ngày** |
+| I | 10 | 2 | ~0.89 | 1 | ~0.04 |
+| II | 4 | 6 | ~14.82 | 1 | ~0.62 |
+| III | 7 | 5 | ~87.24 | 2 | ~1.82 |
+| IV | 4 | 5 | ~225.12 | 2 | ~4.69 |
+| V | 4 | 5 | ~450.24 | 2 | ~9.38 |
+| Tổng | 29 | 23 | ~778.31 | | **~16.54 ngày** |
 
 Thời đại mở theo nhà chính (tuần đến tháng), nên mỗi thời đại xong trong vài ngày sau khi mở và giữa các thời đại Học viện có thể trống. Giảm thời đại cũ 50% làm người vào muộn bắt kịp nhanh. Muốn Học viện luôn có việc thì thêm nút qua bản cập nhật có phiên bản (D12.48), không kéo dài nút hiện có.
 
@@ -133,7 +133,8 @@ ID ổn định dạng `thời đại-nhánh-tên` (D12.49). S: 3 cấp, +5% m�
 ### 4.2 Thời đại II
 | ID | Nhánh | Tên | Loại | Hiệu ứng | Tiền đề |
 |---|---|---|---|---|---|
-| ii-kt-san-luong-go-da | Kinh tế | Sản lượng gỗ và đá | S | Sản lượng gỗ và đá +5/10/15% | Khai khoáng vàng c2 |
+| ii-kt-san-luong-go-da | Kinh tế | Sản lượng gỗ | S | Sản lượng gỗ +5/10/15%; giữ ID cũ | Khai khoáng vàng c2 |
+| ii-kt-san-luong-da | Kinh tế | Sản lượng đá | S | Sản lượng đá +5/10/15% | Khai khoáng vàng c2 |
 | ii-kt-chuyen-mon | Kinh tế | Chuyên môn công trình | U | Mở chuyên môn công trình (D04.31) | Kỹ thuật xây c1 |
 | ii-kt-hang-cho-xay | Kinh tế | Hàng chờ xây thêm | U | Hàng chờ xây +1 (D04.34) | Kỹ thuật xây c2 |
 | ii-r-slot-ap-2 | Rồng | Slot ấp thứ hai | U | Slot ấp +1 (D07.47) | Dinh dưỡng c1 |
@@ -143,14 +144,14 @@ ID ổn định dạng `thời đại-nhánh-tên` (D12.49). S: 3 cấp, +5% m�
 | ii-kp-toc-do-hanh-trinh | Khám phá | Tốc độ hành trình | S | Tốc độ di chuyển đoàn +5/10/15% | Thăm dò c1 |
 | ii-kp-di-tich-2 | Khám phá | Tiếp cận di tích II | U | Mở di tích vùng II (D15) | Thăm dò c2 |
 
-Tổng 9 dòng; "Sản lượng gỗ và đá" tính 1 nút S trong bảng §3.4 nếu gộp, 2 nút nếu tách theo cấu hình.
+Tổng 10 dòng. Consistency 1.3 chọn tách gỗ và đá; giữ ID cũ cho gỗ trước khi có dữ liệu production.
 
 ### 4.3 Thời đại III–V (tên theo D12 §27, hiệu ứng tóm tắt)
 | Thời đại | Kinh tế | Rồng | Chiến đấu | Khám phá |
 |---|---|---|---|---|
 | III | Tinh thể S (+5/10/15%); **Slot nghiên cứu thứ hai U**; Tốc độ khai thác S; Ngưỡng bảo vệ S (+5/10/15%) | Phân tích tiềm năng U; Hàng chờ tiến hóa thêm U; Hiệu quả chăm sóc S (ấp, lớn nhanh +5/10/15%) | Hộ vệ S; Tháp hộ vệ U; Gia cố công trình S | Vận chuyển nâng cao S (cần Sức tải và Tốc độ hành trình); Di tích III U |
-| IV | Hiệu suất công trình S (tốc độ xây +5/10/15%); Sức chứa đệm S (+1/2/3 giờ) | Dự báo gen nâng cao U; Slot ấp thứ ba U | Xuyên kháng S; Trạm hỗ trợ phòng thủ U | Sức tải nâng cao S; Di tích IV U |
-| V | Tối ưu sản xuất S (mọi sản lượng +5/10/15%, trong trần từng loại); Bảo vệ tinh thể S | Phân tích di truyền hoàn chỉnh U; Hàng chờ tiến hóa thêm U | Kháng hiệu ứng S; Thử thách boss nâng cao U | Thám hiểm cao cấp U; Vận chuyển cao cấp S |
+| IV | Hiệu suất công trình S (tốc độ xây +5/10/15%); Sức chứa đệm S (+1/2/3 giờ); Hàng chờ xây IV U (+1) | Dự báo gen nâng cao U; Slot ấp thứ ba U | Xuyên kháng S; Trạm hỗ trợ phòng thủ U | Sức tải nâng cao S; Di tích IV U |
+| V | Tối ưu sản xuất S (mọi sản lượng +5/10/15%, trong trần từng loại); Bảo vệ tinh thể S; Hàng chờ xây V U (+1) | Phân tích di truyền hoàn chỉnh U; Hàng chờ tiến hóa thêm U | Kháng hiệu ứng S; Thử thách boss nâng cao U | Thám hiểm cao cấp U; Vận chuyển cao cấp S |
 
 Nhánh Rồng chỉ chăm sóc, di truyền, tiến hóa; không cộng chỉ số chiến đấu, không tăng cấp kỹ năng (D10.12, D12 §27). Tiến hóa và học kỹ năng không bị khóa sau nút nào.
 
@@ -334,3 +335,7 @@ Màn hình ngang điện thoại, mọi vùng bấm tối thiểu 44 pt. Không 
 - [Báo cáo nghiên cứu tham khảo 2026-12-05](../Research/RESEARCH_2026-12-05.md) (số liệu phiên chơi GameAnalytics, 4X trên Game Developer)
 
 Chưa kiểm thử trên Unity hay backend. Tài liệu này chỉ là thiết kế.
+
+## Đồng bộ Consistency 1.3
+
+52 nút (29 S, 23 U), thời đại I–V lần lượt 12/10/12/9/9. Hai nút hàng chờ bổ sung thực hiện D04.34. Số giờ trên tính từ catalog, không bao gồm buff, chờ tài nguyên, khoảng trống lịch chơi, cạnh tranh slot hay các tiền đề. [Audit](../../GCD-1.0/CONSISTENCY-1.3.md). P2 vẫn tắt.

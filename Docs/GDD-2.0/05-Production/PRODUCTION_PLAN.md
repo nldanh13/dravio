@@ -1,0 +1,75 @@
+# Kế hoạch sản xuất
+
+**Trạng thái:** đề xuất, cần duyệt. **Mô hình:** Claude làm toàn bộ phần sản xuất (thiết kế, code, dữ liệu, asset, tài liệu); Duy Anh duyệt và làm những việc bắt buộc phải là người thật. Không thuê ngoài. Phạm vi và gate lấy từ D24 và DIR.04.
+
+## 1. Phân vai
+| Việc | Ai làm | Ghi chú |
+|---|---|---|
+| Thiết kế game, cân bằng, simulator, GameData | Claude | Như GDD/GCD hiện tại |
+| Code Unity (C#): client, render, UI, tối ưu | Claude | Qua PR trên GitHub |
+| Backend Supabase: schema, migration, RLS, Edge Function, test | Claude | Chạy trên project staging |
+| Asset 3D low-poly stylized: rồng, công trình, đảo, trang trí | Claude | Dựng bằng script Blender (Python) và procedural; xem §3 |
+| Animation | Claude | Animation theo code/procedural trên rig chung 6 họ; xem §3 và [07-Animation](../07-Animation/README.md) |
+| UI 2D, icon | Claude | SVG/vector, xuất atlas |
+| Âm thanh | Claude | SFX tổng hợp bằng code; nhạc dùng thư viện có giấy phép thương mại |
+| Tài liệu, chính sách, điều khoản, trang cửa hàng, nội dung cộng đồng | Claude | Pháp lý vẫn cần luật sư xem |
+| Duyệt mọi PR, chốt quyết định thiết kế | **Duy Anh** | Mỗi PR một quyết định rõ |
+| Chạy và thử game trên điện thoại Android thật | **Duy Anh** (Claude điều khiển qua Remote Control khi máy kết nối) | Claude không có điện thoại thật trong môi trường đám mây |
+| Tài khoản và thanh toán: Google Play, Supabase, Unity, tên miền | **Duy Anh** | Cần danh tính và thẻ của chủ sở hữu |
+| Lập công ty, nhãn hiệu, giấy phép, ký hợp đồng | **Duy Anh** | Cần người đại diện pháp luật |
+| Người chơi thử | Người thật | Claude soạn kịch bản và phân tích kết quả ([playtest](PLAYTEST_PLAN.md)) |
+
+## 2. Mốc và thời lượng
+Khi Claude làm, giới hạn tốc độ không còn là số giờ viết code mà là **tốc độ duyệt PR và thử trên máy thật**. Ước tính dưới đây giả định Duy Anh duyệt và thử máy vài lần mỗi tuần; sẽ đo lại sau 4 tuần đầu.
+
+| Mốc | Phạm vi (D24) | Ước tính | Gate | Đầu ra |
+|---|---|---|---|---|
+| Tiền sản xuất | Pipeline asset bằng script, Rồng Mộc mẫu, cảnh đảo mẫu trên máy yếu | 2–4 tuần | Duy Anh duyệt phong cách; cảnh mẫu đạt ngân sách D21 trên máy hạng thấp | [Art bible](../02-World-Art-Audio/ART_BIBLE.md) chốt, prototype |
+| P0 | Nền máy chủ: UID/session, RLS, idempotency, ledger, scheduler, config version, test harness | 3–6 tuần | 2 UID cách ly, retry không nhân đôi, timestamp offline đúng | Backend chạy staging |
+| P1 | Tân thủ, đảo 32→64, nhà/thợ/kho/thu hoạch, sở hữu và sinh học rồng, lai/ấp/tiến hóa, kỹ năng | 2–4 tháng | Vòng lõi hoàn chỉnh, không mất tài sản, đo máy thấp | Bản alpha |
+| PvE bản đầu | 20 màn + Tháp Thử thách, engine trận một lần gọi (DIR.01) | 3–5 tuần, song song cuối P1 | Trận dưới 500 ms CPU, retry không nhân thưởng | Có trong alpha |
+| Alpha → beta | Sửa lỗi, cân bằng, KPI tân thủ | 1–2 tháng | [KPI gate](../03-Tech/KPI_ANALYTICS.md) | Bản beta |
+| Soft launch | Bản ra mắt ở nước thử | 2–3 tháng (thời gian đo người chơi, không rút ngắn được) | KPI soft launch | Quyết định ra mắt toàn cầu |
+| P2 | Học viện, bản đồ, PvE đầy đủ, nhiệm vụ | 2–3 tháng, sau ra mắt | Gate P2 trong D24 | Cập nhật lớn 1 |
+| P3 | Phòng thủ, liên minh, giao thương, kiểm duyệt | 2–3 tháng | Gate P3; giấy phép G1 nếu phục vụ Việt Nam | Cập nhật lớn 2 |
+
+**Tổng tới soft launch (ước tính):** khoảng 7–12 tháng. Phần cố định là thời gian đo người chơi thật (D7, D30) và thủ tục (Google Play, pháp lý).
+
+## 3. Asset do Claude làm
+| Loại | Số lượng | Cách làm |
+|---|---|---|
+| Rig rồng theo họ | 6 | Script Blender dựng khung xương và mesh gốc theo bảng hình khối art bible; làm trước |
+| Rồng gốc | 30 | Mesh tham số trên rig họ (sừng, gai, vây, đuôi là mô-đun ghép), texture màu phẳng + gradient theo nguyên tố; 3 LOD theo ngân sách 4.500 / 1.800 / 450 tam giác |
+| Biến thể tiến hóa | 210 | Thay mô-đun phụ, hoa văn, VFX; không đổi khung (D08.13) |
+| Animation | 10 clip × 6 rig | Keyframe sinh bằng code (idle, walk, sleep, eat, work, attack, skill, hit, defeat, hatch); dùng chung cho mọi loài cùng họ |
+| Công trình | 17 (× cấp) | Mô-đun low-poly, mỗi cấp thêm chi tiết |
+| Địch | 25 | Dùng lại rig rồng hoặc 3 rig địch riêng (côn trùng, golem, linh thể; [AN01](../07-Animation/AN01-Rigs.md)), đổi màu và mô-đun |
+| Trang trí | 30 | Procedural, ưu tiên thấp |
+| Âm thanh/VFX | 24 cue (GCD C29) | SFX tổng hợp; VFX bằng particle Unity |
+| UI | 13 màn hình (GCD C27) | Vector theo D21 |
+
+**Giới hạn cần biết:** phong cách low-poly làm bằng script sẽ gọn và đồng nhất, nhưng không đạt độ chi tiết như một họa sĩ 3D chuyên nghiệp vẽ tay. Nếu sau khi xem Rồng Mộc mẫu Duy Anh muốn chất lượng cao hơn, có hai cách thay thế mà vẫn không thuê người: mua asset có giấy phép thương mại trên Unity Asset Store và chỉnh lại, hoặc dùng công cụ AI tạo 3D rồi Claude làm sạch, giảm tam giác và gắn rig. Cả hai đều ghi vào sổ giấy phép ([pháp lý](../04-Business-LiveOps/LEGAL_COMPLIANCE.md)).
+
+**Đề xuất cắt cho bản đầu:** 30 loài gốc đầy đủ; biến thể tiến hóa chỉ làm nhánh đầu (E1) cho mỗi loài, nhánh sau ra theo cập nhật. Dữ liệu 210 hình thái trong GCD giữ nguyên, chỉ khóa bằng cờ.
+
+## 4. Chi phí
+Không có chi phí nhân sự hay thuê ngoài. Chỉ còn chi phí dịch vụ và thủ tục:
+
+| Hạng mục | Mức | Khi nào |
+|---|---|---|
+| Máy chủ Supabase | Free tới alpha; Pro từ 25 USD/tháng từ beta (DIR.08) | Beta |
+| Unity | Personal miễn phí khi doanh thu và vốn dưới 200.000 USD | Luôn |
+| Google Play | Phí đăng ký một lần | Trước alpha |
+| Tên miền, trang web | Vài trăm nghìn đồng mỗi năm | Trước alpha |
+| Nhãn hiệu | Khoảng 1 triệu đồng mỗi nhóm × 2 nhóm phí nhà nước | Ngay |
+| Lập công ty, luật sư, giấy phép | Theo báo giá | Trước khi phát hành ở Việt Nam |
+| Nhạc có giấy phép, asset mua (nếu dùng) | Theo gói | P1 |
+| Quảng cáo soft launch | 1.000–5.000 USD mỗi nước thử | Soft launch |
+
+## 5. Quy trình làm việc
+- **Mỗi việc là một PR nhỏ** có mô tả, ảnh chụp hoặc video, và mã D/IMP/DIR liên quan. Duy Anh chỉ cần xem và trả lời merge hoặc yêu cầu sửa.
+- **Thử trên máy:** mỗi tuần một bản APK; Duy Anh cài và thử, hoặc kết nối máy để Claude tự chạy và đo qua Remote Control.
+- **Định nghĩa xong:** chạy được trên máy hạng thấp, có test máy chủ, không vỡ ngân sách D21, cập nhật GDD nếu luật thay đổi.
+- **CI:** build APK tự động; kiểm tra JSON GameData bằng các script `validate-*.mjs`; chạy test máy chủ.
+- **Phiên bản:** app theo `MAJOR.MINOR.PATCH`; cấu hình game có `config_version` riêng (D23).
+- **Ghi nhớ giữa các phiên:** Claude không tự nhớ giữa các phiên làm việc, nên GDD, CHANGELOG, mô tả PR và bảng công việc trên GitHub là nguồn sự thật duy nhất.

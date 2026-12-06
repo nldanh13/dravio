@@ -1,0 +1,109 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "FAM_001",
+   "name_vi": "Lâm long",
+   "rig": "quadruped_wingless",
+   "size": "small",
+   "silhouette": "sừng lá, vảy gỗ",
+   "compatible_family_ids": [
+    "FAM_001"
+   ],
+   "stage_scale": [
+    0.35,
+    0.65,
+    1,
+    1
+   ],
+   "adult_length_m": 1.8
+  },
+  {
+   "id": "FAM_002",
+   "name_vi": "Dực long",
+   "rig": "quadruped_winged",
+   "size": "medium",
+   "silhouette": "cánh màng, sừng ngắn",
+   "compatible_family_ids": [
+    "FAM_002"
+   ],
+   "stage_scale": [
+    0.35,
+    0.65,
+    1,
+    1
+   ],
+   "adult_length_m": 3.2
+  },
+  {
+   "id": "FAM_003",
+   "name_vi": "Thạch long",
+   "rig": "heavy_quadruped",
+   "size": "large",
+   "silhouette": "giáp đá, chân trụ",
+   "compatible_family_ids": [
+    "FAM_003"
+   ],
+   "stage_scale": [
+    0.35,
+    0.65,
+    1,
+    1
+   ],
+   "adult_length_m": 5.5
+  },
+  {
+   "id": "FAM_004",
+   "name_vi": "Xà long",
+   "rig": "serpentine",
+   "size": "medium",
+   "silhouette": "thân dài, mào",
+   "compatible_family_ids": [
+    "FAM_004"
+   ],
+   "stage_scale": [
+    0.35,
+    0.65,
+    1,
+    1
+   ],
+   "adult_length_m": 4.2
+  },
+  {
+   "id": "FAM_005",
+   "name_vi": "Vũ long",
+   "rig": "feathered_biped",
+   "size": "small",
+   "silhouette": "lông vũ, hai chân",
+   "compatible_family_ids": [
+    "FAM_005"
+   ],
+   "stage_scale": [
+    0.35,
+    0.65,
+    1,
+    1
+   ],
+   "adult_length_m": 2.1
+  },
+  {
+   "id": "FAM_006",
+   "name_vi": "Hải long",
+   "rig": "aquatic_quadruped",
+   "size": "medium",
+   "silhouette": "vây, đuôi chèo",
+   "compatible_family_ids": [
+    "FAM_006"
+   ],
+   "stage_scale": [
+    0.35,
+    0.65,
+    1,
+    1
+   ],
+   "adult_length_m": 3.5
+  }
+ ]
+}

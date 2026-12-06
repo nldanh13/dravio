@@ -203,7 +203,7 @@ Giữ nguyên 47 lựa chọn trên main, bổ sung ba quyết định theo quy�
 | Thời đại | Kinh tế | Rồng | Chiến đấu | Khám phá |
 |---|---|---|---|---|
 | I | Canh tác S (cấp đầu miễn phí/tức thời theo D12.30), khai khoáng vàng S, kỹ thuật xây S, bảo quản S | Dinh dưỡng S, phân tích gen cơ bản U, hồi năng lượng S | Tấn công S, phòng thủ S, thao luyện đội hình U (chế độ thử, không khóa lệnh cơ bản) | Thăm dò địa hình S, sức tải S |
-| II | Sản lượng gỗ/đá S, chuyên môn công trình U, hàng chờ xây thêm U | Slot ấp thứ hai U, phân tích phả hệ nâng cao U | Kháng chiến đấu S, chuyên môn tháp canh U | Tốc độ hành trình S, tiếp cận di tích II U |
+| II | Sản lượng gỗ S, sản lượng đá S, chuyên môn công trình U, hàng chờ xây thêm U | Slot ấp thứ hai U, phân tích phả hệ nâng cao U | Kháng chiến đấu S, chuyên môn tháp canh U | Tốc độ hành trình S, tiếp cận di tích II U |
 | III | Tinh thể S, **slot nghiên cứu thứ hai U**, tốc độ khai thác S, ngưỡng bảo vệ S | Phân tích tiềm năng U, hàng chờ tiến hóa thêm U, hiệu quả chăm sóc S | Hộ vệ S, tháp hộ vệ U, gia cố công trình S | Vận chuyển nâng cao S, di tích III U |
 | IV | Hiệu suất công trình S, sức chứa đệm S | Dự báo gen nâng cao U, slot ấp thứ ba U | Xuyên kháng S, trạm hỗ trợ phòng thủ U | Sức tải nâng cao S, di tích IV U |
 | V | Tối ưu sản xuất S, bảo vệ tinh thể S | Phân tích di truyền hoàn chỉnh U, hàng chờ tiến hóa thêm U | Kháng hiệu ứng S, thử thách boss nâng cao U | Thám hiểm cao cấp U, vận chuyển cao cấp S |
@@ -269,3 +269,7 @@ Mỗi thời đại chiến đấu có ít nhất một nút U. Nhánh Rồng ch
 |D12.48|Ủy quyền|Thêm/đổi công nghệ bằng config version bất biến; giữ quyền sở hữu/cấp đã đạt, active giữ giá/time/effect snapshot hợp lệ; đặt trước giữ báo giá cũ nếu còn tương thích, nếu không cần xác nhận lại và giải phóng phần giữ chỗ khi hủy.|
 |D12.49|Ủy quyền|Baseline năm thời đại theo nhà chính 1/5/10/18/25; Học viện 3×3 từ nhà chính 3; danh mục U/S theo mục 27 và D24, giới hạn thời gian gốc 48h, cấp/giá/hiệu quả qua playtest; slot 2 do nút Kinh tế III, mỗi slot đặt trước 1.|
 |D12.50|Ủy quyền|Học viện truy cập từ công trình hoặc menu quản lý; hiện cấp/tiền đề/slot/đặt trước/so sánh cap, không gợi ý tự động; skin D18 không tác động nghiên cứu; server điều kiện/DAG/job/effect chung, chỉ Unity hiển thị.|
+
+## Consistency 1.3
+
+Danh mục 52 nút (12/10/12/9/9 theo thời đại), tách gỗ và đá, bổ sung hàng chờ xây IV và V theo D04.34. 2 ô cơ bản, 3 mở ở II, 4 ở IV, 5 ở V; chỉ khi P2 bật. Chi tiết và tiên quyết trong D12-Research-Detail và research.json.

@@ -1,0 +1,703 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "TUT_001",
+   "source_step": "0",
+   "fields": [
+    "Hồ sơ khu vực",
+    "0–60 giây",
+    "`vn`: xác thực số điện thoại; dưới 16 tuổi thì phụ huynh xác nhận (D01 chi tiết §3)",
+    "",
+    "`region_ok`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "region_ok",
+    "screen_id": "account",
+    "action": "region.profile_confirm",
+    "target_seconds": 60,
+    "previous_event": null,
+    "cost": {},
+    "reward": {},
+    "server_once_key": "uid:TUT_001",
+    "advance_only_after_commit": true,
+    "replay_safe": true,
+    "can_skip_visual_only": false,
+    "note": "Legal step time excluded from hatch target; gameplay timing proposal."
+   }
+  },
+  {
+   "id": "TUT_002",
+   "source_step": "1",
+   "fields": [
+    "Cập đảo",
+    "15 giây",
+    "Xem cảnh thuyền cập bến; có nút bỏ qua sau 3 giây",
+    "Camera lướt qua đảo",
+    "`intro_seen`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "intro_seen",
+    "screen_id": "island",
+    "action": "intro.complete_or_skip",
+    "target_seconds": 15,
+    "previous_event": "region_ok",
+    "cost": {},
+    "reward": {},
+    "server_once_key": "uid:TUT_002",
+    "advance_only_after_commit": true,
+    "replay_safe": true,
+    "can_skip_visual_only": true,
+    "note": "Legal step time excluded from hatch target; gameplay timing proposal."
+   }
+  },
+  {
+   "id": "TUT_003",
+   "source_step": "2",
+   "fields": [
+    "Chọn mẫu, đặt tên",
+    "20 giây",
+    "Chọn nam hoặc nữ, gõ tên hoặc bấm \"Tên ngẫu nhiên\"",
+    "",
+    "`leader_created`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "leader_created",
+    "screen_id": "island",
+    "action": "leader.create",
+    "target_seconds": 20,
+    "previous_event": "intro_seen",
+    "cost": {},
+    "reward": {},
+    "server_once_key": "uid:TUT_003",
+    "advance_only_after_commit": true,
+    "replay_safe": true,
+    "can_skip_visual_only": false,
+    "note": "Legal step time excluded from hatch target; gameplay timing proposal."
+   }
+  },
+  {
+   "id": "TUT_004",
+   "source_step": "3",
+   "fields": [
+    "Tìm trứng",
+    "20 giây",
+    "Chạm vào ánh sáng phát ra từ bụi cây. Chỉ có gợi ý trực quan, không có chữ (D02.02)",
+    "Trứng cổ hiện ra",
+    "`egg_found`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "egg_found",
+    "screen_id": "island",
+    "action": "tutorial.find_egg",
+    "target_seconds": 20,
+    "previous_event": "leader_created",
+    "cost": {},
+    "reward": {},
+    "server_once_key": "uid:TUT_004",
+    "advance_only_after_commit": true,
+    "replay_safe": true,
+    "can_skip_visual_only": false,
+    "note": "Legal step time excluded from hatch target; gameplay timing proposal."
+   }
+  },
+  {
+   "id": "TUT_005",
+   "source_step": "4",
+   "fields": [
+    "Mang về tổ",
+    "10 giây",
+    "Kéo trứng vào tổ, hoặc chạm vào tổ",
+    "",
+    "`egg_placed`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "egg_placed",
+    "screen_id": "hatch",
+    "action": "tutorial.place_egg",
+    "target_seconds": 10,
+    "previous_event": "egg_found",
+    "cost": {},
+    "reward": {},
+    "server_once_key": "uid:TUT_005",
+    "advance_only_after_commit": true,
+    "replay_safe": true,
+    "can_skip_visual_only": false,
+    "note": "Legal step time excluded from hatch target; gameplay timing proposal."
+   }
+  },
+  {
+   "id": "TUT_006",
+   "source_step": "5",
+   "fields": [
+    "Ấp",
+    "**7 giây** (D02.05)",
+    "Xem tiến độ",
+    "Vòng tiến độ, trứng rung ở giây 5",
+    "`egg_hatched` (tạo đúng 1 Rồng Mộc)"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "egg_hatched",
+    "screen_id": "hatch",
+    "action": "tutorial.hatch_complete",
+    "target_seconds": 7,
+    "previous_event": "egg_placed",
+    "cost": {},
+    "reward": {
+     "dragon_species_id": "DRG_001",
+     "qty": 1
+    },
+    "server_once_key": "uid:TUT_006",
+    "advance_only_after_commit": true,
+    "replay_safe": true,
+    "can_skip_visual_only": false,
+    "note": "Legal step time excluded from hatch target; gameplay timing proposal."
+   }
+  },
+  {
+   "id": "TUT_007",
+   "source_step": "6",
+   "fields": [
+    "Rồng Mộc nở",
+    "10 giây",
+    "",
+    "Rồng nói câu đầu tiên",
+    "`dragon_1_id`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "dragon_1_id",
+    "screen_id": "dragon_profile",
+    "action": "tutorial.dragon_seen",
+    "target_seconds": 10,
+    "previous_event": "egg_hatched",
+    "cost": {},
+    "reward": {},
+    "server_once_key": "uid:TUT_007",
+    "advance_only_after_commit": true,
+    "replay_safe": true,
+    "can_skip_visual_only": false,
+    "note": "Legal step time excluded from hatch target; gameplay timing proposal."
+   }
+  },
+  {
+   "id": "TUT_008",
+   "source_step": "7",
+   "fields": [
+    "Xây nông trại",
+    "20 giây",
+    "Chạm vào ô sáng cố định cạnh nhà chính, xác nhận",
+    "Thủ lĩnh và Rồng Mộc cùng xây, **miễn phí, xong ngay** (D02.09–11)",
+    "`farm_1_built`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "farm_1_built",
+    "screen_id": "building",
+    "action": "tutorial.build_farm",
+    "target_seconds": 20,
+    "previous_event": "dragon_1_id",
+    "cost": {},
+    "reward": {
+     "building_id": "BLD_004",
+     "initial_buffer_food": 200
+    },
+    "server_once_key": "uid:TUT_008",
+    "advance_only_after_commit": true,
+    "replay_safe": true,
+    "can_skip_visual_only": false,
+    "note": "Legal step time excluded from hatch target; gameplay timing proposal."
+   }
+  },
+  {
+   "id": "TUT_009",
+   "source_step": "8",
+   "fields": [
+    "Thu hoạch đầu",
+    "10 giây",
+    "Chạm vào bong bóng thức ăn",
+    "Nông trại tân thủ có sẵn 200 thức ăn trong đệm; số thức ăn trên HUD tăng",
+    "`first_harvest`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "first_harvest",
+    "screen_id": "island",
+    "action": "building.collect",
+    "target_seconds": 10,
+    "previous_event": "farm_1_built",
+    "cost": {},
+    "reward": {},
+    "server_once_key": "uid:TUT_009",
+    "advance_only_after_commit": true,
+    "replay_safe": true,
+    "can_skip_visual_only": false,
+    "note": "Collect existing buffer only, never mint a second tutorial reward.",
+    "transfer_from_existing_buffer": {
+     "building_id": "BLD_004",
+     "resource": "food",
+     "qty": 200
+    }
+   }
+  },
+  {
+   "id": "TUT_010",
+   "source_step": "9",
+   "fields": [
+    "Cho ăn",
+    "15 giây",
+    "Kéo thức ăn vào Rồng Mộc. Tốn 50 thức ăn",
+    "Rồng lên **cấp 2** ngay, ngoại lệ tân thủ một lần (D20.09); tuổi sinh học không đổi (D02.16)",
+    "`first_feed`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "first_feed",
+    "screen_id": "dragon_profile",
+    "action": "tutorial.feed",
+    "target_seconds": 15,
+    "previous_event": "first_harvest",
+    "cost": {
+     "food": 50
+    },
+    "reward": {
+     "dragon_level": 2
+    },
+    "server_once_key": "uid:TUT_010",
+    "advance_only_after_commit": true,
+    "replay_safe": true,
+    "can_skip_visual_only": false,
+    "note": "Legal step time excluded from hatch target; gameplay timing proposal."
+   }
+  },
+  {
+   "id": "TUT_011",
+   "source_step": "10",
+   "fields": [
+    "Tự do",
+    "",
+    "Thẻ \"Hành trình đầu tiên\" hiện ở góc trái dưới",
+    "",
+    "`tutorial_done`"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "tutorial_done",
+    "screen_id": "island",
+    "action": "tutorial.complete",
+    "target_seconds": 0,
+    "previous_event": "first_feed",
+    "cost": {},
+    "reward": {},
+    "server_once_key": "uid:TUT_011",
+    "advance_only_after_commit": true,
+    "replay_safe": true,
+    "can_skip_visual_only": false,
+    "note": "Legal step time excluded from hatch target; gameplay timing proposal."
+   }
+  },
+  {
+   "id": "TUT_017",
+   "source_step": "1",
+   "fields": [
+    "Thu hoạch nông trại lần 2",
+    "",
+    "Chờ 5 phút (15 thức ăn)",
+    "200 vàng",
+    "9"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "farm_second_collect",
+    "event_type": "resource_collected",
+    "event_filter": {
+     "resource": "food",
+     "building_id": "BLD_004",
+     "min_qty": 1
+    },
+    "display_cost": {},
+    "quest_reward": {
+     "gold": 200
+    },
+    "nominal_activity_seconds": 300,
+    "server_once_key": "uid:TUT_017",
+    "retroactive": true,
+    "optional": true,
+    "feature": "P1",
+    "display_cost_not_second_debit": true
+   }
+  },
+  {
+   "id": "TUT_018",
+   "source_step": "2",
+   "fields": [
+    "Lát 5 ô đường và dọn 1 cây đổ",
+    "5 × 10 + 50 vàng",
+    "30 giây",
+    "100 gỗ, 150 vàng (thêm 100 gỗ từ cây đổ)",
+    "11"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "road_and_obstacle",
+    "event_type": "journey.compound",
+    "event_filter": {
+     "road_placed": 5,
+     "fallen_tree_cleared": 1
+    },
+    "display_cost": {
+     "gold": 100
+    },
+    "quest_reward": {
+     "wood": 100,
+     "gold": 150
+    },
+    "nominal_activity_seconds": 30,
+    "server_once_key": "uid:TUT_018",
+    "retroactive": true,
+    "optional": true,
+    "feature": "P1",
+    "display_cost_not_second_debit": true
+   }
+  },
+  {
+   "id": "TUT_019",
+   "source_step": "3",
+   "fields": [
+    "Xây xưởng gỗ",
+    "150 vàng",
+    "2 phút, dưới ngưỡng miễn phí 5 phút nên xong ngay",
+    "200 đá",
+    "12"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "woodshop_built",
+    "event_type": "construction_level_completed",
+    "event_filter": {
+     "building_id": "BLD_005",
+     "level": 1
+    },
+    "display_cost": {
+     "gold": 150
+    },
+    "quest_reward": {
+     "stone": 200
+    },
+    "nominal_activity_seconds": 120,
+    "server_once_key": "uid:TUT_019",
+    "retroactive": true,
+    "optional": true,
+    "feature": "P1",
+    "display_cost_not_second_debit": true
+   }
+  },
+  {
+   "id": "TUT_020",
+   "source_step": "4",
+   "fields": [
+    "Xây mỏ đá",
+    "180 vàng, 50 gỗ",
+    "2 phút, xong ngay",
+    "300 vàng",
+    "13"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "stone_mine_built",
+    "event_type": "construction_level_completed",
+    "event_filter": {
+     "building_id": "BLD_006",
+     "level": 1
+    },
+    "display_cost": {
+     "gold": 180,
+     "wood": 50
+    },
+    "quest_reward": {
+     "gold": 300
+    },
+    "nominal_activity_seconds": 120,
+    "server_once_key": "uid:TUT_020",
+    "retroactive": true,
+    "optional": true,
+    "feature": "P1",
+    "display_cost_not_second_debit": true
+   }
+  },
+  {
+   "id": "TUT_021",
+   "source_step": "5",
+   "fields": [
+    "Gán Rồng Mộc hỗ trợ một dự án xây",
+    "",
+    "",
+    "Trứng thứ hai (loài phổ thông, ngẫu nhiên trong 3 loài thời đại I)",
+    "14"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1",
+   "egg_species_weights": [
+    {
+     "id": "DRG_002",
+     "p": 0.3333333333333333
+    },
+    {
+     "id": "DRG_003",
+     "p": 0.3333333333333333
+    },
+    {
+     "id": "DRG_004",
+     "p": 0.3333333333333333
+    }
+   ],
+   "structured": {
+    "completion_event": "dragon_support_assigned",
+    "event_type": "build_support_assigned",
+    "event_filter": {
+     "dragon_species_id": "DRG_001",
+     "min_age": "juvenile_or_adult_or_tutorial_first_farm_exception",
+     "allow_tutorial_first_farm_support": true
+    },
+    "display_cost": {},
+    "quest_reward": {
+     "egg_species_weights": [
+      {
+       "id": "DRG_002",
+       "p": 0.3333333333333333
+      },
+      {
+       "id": "DRG_003",
+       "p": 0.3333333333333333
+      },
+      {
+       "id": "DRG_004",
+       "p": 0.3333333333333333
+      }
+     ]
+    },
+    "nominal_activity_seconds": 0,
+    "server_once_key": "uid:TUT_021",
+    "retroactive": true,
+    "optional": true,
+    "feature": "P1",
+    "display_cost_not_second_debit": true,
+    "note": "If first-farm baby support did not count retroactively, wait for juvenile (90 min base); optional first journey timing target cannot assume this step at minute 14. First-farm tutorial support is counted by server even if journey not visible."
+   }
+  },
+  {
+   "id": "TUT_022",
+   "source_step": "6",
+   "fields": [
+    "Bắt đầu ấp trứng thứ hai",
+    "",
+    "30 phút, chạy song song (D24.26; chỉ trứng đầu có ngoại lệ 7 giây)",
+    "300 thức ăn",
+    "15"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "second_egg_started",
+    "event_type": "egg_hatch_started",
+    "event_filter": {
+     "exclude_first_tutorial_egg": true
+    },
+    "display_cost": {},
+    "quest_reward": {
+     "food": 300
+    },
+    "nominal_activity_seconds": 1800,
+    "server_once_key": "uid:TUT_022",
+    "retroactive": true,
+    "optional": true,
+    "feature": "P1",
+    "display_cost_not_second_debit": true
+   }
+  },
+  {
+   "id": "TUT_023",
+   "source_step": "7",
+   "fields": [
+    "Nâng nhà chính lên cấp 2",
+    "400 vàng, 320 gỗ",
+    "5 phút, xong ngay",
+    "300 vàng, 200 gỗ",
+    "17"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "hq2",
+    "event_type": "hq_upgrade_completed",
+    "event_filter": {
+     "min_level": 2
+    },
+    "display_cost": {
+     "gold": 400,
+     "wood": 320
+    },
+    "quest_reward": {
+     "gold": 300,
+     "wood": 200
+    },
+    "nominal_activity_seconds": 300,
+    "server_once_key": "uid:TUT_023",
+    "retroactive": true,
+    "optional": true,
+    "feature": "P1",
+    "display_cost_not_second_debit": true
+   }
+  },
+  {
+   "id": "TUT_024",
+   "source_step": "8",
+   "fields": [
+    "Xây kho cơ bản",
+    "200 gỗ, 150 đá",
+    "3 phút, xong ngay",
+    "20 kim cương",
+    "19"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "warehouse_built",
+    "event_type": "construction_level_completed",
+    "event_filter": {
+     "building_id": "BLD_008",
+     "level": 1
+    },
+    "display_cost": {
+     "wood": 200,
+     "stone": 150
+    },
+    "quest_reward": {
+     "diamond": 20
+    },
+    "nominal_activity_seconds": 180,
+    "server_once_key": "uid:TUT_024",
+    "retroactive": true,
+    "optional": true,
+    "feature": "P1",
+    "display_cost_not_second_debit": true
+   }
+  },
+  {
+   "id": "TUT_025",
+   "source_step": "9",
+   "fields": [
+    "Nâng nhà chính lên cấp 3",
+    "528 vàng, 422 gỗ, 317 đá",
+    "10 phút (5 phút cuối miễn phí)",
+    "400 vàng, 300 gỗ",
+    "25"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1",
+   "structured": {
+    "completion_event": "hq3",
+    "event_type": "hq_upgrade_completed",
+    "event_filter": {
+     "min_level": 3
+    },
+    "display_cost": {
+     "gold": 528,
+     "wood": 422,
+     "stone": 317
+    },
+    "quest_reward": {
+     "gold": 400,
+     "wood": 300
+    },
+    "nominal_activity_seconds": 600,
+    "server_once_key": "uid:TUT_025",
+    "retroactive": true,
+    "optional": true,
+    "feature": "P1",
+    "display_cost_not_second_debit": true
+   }
+  },
+  {
+   "id": "TUT_026",
+   "source_step": "10",
+   "fields": [
+    "Xây Học viện (mở ở nhà chính 3, D12.49) và nghiên cứu \"Canh tác\" cấp 1 (miễn phí, xong ngay; D12.30)",
+    "400 vàng, 300 gỗ, 200 đá",
+    "5 phút, xong ngay",
+    "**Thợ xây thứ 3**",
+    "30–40"
+   ],
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P2",
+   "deferred_when_feature_disabled": true,
+   "alternate_third_builder_unlock_hq": 4,
+   "structured": {
+    "completion_event": "academy_tech",
+    "event_type": "research_completed",
+    "event_filter": {
+     "tech_id": "i-kt-canh-tac",
+     "level": 1
+    },
+    "display_cost": {
+     "gold": 400,
+     "wood": 300,
+     "stone": 200
+    },
+    "quest_reward": {
+     "builder_unlock": 3
+    },
+    "nominal_activity_seconds": 300,
+    "server_once_key": "uid:TUT_026",
+    "retroactive": true,
+    "optional": true,
+    "feature": "P2",
+    "display_cost_not_second_debit": true
+   }
+  }
+ ]
+}

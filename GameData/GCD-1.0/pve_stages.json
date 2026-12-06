@@ -1,0 +1,3025 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "PVE_001",
+   "name_vi": "Lối mòn lá non",
+   "unlock_hq": 1,
+   "previous_stage_id": null,
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_001",
+     "level": 1,
+     "position": 0
+    }
+   ],
+   "recommended_dragon_level": 2,
+   "recommended_team_size": 1,
+   "first_win": {
+    "gold": 80,
+    "food": 100,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_021",
+      "qty": 1
+     },
+     {
+      "id": "ITM_041",
+      "qty": 1
+     },
+     {
+      "id": "ITM_061",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_002",
+    "dragon_xp_per_participant": 30,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 20,
+    "food": 25,
+    "dragon_xp_per_participant": 10,
+    "items": [
+     {
+      "id": "ITM_010",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 1,
+    "previous_stage_id": null,
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "forest",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "juvenile",
+   "boss_phase_config": [],
+   "description_vi": "Học tấn công cơ bản và hồi HP.",
+   "recommended_roles": [
+    "any"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_002",
+   "name_vi": "Vết chân trong rêu",
+   "unlock_hq": 1,
+   "previous_stage_id": "PVE_001",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_002",
+     "level": 3,
+     "position": 0
+    }
+   ],
+   "recommended_dragon_level": 3,
+   "recommended_team_size": 1,
+   "first_win": {
+    "gold": 94,
+    "food": 118,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_022",
+      "qty": 1
+     },
+     {
+      "id": "ITM_042",
+      "qty": 1
+     },
+     {
+      "id": "ITM_062",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_003",
+    "dragon_xp_per_participant": 90,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 24,
+    "food": 30,
+    "dragon_xp_per_participant": 30,
+    "items": [
+     {
+      "id": "ITM_011",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 1,
+    "previous_stage_id": "PVE_001",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "forest",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Nhận biết kẻ địch ưu tiên mục tiêu yếu.",
+   "recommended_roles": [
+    "any"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_003",
+   "name_vi": "Vách đá đổ",
+   "unlock_hq": 2,
+   "previous_stage_id": "PVE_002",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_003",
+     "level": 5,
+     "position": 0
+    }
+   ],
+   "recommended_dragon_level": 5,
+   "recommended_team_size": 1,
+   "first_win": {
+    "gold": 111,
+    "food": 139,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_023",
+      "qty": 1
+     },
+     {
+      "id": "ITM_043",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_004",
+    "dragon_xp_per_participant": 150,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_003:ITM_063",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_063",
+        "qty": 1
+       }
+      ]
+     }
+    ]
+   },
+   "repeat_win": {
+    "gold": 28,
+    "food": 35,
+    "dragon_xp_per_participant": 50,
+    "items": [
+     {
+      "id": "ITM_012",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 2,
+    "previous_stage_id": "PVE_002",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "forest",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Thử đội hình chống kẻ nhanh.",
+   "recommended_roles": [
+    "any"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_004",
+   "name_vi": "Tổ Vua Bọ",
+   "unlock_hq": 2,
+   "previous_stage_id": "PVE_003",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_021",
+     "level": 8,
+     "position": 0
+    }
+   ],
+   "recommended_dragon_level": 8,
+   "recommended_team_size": 1,
+   "first_win": {
+    "gold": 131,
+    "food": 164,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_024",
+      "qty": 1
+     },
+     {
+      "id": "ITM_044",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_005",
+    "dragon_xp_per_participant": 240,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_004:ITM_064",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_064",
+        "qty": 1
+       }
+      ]
+     }
+    ]
+   },
+   "repeat_win": {
+    "gold": 33,
+    "food": 41,
+    "dragon_xp_per_participant": 80,
+    "items": [
+     {
+      "id": "ITM_013",
+      "qty": 1
+     },
+     {
+      "id": "ITM_088",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 2,
+    "previous_stage_id": "PVE_003",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "forest",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [
+    {
+     "hp_fraction_at_or_below": 0.6,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_shield",
+     "value_percent": 15,
+     "duration_seconds": 6
+    }
+   ],
+   "description_vi": "Vượt boss có khiên, không yêu cầu nguyên tố cụ thể.",
+   "recommended_roles": [
+    "any"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_005",
+   "name_vi": "Bãi cát vỏ sò",
+   "unlock_hq": 3,
+   "previous_stage_id": "PVE_004",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_004",
+     "level": 10,
+     "position": 0
+    }
+   ],
+   "recommended_dragon_level": 10,
+   "recommended_team_size": 1,
+   "first_win": {
+    "gold": 155,
+    "food": 194,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_025",
+      "qty": 1
+     },
+     {
+      "id": "ITM_045",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_006",
+    "dragon_xp_per_participant": 300,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_005:ITM_065",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_065",
+        "qty": 1
+       }
+      ]
+     }
+    ]
+   },
+   "repeat_win": {
+    "gold": 39,
+    "food": 48,
+    "dragon_xp_per_participant": 100,
+    "items": [
+     {
+      "id": "ITM_010",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 3,
+    "previous_stage_id": "PVE_004",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "shore",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Đánh kẻ phòng thủ cao.",
+   "recommended_roles": [
+    "any"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_006",
+   "name_vi": "Cánh gió trên bờ",
+   "unlock_hq": 4,
+   "previous_stage_id": "PVE_005",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_005",
+     "level": 12,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_006",
+     "level": 12,
+     "position": 1
+    }
+   ],
+   "recommended_dragon_level": 12,
+   "recommended_team_size": 2,
+   "first_win": {
+    "gold": 183,
+    "food": 229,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_026",
+      "qty": 1
+     },
+     {
+      "id": "ITM_046",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_007",
+    "dragon_xp_per_participant": 360,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_006:ITM_066",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_066",
+        "qty": 1
+       }
+      ]
+     }
+    ]
+   },
+   "repeat_win": {
+    "gold": 46,
+    "food": 57,
+    "dragon_xp_per_participant": 120,
+    "items": [
+     {
+      "id": "ITM_011",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 4,
+    "previous_stage_id": "PVE_005",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "shore",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Thử đội hình hai rồng.",
+   "recommended_roles": [
+    "attack",
+    "support_or_defense"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_007",
+   "name_vi": "Mỏ đá bỏ hoang",
+   "unlock_hq": 5,
+   "previous_stage_id": "PVE_006",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_007",
+     "level": 14,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_008",
+     "level": 14,
+     "position": 1
+    }
+   ],
+   "recommended_dragon_level": 14,
+   "recommended_team_size": 2,
+   "first_win": {
+    "gold": 216,
+    "food": 270,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_027",
+      "qty": 1
+     },
+     {
+      "id": "ITM_047",
+      "qty": 1
+     },
+     {
+      "id": "ITM_067",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_008",
+    "dragon_xp_per_participant": 420,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 54,
+    "food": 67,
+    "dragon_xp_per_participant": 140,
+    "items": [
+     {
+      "id": "ITM_012",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 5,
+    "previous_stage_id": "PVE_006",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "shore",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Đánh tuyến trước và khống chế.",
+   "recommended_roles": [
+    "attack",
+    "support_or_defense"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_008",
+   "name_vi": "Trụ đá thức tỉnh",
+   "unlock_hq": 5,
+   "previous_stage_id": "PVE_007",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_022",
+     "level": 16,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_009",
+     "level": 16,
+     "position": 1
+    }
+   ],
+   "recommended_dragon_level": 16,
+   "recommended_team_size": 2,
+   "first_win": {
+    "gold": 255,
+    "food": 319,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_048",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_009",
+    "dragon_xp_per_participant": 480,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_008:ITM_028",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_028",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "feature": "P2",
+      "claim_id": "PVE_008:ITM_068",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_068",
+        "qty": 1
+       }
+      ]
+     }
+    ]
+   },
+   "repeat_win": {
+    "gold": 64,
+    "food": 80,
+    "dragon_xp_per_participant": 160,
+    "items": [
+     {
+      "id": "ITM_013",
+      "qty": 1
+     },
+     {
+      "id": "ITM_088",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 5,
+    "previous_stage_id": "PVE_007",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "shore",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [
+    {
+     "hp_fraction_at_or_below": 0.65,
+     "once": true,
+     "telegraph_seconds": 1.6,
+     "action": "self_atk_buff",
+     "value_percent": 15,
+     "duration_seconds": 12
+    },
+    {
+     "hp_fraction_at_or_below": 0.3,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_shield",
+     "value_percent": 12,
+     "duration_seconds": 5
+    }
+   ],
+   "description_vi": "Vượt boss phòng thủ, chọn kỹ năng đơn mục tiêu.",
+   "recommended_roles": [
+    "attack",
+    "support_or_defense"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_009",
+   "name_vi": "Lối vào hang lửa",
+   "unlock_hq": 6,
+   "previous_stage_id": "PVE_008",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_009",
+     "level": 19,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_010",
+     "level": 19,
+     "position": 1
+    }
+   ],
+   "recommended_dragon_level": 19,
+   "recommended_team_size": 2,
+   "first_win": {
+    "gold": 301,
+    "food": 376,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_029",
+      "qty": 1
+     },
+     {
+      "id": "ITM_049",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_010",
+    "dragon_xp_per_participant": 570,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_009:ITM_069",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_069",
+        "qty": 1
+       }
+      ]
+     }
+    ]
+   },
+   "repeat_win": {
+    "gold": 75,
+    "food": 94,
+    "dragon_xp_per_participant": 190,
+    "items": [
+     {
+      "id": "ITM_010",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 6,
+    "previous_stage_id": "PVE_008",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "cave",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Tập trung kẻ sát thương cao.",
+   "recommended_roles": [
+    "attack",
+    "support_or_defense"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_010",
+   "name_vi": "Màn sương ẩm",
+   "unlock_hq": 7,
+   "previous_stage_id": "PVE_009",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_010",
+     "level": 21,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_011",
+     "level": 21,
+     "position": 1
+    }
+   ],
+   "recommended_dragon_level": 21,
+   "recommended_team_size": 2,
+   "first_win": {
+    "gold": 355,
+    "food": 444,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_006",
+      "qty": 1
+     },
+     {
+      "id": "ITM_030",
+      "qty": 1
+     },
+     {
+      "id": "ITM_050",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_011",
+    "dragon_xp_per_participant": 630,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_010:ITM_070",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_070",
+        "qty": 1
+       }
+      ]
+     }
+    ]
+   },
+   "repeat_win": {
+    "gold": 89,
+    "food": 111,
+    "dragon_xp_per_participant": 210,
+    "items": [
+     {
+      "id": "ITM_011",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 7,
+    "previous_stage_id": "PVE_009",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "cave",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Đối phó khống chế.",
+   "recommended_roles": [
+    "attack",
+    "support_or_defense"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_011",
+   "name_vi": "Đầm lầy trong hang",
+   "unlock_hq": 8,
+   "previous_stage_id": "PVE_010",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_011",
+     "level": 23,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_012",
+     "level": 23,
+     "position": 1
+    },
+    {
+     "enemy_id": "ENM_013",
+     "level": 23,
+     "position": 2
+    }
+   ],
+   "recommended_dragon_level": 23,
+   "recommended_team_size": 3,
+   "first_win": {
+    "gold": 419,
+    "food": 523,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_006",
+      "qty": 1
+     },
+     {
+      "id": "ITM_031",
+      "qty": 1
+     },
+     {
+      "id": "ITM_051",
+      "qty": 1
+     },
+     {
+      "id": "ITM_071",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_012",
+    "dragon_xp_per_participant": 690,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 105,
+    "food": 131,
+    "dragon_xp_per_participant": 230,
+    "items": [
+     {
+      "id": "ITM_012",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 8,
+    "previous_stage_id": "PVE_010",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "cave",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Phối hợp tuyến trước và hỗ trợ.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_012",
+   "name_vi": "Vực nước ngầm",
+   "unlock_hq": 9,
+   "previous_stage_id": "PVE_011",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_023",
+     "level": 25,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_013",
+     "level": 25,
+     "position": 1
+    },
+    {
+     "enemy_id": "ENM_014",
+     "level": 25,
+     "position": 2
+    }
+   ],
+   "recommended_dragon_level": 25,
+   "recommended_team_size": 3,
+   "first_win": {
+    "gold": 494,
+    "food": 618,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_006",
+      "qty": 1
+     },
+     {
+      "id": "ITM_032",
+      "qty": 1
+     },
+     {
+      "id": "ITM_052",
+      "qty": 1
+     },
+     {
+      "id": "ITM_072",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_013",
+    "dragon_xp_per_participant": 750,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 124,
+    "food": 154,
+    "dragon_xp_per_participant": 250,
+    "items": [
+     {
+      "id": "ITM_013",
+      "qty": 1
+     },
+     {
+      "id": "ITM_088",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 9,
+    "previous_stage_id": "PVE_011",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "cave",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [
+    {
+     "hp_fraction_at_or_below": 0.5,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_heal",
+     "value_percent": 10
+    },
+    {
+     "hp_fraction_at_or_below": 0.25,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_atk_buff",
+     "value_percent": 12,
+     "duration_seconds": 10
+    }
+   ],
+   "description_vi": "Vượt boss có tự hồi giới hạn.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_013",
+   "name_vi": "Sườn núi hộ vệ",
+   "unlock_hq": 10,
+   "previous_stage_id": "PVE_012",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_013",
+     "level": 27,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_014",
+     "level": 27,
+     "position": 1
+    },
+    {
+     "enemy_id": "ENM_015",
+     "level": 27,
+     "position": 2
+    }
+   ],
+   "recommended_dragon_level": 27,
+   "recommended_team_size": 3,
+   "first_win": {
+    "gold": 583,
+    "food": 729,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_006",
+      "qty": 1
+     },
+     {
+      "id": "ITM_033",
+      "qty": 1
+     },
+     {
+      "id": "ITM_053",
+      "qty": 1
+     },
+     {
+      "id": "ITM_073",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_014",
+    "dragon_xp_per_participant": 810,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 146,
+    "food": 182,
+    "dragon_xp_per_participant": 270,
+    "items": [
+     {
+      "id": "ITM_010",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 10,
+    "previous_stage_id": "PVE_012",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "ridge",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Phân bổ vai trò tấn công và thủ.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_014",
+   "name_vi": "Gió lạnh trên dốc",
+   "unlock_hq": 11,
+   "previous_stage_id": "PVE_013",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_014",
+     "level": 30,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_015",
+     "level": 30,
+     "position": 1
+    },
+    {
+     "enemy_id": "ENM_016",
+     "level": 30,
+     "position": 2
+    }
+   ],
+   "recommended_dragon_level": 30,
+   "recommended_team_size": 3,
+   "first_win": {
+    "gold": 688,
+    "food": 860,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_006",
+      "qty": 1
+     },
+     {
+      "id": "ITM_034",
+      "qty": 1
+     },
+     {
+      "id": "ITM_054",
+      "qty": 1
+     },
+     {
+      "id": "ITM_074",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_015",
+    "dragon_xp_per_participant": 900,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 172,
+    "food": 215,
+    "dragon_xp_per_participant": 300,
+    "items": [
+     {
+      "id": "ITM_011",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 11,
+    "previous_stage_id": "PVE_013",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "ridge",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Đối phó hai nguồn khống chế.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_015",
+   "name_vi": "Bóng tối trên đỉnh",
+   "unlock_hq": 12,
+   "previous_stage_id": "PVE_014",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_015",
+     "level": 32,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_016",
+     "level": 32,
+     "position": 1
+    },
+    {
+     "enemy_id": "ENM_017",
+     "level": 32,
+     "position": 2
+    }
+   ],
+   "recommended_dragon_level": 32,
+   "recommended_team_size": 3,
+   "first_win": {
+    "gold": 812,
+    "food": 1015,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_006",
+      "qty": 1
+     },
+     {
+      "id": "ITM_008",
+      "qty": 1
+     },
+     {
+      "id": "ITM_035",
+      "qty": 1
+     },
+     {
+      "id": "ITM_055",
+      "qty": 1
+     },
+     {
+      "id": "ITM_075",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_016",
+    "dragon_xp_per_participant": 960,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 203,
+    "food": 254,
+    "dragon_xp_per_participant": 320,
+    "items": [
+     {
+      "id": "ITM_012",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 12,
+    "previous_stage_id": "PVE_014",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "ridge",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Cân bằng đòn vùng và đòn đơn.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_016",
+   "name_vi": "Đỉnh Bóng Núi",
+   "unlock_hq": 14,
+   "previous_stage_id": "PVE_015",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_024",
+     "level": 34,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_017",
+     "level": 34,
+     "position": 1
+    },
+    {
+     "enemy_id": "ENM_018",
+     "level": 34,
+     "position": 2
+    },
+    {
+     "enemy_id": "ENM_019",
+     "level": 34,
+     "position": 3
+    }
+   ],
+   "recommended_dragon_level": 34,
+   "recommended_team_size": 4,
+   "first_win": {
+    "gold": 958,
+    "food": 1197,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_006",
+      "qty": 1
+     },
+     {
+      "id": "ITM_036",
+      "qty": 1
+     },
+     {
+      "id": "ITM_056",
+      "qty": 1
+     },
+     {
+      "id": "ITM_076",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_017",
+    "dragon_xp_per_participant": 1020,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 239,
+    "food": 299,
+    "dragon_xp_per_participant": 340,
+    "items": [
+     {
+      "id": "ITM_013",
+      "qty": 1
+     },
+     {
+      "id": "ITM_088",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 14,
+    "previous_stage_id": "PVE_015",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "ridge",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [
+    {
+     "hp_fraction_at_or_below": 0.6,
+     "once": true,
+     "telegraph_seconds": 1.8,
+     "action": "self_atk_buff",
+     "value_percent": 10,
+     "duration_seconds": 10
+    },
+    {
+     "hp_fraction_at_or_below": 0.25,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_shield",
+     "value_percent": 10,
+     "duration_seconds": 4
+    }
+   ],
+   "description_vi": "Boss chuyển pha có tín hiệu.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support",
+    "attack_or_support"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_017",
+   "name_vi": "Cổng ngọc cổ",
+   "unlock_hq": 16,
+   "previous_stage_id": "PVE_016",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_017",
+     "level": 36,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_018",
+     "level": 36,
+     "position": 1
+    },
+    {
+     "enemy_id": "ENM_019",
+     "level": 36,
+     "position": 2
+    },
+    {
+     "enemy_id": "ENM_020",
+     "level": 36,
+     "position": 3
+    }
+   ],
+   "recommended_dragon_level": 36,
+   "recommended_team_size": 4,
+   "first_win": {
+    "gold": 1130,
+    "food": 1413,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_006",
+      "qty": 1
+     },
+     {
+      "id": "ITM_037",
+      "qty": 1
+     },
+     {
+      "id": "ITM_057",
+      "qty": 1
+     },
+     {
+      "id": "ITM_077",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_018",
+    "dragon_xp_per_participant": 1080,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 283,
+    "food": 353,
+    "dragon_xp_per_participant": 360,
+    "items": [
+     {
+      "id": "ITM_010",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 16,
+    "previous_stage_id": "PVE_016",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "ruins",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Chống đội hình có hồi phục.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support",
+    "attack_or_support"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_018",
+   "name_vi": "Hành lang tia sét",
+   "unlock_hq": 18,
+   "previous_stage_id": "PVE_017",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_018",
+     "level": 38,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_019",
+     "level": 38,
+     "position": 1
+    },
+    {
+     "enemy_id": "ENM_020",
+     "level": 38,
+     "position": 2
+    },
+    {
+     "enemy_id": "ENM_017",
+     "level": 38,
+     "position": 3
+    }
+   ],
+   "recommended_dragon_level": 38,
+   "recommended_team_size": 4,
+   "first_win": {
+    "gold": 1334,
+    "food": 1667,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_006",
+      "qty": 1
+     },
+     {
+      "id": "ITM_038",
+      "qty": 1
+     },
+     {
+      "id": "ITM_058",
+      "qty": 1
+     },
+     {
+      "id": "ITM_078",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_019",
+    "dragon_xp_per_participant": 1140,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 333,
+    "food": 417,
+    "dragon_xp_per_participant": 380,
+    "items": [
+     {
+      "id": "ITM_011",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 18,
+    "previous_stage_id": "PVE_017",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "ruins",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Chọn ưu tiên mục tiêu sát thương.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support",
+    "attack_or_support"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_019",
+   "name_vi": "Sân trong di tích",
+   "unlock_hq": 21,
+   "previous_stage_id": "PVE_018",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_019",
+     "level": 41,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_020",
+     "level": 41,
+     "position": 1
+    },
+    {
+     "enemy_id": "ENM_016",
+     "level": 41,
+     "position": 2
+    },
+    {
+     "enemy_id": "ENM_017",
+     "level": 41,
+     "position": 3
+    }
+   ],
+   "recommended_dragon_level": 41,
+   "recommended_team_size": 4,
+   "first_win": {
+    "gold": 1574,
+    "food": 1967,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_006",
+      "qty": 1
+     },
+     {
+      "id": "ITM_039",
+      "qty": 1
+     },
+     {
+      "id": "ITM_059",
+      "qty": 1
+     },
+     {
+      "id": "ITM_079",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": "DRG_020",
+    "dragon_xp_per_participant": 1230,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 393,
+    "food": 492,
+    "dragon_xp_per_participant": 410,
+    "items": [
+     {
+      "id": "ITM_012",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 21,
+    "previous_stage_id": "PVE_018",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "ruins",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [],
+   "description_vi": "Đánh đội hình bốn rồng địch.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support",
+    "attack_or_support"
+   ],
+   "recommended_roles_are_not_requirements": true
+  },
+  {
+   "id": "PVE_020",
+   "name_vi": "Hộ Thần của đảo",
+   "unlock_hq": 25,
+   "previous_stage_id": "PVE_019",
+   "enemy_lineup": [
+    {
+     "enemy_id": "ENM_025",
+     "level": 43,
+     "position": 0
+    },
+    {
+     "enemy_id": "ENM_019",
+     "level": 41,
+     "position": 1
+    },
+    {
+     "enemy_id": "ENM_018",
+     "level": 41,
+     "position": 2
+    },
+    {
+     "enemy_id": "ENM_017",
+     "level": 41,
+     "position": 3
+    }
+   ],
+   "recommended_dragon_level": 43,
+   "recommended_team_size": 4,
+   "first_win": {
+    "gold": 1857,
+    "food": 2321,
+    "items": [
+     {
+      "id": "ITM_001",
+      "qty": 1
+     },
+     {
+      "id": "ITM_006",
+      "qty": 1
+     },
+     {
+      "id": "ITM_008",
+      "qty": 3
+     },
+     {
+      "id": "ITM_040",
+      "qty": 1
+     },
+     {
+      "id": "ITM_060",
+      "qty": 1
+     },
+     {
+      "id": "ITM_080",
+      "qty": 1
+     }
+    ],
+    "egg_species_id": null,
+    "dragon_xp_per_participant": 1290,
+    "extra_claims": []
+   },
+   "repeat_win": {
+    "gold": 464,
+    "food": 580,
+    "dragon_xp_per_participant": 430,
+    "items": [
+     {
+      "id": "ITM_013",
+      "qty": 1
+     },
+     {
+      "id": "ITM_088",
+      "qty": 1
+     }
+    ]
+   },
+   "repeat_reward_cap_account_per_day": 3,
+   "simulation_target_seconds": [
+    30,
+    90
+   ],
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 25,
+    "previous_stage_id": "PVE_019",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": [],
+    "environment_id": "ruins",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [
+    {
+     "hp_fraction_at_or_below": 0.7,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_shield",
+     "value_percent": 15,
+     "duration_seconds": 6
+    },
+    {
+     "hp_fraction_at_or_below": 0.4,
+     "once": true,
+     "telegraph_seconds": 2,
+     "action": "self_atk_buff",
+     "value_percent": 15,
+     "duration_seconds": 12
+    },
+    {
+     "hp_fraction_at_or_below": 0.15,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_heal",
+     "value_percent": 5
+    }
+   ],
+   "description_vi": "Hoàn thành thử thách lõi của đảo.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support",
+    "attack_or_support"
+   ],
+   "recommended_roles_are_not_requirements": true
+  }
+ ]
+}

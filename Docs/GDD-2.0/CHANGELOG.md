@@ -1,7 +1,146 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Clip animation đời sống và xã hội (đề xuất)
+- [AN12](07-Animation/AN12-Life-Social-Clips.md): 29 clip mới với keyframe từng xương cho 8 nhóm: sinh sản và trứng, khoảnh khắc tiến hóa, rồng với rồng, tính cách, nhu cầu (đói, kiệt sức, hồi phục), nước và sóng, thủ lĩnh với rồng, cảnh ngắn.
+- Bảng tham số tính cách theo 2 locus Năng động, Hòa đồng (biến thể đứng rảnh, tốc độ, khoảng chờ, bán kính cá nhân); dòng thời gian cảnh lai và tiến hóa; camera cảnh tân thủ trứng nở, mở khóa loài, khoe hình sau tiến hóa.
+- AN03 §3.2 và AN06 §4.1–4.3 trỏ sang clip mới thay `sleep`, `happy`, `tired` dùng tạm. Thời tiết ngoài ngày đêm và sóng vẫn ngoài phạm vi (MASTER §5).
+- `animation_keyframes.json` lên 49 clip; `validate-keyframes.mjs` kiểm tra đủ.
+
+## 2026-12-06 — Bộ clip animation mở rộng (đề xuất)
+- [AN11](07-Animation/AN11-Extended-Clips.md): 20 clip mới cho 7 nhóm (viễn chinh và bản đồ, phòng thủ, thả về tự nhiên, lên cấp/kỹ năng/trang bị, chạm/gọi/kéo, hồ sơ/codex, ngày đêm) với keyframe từng xương, easing, marker; hệ số biên độ xoay, tịnh tiến, nhịp và ánh xạ xương cho 6 họ; thông số chuyển động gốc, VFX, quy tắc kích hoạt và vị trí trong state machine.
+- Dữ liệu máy đọc `GameData/GCD-1.0/animation_keyframes.json` và kiểm tra `validate-keyframes.mjs` (xương theo hợp đồng AN10, kênh vị trí, clip lặp khép kín).
+
+## 2026-12-06 — Keyframe animation chi tiết (đề xuất)
+- [AN07](07-Animation/AN07-Dragon-Keyframes.md): dòng thời gian từng khung (30 fps), tư thế, góc xương, easing cho 13 clip rồng; bảng khác biệt của 6 họ.
+- [AN08](07-Animation/AN08-Human-Enemy-Keyframes.md): keyframe clip thủ lĩnh, thợ xây, NPC; 3 rig quái; hệ số quái trên rig rồng; tư thế telegraph từng boss.
+- [AN09](07-Animation/AN09-Research-Decisions.md): đối chiếu cách người làm game xử lý animation (GDC, Unity, Android ADPF, game cùng thể loại) và chốt AN.Q2, AN.Q3 cùng 12 quyết định kỹ thuật kèm nguồn.
+- [AN10](07-Animation/AN10-Skeleton-Contract-Appearance.md): hợp đồng khung xương (tên, cha, thứ tự, kênh, LOD, đường dẫn Unity, hash) cho 10 rig; tỷ lệ loài và bộ bù kênh vị trí; mô-đun tiến hóa theo khe và mức; shader bề mặt; quy trình Blender; code Unity đổi hình thái không dựng lại Animator; mã lỗi kiểm tra; checklist thêm loài/hình thái/mô-đun/clip. Số xương LOD1/LOD2 cập nhật theo bảng hợp đồng.
+- Chu kỳ đi chỉnh về số khung chẵn: Dực long 1,0 s, Vũ long 0,6 s, côn trùng 0,6 s, linh thể 1,4 s.
+
+## 2026-12-06 — UX/UI: bản đồ thế giới nhìn 2.5D hình thoi
+- [Thiết kế bản đồ thế giới §1.3](06-UX-UI/screens/S72-world-map-design.md#13-góc-nhìn-25d-hình-thoi-đích): bản đồ dùng camera nghiêng cố định như [UX10](06-UX-UI/UX10-Camera-2.5D.md), lưới xoay thành hình thoi. Thêm quy tắc chiếu, thứ tự vẽ, marker đứng có bóng, tên vùng, viền ranh giới, nhãn tránh chồng, bản đồ nhỏ có tọa độ, danh sách đoàn thu gọn ở cột trái.
+- Wireframe W80 là hình đích; W77–W79 giữ làm sơ đồ nhìn thẳng.
+
+## 2026-12-06 — Thiết kế khung chat và bạn bè (đề xuất)
+- **Quyết định người dùng:** làm đầy đủ chat thế giới, liên minh, nhóm, tin riêng, hệ thống và quản lý bạn bè. Thay D15.44 và phần "không chat toàn cầu alpha" của D16.13; giữ các giới hạn khác (không thoại, hình, file).
+- Thư mục mới [08-Chat](08-Chat/README.md): 6 kênh trong bảng chat 4 tab; phòng thế giới 100 người theo khu vực và ngôn ngữ; nhóm 3–20 người; tin riêng chỉ giữa bạn bè; kênh Hệ thống chỉ đọc (phần thưởng vẫn ở Hộp thư). Phase P3a (bạn bè, hệ thống, liên minh, riêng, nhóm) và P3b (thế giới).
+- [CH06](08-Chat/CH06-Friends.md): kết bạn qua mã người chơi và ngữ cảnh, trần 100, lời mời, quyền riêng tư, nhóm, schema và endpoint.
+- Quyền theo tuổi và hồ sơ `vn`: dưới 18 lọc chặt, mặc định chỉ nhận lời mời từ cùng liên minh; `vn` dưới 16 không có thế giới, tin riêng, nhóm.
+- Kiểm duyệt: lọc vi/en, chặn cứng thông tin cá nhân và liên kết, giới hạn tốc độ theo người và theo phòng, báo cáo kèm ngữ cảnh, thang hình phạt; đối chiếu NĐ 147/2024, NĐ 53/2022, Luật 91/2025.
+- Backend: schema `game.chat_*`, `friend*`, `chat_groups`; Broadcast kênh riêng tư (hai bản std/strict, epoch kênh, hộp thư đến cá nhân); mã lỗi `CHAT_*`, `FRIEND_*`, `GROUP_*`; ước lượng dung lượng Realtime.
+- **Quyết định người dùng: lưu chat 24 tháng** (Q2). Người chơi vẫn thấy 30 ngày (Thế giới 7 ngày); lưu trữ `archive.*` chỉ vai trò pháp lý đọc, có nhật ký truy cập; dữ liệu người chơi `vn` đặt tại Việt Nam. Sửa D23.38, chính sách riêng tư §6, LEGAL §3.1.
+- 23 wireframe CW01–CW23. Chưa sửa `error_catalog.json`, `ui_screens.json`.
+## 2026-12-06 — UX/UI: camera và khung hình 2.5D
+- **Quyết định người dùng:** giữ rồng 3D, nhìn bằng camera cố định góc 2.5D, không xuất sprite 2D cho toàn bộ rồng.
+- [UX10](06-UX-UI/UX10-Camera-2.5D.md) gồm:
+  - thông số camera cho đảo, trận, hồ sơ và thăm đảo (góc, FOV, zoom, không xoay);
+  - ánh sáng và lưu ý dựng mô hình cho góc nhìn từ trên;
+  - danh sách ảnh chụp trên máy hoặc xuất sẵn (chân dung theo cá thể, Codex, bản đồ);
+  - bảng chống giật;
+  - rồng ở xa đổi sang ảnh 4 hướng nhuộm màu gen.
+
+## 2026-12-06 — UX/UI: thiết kế bản đồ thế giới
+- [Thiết kế bản đồ thế giới](06-UX-UI/screens/S72-world-map-design.md) cho Quần đảo Mầm Xanh (P2), wireframe W77–W79 vẽ đúng tọa độ 24 điểm và 26 tuyến trong GameData:
+  - lưới 32 × 24 ô, chia dải chuỗi đảo và biển đảo nhà; 4 vùng cảnh (tên đề xuất);
+  - bảng khoảng cách và thời gian bay/thuyền từ bến tới từng điểm;
+  - 3 mức zoom, bộ biểu tượng theo loại và trạng thái, cách vẽ tuyến biển/đất và đường xem trước;
+  - sương mù, đoàn trên bản đồ, đảo bạn bè/cùng hội, điều khiển, điểm vào sâu, hiệu năng và dữ liệu.
+- Ghi điểm lệch: điều kiện mở bản đồ ở S72 (Bến viễn chinh) khác `mission_rules.json` (`require_bench_building = false`).
+
+## 2026-12-06 — UX/UI: xem thông tin người chơi khác (P2–P3)
+- 5 màn mới, đặc tả sâu và wireframe W72–W76:
+  - [S84 `player_card`](06-UX-UI/screens/S84-player-card.md): một thẻ hồ sơ dùng chung cho mọi lối chạm tên/avatar (chat, hội, bạn bè, bản đồ, đột kích, báo cáo trận, bảng xếp hạng). Thẻ bạn bè của 08-Chat là biến thể của thẻ này.
+  - [S85 `lineup_inspect`](06-UX-UI/screens/S85-lineup-inspect.md): đội hình đã chụp của người khác ở đột kích, báo cáo, giải đấu và boss hội.
+  - [S86 `dragon_inspect`](06-UX-UI/screens/S86-dragon-inspect.md): rồng của người khác, chỉ đọc, chỉ mở từ đội hình.
+  - [S87 `island_visit`, S88 `map_island_card`](06-UX-UI/screens/S87-island-visit.md): thăm đảo bạn bè/cùng hội và chạm đảo trên bản đồ.
+- Giữ đúng luật riêng tư:
+  - Hồ sơ công khai chỉ gồm tên, avatar, cấp, danh hiệu, mỹ phẩm, huy hiệu thời đại, hội và Nhà chính (D01-Detail §9, D12.39).
+  - Không lộ tài nguyên, gen, sinh học, khiên hay tọa độ chính xác (D14.17, D15.39).
+  - Đảo người lạ không hiện trên bản đồ. Thẻ đảo không có nút đột kích, vì đột kích chỉ qua tìm trận (D14.15).
+- Thêm mục "Ai được xem đảo của bạn" vào tab Quyền riêng tư ([CH06 §6](08-Chat/CH06-Friends.md#6-quyền-riêng-tư-cw23)).
+- `ux_action_additions.json`:
+  - thêm 5 mã màn và 12 thao tác, nâng tổng lên 40 màn và 55 thao tác;
+  - `validate-ux-additions.mjs` nhận thêm loại thao tác `query` (chỉ đọc).
+
+## 2026-12-06 — Bàn giao lập trình UI
+- Thư mục mới [06-UX-UI/handoff](06-UX-UI/handoff/README.md), 9 file cho lập trình viên dựng UI:
+  - H01: 6 lớp hiển thị, 7 mẫu khung (HUD, panel dưới, danh sách + chi tiết, hồ sơ, màn thao tác, hộp thoại, màn hệ thống), cây node chuẩn và mẫu khung của từng màn.
+  - H02: 6 nguồn dữ liệu (máy chủ, catalog, xem trước, biên nhận, suy ra, cục bộ), 17 kho client theo schema D23, vòng đời bootstrap/delta/biên nhận, công thức hiển thị (đệm sản xuất, đếm ngược, sinh học, ngưỡng bảo vệ, ô kho trứng), view-model, và 11 bảng/cột máy chủ còn thiếu cho UI (đề xuất).
+  - H03–H06: bảng gắn dữ liệu cho từng mã phần tử UX08 của mọi màn P1: nguồn, cách hiển thị, khi nào cập nhật, khi rỗng hoặc lỗi.
+  - H07: cờ tính năng và nguồn dữ liệu của 13 màn P2–P4 và 5 mô-đun tùy chọn.
+  - H08: định dạng số và giờ, khóa bản địa hóa, khóa asset, analytics phía client, xử lý lỗi, luồng chờ và biên nhận, mất mạng, cờ tính năng, phân trang, mã kiểm thử `ux_id` và ca kiểm thử tối thiểu mỗi màn.
+
+## 2026-12-06 — Khung UX/UI 1.1: rà soát theo GCD 1.5–1.6, bổ sung và chốt
+- Rà toàn bộ màn và luồng so với `ui_screens.json` (30 màn), `screen_actions.json` (103 thao tác) và `season_economy_actions.json`. Bổ sung 2 màn P1 còn thiếu: [Hành trình đảo](06-UX-UI/screens/S27-story.md) và [Chế tạo](06-UX-UI/screens/S28-craft.md), kèm wireframe W70, W71.
+- Đặc tả sâu 10 màn P2–P4 có trong GSD (Học viện, Quần đảo và viễn chinh, Phòng thủ, Đột kích, Liên minh, Chợ và hợp đồng lai, Cảnh quan, Sự kiện) và các module GCD 1.6: giải đấu mùa, đại công trình, trị thương, phí luyện kỹ năng, khắc lưu niệm (đều đang tắt).
+- Đổi mã `mailbox` thành `mail` cho khớp GSD. Sửa tab Chuyên môn công trình: đổi tốn 20% giá nâng cấp và 2/6 giờ theo D04.32 (bản trước ghi miễn phí); W21 vẽ lại.
+- UX03 có bảng thao tác cho cả 103 mã; UX04 thêm 14 luồng F-18–F-31; UX06 thêm 9 mã lỗi mới; UX08 thêm phần tử của `story`, `craft`.
+- Tự chốt 9 điểm lệch ([danh sách](06-UX-UI/screens/README.md#3-các-điểm-đã-chốt)), trong đó số ô ấp tối đa 3, nhận thưởng miễn phí không cần hộp xác nhận, bước 10 Hành trình đầu tiên khi Học viện còn ở P2.
+- `GameData/GCD-1.0/ux_action_additions.json` và `validate-ux-additions.mjs`: 35 mã màn và 43 thao tác mới do khung UX thêm, kiểm không trùng GSD và mã lỗi có trong `error_catalog.json`.
+
+## 2026-12-06 — Khung UX/UI: đặc tả sâu từng màn
+- Thư mục mới [06-UX-UI/screens](06-UX-UI/screens/README.md): 26 file phủ cả 48 màn của bản đầu. Mỗi file có bố cục kèm kích thước, luật hiển thị lấy từ D-spec và GameData, mọi trạng thái, tương tác và thao tác server, khóa câu chữ `ui.*`, chuyển động, trường hợp biên và tiêu chí chấp nhận.
+- Danh sách 31 thao tác `UI_*` mới cần thêm vào `screen_actions.json` (dọn chướng ngại, mở rộng đảo, đường, gán thợ và rồng, hoàn thành miễn phí/kim cương, nghỉ/đánh thức/thả rồng, giảng dạy kỹ năng, phân rã, hủy/đổi nhánh/hoàn nguyên tiến hóa, hộp thư, codex, danh hiệu, xóa tài khoản…).
+- Ghi 4 điểm chưa thống nhất phát hiện khi viết (số ô ấp tối đa, nhãn làm mới nhiệm vụ, nút `welcome_back`, hạn thư chờ chỗ trống).
+
+## 2026-12-06 — Thiết kế animation (đề xuất)
+- Thư mục mới [07-Animation](07-Animation/README.md): 6 rig rồng + 3 rig địch (đã chốt) với cây xương theo LOD và socket; 10 clip lõi + 3 clip mở rộng có marker sự kiện; state machine đảo, trận phát lại, ấp nở, tiến hóa; thủ lĩnh, thợ xây và tương tác giữa rồng (AN06); ánh xạ nhật ký trận 10 bước/giây sang clip ở 1×/2×/4×; VFX theo mẫu hình dạng × nguyên tố; ngân sách theo hạng máy và nhiệt; pipeline Blender Python và gate sản xuất A0–A4.
+- `GameData/GCD-1.0/animation_specs.json` và `validate-animation.mjs`: kiểm marker khớp windup + commit của 6 đòn thường, 25 địch, 39 kỹ năng chủ động; rig khớp `families.json`; xương trong giới hạn D21.
+- Chuyển động UI giữ theo token UX05; chưa dựng asset nào trong Blender hay Unity.
+
+## 2026-12-06 — Khung UX/UI: đủ khung hình và phần tử
+- [UX08](06-UX-UI/UX08-Element-Inventory.md): bảng mọi phần tử (nút, tab, ô, danh sách, nhãn) của từng màn và từng tab, với cỡ, vị trí, trạng thái và thao tác; phủ đủ 61 mã `UI_*`.
+- [UX09](06-UX-UI/UX09-Storage-Inventory.md): các kho — tài nguyên và ngưỡng bảo vệ, đệm công trình, kho trứng, ô ấp, túi đồ theo loại vật phẩm, trang bị, đàn rồng, hộp thư chờ.
+- Wireframe tăng từ 19 lên 68 hình, phủ cả 48 màn và mọi tab.
+- Sửa cho khớp D11: HUD không cảnh báo hay đổi màu khi vượt ngưỡng (D11.47); `resource_ledger` chỉ hiện số chính xác và dẫn tới Kho (D21.02); thông báo kinh tế gộp tối đa 1 lần/ngày (D11.49); lịch sử kinh tế lớn ở Hồ sơ thủ lĩnh (D11.48). Panel công trình có 3 tab: Thông tin, Nâng cấp, Chuyên môn.
+
+## 2026-12-06 — Khung UX/UI
+- Thư mục mới [06-UX-UI](06-UX-UI/README.md): nguyên tắc và kiến trúc thông tin, danh mục 48 màn (13 màn GSD + 35 mã mới hoặc target_view), đặc tả từng màn với bảng thao tác sinh từ `screen_actions.json`, 17 luồng người dùng có ngân sách chạm, hệ thống thiết kế (token đã đo tương phản, 26 thành phần), bảng đủ 50 mã lỗi kèm việc kế tiếp, checklist trợ năng và duyệt thiết kế, 19 wireframe 1920 × 1080.
+- Là bản thiết kế trước khi dựng; chưa dựng gì trong Unity và chưa đổi `ui_screens.json`.
+
+## 2026-12-06 — Bổ sung đợt 2
+- Đặc tả chi tiết cho bản phát hành đầu: [D13 chi tiết](01-Gameplay/D13-Combat-Detail.md) (engine trận 10 bước/giây, số học xác định, công thức sát thương, chọn mục tiêu, nhật ký phát lại), [D20 chi tiết](01-Gameplay/D20-Progression-Detail.md) (trigger, nhiệm vụ, codex, sự kiện, hộp thư), [D23 chi tiết](03-Tech/D23-Server-Detail.md) (schema, endpoint, scheduler, hồ sơ `vn`, xóa tài khoản, sao lưu).
+- README: thứ tự ưu tiên tài liệu và bảng nguồn đúng theo chủ đề.
+- Bản nháp chính sách quyền riêng tư và điều khoản sử dụng.
+- Đồng bộ art bible, cốt truyện, tóm tắt một trang với GCD 1.2/1.3 (hồ sơ loài, profile `release_candidate`).
+- `GameData/check-all.mjs` và CI kiểm tra GameData, liên kết Markdown.
+
+## 2026-12-06 — Bổ sung các phần ngoài gameplay (đề xuất)
+- 00-Product: tóm tắt một trang, người chơi mục tiêu và đối thủ, bảng thuật ngữ.
+- 02-World-Art-Audio: cốt truyện và thế giới (6 dòng cổ, NPC, giọng văn), art bible.
+- 03-Tech: KPI và analytics, chống gian lận và chế tài.
+- 04-Business-LiveOps: nguyên tắc kiếm tiền, LiveOps, kế hoạch phát hành, pháp lý và tuân thủ (Nghị định 147/2024, Luật 91/2025, Google Play), hỗ trợ và cộng đồng, bản địa hóa.
+- 05-Production: kế hoạch sản xuất, bảng rủi ro, kế hoạch playtest.
+- Tất cả ở trạng thái đề xuất, không đổi luật gameplay đã chốt; pháp lý cần luật sư xác nhận.
+
+## 2026-12-06 — Consistency 1.3
+- Đồng bộ GDD/GCD/GSD/GBD theo yêu cầu giải quyết 15 điểm đã xác định: xúc tác tăng trưởng, điều kiện E2/E3/EX, 52 công nghệ, hàng chờ, feature gates, phần thưởng và UI.
+- Chi tiết và giới hạn: [Consistency Audit](../GCD-1.0/CONSISTENCY-1.3.md). Đây là thiết kế baseline, không triển khai Unity/Supabase hay production.
+
+## 2026-12-06 — Sắp xếp lại cấu trúc thư mục
+- Thêm 00-Product, 02-World-Art-Audio, 03-Tech, 04-Business-LiveOps, 05-Production, mỗi thư mục có README liệt kê tài liệu đã có và còn thiếu.
+- Chuyển DIR-2026-12-06 sang 00-Product; D22 sang 02-World-Art-Audio; D21 (3 file) và D23 sang 03-Tech. Không đổi nội dung, chỉ sửa liên kết; NUMBERS_BASELINE sinh lại giống hệt.
+
+## 2026-12-06 — Dữ liệu UX/UI và hiệu năng dạng JSON
+- Thêm GameData/GCD-1.0/ux_specs.json (47 thông số, 8 ngân sách số chạm), perf_budgets.json (3 hạng máy, 3 hồ sơ mạng netem, chuẩn bị lab, 6 sự kiện telemetry), measurements.json (31 phép đo M-01–M-22, M-30–M-38) và validate-ux.mjs kiểm tra chéo. Nhóm C31–C33 trong Docs/GCD-1.0/README.md.
+
+## 2026-12-06 — Phương pháp đo UX/UI và hiệu suất
+- Thêm [03-Tech/D21-Interface-Measurement.md](03-Tech/D21-Interface-Measurement.md): 22 phép đo lab (M-01–M-22) và 9 chỉ số sau phát hành (M-30–M-38), mỗi mục có định nghĩa, công cụ (Unity FrameTimingManager/ProfilerRecorder, adb am start -W, Perfetto, Thermal API, BatteryManager, tc netem, camera 240 fps), cỡ mẫu, điều kiện máy và ngưỡng đạt; lớp telemetry đo; ma trận thiết bị và lịch đo.
+- D21-Interface-Detail: phản hồi chạm, nhiệt, pin, RAM viết lại thành ngưỡng đo được, dẫn tới mã M-xx.
+
+## 2026-12-06 — Thông số UX/UI và hiệu suất (D21 chi tiết)
+- Thêm [03-Tech/D21-Interface-Detail.md](03-Tech/D21-Interface-Detail.md): bố cục HUD theo vùng ngón cái, nút "Việc cần làm", vùng chạm 48/64 dp, chữ và font tiếng Việt, tương phản 4,5:1/3:1/7:1, thời gian phản hồi 0,1/1/10 giây, số chạm thao tác lõi, hạng thiết bị, ngân sách khung hình/RAM/khởi động/mạng, ngưỡng Android vitals, trợ năng, ma trận kiểm thử. Mỗi số ghi nguồn [Nền tảng]/[Nghiên cứu]/[Đề xuất].
+- Đổi D21.28 theo DIR.01 (màn phát lại, không lệnh trong trận) và D21.40 (48 dp + 8 dp, nút chính 64 dp).
+
+## 2026-12-06 — Vòng 2: xử lý hệ quả nhịp 6 tháng
+- DIR.09: mỗi cấp công trình (từ cấp 2) gồm 2 bậc, giá mỗi bậc 55% cấp cũ, thời gian `max(cũ, 8% thời gian nâng nhà chính)`; thợ bận khoảng 70–80% mỗi cửa sổ.
+- DIR.10: giá nhà chính từ cấp 11 gắn với thu nhập cửa sổ (`α = 0,55` từ cấp 14); phần dư cuối game giảm từ khoảng 5× xuống khoảng 1× ngưỡng bảo vệ trước nghiên cứu. Mở rộng đảo giữ công thức cũ.
+- DIR.11: kim cương chỉ xong ngay khi còn ≤ 48 giờ.
+- DIR.12: Tháp Thử thách PvE lặp vô hạn, trần 5 trận thưởng/ngày.
+- Bảng số liệu gốc thêm §9 kiểm tra nhịp; cập nhật D03/D04/D11 chi tiết, D13, MASTER. Sửa D03.25 cho khớp D14.35. Đổi D03.25, D04.28, D24.11 sang "Định hướng 2026-12-06".
+
 ## 2026-12-06 — Định hướng sản phẩm (8 câu trắc nghiệm)
-- Thêm [01-Gameplay/DIR-2026-12-06-Direction.md](01-Gameplay/DIR-2026-12-06-Direction.md), ưu tiên cao nhất khi mâu thuẫn. Người dùng chọn: 1A chiến đấu tính trọn một lần gọi, 2B giữ PvP cướp phần vượt, 3A phiên 5–10 phút, 4A bản đầu P0 + P1 cộng chuỗi PvE đơn giản (chọn thêm qua thẻ quyết định), 5C nhà chính 25 sau 6 tháng trở lên, 6A tối đa 3 nguyên tố, 7C kiếm tiền quyết định sau, 8B Supabase Pro khoảng 25 USD/tháng từ beta.
+- Thêm [00-Product/DIR-2026-12-06-Direction.md](00-Product/DIR-2026-12-06-Direction.md), ưu tiên cao nhất khi mâu thuẫn. Người dùng chọn: 1A chiến đấu tính trọn một lần gọi, 2B giữ PvP cướp phần vượt, 3A phiên 5–10 phút, 4A bản đầu P0 + P1 cộng chuỗi PvE đơn giản (chọn thêm qua thẻ quyết định), 5C nhà chính 25 sau 6 tháng trở lên, 6A tối đa 3 nguyên tố, 7C kiếm tiền quyết định sau, 8B Supabase Pro khoảng 25 USD/tháng từ beta.
 - Đổi 21 hàng truy vết sang "Tùy chỉnh … Định hướng 2026-12-06": D01.35, D09.05/21/37, D13.11/12/14/18/19/35/39/40/45/47/48, D23.01/28, D24.02/12/42/46. Tổng số mục giữ 1.150.
 - Bảng số liệu gốc: thời gian nâng nhà chính 5 phút → 30 ngày, tổng khoảng 180 ngày (trước khoảng 17 ngày). Giá không đổi; cần simulator kiểm tra sink.
 - Cập nhật MASTER_GDD (§0 mới), README, D04/D05/D07/D09/D11 chi tiết, D13, D23, D24 theo các định hướng trên.

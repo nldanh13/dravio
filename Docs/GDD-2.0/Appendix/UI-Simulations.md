@@ -29,6 +29,6 @@ Sơ đồ Mermaid trong các đặc tả bổ sung luồng tân thủ, xây dự
 - [D15](../01-Gameplay/D15-WorldMap.md): map nhẹ theo chunk, ETA, cargo, điểm tài nguyên.
 - [D16](../01-Gameplay/D16-Alliance.md) / [D17](../01-Gameplay/D17-Trade.md): thành viên, trợ giúp, chợ, receipt, hợp đồng lai.
 - [D18](../01-Gameplay/D18-IslandSkin.md) / [D19](../01-Gameplay/D19-Items.md): gallery, preview, túi đồ, gear.
-- [D20](../01-Gameplay/D20-Progression.md) / [D21](../01-Gameplay/D21-Interface.md): điều hướng, UI hierarchy, trạng thái, accessibility, tiêu chí thao tác.
+- [D20](../01-Gameplay/D20-Progression.md) / [D21](../03-Tech/D21-Interface.md): điều hướng, UI hierarchy, trạng thái, accessibility, tiêu chí thao tác.
 
 Đây là đặc tả UI, chưa tạo asset Unity hoặc mockup tương tác mới cho toàn bộ nhóm. Các mockup lịch sử không phải nguồn luật ưu tiên khi khác đặc tả. Backlog P0–P4 trong D24.

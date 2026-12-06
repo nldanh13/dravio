@@ -1,0 +1,269 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "a532006f426ad016d28795e5af89345befe9fc6d",
+ "data": [
+  {
+   "id": "T16_01",
+   "screen": "tournament",
+   "endpoint": "tournament.register",
+   "feature": "P3",
+   "flag": "tournaments",
+   "params": [
+    "season_instance_id",
+    "consent_finals"
+   ],
+   "errors": [
+    "FEATURE_LOCKED",
+    "REGION_LOCKED",
+    "NOT_READY"
+   ],
+   "mode": "mutation",
+   "confirmation": true,
+   "request_id_required": true,
+   "authoritative": true,
+   "status": "design_only"
+  },
+  {
+   "id": "T16_02",
+   "screen": "tournament_lineup",
+   "endpoint": "tournament.snapshot",
+   "feature": "P3",
+   "flag": "tournaments",
+   "params": [
+    "season_instance_id",
+    "dragon_ids",
+    "tactics",
+    "revision"
+   ],
+   "errors": [
+    "BUSY",
+    "NOT_READY",
+    "PREVIEW_EXPIRED"
+   ],
+   "mode": "mutation",
+   "confirmation": true,
+   "request_id_required": true,
+   "authoritative": true,
+   "status": "design_only"
+  },
+  {
+   "id": "T16_03",
+   "screen": "tournament",
+   "endpoint": "tournament.challenge",
+   "feature": "P3",
+   "flag": "tournaments",
+   "params": [
+    "season_instance_id",
+    "snapshot_revision"
+   ],
+   "errors": [
+    "RAID_CAP",
+    "NOT_READY",
+    "FEATURE_LOCKED"
+   ],
+   "mode": "mutation",
+   "confirmation": true,
+   "request_id_required": true,
+   "authoritative": true,
+   "status": "design_only"
+  },
+  {
+   "id": "T16_04",
+   "screen": "tournament",
+   "endpoint": "tournament.withdraw",
+   "feature": "P3",
+   "flag": "tournaments",
+   "params": [
+    "season_instance_id"
+   ],
+   "errors": [
+    "NOT_READY"
+   ],
+   "mode": "mutation",
+   "confirmation": true,
+   "request_id_required": true,
+   "authoritative": true,
+   "status": "design_only"
+  },
+  {
+   "id": "T16_05",
+   "screen": "tournament",
+   "endpoint": "tournament.claim",
+   "feature": "P3",
+   "flag": "tournaments",
+   "params": [
+    "season_instance_id",
+    "reward_id"
+   ],
+   "errors": [
+    "ALREADY_CLAIMED"
+   ],
+   "mode": "mutation",
+   "confirmation": true,
+   "request_id_required": true,
+   "authoritative": true,
+   "status": "design_only"
+  },
+  {
+   "id": "C16_01",
+   "screen": "dragon_profile",
+   "endpoint": "treatment.preview",
+   "feature": "P1",
+   "flag": "paid_treatment",
+   "params": [
+    "dragon_id",
+    "requested_points"
+   ],
+   "errors": [
+    "NOT_READY",
+    "BUSY"
+   ],
+   "mode": "preview",
+   "confirmation": false,
+   "request_id_required": false,
+   "authoritative": true,
+   "status": "design_only"
+  },
+  {
+   "id": "C16_02",
+   "screen": "dragon_profile",
+   "endpoint": "treatment.commit",
+   "feature": "P1",
+   "flag": "paid_treatment",
+   "params": [
+    "dragon_id",
+    "preview_id"
+   ],
+   "errors": [
+    "INSUFFICIENT",
+    "PREVIEW_EXPIRED",
+    "BUSY",
+    "NOT_READY"
+   ],
+   "mode": "mutation",
+   "confirmation": true,
+   "request_id_required": true,
+   "authoritative": true,
+   "status": "design_only"
+  },
+  {
+   "id": "C16_03",
+   "screen": "skills",
+   "endpoint": "skill.upgrade_preview",
+   "feature": "P1",
+   "flag": "skill_training_fee",
+   "params": [
+    "dragon_id",
+    "skill_id"
+   ],
+   "errors": [
+    "INSUFFICIENT",
+    "NOT_READY"
+   ],
+   "mode": "preview",
+   "confirmation": false,
+   "request_id_required": false,
+   "authoritative": true,
+   "status": "design_only"
+  },
+  {
+   "id": "L16_01",
+   "screen": "landmark_gallery",
+   "endpoint": "landmark.preview",
+   "feature": "P4",
+   "flag": "landmark_projects",
+   "params": [
+    "project_id",
+    "rank"
+   ],
+   "errors": [
+    "NOT_READY",
+    "BUSY"
+   ],
+   "mode": "preview",
+   "confirmation": false,
+   "request_id_required": false,
+   "authoritative": true,
+   "status": "design_only"
+  },
+  {
+   "id": "L16_02",
+   "screen": "landmark_gallery",
+   "endpoint": "landmark.start",
+   "feature": "P4",
+   "flag": "landmark_projects",
+   "params": [
+    "preview_id"
+   ],
+   "errors": [
+    "INSUFFICIENT",
+    "PREVIEW_EXPIRED",
+    "BUSY"
+   ],
+   "mode": "mutation",
+   "confirmation": true,
+   "request_id_required": true,
+   "authoritative": true,
+   "status": "design_only"
+  },
+  {
+   "id": "L16_03",
+   "screen": "landmark_gallery",
+   "endpoint": "landmark.cancel",
+   "feature": "P4",
+   "flag": "landmark_projects",
+   "params": [
+    "job_id"
+   ],
+   "errors": [
+    "NOT_READY"
+   ],
+   "mode": "mutation",
+   "confirmation": true,
+   "request_id_required": true,
+   "authoritative": true,
+   "status": "design_only"
+  },
+  {
+   "id": "L16_04",
+   "screen": "codex",
+   "endpoint": "archive.preview",
+   "feature": "P4",
+   "flag": "archive_commissions",
+   "params": [
+    "commission_id",
+    "target_id"
+   ],
+   "errors": [
+    "NOT_READY",
+    "ALREADY_CLAIMED"
+   ],
+   "mode": "preview",
+   "confirmation": false,
+   "request_id_required": false,
+   "authoritative": true,
+   "status": "design_only"
+  },
+  {
+   "id": "L16_05",
+   "screen": "codex",
+   "endpoint": "archive.commit",
+   "feature": "P4",
+   "flag": "archive_commissions",
+   "params": [
+    "preview_id"
+   ],
+   "errors": [
+    "INSUFFICIENT",
+    "PREVIEW_EXPIRED",
+    "ALREADY_CLAIMED"
+   ],
+   "mode": "mutation",
+   "confirmation": true,
+   "request_id_required": true,
+   "authoritative": true,
+   "status": "design_only"
+  }
+ ]
+}

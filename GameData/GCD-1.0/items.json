@@ -1,0 +1,1455 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "ITM_001",
+   "name_vi": "Sách kỹ năng",
+   "kind": "skill_book",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_001:first_win",
+    "PVE_002:first_win",
+    "PVE_003:first_win",
+    "PVE_004:first_win",
+    "PVE_005:first_win",
+    "PVE_006:first_win",
+    "PVE_007:first_win",
+    "PVE_008:first_win",
+    "PVE_009:first_win",
+    "PVE_010:first_win",
+    "PVE_011:first_win",
+    "PVE_012:first_win",
+    "PVE_013:first_win",
+    "PVE_014:first_win",
+    "PVE_015:first_win",
+    "PVE_016:first_win",
+    "PVE_017:first_win",
+    "PVE_018:first_win",
+    "PVE_019:first_win",
+    "PVE_020:first_win",
+    "DAILY:claim_all",
+    "WEEKLY:WKL_05",
+    "WEEKLY_PVE_BOOKS",
+    "QST_013",
+    "QST_016",
+    "QST_019",
+    "QST_023",
+    "QST_026",
+    "QST_029",
+    "QST_033",
+    "QST_036",
+    "QST_039",
+    "QST_043",
+    "QST_046",
+    "QST_049",
+    "QST_053",
+    "QST_056",
+    "QST_059",
+    "QST_063",
+    "QST_066",
+    "QST_069",
+    "QST_073",
+    "QST_076",
+    "QST_079",
+    "QST_083",
+    "QST_086",
+    "QST_089",
+    "QST_093",
+    "QST_096",
+    "QST_099",
+    "STQ_005",
+    "STQ_010",
+    "STQ_015",
+    "STQ_020",
+    "STQ_025",
+    "EVT_HARVEST:60",
+    "ALB_001:personal_milestones:5000"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_002",
+   "name_vi": "Tăng tốc 1 phút",
+   "kind": "speedup",
+   "value": 60,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "WEEKLY_MATERIALS"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_003",
+   "name_vi": "Tăng tốc 5 phút",
+   "kind": "speedup",
+   "value": 300,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "WEEKLY:WKL_01",
+    "WEEKLY_MATERIALS"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_004",
+   "name_vi": "Tăng tốc 15 phút",
+   "kind": "speedup",
+   "value": 900,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "WEEKLY_MATERIALS"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_005",
+   "name_vi": "Tăng tốc 60 phút",
+   "kind": "speedup",
+   "value": 3600,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "WEEKLY_MATERIALS"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_006",
+   "name_vi": "Mảnh Tinh hoa",
+   "kind": "evolution_fragment",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_010:first_win",
+    "PVE_011:first_win",
+    "PVE_012:first_win",
+    "PVE_013:first_win",
+    "PVE_014:first_win",
+    "PVE_015:first_win",
+    "PVE_016:first_win",
+    "PVE_017:first_win",
+    "PVE_018:first_win",
+    "PVE_019:first_win",
+    "PVE_020:first_win",
+    "WEEKLY:WKL_03",
+    "TOWER",
+    "WEEKLY_MATERIALS",
+    "EVOLUTION_CODEX:E1",
+    "EVOLUTION_CODEX:E2",
+    "EVOLUTION_CODEX:E3",
+    "EVOLUTION_CODEX:EX",
+    "ACH_001",
+    "ACH_002",
+    "ACH_003",
+    "ACH_004",
+    "ACH_005",
+    "ACH_006",
+    "ACH_007",
+    "ACH_008",
+    "ACH_009",
+    "ACH_011",
+    "ACH_012",
+    "ACH_013",
+    "ACH_014",
+    "ACH_015",
+    "ACH_016",
+    "ACH_017",
+    "ACH_018",
+    "ACH_019",
+    "ACH_021",
+    "ACH_022",
+    "ACH_023",
+    "ACH_024",
+    "ACH_025",
+    "ACH_026",
+    "ACH_027",
+    "ACH_028",
+    "ACH_029",
+    "ACH_031",
+    "ACH_032",
+    "ACH_033",
+    "ACH_034",
+    "ACH_035",
+    "ACH_036",
+    "ACH_037",
+    "ACH_038",
+    "ACH_039",
+    "ACH_041",
+    "ACH_042",
+    "ACH_043",
+    "ACH_044",
+    "ACH_045",
+    "ACH_046",
+    "ACH_047",
+    "ACH_048",
+    "ACH_049",
+    "EVT_CARE:50",
+    "ALB_001:personal_milestones:20000",
+    "ALB_001:group_milestones:300000"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_007",
+   "name_vi": "Tinh hoa tiến hóa",
+   "kind": "evolution_essence",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "EVOLUTION_MILESTONES",
+    "REC_001"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_008",
+   "name_vi": "Vảy cổ",
+   "kind": "material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_015:first_win",
+    "PVE_020:first_win",
+    "PVE_DAILY_SCALE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_009",
+   "name_vi": "Đá hoàn nguyên",
+   "kind": "evolution_reset",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "ACH_010",
+    "ACH_020",
+    "ACH_030",
+    "ACH_040",
+    "ACH_050"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_010",
+   "name_vi": "Quặng thô",
+   "kind": "material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_001:repeat_win",
+    "PVE_005:repeat_win",
+    "PVE_009:repeat_win",
+    "PVE_013:repeat_win",
+    "PVE_017:repeat_win"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_011",
+   "name_vi": "Sợi bền",
+   "kind": "material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_002:repeat_win",
+    "PVE_006:repeat_win",
+    "PVE_010:repeat_win",
+    "PVE_014:repeat_win",
+    "PVE_018:repeat_win"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_012",
+   "name_vi": "Da mềm",
+   "kind": "material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_003:repeat_win",
+    "PVE_007:repeat_win",
+    "PVE_011:repeat_win",
+    "PVE_015:repeat_win",
+    "PVE_019:repeat_win"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_013",
+   "name_vi": "Vảy mỏng",
+   "kind": "material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_004:repeat_win",
+    "PVE_008:repeat_win",
+    "PVE_012:repeat_win",
+    "PVE_016:repeat_win",
+    "PVE_020:repeat_win"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_014",
+   "name_vi": "Ngọc công",
+   "kind": "socket_atk",
+   "value": 3,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "P2_WEEKLY_CRAFT"
+   ],
+   "sellable": false,
+   "effect": {
+    "stat": "atk",
+    "percent": 3,
+    "applies_to": "equipped_dragon",
+    "stack_rule": "sum_then_cap",
+    "return_on_unsocket": true
+   }
+  },
+  {
+   "id": "ITM_015",
+   "name_vi": "Ngọc thủ",
+   "kind": "socket_def",
+   "value": 3,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "P2_WEEKLY_CRAFT"
+   ],
+   "sellable": false,
+   "effect": {
+    "stat": "def",
+    "percent": 3,
+    "applies_to": "equipped_dragon",
+    "stack_rule": "sum_then_cap",
+    "return_on_unsocket": true
+   }
+  },
+  {
+   "id": "ITM_016",
+   "name_vi": "Ngọc sinh lực",
+   "kind": "socket_hp",
+   "value": 3,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "P2_WEEKLY_CRAFT"
+   ],
+   "sellable": false,
+   "effect": {
+    "stat": "hp",
+    "percent": 3,
+    "applies_to": "equipped_dragon",
+    "stack_rule": "sum_then_cap",
+    "return_on_unsocket": true
+   }
+  },
+  {
+   "id": "ITM_017",
+   "name_vi": "Bản vẽ chế tạo nâng cao",
+   "kind": "blueprint",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "P2_BLUEPRINT"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_018",
+   "name_vi": "Bụi tinh thể",
+   "kind": "material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "P2_WEEKLY_CRAFT"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_019",
+   "name_vi": "Đá mài",
+   "kind": "material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "P2_WEEKLY_CRAFT"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_020",
+   "name_vi": "Huy hiệu đảo",
+   "kind": "cosmetic",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "ISLAND_BADGE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_021",
+   "name_vi": "Cuộn Hơi thở rực",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_001",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_001:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_022",
+   "name_vi": "Cuộn Vảy cứng",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_002",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_002:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_023",
+   "name_vi": "Cuộn Tiếng gầm",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_003",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_003:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_024",
+   "name_vi": "Cuộn Nhựa sống",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_004",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_004:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_025",
+   "name_vi": "Cuộn Phản đòn",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_005",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_005:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_026",
+   "name_vi": "Cuộn Cần mẫn",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_006",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_006:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_027",
+   "name_vi": "Cuộn Tay thợ",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_007",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_007:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_028",
+   "name_vi": "Cuộn Lưng rộng",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_008",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "PVE_008:ITM_028",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_029",
+   "name_vi": "Cuộn Cắn chính xác",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_009",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_009:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_030",
+   "name_vi": "Cuộn Vồ nhanh",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_010",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_010:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_031",
+   "name_vi": "Cuộn Quật đuôi",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_011",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_011:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_032",
+   "name_vi": "Cuộn Móng xé",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_012",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_012:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_033",
+   "name_vi": "Cuộn Đâm sừng",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_013",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_013:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_034",
+   "name_vi": "Cuộn Lao tới",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_014",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_014:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_035",
+   "name_vi": "Cuộn Nanh xoáy",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_015",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_015:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_036",
+   "name_vi": "Cuộn Cú bổ",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_016",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_016:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_037",
+   "name_vi": "Cuộn Sóng xung kích",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_017",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_017:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_038",
+   "name_vi": "Cuộn Đập đất",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_018",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_018:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_039",
+   "name_vi": "Cuộn Quét cánh",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_019",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_019:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_040",
+   "name_vi": "Cuộn Vòng xoáy",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_020",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_020:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_041",
+   "name_vi": "Cuộn Hất đuôi",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_021",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_001:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_042",
+   "name_vi": "Cuộn Vũ điệu móng",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_022",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_002:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_043",
+   "name_vi": "Cuộn Che chắn",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_023",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_003:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_044",
+   "name_vi": "Cuộn Giáp đồng đội",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_024",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_004:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_045",
+   "name_vi": "Cuộn Chắn đường",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_025",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_005:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_046",
+   "name_vi": "Cuộn Bảo hộ",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_026",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_006:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_047",
+   "name_vi": "Cuộn Phòng tuyến",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_027",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_007:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_048",
+   "name_vi": "Cuộn Vệ sĩ",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_028",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_008:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_049",
+   "name_vi": "Cuộn Chữa lành",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_029",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_009:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_050",
+   "name_vi": "Cuộn Hơi thở dịu",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_030",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_010:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_051",
+   "name_vi": "Cuộn Hồi sức",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_031",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_011:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_052",
+   "name_vi": "Cuộn Chia sẻ sinh lực",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_032",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_012:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_053",
+   "name_vi": "Cuộn Bàn tay lành",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_033",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_013:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_054",
+   "name_vi": "Cuộn Tịnh dưỡng",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_034",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_014:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_055",
+   "name_vi": "Cuộn Bước vững",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_035",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_015:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_056",
+   "name_vi": "Cuộn Bản năng né",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_036",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_016:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_057",
+   "name_vi": "Cuộn Tập trung",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_037",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_017:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_058",
+   "name_vi": "Cuộn Móng sắc",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_038",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_018:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_059",
+   "name_vi": "Cuộn Nhịp nhanh",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_039",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_019:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_060",
+   "name_vi": "Cuộn Kiên cường",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_040",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_020:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_061",
+   "name_vi": "Cuộn Hộ thân",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_041",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_001:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_062",
+   "name_vi": "Cuộn Bền bỉ",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_042",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_002:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_063",
+   "name_vi": "Cuộn Nhặt nhanh",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_043",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "PVE_003:ITM_063",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_064",
+   "name_vi": "Cuộn Khai thác tinh",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_044",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "PVE_004:ITM_064",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_065",
+   "name_vi": "Cuộn Vận tải giỏi",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_045",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "PVE_005:ITM_065",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_066",
+   "name_vi": "Cuộn Thu gom",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_046",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "PVE_006:ITM_066",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_067",
+   "name_vi": "Cuộn Thợ khéo",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_047",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_007:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_068",
+   "name_vi": "Cuộn Chuyên chở",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_048",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "PVE_008:ITM_068",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_069",
+   "name_vi": "Cuộn Tinh mắt",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_049",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "PVE_009:ITM_069",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_070",
+   "name_vi": "Cuộn Đi đường tắt",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_050",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P2",
+   "sources": [
+    "PVE_010:ITM_070",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_071",
+   "name_vi": "Cuộn Gầm cảnh cáo",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_051",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_011:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_072",
+   "name_vi": "Cuộn Đẩy lui",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_052",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_012:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_073",
+   "name_vi": "Cuộn Cản bước",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_053",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_013:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_074",
+   "name_vi": "Cuộn Gây nhiễu",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_054",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_014:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_075",
+   "name_vi": "Cuộn Dồn ép",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_055",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_015:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_076",
+   "name_vi": "Cuộn Mất nhịp",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_056",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_016:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_077",
+   "name_vi": "Cuộn Hỗ trợ tiến công",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_057",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_017:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_078",
+   "name_vi": "Cuộn Thủ thế tập thể",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_058",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_018:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_079",
+   "name_vi": "Cuộn Khích lệ",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_059",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_019:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_080",
+   "name_vi": "Cuộn Hợp lực",
+   "kind": "skill_scroll",
+   "learn_skill_id": "SKL_060",
+   "quantity_consumed": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sources": [
+    "PVE_020:first_win",
+    "WEEKLY_SCROLL_CHOICE"
+   ],
+   "sellable": false
+  },
+  {
+   "id": "ITM_081",
+   "name_vi": "Ấn cổ Lâm long",
+   "kind": "evolution_branch_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "FAMILY_RELIC_1"
+   ]
+  },
+  {
+   "id": "ITM_082",
+   "name_vi": "Ấn cổ Dực long",
+   "kind": "evolution_branch_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "FAMILY_RELIC_2"
+   ]
+  },
+  {
+   "id": "ITM_083",
+   "name_vi": "Ấn cổ Thạch long",
+   "kind": "evolution_branch_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "FAMILY_RELIC_3"
+   ]
+  },
+  {
+   "id": "ITM_084",
+   "name_vi": "Ấn cổ Xà long",
+   "kind": "evolution_branch_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "FAMILY_RELIC_4"
+   ]
+  },
+  {
+   "id": "ITM_085",
+   "name_vi": "Ấn cổ Vũ long",
+   "kind": "evolution_branch_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "FAMILY_RELIC_5"
+   ]
+  },
+  {
+   "id": "ITM_086",
+   "name_vi": "Ấn cổ Hải long",
+   "kind": "evolution_branch_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "FAMILY_RELIC_6"
+   ]
+  },
+  {
+   "id": "ITM_087",
+   "name_vi": "Xúc tác tăng trưởng",
+   "kind": "growth_speedup",
+   "value": 1800,
+   "unit": "seconds",
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "WEEKLY_MATERIALS",
+    "EVT_CARE:15"
+   ],
+   "consumption": {
+    "target": "growing_dragon",
+    "reduce_remaining_base_seconds": 1800,
+    "total_stage_reduction_max_fraction": 0.5,
+    "cannot_skip_stage": true,
+    "changes_hunger": false,
+    "changes_xp": false,
+    "never_auto_feed": true,
+    "catalyst_stage_reduction_max_fraction": 0.25,
+    "no_effect_no_consume": true
+   }
+  },
+  {
+   "id": "ITM_088",
+   "name_vi": "Đá cường hóa",
+   "kind": "enhance_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "PVE_004:repeat_win",
+    "PVE_008:repeat_win",
+    "PVE_012:repeat_win",
+    "PVE_016:repeat_win",
+    "PVE_020:repeat_win",
+    "WEEKLY_ENHANCE"
+   ]
+  }
+ ]
+}

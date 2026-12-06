@@ -1,53 +1,116 @@
-# Dravio — GCD 1.0 (baseline nội dung)
+# GCD 1.0 — baseline nội dung Dravio
 
-**2026-12-06.** Catalog chi tiết do trợ lý chọn theo ủy quyền làm toàn bộ, chưa playtest. Không sửa GDD 2.0; khi mâu thuẫn, [DIR 06/12](../GDD-2.0/01-Gameplay/DIR-2026-12-06-Direction.md) và luật GDD thắng. [Bảng số liệu](../GDD-2.0/Appendix/NUMBERS_BASELINE.md) là chuẩn các công thức đã có. Mọi record JSON có ID ổn định, version 1.0.0-baseline; không dùng tên dịch làm khóa. Đây là dữ liệu thiết kế, chưa migration hoặc adapter Unity.
+Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`. GDD và các DIR đã chốt ưu tiên tuyệt đối. Đây là bản đề xuất có số liệu, **không phải cấu hình production hoặc cân bằng đã xác nhận**. Bản GCD ban đầu không sửa GDD; Consistency 1.3 đồng bộ các luật liên quan. Không sửa Unity, schema Supabase. P2–P4 tắt khi phát hành P1; DIR.09–12 là đề xuất cần xác nhận riêng. Mọi ID nội dung ổn định, tên tiếng Việt không dùng làm khóa; JSON có đơn vị trong tên trường, giá số nguyên, server quyết định thưởng.
 
-## Đọc theo nhóm
-- [Gen, lai, rồng và tiến hóa](GENETICS.md) — C01–C06
-- [Catalog gameplay](CATALOGS.md) — C07–C21, C23–C26
-- [Tân thủ](TUTORIAL.md) — C22
-- [UI, art, audio](PRODUCTION.md) — C27–C29
-- [Quy ước tích hợp](IMPLEMENTATION.md), [kiểm tra cấu trúc và cân bằng](VALIDATION.md) — C30
+## 33 nhóm
 
-| Catalog | Tệp | Số bản ghi |
-|---|---|---:|
-| families | [JSON](../../GameData/families.json) | 6 |
-| dragons | [JSON](../../GameData/dragons.json) | 30 |
-| evolutions | [JSON](../../GameData/evolutions.json) | 216 |
-| skills | [JSON](../../GameData/skills.json) | 62 |
-| items | [JSON](../../GameData/items.json) | 84 |
-| buildings | [JSON](../../GameData/buildings.json) | 15 |
-| equipment | [JSON](../../GameData/equipment.json) | 40 |
-| recipes | [JSON](../../GameData/recipes.json) | 41 |
-| elements | [JSON](../../GameData/elements.json) | 9 |
-| statuses | [JSON](../../GameData/statuses.json) | 9 |
-| enemies | [JSON](../../GameData/enemies.json) | 20 |
-| bosses | [JSON](../../GameData/bosses.json) | 5 |
-| pve | [JSON](../../GameData/pve.json) | 20 |
-| quests | [JSON](../../GameData/quests.json) | 161 |
-| achievements | [JSON](../../GameData/achievements.json) | 50 |
-| decorations | [JSON](../../GameData/decorations.json) | 30 |
-| island_skins | [JSON](../../GameData/island_skins.json) | 5 |
-| resources | [JSON](../../GameData/resources.json) | 6 |
-| gene_loci | [JSON](../../GameData/gene_loci.json) | 23 |
-| founder_genomes | [JSON](../../GameData/founder_genomes.json) | 30 |
-| breeding_pairs | [JSON](../../GameData/breeding_pairs.json) | 90 |
-| genetic_rules | [JSON](../../GameData/genetic_rules.json) | 1 |
-| upgrade_rules | [JSON](../../GameData/upgrade_rules.json) | 2 |
-| loot_tables | [JSON](../../GameData/loot_tables.json) | 40 |
-| building_specializations | [JSON](../../GameData/building_specializations.json) | 16 |
-| research | [JSON](../../GameData/research.json) | 49 |
-| regions | [JSON](../../GameData/regions.json) | 4 |
-| world_nodes | [JSON](../../GameData/world_nodes.json) | 37 |
-| world_pois | [JSON](../../GameData/world_pois.json) | 4 |
-| world_routes | [JSON](../../GameData/world_routes.json) | 41 |
-| ui_screens | [JSON](../../GameData/ui_screens.json) | 30 |
-| art_assets | [JSON](../../GameData/art_assets.json) | 423 |
-| audio_assets | [JSON](../../GameData/audio_assets.json) | 57 |
-| titles | [JSON](../../GameData/titles.json) | 50 |
-| cosmetics | [JSON](../../GameData/cosmetics.json) | 10 |
-| weekly_rewards | [JSON](../../GameData/weekly_rewards.json) | 6 |
-| combat_rules | [JSON](../../GameData/combat_rules.json) | 2 |
-| balance_projection | [JSON](../../GameData/balance_projection.json) | 25 |
+| ID | Nhóm | Catalog | Số bản ghi |
+|---|---|---|---|
+| C01 | Họ và loài rồng | [families](../../GameData/GCD-1.0/families.json), [dragons](../../GameData/GCD-1.0/dragons.json) | 6 / 30 |
+| C02 | Hình thái giải phẫu | [families](../../GameData/GCD-1.0/families.json), [dragons](../../GameData/GCD-1.0/dragons.json), [art_assets](../../GameData/GCD-1.0/art_assets.json) | 6 / 30 / 312 |
+| C03 | Chỉ số rồng | [dragons](../../GameData/GCD-1.0/dragons.json), [progression_rules](../../GameData/GCD-1.0/progression_rules.json) | 30 / config |
+| C04 | Genome allele | [genetics](../../GameData/GCD-1.0/genetics.json) | 23 |
+| C05 | Lai tạo | [breeding](../../GameData/GCD-1.0/breeding.json) | 90 |
+| C06 | Tiến hóa | [evolutions](../../GameData/GCD-1.0/evolutions.json) | 210 |
+| C07 | Nguyên tố | [elements](../../GameData/GCD-1.0/elements.json), [statuses](../../GameData/GCD-1.0/statuses.json) | 9 / 9 |
+| C08 | Kỹ năng | [skills](../../GameData/GCD-1.0/skills.json) | 60 |
+| C09 | Công trình | [buildings](../../GameData/GCD-1.0/buildings.json) | 17 |
+| C10 | Từng cấp | [hq_levels](../../GameData/GCD-1.0/hq_levels.json), [building_levels](../../GameData/GCD-1.0/building_levels.json) | 25 / 376 |
+| C11 | Chuyên môn | [specializations](../../GameData/GCD-1.0/specializations.json) | 16 |
+| C12 | Tài nguyên | [resources](../../GameData/GCD-1.0/resources.json) | 6 |
+| C13 | Vật phẩm | [items](../../GameData/GCD-1.0/items.json) | 88 |
+| C14 | Trang bị | [equipment](../../GameData/GCD-1.0/equipment.json) | 49 |
+| C15 | Chế tạo | [recipes](../../GameData/GCD-1.0/recipes.json) | 41 |
+| C16 | Nghiên cứu | [research](../../GameData/GCD-1.0/research.json) | 52 |
+| C17 | Hiệu ứng chiến đấu | [statuses](../../GameData/GCD-1.0/statuses.json), [combat_rules](../../GameData/GCD-1.0/combat_rules.json) | 9 / config |
+| C18 | Kẻ địch | [enemies](../../GameData/GCD-1.0/enemies.json) | 25 |
+| C19 | Boss | [enemies](../../GameData/GCD-1.0/enemies.json) | 25 |
+| C20 | PvE | [pve_stages](../../GameData/GCD-1.0/pve_stages.json) | 20 |
+| C21 | Địa điểm | [world_locations](../../GameData/GCD-1.0/world_locations.json) | 20 |
+| C22 | Tân thủ | [tutorial_steps](../../GameData/GCD-1.0/tutorial_steps.json) | 21 |
+| C23 | Nhiệm vụ | [quests](../../GameData/GCD-1.0/quests.json), [reward_tables](../../GameData/GCD-1.0/reward_tables.json) | 100 / 18 |
+| C24 | Thành tựu | [achievements](../../GameData/GCD-1.0/achievements.json) | 50 |
+| C25 | Phần thưởng | [reward_tables](../../GameData/GCD-1.0/reward_tables.json), [pve_stages](../../GameData/GCD-1.0/pve_stages.json) | 18 / 20 |
+| C26 | Trang trí | [decorations](../../GameData/GCD-1.0/decorations.json) | 30 |
+| C27 | Giao diện | [ui_screens](../../GameData/GCD-1.0/ui_screens.json) | 14 |
+| C28 | Asset 3D | [art_assets](../../GameData/GCD-1.0/art_assets.json) | 312 |
+| C29 | Animation VFX SFX | [audio_vfx](../../GameData/GCD-1.0/audio_vfx.json) | 24 |
+| C30 | Cân bằng | [validation](../../GameData/GCD-1.0/validation.json), [progression_rules](../../GameData/GCD-1.0/progression_rules.json) | config / config |
+| C31 | Thông số UX/UI | [ux_specs](../../GameData/GCD-1.0/ux_specs.json) | config |
+| C32 | Ngân sách hiệu năng | [perf_budgets](../../GameData/GCD-1.0/perf_budgets.json) | config |
+| C33 | Phép đo | [measurements](../../GameData/GCD-1.0/measurements.json) | config |
 
-**Phạm vi bản đầu:** core P0+P1+20 màn PvE; các phần P2–P4 tắt mặc định, equipment cần gate riêng. Không bán tiền thật. Catalog mở rộng không phải cam kết sản xuất toàn bộ asset trong alpha. Phải kiểm thử và duyệt ngân sách sản xuất trước khi bật nội dung.
+## Đọc trước khi triển khai
+
+- [Nghiên cứu người chơi](RESEARCH.md)
+- [Kiểm tra, giới hạn và bước tiếp theo](VALIDATION.md)
+- Hai bậc mỗi cấp công trình và giá HQ cuối game giữ theo bảng baseline mới; đây vẫn là đề xuất DIR.09/10. Bảng building_levels lưu giá mỗi bậc; công trình có sẵn và nông trại đầu miễn phí theo tutorial. Không dùng giá nâng #2 nếu chưa áp giảm 30% GDD.
+- Trứng là thực thể riêng, không phải tiền tệ hay vật phẩm stack; không tự tạo rồng khi hết chỗ. Nhận trứng từ quest/PvE phải atomic, có kho chờ.
+- Thống kê rồng từ D05 vai trò, độ hiếm cá thể độc lập loài; không thêm nguyên tố mới. Kỹ năng không khóa nguyên tố, không đổi khi tiến hóa. Không chết; cấp/tuổi độc lập. Không tạo tài sản 3D thực trong đợt này.
+- Dữ liệu kỹ năng dùng nhóm hiệu ứng, không mặc định đây là các skill đã cân bằng. Các khóa nguồn tổng quát phải được chi tiết hóa trước khi import. Không suy diễn dữ liệu thiếu thành giá trị mặc định server.
+
+## Thông số UX/UI và hiệu năng (C31–C33)
+
+- Dạng máy đọc của [D21 chi tiết](../GDD-2.0/03-Tech/D21-Interface-Detail.md) và [D21 đo lường](../GDD-2.0/03-Tech/D21-Interface-Measurement.md); nếu lệch, tài liệu GDD thắng và JSON phải sửa theo.
+- Mỗi thông số có `source_type` (platform / research / proposal), `source_url` khi có nguồn ngoài, `gdd_ref` và `measurement_id` trỏ tới phép đo trong measurements.json.
+- Kiểm tra chéo: `node GameData/GCD-1.0/validate-ux.mjs` (ID không trùng, mọi phép đo đều được dùng, số hợp lệ, nguồn ngoài có link).
+- CI và test tự động đọc trực tiếp các ngưỡng trong `limit`, không chép số vào code.
+
+## Cập nhật vòng 2
+
+- Bổ sung 30 EX (tổng 210 hình thái tiến hóa), 6 ấn cổ (86 vật phẩm), nguồn vật phẩm và reward entitlement, DAG nghiên cứu. Tân thủ giữ nguyên nội dung nguồn, bước Học viện tùy chọn hoãn đến P2; thợ 3 có đường HQ4.
+- Catalog đã cụ thể hóa nhưng **chưa đủ điều kiện import production**. Không thay đổi các flag P2–P4 hoặc luật chốt.
+
+## Vòng bổ sung độ đầy đủ 1.1
+
+Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong GameData. Thông số mới vẫn là baseline, không dùng production.
+
+## Vòng 1.2
+
+[DETAIL-1.2](DETAIL-1.2.md) — thêm hồ sơ rồng, hình thái, item, gear, công trình, XP, effect spec; [GSD](../GSD-1.0/README.md) và [GBD](../GBD-1.0/README.md) là đặc tả/kiểm chứng ứng viên, không cấu hình production.
+
+## Consistency 1.3 — tài liệu hiện hành
+
+[CONSISTENCY-1.3](CONSISTENCY-1.3.md) thay thế các ghi chú mâu thuẫn cũ của DETAIL-1.2/COMPLETENESS-1.1. 52 công nghệ, 14 màn, 61 thao tác, 50 mã lỗi, 33 ca chấp nhận chưa chạy. Hai profile dữ liệu đã có bảng riêng nhưng đều fail closed đối với production; không import production.
+
+## Content Depth 1.4 — danh mục đọc trực tiếp
+
+- [Danh mục tiếng Việt](Catalog/README.md): rồng, kỹ năng, vật phẩm/gear/công thức, công trình/cấp, PvE, nhiệm vụ/thành tựu.
+- [Báo cáo chiều sâu](CONTENT-DEPTH-1.4.md): 20 kiểm tra thiết kế và 9 kiểm tra độc lập trên catalog; không tuyên bố production. Số bảng thưởng hiện tại: 20.
+
+## Kiểm tra tự động
+
+`node GameData/check-all.mjs` kiểm tra mọi file JSON (envelope, ID trùng, tham chiếu loài/vật phẩm/kỹ năng/địch/họ/nguyên tố/trạng thái, trigger theo [D20 chi tiết](../GDD-2.0/01-Gameplay/D20-Progression-Detail.md) §2) rồi chạy các `validate-*.mjs`. CI chạy lệnh này và kiểm tra liên kết Markdown trên mọi PR (`.github/workflows/gamedata.yml`).
+
+## GCD 1.5 — phần còn thiếu
+
+[DEPTH-1.5](DEPTH-1.5.md) · [Catalog hiện hành](Catalog/README.md). Thêm P2/P3/P4 baseline, 25 quest truyện, 30 màn wireframe, phép thử ngân sách và prototype chiến đấu. Không production. Báo cáo cũ là lịch sử.
+
+## GCD 1.6 — mùa giải và nguồn chi
+
+[SEASONS-ECONOMY-1.6](SEASONS-ECONOMY-1.6.md) — 6 mùa giải, trị thương, phí skill, 40 cấp đại công trình, 12 kịch bản ngân sách; module đều tắt.
+
+
+## GCD 1.7 — chống lạm phát (thử nghiệm)
+
+[D11-ANTI-INFLATION](../GDD-2.0/01-Gameplay/D11-ANTI-INFLATION.md) · [Catalog](../../GameData/GCD-1.0/anti_inflation_rules.json) · [Mô phỏng 730 ngày](../../GameData/GCD-1.0/simulate-anti-inflation.mjs). 25 mốc tham chiếu, 40 giá thử nghiệm, 75 kịch bản × 1000 seed; không đổi rule/flag cũ, không production.
+
+
+## GCD 1.8 — rà soát giá và Nhà trị thương
+
+[COST-REVIEW-1.8](COST-REVIEW-1.8.md) · [Catalog ứng viên](../../GameData/GCD-1.0/economy_cost_review.json) · [Mô phỏng 365 ngày](../../GameData/GCD-1.0/simulate-cost-review-365.mjs). Profile riêng disabled, 24 giá HQ, 376 công trình, 110 cấp research, 490 cấp gear, 41 recipe, 210 evolution và 25 cấp Nhà trị thương; không đổi bảng gốc, chưa triển khai.
+
+
+## GCD 1.9 — chế tạo, thức ăn và nghiên cứu
+
+[CRAFT-FOOD-RESEARCH-1.9](CRAFT-FOOD-RESEARCH-1.9.md) · [Catalog](../../GameData/GCD-1.0/craft_food_research_review.json) · [Validator](../../GameData/GCD-1.0/validate-craft-food-research.mjs). 41 recipe, 115 quote nâng rarity, 27 mức duy trì, 64 cấp XP, 25 ngân sách HQ, 15 quote mua food, 110 cấp nghiên cứu. Profile extension tắt, không chồng giá 1.8; giữ D11.45 và era enhancement.
+
+
+## GCD 1.10 — Shop
+
+[D19-SHOP-DETAIL](../GDD-2.0/01-Gameplay/D19-SHOP-DETAIL.md) · [41 SKU](../../GameData/GCD-1.0/shop_catalog.json) · [Validator](../../GameData/GCD-1.0/validate-shop-catalog.mjs). 7 tab, giá/cap/phase, UX/transaction/food market; toàn bộ tắt, không tiền thật, không NPC mint tài nguyên.
+
+
+## Lịch sử baseline GCD 1.0 (PR #38)
+
+[Đối chiếu và hòa giải PR #38](PR38-RECONCILIATION.md) — bảo tồn snapshot gốc trong lịch sử, không khôi phục catalog lỗi thời.

@@ -1,0 +1,2956 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+ "data": [
+  {
+   "id": "SKL_001",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.15
+   ],
+   "stack_rule": "instant",
+   "target_selection": "cone_3_tiles",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_001/cast",
+   "audio_key": "skill/SKL_001/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Gây sát thương hình nón 3 ô, tối đa 3 mục tiêu.",
+   "geometry": {
+    "range": 3,
+    "radius": 0,
+    "angle": 90
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_002",
+   "unit": "percent",
+   "level_values": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_002/cast",
+   "audio_key": "skill/SKL_002/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "always",
+   "description_vi": "Tăng DEF bản thân trong trận.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_003",
+   "unit": "seconds",
+   "level_values": [
+    2,
+    2.25,
+    2.5,
+    2.75,
+    3
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "radius_2_tiles",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_003/cast",
+   "audio_key": "skill/SKL_003/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Giảm tốc 30% trong vùng 2 ô.",
+   "geometry": {
+    "range": 0,
+    "radius": 2,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_004",
+   "unit": "max_hp_percent",
+   "level_values": [
+    12,
+    13.5,
+    15,
+    16.5,
+    18
+   ],
+   "stack_rule": "instant",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_004/cast",
+   "audio_key": "skill/SKL_004/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_hp_fraction<=0.8",
+   "description_vi": "Hồi HP cho đồng đội có tỷ lệ HP thấp nhất.",
+   "geometry": {
+    "range": 5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_005",
+   "unit": "incoming_damage_percent",
+   "level_values": [
+    20,
+    22,
+    24,
+    27,
+    30
+   ],
+   "stack_rule": "no_reflect_chain",
+   "target_selection": "attacker",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_005/cast",
+   "audio_key": "skill/SKL_005/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "on_direct_damage_received",
+   "description_vi": "15% cơ hội phản sát thương, hồi nội bộ 5 giây; không phản dây chuyền.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_006",
+   "unit": "percent",
+   "level_values": [
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_006/cast",
+   "audio_key": "skill/SKL_006/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "assigned_production",
+   "description_vi": "Tăng hỗ trợ sản xuất khi được gán công trình.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_007",
+   "unit": "percent",
+   "level_values": [
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_007/cast",
+   "audio_key": "skill/SKL_007/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "assigned_build",
+   "description_vi": "Tăng hỗ trợ xây khi được gán dự án.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_008",
+   "unit": "percent",
+   "level_values": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_008/cast",
+   "audio_key": "skill/SKL_008/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "assigned_cargo",
+   "description_vi": "Tăng sức tải đoàn khi được gán vận chuyển.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_009",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "stack_rule": "instant",
+   "target_selection": "lowest_hp_enemy",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_009/cast",
+   "audio_key": "skill/SKL_009/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_hp_fraction<=0.45",
+   "description_vi": "Kết liễu mục tiêu yếu; nếu không có mục tiêu dưới 45% HP thì đánh thường.",
+   "geometry": {
+    "range": 1.4,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_010",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.2,
+    1.32,
+    1.44,
+    1.56,
+    1.68
+   ],
+   "stack_rule": "instant",
+   "target_selection": "nearest_enemy",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_010/cast",
+   "audio_key": "skill/SKL_010/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Đòn ngắn hồi nhanh, ưu tiên kẻ gần nhất.",
+   "geometry": {
+    "range": 2.4,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_011",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.8,
+    1.98,
+    2.16,
+    2.34,
+    2.52
+   ],
+   "stack_rule": "instant",
+   "target_selection": "highest_atk_enemy_in_range",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_011/cast",
+   "audio_key": "skill/SKL_011/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Đánh kẻ có ATK cao nhất trong tầm.",
+   "geometry": {
+    "range": 2.2,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_012",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "stack_rule": "instant",
+   "target_selection": "lowest_def_enemy_in_range",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_012/cast",
+   "audio_key": "skill/SKL_012/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Ưu tiên đối thủ có DEF thấp nhất.",
+   "geometry": {
+    "range": 1.5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_013",
+   "unit": "atk_multiplier",
+   "level_values": [
+    2,
+    2.2,
+    2.4,
+    2.6,
+    2.8
+   ],
+   "stack_rule": "instant",
+   "target_selection": "highest_def_enemy_in_range",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_013/cast",
+   "audio_key": "skill/SKL_013/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Tấn công mục tiêu phòng thủ cao; không xuyên giáp bổ sung.",
+   "geometry": {
+    "range": 1.6,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_014",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.8,
+    1.98,
+    2.16,
+    2.34,
+    2.52
+   ],
+   "stack_rule": "instant",
+   "target_selection": "furthest_enemy_in_range",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_014/cast",
+   "audio_key": "skill/SKL_014/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Đánh kẻ xa nhất trong tầm; không dịch chuyển tức thời.",
+   "geometry": {
+    "range": 3.5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_015",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "stack_rule": "instant",
+   "target_selection": "highest_hp_fraction_enemy",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_015/cast",
+   "audio_key": "skill/SKL_015/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Chọn kẻ địch còn tỷ lệ HP cao nhất.",
+   "geometry": {
+    "range": 2,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_016",
+   "unit": "atk_multiplier",
+   "level_values": [
+    2,
+    2.2,
+    2.4,
+    2.6,
+    2.8
+   ],
+   "stack_rule": "instant",
+   "target_selection": "highest_max_hp_enemy",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_016/cast",
+   "audio_key": "skill/SKL_016/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Tập trung mục tiêu có HP tối đa lớn nhất.",
+   "geometry": {
+    "range": 2.8,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_017",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1,
+    1.1,
+    1.2,
+    1.3,
+    1.4
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_circle_self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_017/cast",
+   "audio_key": "skill/SKL_017/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Sóng tròn quanh bản thân, tối đa 3 kẻ địch.",
+   "geometry": {
+    "range": 0,
+    "radius": 2,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_018",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.13,
+    1.24,
+    1.35,
+    1.46,
+    1.57
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_circle_self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_018/cast",
+   "audio_key": "skill/SKL_018/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Tầm nhỏ, tối đa 4 kẻ địch đứng sát.",
+   "geometry": {
+    "range": 0,
+    "radius": 1.5,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_019",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.1
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_cone",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_019/cast",
+   "audio_key": "skill/SKL_019/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Quét hình quạt rộng, không yêu cầu rồng có cánh.",
+   "geometry": {
+    "range": 3,
+    "radius": 0,
+    "angle": 120
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_020",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.1
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_circle_target",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_020/cast",
+   "audio_key": "skill/SKL_020/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Vùng tròn tại mục tiêu ở xa.",
+   "geometry": {
+    "range": 4,
+    "radius": 1.25,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_021",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.1
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_cone",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_021/cast",
+   "audio_key": "skill/SKL_021/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Quét nửa vòng trước mặt, tối đa hai mục tiêu.",
+   "geometry": {
+    "range": 2.5,
+    "radius": 0,
+    "angle": 180
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_022",
+   "unit": "atk_multiplier",
+   "level_values": [
+    0.9,
+    0.99,
+    1.08,
+    1.17,
+    1.26
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_circle_self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_022/cast",
+   "audio_key": "skill/SKL_022/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "enemy_count_in_area>=3",
+   "description_vi": "Đòn nhiều mục tiêu, hệ số mỗi mục tiêu thấp.",
+   "geometry": {
+    "range": 0,
+    "radius": 1.6,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_023",
+   "unit": "max_hp_percent",
+   "level_values": [
+    16,
+    17.6,
+    19.2,
+    20.8,
+    22.4
+   ],
+   "stack_rule": "cap_25_percent_max_hp",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_023/cast",
+   "audio_key": "skill/SKL_023/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_hp_fraction<=0.60",
+   "description_vi": "Khiên khẩn cấp cho đồng đội yếu.",
+   "geometry": {
+    "range": 5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_024",
+   "unit": "max_hp_percent",
+   "level_values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "stack_rule": "cap_25_percent_max_hp",
+   "target_selection": "allies_circle_self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_024/cast",
+   "audio_key": "skill/SKL_024/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "ally_count_in_area>=2",
+   "description_vi": "Khiên nhỏ cho tối đa 3 đồng đội gần.",
+   "geometry": {
+    "range": 0,
+    "radius": 3,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_025",
+   "unit": "max_hp_percent",
+   "level_values": [
+    16,
+    17.6,
+    19.2,
+    20.8,
+    22.4
+   ],
+   "stack_rule": "cap_25_percent_max_hp",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_025/cast",
+   "audio_key": "skill/SKL_025/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "self_hp_fraction<=0.65",
+   "description_vi": "Khiên bản thân khi đang chịu áp lực.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_026",
+   "unit": "max_hp_percent",
+   "level_values": [
+    16,
+    17.6,
+    19.2,
+    20.8,
+    22.4
+   ],
+   "stack_rule": "cap_25_percent_max_hp",
+   "target_selection": "highest_atk_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_026/cast",
+   "audio_key": "skill/SKL_026/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_hp_fraction<=0.8",
+   "description_vi": "Bảo vệ rồng sát thương cao nhất.",
+   "geometry": {
+    "range": 5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_027",
+   "unit": "max_hp_percent",
+   "level_values": [
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stack_rule": "cap_25_percent_max_hp",
+   "target_selection": "frontline_ally_pair",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_027/cast",
+   "audio_key": "skill/SKL_027/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "eligible_ally_count>=2",
+   "description_vi": "Chia khiên cho hai đồng đội ở tuyến đầu.",
+   "geometry": {
+    "range": 5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_028",
+   "unit": "max_hp_percent",
+   "level_values": [
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
+   ],
+   "stack_rule": "cap_25_percent_max_hp",
+   "target_selection": "nearest_other_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_028/cast",
+   "audio_key": "skill/SKL_028/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_hp_fraction<=0.7",
+   "description_vi": "Khiên hồi nhanh cho đồng đội gần nhất, không tự chọn.",
+   "geometry": {
+    "range": 3,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_029",
+   "unit": "max_hp_percent",
+   "level_values": [
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
+   ],
+   "stack_rule": "instant",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_029/cast",
+   "audio_key": "skill/SKL_029/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_hp_fraction<=0.50",
+   "description_vi": "Hồi phục cứu nguy; không hồi sinh.",
+   "geometry": {
+    "range": 5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_030",
+   "unit": "max_hp_percent",
+   "level_values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "stack_rule": "instant",
+   "target_selection": "allies_circle_self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_030/cast",
+   "audio_key": "skill/SKL_030/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "injured_ally_count>=2",
+   "description_vi": "Hồi lượng nhỏ cho nhóm đồng đội gần.",
+   "geometry": {
+    "range": 0,
+    "radius": 3,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_031",
+   "unit": "max_hp_percent",
+   "level_values": [
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
+   ],
+   "stack_rule": "instant",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_031/cast",
+   "audio_key": "skill/SKL_031/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "self_hp_fraction<=0.55",
+   "description_vi": "Tự hồi khi máu thấp.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_032",
+   "unit": "max_hp_percent",
+   "level_values": [
+    9,
+    9.9,
+    10.8,
+    11.7,
+    12.6
+   ],
+   "stack_rule": "instant",
+   "target_selection": "lowest_hp_other_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_032/cast",
+   "audio_key": "skill/SKL_032/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_hp_fraction<=0.65",
+   "description_vi": "Hồi nhanh một đồng đội, không tự hồi.",
+   "geometry": {
+    "range": 4,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_033",
+   "unit": "max_hp_percent",
+   "level_values": [
+    15,
+    16.5,
+    18,
+    19.5,
+    21
+   ],
+   "stack_rule": "instant",
+   "target_selection": "highest_missing_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_033/cast",
+   "audio_key": "skill/SKL_033/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_hp_fraction<=0.70",
+   "description_vi": "Ưu tiên lượng HP đã mất tuyệt đối cao nhất.",
+   "geometry": {
+    "range": 5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_034",
+   "unit": "max_hp_percent",
+   "level_values": [
+    7.5,
+    8.25,
+    9,
+    9.75,
+    10.5
+   ],
+   "stack_rule": "instant",
+   "target_selection": "frontline_ally_pair",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_034/cast",
+   "audio_key": "skill/SKL_034/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "injured_ally_count>=2",
+   "description_vi": "Chia hồi phục cho hai đồng đội tuyến đầu.",
+   "geometry": {
+    "range": 5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_035",
+   "unit": "percent",
+   "level_values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_035/cast",
+   "audio_key": "skill/SKL_035/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "while_hp_above_50",
+   "description_vi": "Tăng DEF khi còn trên 50% HP; tắt dưới ngưỡng.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_036",
+   "unit": "percentage_points",
+   "level_values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_036/cast",
+   "audio_key": "skill/SKL_036/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "always",
+   "description_vi": "Thêm xác suất né đòn trực tiếp; không né DoT.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_037",
+   "unit": "percentage_points",
+   "level_values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_037/cast",
+   "audio_key": "skill/SKL_037/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "always",
+   "description_vi": "Giảm xác suất đánh trượt; không vượt 100% trúng.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_038",
+   "unit": "percent",
+   "level_values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_038/cast",
+   "audio_key": "skill/SKL_038/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "always",
+   "description_vi": "Tăng ATK trong trận, không tăng sản lượng.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_039",
+   "unit": "percent",
+   "level_values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_039/cast",
+   "audio_key": "skill/SKL_039/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "always",
+   "description_vi": "Giảm chu kỳ đòn thường; không giảm hồi chiêu kỹ năng.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_040",
+   "unit": "percent",
+   "level_values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_040/cast",
+   "audio_key": "skill/SKL_040/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "always",
+   "description_vi": "Tăng HP tối đa tại lúc snapshot trận.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_041",
+   "unit": "percent",
+   "level_values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_041/cast",
+   "audio_key": "skill/SKL_041/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "while_hp_at_or_below_50",
+   "description_vi": "Tăng DEF khi HP còn 50% trở xuống.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_042",
+   "unit": "percent",
+   "level_values": [
+    4,
+    4.4,
+    4.8,
+    5.2,
+    5.6
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_042/cast",
+   "audio_key": "skill/SKL_042/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "always",
+   "description_vi": "HP tối đa +4%; bổ trợ hồi HP ngoài trận +10%, không hồi sinh.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": {
+    "effect": "out_of_battle_hp_recovery_pct",
+    "values_by_level": [
+     10,
+     11,
+     12,
+     13,
+     14
+    ]
+   }
+  },
+  {
+   "id": "SKL_043",
+   "unit": "percent",
+   "level_values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_043/cast",
+   "audio_key": "skill/SKL_043/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "gather_node_type_food",
+   "description_vi": "Chỉ tăng tốc thu thập thức ăn trên bản đồ.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_044",
+   "unit": "percent",
+   "level_values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_044/cast",
+   "audio_key": "skill/SKL_044/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "gather_node_type_crystal",
+   "description_vi": "Chỉ tăng tốc khai thác tinh thể.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_045",
+   "unit": "percent",
+   "level_values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_045/cast",
+   "audio_key": "skill/SKL_045/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "cargo_kind_wood",
+   "description_vi": "Tăng sức tải gỗ.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_046",
+   "unit": "percent",
+   "level_values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_046/cast",
+   "audio_key": "skill/SKL_046/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "gather_node_type_stone",
+   "description_vi": "Chỉ tăng tốc khai thác đá.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_047",
+   "unit": "percent",
+   "level_values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_047/cast",
+   "audio_key": "skill/SKL_047/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "building_upgrade_only",
+   "description_vi": "Tăng hỗ trợ nâng cấp công trình, không tác dụng khi xây mới.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_048",
+   "unit": "percent",
+   "level_values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_048/cast",
+   "audio_key": "skill/SKL_048/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "cargo_kind_stone",
+   "description_vi": "Tăng sức tải đá.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_049",
+   "unit": "percent",
+   "level_values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_049/cast",
+   "audio_key": "skill/SKL_049/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "gather_node_type_gold",
+   "description_vi": "Chỉ tăng tốc khai thác vàng.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_050",
+   "unit": "percent",
+   "level_values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_050/cast",
+   "audio_key": "skill/SKL_050/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "return_trip_only",
+   "description_vi": "Tăng tốc hành trình trở về, không tăng sức tải.",
+   "geometry": {
+    "range": 0,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_051",
+   "unit": "seconds",
+   "level_values": [
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.1
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "enemy_cone",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_051/cast",
+   "audio_key": "skill/SKL_051/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Làm chậm hai kẻ trước mặt.",
+   "geometry": {
+    "range": 3,
+    "radius": 0,
+    "angle": 90
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_052",
+   "unit": "seconds",
+   "level_values": [
+    2,
+    2.2,
+    2.4,
+    2.6,
+    2.8
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "nearest_enemy",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_052/cast",
+   "audio_key": "skill/SKL_052/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Cản kẻ sát bên; chỉ giảm tốc, không đẩy vị trí.",
+   "geometry": {
+    "range": 1.5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_053",
+   "unit": "seconds",
+   "level_values": [
+    2.4,
+    2.64,
+    2.88,
+    3,
+    3
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "fastest_enemy_in_range",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_053/cast",
+   "audio_key": "skill/SKL_053/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Ưu tiên kẻ di chuyển nhanh nhất.",
+   "geometry": {
+    "range": 3,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_054",
+   "unit": "seconds",
+   "level_values": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "highest_atk_enemy_in_range",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_054/cast",
+   "audio_key": "skill/SKL_054/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Giảm tốc di chuyển đối thủ tấn công mạnh nhất.",
+   "geometry": {
+    "range": 4,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_055",
+   "unit": "seconds",
+   "level_values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "enemy_circle_target",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_055/cast",
+   "audio_key": "skill/SKL_055/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Làm chậm vùng tại mục tiêu, không gây stun.",
+   "geometry": {
+    "range": 4,
+    "radius": 1.25,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_056",
+   "unit": "seconds",
+   "level_values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "furthest_enemy_in_range",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_056/cast",
+   "audio_key": "skill/SKL_056/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_in_range",
+   "description_vi": "Giảm tốc ngắn, hồi nhanh, ưu tiên kẻ xa.",
+   "geometry": {
+    "range": 3.5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_057",
+   "unit": "percent",
+   "level_values": [
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "highest_atk_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_057/cast",
+   "audio_key": "skill/SKL_057/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_alive",
+   "description_vi": "Tăng ATK cho đồng đội gây sát thương chính.",
+   "geometry": {
+    "range": 5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_058",
+   "unit": "percent",
+   "level_values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "allies_circle_self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_058/cast",
+   "audio_key": "skill/SKL_058/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "ally_count_in_area>=2",
+   "description_vi": "Tăng DEF nhóm gần.",
+   "geometry": {
+    "range": 0,
+    "radius": 3,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_059",
+   "unit": "percent",
+   "level_values": [
+    7,
+    7.7,
+    8.4,
+    9.1,
+    9.8
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "frontline_ally_pair",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_059/cast",
+   "audio_key": "skill/SKL_059/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "eligible_ally_count>=2",
+   "description_vi": "Tăng ATK hai đồng đội tuyến đầu.",
+   "geometry": {
+    "range": 5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  },
+  {
+   "id": "SKL_060",
+   "unit": "percent",
+   "level_values": [
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_060/cast",
+   "audio_key": "skill/SKL_060/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance",
+   "activation_guard": "target_hp_fraction<=0.6",
+   "description_vi": "Tăng DEF khi đồng đội bị đe dọa.",
+   "geometry": {
+    "range": 5,
+    "radius": 0,
+    "angle": 0
+   },
+   "selection_rule": "filter living eligible targets at commit; stable tie by position then entity id",
+   "guard_evaluation": "at cast start and commit; if no valid target skip effect",
+   "secondary_effect": null
+  }
+ ]
+}

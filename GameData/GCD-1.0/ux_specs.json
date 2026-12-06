@@ -1,0 +1,745 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
+ "data": {
+  "specs": [
+   {
+    "id": "ux.layout.reference_resolution",
+    "category": "layout",
+    "name_vi": "Độ phân giải tham chiếu",
+    "applies_to_tier": "all",
+    "limit": {
+     "width_px": 1920,
+     "height_px": 1080,
+     "canvas_match_height": 1.0
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.01",
+    "measurement_id": null
+   },
+   {
+    "id": "ux.layout.hud_margin",
+    "category": "layout",
+    "name_vi": "Lề HUD tính từ safe area",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_dp": 16
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.04",
+    "measurement_id": null
+   },
+   {
+    "id": "ux.layout.context_panel_height",
+    "category": "layout",
+    "name_vi": "Chiều cao tối đa panel ngữ cảnh",
+    "applies_to_tier": "all",
+    "limit": {
+     "max_screen_ratio": 0.45
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.05",
+    "measurement_id": null
+   },
+   {
+    "id": "ux.touch.min_target",
+    "category": "touch",
+    "name_vi": "Vùng chạm tối thiểu",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_dp": 48
+    },
+    "source_type": "platform",
+    "source_url": "https://support.google.com/accessibility/android/answer/7101858?hl=en",
+    "gdd_ref": "D21.40",
+    "measurement_id": "M-01"
+   },
+   {
+    "id": "ux.touch.min_spacing",
+    "category": "touch",
+    "name_vi": "Khoảng cách giữa vùng chạm",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_dp": 8
+    },
+    "source_type": "platform",
+    "source_url": "https://support.google.com/accessibility/android/answer/7101858?hl=en",
+    "gdd_ref": "D21.40",
+    "measurement_id": "M-02"
+   },
+   {
+    "id": "ux.touch.primary_target",
+    "category": "touch",
+    "name_vi": "Nút hành động chính",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_dp": 64
+    },
+    "source_type": "research",
+    "source_url": "https://arxiv.org/pdf/2110.08753",
+    "gdd_ref": "D21.40",
+    "measurement_id": "M-01"
+   },
+   {
+    "id": "ux.text.body",
+    "category": "text",
+    "name_vi": "Chữ thân",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_dp": 16
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.41",
+    "measurement_id": "M-03"
+   },
+   {
+    "id": "ux.text.label_hud",
+    "category": "text",
+    "name_vi": "Nhãn nút và số HUD",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_dp": 18
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.41",
+    "measurement_id": "M-03"
+   },
+   {
+    "id": "ux.text.caption",
+    "category": "text",
+    "name_vi": "Chữ chú thích (tag caption)",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_dp": 12
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.41",
+    "measurement_id": "M-03"
+   },
+   {
+    "id": "ux.text.title",
+    "category": "text",
+    "name_vi": "Tiêu đề panel",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_dp": 22,
+     "max_dp": 28
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.41",
+    "measurement_id": "M-03"
+   },
+   {
+    "id": "ux.text.scale_levels",
+    "category": "text",
+    "name_vi": "Mức phóng chữ",
+    "applies_to_tier": "all",
+    "limit": {
+     "levels_percent": [
+      100,
+      125,
+      150,
+      200
+     ]
+    },
+    "source_type": "platform",
+    "source_url": "https://devdocs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-101-text-display.md",
+    "gdd_ref": "D21.43",
+    "measurement_id": "M-04"
+   },
+   {
+    "id": "ux.text.line_spacing",
+    "category": "text",
+    "name_vi": "Giãn dòng đoạn văn",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_ratio": 1.5
+    },
+    "source_type": "platform",
+    "source_url": "https://devdocs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-101-text-display.md",
+    "gdd_ref": "D21.41",
+    "measurement_id": "M-04"
+   },
+   {
+    "id": "ux.text.line_length",
+    "category": "text",
+    "name_vi": "Độ dài dòng",
+    "applies_to_tier": "all",
+    "limit": {
+     "max_chars": 80
+    },
+    "source_type": "platform",
+    "source_url": "https://devdocs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-101-text-display.md",
+    "gdd_ref": "D21.41",
+    "measurement_id": null
+   },
+   {
+    "id": "ux.text.localization_headroom",
+    "category": "text",
+    "name_vi": "Chỗ cho bản dịch dài hơn",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_extra_percent": 30
+    },
+    "source_type": "platform",
+    "source_url": "https://blog.unity.com/fr/games/mobile-ui-design-best-practices-part-2",
+    "gdd_ref": "D21.41",
+    "measurement_id": "M-04"
+   },
+   {
+    "id": "ux.contrast.normal",
+    "category": "contrast",
+    "name_vi": "Tương phản chữ thường",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_ratio": 4.5
+    },
+    "source_type": "platform",
+    "source_url": "https://devdocs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-102-contrast.md",
+    "gdd_ref": "D21.29",
+    "measurement_id": "M-05"
+   },
+   {
+    "id": "ux.contrast.large_or_disabled",
+    "category": "contrast",
+    "name_vi": "Tương phản chữ lớn, icon, nút khóa",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_ratio": 3.0
+    },
+    "source_type": "platform",
+    "source_url": "https://devdocs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-102-contrast.md",
+    "gdd_ref": "D21.29",
+    "measurement_id": "M-05"
+   },
+   {
+    "id": "ux.contrast.high_contrast_mode",
+    "category": "contrast",
+    "name_vi": "Chế độ tương phản cao",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_ratio": 7.0
+    },
+    "source_type": "platform",
+    "source_url": "https://devdocs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-102-contrast.md",
+    "gdd_ref": "D21.43",
+    "measurement_id": "M-05"
+   },
+   {
+    "id": "ux.response.touch_end_to_end",
+    "category": "response",
+    "name_vi": "Phản hồi chạm từ ngón tay tới màn hình",
+    "applies_to_tier": "all",
+    "limit": {
+     "median_max_ms": 100,
+     "p90_max_ms_low_tier": 133,
+     "p90_max_ms_mid_high": 100
+    },
+    "source_type": "research",
+    "source_url": "https://www.nngroup.com/articles/website-response-times/.",
+    "gdd_ref": "D21.35",
+    "measurement_id": "M-06"
+   },
+   {
+    "id": "ux.response.touch_in_game",
+    "category": "response",
+    "name_vi": "Phần trễ do game",
+    "applies_to_tier": "all",
+    "limit": {
+     "max_frames": 1
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.35",
+    "measurement_id": "M-07"
+   },
+   {
+    "id": "ux.response.panel_open_start",
+    "category": "response",
+    "name_vi": "Bắt đầu animation mở panel",
+    "applies_to_tier": "all",
+    "limit": {
+     "max_ms": 100
+    },
+    "source_type": "research",
+    "source_url": "https://www.nngroup.com/articles/website-response-times/.",
+    "gdd_ref": "D21.05",
+    "measurement_id": null
+   },
+   {
+    "id": "ux.response.panel_animation",
+    "category": "response",
+    "name_vi": "Thời lượng animation panel",
+    "applies_to_tier": "all",
+    "limit": {
+     "min_ms": 150,
+     "max_ms": 250
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.05",
+    "measurement_id": null
+   },
+   {
+    "id": "ux.response.screen_transition",
+    "category": "response",
+    "name_vi": "Chuyển màn toàn màn hình",
+    "applies_to_tier": "all",
+    "limit": {
+     "max_ms": 300
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.31",
+    "measurement_id": null
+   },
+   {
+    "id": "ux.response.mutation_4g",
+    "category": "response",
+    "name_vi": "Thao tác ghi tới receipt, mạng 4G tốt",
+    "applies_to_tier": "all",
+    "limit": {
+     "p95_max_ms": 500
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.35",
+    "measurement_id": "M-08"
+   },
+   {
+    "id": "ux.response.mutation_3g",
+    "category": "response",
+    "name_vi": "Thao tác ghi tới receipt, mạng 3G kém",
+    "applies_to_tier": "all",
+    "limit": {
+     "p95_max_ms": 1500,
+     "progress_indicator_after_ms": 1000
+    },
+    "source_type": "research",
+    "source_url": "https://www.nngroup.com/articles/website-response-times/.",
+    "gdd_ref": "D21.35",
+    "measurement_id": "M-08"
+   },
+   {
+    "id": "ux.response.battle_resolve",
+    "category": "response",
+    "name_vi": "Bấm Đánh tới khi bắt đầu phát lại",
+    "applies_to_tier": "all",
+    "limit": {
+     "p95_max_ms": 1500,
+     "server_cpu_p95_max_ms": 500,
+     "battle_log_max_kb": 64
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "DIR.01",
+    "measurement_id": "M-09"
+   },
+   {
+    "id": "ux.response.timeout",
+    "category": "response",
+    "name_vi": "Hết thời gian chờ",
+    "applies_to_tier": "all",
+    "limit": {
+     "timeout_ms": 10000
+    },
+    "source_type": "research",
+    "source_url": "https://www.nngroup.com/articles/website-response-times/.",
+    "gdd_ref": "D21.35",
+    "measurement_id": "M-08"
+   },
+   {
+    "id": "ux.response.double_tap_dedupe",
+    "category": "response",
+    "name_vi": "Chạm đôi không gửi trùng thao tác ghi",
+    "applies_to_tier": "all",
+    "limit": {
+     "max_duplicate_mutations": 0,
+     "test_interval_ms": 30
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.35",
+    "measurement_id": "M-22"
+   },
+   {
+    "id": "ux.network.offline_banner",
+    "category": "network",
+    "name_vi": "Hiện banner mất mạng",
+    "applies_to_tier": "all",
+    "limit": {
+     "max_ms": 2000
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.36",
+    "measurement_id": "M-20"
+   },
+   {
+    "id": "ux.network.retry_backoff",
+    "category": "network",
+    "name_vi": "Lịch thử lại",
+    "applies_to_tier": "all",
+    "limit": {
+     "delays_s": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      30
+     ],
+     "tolerance_percent": 10
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.36",
+    "measurement_id": "M-20"
+   },
+   {
+    "id": "ux.network.resync_after_reconnect",
+    "category": "network",
+    "name_vi": "Đồng bộ sau khi có mạng",
+    "applies_to_tier": "all",
+    "limit": {
+     "max_ms": 5000
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.36",
+    "measurement_id": "M-20"
+   },
+   {
+    "id": "ux.network.payload",
+    "category": "network",
+    "name_vi": "Dung lượng phản hồi (nén)",
+    "applies_to_tier": "all",
+    "limit": {
+     "bootstrap_max_kb": 200,
+     "delta_max_kb": 10,
+     "battle_log_max_kb": 64,
+     "requests_per_action": 1
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D23",
+    "measurement_id": "M-19"
+   },
+   {
+    "id": "perf.frame.low_30fps",
+    "category": "frame",
+    "name_vi": "Khung hình máy thấp",
+    "applies_to_tier": "low",
+    "limit": {
+     "p95_max_ms": 33.3,
+     "over_34ms_max_percent": 5,
+     "over_50ms_max_percent": 1,
+     "warmup_skip_s": 60
+    },
+    "source_type": "platform",
+    "source_url": "https://developer.android.com/google/play/vitals/slow-session",
+    "gdd_ref": "D24.45",
+    "measurement_id": "M-10"
+   },
+   {
+    "id": "perf.frame.high_60fps",
+    "category": "frame",
+    "name_vi": "Khung hình máy cao",
+    "applies_to_tier": "high",
+    "limit": {
+     "p95_max_ms": 16.7,
+     "over_17ms_max_percent": 5,
+     "warmup_skip_s": 60
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D24.45",
+    "measurement_id": "M-10"
+   },
+   {
+    "id": "perf.frame.gc_alloc",
+    "category": "frame",
+    "name_vi": "Cấp phát managed mỗi khung khi pan/zoom",
+    "applies_to_tier": "all",
+    "limit": {
+     "zero_alloc_min_frame_percent": 99
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.44",
+    "measurement_id": "M-11"
+   },
+   {
+    "id": "perf.render.low",
+    "category": "render",
+    "name_vi": "Ngân sách render máy thấp",
+    "applies_to_tier": "low",
+    "limit": {
+     "draw_calls_max": 150,
+     "triangles_max": 150000,
+     "ui_draw_calls_hud_max": 30
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D05.19",
+    "measurement_id": "M-12"
+   },
+   {
+    "id": "perf.render.dragon_lod",
+    "category": "render",
+    "name_vi": "LOD rồng",
+    "applies_to_tier": "low",
+    "limit": {
+     "lod0_tris_max": 6000,
+     "lod1_tris_max": 2000,
+     "lod2_tris_max": 500,
+     "lod0_bones_max": 40,
+     "lod1_bones_max": 20,
+     "lod2_bones_max": 10,
+     "full_rate_animated_max": 10
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D05.19",
+    "measurement_id": "M-12"
+   },
+   {
+    "id": "perf.startup.cold_ttid",
+    "category": "startup",
+    "name_vi": "Khởi động lạnh tới khung đầu",
+    "applies_to_tier": "low",
+    "limit": {
+     "median_max_ms": 3000,
+     "any_run_max_ms_exclusive": 5000
+    },
+    "source_type": "platform",
+    "source_url": "https://developer.android.com/google/play/vitals/launch-time",
+    "gdd_ref": "D24.45",
+    "measurement_id": "M-13"
+   },
+   {
+    "id": "perf.startup.island_interactive",
+    "category": "startup",
+    "name_vi": "Vào đảo tương tác được",
+    "applies_to_tier": "low",
+    "limit": {
+     "first_after_login_median_max_s": 10,
+     "subsequent_median_max_s": 6
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D24.45",
+    "measurement_id": "M-14"
+   },
+   {
+    "id": "perf.startup.warm_hot",
+    "category": "startup",
+    "name_vi": "Khởi động ấm và nóng",
+    "applies_to_tier": "all",
+    "limit": {
+     "warm_median_max_ms_exclusive": 2000,
+     "hot_median_max_ms_exclusive": 1500
+    },
+    "source_type": "platform",
+    "source_url": "https://developer.android.com/google/play/vitals/launch-time",
+    "gdd_ref": "D24.45",
+    "measurement_id": "M-15"
+   },
+   {
+    "id": "perf.memory.peak",
+    "category": "memory",
+    "name_vi": "Đỉnh RSS ẩn danh + swap",
+    "applies_to_tier": "low",
+    "limit": {
+     "max_mb": 700,
+     "return_after_close_max_percent": 10,
+     "low_memory_kills": 0
+    },
+    "source_type": "platform",
+    "source_url": "https://developer.android.com/games/optimize/memory-monitoring",
+    "gdd_ref": "D24.45",
+    "measurement_id": "M-16"
+   },
+   {
+    "id": "perf.memory.budget",
+    "category": "memory",
+    "name_vi": "Phân bổ bộ nhớ gợi ý",
+    "applies_to_tier": "low",
+    "limit": {
+     "textures_mb": 250,
+     "meshes_mb": 80,
+     "animation_mb": 40,
+     "audio_mb": 30,
+     "ui_font_mb": 60,
+     "managed_heap_mb": 120
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D24.45",
+    "measurement_id": "M-16"
+   },
+   {
+    "id": "perf.thermal.session30",
+    "category": "thermal",
+    "name_vi": "Nhiệt phiên 30 phút",
+    "applies_to_tier": "all",
+    "limit": {
+     "headroom_any_max_exclusive": 1.0,
+     "headroom_p95_max": 0.85,
+     "poll_interval_s": 10,
+     "reduce_effects_above": 0.85,
+     "reduce_resolution_above": 0.95
+    },
+    "source_type": "platform",
+    "source_url": "https://developer.android.com/games/optimize/adpf/thermal",
+    "gdd_ref": "D24.45",
+    "measurement_id": "M-17"
+   },
+   {
+    "id": "perf.battery.session30",
+    "category": "battery",
+    "name_vi": "Pin phiên 30 phút",
+    "applies_to_tier": "low",
+    "limit": {
+     "drain_median_max_percent": 10,
+     "runs": 3
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D24.45",
+    "measurement_id": "M-18"
+   },
+   {
+    "id": "perf.size.download",
+    "category": "size",
+    "name_vi": "Dung lượng tải đầu",
+    "applies_to_tier": "all",
+    "limit": {
+     "max_mb": 150
+    },
+    "source_type": "proposal",
+    "source_url": null,
+    "gdd_ref": "D21.46",
+    "measurement_id": null
+   },
+   {
+    "id": "perf.ui.atlas",
+    "category": "ui",
+    "name_vi": "Atlas UI",
+    "applies_to_tier": "all",
+    "limit": {
+     "max_px": 2048,
+     "compression": "ASTC"
+    },
+    "source_type": "platform",
+    "source_url": "https://blog.unity.com/fr/games/mobile-ui-design-best-practices-part-2",
+    "gdd_ref": "D21.46",
+    "measurement_id": null
+   },
+   {
+    "id": "ops.stability.crash",
+    "category": "stability",
+    "name_vi": "Crash người dùng nhận thấy (28 ngày)",
+    "applies_to_tier": "all",
+    "limit": {
+     "target_max_percent": 0.5,
+     "play_threshold_overall_percent": 1.09,
+     "play_threshold_per_model_percent": 8
+    },
+    "source_type": "platform",
+    "source_url": "https://developer.android.com/games/optimize/vitals",
+    "gdd_ref": "D24.45",
+    "measurement_id": "M-30"
+   },
+   {
+    "id": "ops.stability.anr",
+    "category": "stability",
+    "name_vi": "ANR người dùng nhận thấy (28 ngày)",
+    "applies_to_tier": "all",
+    "limit": {
+     "target_max_percent": 0.2,
+     "play_threshold_overall_percent": 0.47,
+     "play_threshold_per_model_percent": 8
+    },
+    "source_type": "platform",
+    "source_url": "https://developer.android.com/games/optimize/vitals",
+    "gdd_ref": "D24.45",
+    "measurement_id": "M-31"
+   }
+  ],
+  "tap_budgets": [
+   {
+    "id": "tap.harvest_all",
+    "name_vi": "Thu hoạch tất cả",
+    "max_taps": 1,
+    "measurement_id": "M-21",
+    "gdd_ref": "D21.48",
+    "source_type": "proposal"
+   },
+   {
+    "id": "tap.feed_all",
+    "name_vi": "Cho ăn cả đàn",
+    "max_taps": 2,
+    "measurement_id": "M-21",
+    "gdd_ref": "D21.48",
+    "source_type": "proposal"
+   },
+   {
+    "id": "tap.queue_building_step",
+    "name_vi": "Xếp bậc nâng công trình",
+    "max_taps": 3,
+    "measurement_id": "M-21",
+    "gdd_ref": "D21.48",
+    "source_type": "proposal"
+   },
+   {
+    "id": "tap.start_hatch",
+    "name_vi": "Bắt đầu ấp trứng",
+    "max_taps": 3,
+    "measurement_id": "M-21",
+    "gdd_ref": "D21.48",
+    "source_type": "proposal"
+   },
+   {
+    "id": "tap.pve_last_team",
+    "name_vi": "Đánh PvE với đội lần trước",
+    "max_taps": 3,
+    "measurement_id": "M-21",
+    "gdd_ref": "D21.48",
+    "source_type": "proposal"
+   },
+   {
+    "id": "tap.skip_replay",
+    "name_vi": "Bỏ qua phát lại",
+    "max_taps": 1,
+    "measurement_id": "M-21",
+    "gdd_ref": "D21.48",
+    "source_type": "proposal"
+   },
+   {
+    "id": "tap.claim_mail",
+    "name_vi": "Nhận thưởng hộp thư",
+    "max_taps": 2,
+    "measurement_id": "M-21",
+    "gdd_ref": "D21.48",
+    "source_type": "proposal"
+   },
+   {
+    "id": "tap.typical_session",
+    "name_vi": "Phiên điển hình 5–10 phút",
+    "max_taps": 20,
+    "measurement_id": "M-21",
+    "gdd_ref": "D21.48",
+    "source_type": "proposal"
+   }
+  ]
+ }
+}

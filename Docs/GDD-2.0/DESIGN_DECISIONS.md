@@ -97,7 +97,7 @@
 |D03.22|D|Di chuyển trực tiếp và chế độ chỉnh sửa toàn đảo.|
 |D03.23|D|Tạm cất công trình riêng/toàn bộ khi bố trí lại; giữ cấp và tiến trình.|
 |D03.24|Tùy chỉnh|Tối đa 5 bố cục lưu, 2 miễn phí, 1 hoạt động, dùng chung tài sản.|
-|D03.25|Tùy chỉnh|3 slot bố cục thêm tạm khóa, chưa bán; cách mở chốt cùng D14 Phòng thủ. Bản đầu chỉ 2 slot miễn phí. Cập nhật Cải tiến 2026-12-05, thay B.|
+|D03.25|Tùy chỉnh|Slot bố cục 3/4/5 mở miễn phí ở nhà chính 10/18/25 theo D14.35; bản đầu 2 slot miễn phí, không bán slot. Cập nhật Cải tiến 2026-12-05 và D14.35, thay B.|
 |D03.26|D|Cooldown đổi bố cục 24h.|
 |D03.27|A|Trang trí chỉ thẩm mỹ.|
 |D03.28|E|Trang trí từ vàng/kim cương/cấp nhà chính/nhiệm vụ/thành tựu/sự kiện/khám phá.|
@@ -130,7 +130,7 @@
 |D04.25|E|Nâng công trình thường cần tài nguyên/nhà chính/thợ; loại đặc biệt có tiên quyết riêng.|
 |D04.26|B|Công trình hoạt động đầy đủ ở cấp cũ trong lúc nâng.|
 |D04.27|B|Hủy xây/nâng hoàn 50%, giữ cấp cũ; tạm dừng giữ tiến trình.|
-|D04.28|E|Tăng tốc bằng vật phẩm/kim cương, ngưỡng hoàn thành miễn phí.|
+|D04.28|Tùy chỉnh|Tăng tốc bằng vật phẩm bất kỳ lúc nào; kim cương chỉ xong ngay khi còn ≤ 48 giờ; ngưỡng hoàn thành miễn phí. Định hướng 2026-12-06 (DIR.11), thay E.|
 |D04.29|E|Ngưỡng miễn phí tăng theo cấp nhà chính.|
 |D04.30|A|Không phá hủy công trình chức năng; cất tạm để bố trí, ngoại lệ đường/trang trí.|
 |D04.31|E|Chuyên môn hóa phân nhánh/nguyên tố chức năng/nghiên cứu.|
@@ -981,7 +981,7 @@
 |D21.25|Ủy quyền|Hàng chờ dùng pattern thống nhất: đang chạy, chờ, blocked, hoàn thành; hiển thị lý do và thao tác hợp lệ.|
 |D21.26|Ủy quyền|Màn bản đồ pan/zoom, lọc POI, panel đoàn và ETA; không đưa toàn bộ marker ngoài viewport vào scene.|
 |D21.27|Ủy quyền|Chuẩn bị trận hiện 5 rồng tối đa, khóa nhiệm vụ, HP, mục tiêu, loot/thưởng, nút xuất phát.|
-|D21.28|Ủy quyền|HUD trận có HP, chọn đội/cá thể, nút skill, target, time, retreat; không dùng avatar thủ lĩnh như skill.|
+|D21.28|Tùy chỉnh|Màn phát lại trận: 5 thẻ rồng, HP, kỹ năng đang thi triển, mục tiêu, giờ, tốc độ 1×/2×/4× và bỏ qua; không nút lệnh, không avatar thủ lĩnh như skill. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
 |D21.29|Ủy quyền|Tín hiệu combat dùng hình + màu + chữ khi cần; không chỉ dựa đỏ/xanh, telegraph rõ ở chất lượng thấp.|
 |D21.30|Ủy quyền|Panel phòng thủ hiện bố cục, phạm vi tháp, khiên, giới hạn loot và report; không dự báo người sắp đánh.|
 |D21.31|Ủy quyền|Liên minh, market, skin, inventory, quest và cài đặt qua menu gọn; feature off không để nút chết.|
@@ -993,7 +993,7 @@
 |D21.37|Ủy quyền|Một phiên thiết bị active; takeover thông báo phiên cũ và khóa thao tác, không làm mất job.|
 |D21.38|Ủy quyền|Thao tác không hoàn tác như thả rồng, mua, hủy active, rút trận có review giá/hệ quả và xác nhận.|
 |D21.39|Ủy quyền|Không dùng xác nhận thừa với thao tác đảo ngược được; nút đóng luôn thấy, không dark pattern.|
-|D21.40|Ủy quyền|Kích thước mục tiêu chạm baseline 48 dp tương đương theo canvas scaling; khoảng cách tránh nhấn nhầm.|
+|D21.40|Tùy chỉnh|Vùng chạm tối thiểu 48 dp, cách nhau ≥ 8 dp; nút hành động chính 64 dp đặt trong vùng ngón cái góc dưới; thông số D21-Interface-Detail §2. Cập nhật 2026-12-06, thay Ủy quyền.|
 |D21.41|Ủy quyền|Text Việt/Anh từ localization key, hỗ trợ mở rộng chữ, số nhóm hàng nghìn, thời gian theo locale.|
 |D21.42|Ủy quyền|Hiển thị số tài nguyên rút gọn trên HUD, tap xem số nguyên chính xác; không làm tròn để thanh toán.|
 |D21.43|Ủy quyền|Tùy chỉnh âm thanh, chất lượng, giảm chuyển động, rung, tương phản và thông báo; lưu local cho cài đặt visual.|
@@ -1114,7 +1114,7 @@
 |D24.08|Ủy quyền|Sản xuất cơ sở theo bảng D24 bên dưới; rate final = base × (1 + tổng bonus hợp lệ có cap), không nhân lại modifier.|
 |D24.09|Ủy quyền|Đệm nhà sản xuất baseline 8 giờ sản lượng cơ sở, tăng theo cấp/tech có cap 24 giờ, đầy thì dừng và không drain worker.|
 |D24.10|Ủy quyền|Kho là ngưỡng bảo vệ không trần số dư; base protection theo nhà chính + kho + tech; ví kim cương độc lập.|
-|D24.11|Ủy quyền|Nâng công trình chi phí base theo loại × 1,32^(cấp đích−1) và thời gian base ×1,25^(cấp đích−1), chỉnh tay mốc, không áp máy móc tân thủ.|
+|D24.11|Tùy chỉnh|Từ cấp 2 mỗi cấp công trình gồm 2 bậc; giá mỗi bậc 0,55 × base × 1,32^(cấp đích−1), thời gian max(base × 1,25^(cấp đích−1), 8% thời gian nâng nhà chính ở cấp đó). Định hướng 2026-12-06 (DIR.09), thay Ủy quyền.|
 |D24.12|Tùy chỉnh|Nâng nhà chính theo bảng checkpoint: 5–30 phút ở cấp 1–4, tính bằng ngày ở giữa, 2–4 tuần mỗi cấp cuối; tổng khoảng 180 ngày đến cấp 25; không buộc nghiên cứu/rồng. Định hướng 2026-12-06 (DIR.05), thay Ủy quyền.|
 |D24.13|Ủy quyền|Chi phí nghiên cứu theo nhóm D12, khung giá theo bảng thời đại, cấp đích nhân 1,5 cho mỗi cấp tăng, node value factor cấu hình; cân chỉnh để không ép grind.|
 |D24.14|Ủy quyền|Thời gian nghiên cứu gốc ≤48h D12.18; giảm thời đại cũ 50%, Học viện 2%/cấp sau Lv1 tối đa 30%, sự kiện 20%, tổng giảm cơ sở cap 70% trước trợ giúp/tăng tốc; S thường 3 cấp +5% mỗi cấp, U 1 cấp.|

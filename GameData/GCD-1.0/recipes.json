@@ -1,0 +1,1751 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "REC_001",
+   "name_vi": "Ghép Tinh hoa",
+   "station_id": "BLD_003",
+   "input_items": [
+    {
+     "id": "ITM_006",
+     "qty": 10
+    }
+   ],
+   "cost": {},
+   "output": {
+    "item_id": "ITM_007",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P1",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 1,
+   "required_unlock_id": null
+  },
+  {
+   "id": "REC_002",
+   "name_vi": "Chế tạo Nanh Gỗ I",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_010",
+     "qty": 2
+    },
+    {
+     "id": "ITM_011",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "output": {
+    "gear_id": "GEA_001",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P1",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 1,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_001",
+    "main_stat": "atk",
+    "main_value": 8,
+    "rarity": "Common",
+    "random_substats": false
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_003",
+   "name_vi": "Chế tạo Giáp Đá I",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_011",
+     "qty": 2
+    },
+    {
+     "id": "ITM_012",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "output": {
+    "gear_id": "GEA_002",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P1",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 1,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_002",
+    "main_stat": "def",
+    "main_value": 6,
+    "rarity": "Common",
+    "random_substats": false
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_004",
+   "name_vi": "Chế tạo Bùa Đồng I",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_012",
+     "qty": 2
+    },
+    {
+     "id": "ITM_013",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "output": {
+    "gear_id": "GEA_003",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P1",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 1,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_003",
+    "main_stat": "speed",
+    "main_value": 1,
+    "rarity": "Common",
+    "random_substats": false
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_005",
+   "name_vi": "Chế tạo Nanh Bạc I",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_013",
+     "qty": 2
+    },
+    {
+     "id": "ITM_010",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "output": {
+    "gear_id": "GEA_004",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P1",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 1,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_004",
+    "main_stat": "atk",
+    "main_value": 8,
+    "rarity": "Common",
+    "random_substats": false
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_006",
+   "name_vi": "Chế tạo Giáp Tinh thể I",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_010",
+     "qty": 2
+    },
+    {
+     "id": "ITM_012",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "output": {
+    "gear_id": "GEA_005",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P1",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 1,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_005",
+    "main_stat": "hp",
+    "main_value": 48,
+    "rarity": "Common",
+    "random_substats": false
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_007",
+   "name_vi": "Chế tạo Bùa Cổ I",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_011",
+     "qty": 2
+    },
+    {
+     "id": "ITM_013",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "output": {
+    "gear_id": "GEA_006",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P1",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 1,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_006",
+    "main_stat": "production_pct",
+    "main_value": 3,
+    "rarity": "Common",
+    "random_substats": false
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_008",
+   "name_vi": "Chế tạo Nanh Mây I",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_012",
+     "qty": 2
+    },
+    {
+     "id": "ITM_010",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "output": {
+    "gear_id": "GEA_007",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P1",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 1,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_007",
+    "main_stat": "atk",
+    "main_value": 8,
+    "rarity": "Common",
+    "random_substats": false
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_009",
+   "name_vi": "Chế tạo Giáp Sóng I",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_013",
+     "qty": 2
+    },
+    {
+     "id": "ITM_011",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "output": {
+    "gear_id": "GEA_008",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P1",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 1,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_008",
+    "main_stat": "def",
+    "main_value": 6,
+    "rarity": "Common",
+    "random_substats": false
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_010",
+   "name_vi": "Chế tạo Bùa Lá I",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_010",
+     "qty": 2
+    },
+    {
+     "id": "ITM_013",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "output": {
+    "gear_id": "GEA_009",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P1",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 1,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_009",
+    "main_stat": "build_pct",
+    "main_value": 3,
+    "rarity": "Common",
+    "random_substats": false
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_011",
+   "name_vi": "Chế tạo Nanh Sương I",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_011",
+     "qty": 2
+    },
+    {
+     "id": "ITM_010",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 100
+   },
+   "output": {
+    "gear_id": "GEA_010",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P1",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 1,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_010",
+    "main_stat": "atk",
+    "main_value": 8,
+    "rarity": "Common",
+    "random_substats": false
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_012",
+   "name_vi": "Chế tạo Giáp Gỗ II",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_012",
+     "qty": 4
+    },
+    {
+     "id": "ITM_011",
+     "qty": 2
+    },
+    {
+     "id": "ITM_019",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 350
+   },
+   "output": {
+    "gear_id": "GEA_011",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 5,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_011",
+    "main_stat": "def",
+    "main_value": 9,
+    "rarity": "Uncommon",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_013",
+   "name_vi": "Chế tạo Bùa Đá II",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_013",
+     "qty": 4
+    },
+    {
+     "id": "ITM_012",
+     "qty": 2
+    },
+    {
+     "id": "ITM_019",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 350
+   },
+   "output": {
+    "gear_id": "GEA_012",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 5,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_012",
+    "main_stat": "speed",
+    "main_value": 1,
+    "rarity": "Uncommon",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_014",
+   "name_vi": "Chế tạo Nanh Đồng II",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_010",
+     "qty": 4
+    },
+    {
+     "id": "ITM_011",
+     "qty": 2
+    },
+    {
+     "id": "ITM_019",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 350
+   },
+   "output": {
+    "gear_id": "GEA_013",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 5,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_013",
+    "main_stat": "atk",
+    "main_value": 11,
+    "rarity": "Uncommon",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_015",
+   "name_vi": "Chế tạo Giáp Bạc II",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_011",
+     "qty": 4
+    },
+    {
+     "id": "ITM_012",
+     "qty": 2
+    },
+    {
+     "id": "ITM_019",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 350
+   },
+   "output": {
+    "gear_id": "GEA_014",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 5,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_014",
+    "main_stat": "hp",
+    "main_value": 72,
+    "rarity": "Uncommon",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_016",
+   "name_vi": "Chế tạo Bùa Tinh thể II",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_012",
+     "qty": 4
+    },
+    {
+     "id": "ITM_013",
+     "qty": 2
+    },
+    {
+     "id": "ITM_019",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 350
+   },
+   "output": {
+    "gear_id": "GEA_015",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 5,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_015",
+    "main_stat": "production_pct",
+    "main_value": 4,
+    "rarity": "Uncommon",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_017",
+   "name_vi": "Chế tạo Nanh Cổ II",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_013",
+     "qty": 4
+    },
+    {
+     "id": "ITM_010",
+     "qty": 2
+    },
+    {
+     "id": "ITM_019",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 350
+   },
+   "output": {
+    "gear_id": "GEA_016",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 5,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_016",
+    "main_stat": "atk",
+    "main_value": 11,
+    "rarity": "Uncommon",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_018",
+   "name_vi": "Chế tạo Giáp Mây II",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_010",
+     "qty": 4
+    },
+    {
+     "id": "ITM_012",
+     "qty": 2
+    },
+    {
+     "id": "ITM_019",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 350
+   },
+   "output": {
+    "gear_id": "GEA_017",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 5,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_017",
+    "main_stat": "def",
+    "main_value": 9,
+    "rarity": "Uncommon",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_019",
+   "name_vi": "Chế tạo Bùa Sóng II",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_011",
+     "qty": 4
+    },
+    {
+     "id": "ITM_013",
+     "qty": 2
+    },
+    {
+     "id": "ITM_019",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 350
+   },
+   "output": {
+    "gear_id": "GEA_018",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 5,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_018",
+    "main_stat": "build_pct",
+    "main_value": 4,
+    "rarity": "Uncommon",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_020",
+   "name_vi": "Chế tạo Nanh Lá II",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_012",
+     "qty": 4
+    },
+    {
+     "id": "ITM_010",
+     "qty": 2
+    },
+    {
+     "id": "ITM_019",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 350
+   },
+   "output": {
+    "gear_id": "GEA_019",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 5,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_019",
+    "main_stat": "atk",
+    "main_value": 11,
+    "rarity": "Uncommon",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_021",
+   "name_vi": "Chế tạo Giáp Sương II",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_013",
+     "qty": 4
+    },
+    {
+     "id": "ITM_011",
+     "qty": 2
+    },
+    {
+     "id": "ITM_019",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 350
+   },
+   "output": {
+    "gear_id": "GEA_020",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 5,
+   "required_unlock_id": null,
+   "output_preview": {
+    "gear_definition_id": "GEA_020",
+    "main_stat": "hp",
+    "main_value": 72,
+    "rarity": "Uncommon",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_022",
+   "name_vi": "Chế tạo Bùa Gỗ III",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_010",
+     "qty": 6
+    },
+    {
+     "id": "ITM_013",
+     "qty": 3
+    },
+    {
+     "id": "ITM_019",
+     "qty": 2
+    },
+    {
+     "id": "ITM_018",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 1100
+   },
+   "output": {
+    "gear_id": "GEA_021",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 10,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_021",
+    "main_stat": "speed",
+    "main_value": 2,
+    "rarity": "Rare",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_023",
+   "name_vi": "Chế tạo Nanh Đá III",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_011",
+     "qty": 6
+    },
+    {
+     "id": "ITM_010",
+     "qty": 3
+    },
+    {
+     "id": "ITM_019",
+     "qty": 2
+    },
+    {
+     "id": "ITM_018",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 1100
+   },
+   "output": {
+    "gear_id": "GEA_022",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 10,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_022",
+    "main_stat": "atk",
+    "main_value": 15,
+    "rarity": "Rare",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_024",
+   "name_vi": "Chế tạo Giáp Đồng III",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_012",
+     "qty": 6
+    },
+    {
+     "id": "ITM_011",
+     "qty": 3
+    },
+    {
+     "id": "ITM_019",
+     "qty": 2
+    },
+    {
+     "id": "ITM_018",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 1100
+   },
+   "output": {
+    "gear_id": "GEA_023",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 10,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_023",
+    "main_stat": "def",
+    "main_value": 12,
+    "rarity": "Rare",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_025",
+   "name_vi": "Chế tạo Bùa Bạc III",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_013",
+     "qty": 6
+    },
+    {
+     "id": "ITM_012",
+     "qty": 3
+    },
+    {
+     "id": "ITM_019",
+     "qty": 2
+    },
+    {
+     "id": "ITM_018",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 1100
+   },
+   "output": {
+    "gear_id": "GEA_024",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 10,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_024",
+    "main_stat": "production_pct",
+    "main_value": 5,
+    "rarity": "Rare",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_026",
+   "name_vi": "Chế tạo Nanh Tinh thể III",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_010",
+     "qty": 6
+    },
+    {
+     "id": "ITM_011",
+     "qty": 3
+    },
+    {
+     "id": "ITM_019",
+     "qty": 2
+    },
+    {
+     "id": "ITM_018",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 1100
+   },
+   "output": {
+    "gear_id": "GEA_025",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 10,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_025",
+    "main_stat": "atk",
+    "main_value": 15,
+    "rarity": "Rare",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_027",
+   "name_vi": "Chế tạo Giáp Cổ III",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_011",
+     "qty": 6
+    },
+    {
+     "id": "ITM_012",
+     "qty": 3
+    },
+    {
+     "id": "ITM_019",
+     "qty": 2
+    },
+    {
+     "id": "ITM_018",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 1100
+   },
+   "output": {
+    "gear_id": "GEA_026",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 10,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_026",
+    "main_stat": "hp",
+    "main_value": 96,
+    "rarity": "Rare",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_028",
+   "name_vi": "Chế tạo Bùa Mây III",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_012",
+     "qty": 6
+    },
+    {
+     "id": "ITM_013",
+     "qty": 3
+    },
+    {
+     "id": "ITM_019",
+     "qty": 2
+    },
+    {
+     "id": "ITM_018",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 1100
+   },
+   "output": {
+    "gear_id": "GEA_027",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 10,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_027",
+    "main_stat": "build_pct",
+    "main_value": 5,
+    "rarity": "Rare",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_029",
+   "name_vi": "Chế tạo Nanh Sóng III",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_013",
+     "qty": 6
+    },
+    {
+     "id": "ITM_010",
+     "qty": 3
+    },
+    {
+     "id": "ITM_019",
+     "qty": 2
+    },
+    {
+     "id": "ITM_018",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 1100
+   },
+   "output": {
+    "gear_id": "GEA_028",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 10,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_028",
+    "main_stat": "atk",
+    "main_value": 15,
+    "rarity": "Rare",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_030",
+   "name_vi": "Chế tạo Giáp Lá III",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_010",
+     "qty": 6
+    },
+    {
+     "id": "ITM_012",
+     "qty": 3
+    },
+    {
+     "id": "ITM_019",
+     "qty": 2
+    },
+    {
+     "id": "ITM_018",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 1100
+   },
+   "output": {
+    "gear_id": "GEA_029",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 10,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_029",
+    "main_stat": "def",
+    "main_value": 12,
+    "rarity": "Rare",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_031",
+   "name_vi": "Chế tạo Bùa Sương III",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_011",
+     "qty": 6
+    },
+    {
+     "id": "ITM_013",
+     "qty": 3
+    },
+    {
+     "id": "ITM_019",
+     "qty": 2
+    },
+    {
+     "id": "ITM_018",
+     "qty": 1
+    }
+   ],
+   "cost": {
+    "gold": 1100
+   },
+   "output": {
+    "gear_id": "GEA_030",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 10,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_030",
+    "main_stat": "speed",
+    "main_value": 2,
+    "rarity": "Rare",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_032",
+   "name_vi": "Chế tạo Nanh Gỗ IV",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_012",
+     "qty": 9
+    },
+    {
+     "id": "ITM_010",
+     "qty": 4
+    },
+    {
+     "id": "ITM_019",
+     "qty": 3
+    },
+    {
+     "id": "ITM_018",
+     "qty": 2
+    }
+   ],
+   "cost": {
+    "gold": 4000
+   },
+   "output": {
+    "gear_id": "GEA_031",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 18,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_031",
+    "main_stat": "atk",
+    "main_value": 20,
+    "rarity": "Epic",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_033",
+   "name_vi": "Chế tạo Giáp Đá IV",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_013",
+     "qty": 9
+    },
+    {
+     "id": "ITM_011",
+     "qty": 4
+    },
+    {
+     "id": "ITM_019",
+     "qty": 3
+    },
+    {
+     "id": "ITM_018",
+     "qty": 2
+    }
+   ],
+   "cost": {
+    "gold": 4000
+   },
+   "output": {
+    "gear_id": "GEA_032",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 18,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_032",
+    "main_stat": "def",
+    "main_value": 16,
+    "rarity": "Epic",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_034",
+   "name_vi": "Chế tạo Bùa Đồng IV",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_010",
+     "qty": 9
+    },
+    {
+     "id": "ITM_013",
+     "qty": 4
+    },
+    {
+     "id": "ITM_019",
+     "qty": 3
+    },
+    {
+     "id": "ITM_018",
+     "qty": 2
+    }
+   ],
+   "cost": {
+    "gold": 4000
+   },
+   "output": {
+    "gear_id": "GEA_033",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 18,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_033",
+    "main_stat": "speed",
+    "main_value": 2,
+    "rarity": "Epic",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_035",
+   "name_vi": "Chế tạo Nanh Bạc IV",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_011",
+     "qty": 9
+    },
+    {
+     "id": "ITM_010",
+     "qty": 4
+    },
+    {
+     "id": "ITM_019",
+     "qty": 3
+    },
+    {
+     "id": "ITM_018",
+     "qty": 2
+    }
+   ],
+   "cost": {
+    "gold": 4000
+   },
+   "output": {
+    "gear_id": "GEA_034",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 18,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_034",
+    "main_stat": "atk",
+    "main_value": 20,
+    "rarity": "Epic",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_036",
+   "name_vi": "Chế tạo Giáp Tinh thể IV",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_012",
+     "qty": 9
+    },
+    {
+     "id": "ITM_011",
+     "qty": 4
+    },
+    {
+     "id": "ITM_019",
+     "qty": 3
+    },
+    {
+     "id": "ITM_018",
+     "qty": 2
+    }
+   ],
+   "cost": {
+    "gold": 4000
+   },
+   "output": {
+    "gear_id": "GEA_035",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 18,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_035",
+    "main_stat": "hp",
+    "main_value": 128,
+    "rarity": "Epic",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_037",
+   "name_vi": "Chế tạo Bùa Cổ IV",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_013",
+     "qty": 9
+    },
+    {
+     "id": "ITM_012",
+     "qty": 4
+    },
+    {
+     "id": "ITM_019",
+     "qty": 3
+    },
+    {
+     "id": "ITM_018",
+     "qty": 2
+    }
+   ],
+   "cost": {
+    "gold": 4000
+   },
+   "output": {
+    "gear_id": "GEA_036",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 18,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_036",
+    "main_stat": "production_pct",
+    "main_value": 6,
+    "rarity": "Epic",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_038",
+   "name_vi": "Chế tạo Nanh Mây IV",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_010",
+     "qty": 9
+    },
+    {
+     "id": "ITM_011",
+     "qty": 4
+    },
+    {
+     "id": "ITM_019",
+     "qty": 3
+    },
+    {
+     "id": "ITM_018",
+     "qty": 2
+    }
+   ],
+   "cost": {
+    "gold": 4000
+   },
+   "output": {
+    "gear_id": "GEA_037",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 18,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_037",
+    "main_stat": "atk",
+    "main_value": 20,
+    "rarity": "Epic",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_039",
+   "name_vi": "Chế tạo Giáp Sóng IV",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_011",
+     "qty": 9
+    },
+    {
+     "id": "ITM_012",
+     "qty": 4
+    },
+    {
+     "id": "ITM_019",
+     "qty": 3
+    },
+    {
+     "id": "ITM_018",
+     "qty": 2
+    }
+   ],
+   "cost": {
+    "gold": 4000
+   },
+   "output": {
+    "gear_id": "GEA_038",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 18,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_038",
+    "main_stat": "def",
+    "main_value": 16,
+    "rarity": "Epic",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_040",
+   "name_vi": "Chế tạo Bùa Lá IV",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_012",
+     "qty": 9
+    },
+    {
+     "id": "ITM_013",
+     "qty": 4
+    },
+    {
+     "id": "ITM_019",
+     "qty": 3
+    },
+    {
+     "id": "ITM_018",
+     "qty": 2
+    }
+   ],
+   "cost": {
+    "gold": 4000
+   },
+   "output": {
+    "gear_id": "GEA_039",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 18,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_039",
+    "main_stat": "build_pct",
+    "main_value": 6,
+    "rarity": "Epic",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  },
+  {
+   "id": "REC_041",
+   "name_vi": "Chế tạo Nanh Sương IV",
+   "station_id": "BLD_001",
+   "input_items": [
+    {
+     "id": "ITM_013",
+     "qty": 9
+    },
+    {
+     "id": "ITM_010",
+     "qty": 4
+    },
+    {
+     "id": "ITM_019",
+     "qty": 3
+    },
+    {
+     "id": "ITM_018",
+     "qty": 2
+    }
+   ],
+   "cost": {
+    "gold": 4000
+   },
+   "output": {
+    "gear_id": "GEA_040",
+    "qty": 1
+   },
+   "seconds": 0,
+   "feature": "P2",
+   "result_commit_atomic": true,
+   "request_id_required": true,
+   "preview_required": true,
+   "batch_max": 10,
+   "required_hq": 18,
+   "required_unlock_id": "CRAFT_ADVANCED",
+   "output_preview": {
+    "gear_definition_id": "GEA_040",
+    "main_stat": "atk",
+    "main_value": 20,
+    "rarity": "Epic",
+    "random_substats": true
+   },
+   "description_vi": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm."
+  }
+ ]
+}

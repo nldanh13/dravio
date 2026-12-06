@@ -1,0 +1,57 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": {
+  "tick_hz": 10,
+  "max_seconds": 180,
+  "target_pve_seconds": [
+   30,
+   90
+  ],
+  "max_team_size": 5,
+  "max_replay_bytes": 65536,
+  "server_cpu_target_ms": 500,
+  "base_attack_interval_seconds": 2,
+  "damage_formula": "max(1,round(ATK*coef*100/(100+DEF)))",
+  "max_shield_hp_percent": 25,
+  "hard_cc_max_seconds_in_10s": 3,
+  "crit_max_percent": 35,
+  "crit_multiplier_max": 1.75,
+  "element_resistance_max_percent": 60,
+  "element_penetration_max_percent": 20,
+  "skill_upgrade_cost": [
+   1,
+   2,
+   3,
+   5
+  ],
+  "skill_upgrade_first_success_percent": [
+   100,
+   80,
+   60,
+   40
+  ],
+  "skill_upgrade_max_failures": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "max_skill_known": 8,
+  "max_skill_equipped": 5,
+  "source": "DIR.01,D24,D10; interval proposed",
+  "cast_step_quantization": "ceil seconds * 10",
+  "friendly_fire": false,
+  "aoe_duplicate_target": false,
+  "max_chain_depth": 3,
+  "max_child_events_per_tick": 32,
+  "timeout": "loss_if_objective_incomplete",
+  "replay_speeds": [
+   1,
+   2,
+   4
+  ],
+  "allow_manual_commands": false
+ }
+}

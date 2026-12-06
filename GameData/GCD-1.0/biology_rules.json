@@ -1,0 +1,142 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
+ "data": {
+  "source": "D06-Detail,D24",
+  "initial": {
+   "hunger": 100,
+   "energy": 100,
+   "health": 100
+  },
+  "range": [
+   0,
+   100
+  ],
+  "hunger_loss_per_hour": {
+   "idle": 1,
+   "small": 2,
+   "medium": 3,
+   "large": 4
+  },
+  "food_per_hunger_point": {
+   "baby": 1,
+   "juvenile": 2,
+   "adult": 3
+  },
+  "age_duration_seconds": {
+   "small": {
+    "baby": 5400,
+    "juvenile": 32400
+   },
+   "medium": {
+    "baby": 7200,
+    "juvenile": 43200
+   },
+   "large": {
+    "baby": 10800,
+    "juvenile": 64800
+   }
+  },
+  "hunger_bands": [
+   {
+    "min": 25,
+    "max": 100,
+    "work_efficiency": 1,
+    "new_job": true
+   },
+   {
+    "min": 10,
+    "max": 24,
+    "work_efficiency": 0.5,
+    "new_job": false
+   },
+   {
+    "min": 0,
+    "max": 9,
+    "work_efficiency": 0,
+    "new_job": false
+   }
+  ],
+  "energy_delta_per_hour": {
+   "production": -5,
+   "build": -6,
+   "gather": -8,
+   "combat": -12,
+   "rest": 15
+  },
+  "energy_stop_below": 20,
+  "auto_rotation_min_energy": 60,
+  "manual_wake_efficiency_below_40": 0.75,
+  "health": {
+   "conservation_delta_hour": -1,
+   "minimum": 30,
+   "rest_recover_per_hour": 5,
+   "recover_min_hunger": 50,
+   "combat_min": 40
+  },
+  "age_activity": {
+   "baby": {
+    "production": 0.5,
+    "build": 0,
+    "gather": 0,
+    "combat": 0,
+    "breed": false
+   },
+   "juvenile": {
+    "production": 0.75,
+    "build": 0.75,
+    "gather": 0.75,
+    "combat": 0.75,
+    "breed": false
+   },
+   "adult": {
+    "production": 1,
+    "build": 1,
+    "gather": 1,
+    "combat": 1,
+    "breed": true
+   }
+  },
+  "auto_feed": {
+   "enabled": true,
+   "trigger_hunger_below": 25,
+   "target_hunger": 75,
+   "reserve_protected_food_fraction": 0.2,
+   "priority": [
+    "conservation",
+    "hungry",
+    "working",
+    "baby",
+    "other"
+   ],
+   "never_use_reserved_food": true,
+   "never_grant_auto_bonus_xp": true
+  },
+  "growth": {
+   "speedup_max_fraction": 0.5,
+   "well_fed_fraction": 0.1,
+   "research_fraction": 0.15,
+   "item_id": "ITM_087",
+   "catalyst_item_id": "ITM_087",
+   "catalyst_reduce_seconds": 1800,
+   "catalyst_max_fraction": 0.25,
+   "catalyst_is_food": false,
+   "catalyst_effect_formula": "min(1800, max(0, floor(base_stage_seconds*0.25)-catalyst_seconds_already_applied), max(0, floor(base_stage_seconds*0.5)-all_reductions_applied), remaining_reducible_seconds)",
+   "no_effect_no_consume": true,
+   "stage_transition_requires_server_tick": true
+  },
+  "evolution_freeze": [
+   "age",
+   "hunger",
+   "energy"
+  ],
+  "death": false,
+  "day_night_seconds": {
+   "day": 4500,
+   "dusk": 600,
+   "night": 1500,
+   "dawn": 600
+  }
+ }
+}

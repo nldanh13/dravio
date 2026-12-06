@@ -1,0 +1,168 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "12dbb9607e2a82be3d5feb678306e1eb46e99c60",
+ "data": {
+  "id": "TOURNAMENT_V1",
+  "feature": "P3",
+  "enabled": false,
+  "requires": [
+   "linked_account",
+   "hq>=5",
+   "tournament_tutorial",
+   "regional_eligibility"
+  ],
+  "separate_from_raid_rating": true,
+  "cycle_seconds": 2419200,
+  "rotation": "TOUR_001..006 repeat; new season_instance_id per 28d window; no overlap",
+  "phases": [
+   {
+    "id": "registration",
+    "start_day": 0,
+    "end_day_exclusive": 3
+   },
+   {
+    "id": "qualifier",
+    "start_day": 3,
+    "end_day_exclusive": 24
+   },
+   {
+    "id": "quarterfinal",
+    "start_day": 24,
+    "end_day_exclusive": 25
+   },
+   {
+    "id": "semifinal",
+    "start_day": 25,
+    "end_day_exclusive": 26
+   },
+   {
+    "id": "final",
+    "start_day": 26,
+    "end_day_exclusive": 27
+   },
+   {
+    "id": "settlement",
+    "start_day": 27,
+    "end_day_exclusive": 28
+   }
+  ],
+  "late_registration_until_day_exclusive": 24,
+  "divisions": [
+   {
+    "id": "D1",
+    "hq_min": 5,
+    "hq_max": 9,
+    "dragon_level_cap": 25
+   },
+   {
+    "id": "D2",
+    "hq_min": 10,
+    "hq_max": 17,
+    "dragon_level_cap": 40
+   },
+   {
+    "id": "D3",
+    "hq_min": 18,
+    "hq_max": 25,
+    "dragon_level_cap": 50
+   }
+  ],
+  "division_lock": "HQ at registration; snapshot effective level min(actual_level,division_cap); disable skills/gear above effective-level requirements, cap allocation points to effective level; no promotion during season; snapshot stats recomputed server from capped level; if exact caps unsupported reject registration, never reuse uncapped stats",
+  "team_validation": "owned dragons eligible at snapshot creation; no duplicates by instance; max season team_size; age >=juvenile, health>=40, no active job/evolution at snapshot; snapshot only; no actual dragon lock after snapshot commit; min 1 dragon, empty positions allowed but no replacement mid-match",
+  "snapshot_refresh": "once per UTC day before first rated challenge; no mid-match changes",
+  "qualifier": {
+   "max_ranked_attempts_per_day": 3,
+   "max_ranked_attempts_per_season": 24,
+   "min_matches_for_ranking": 12,
+   "win_points": 3,
+   "draw_points": 1,
+   "loss_points": 0,
+   "opponent_repeat_seconds": 86400,
+   "opponent_max_per_season": 2,
+   "matchmaking": "same division, rating/points proximity; exclude self/same owner, same alliance and invalid snapshot; if no eligible opponent no attempt consumed",
+   "result": "only challenger score changes; defense snapshot no points or penalties",
+   "tie_break": [
+    "points_desc",
+    "wins_desc",
+    "losses_asc",
+    "server_registration_id_asc"
+   ],
+   "no_paid_attempts": true,
+   "practice_unranked_free": true,
+   "opponent_selection": "server picks one eligible opponent; no candidate shopping; same request replays match assignment; no score or attempt on system rejection",
+   "points_cap": 72
+  },
+  "finals": {
+   "entrants_per_division": 8,
+   "minimum_eligible_entrants": 8,
+   "underfilled": "no bracket, award qualifier milestones only",
+   "seeding_pairs": [
+    [
+     1,
+     8
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     3,
+     6
+    ]
+   ],
+   "rounds": [
+    "quarterfinal",
+    "semifinal",
+    "final"
+   ],
+   "best_of": 3,
+   "auto_resolve_with_consent": true,
+   "consent_at_registration": true,
+   "snapshot": "last eligible qualifier snapshot frozen at qualifier close",
+   "withdraw_before_cutoff": "remove from bracket eligibility; next qualified enters",
+   "withdraw_after_cutoff": "forfeit; opponent advances",
+   "offline_allowed": "preconsented snapshot only; no actual expedition, dragon job, or asset spend",
+   "tiebreak": "wins after three games; if equal sum each side's surviving HP fraction per slot over played games, divide by fixed season team_size (empty slot=0); if exactly equal higher qualifier seed",
+   "server_seed": "HMAC season_instance_id/division/round/match/game, secret key server only",
+   "no_replay_reroll": true
+  },
+  "rewards": {
+   "participation_min_matches": 12,
+   "participation_title": "season participant title once per theme per account",
+   "finalist_badge": "season archive placement; no resource mint",
+   "champion_title": "season champion title once per theme per account",
+   "resources": {
+    "gold": 0,
+    "food": 0,
+    "wood": 0,
+    "stone": 0,
+    "crystal": 0,
+    "diamond": 0
+   },
+   "no_power_effect": true,
+   "claim_grace_seconds": 604800,
+   "earned_entitlement_to_inbox_on_expiry": true,
+   "claim_key": "uid:season_instance_id:reward_id",
+   "old_raid_season_rewards_unchanged": true
+  },
+  "combat": {
+   "tick_hz": 10,
+   "max_seconds": 180,
+   "win": "all opposing dragons defeated; double KO or timeout draw",
+   "no_loot": true,
+   "no_health_damage": true,
+   "no_fatigue": true,
+   "no_energy_cost": true,
+   "no_entry_cost": true,
+   "server_authoritative": true
+  },
+  "abuse": "server verifies account, match cap, snapshot, seeds and receipts; exclude linked accounts; manual review anomaly; no spending-based ranking",
+  "fallback": "if disabled, no matches scheduled; retain earned titles and claims; no core progression dependency",
+  "reward_idempotency": "titles ownership unique by uid:title_id; placement and participation archive unique by uid:season_instance_id; repeated theme does not mint another title"
+ }
+}

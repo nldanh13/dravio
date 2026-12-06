@@ -1,0 +1,427 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "LOC_001",
+   "name_vi": "Lối mòn lá non",
+   "pve_id": "PVE_001",
+   "local_map": true,
+   "position_normalized": [
+    0.18,
+    0.22
+   ],
+   "feature": "P1",
+   "biome": "forest",
+   "description_vi": "Học tấn công cơ bản và hồi HP.",
+   "connected_previous_id": null,
+   "unlock": {
+    "hq": 1,
+    "previous_pve": null
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_002",
+   "name_vi": "Vết chân trong rêu",
+   "pve_id": "PVE_002",
+   "local_map": true,
+   "position_normalized": [
+    0.18,
+    0.4
+   ],
+   "feature": "P1",
+   "biome": "forest",
+   "description_vi": "Nhận biết kẻ địch ưu tiên mục tiêu yếu.",
+   "connected_previous_id": "LOC_001",
+   "unlock": {
+    "hq": 1,
+    "previous_pve": "PVE_001"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_003",
+   "name_vi": "Vách đá đổ",
+   "pve_id": "PVE_003",
+   "local_map": true,
+   "position_normalized": [
+    0.18,
+    0.58
+   ],
+   "feature": "P1",
+   "biome": "forest",
+   "description_vi": "Thử đội hình chống kẻ nhanh.",
+   "connected_previous_id": "LOC_002",
+   "unlock": {
+    "hq": 2,
+    "previous_pve": "PVE_002"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_004",
+   "name_vi": "Tổ Vua Bọ",
+   "pve_id": "PVE_004",
+   "local_map": true,
+   "position_normalized": [
+    0.18,
+    0.76
+   ],
+   "feature": "P1",
+   "biome": "forest",
+   "description_vi": "Vượt boss có khiên, không yêu cầu nguyên tố cụ thể.",
+   "connected_previous_id": "LOC_003",
+   "unlock": {
+    "hq": 2,
+    "previous_pve": "PVE_003"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_005",
+   "name_vi": "Bãi cát vỏ sò",
+   "pve_id": "PVE_005",
+   "local_map": true,
+   "position_normalized": [
+    0.34,
+    0.22
+   ],
+   "feature": "P1",
+   "biome": "shore",
+   "description_vi": "Đánh kẻ phòng thủ cao.",
+   "connected_previous_id": "LOC_004",
+   "unlock": {
+    "hq": 3,
+    "previous_pve": "PVE_004"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_006",
+   "name_vi": "Cánh gió trên bờ",
+   "pve_id": "PVE_006",
+   "local_map": true,
+   "position_normalized": [
+    0.34,
+    0.4
+   ],
+   "feature": "P1",
+   "biome": "shore",
+   "description_vi": "Thử đội hình hai rồng.",
+   "connected_previous_id": "LOC_005",
+   "unlock": {
+    "hq": 4,
+    "previous_pve": "PVE_005"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_007",
+   "name_vi": "Mỏ đá bỏ hoang",
+   "pve_id": "PVE_007",
+   "local_map": true,
+   "position_normalized": [
+    0.34,
+    0.58
+   ],
+   "feature": "P1",
+   "biome": "shore",
+   "description_vi": "Đánh tuyến trước và khống chế.",
+   "connected_previous_id": "LOC_006",
+   "unlock": {
+    "hq": 5,
+    "previous_pve": "PVE_006"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_008",
+   "name_vi": "Trụ đá thức tỉnh",
+   "pve_id": "PVE_008",
+   "local_map": true,
+   "position_normalized": [
+    0.34,
+    0.76
+   ],
+   "feature": "P1",
+   "biome": "shore",
+   "description_vi": "Vượt boss phòng thủ, chọn kỹ năng đơn mục tiêu.",
+   "connected_previous_id": "LOC_007",
+   "unlock": {
+    "hq": 5,
+    "previous_pve": "PVE_007"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_009",
+   "name_vi": "Lối vào hang lửa",
+   "pve_id": "PVE_009",
+   "local_map": true,
+   "position_normalized": [
+    0.5,
+    0.22
+   ],
+   "feature": "P1",
+   "biome": "cave",
+   "description_vi": "Tập trung kẻ sát thương cao.",
+   "connected_previous_id": "LOC_008",
+   "unlock": {
+    "hq": 6,
+    "previous_pve": "PVE_008"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_010",
+   "name_vi": "Màn sương ẩm",
+   "pve_id": "PVE_010",
+   "local_map": true,
+   "position_normalized": [
+    0.5,
+    0.4
+   ],
+   "feature": "P1",
+   "biome": "cave",
+   "description_vi": "Đối phó khống chế.",
+   "connected_previous_id": "LOC_009",
+   "unlock": {
+    "hq": 7,
+    "previous_pve": "PVE_009"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_011",
+   "name_vi": "Đầm lầy trong hang",
+   "pve_id": "PVE_011",
+   "local_map": true,
+   "position_normalized": [
+    0.5,
+    0.58
+   ],
+   "feature": "P1",
+   "biome": "cave",
+   "description_vi": "Phối hợp tuyến trước và hỗ trợ.",
+   "connected_previous_id": "LOC_010",
+   "unlock": {
+    "hq": 8,
+    "previous_pve": "PVE_010"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_012",
+   "name_vi": "Vực nước ngầm",
+   "pve_id": "PVE_012",
+   "local_map": true,
+   "position_normalized": [
+    0.5,
+    0.76
+   ],
+   "feature": "P1",
+   "biome": "cave",
+   "description_vi": "Vượt boss có tự hồi giới hạn.",
+   "connected_previous_id": "LOC_011",
+   "unlock": {
+    "hq": 9,
+    "previous_pve": "PVE_011"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_013",
+   "name_vi": "Sườn núi hộ vệ",
+   "pve_id": "PVE_013",
+   "local_map": true,
+   "position_normalized": [
+    0.66,
+    0.22
+   ],
+   "feature": "P1",
+   "biome": "ridge",
+   "description_vi": "Phân bổ vai trò tấn công và thủ.",
+   "connected_previous_id": "LOC_012",
+   "unlock": {
+    "hq": 10,
+    "previous_pve": "PVE_012"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_014",
+   "name_vi": "Gió lạnh trên dốc",
+   "pve_id": "PVE_014",
+   "local_map": true,
+   "position_normalized": [
+    0.66,
+    0.4
+   ],
+   "feature": "P1",
+   "biome": "ridge",
+   "description_vi": "Đối phó hai nguồn khống chế.",
+   "connected_previous_id": "LOC_013",
+   "unlock": {
+    "hq": 11,
+    "previous_pve": "PVE_013"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_015",
+   "name_vi": "Bóng tối trên đỉnh",
+   "pve_id": "PVE_015",
+   "local_map": true,
+   "position_normalized": [
+    0.66,
+    0.58
+   ],
+   "feature": "P1",
+   "biome": "ridge",
+   "description_vi": "Cân bằng đòn vùng và đòn đơn.",
+   "connected_previous_id": "LOC_014",
+   "unlock": {
+    "hq": 12,
+    "previous_pve": "PVE_014"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_016",
+   "name_vi": "Đỉnh Bóng Núi",
+   "pve_id": "PVE_016",
+   "local_map": true,
+   "position_normalized": [
+    0.66,
+    0.76
+   ],
+   "feature": "P1",
+   "biome": "ridge",
+   "description_vi": "Boss chuyển pha có tín hiệu.",
+   "connected_previous_id": "LOC_015",
+   "unlock": {
+    "hq": 14,
+    "previous_pve": "PVE_015"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_017",
+   "name_vi": "Cổng ngọc cổ",
+   "pve_id": "PVE_017",
+   "local_map": true,
+   "position_normalized": [
+    0.82,
+    0.22
+   ],
+   "feature": "P1",
+   "biome": "ruins",
+   "description_vi": "Chống đội hình có hồi phục.",
+   "connected_previous_id": "LOC_016",
+   "unlock": {
+    "hq": 16,
+    "previous_pve": "PVE_016"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_018",
+   "name_vi": "Hành lang tia sét",
+   "pve_id": "PVE_018",
+   "local_map": true,
+   "position_normalized": [
+    0.82,
+    0.4
+   ],
+   "feature": "P1",
+   "biome": "ruins",
+   "description_vi": "Chọn ưu tiên mục tiêu sát thương.",
+   "connected_previous_id": "LOC_017",
+   "unlock": {
+    "hq": 18,
+    "previous_pve": "PVE_017"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_019",
+   "name_vi": "Sân trong di tích",
+   "pve_id": "PVE_019",
+   "local_map": true,
+   "position_normalized": [
+    0.82,
+    0.58
+   ],
+   "feature": "P1",
+   "biome": "ruins",
+   "description_vi": "Đánh đội hình bốn rồng địch.",
+   "connected_previous_id": "LOC_018",
+   "unlock": {
+    "hq": 21,
+    "previous_pve": "PVE_018"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  },
+  {
+   "id": "LOC_020",
+   "name_vi": "Hộ Thần của đảo",
+   "pve_id": "PVE_020",
+   "local_map": true,
+   "position_normalized": [
+    0.82,
+    0.76
+   ],
+   "feature": "P1",
+   "biome": "ruins",
+   "description_vi": "Hoàn thành thử thách lõi của đảo.",
+   "connected_previous_id": "LOC_019",
+   "unlock": {
+    "hq": 25,
+    "previous_pve": "PVE_019"
+   },
+   "travel_seconds": 0,
+   "entry_cost": {},
+   "is_local_challenge_not_world_map": true
+  }
+ ]
+}

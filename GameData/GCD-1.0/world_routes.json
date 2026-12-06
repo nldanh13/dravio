@@ -1,0 +1,397 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": [
+  {
+   "id": "RTE_001",
+   "from_id": "POI_019",
+   "to_id": "POI_001",
+   "distance_tiles": 2,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_002",
+   "from_id": "POI_019",
+   "to_id": "POI_002",
+   "distance_tiles": 4.472,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_003",
+   "from_id": "POI_019",
+   "to_id": "POI_003",
+   "distance_tiles": 4.472,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_004",
+   "from_id": "POI_019",
+   "to_id": "POI_004",
+   "distance_tiles": 6,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_005",
+   "from_id": "POI_004",
+   "to_id": "POI_020",
+   "distance_tiles": 1,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_006",
+   "from_id": "POI_020",
+   "to_id": "POI_005",
+   "distance_tiles": 2.236,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_007",
+   "from_id": "POI_020",
+   "to_id": "POI_006",
+   "distance_tiles": 2.236,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_008",
+   "from_id": "POI_005",
+   "to_id": "POI_007",
+   "distance_tiles": 3,
+   "bidirectional": true,
+   "terrain": "land",
+   "allowed_modes": [
+    "walk",
+    "fly",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_009",
+   "from_id": "POI_006",
+   "to_id": "POI_008",
+   "distance_tiles": 3,
+   "bidirectional": true,
+   "terrain": "land",
+   "allowed_modes": [
+    "walk",
+    "fly",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_010",
+   "from_id": "POI_007",
+   "to_id": "POI_009",
+   "distance_tiles": 3.162,
+   "bidirectional": true,
+   "terrain": "land",
+   "allowed_modes": [
+    "walk",
+    "fly",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_011",
+   "from_id": "POI_008",
+   "to_id": "POI_010",
+   "distance_tiles": 3.162,
+   "bidirectional": true,
+   "terrain": "land",
+   "allowed_modes": [
+    "walk",
+    "fly",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_012",
+   "from_id": "POI_009",
+   "to_id": "POI_021",
+   "distance_tiles": 1.414,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_013",
+   "from_id": "POI_010",
+   "to_id": "POI_021",
+   "distance_tiles": 3.162,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_014",
+   "from_id": "POI_021",
+   "to_id": "POI_011",
+   "distance_tiles": 2.828,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_015",
+   "from_id": "POI_021",
+   "to_id": "POI_012",
+   "distance_tiles": 2.828,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_016",
+   "from_id": "POI_011",
+   "to_id": "POI_013",
+   "distance_tiles": 3,
+   "bidirectional": true,
+   "terrain": "land",
+   "allowed_modes": [
+    "walk",
+    "fly",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_017",
+   "from_id": "POI_012",
+   "to_id": "POI_014",
+   "distance_tiles": 3,
+   "bidirectional": true,
+   "terrain": "land",
+   "allowed_modes": [
+    "walk",
+    "fly",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_018",
+   "from_id": "POI_013",
+   "to_id": "POI_023",
+   "distance_tiles": 2.236,
+   "bidirectional": true,
+   "terrain": "land",
+   "allowed_modes": [
+    "walk",
+    "fly",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_019",
+   "from_id": "POI_014",
+   "to_id": "POI_023",
+   "distance_tiles": 2.236,
+   "bidirectional": true,
+   "terrain": "land",
+   "allowed_modes": [
+    "walk",
+    "fly",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_020",
+   "from_id": "POI_023",
+   "to_id": "POI_022",
+   "distance_tiles": 4,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_021",
+   "from_id": "POI_022",
+   "to_id": "POI_015",
+   "distance_tiles": 1.414,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_022",
+   "from_id": "POI_022",
+   "to_id": "POI_016",
+   "distance_tiles": 3.162,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_023",
+   "from_id": "POI_015",
+   "to_id": "POI_017",
+   "distance_tiles": 3.162,
+   "bidirectional": true,
+   "terrain": "land",
+   "allowed_modes": [
+    "walk",
+    "fly",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_024",
+   "from_id": "POI_016",
+   "to_id": "POI_018",
+   "distance_tiles": 3.162,
+   "bidirectional": true,
+   "terrain": "land",
+   "allowed_modes": [
+    "walk",
+    "fly",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_025",
+   "from_id": "POI_017",
+   "to_id": "POI_024",
+   "distance_tiles": 2.828,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  },
+  {
+   "id": "RTE_026",
+   "from_id": "POI_018",
+   "to_id": "POI_024",
+   "distance_tiles": 2.828,
+   "bidirectional": true,
+   "terrain": "sea",
+   "allowed_modes": [
+    "fly",
+    "swim",
+    "npc_transport"
+   ],
+   "npc_transport_available": true,
+   "feature": "P2"
+  }
+ ]
+}

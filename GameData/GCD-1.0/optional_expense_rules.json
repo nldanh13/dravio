@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "12dbb9607e2a82be3d5feb678306e1eb46e99c60",
+ "data": {
+  "feature": "P4",
+  "enabled": false,
+  "scope": "opt-in only; no mandatory upkeep/tax, no gear breakage, no lost dragons, no new premium currency",
+  "landmarks": {
+   "max_active_account": 1,
+   "uses_existing_builder": true,
+   "manual_start": true,
+   "price_fixed_catalog_version": true,
+   "charge_at_start": true,
+   "cancel_refund_fraction": 0.5,
+   "never_blocks_hq": true,
+   "no_auto_spend": true,
+   "free_preview": true,
+   "rank_unlock_persistent": true
+  },
+  "archive_commissions": {
+   "feature": "P4",
+   "enabled": false,
+   "hq_min": 18,
+   "description_vi": "Khắc kỷ niệm dòng giống hoặc trang trí bệ trưng bày, không tăng sức mạnh.",
+   "types": [
+    {
+     "id": "ARCH_LINEAGE",
+     "name_vi": "Bia phả hệ",
+     "cost_formula": {
+      "gold": "round_up_100(0.5*reference_daily_gold)",
+      "stone": "round_up_100(0.25*reference_daily_stone)"
+     },
+     "unique_target": "discovered lineage root",
+     "max_per_week": 1
+    },
+    {
+     "id": "ARCH_GEAR",
+     "name_vi": "Bệ trưng bày trang bị",
+     "cost_formula": {
+      "gold": "round_up_100(0.25*reference_daily_gold)",
+      "wood": "round_up_100(0.25*reference_daily_wood)"
+     },
+     "unique_target": "owned gear definition",
+     "max_per_week": 1
+    }
+   ],
+   "no_stat_effect": true,
+   "no_destroy_target": true,
+   "non_tradeable": true
+  },
+  "existing_sinks_no_double_charge": [
+   "breeding",
+   "hatch",
+   "evolution",
+   "gear enhancement",
+   "craft",
+   "specialization change D04.32",
+   "research",
+   "alliance donation",
+   "trade fee"
+  ],
+  "no_charges": [
+   "normal rest",
+   "free practice",
+   "tournament",
+   "gear transfer",
+   "loadout swap",
+   "layout switch",
+   "offline time"
+  ],
+  "guard": "all optional spends server preview; no reservation theft, no negative balance, no compulsory recurring charge"
+ }
+}

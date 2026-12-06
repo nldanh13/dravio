@@ -1,0 +1,307 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+ "data": [
+  {
+   "id": 1,
+   "level": 1,
+   "next_xp": 200,
+   "cumulative_xp": 0
+  },
+  {
+   "id": 2,
+   "level": 2,
+   "next_xp": 475,
+   "cumulative_xp": 200
+  },
+  {
+   "id": 3,
+   "level": 3,
+   "next_xp": 789,
+   "cumulative_xp": 675
+  },
+  {
+   "id": 4,
+   "level": 4,
+   "next_xp": 1131,
+   "cumulative_xp": 1464
+  },
+  {
+   "id": 5,
+   "level": 5,
+   "next_xp": 1495,
+   "cumulative_xp": 2595
+  },
+  {
+   "id": 6,
+   "level": 6,
+   "next_xp": 1878,
+   "cumulative_xp": 4090
+  },
+  {
+   "id": 7,
+   "level": 7,
+   "next_xp": 2277,
+   "cumulative_xp": 5968
+  },
+  {
+   "id": 8,
+   "level": 8,
+   "next_xp": 2690,
+   "cumulative_xp": 8245
+  },
+  {
+   "id": 9,
+   "level": 9,
+   "next_xp": 3117,
+   "cumulative_xp": 10935
+  },
+  {
+   "id": 10,
+   "level": 10,
+   "next_xp": 3556,
+   "cumulative_xp": 14052
+  },
+  {
+   "id": 11,
+   "level": 11,
+   "next_xp": 4006,
+   "cumulative_xp": 17608
+  },
+  {
+   "id": 12,
+   "level": 12,
+   "next_xp": 4466,
+   "cumulative_xp": 21614
+  },
+  {
+   "id": 13,
+   "level": 13,
+   "next_xp": 4936,
+   "cumulative_xp": 26080
+  },
+  {
+   "id": 14,
+   "level": 14,
+   "next_xp": 5416,
+   "cumulative_xp": 31016
+  },
+  {
+   "id": 15,
+   "level": 15,
+   "next_xp": 5903,
+   "cumulative_xp": 36432
+  },
+  {
+   "id": 16,
+   "level": 16,
+   "next_xp": 6400,
+   "cumulative_xp": 42335
+  },
+  {
+   "id": 17,
+   "level": 17,
+   "next_xp": 6903,
+   "cumulative_xp": 48735
+  },
+  {
+   "id": 18,
+   "level": 18,
+   "next_xp": 7415,
+   "cumulative_xp": 55638
+  },
+  {
+   "id": 19,
+   "level": 19,
+   "next_xp": 7933,
+   "cumulative_xp": 63053
+  },
+  {
+   "id": 20,
+   "level": 20,
+   "next_xp": 8458,
+   "cumulative_xp": 70986
+  },
+  {
+   "id": 21,
+   "level": 21,
+   "next_xp": 8990,
+   "cumulative_xp": 79444
+  },
+  {
+   "id": 22,
+   "level": 22,
+   "next_xp": 9529,
+   "cumulative_xp": 88434
+  },
+  {
+   "id": 23,
+   "level": 23,
+   "next_xp": 10073,
+   "cumulative_xp": 97963
+  },
+  {
+   "id": 24,
+   "level": 24,
+   "next_xp": 10624,
+   "cumulative_xp": 108036
+  },
+  {
+   "id": 25,
+   "level": 25,
+   "next_xp": 11180,
+   "cumulative_xp": 118660
+  },
+  {
+   "id": 26,
+   "level": 26,
+   "next_xp": 11742,
+   "cumulative_xp": 129840
+  },
+  {
+   "id": 27,
+   "level": 27,
+   "next_xp": 12309,
+   "cumulative_xp": 141582
+  },
+  {
+   "id": 28,
+   "level": 28,
+   "next_xp": 12881,
+   "cumulative_xp": 153891
+  },
+  {
+   "id": 29,
+   "level": 29,
+   "next_xp": 13459,
+   "cumulative_xp": 166772
+  },
+  {
+   "id": 30,
+   "level": 30,
+   "next_xp": 14042,
+   "cumulative_xp": 180231
+  },
+  {
+   "id": 31,
+   "level": 31,
+   "next_xp": 14629,
+   "cumulative_xp": 194273
+  },
+  {
+   "id": 32,
+   "level": 32,
+   "next_xp": 15221,
+   "cumulative_xp": 208902
+  },
+  {
+   "id": 33,
+   "level": 33,
+   "next_xp": 15818,
+   "cumulative_xp": 224123
+  },
+  {
+   "id": 34,
+   "level": 34,
+   "next_xp": 16420,
+   "cumulative_xp": 239941
+  },
+  {
+   "id": 35,
+   "level": 35,
+   "next_xp": 17026,
+   "cumulative_xp": 256361
+  },
+  {
+   "id": 36,
+   "level": 36,
+   "next_xp": 17636,
+   "cumulative_xp": 273387
+  },
+  {
+   "id": 37,
+   "level": 37,
+   "next_xp": 18250,
+   "cumulative_xp": 291023
+  },
+  {
+   "id": 38,
+   "level": 38,
+   "next_xp": 18869,
+   "cumulative_xp": 309273
+  },
+  {
+   "id": 39,
+   "level": 39,
+   "next_xp": 19492,
+   "cumulative_xp": 328142
+  },
+  {
+   "id": 40,
+   "level": 40,
+   "next_xp": 20118,
+   "cumulative_xp": 347634
+  },
+  {
+   "id": 41,
+   "level": 41,
+   "next_xp": 20749,
+   "cumulative_xp": 367752
+  },
+  {
+   "id": 42,
+   "level": 42,
+   "next_xp": 21384,
+   "cumulative_xp": 388501
+  },
+  {
+   "id": 43,
+   "level": 43,
+   "next_xp": 22022,
+   "cumulative_xp": 409885
+  },
+  {
+   "id": 44,
+   "level": 44,
+   "next_xp": 22664,
+   "cumulative_xp": 431907
+  },
+  {
+   "id": 45,
+   "level": 45,
+   "next_xp": 23310,
+   "cumulative_xp": 454571
+  },
+  {
+   "id": 46,
+   "level": 46,
+   "next_xp": 23959,
+   "cumulative_xp": 477881
+  },
+  {
+   "id": 47,
+   "level": 47,
+   "next_xp": 24612,
+   "cumulative_xp": 501840
+  },
+  {
+   "id": 48,
+   "level": 48,
+   "next_xp": 25268,
+   "cumulative_xp": 526452
+  },
+  {
+   "id": 49,
+   "level": 49,
+   "next_xp": 25928,
+   "cumulative_xp": 551720
+  },
+  {
+   "id": 50,
+   "level": 50,
+   "next_xp": null,
+   "cumulative_xp": 577648
+  }
+ ]
+}

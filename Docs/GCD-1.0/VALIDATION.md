@@ -1,47 +1,29 @@
-# C30 — Kiểm tra cấu trúc và mô phỏng sơ bộ
+# Kiểm tra baseline — vòng 2
 
-Trong quá trình tạo: kiểm tra 30 loài, ID duy nhất, skill có 5 cấp, tham chiếu innate skill và scroll, parent tiến hóa, đội địch tối đa 5, bảng HQ 25 cấp, 40 gear. Kiểm tra bổ sung trên snapshot nhánh:
-- PASS: research prereq exists
-- PASS: research DAG
-- PASS: every PVE team resolves
-- PASS: model asset IDs unique
-- PASS: every dragon model exists
-- PASS: HQ level rows 25
+## Kết quả
 
-## Chiếu kinh tế sơ bộ
-[balance_projection.json](../../GameData/balance_projection.json). Giả định 2 lần login/ngày cách 12h; mọi công trình sản xuất bằng cấp HQ, không rồng/tech/event; min(12h, buffer) × rate × 2 × số công trình. Đây là trần thu nhập theo cấu hình, không mô phỏng toàn bộ quá trình nâng, sinh học hay hành vi thực tế.
+- Kiểm tra tĩnh và DAG: PASS (49 kiểm tra bổ sung).
+- Có nguồn tham chiếu cụ thể cho 86 item, 210 tiến hóa gồm 30 EX, 49 node nghiên cứu có DAG (9 thay vì 10 ở era II theo bảng nguồn).
+- Tổng timer HQ lý tưởng: 180.92 ngày.
+- Mô phỏng lịch xây 15 phút, chạy đến 730 ngày tối đa; giả định và giới hạn xem script.
 
-| HQ | Food/ngày | Gold/ngày | Thời gian HQ kế (ngày) |
-|---:|---:|---:|---:|
-| 1 | 2880 | 1920 | 0.003 |
-| 5 | 6681 | 4454 | 0.042 |
-| 10 | 37027 | 12342 | 1.000 |
-| 18 | 144048 | 96000 | 14.000 |
-| 25 | 458832 | 305904 | 0.000 |
+| Phiên/ngày | HQ đạt | Ngày chạy |
+|---|---:|---:|
+| 2 | 25 | 254 |
+| 3 | 25 | 249 |
+| 4 | 25 | 248.25 |
 
-Tổng thời gian cơ sở HQ 1→25: **180.917 ngày** từ bảng đang lưu. Đối chiếu mục tiêu DIR.05 khoảng 180 ngày: JSON HQ ghi min_elapsed_seconds bằng thời gian nền, không cho speedup/thợ giảm sàn theo DIR.05; kiểm thử engine thực tế trước release. Giá HQ lấy từ bảng hiển thị làm tròn, giá công trình dùng nice theo baseline.py; cần kiểm tra đồng nhất khi import.
+Kết quả trên không phải dự báo thực tế. Mô hình chỉ kiểm tra gold/wood/stone/crystal, xây HQ và nhà sản xuất, không quest, buff, miễn phí, rồng hỗ trợ hay hoạt động khác. Không tự sửa giá để ép đạt mốc. Cần mô phỏng toàn vòng kinh tế, nhiều chiến lược và test cân bằng trước khi nhập dữ liệu.
 
-## Gate còn mở (không đánh dấu pass)
-- Full Monte Carlo genetics/skill pity, breeding acquisition, đủ giới tính/độ tuổi, tất cả EX khả thi; 3 thế hệ, gene ≥7, đủ vảy cổ; các founder không là tài sản live.
-- Simulation kinh tế theo 2–4 phiên/ngày, chi phí công trình, food XP, queue/slot, HQ sàn 180 ngày, nguồn crystal và gem; kiểm tra không kẹt, reward farming, dư tài nguyên cuối game.
-- Battle simulator đúng D13/DIR, thử từng 20 stage, win rate theo đội, duration 30–90s, DPS/heal/shield sidegrade, replay log <=64KB, CPU mục tiêu <500ms.
-- Kiểm thử integration với Unity/Supabase, RLS, idempotency, 2 UID, offline clock, scheduler, ledger; playtest Android và legal/store. Không được xem merge GCD là green light release.
-- Catalog chỉ baseline, cần review art/audio budget, tên/đặc tính từng loài, skill overlap, UI từng trạng thái và localizations. Chưa có model/animation/sound thực, không bật tính năng hoặc phát sinh phí.
+## Hạn chế
+- DIR.09/10/12 are proposals in direction doc but used by baseline; kept marked; compare old single-step scenario before adoption.
+- P1 species/gear/quest catalog is not evidence of feasibility; PvE tests and material accessibility need verification.
+- E3 and high-level progression have potential level-cap/lineage bottlenecks; verify reachable with genotype, XP and resource simulation.
+- Food model assumes buildings equal HQ, no bonuses, automatic maintenance at 144 per adult/day; not an implementation or measured retention.
+- Research 49 nodes: missing 1 in original era II count, later prerequisites proposed; DAG verified.
+- 210 forms including 30 EX; workload exceeds initial 60 estimate, needs production prioritization.
+- Sources for 86 items now enumerated; some generic acquisition assumptions remain, e.g. gear recipes, achievement and reward mechanics; verify full drop/sink balance.
+- HQ scheduler is a limited 15-minute step approximation of gold/wood/stone/crystal producer construction with 2/3/4 visits; no food, quests, PvE, buffs, research, builder support, free speedup or full job semantics. Actual HQ25 time may differ substantially.
+- No actual combat simulation, full economy simulation, Unity playtest or retention test. Static check PASS does not equal production readiness.
 
-
-## Rà soát cuối
-- PASS: hq2 prereq no mine/store
-- PASS: hq3 prereq no gold mine
-- PASS: HQ floor
-- PASS: all founder species source
-- PASS: unique quest ids
-- PASS: genome budgets
-- PASS: unique assets
-- PASS: unique skill ids
-
-## Kiểm tra bổ sung
-- PASS: EX2 parent EX
-- PASS: EX2 6 families
-- PASS: quest unique
-- PASS: asset unique
-- PASS: F2P gems milestone total >=1000
+[JSON kết quả](../../GameData/GCD-1.0/validation.json) · [Script tái chạy](../../GameData/GCD-1.0/simulate-hq.mjs)

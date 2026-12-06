@@ -1,0 +1,96 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "81a43a0b4d2c23b370e73fe737c8f5fc0a97ebca",
+ "data": {
+  "source_commit": "81a43a0b4d2c23b370e73fe737c8f5fc0a97ebca",
+  "checks": [
+   {
+    "name": "HQ grid is unlock only",
+    "pass": true
+   },
+   {
+    "name": "Only starter expansion automatic",
+    "pass": true
+   },
+   {
+    "name": "52 unique research nodes and DAG",
+    "pass": true
+   },
+   {
+    "name": "5 build queue slots attainable",
+    "pass": true
+   },
+   {
+    "name": "All 60 E3 have concrete rule",
+    "pass": true
+   },
+   {
+    "name": "All E2 avoid species-element lock",
+    "pass": true
+   },
+   {
+    "name": "Weekly book entitlement only once",
+    "pass": true
+   },
+   {
+    "name": "No P1 gear path to P2",
+    "pass": true
+   },
+   {
+    "name": "Release flags all experimental false",
+    "pass": true
+   },
+   {
+    "name": "Catalyst not food",
+    "pass": true
+   },
+   {
+    "name": "Skill slots at 1 10 25 40",
+    "pass": true
+   },
+   {
+    "name": "Mastery cap and memory",
+    "pass": true
+   },
+   {
+    "name": "Legendary -> Mythic -> Primordial possible within six attempts",
+    "pass": true
+   },
+   {
+    "name": "Gear screen 10 actions with scoped feature flags",
+    "pass": true
+   },
+   {
+    "name": "All UI error references resolved",
+    "pass": true
+   },
+   {
+    "name": "All UI action references resolved",
+    "pass": true
+   },
+   {
+    "name": "Regression cases unique and specified not run",
+    "pass": true
+   },
+   {
+    "name": "Both profiles have equal HQ timers and separate cost schedules",
+    "pass": true
+   },
+   {
+    "name": "Release building levels use one step",
+    "pass": true
+   },
+   {
+    "name": "Experiment building levels use two steps above level 1",
+    "pass": true
+   },
+   {
+    "name": "All six simplified HQ simulations reach 25 without negative balances",
+    "pass": true
+   }
+  ],
+  "scope": "Static checks, not live implementation",
+  "production_ready": false
+ }
+}

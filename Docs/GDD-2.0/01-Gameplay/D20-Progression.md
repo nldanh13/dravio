@@ -59,3 +59,7 @@ Luồng: event gameplay hợp lệ → cập nhật progress → hoàn thành �
 |D20.48|Ủy quyền|Test làm trước nhiệm vụ, ẩn chuỗi, reset UTC, retry claim, cap thủ lĩnh, vùng, thả rồng giữ codex.|
 |D20.49|Ủy quyền|Alpha dùng hành trình đầu, quest ngày/tuần và 1 chuỗi PvE; leaderboard/mùa sau gate D23.|
 |D20.50|Ủy quyền|Cân bằng nhịp mở khóa theo D24, không đưa 50 cấp thủ lĩnh thành yêu cầu sức mạnh hay công việc lặp.|
+
+## Consistency 1.3 — entitlement
+
+Nhiệm vụ tuần 5 mốc, mỗi mốc một entitlement `(uid, WEEKLY, utc_week_id, milestone_id)`, không có phần thưởng tổng trùng. 5 sách từ mốc ngày hoàn thành 5 lần; 3 sách thêm từ 3 trận PvE có thưởng trong tuần, entitlement độc lập; cùng 7 sách ngày thành 15 sách/tuần nếu đủ điều kiện (D10 baseline). Nhận thưởng idempotent. Không tự nhận trùng do reset UTC. [Audit](../../GCD-1.0/CONSISTENCY-1.3.md).

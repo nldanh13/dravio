@@ -1,0 +1,425 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "data": [
+  {
+   "id": "BLD_001",
+   "name_vi": "Nhà chính",
+   "footprint": [
+    5,
+    5
+   ],
+   "unlock_hq": 1,
+   "max_level": 25,
+   "base_cost": {},
+   "base_seconds": 0,
+   "produces": null,
+   "rate_per_hour_lv1": 0,
+   "feature": "P1",
+   "prebuilt": true,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_001",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_002",
+   "name_vi": "Nhà thợ xây",
+   "footprint": [
+    2,
+    2
+   ],
+   "unlock_hq": 1,
+   "max_level": 1,
+   "base_cost": {},
+   "base_seconds": 0,
+   "produces": null,
+   "rate_per_hour_lv1": 0,
+   "feature": "P1",
+   "prebuilt": true,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_002",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_003",
+   "name_vi": "Tổ rồng",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 1,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 150,
+    "food": 150
+   },
+   "base_seconds": 120,
+   "produces": null,
+   "rate_per_hour_lv1": 0,
+   "feature": "P1",
+   "prebuilt": true,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_003",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_004",
+   "name_vi": "Nông trại",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 1,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 200
+   },
+   "base_seconds": 120,
+   "produces": "food",
+   "rate_per_hour_lv1": 180,
+   "feature": "P1",
+   "prebuilt": false,
+   "first_build_free": true,
+   "second_instance": {
+    "hq": 10,
+    "cost": {
+     "gold": 900
+    },
+    "catchup_upgrade_discount_percent": 30
+   },
+   "max_instances": 2,
+   "asset_key": "building/BLD_004",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_005",
+   "name_vi": "Xưởng gỗ",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 1,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 150
+   },
+   "base_seconds": 120,
+   "produces": "wood",
+   "rate_per_hour_lv1": 100,
+   "feature": "P1",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_005",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_006",
+   "name_vi": "Mỏ đá",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 1,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 180,
+    "wood": 50
+   },
+   "base_seconds": 120,
+   "produces": "stone",
+   "rate_per_hour_lv1": 80,
+   "feature": "P1",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_006",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_007",
+   "name_vi": "Mỏ vàng",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 1,
+   "max_level": 25,
+   "base_cost": {
+    "wood": 100,
+    "stone": 100
+   },
+   "base_seconds": 120,
+   "produces": "gold",
+   "rate_per_hour_lv1": 120,
+   "feature": "P1",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": {
+    "hq": 18,
+    "cost": {
+     "wood": 1700,
+     "stone": 1700
+    },
+    "catchup_upgrade_discount_percent": 30
+   },
+   "max_instances": 2,
+   "asset_key": "building/BLD_007",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_008",
+   "name_vi": "Kho cơ bản",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 1,
+   "max_level": 25,
+   "base_cost": {
+    "wood": 200,
+    "stone": 150
+   },
+   "base_seconds": 180,
+   "produces": null,
+   "rate_per_hour_lv1": 0,
+   "feature": "P1",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_008",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_009",
+   "name_vi": "Học viện",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 3,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 400,
+    "wood": 300,
+    "stone": 200
+   },
+   "base_seconds": 300,
+   "produces": null,
+   "rate_per_hour_lv1": 0,
+   "feature": "P2",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_009",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_010",
+   "name_vi": "Mỏ tinh thể",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 10,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 1500,
+    "stone": 1500
+   },
+   "base_seconds": 300,
+   "produces": "crystal",
+   "rate_per_hour_lv1": 5,
+   "feature": "P1",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_010",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_011",
+   "name_vi": "Kho tinh thể",
+   "footprint": [
+    2,
+    2
+   ],
+   "unlock_hq": 10,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 1000,
+    "stone": 1000
+   },
+   "base_seconds": 300,
+   "produces": null,
+   "rate_per_hour_lv1": 0,
+   "feature": "P1",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_011",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_012",
+   "name_vi": "Tháp canh",
+   "footprint": [
+    2,
+    2
+   ],
+   "unlock_hq": 5,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 400,
+    "wood": 400,
+    "stone": 300
+   },
+   "base_seconds": 300,
+   "produces": null,
+   "rate_per_hour_lv1": 0,
+   "feature": "P3",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 2,
+   "asset_key": "building/BLD_012",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_013",
+   "name_vi": "Tháp hộ vệ",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 10,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 2000,
+    "stone": 1500,
+    "crystal": 50
+   },
+   "base_seconds": 900,
+   "produces": null,
+   "rate_per_hour_lv1": 0,
+   "feature": "P3",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_013",
+   "unlock_tech": "iii-cd-thap-ho-ve"
+  },
+  {
+   "id": "BLD_014",
+   "name_vi": "Trạm hỗ trợ",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 18,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 20000,
+    "wood": 10000,
+    "crystal": 500
+   },
+   "base_seconds": 1800,
+   "produces": null,
+   "rate_per_hour_lv1": 0,
+   "feature": "P3",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_014",
+   "unlock_tech": "iv-cd-tram-ho-tro"
+  },
+  {
+   "id": "BLD_015",
+   "name_vi": "Bến viễn chinh",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 5,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 600,
+    "wood": 600
+   },
+   "base_seconds": 300,
+   "produces": null,
+   "rate_per_hour_lv1": 0,
+   "feature": "P2",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_015",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_016",
+   "name_vi": "Chợ",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 10,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 1500,
+    "wood": 1000,
+    "stone": 500
+   },
+   "base_seconds": 600,
+   "produces": null,
+   "rate_per_hour_lv1": 0,
+   "feature": "P3",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_016",
+   "unlock_tech": null
+  },
+  {
+   "id": "BLD_017",
+   "name_vi": "Nhà liên minh",
+   "footprint": [
+    3,
+    3
+   ],
+   "unlock_hq": 5,
+   "max_level": 25,
+   "base_cost": {
+    "gold": 600,
+    "wood": 400
+   },
+   "base_seconds": 300,
+   "produces": null,
+   "rate_per_hour_lv1": 0,
+   "feature": "P3",
+   "prebuilt": false,
+   "first_build_free": false,
+   "second_instance": null,
+   "max_instances": 1,
+   "asset_key": "building/BLD_017",
+   "unlock_tech": null
+  }
+ ]
+}

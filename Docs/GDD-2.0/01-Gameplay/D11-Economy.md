@@ -144,3 +144,8 @@ Kiểm thử đề xuất:
 
 ## 11. Chưa chốt
 Tên/footprint và bảng số từng cấp, ngưỡng/tỷ lệ loot, các nguồn thưởng/giao thương, công thức sức tải, tốc độ, tiêu hao, ưu tiên đặt trước, khung giờ không gửi thông báo. Không tự chọn.
+
+
+## Phụ lục thử nghiệm chống lạm phát
+
+[D11-ANTI-INFLATION.md](D11-ANTI-INFLATION.md) bổ trợ D11.46/50, D17 và D24; chưa phải luật đã chốt, module P4 tắt, không thay đổi quyết định hiện hành.

@@ -1,0 +1,3427 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+ "data": [
+  {
+   "id": "DRG_001",
+   "name_en": "Wood Dragon",
+   "lore_vi": "Mầm cây sống trên đất ẩm",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng lá non",
+    "scales_or_feathers": "vảy dạng lá",
+    "tail": "đuôi chồi",
+    "eyes": "mắt hổ phách",
+    "silhouette": "thân tròn",
+    "adult_length_m": 1.8,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 0.86
+   },
+   "palette": {
+    "base": "#6B9E52",
+    "accent": "#ABC76E"
+   },
+   "behavior": {
+    "idle_signature": "thích ngửi cây và vờn bướm",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng líu ngắn",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_001",
+    "rig": "quadruped_wingless",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "support",
+    "work_stars": {
+     "build": 3,
+     "production": 3,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_001",
+   "combat_niche_vi": "Hồi phục ổn định",
+   "base_stats": {
+    "hp": 450,
+    "atk": 40,
+    "def": 30,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_004",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 0.8,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_002",
+   "name_en": "Moss Dragon",
+   "lore_vi": "Ẩn trong thảm rêu ven đá",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng phủ rêu",
+    "scales_or_feathers": "vảy sần",
+    "tail": "đuôi chổi rêu",
+    "eyes": "mắt xanh oliu",
+    "silhouette": "lưng thấp",
+    "adult_length_m": 1.8,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 0.86
+   },
+   "palette": {
+    "base": "#4B7444",
+    "accent": "#B7C990"
+   },
+   "behavior": {
+    "idle_signature": "nằm trên đá và cọ lưng",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng rù trầm",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_002",
+    "rig": "quadruped_wingless",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "exploration",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 4,
+     "gather": 4
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_002",
+   "combat_niche_vi": "Thăm dò bền bỉ",
+   "base_stats": {
+    "hp": 435,
+    "atk": 38,
+    "def": 30,
+    "speed": 13
+   },
+   "innate_skill_id": "SKL_002",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 0.8,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_003",
+   "name_en": "Fern Dragon",
+   "lore_vi": "Sống bên tán dương xỉ",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng cuộn xoắn",
+    "scales_or_feathers": "vảy phiến dài",
+    "tail": "đuôi lá kép",
+    "eyes": "mắt vàng lục",
+    "silhouette": "chân thanh",
+    "adult_length_m": 1.8,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 0.86
+   },
+   "palette": {
+    "base": "#3C8B65",
+    "accent": "#9ED6AE"
+   },
+   "behavior": {
+    "idle_signature": "chạy quanh bụi lá",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng huýt cao",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_003",
+    "rig": "quadruped_wingless",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "production",
+    "work_stars": {
+     "build": 4,
+     "production": 4,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_003",
+   "combat_niche_vi": "Sản xuất nhanh nhẹn",
+   "base_stats": {
+    "hp": 410,
+    "atk": 36,
+    "def": 32,
+    "speed": 10
+   },
+   "innate_skill_id": "SKL_006",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 0.8,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_004",
+   "name_en": "Mushroom Dragon",
+   "lore_vi": "Nấp dưới tán nấm lớn",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "mào nấm",
+    "scales_or_feathers": "vảy đốm tròn",
+    "tail": "đuôi mập",
+    "eyes": "mắt tím",
+    "silhouette": "đầu rộng",
+    "adult_length_m": 1.8,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 0.86
+   },
+   "palette": {
+    "base": "#856B9E",
+    "accent": "#E3B6CC"
+   },
+   "behavior": {
+    "idle_signature": "dụi đầu vào gốc cây",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng ục mềm",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_004",
+    "rig": "quadruped_wingless",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "attack",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_004",
+   "combat_niche_vi": "Đòn đơn mạnh, thân mỏng",
+   "base_stats": {
+    "hp": 380,
+    "atk": 64,
+    "def": 23,
+    "speed": 12
+   },
+   "innate_skill_id": "SKL_009",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 0.8,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_005",
+   "name_en": "Ancient Tree Dragon",
+   "lore_vi": "Canh giữ thân cây cổ",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng nhánh gỗ",
+    "scales_or_feathers": "vảy vỏ cây",
+    "tail": "đuôi rễ",
+    "eyes": "mắt vàng đồng",
+    "silhouette": "vai rộng",
+    "adult_length_m": 1.8,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 0.86
+   },
+   "palette": {
+    "base": "#6D6040",
+    "accent": "#7EA65C"
+   },
+   "behavior": {
+    "idle_signature": "đứng yên quan sát đàn",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng gầm ấm",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_005",
+    "rig": "quadruped_wingless",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "defense",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 3,
+     "gather": 2
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_005",
+   "combat_niche_vi": "Chắn tuyến đầu",
+   "base_stats": {
+    "hp": 625,
+    "atk": 33,
+    "def": 47,
+    "speed": 8
+   },
+   "innate_skill_id": "SKL_025",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 0.8,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_006",
+   "name_en": "Flame Dragon",
+   "lore_vi": "Sinh ra tại vùng đá ấm",
+   "anatomy": {
+    "legs": 4,
+    "wings": 2,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng cong về sau",
+    "scales_or_feathers": "vảy đỏ viền đen",
+    "tail": "đuôi chóp lửa",
+    "eyes": "mắt cam",
+    "silhouette": "ngực chắc",
+    "adult_length_m": 3.2,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.54
+   },
+   "palette": {
+    "base": "#C84E38",
+    "accent": "#F8B060"
+   },
+   "behavior": {
+    "idle_signature": "vỗ cánh khi vui",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng gầm sáng",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_006",
+    "rig": "quadruped_winged",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "exploration",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 4,
+     "gather": 4
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_006",
+   "combat_niche_vi": "Thăm dò thiên sát thương",
+   "base_stats": {
+    "hp": 400,
+    "atk": 44,
+    "def": 26,
+    "speed": 15
+   },
+   "innate_skill_id": "SKL_010",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.9,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_007",
+   "name_en": "Cloud Dragon",
+   "lore_vi": "Lượn gần mây thấp",
+   "anatomy": {
+    "legs": 4,
+    "wings": 2,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng tròn",
+    "scales_or_feathers": "vảy mờ xanh",
+    "tail": "đuôi tua",
+    "eyes": "mắt xanh nhạt",
+    "silhouette": "cánh rộng",
+    "adult_length_m": 3.2,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.54
+   },
+   "palette": {
+    "base": "#B6CADF",
+    "accent": "#F3F0DF"
+   },
+   "behavior": {
+    "idle_signature": "bay vòng quanh tổ",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng ngân nhẹ",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_007",
+    "rig": "quadruped_winged",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "production",
+    "work_stars": {
+     "build": 4,
+     "production": 4,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_007",
+   "combat_niche_vi": "Lao động cơ động",
+   "base_stats": {
+    "hp": 405,
+    "atk": 35,
+    "def": 29,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_006",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.9,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_008",
+   "name_en": "Thunder Dragon",
+   "lore_vi": "Thích vùng gió mạnh",
+   "anatomy": {
+    "legs": 4,
+    "wings": 2,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng chạc sét",
+    "scales_or_feathers": "vảy góc cạnh",
+    "tail": "đuôi hình tia",
+    "eyes": "mắt vàng",
+    "silhouette": "cánh hẹp",
+    "adult_length_m": 3.2,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.54
+   },
+   "palette": {
+    "base": "#4F649C",
+    "accent": "#F0D04B"
+   },
+   "behavior": {
+    "idle_signature": "nhảy ngắn rồi đậu",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng lách tách",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_008",
+    "rig": "quadruped_winged",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "attack",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_008",
+   "combat_niche_vi": "Đòn nhanh, giáp mỏng",
+   "base_stats": {
+    "hp": 375,
+    "atk": 63,
+    "def": 23,
+    "speed": 13
+   },
+   "innate_skill_id": "SKL_010",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.9,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_009",
+   "name_en": "Dawn Dragon",
+   "lore_vi": "Xuất hiện lúc bình minh",
+   "anatomy": {
+    "legs": 4,
+    "wings": 2,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng hướng lên",
+    "scales_or_feathers": "vảy ánh hồng",
+    "tail": "đuôi quạt",
+    "eyes": "mắt vàng nhạt",
+    "silhouette": "cánh cong",
+    "adult_length_m": 3.2,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.54
+   },
+   "palette": {
+    "base": "#D8A46D",
+    "accent": "#F7D6AD"
+   },
+   "behavior": {
+    "idle_signature": "vươn mình khi sáng",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng ngân cao",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_009",
+    "rig": "quadruped_winged",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "defense",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 3,
+     "gather": 2
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_009",
+   "combat_niche_vi": "Hộ vệ có giáp",
+   "base_stats": {
+    "hp": 580,
+    "atk": 36,
+    "def": 47,
+    "speed": 9
+   },
+   "innate_skill_id": "SKL_023",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.9,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_010",
+   "name_en": "Dusk Dragon",
+   "lore_vi": "Ẩn trong bóng chiều",
+   "anatomy": {
+    "legs": 4,
+    "wings": 2,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng quặp",
+    "scales_or_feathers": "vảy tím sẫm",
+    "tail": "đuôi chẻ",
+    "eyes": "mắt bạc",
+    "silhouette": "cánh tam giác",
+    "adult_length_m": 3.2,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.54
+   },
+   "palette": {
+    "base": "#514668",
+    "accent": "#B58CB5"
+   },
+   "behavior": {
+    "idle_signature": "đậu nơi râm",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng rì trầm",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_010",
+    "rig": "quadruped_winged",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "support",
+    "work_stars": {
+     "build": 3,
+     "production": 3,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_010",
+   "combat_niche_vi": "Hỗ trợ thiên công",
+   "base_stats": {
+    "hp": 440,
+    "atk": 43,
+    "def": 28,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_057",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.9,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_011",
+   "name_en": "Stone Dragon",
+   "lore_vi": "Nằm giữa phiến đá",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng khối",
+    "scales_or_feathers": "giáp phiến đá",
+    "tail": "đuôi chùy",
+    "eyes": "mắt nâu",
+    "silhouette": "chân trụ",
+    "adult_length_m": 5.5,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 2.64
+   },
+   "palette": {
+    "base": "#817C73",
+    "accent": "#C8BCA4"
+   },
+   "behavior": {
+    "idle_signature": "đẩy sỏi nhẹ",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng sỏi va",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_011",
+    "rig": "heavy_quadruped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "production",
+    "work_stars": {
+     "build": 4,
+     "production": 4,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_011",
+   "combat_niche_vi": "Lao động bền sức",
+   "base_stats": {
+    "hp": 440,
+    "atk": 33,
+    "def": 32,
+    "speed": 9
+   },
+   "innate_skill_id": "SKL_007",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 120,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_012",
+   "name_en": "Ore Dragon",
+   "lore_vi": "Tìm vệt quặng sáng",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng tinh thể",
+    "scales_or_feathers": "vảy quặng",
+    "tail": "đuôi khối đa diện",
+    "eyes": "mắt xanh lục",
+    "silhouette": "vai vuông",
+    "adult_length_m": 5.5,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 2.64
+   },
+   "palette": {
+    "base": "#74675A",
+    "accent": "#9EBCA0"
+   },
+   "behavior": {
+    "idle_signature": "ngắm đá lấp lánh",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng ngân kim loại",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_012",
+    "rig": "heavy_quadruped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "attack",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_012",
+   "combat_niche_vi": "Tấn công chịu đòn",
+   "base_stats": {
+    "hp": 425,
+    "atk": 57,
+    "def": 27,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_013",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 120,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_013",
+   "name_en": "Volcano Dragon",
+   "lore_vi": "Quen vùng đá núi lửa",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng nham",
+    "scales_or_feathers": "vảy rãnh đỏ",
+    "tail": "đuôi khối nứt",
+    "eyes": "mắt đỏ cam",
+    "silhouette": "bụng thấp",
+    "adult_length_m": 5.5,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 2.64
+   },
+   "palette": {
+    "base": "#453B3B",
+    "accent": "#E26838"
+   },
+   "behavior": {
+    "idle_signature": "ngáp tạo hơi ấm visual",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng ù sâu",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_013",
+    "rig": "heavy_quadruped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "defense",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 3,
+     "gather": 2
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_013",
+   "combat_niche_vi": "Chắn tuyến nặng",
+   "base_stats": {
+    "hp": 630,
+    "atk": 36,
+    "def": 46,
+    "speed": 8
+   },
+   "innate_skill_id": "SKL_002",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 120,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_014",
+   "name_en": "Sandstone Dragon",
+   "lore_vi": "Thích vùng nền cát",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng bản rộng",
+    "scales_or_feathers": "vảy tầng cát",
+    "tail": "đuôi dẹt",
+    "eyes": "mắt nâu vàng",
+    "silhouette": "thân thấp dài",
+    "adult_length_m": 5.5,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 2.64
+   },
+   "palette": {
+    "base": "#C8A374",
+    "accent": "#E4CEAA"
+   },
+   "behavior": {
+    "idle_signature": "lăn nhẹ trên đất",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng sột soạt",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_014",
+    "rig": "heavy_quadruped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "support",
+    "work_stars": {
+     "build": 3,
+     "production": 3,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_014",
+   "combat_niche_vi": "Hỗ trợ chịu đòn",
+   "base_stats": {
+    "hp": 470,
+    "atk": 38,
+    "def": 31,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_033",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 120,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_015",
+   "name_en": "Glacier Dragon",
+   "lore_vi": "Có giáp như băng đá",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 0,
+    "body": "quadruped",
+    "horns": "sừng băng lăng trụ",
+    "scales_or_feathers": "giáp xanh trong",
+    "tail": "đuôi chùy băng",
+    "eyes": "mắt xanh lạnh",
+    "silhouette": "vai cao",
+    "adult_length_m": 5.5,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 2.64
+   },
+   "palette": {
+    "base": "#7EA9C4",
+    "accent": "#E2EFF7"
+   },
+   "behavior": {
+    "idle_signature": "đứng yên ngắm nước",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng ngân băng",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_015",
+    "rig": "heavy_quadruped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "exploration",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 4,
+     "gather": 4
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_015",
+   "combat_niche_vi": "Thăm dò giáp cao",
+   "base_stats": {
+    "hp": 445,
+    "atk": 37,
+    "def": 31,
+    "speed": 13
+   },
+   "innate_skill_id": "SKL_002",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 120,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_016",
+   "name_en": "River Dragon",
+   "lore_vi": "Lượn gần dòng nước",
+   "anatomy": {
+    "legs": 0,
+    "wings": 0,
+    "fins": 0,
+    "body": "serpentine",
+    "horns": "mào mềm",
+    "scales_or_feathers": "vảy giọt nước",
+    "tail": "đuôi lượn",
+    "eyes": "mắt xanh ngọc",
+    "silhouette": "thân dài mềm",
+    "adult_length_m": 4.2,
+    "head_length_ratio": 0.12,
+    "tail_length_ratio": 0.48,
+    "adult_height_m": 0.92
+   },
+   "palette": {
+    "base": "#3B91A2",
+    "accent": "#A6D4CB"
+   },
+   "behavior": {
+    "idle_signature": "uốn mình bên bờ",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng sáo trầm",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_016",
+    "rig": "serpentine",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "attack",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_016",
+   "combat_niche_vi": "Tấn công cơ động",
+   "base_stats": {
+    "hp": 390,
+    "atk": 62,
+    "def": 24,
+    "speed": 13
+   },
+   "innate_skill_id": "SKL_014",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_017",
+   "name_en": "Cyclone Dragon",
+   "lore_vi": "Uốn lượn qua luồng gió",
+   "anatomy": {
+    "legs": 0,
+    "wings": 0,
+    "fins": 0,
+    "body": "serpentine",
+    "horns": "mào xoắn",
+    "scales_or_feathers": "vảy vòng",
+    "tail": "đuôi cuộn",
+    "eyes": "mắt bạc xanh",
+    "silhouette": "thân thon",
+    "adult_length_m": 4.2,
+    "head_length_ratio": 0.12,
+    "tail_length_ratio": 0.48,
+    "adult_height_m": 0.92
+   },
+   "palette": {
+    "base": "#739C98",
+    "accent": "#C2DEDC"
+   },
+   "behavior": {
+    "idle_signature": "xoay vòng khi nghỉ",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng gió hú nhẹ",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_017",
+    "rig": "serpentine",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "defense",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 3,
+     "gather": 2
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_017",
+   "combat_niche_vi": "Hộ vệ nhanh",
+   "base_stats": {
+    "hp": 570,
+    "atk": 37,
+    "def": 44,
+    "speed": 10
+   },
+   "innate_skill_id": "SKL_025",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_018",
+   "name_en": "Nebula Dragon",
+   "lore_vi": "Vảy gợi bầu trời sao",
+   "anatomy": {
+    "legs": 0,
+    "wings": 0,
+    "fins": 0,
+    "body": "serpentine",
+    "horns": "mào đốm sáng",
+    "scales_or_feathers": "vảy chấm nhỏ",
+    "tail": "đuôi dải",
+    "eyes": "mắt tím lam",
+    "silhouette": "thân dài",
+    "adult_length_m": 4.2,
+    "head_length_ratio": 0.12,
+    "tail_length_ratio": 0.48,
+    "adult_height_m": 0.92
+   },
+   "palette": {
+    "base": "#524F89",
+    "accent": "#B4A5E2"
+   },
+   "behavior": {
+    "idle_signature": "ngẩng đầu về trời",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng ngân nhiều âm",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_018",
+    "rig": "serpentine",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "support",
+    "work_stars": {
+     "build": 3,
+     "production": 3,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_018",
+   "combat_niche_vi": "Hỗ trợ cơ động",
+   "base_stats": {
+    "hp": 435,
+    "atk": 42,
+    "def": 29,
+    "speed": 12
+   },
+   "innate_skill_id": "SKL_057",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_019",
+   "name_en": "Moon Dragon",
+   "lore_vi": "Thích ánh trăng",
+   "anatomy": {
+    "legs": 0,
+    "wings": 0,
+    "fins": 0,
+    "body": "serpentine",
+    "horns": "mào bán nguyệt",
+    "scales_or_feathers": "vảy bạc",
+    "tail": "đuôi lưỡi liềm",
+    "eyes": "mắt lam nhạt",
+    "silhouette": "thân mảnh",
+    "adult_length_m": 4.2,
+    "head_length_ratio": 0.12,
+    "tail_length_ratio": 0.48,
+    "adult_height_m": 0.92
+   },
+   "palette": {
+    "base": "#A4A9C0",
+    "accent": "#F1E8D0"
+   },
+   "behavior": {
+    "idle_signature": "cuộn tròn khi ngủ",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng chuông xa",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_019",
+    "rig": "serpentine",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "exploration",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 4,
+     "gather": 4
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_019",
+   "combat_niche_vi": "Thăm dò linh hoạt",
+   "base_stats": {
+    "hp": 410,
+    "atk": 41,
+    "def": 26,
+    "speed": 15
+   },
+   "innate_skill_id": "SKL_002",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_020",
+   "name_en": "Dark Serpent Dragon",
+   "lore_vi": "Ẩn trong khe đá tối",
+   "anatomy": {
+    "legs": 0,
+    "wings": 0,
+    "fins": 0,
+    "body": "serpentine",
+    "horns": "mào nhọn",
+    "scales_or_feathers": "vảy đen tím",
+    "tail": "đuôi mũi nhọn",
+    "eyes": "mắt tím hồng",
+    "silhouette": "thân chắc",
+    "adult_length_m": 4.2,
+    "head_length_ratio": 0.12,
+    "tail_length_ratio": 0.48,
+    "adult_height_m": 0.92
+   },
+   "palette": {
+    "base": "#393444",
+    "accent": "#9E688F"
+   },
+   "behavior": {
+    "idle_signature": "trườn quanh mép tổ",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng khò thấp",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_020",
+    "rig": "serpentine",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "production",
+    "work_stars": {
+     "build": 4,
+     "production": 4,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_020",
+   "combat_niche_vi": "Lao động thể lực cao",
+   "base_stats": {
+    "hp": 435,
+    "atk": 36,
+    "def": 29,
+    "speed": 9
+   },
+   "innate_skill_id": "SKL_006",
+   "movement_mode": "walk",
+   "motion": {
+    "walk_cycle_seconds": 1.2,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_021",
+   "name_en": "Wind Dragon",
+   "lore_vi": "Nhảy trên bãi cỏ",
+   "anatomy": {
+    "legs": 2,
+    "wings": 2,
+    "fins": 0,
+    "body": "biped",
+    "horns": "mào lông cong",
+    "scales_or_feathers": "lông xanh ngọc",
+    "tail": "đuôi lông dài",
+    "eyes": "mắt nâu",
+    "silhouette": "chân nhẹ",
+    "adult_length_m": 2.1,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.01
+   },
+   "palette": {
+    "base": "#78AF9B",
+    "accent": "#D8E4C5"
+   },
+   "behavior": {
+    "idle_signature": "nhảy hai bước",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng chiêm chiếp",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_021",
+    "rig": "feathered_biped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "defense",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 3,
+     "gather": 2
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_021",
+   "combat_niche_vi": "Hộ vệ nhẹ nhanh",
+   "base_stats": {
+    "hp": 565,
+    "atk": 37,
+    "def": 43,
+    "speed": 10
+   },
+   "innate_skill_id": "SKL_028",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.7,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_022",
+   "name_en": "Snow Dragon",
+   "lore_vi": "Lông giống tuyết",
+   "anatomy": {
+    "legs": 2,
+    "wings": 2,
+    "fins": 0,
+    "body": "biped",
+    "horns": "mào lông trắng",
+    "scales_or_feathers": "lông viền lam",
+    "tail": "đuôi bông",
+    "eyes": "mắt xanh",
+    "silhouette": "thân tròn",
+    "adult_length_m": 2.1,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.01
+   },
+   "palette": {
+    "base": "#E3EAF0",
+    "accent": "#91B4D3"
+   },
+   "behavior": {
+    "idle_signature": "rũ lông sau ngủ",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng líu trong",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_022",
+    "rig": "feathered_biped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "support",
+    "work_stars": {
+     "build": 3,
+     "production": 3,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_022",
+   "combat_niche_vi": "Hỗ trợ chống đòn",
+   "base_stats": {
+    "hp": 430,
+    "atk": 40,
+    "def": 32,
+    "speed": 12
+   },
+   "innate_skill_id": "SKL_029",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.7,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_023",
+   "name_en": "Flash Dragon",
+   "lore_vi": "Nhanh nhẹn trên nền trống",
+   "anatomy": {
+    "legs": 2,
+    "wings": 2,
+    "fins": 0,
+    "body": "biped",
+    "horns": "mào vàng dựng",
+    "scales_or_feathers": "lông vệt sét",
+    "tail": "đuôi chẻ lông",
+    "eyes": "mắt cam",
+    "silhouette": "chân dài",
+    "adult_length_m": 2.1,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.01
+   },
+   "palette": {
+    "base": "#D8BE5C",
+    "accent": "#666B99"
+   },
+   "behavior": {
+    "idle_signature": "chạy đoạn ngắn",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng tách cao",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_023",
+    "rig": "feathered_biped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "exploration",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 4,
+     "gather": 4
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_023",
+   "combat_niche_vi": "Thăm dò tốc độ",
+   "base_stats": {
+    "hp": 390,
+    "atk": 42,
+    "def": 26,
+    "speed": 15
+   },
+   "innate_skill_id": "SKL_010",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.7,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_024",
+   "name_en": "Sun Dragon",
+   "lore_vi": "Thích nắng ấm",
+   "anatomy": {
+    "legs": 2,
+    "wings": 2,
+    "fins": 0,
+    "body": "biped",
+    "horns": "mào tia tròn",
+    "scales_or_feathers": "lông vàng sáng",
+    "tail": "đuôi quạt",
+    "eyes": "mắt đỏ nâu",
+    "silhouette": "ngực tròn",
+    "adult_length_m": 2.1,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.01
+   },
+   "palette": {
+    "base": "#DBA445",
+    "accent": "#F6DE8D"
+   },
+   "behavior": {
+    "idle_signature": "dang cánh sưởi nắng",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng hót ấm",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_024",
+    "rig": "feathered_biped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "production",
+    "work_stars": {
+     "build": 4,
+     "production": 4,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_024",
+   "combat_niche_vi": "Lao động nhanh",
+   "base_stats": {
+    "hp": 415,
+    "atk": 34,
+    "def": 29,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_047",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.7,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_025",
+   "name_en": "Mist Dragon",
+   "lore_vi": "Ẩn giữa làn sương",
+   "anatomy": {
+    "legs": 2,
+    "wings": 2,
+    "fins": 0,
+    "body": "biped",
+    "horns": "mào lông xám",
+    "scales_or_feathers": "lông mờ tím",
+    "tail": "đuôi mềm",
+    "eyes": "mắt xám xanh",
+    "silhouette": "thân nhỏ",
+    "adult_length_m": 2.1,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.01
+   },
+   "palette": {
+    "base": "#A6AFBD",
+    "accent": "#DCE4EA"
+   },
+   "behavior": {
+    "idle_signature": "bước chậm rồi nhảy",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng rít dịu",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_025",
+    "rig": "feathered_biped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "attack",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_025",
+   "combat_niche_vi": "Tấn công linh hoạt",
+   "base_stats": {
+    "hp": 395,
+    "atk": 58,
+    "def": 26,
+    "speed": 13
+   },
+   "innate_skill_id": "SKL_015",
+   "movement_mode": "fly",
+   "motion": {
+    "walk_cycle_seconds": 0.7,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_026",
+   "name_en": "Water Dragon",
+   "lore_vi": "Bơi dọc bờ đảo",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 2,
+    "body": "aquatic_quadruped",
+    "horns": "sừng vây",
+    "scales_or_feathers": "vảy xanh bóng",
+    "tail": "đuôi chèo",
+    "eyes": "mắt xanh đậm",
+    "silhouette": "thân thuôn",
+    "adult_length_m": 3.5,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.68
+   },
+   "palette": {
+    "base": "#4779A9",
+    "accent": "#89D3E2"
+   },
+   "behavior": {
+    "idle_signature": "vẫy đuôi cạnh nước",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng ục nước",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_026",
+    "rig": "aquatic_quadruped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "support",
+    "work_stars": {
+     "build": 3,
+     "production": 3,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_026",
+   "combat_niche_vi": "Hỗ trợ ổn định",
+   "base_stats": {
+    "hp": 460,
+    "atk": 39,
+    "def": 31,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_030",
+   "movement_mode": "swim",
+   "motion": {
+    "walk_cycle_seconds": 1,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_027",
+   "name_en": "Coral Dragon",
+   "lore_vi": "Quen vùng san hô",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 2,
+    "body": "aquatic_quadruped",
+    "horns": "sừng phân nhánh san hô",
+    "scales_or_feathers": "vảy hồng xanh",
+    "tail": "đuôi vây tròn",
+    "eyes": "mắt xanh ngọc",
+    "silhouette": "thân chắc",
+    "adult_length_m": 3.5,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.68
+   },
+   "palette": {
+    "base": "#CE887D",
+    "accent": "#69B9AB"
+   },
+   "behavior": {
+    "idle_signature": "ngắm vỏ sò",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng ngân bọt",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_027",
+    "rig": "aquatic_quadruped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "exploration",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 4,
+     "gather": 4
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_027",
+   "combat_niche_vi": "Thăm dò bền sức",
+   "base_stats": {
+    "hp": 440,
+    "atk": 39,
+    "def": 29,
+    "speed": 13
+   },
+   "innate_skill_id": "SKL_002",
+   "movement_mode": "swim",
+   "motion": {
+    "walk_cycle_seconds": 1,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_028",
+   "name_en": "Wave Dragon",
+   "lore_vi": "Lượn dọc sóng",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 2,
+    "body": "aquatic_quadruped",
+    "horns": "mào lượn sóng",
+    "scales_or_feathers": "vảy xanh trắng",
+    "tail": "đuôi vây đôi",
+    "eyes": "mắt xanh lam",
+    "silhouette": "thân dài vừa",
+    "adult_length_m": 3.5,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.68
+   },
+   "palette": {
+    "base": "#367E9B",
+    "accent": "#D0E9E9"
+   },
+   "behavior": {
+    "idle_signature": "bật lên rồi hạ nhẹ",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng sóng vỗ",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_028",
+    "rig": "aquatic_quadruped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "production",
+    "work_stars": {
+     "build": 4,
+     "production": 4,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_028",
+   "combat_niche_vi": "Lao động nhanh, thân nhẹ",
+   "base_stats": {
+    "hp": 400,
+    "atk": 37,
+    "def": 29,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_006",
+   "movement_mode": "swim",
+   "motion": {
+    "walk_cycle_seconds": 1,
+    "idle_cycle_seconds": 3,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_029",
+   "name_en": "Frozen Sea Dragon",
+   "lore_vi": "Có vây như băng",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 2,
+    "body": "aquatic_quadruped",
+    "horns": "sừng băng bẹt",
+    "scales_or_feathers": "vảy xanh nhạt",
+    "tail": "đuôi vây nhọn",
+    "eyes": "mắt bạc",
+    "silhouette": "thân chắc",
+    "adult_length_m": 3.5,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.68
+   },
+   "palette": {
+    "base": "#80AFC7",
+    "accent": "#E3F2F4"
+   },
+   "behavior": {
+    "idle_signature": "nằm sát mặt nước",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng lách cách lạnh",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_029",
+    "rig": "aquatic_quadruped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "attack",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 3,
+     "gather": 3
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_029",
+   "combat_niche_vi": "Tấn công giáp khá",
+   "base_stats": {
+    "hp": 415,
+    "atk": 61,
+    "def": 26,
+    "speed": 11
+   },
+   "innate_skill_id": "SKL_016",
+   "movement_mode": "swim",
+   "motion": {
+    "walk_cycle_seconds": 1,
+    "idle_cycle_seconds": 3.5,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  },
+  {
+   "id": "DRG_030",
+   "name_en": "Abyss Dragon",
+   "lore_vi": "Vảy gợi vùng biển sâu",
+   "anatomy": {
+    "legs": 4,
+    "wings": 0,
+    "fins": 2,
+    "body": "aquatic_quadruped",
+    "horns": "sừng ngắn hướng sau",
+    "scales_or_feathers": "vảy tím đen",
+    "tail": "đuôi vây hẹp",
+    "eyes": "mắt xanh phát sáng",
+    "silhouette": "thân thấp",
+    "adult_length_m": 3.5,
+    "head_length_ratio": 0.24,
+    "tail_length_ratio": 0.34,
+    "adult_height_m": 1.68
+   },
+   "palette": {
+    "base": "#37465E",
+    "accent": "#77B5C3"
+   },
+   "behavior": {
+    "idle_signature": "tìm góc râm yên tĩnh",
+    "idle_weights": {
+     "rest": 25,
+     "walk": 35,
+     "observe": 20,
+     "signature": 20
+    },
+    "social_radius_m": 2,
+    "visual_only": true
+   },
+   "audio": {
+    "signature": "tiếng ù thấp",
+    "idle_interval_seconds": [
+     45,
+     90
+    ],
+    "spatial": true,
+    "combat_voice_max_per_second": 1
+   },
+   "visual_genotype": {
+    "base_color": [
+     "palette_a",
+     "palette_b"
+    ],
+    "pattern_a": [
+     "standard",
+     "variant"
+    ],
+    "horn": [
+     "standard",
+     "variant"
+    ],
+    "dominance_note": "phenotype variant uses authored species motif; no stat effect"
+   },
+   "art": {
+    "asset_id": "ART_030",
+    "rig": "aquatic_quadruped",
+    "texture_max_px": 1024,
+    "lod_triangle_max": [
+     4500,
+     1800,
+     450
+    ],
+    "stage_scales": [
+     0.35,
+     0.65,
+     1
+    ],
+    "collider_visual_not_combat": true,
+    "animation_variants": [
+     "idle_signature",
+     "walk",
+     "rest",
+     "eat",
+     "interact",
+     "hatch",
+     "attack",
+     "hit",
+     "defeat"
+    ]
+   },
+   "strengths": {
+    "role": "defense",
+    "work_stars": {
+     "build": 2,
+     "production": 2,
+     "cargo": 3,
+     "gather": 2
+    }
+   },
+   "source_status": "authored_proposal_no_art_produced",
+   "phenotype_catalog_id": "DRG_030",
+   "combat_niche_vi": "Chắn tuyến chậm chắc",
+   "base_stats": {
+    "hp": 635,
+    "atk": 34,
+    "def": 48,
+    "speed": 8
+   },
+   "innate_skill_id": "SKL_025",
+   "movement_mode": "swim",
+   "motion": {
+    "walk_cycle_seconds": 1,
+    "idle_cycle_seconds": 4,
+    "turn_deg_per_second": 180,
+    "visual_speed_not_simulation": true,
+    "animation_source": "animation_specs.json",
+    "idle_signature_policy": "procedural overlay per AN03/AN06, no separate authoritative clip"
+   }
+  }
+ ]
+}

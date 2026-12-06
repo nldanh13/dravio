@@ -1,0 +1,71 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "12dbb9607e2a82be3d5feb678306e1eb46e99c60",
+ "data": [
+  {
+   "id": "LMP_001",
+   "name_vi": "Vườn Huyết Thống",
+   "focus_resource": "food",
+   "max_rank": 10,
+   "feature": "P4",
+   "enabled": false,
+   "min_hq": 18,
+   "placement": "cosmetic overlay outside buildable area; no grid or collision change",
+   "visual_brief_vi": "đá khắc phả hệ và tán cây",
+   "stat_effect": 0,
+   "uses_existing_builder": true,
+   "one_active_per_account": true,
+   "no_new_currency": true,
+   "no_duplicate_project": true
+  },
+  {
+   "id": "LMP_002",
+   "name_vi": "Đài Long Vương",
+   "focus_resource": "stone",
+   "max_rank": 10,
+   "feature": "P4",
+   "enabled": false,
+   "min_hq": 18,
+   "placement": "cosmetic overlay outside buildable area; no grid or collision change",
+   "visual_brief_vi": "tượng rồng chạm đá",
+   "stat_effect": 0,
+   "uses_existing_builder": true,
+   "one_active_per_account": true,
+   "no_new_currency": true,
+   "no_duplicate_project": true
+  },
+  {
+   "id": "LMP_003",
+   "name_vi": "Bến Ngọc Cổ",
+   "focus_resource": "crystal",
+   "max_rank": 10,
+   "feature": "P4",
+   "enabled": false,
+   "min_hq": 18,
+   "placement": "cosmetic overlay outside buildable area; no grid or collision change",
+   "visual_brief_vi": "cổng ngọc và ánh sáng",
+   "stat_effect": 0,
+   "uses_existing_builder": true,
+   "one_active_per_account": true,
+   "no_new_currency": true,
+   "no_duplicate_project": true
+  },
+  {
+   "id": "LMP_004",
+   "name_vi": "Rừng Kỷ Niệm",
+   "focus_resource": "wood",
+   "max_rank": 10,
+   "feature": "P4",
+   "enabled": false,
+   "min_hq": 18,
+   "placement": "cosmetic overlay outside buildable area; no grid or collision change",
+   "visual_brief_vi": "hàng cây và cột khắc lịch sử",
+   "stat_effect": 0,
+   "uses_existing_builder": true,
+   "one_active_per_account": true,
+   "no_new_currency": true,
+   "no_duplicate_project": true
+  }
+ ]
+}
