@@ -1,5 +1,8 @@
 # Changelog — GDD 2.0
 
+## 2026-12-07 — DRAVIO_READINESS_V3
+- Rà soát Art/cosmetic, PvE, kinh tế, region, replay, catalog, API, P1 retention/E1, privacy, integration và release readiness. [Đặc tả](00-Product/DRAVIO-READINESS-V3.md). Thêm công cụ offline và gate báo blocker; không thay catalog pin, flags hoặc runtime, không duyệt production.
+
 ## 2026-12-07 — QUALITY_GATE_V2
 - GENETICS_SIM_V2 và COMBAT_SIM_V2 offline + CI regression, phân loại timeout, lore/tranh tài và tên en ứng viên, PT0–3 vi/en, licensed audio. [Đặc tả](00-Product/QUALITY-GATE-V2.md). Không đổi luật combat/di truyền, catalog pin, phase/production hoặc mua asset.
 

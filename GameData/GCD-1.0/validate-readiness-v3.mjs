@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+import {manifest} from '../resolve-implementation.mjs';
+import {audit} from '../audit-api-contract-v3.mjs';
+const a=audit();
+assert.equal(a.total,a.local+a.remote);
+assert.equal(a.counts.P1.empty,0);
+assert(a.empty_remote.every(x=>x.phase==='P3'&&x.status==='blocked_payload_review'));
+assert.equal(manifest.production_ready,false);
+assert.equal(manifest.deployment_allowed,false);
+assert(Object.values(manifest.modules).every(x=>x===false));
+assert(Object.values(manifest.content_release_policy.flags).every(x=>x===false));
+for(const p of ['../check-release-readiness.mjs','simulate-economy-v3.mjs','simulate-pve-balance-v3.mjs','../../Docs/GDD-2.0/00-Product/DRAVIO-READINESS-V3.md'])assert(existsSync(new URL(p,import.meta.url)),p);
+console.log('PASS READINESS_V3 inventory/locks; NOT Alpha or production approval');

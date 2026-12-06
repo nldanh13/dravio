@@ -151,3 +151,6 @@ Sách trong túi tích lũy tới giá cố định 1/2/3/5 cho Lv2/3/4/5. Thanh
 
 ## SYSTEM_REVIEW_V2
 [Đặc tả](GDD-2.0/00-Product/SYSTEM-REVIEW-V2.md) bổ sung asset phase/animation metadata, offline pipeline plan, 25 HQ daily reward rows, 41 craft candidate rows, Academy 27 nodes/53 levels, market/chat/shop/expedition/CDN/support candidates. system_review_v2 là experiment, không import runtime; phase/subflags/production unchanged.
+
+## DRAVIO_READINESS_V3 — cổng chất lượng trước Alpha
+[Đặc tả](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md) và `node GameData/check-release-readiness.mjs` phân biệt hồi quy với đủ điều kiện phát hành; `--require-alpha` phải fail khi thiếu evidence. Thử nghiệm PvE/kinh tế không thay catalog, flags, 10 Hz, 64 KiB, sàn HQ25 hay quyền production. API audit, catalog distribution, region benchmark, replay, art, E1, trải nghiệm, privacy và integration là các gate cần chứng minh. Merge tài liệu không duyệt runtime, chi phí hoặc rollout.

@@ -34,3 +34,6 @@ D1/D7/D30 exact-day UTC returning distinct install cohort; de-duplicate UID/link
 6. Solo ban có 2 audit timestamp ≥24h, AI không ban, appeal/restore.
 7. KPI cohort chưa mature hoặc thiếu dữ liệu không scale; hard gate fail luôn block; chi phí và net LTV kiểm tra theo cohort.
 8. Manifest khóa runtime, GCD pins và module flags không đổi. CI chỉ kiểm hợp đồng dữ liệu/tài liệu, không thay thế các test trên.
+
+## Bổ sung V3 — kiểm chứng cosmetic
+Theo [DRAVIO_READINESS_V3](DRAVIO-READINESS-V3.md), 2% payer và 10 USD ARPPU chỉ là giả định; prototype concept/preview F2P và kiểm tra sức hút trước sản xuất hàng loạt. Payer 0,5/1/2% cho MAU hòa vốn lần lượt 27.245/13.623/6.812 nếu giữ 10 USD ARPPU và 1.100 USD chi phí. Ý định mua không phải conversion; chưa có giao dịch thật, không mở social/IAP sớm.
