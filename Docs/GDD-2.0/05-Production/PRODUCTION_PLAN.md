@@ -9,7 +9,7 @@
 | Code Unity (C#): client, render, UI, tối ưu | Claude | Qua PR trên GitHub |
 | Backend Supabase: schema, migration, RLS, Edge Function, test | Claude | Chạy trên project staging |
 | Asset 3D low-poly stylized: rồng, công trình, đảo, trang trí | Claude | Dựng bằng script Blender (Python) và procedural; xem §3 |
-| Animation | Claude | Animation theo code/procedural trên rig chung 6 họ; xem §3 |
+| Animation | Claude | Animation theo code/procedural trên rig chung 6 họ; xem §3 và [07-Animation](../07-Animation/README.md) |
 | UI 2D, icon | Claude | SVG/vector, xuất atlas |
 | Âm thanh | Claude | SFX tổng hợp bằng code; nhạc dùng thư viện có giấy phép thương mại |
 | Tài liệu, chính sách, điều khoản, trang cửa hàng, nội dung cộng đồng | Claude | Pháp lý vẫn cần luật sư xem |
@@ -43,7 +43,7 @@ Khi Claude làm, giới hạn tốc độ không còn là số giờ viết code
 | Biến thể tiến hóa | 210 | Thay mô-đun phụ, hoa văn, VFX; không đổi khung (D08.13) |
 | Animation | 10 clip × 6 rig | Keyframe sinh bằng code (idle, walk, sleep, eat, work, attack, skill, hit, defeat, hatch); dùng chung cho mọi loài cùng họ |
 | Công trình | 17 (× cấp) | Mô-đun low-poly, mỗi cấp thêm chi tiết |
-| Địch | 25 | Dùng lại rig rồng/động vật, đổi màu và mô-đun |
+| Địch | 25 | Dùng lại rig rồng hoặc 3 rig địch riêng (côn trùng, golem, linh thể; [AN01](../07-Animation/AN01-Rigs.md)), đổi màu và mô-đun |
 | Trang trí | 30 | Procedural, ưu tiên thấp |
 | Âm thanh/VFX | 24 cue (GCD C29) | SFX tổng hợp; VFX bằng particle Unity |
 | UI | 13 màn hình (GCD C27) | Vector theo D21 |

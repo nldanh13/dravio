@@ -1,5 +1,10 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Thiết kế animation (đề xuất)
+- Thư mục mới [07-Animation](07-Animation/README.md): 6 rig rồng + 3 rig địch (đã chốt) với cây xương theo LOD và socket; 10 clip lõi + 3 clip mở rộng có marker sự kiện; state machine đảo, trận phát lại, ấp nở, tiến hóa; thủ lĩnh, thợ xây và tương tác giữa rồng (AN06); ánh xạ nhật ký trận 10 bước/giây sang clip ở 1×/2×/4×; VFX theo mẫu hình dạng × nguyên tố; ngân sách theo hạng máy và nhiệt; pipeline Blender Python và gate sản xuất A0–A4.
+- `GameData/GCD-1.0/animation_specs.json` và `validate-animation.mjs`: kiểm marker khớp windup + commit của 6 đòn thường, 25 địch, 39 kỹ năng chủ động; rig khớp `families.json`; xương trong giới hạn D21.
+- Chuyển động UI giữ theo token UX05; chưa dựng asset nào trong Blender hay Unity.
+
 ## 2026-12-06 — Khung UX/UI: đủ khung hình và phần tử
 - [UX08](06-UX-UI/UX08-Element-Inventory.md): bảng mọi phần tử (nút, tab, ô, danh sách, nhãn) của từng màn và từng tab, với cỡ, vị trí, trạng thái và thao tác; phủ đủ 61 mã `UI_*`.
 - [UX09](06-UX-UI/UX09-Storage-Inventory.md): các kho — tài nguyên và ngưỡng bảo vệ, đệm công trình, kho trứng, ô ấp, túi đồ theo loại vật phẩm, trang bị, đàn rồng, hộp thư chờ.
