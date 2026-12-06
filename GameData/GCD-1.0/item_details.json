@@ -65,7 +65,8 @@
     "QST_089",
     "QST_093",
     "QST_096",
-    "QST_099"
+    "QST_099",
+    "WEEKLY_PVE_BOOKS"
    ],
    "server_commit_only": true,
    "retry_same_request_id": true,
@@ -1809,10 +1810,10 @@
   },
   {
    "id": "ITM_087",
-   "description_vi": "Sữa rồng — growing dragon",
+   "description_vi": "Xúc tác tăng trưởng — giảm 30 phút thời gian lớn lên còn lại trong giới hạn giai đoạn.",
    "use_action": "dragon.growth_speedup",
-   "target_rule": "growing dragon",
-   "consumption_rule": "not ordinary food; proposed D06 exception requires D19 review",
+   "target_rule": "owned growing dragon not evolving; remaining reducible seconds > 0",
+   "consumption_rule": "Growth-time catalyst, not food; no hunger/XP change; individual catalyst cap 25%, total reduction cap 50%; consume only when effective.",
    "stack_max": null,
    "expires": false,
    "tradeable": false,

@@ -28,11 +28,11 @@
    "achievements": 50,
    "decorations": 30,
    "world_locations": 20,
-   "reward_tables": 17,
-   "ui_screens": 13,
+   "reward_tables": 18,
+   "ui_screens": 14,
    "art_assets": 312,
    "audio_vfx": 24,
-   "research": 49,
+   "research": 52,
    "tutorial_steps": 21,
    "island_expansions": 5,
    "obstacles": 5,
@@ -42,9 +42,9 @@
    "evolution_visuals": 210,
    "item_details": 88,
    "building_profiles": 17,
-   "screen_actions": 51,
-   "error_catalog": 43,
-   "acceptance_cases": 20,
+   "screen_actions": 61,
+   "error_catalog": 50,
+   "acceptance_cases": 33,
    "skill_effect_specs": 60,
    "dragon_xp_levels": 64,
    "leader_xp_levels": 50,
@@ -186,7 +186,9 @@
    "Sources for 86 items now enumerated; some generic acquisition assumptions remain, e.g. gear recipes, achievement and reward mechanics; verify full drop/sink balance.",
    "HQ scheduler is a limited 15-minute step approximation of gold/wood/stone/crystal producer construction with 2/3/4 visits; no food, quests, PvE, buffs, research, builder support, free speedup or full job semantics. Actual HQ25 time may differ substantially.",
    "No actual combat simulation, full economy simulation, Unity playtest or retention test. Static check PASS does not equal production readiness.",
-   "Completeness pass fixes specific inconsistencies and adds parameters; no full combat engine, whole economy simulation, completed UI, or player validation. P2–P4 still incomplete."
+   "Completeness pass fixes specific inconsistencies and adds parameters; no full combat engine, whole economy simulation, completed UI, or player validation. P2–P4 still incomplete.",
+   "Superseded older 49-node count and prior unresolved milk/lineage/feature issues by consistency 1.3; historical reports retained. Full simulation and runtime gates remain.",
+   "HQ/build schedules regenerated using baseline.py 3-significant-digit rounding and separated release/experiment. Previous scheduler report is historical. Both variants non-deployable; current diagnostic excludes full economy."
   ],
   "method": "in-memory JS checks on generated records",
   "additional_checks": [
@@ -1412,6 +1414,930 @@
     "passed": true,
     "errors": [],
     "scope": "ID uniqueness, selected references, gear slot/socket and rarity pathways; not full JSON schema or balance test"
+   }
+  },
+  "consistency_1_3": {
+   "checks": [
+    {
+     "name": "HQ grid is unlock only",
+     "pass": true
+    },
+    {
+     "name": "Only starter expansion automatic",
+     "pass": true
+    },
+    {
+     "name": "52 unique research nodes and DAG",
+     "pass": true
+    },
+    {
+     "name": "5 build queue slots attainable",
+     "pass": true
+    },
+    {
+     "name": "All 60 E3 have concrete rule",
+     "pass": true
+    },
+    {
+     "name": "All E2 avoid species-element lock",
+     "pass": true
+    },
+    {
+     "name": "Weekly book entitlement only once",
+     "pass": true
+    },
+    {
+     "name": "No P1 gear path to P2",
+     "pass": true
+    },
+    {
+     "name": "Release flags all experimental false",
+     "pass": true
+    },
+    {
+     "name": "Catalyst not food",
+     "pass": true
+    },
+    {
+     "name": "Skill slots at 1 10 25 40",
+     "pass": true
+    },
+    {
+     "name": "Mastery cap and memory",
+     "pass": true
+    },
+    {
+     "name": "Legendary -> Mythic -> Primordial possible within six attempts",
+     "pass": true
+    },
+    {
+     "name": "Gear screen 10 actions with scoped feature flags",
+     "pass": true
+    },
+    {
+     "name": "All UI error references resolved",
+     "pass": true
+    },
+    {
+     "name": "All UI action references resolved",
+     "pass": true
+    },
+    {
+     "name": "Regression cases unique and specified not run",
+     "pass": true
+    },
+    {
+     "name": "Both profiles have equal HQ timers and separate cost schedules",
+     "pass": true
+    },
+    {
+     "name": "Release building levels use one step",
+     "pass": true
+    },
+    {
+     "name": "Experiment building levels use two steps above level 1",
+     "pass": true
+    },
+    {
+     "name": "All six simplified HQ simulations reach 25 without negative balances",
+     "pass": true
+    }
+   ],
+   "acceptance_cases": 33,
+   "scope": "21 static and simplified scheduler checks; 33 acceptance cases not run",
+   "production_ready": false,
+   "profile_comparison": [
+    {
+     "profile": "release_candidate",
+     "results": [
+      {
+       "visits_per_day": 2,
+       "completed": true,
+       "days": 189.5,
+       "milestones": [
+        {
+         "hq": 1,
+         "day": 0
+        },
+        {
+         "hq": 2,
+         "day": 0.51
+        },
+        {
+         "hq": 3,
+         "day": 1.01
+        },
+        {
+         "hq": 4,
+         "day": 1.51
+        },
+        {
+         "hq": 5,
+         "day": 2.02
+        },
+        {
+         "hq": 6,
+         "day": 2.54
+        },
+        {
+         "hq": 7,
+         "day": 3.08
+        },
+        {
+         "hq": 8,
+         "day": 3.67
+        },
+        {
+         "hq": 9,
+         "day": 4.75
+        },
+        {
+         "hq": 10,
+         "day": 5.83
+        },
+        {
+         "hq": 11,
+         "day": 9
+        },
+        {
+         "hq": 12,
+         "day": 12.5
+        },
+        {
+         "hq": 13,
+         "day": 15.5
+        },
+        {
+         "hq": 14,
+         "day": 19.5
+        },
+        {
+         "hq": 15,
+         "day": 24.5
+        },
+        {
+         "hq": 16,
+         "day": 30.5
+        },
+        {
+         "hq": 17,
+         "day": 37.5
+        },
+        {
+         "hq": 18,
+         "day": 45.5
+        },
+        {
+         "hq": 19,
+         "day": 59.5
+        },
+        {
+         "hq": 20,
+         "day": 75.5
+        },
+        {
+         "hq": 21,
+         "day": 93.5
+        },
+        {
+         "hq": 22,
+         "day": 113.5
+        },
+        {
+         "hq": 23,
+         "day": 135.5
+        },
+        {
+         "hq": 24,
+         "day": 159.5
+        },
+        {
+         "hq": 25,
+         "day": 189.5
+        }
+       ],
+       "resources": {
+        "gold": 20938005,
+        "food": 500,
+        "wood": 10312454,
+        "stone": 4634620,
+        "crystal": 471603
+       },
+       "hq_wait_hours_at_visits": 108,
+       "build_hours": 4525
+      },
+      {
+       "visits_per_day": 3,
+       "completed": true,
+       "days": 186.33,
+       "milestones": [
+        {
+         "hq": 1,
+         "day": 0
+        },
+        {
+         "hq": 2,
+         "day": 0.34
+        },
+        {
+         "hq": 3,
+         "day": 0.68
+        },
+        {
+         "hq": 4,
+         "day": 1.01
+        },
+        {
+         "hq": 5,
+         "day": 1.35
+        },
+        {
+         "hq": 6,
+         "day": 1.71
+        },
+        {
+         "hq": 7,
+         "day": 2.08
+        },
+        {
+         "hq": 8,
+         "day": 2.83
+        },
+        {
+         "hq": 9,
+         "day": 3.58
+        },
+        {
+         "hq": 10,
+         "day": 4.33
+        },
+        {
+         "hq": 11,
+         "day": 6.67
+        },
+        {
+         "hq": 12,
+         "day": 9
+        },
+        {
+         "hq": 13,
+         "day": 12.33
+        },
+        {
+         "hq": 14,
+         "day": 16.33
+        },
+        {
+         "hq": 15,
+         "day": 21.33
+        },
+        {
+         "hq": 16,
+         "day": 27.33
+        },
+        {
+         "hq": 17,
+         "day": 34.33
+        },
+        {
+         "hq": 18,
+         "day": 42.33
+        },
+        {
+         "hq": 19,
+         "day": 56.33
+        },
+        {
+         "hq": 20,
+         "day": 72.33
+        },
+        {
+         "hq": 21,
+         "day": 90.33
+        },
+        {
+         "hq": 22,
+         "day": 110.33
+        },
+        {
+         "hq": 23,
+         "day": 132.33
+        },
+        {
+         "hq": 24,
+         "day": 156.33
+        },
+        {
+         "hq": 25,
+         "day": 186.33
+        }
+       ],
+       "resources": {
+        "gold": 21114619,
+        "food": 500,
+        "wood": 10319278,
+        "stone": 4639564,
+        "crystal": 472599
+       },
+       "hq_wait_hours_at_visits": 72,
+       "build_hours": 4525
+      },
+      {
+       "visits_per_day": 4,
+       "completed": true,
+       "days": 185.75,
+       "milestones": [
+        {
+         "hq": 1,
+         "day": 0
+        },
+        {
+         "hq": 2,
+         "day": 0.26
+        },
+        {
+         "hq": 3,
+         "day": 0.51
+        },
+        {
+         "hq": 4,
+         "day": 0.76
+        },
+        {
+         "hq": 5,
+         "day": 1.02
+        },
+        {
+         "hq": 6,
+         "day": 1.54
+        },
+        {
+         "hq": 7,
+         "day": 2.08
+        },
+        {
+         "hq": 8,
+         "day": 2.67
+        },
+        {
+         "hq": 9,
+         "day": 3.25
+        },
+        {
+         "hq": 10,
+         "day": 3.83
+        },
+        {
+         "hq": 11,
+         "day": 6.25
+        },
+        {
+         "hq": 12,
+         "day": 8.5
+        },
+        {
+         "hq": 13,
+         "day": 11.75
+        },
+        {
+         "hq": 14,
+         "day": 15.75
+        },
+        {
+         "hq": 15,
+         "day": 20.75
+        },
+        {
+         "hq": 16,
+         "day": 26.75
+        },
+        {
+         "hq": 17,
+         "day": 33.75
+        },
+        {
+         "hq": 18,
+         "day": 41.75
+        },
+        {
+         "hq": 19,
+         "day": 55.75
+        },
+        {
+         "hq": 20,
+         "day": 71.75
+        },
+        {
+         "hq": 21,
+         "day": 89.75
+        },
+        {
+         "hq": 22,
+         "day": 109.75
+        },
+        {
+         "hq": 23,
+         "day": 131.75
+        },
+        {
+         "hq": 24,
+         "day": 155.75
+        },
+        {
+         "hq": 25,
+         "day": 185.75
+        }
+       ],
+       "resources": {
+        "gold": 21202063,
+        "food": 500,
+        "wood": 10325120,
+        "stone": 4645326,
+        "crystal": 472943
+       },
+       "hq_wait_hours_at_visits": 72,
+       "build_hours": 4525
+      }
+     ]
+    },
+    {
+     "profile": "experiment_round2",
+     "results": [
+      {
+       "visits_per_day": 2,
+       "completed": true,
+       "days": 254,
+       "milestones": [
+        {
+         "hq": 1,
+         "day": 0
+        },
+        {
+         "hq": 2,
+         "day": 0.51
+        },
+        {
+         "hq": 3,
+         "day": 1.01
+        },
+        {
+         "hq": 4,
+         "day": 1.51
+        },
+        {
+         "hq": 5,
+         "day": 2.02
+        },
+        {
+         "hq": 6,
+         "day": 2.54
+        },
+        {
+         "hq": 7,
+         "day": 3.08
+        },
+        {
+         "hq": 8,
+         "day": 4.17
+        },
+        {
+         "hq": 9,
+         "day": 5.25
+        },
+        {
+         "hq": 10,
+         "day": 6.83
+        },
+        {
+         "hq": 11,
+         "day": 9.5
+        },
+        {
+         "hq": 12,
+         "day": 13
+        },
+        {
+         "hq": 13,
+         "day": 17.5
+        },
+        {
+         "hq": 14,
+         "day": 26.5
+        },
+        {
+         "hq": 15,
+         "day": 35
+        },
+        {
+         "hq": 16,
+         "day": 46
+        },
+        {
+         "hq": 17,
+         "day": 56
+        },
+        {
+         "hq": 18,
+         "day": 69.5
+        },
+        {
+         "hq": 19,
+         "day": 94
+        },
+        {
+         "hq": 20,
+         "day": 110
+        },
+        {
+         "hq": 21,
+         "day": 129.5
+        },
+        {
+         "hq": 22,
+         "day": 153.5
+        },
+        {
+         "hq": 23,
+         "day": 177.5
+        },
+        {
+         "hq": 24,
+         "day": 205.5
+        },
+        {
+         "hq": 25,
+         "day": 254
+        }
+       ],
+       "resources": {
+        "gold": 14088403,
+        "food": 500,
+        "wood": 8248419,
+        "stone": 2567054,
+        "crystal": 344006
+       },
+       "hq_wait_hours_at_visits": 1308,
+       "build_hours": 7818
+      },
+      {
+       "visits_per_day": 3,
+       "completed": true,
+       "days": 249.33,
+       "milestones": [
+        {
+         "hq": 1,
+         "day": 0
+        },
+        {
+         "hq": 2,
+         "day": 0.34
+        },
+        {
+         "hq": 3,
+         "day": 0.68
+        },
+        {
+         "hq": 4,
+         "day": 1.01
+        },
+        {
+         "hq": 5,
+         "day": 1.35
+        },
+        {
+         "hq": 6,
+         "day": 1.71
+        },
+        {
+         "hq": 7,
+         "day": 2.08
+        },
+        {
+         "hq": 8,
+         "day": 3.17
+        },
+        {
+         "hq": 9,
+         "day": 4.25
+        },
+        {
+         "hq": 10,
+         "day": 5.33
+        },
+        {
+         "hq": 11,
+         "day": 7.33
+        },
+        {
+         "hq": 12,
+         "day": 10
+        },
+        {
+         "hq": 13,
+         "day": 16.33
+        },
+        {
+         "hq": 14,
+         "day": 22.33
+        },
+        {
+         "hq": 15,
+         "day": 32
+        },
+        {
+         "hq": 16,
+         "day": 42
+        },
+        {
+         "hq": 17,
+         "day": 51.67
+        },
+        {
+         "hq": 18,
+         "day": 62.67
+        },
+        {
+         "hq": 19,
+         "day": 89
+        },
+        {
+         "hq": 20,
+         "day": 105
+        },
+        {
+         "hq": 21,
+         "day": 124.67
+        },
+        {
+         "hq": 22,
+         "day": 148
+        },
+        {
+         "hq": 23,
+         "day": 174
+        },
+        {
+         "hq": 24,
+         "day": 202
+        },
+        {
+         "hq": 25,
+         "day": 249.33
+        }
+       ],
+       "resources": {
+        "gold": 14397589,
+        "food": 500,
+        "wood": 8240037,
+        "stone": 2565751,
+        "crystal": 343811
+       },
+       "hq_wait_hours_at_visits": 1160,
+       "build_hours": 7818
+      },
+      {
+       "visits_per_day": 4,
+       "completed": true,
+       "days": 248.5,
+       "milestones": [
+        {
+         "hq": 1,
+         "day": 0
+        },
+        {
+         "hq": 2,
+         "day": 0.26
+        },
+        {
+         "hq": 3,
+         "day": 0.51
+        },
+        {
+         "hq": 4,
+         "day": 0.76
+        },
+        {
+         "hq": 5,
+         "day": 1.02
+        },
+        {
+         "hq": 6,
+         "day": 1.29
+        },
+        {
+         "hq": 7,
+         "day": 1.83
+        },
+        {
+         "hq": 8,
+         "day": 2.67
+        },
+        {
+         "hq": 9,
+         "day": 3.5
+        },
+        {
+         "hq": 10,
+         "day": 4.33
+        },
+        {
+         "hq": 11,
+         "day": 6.5
+        },
+        {
+         "hq": 12,
+         "day": 10.25
+        },
+        {
+         "hq": 13,
+         "day": 14.25
+        },
+        {
+         "hq": 14,
+         "day": 21
+        },
+        {
+         "hq": 15,
+         "day": 32.25
+        },
+        {
+         "hq": 16,
+         "day": 40.75
+        },
+        {
+         "hq": 17,
+         "day": 50.5
+        },
+        {
+         "hq": 18,
+         "day": 61.5
+        },
+        {
+         "hq": 19,
+         "day": 88.25
+        },
+        {
+         "hq": 20,
+         "day": 104.25
+        },
+        {
+         "hq": 21,
+         "day": 123.75
+        },
+        {
+         "hq": 22,
+         "day": 147.25
+        },
+        {
+         "hq": 23,
+         "day": 173.25
+        },
+        {
+         "hq": 24,
+         "day": 201.25
+        },
+        {
+         "hq": 25,
+         "day": 248.5
+        }
+       ],
+       "resources": {
+        "gold": 14504897,
+        "food": 500,
+        "wood": 8257115,
+        "stone": 2581161,
+        "crystal": 345633
+       },
+       "hq_wait_hours_at_visits": 1152,
+       "build_hours": 7818
+      }
+     ]
+    }
+   ],
+   "rarity_drift": {
+    "model": "analytic random mating within nonrelated hypothetical infinite population, one new generation replaces all parents; no selection, time, costs, genealogy, mutation or finite roster",
+    "rows": [
+     {
+      "generation": 0,
+      "distribution": [
+       1,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "generation": 1,
+      "distribution": [
+       0.7,
+       0.22,
+       0.065,
+       0.013,
+       0.002
+      ],
+      "legendary_percent": 0.2
+     },
+     {
+      "generation": 2,
+      "distribution": [
+       0.573496,
+       0.2922292,
+       0.10236778,
+       0.02614484,
+       0.00576218
+      ],
+      "legendary_percent": 0.576
+     },
+     {
+      "generation": 3,
+      "distribution": [
+       0.488268,
+       0.33081619,
+       0.13319269,
+       0.03803843,
+       0.0096847
+      ],
+      "legendary_percent": 0.968
+     },
+     {
+      "generation": 4,
+      "distribution": [
+       0.42220387,
+       0.35519549,
+       0.15984855,
+       0.04912969,
+       0.0136224
+      ],
+      "legendary_percent": 1.362
+     },
+     {
+      "generation": 5,
+      "distribution": [
+       0.36802468,
+       0.37102069,
+       0.18364116,
+       0.0597243,
+       0.01758917
+      ],
+      "legendary_percent": 1.759
+     },
+     {
+      "generation": 6,
+      "distribution": [
+       0.32221657,
+       0.38084896,
+       0.20530199,
+       0.07001842,
+       0.02161405
+      ],
+      "legendary_percent": 2.161
+     },
+     {
+      "generation": 7,
+      "distribution": [
+       0.28278662,
+       0.38609283,
+       0.22525962,
+       0.08013874,
+       0.0257222
+      ],
+      "legendary_percent": 2.572
+     },
+     {
+      "generation": 8,
+      "distribution": [
+       0.24849123,
+       0.38763982,
+       0.24376953,
+       0.09016701,
+       0.02993241
+      ],
+      "legendary_percent": 2.993
+     },
+     {
+      "generation": 9,
+      "distribution": [
+       0.21849584,
+       0.38611035,
+       0.26098224,
+       0.10015433,
+       0.03425724
+      ],
+      "legendary_percent": 3.426
+     },
+     {
+      "generation": 10,
+      "distribution": [
+       0.19220167,
+       0.38198226,
+       0.27698271,
+       0.11012976,
+       0.0387036
+      ],
+      "legendary_percent": 3.87
+     }
+    ]
    }
   }
  }

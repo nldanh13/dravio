@@ -117,9 +117,14 @@
    "speedup_max_fraction": 0.5,
    "well_fed_fraction": 0.1,
    "research_fraction": 0.15,
-   "milk_fraction": 0.25,
-   "milk_reduce_seconds": 1800,
-   "item_id": "ITM_087"
+   "item_id": "ITM_087",
+   "catalyst_item_id": "ITM_087",
+   "catalyst_reduce_seconds": 1800,
+   "catalyst_max_fraction": 0.25,
+   "catalyst_is_food": false,
+   "catalyst_effect_formula": "min(1800, max(0, floor(base_stage_seconds*0.25)-catalyst_seconds_already_applied), max(0, floor(base_stage_seconds*0.5)-all_reductions_applied), remaining_reducible_seconds)",
+   "no_effect_no_consume": true,
+   "stage_transition_requires_server_tick": true
   },
   "evolution_freeze": [
    "age",

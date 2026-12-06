@@ -1334,6 +1334,350 @@
    "request_id_required": true,
    "feature": "P2",
    "source": "GSD proposal; server implementation not present"
+  },
+  {
+   "id": "UI_gear_view_inspect",
+   "screen_id": "gear_view",
+   "action": "inspect",
+   "label_vi": "Xem trang bị",
+   "target_view": "gear_view",
+   "endpoint": null,
+   "request_fields": [],
+   "operation": "local",
+   "server_preconditions": [],
+   "error_codes": [],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "return authoritative gear, inventory and receipt; refresh profile",
+   "offline_enabled": true,
+   "request_id_required": false,
+   "feature": "P1",
+   "source": "Consistency 1.3 candidate contract, no implementation"
+  },
+  {
+   "id": "UI_gear_view_equip",
+   "screen_id": "gear_view",
+   "action": "equip",
+   "label_vi": "Mặc trang bị",
+   "target_view": "gear_view",
+   "endpoint": "gear.equip",
+   "request_fields": [
+    "dragon_id",
+    "gear_id",
+    "slot"
+   ],
+   "operation": "mutation",
+   "server_preconditions": [
+    "owned_dragon",
+    "owned_gear",
+    "island_idle",
+    "slot_level_met",
+    "family_compatible",
+    "gear_not_equipped_elsewhere"
+   ],
+   "error_codes": [
+    "NOT_OWNED",
+    "BUSY",
+    "LEVEL_INVALID",
+    "GEAR_INCOMPATIBLE",
+    "GEAR_ALREADY_EQUIPPED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": false,
+   "pending_behavior": "disable action, retry same request_id",
+   "result": "return authoritative gear, inventory and receipt; refresh profile",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "feature": "P1",
+   "source": "Consistency 1.3 candidate contract, no implementation"
+  },
+  {
+   "id": "UI_gear_view_unequip",
+   "screen_id": "gear_view",
+   "action": "unequip",
+   "label_vi": "Tháo trang bị",
+   "target_view": "gear_view",
+   "endpoint": "gear.unequip",
+   "request_fields": [
+    "dragon_id",
+    "slot"
+   ],
+   "operation": "mutation",
+   "server_preconditions": [
+    "owned_dragon",
+    "island_idle",
+    "equipped_gear_exists"
+   ],
+   "error_codes": [
+    "NOT_OWNED",
+    "BUSY",
+    "GEAR_NOT_EQUIPPED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": false,
+   "pending_behavior": "disable action, retry same request_id",
+   "result": "return authoritative gear, inventory and receipt; refresh profile",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "feature": "P1",
+   "source": "Consistency 1.3 candidate contract, no implementation"
+  },
+  {
+   "id": "UI_gear_view_enhance_preview",
+   "screen_id": "gear_view",
+   "action": "enhance_preview",
+   "label_vi": "Xem trước cường hóa",
+   "target_view": "gear_view",
+   "endpoint": "gear.enhance_preview",
+   "request_fields": [
+    "gear_id",
+    "target_level"
+   ],
+   "operation": "preview",
+   "server_preconditions": [
+    "owned_gear",
+    "next_level_valid"
+   ],
+   "error_codes": [
+    "NOT_OWNED",
+    "LEVEL_INVALID",
+    "SESSION_REPLACED",
+    "OFFLINE"
+   ],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "return authoritative gear, inventory and receipt; refresh profile",
+   "offline_enabled": false,
+   "request_id_required": false,
+   "feature": "P1",
+   "source": "Consistency 1.3 candidate contract, no implementation"
+  },
+  {
+   "id": "UI_gear_view_enhance",
+   "screen_id": "gear_view",
+   "action": "enhance",
+   "label_vi": "Cường hóa",
+   "target_view": "gear_view",
+   "endpoint": "gear.enhance",
+   "request_fields": [
+    "gear_id",
+    "target_level",
+    "preview_id"
+   ],
+   "operation": "mutation",
+   "server_preconditions": [
+    "owned_gear",
+    "island_idle",
+    "next_level_valid",
+    "gold_and_stones_available",
+    "valid_preview"
+   ],
+   "error_codes": [
+    "NOT_OWNED",
+    "BUSY",
+    "LEVEL_INVALID",
+    "INSUFFICIENT",
+    "ITEM_MISSING",
+    "PREVIEW_EXPIRED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable action, retry same request_id",
+   "result": "return authoritative gear, inventory and receipt; refresh profile",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "feature": "P1",
+   "source": "Consistency 1.3 candidate contract, no implementation"
+  },
+  {
+   "id": "UI_gear_view_socket",
+   "screen_id": "gear_view",
+   "action": "socket",
+   "label_vi": "Khảm ngọc",
+   "target_view": "gear_view",
+   "endpoint": "gear.socket",
+   "request_fields": [
+    "gear_id",
+    "socket_index",
+    "gem_item_id"
+   ],
+   "operation": "mutation",
+   "server_preconditions": [
+    "feature_enabled",
+    "owned_gear",
+    "island_idle",
+    "socket_within_gear_and_dragon_cap",
+    "gem_available",
+    "socket_empty"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "NOT_OWNED",
+    "BUSY",
+    "SOCKET_CAP",
+    "ITEM_MISSING",
+    "SOCKET_OCCUPIED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable action, retry same request_id",
+   "result": "return authoritative gear, inventory and receipt; refresh profile",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "feature": "P2",
+   "source": "Consistency 1.3 candidate contract, no implementation"
+  },
+  {
+   "id": "UI_gear_view_unsocket",
+   "screen_id": "gear_view",
+   "action": "unsocket",
+   "label_vi": "Tháo ngọc",
+   "target_view": "gear_view",
+   "endpoint": "gear.unsocket",
+   "request_fields": [
+    "gear_id",
+    "socket_index"
+   ],
+   "operation": "mutation",
+   "server_preconditions": [
+    "feature_enabled",
+    "owned_gear",
+    "island_idle",
+    "socket_has_gem"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "NOT_OWNED",
+    "BUSY",
+    "SOCKET_EMPTY",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable action, retry same request_id",
+   "result": "return authoritative gear, inventory and receipt; refresh profile",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "feature": "P2",
+   "source": "Consistency 1.3 candidate contract, no implementation"
+  },
+  {
+   "id": "UI_gear_view_rarity_preview",
+   "screen_id": "gear_view",
+   "action": "rarity_preview",
+   "label_vi": "Xem trước nâng độ hiếm",
+   "target_view": "gear_view",
+   "endpoint": "gear.rarity_preview",
+   "request_fields": [
+    "primary_gear_id",
+    "input_gear_ids",
+    "output_definition_id"
+   ],
+   "operation": "preview",
+   "server_preconditions": [
+    "feature_enabled",
+    "three_distinct_owned_same_slot_same_rarity_gear",
+    "output_feature_enabled"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "NOT_OWNED",
+    "GEAR_RECIPE_INVALID",
+    "SESSION_REPLACED",
+    "OFFLINE"
+   ],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "return authoritative gear, inventory and receipt; refresh profile",
+   "offline_enabled": false,
+   "request_id_required": false,
+   "feature": "P2",
+   "source": "Consistency 1.3 candidate contract, no implementation"
+  },
+  {
+   "id": "UI_gear_view_rarity_upgrade",
+   "screen_id": "gear_view",
+   "action": "rarity_upgrade",
+   "label_vi": "Nâng độ hiếm",
+   "target_view": "gear_view",
+   "endpoint": "gear.rarity_upgrade",
+   "request_fields": [
+    "primary_gear_id",
+    "input_gear_ids",
+    "output_definition_id",
+    "preview_id"
+   ],
+   "operation": "mutation",
+   "server_preconditions": [
+    "feature_enabled",
+    "three_distinct_owned_same_slot_same_rarity_gear",
+    "none_equipped_or_locked",
+    "output_feature_enabled",
+    "valid_preview"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "NOT_OWNED",
+    "GEAR_RECIPE_INVALID",
+    "BUSY",
+    "PREVIEW_EXPIRED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable action, retry same request_id",
+   "result": "return authoritative gear, inventory and receipt; refresh profile",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "feature": "P2",
+   "source": "Consistency 1.3 candidate contract, no implementation"
+  },
+  {
+   "id": "UI_gear_view_preset_apply",
+   "screen_id": "gear_view",
+   "action": "preset_apply",
+   "label_vi": "Đổi bộ trang bị",
+   "target_view": "gear_view",
+   "endpoint": "gear.preset_apply",
+   "request_fields": [
+    "dragon_id",
+    "preset_index",
+    "gear_ids"
+   ],
+   "operation": "mutation",
+   "server_preconditions": [
+    "owned_dragon",
+    "not_in_battle",
+    "slot_and_level_valid",
+    "no_other_dragon_equipped"
+   ],
+   "error_codes": [
+    "NOT_OWNED",
+    "BUSY",
+    "GEAR_ALREADY_EQUIPPED",
+    "GEAR_INCOMPATIBLE",
+    "LEVEL_INVALID",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": false,
+   "pending_behavior": "disable action, retry same request_id",
+   "result": "return authoritative gear, inventory and receipt; refresh profile",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "feature": "P1",
+   "source": "Consistency 1.3 candidate contract, no implementation"
   }
  ]
 }

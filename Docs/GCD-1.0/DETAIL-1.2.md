@@ -1,5 +1,7 @@
 # GCD 1.2 — bổ sung chiều sâu
 
+> Tài liệu lịch sử. Các mâu thuẫn Sữa rồng, research và gate được cập nhật tại [Consistency 1.3](CONSISTENCY-1.3.md).
+
 Giữ GDD làm luật ưu tiên. Không đổi cờ production, không triển khai Unity/Supabase.
 
 | Nhóm | Bổ sung |

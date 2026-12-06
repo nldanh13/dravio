@@ -1,0 +1,54 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "81a43a0b4d2c23b370e73fe737c8f5fc0a97ebca",
+ "data": {
+  "active_profile": "design_baseline_not_deployable",
+  "production_ready": false,
+  "profiles": [
+   {
+    "id": "release_candidate",
+    "feature_flags": {
+     "P1": true,
+     "P2": false,
+     "P3": false,
+     "P4": false
+    },
+    "experimental_directions": {
+     "DIR09": false,
+     "DIR10": false,
+     "DIR11": false,
+     "DIR12": false
+    },
+    "catalog_override_status": "generated single-step baseline without DIR09/10; still provisional and not approved production",
+    "deployment_allowed": false,
+    "catalog_paths": {
+     "hq_levels": "hq_levels_release.json",
+     "building_levels": "building_levels_release.json"
+    }
+   },
+   {
+    "id": "experiment_round2",
+    "feature_flags": {
+     "P1": true,
+     "P2": false,
+     "P3": false,
+     "P4": false
+    },
+    "experimental_directions": {
+     "DIR09": true,
+     "DIR10": true,
+     "DIR11": true,
+     "DIR12": true
+    },
+    "catalog_override_status": "existing hq_levels and building_levels are experiment data",
+    "deployment_allowed": false,
+    "catalog_paths": {
+     "hq_levels": "hq_levels.json",
+     "building_levels": "building_levels.json"
+    }
+   }
+  ],
+  "notes": "Both variants are baseline scenarios; neither deployable. Explicit profile selection required, release_candidate uses no experimental directions."
+ }
+}

@@ -319,6 +319,47 @@
     "UI_research_start",
     "UI_research_queue"
    ]
+  },
+  {
+   "id": "gear_view",
+   "name_vi": "Trang bị",
+   "actions": [
+    "inspect",
+    "equip",
+    "unequip",
+    "enhance_preview",
+    "enhance",
+    "socket",
+    "unsocket",
+    "rarity_preview",
+    "rarity_upgrade",
+    "preset_apply"
+   ],
+   "states": [
+    "empty",
+    "ready",
+    "locked",
+    "preview",
+    "pending",
+    "result",
+    "insufficient",
+    "offline_reconnect"
+   ],
+   "feature": "P1",
+   "error_message_rule": "show reason + next valid action",
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_gear_view_inspect",
+    "UI_gear_view_equip",
+    "UI_gear_view_unequip",
+    "UI_gear_view_enhance_preview",
+    "UI_gear_view_enhance",
+    "UI_gear_view_socket",
+    "UI_gear_view_unsocket",
+    "UI_gear_view_rarity_preview",
+    "UI_gear_view_rarity_upgrade",
+    "UI_gear_view_preset_apply"
+   ]
   }
  ]
 }

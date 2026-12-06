@@ -8,7 +8,11 @@ Không dùng số lượng JSON làm chỉ số hoàn thiện. Dữ liệu có b
 | Di truyền | seed, nhiều thế hệ, compatibility, cận huyết, mutation, phân phối | 30k mẫu đơn giản PASS; còn lại chưa chạy |
 | Kinh tế | mô phỏng 365 ngày, đầy đủ source/sink, không deadlock, 2–4 phiên/ngày | HQ scheduler đã chạy, full economy chưa |
 | Chiến đấu | 10Hz, seed, đủ hitbox/status/AI, 20 màn, win rate/duration, log CPU | Chưa chạy |
-| Tương tác | 20 ca GSD trên Unity/server, retry, RLS 2 UID | Chưa chạy |
+| Tương tác | 33 ca GSD trên Unity/server, retry, RLS 2 UID | Chưa chạy |
 | Hành vi người chơi | alpha/beta thực, retention, feedback, accessibility | Chưa đo |
 
 Không chỉnh hệ số chỉ để ép số liệu đạt mục tiêu. Báo cả thử nghiệm fail và assumption. Không đưa JSON production khi chưa đủ cổng.
+
+## Consistency 1.3
+
+21 kiểm tra tĩnh và scheduler đã qua; 13 kiểm tra độc lập đọc lại catalog từ branch cũng PASS; [validate-consistency.mjs](../../GameData/GCD-1.0/validate-consistency.mjs) tái chạy độc lập. Đã có hai bảng riêng. So sánh [PROFILE-COMPARISON-1.3](PROFILE-COMPARISON-1.3.md): release_candidate 185,75–189,5 ngày, experiment_round2 248,5–254 ngày trong scheduler đơn giản, không phải release forecast. Chưa chạy full economy, combat hoặc integration. [Audit](../GCD-1.0/CONSISTENCY-1.3.md).

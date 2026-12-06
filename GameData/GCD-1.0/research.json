@@ -465,11 +465,11 @@
   },
   {
    "id": "ii-kt-san-luong-go-da",
-   "name_vi": "Sản lượng gỗ và đá",
+   "name_vi": "Sản lượng gỗ",
    "branch": "Kinh tế",
    "era": 2,
    "kind": "S",
-   "effect_vi": "Sản lượng gỗ và đá +5/10/15%",
+   "effect_vi": "Sản lượng gỗ +5/10/15%",
    "prerequisite_vi": "Khai khoáng vàng c2",
    "feature": "P2",
    "unlock_hq": 5,
@@ -506,7 +506,16 @@
     }
    ],
    "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
+   "prerequisite_status": "D12-detail",
+   "effect": {
+    "stat": "wood_production_pct",
+    "levels": [
+     5,
+     10,
+     15
+    ]
+   },
+   "legacy_id_note": "Stable ID retained; previous combined effect superseded before production."
   },
   {
    "id": "ii-kt-chuyen-mon",
@@ -564,7 +573,11 @@
     }
    ],
    "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
+   "prerequisite_status": "D12-detail",
+   "effect": {
+    "stat": "build_queue_slots",
+    "add": 1
+   }
   },
   {
    "id": "ii-r-slot-ap-2",
@@ -779,7 +792,7 @@
    "name_vi": "Tinh thể",
    "kind": "S",
    "effect_vi": "Sản lượng tinh thể +5/10/15%",
-   "prerequisite_vi": "preceding era same branch (proposal)",
+   "prerequisite_vi": "Sản lượng gỗ c2 và sản lượng đá c2",
    "feature": "P2",
    "unlock_hq": 10,
    "levels": [
@@ -814,6 +827,10 @@
    "prerequisites": [
     {
      "id": "ii-kt-san-luong-go-da",
+     "level": 2
+    },
+    {
+     "id": "ii-kt-san-luong-da",
      "level": 2
     }
    ],
@@ -1885,6 +1902,127 @@
    ],
    "require_adult_dragon": false,
    "prerequisite_status": "proposal"
+  },
+  {
+   "id": "ii-kt-san-luong-da",
+   "name_vi": "Sản lượng đá",
+   "branch": "Kinh tế",
+   "era": 2,
+   "kind": "S",
+   "effect_vi": "Sản lượng đá +5/10/15%",
+   "prerequisite_vi": "Khai khoáng vàng c2",
+   "feature": "P2",
+   "unlock_hq": 5,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 550,
+      "stone": 450
+     },
+     "seconds": 1800
+    },
+    {
+     "level": 2,
+     "cost": {
+      "wood": 825,
+      "stone": 675
+     },
+     "seconds": 2880
+    },
+    {
+     "level": 3,
+     "cost": {
+      "wood": 1238,
+      "stone": 1013
+     },
+     "seconds": 4608
+    }
+   ],
+   "prerequisites": [
+    {
+     "id": "i-kt-khai-khoang-vang",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail",
+   "effect": {
+    "stat": "stone_production_pct",
+    "levels": [
+     5,
+     10,
+     15
+    ]
+   }
+  },
+  {
+   "id": "iv-kt-hang-cho-xay",
+   "name_vi": "Hàng chờ xây IV",
+   "branch": "Kinh tế",
+   "era": 4,
+   "kind": "U",
+   "effect_vi": "Hàng chờ xây +1",
+   "effect": {
+    "stat": "build_queue_slots",
+    "add": 1
+   },
+   "prerequisite_vi": "ii-kt-hang-cho-xay",
+   "feature": "P2",
+   "unlock_hq": 18,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 20625,
+      "stone": 16875,
+      "crystal": 1875
+     },
+     "seconds": 43200
+    }
+   ],
+   "prerequisites": [
+    {
+     "id": "ii-kt-hang-cho-xay",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D04-Detail plus proposed cost"
+  },
+  {
+   "id": "v-kt-hang-cho-xay",
+   "name_vi": "Hàng chờ xây V",
+   "branch": "Kinh tế",
+   "era": 5,
+   "kind": "U",
+   "effect_vi": "Hàng chờ xây +1",
+   "effect": {
+    "stat": "build_queue_slots",
+    "add": 1
+   },
+   "prerequisite_vi": "iv-kt-hang-cho-xay",
+   "feature": "P2",
+   "unlock_hq": 25,
+   "levels": [
+    {
+     "level": 1,
+     "cost": {
+      "wood": 82500,
+      "stone": 67500,
+      "crystal": 7500
+     },
+     "seconds": 86400
+    }
+   ],
+   "prerequisites": [
+    {
+     "id": "iv-kt-hang-cho-xay",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D04-Detail plus proposed cost"
   }
  ]
 }

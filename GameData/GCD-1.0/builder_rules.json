@@ -122,6 +122,12 @@
   ],
   "evolution_speedup": false,
   "source": "D04-Detail,DIR.11 proposal",
-  "notes": "interpolation between price points still needs decision"
+  "notes": "interpolation between price points still needs decision",
+  "diamond_finish_requires_profile_flag": "DIR11",
+  "queue_slot_unlock_tech_ids": [
+   "ii-kt-hang-cho-xay",
+   "iv-kt-hang-cho-xay",
+   "v-kt-hang-cho-xay"
+  ]
  }
 }

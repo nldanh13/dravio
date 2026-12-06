@@ -1,6 +1,6 @@
 # GCD 1.0 — baseline nội dung Dravio
 
-Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`. GDD và các DIR đã chốt ưu tiên tuyệt đối. Đây là bản đề xuất có số liệu, **không phải cấu hình production hoặc cân bằng đã xác nhận**. Không sửa GDD, Unity, schema Supabase. P2–P4 tắt khi phát hành P1; DIR.09–12 là đề xuất cần xác nhận riêng. Mọi ID nội dung ổn định, tên tiếng Việt không dùng làm khóa; JSON có đơn vị trong tên trường, giá số nguyên, server quyết định thưởng.
+Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`. GDD và các DIR đã chốt ưu tiên tuyệt đối. Đây là bản đề xuất có số liệu, **không phải cấu hình production hoặc cân bằng đã xác nhận**. Bản GCD ban đầu không sửa GDD; Consistency 1.3 đồng bộ các luật liên quan. Không sửa Unity, schema Supabase. P2–P4 tắt khi phát hành P1; DIR.09–12 là đề xuất cần xác nhận riêng. Mọi ID nội dung ổn định, tên tiếng Việt không dùng làm khóa; JSON có đơn vị trong tên trường, giá số nguyên, server quyết định thưởng.
 
 ## 33 nhóm
 
@@ -21,18 +21,18 @@ Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`.
 | C13 | Vật phẩm | [items](../../GameData/GCD-1.0/items.json) | 88 |
 | C14 | Trang bị | [equipment](../../GameData/GCD-1.0/equipment.json) | 49 |
 | C15 | Chế tạo | [recipes](../../GameData/GCD-1.0/recipes.json) | 41 |
-| C16 | Nghiên cứu | [research](../../GameData/GCD-1.0/research.json) | 49 |
+| C16 | Nghiên cứu | [research](../../GameData/GCD-1.0/research.json) | 52 |
 | C17 | Hiệu ứng chiến đấu | [statuses](../../GameData/GCD-1.0/statuses.json), [combat_rules](../../GameData/GCD-1.0/combat_rules.json) | 9 / config |
 | C18 | Kẻ địch | [enemies](../../GameData/GCD-1.0/enemies.json) | 25 |
 | C19 | Boss | [enemies](../../GameData/GCD-1.0/enemies.json) | 25 |
 | C20 | PvE | [pve_stages](../../GameData/GCD-1.0/pve_stages.json) | 20 |
 | C21 | Địa điểm | [world_locations](../../GameData/GCD-1.0/world_locations.json) | 20 |
 | C22 | Tân thủ | [tutorial_steps](../../GameData/GCD-1.0/tutorial_steps.json) | 21 |
-| C23 | Nhiệm vụ | [quests](../../GameData/GCD-1.0/quests.json), [reward_tables](../../GameData/GCD-1.0/reward_tables.json) | 100 / 17 |
+| C23 | Nhiệm vụ | [quests](../../GameData/GCD-1.0/quests.json), [reward_tables](../../GameData/GCD-1.0/reward_tables.json) | 100 / 18 |
 | C24 | Thành tựu | [achievements](../../GameData/GCD-1.0/achievements.json) | 50 |
-| C25 | Phần thưởng | [reward_tables](../../GameData/GCD-1.0/reward_tables.json), [pve_stages](../../GameData/GCD-1.0/pve_stages.json) | 17 / 20 |
+| C25 | Phần thưởng | [reward_tables](../../GameData/GCD-1.0/reward_tables.json), [pve_stages](../../GameData/GCD-1.0/pve_stages.json) | 18 / 20 |
 | C26 | Trang trí | [decorations](../../GameData/GCD-1.0/decorations.json) | 30 |
-| C27 | Giao diện | [ui_screens](../../GameData/GCD-1.0/ui_screens.json) | 13 |
+| C27 | Giao diện | [ui_screens](../../GameData/GCD-1.0/ui_screens.json) | 14 |
 | C28 | Asset 3D | [art_assets](../../GameData/GCD-1.0/art_assets.json) | 312 |
 | C29 | Animation VFX SFX | [audio_vfx](../../GameData/GCD-1.0/audio_vfx.json) | 24 |
 | C30 | Cân bằng | [validation](../../GameData/GCD-1.0/validation.json), [progression_rules](../../GameData/GCD-1.0/progression_rules.json) | config / config |
@@ -68,3 +68,7 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ## Vòng 1.2
 
 [DETAIL-1.2](DETAIL-1.2.md) — thêm hồ sơ rồng, hình thái, item, gear, công trình, XP, effect spec; [GSD](../GSD-1.0/README.md) và [GBD](../GBD-1.0/README.md) là đặc tả/kiểm chứng ứng viên, không cấu hình production.
+
+## Consistency 1.3 — tài liệu hiện hành
+
+[CONSISTENCY-1.3](CONSISTENCY-1.3.md) thay thế các ghi chú mâu thuẫn cũ của DETAIL-1.2/COMPLETENESS-1.1. 52 công nghệ, 14 màn, 61 thao tác, 50 mã lỗi, 33 ca chấp nhận chưa chạy. Hai profile dữ liệu đã có bảng riêng nhưng đều fail closed đối với production; không import production.

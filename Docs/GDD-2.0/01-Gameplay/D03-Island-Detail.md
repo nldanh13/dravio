@@ -153,3 +153,7 @@ Máy chủ chỉ lưu tọa độ ô; không lưu vị trí di chuyển của r�
 - Đổi bố cục trước 24 giờ bị từ chối, kèm thời gian còn lại.
 - Công trình cất tạm vẫn tích đệm sản xuất.
 - 400 vật thể và 40 rồng trên Android tầm thấp: ≥ 30 FPS.
+
+## Consistency 1.3
+
+Cấp nhà chính chỉ mở quyền mở rộng (`max_unlock_grid`), diện tích sử dụng lấy từ lần EXP hoàn thành đã claim. EXP_001 hoàn thành khi tạo đảo; EXP_002–005 yêu cầu job/chi phí và lần trước. Không tăng diện tích tự động khi nâng HQ. [Audit](../../GCD-1.0/CONSISTENCY-1.3.md).

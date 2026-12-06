@@ -114,3 +114,7 @@ Sinh ra từ nhịp 6 tháng (DIR.05). Kiểm tra bằng [bảng gốc §9](../A
 - Thưởng: lần đầu qua mỗi tầng có thưởng cố định (EXP rồng, tài nguyên, sách kỹ năng, mảnh Tinh hoa). Mỗi ngày nhận thưởng tối đa **5 trận thắng**; đánh thêm vẫn được nhưng không có thưởng. Tầng cao nhất đạt được mở rương tuần.
 - Không bảng xếp hạng ở bản đầu; không ảnh hưởng PvP.
 - Kiểm thử: không nhận thưởng lần đầu hai lần cho cùng tầng; trần 5 trận/ngày đúng theo giờ máy chủ; retry không cộng thưởng.
+
+## Phân tách cấu hình Consistency 1.3
+
+DIR.09–12 vẫn là giả thuyết cân bằng; chỉ bật trong `experiment_round2`, không bật trong `release_candidate`. Hai bảng HQ/công trình riêng đã được tạo từ công thức D24: `hq_levels_release.json`, `building_levels_release.json` cho release_candidate; catalog cũ cho experiment_round2. Cả hai là baseline, chưa được phép import/deploy. Xem [so sánh](../../GBD-1.0/PROFILE-COMPARISON-1.3.md). Không thay đổi DIR.01–08. [Audit](../../GCD-1.0/CONSISTENCY-1.3.md).

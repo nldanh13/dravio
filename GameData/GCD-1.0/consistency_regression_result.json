@@ -1,0 +1,63 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "352862be4ce5a059f1cb2ab4f9041a8750bc4fa7",
+ "data": {
+  "passed": true,
+  "tests": [
+   {
+    "name": "unique research IDs and acyclic prerequisites",
+    "pass": true
+   },
+   {
+    "name": "research era counts 12/10/12/9/9",
+    "pass": true
+   },
+   {
+    "name": "queue slot cap reachable",
+    "pass": true
+   },
+   {
+    "name": "weekly entitlement only one source of five-book milestone",
+    "pass": true
+   },
+   {
+    "name": "15 recurring skill books F2P budget",
+    "pass": true
+   },
+   {
+    "name": "gear paths match source/output slots and feature tiers",
+    "pass": true
+   },
+   {
+    "name": "all E2 preserve actual elements",
+    "pass": true
+   },
+   {
+    "name": "all E3 resolve lineage rule",
+    "pass": true
+   },
+   {
+    "name": "Primordial refinement bounded",
+    "pass": true
+   },
+   {
+    "name": "skill slot thresholds",
+    "pass": true
+   },
+   {
+    "name": "profiles explicitly separated, no deployment",
+    "pass": true
+   },
+   {
+    "name": "same HQ timers, unlock only, distinct costs",
+    "pass": true
+   },
+   {
+    "name": "building schedule variants, integer nonnegative costs",
+    "pass": true
+   }
+  ],
+  "scope": "Core catalog consistency, no runtime execution"
+ }
+}

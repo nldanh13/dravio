@@ -39,7 +39,7 @@ Luồng item: nguồn reward/recipe/purchase → kiểm tra entitlement → inve
 |D19.28|Ủy quyền|Vật phẩm tăng tốc có thời lượng định sẵn (1/5/15/60 phút), dùng chung cho xây và nghiên cứu theo D12.40, chỉ dùng job hợp lệ, không áp tiến hóa D08.31.|
 |D19.29|Ủy quyền|Nếu thời lượng vượt phần còn lại, UI cảnh báo; mặc định ưu tiên loại nhỏ, phần dư không tự chuyển job khác.|
 |D19.30|Ủy quyền|Vật phẩm hồi HP chiến đấu nếu có chỉ ngoài trận và ở đảo, không hồi sinh giữa trận, không chữa bệnh sinh học.|
-|D19.31|Ủy quyền|Không thuốc bệnh, thức ăn đặc biệt hay mana item trái D06/D10; một thức ăn chung.|
+|D19.31|Ủy quyền|Không thuốc bệnh, thức ăn đặc biệt hay mana item trái D06/D10; một thức ăn chung. ITM_087 Xúc tác tăng trưởng chỉ giảm thời gian lớn lên theo D06, không phải thức ăn và không cấp EXP/no.|
 |D19.32|Ủy quyền|Bản thiết kế mở công trình/chức năng khi đạt tiên quyết, tiêu một lần; không vượt cap nhà chính/công trình.|
 |D19.33|Ủy quyền|Mỹ phẩm chỉ sở hữu/áp dụng, không cấp sức mạnh, không nâng cấp hay durability.|
 |D19.34|Ủy quyền|Vật phẩm tiêu hao chỉ trừ khi hành động hợp lệ commit; lỗi/timeout không tự tiêu lần hai.|

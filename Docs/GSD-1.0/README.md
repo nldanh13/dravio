@@ -3,5 +3,9 @@
 Dữ liệu [screen_actions](../../GameData/GCD-1.0/screen_actions.json), [error_catalog](../../GameData/GCD-1.0/error_catalog.json), [mutation_contract](../../GameData/GCD-1.0/mutation_contract.json), [acceptance_cases](../../GameData/GCD-1.0/acceptance_cases.json). Tham chiếu UX/perf hiện có; không thay thế ux_specs.json.
 
 - Mỗi thao tác có nhãn, màn, endpoint dự kiến, trường request, guard, lỗi, pending, retry. Các endpoint là đề xuất, không phải API đã chạy.
-- 20 ca kiểm thử được đặc tả theo given/when/then, chưa chạy integration. Không tính PASS cho ca chưa chạy.
-- Còn thiếu wireframe từng trạng thái, màn phụ gear/gen/account, phần P2–P4 và server implementation.
+- 33 ca kiểm thử được đặc tả theo given/when/then, chưa chạy integration. Không tính PASS cho ca chưa chạy.
+- Còn thiếu wireframe từng trạng thái, màn phụ gen/account, phần P2–P4 và server implementation.
+
+## Consistency 1.3
+
+Thêm `gear_view` với 10 thao tác, 7 mã lỗi và 13 ca kiểm thử hồi quy. Các hành động khảm/nâng rarity thuộc P2; kiểm tra phía server, không chỉ UI. Tất cả 33 ca vẫn ở trạng thái specified_not_run. [Audit](../GCD-1.0/CONSISTENCY-1.3.md).
