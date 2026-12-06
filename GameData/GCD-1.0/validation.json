@@ -19,7 +19,7 @@
    "building_levels": 376,
    "specializations": 16,
    "resources": 6,
-   "items": 87,
+   "items": 88,
    "equipment": 40,
    "recipes": 41,
    "enemies": 25,
@@ -28,7 +28,7 @@
    "achievements": 50,
    "decorations": 30,
    "world_locations": 20,
-   "reward_tables": 16,
+   "reward_tables": 17,
    "ui_screens": 13,
    "art_assets": 312,
    "audio_vfx": 24,
@@ -37,7 +37,11 @@
    "island_expansions": 5,
    "obstacles": 5,
    "roads": 5,
-   "basic_attacks": 6
+   "basic_attacks": 6,
+   "dragon_profiles": 30,
+   "evolution_visuals": 210,
+   "item_details": 88,
+   "building_profiles": 17
   },
   "hq_base_timer_days": 180.91666666666666,
   "economy_sensitivity": [
@@ -815,6 +819,49 @@
    ],
    "source_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
    "production_ready": false
+  },
+  "detail_pass_1_2": {
+   "checks": [
+    {
+     "test": "30 unique dragon profiles",
+     "pass": true
+    },
+    {
+     "test": "210 evolution visual specifications",
+     "pass": true
+    },
+    {
+     "test": "all gear level >= slot unlock",
+     "pass": true
+    },
+    {
+     "test": "gear socket cap matches rarity",
+     "pass": true
+    },
+    {
+     "test": "all 88 items have action definitions",
+     "pass": true
+    },
+    {
+     "test": "enhancement material exists",
+     "pass": true
+    },
+    {
+     "test": "all building profiles",
+     "pass": true
+    },
+    {
+     "test": "evolution keeps anatomy",
+     "pass": true
+    }
+   ],
+   "production_ready": false,
+   "limitations": [
+    "Visual briefs are authored text, not models or reviewed concept art.",
+    "Gear Common-Epic definitions only; higher tiers need explicit output catalog before enable.",
+    "Item action specs do not constitute runtime implementation; Sữa rồng conflicts with D19.31 unless approved as growth item.",
+    "Individual combat balance, multi-system economy and playtests still open."
+   ]
   }
  }
 }

@@ -1,0 +1,141 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+ "data": {
+  "source": "D05-Detail,D19",
+  "slot_unlock_level": {
+   "attack": 5,
+   "defense": 15,
+   "support": 25
+  },
+  "rarity_order": [
+   "Common",
+   "Uncommon",
+   "Rare",
+   "Epic",
+   "Legendary",
+   "Mythic",
+   "Primordial"
+  ],
+  "main_atk": [
+   8,
+   11,
+   15,
+   20,
+   26,
+   33,
+   41
+  ],
+  "substat_count": [
+   0,
+   1,
+   1,
+   2,
+   2,
+   3,
+   3
+  ],
+  "socket_count": [
+   0,
+   0,
+   1,
+   1,
+   2,
+   2,
+   3
+  ],
+  "max_enhance": 10,
+  "enhance_step_pct": [
+   6,
+   6,
+   6,
+   6,
+   6,
+   8,
+   8,
+   8,
+   10,
+   10
+  ],
+  "enhance_gold_base": [
+   200,
+   400,
+   600,
+   800,
+   1000,
+   1500,
+   2000,
+   2500,
+   3000,
+   4000
+  ],
+  "enhance_stones": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "enhance_stone_id": "ITM_088",
+  "era_multiplier": [
+   1,
+   2,
+   4.5,
+   17,
+   53
+  ],
+  "success_percent": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   90,
+   80,
+   70,
+   60,
+   50
+  ],
+  "pity_fail_max": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   2,
+   2,
+   3
+  ],
+  "pity_percent": "linear from first chance to 100% on final attempt",
+  "presets_per_dragon": 3,
+  "active_presets": 1,
+  "trade": false,
+  "durability": false,
+  "visual_model": false,
+  "rarity_upgrade": {
+   "same_slot_same_rarity_inputs": 3,
+   "output_rarity_increment": 1,
+   "preserve_highest_enhance": true,
+   "require_preview": true,
+   "socketed_items_return_to_inventory": true,
+   "output_definition_policy": "choose explicit eligible next-tier item before commit; identity of primary gear retained",
+   "proposal": true
+  },
+  "salvage": {
+   "refund_material_fraction": 0.25,
+   "rounding": "floor",
+   "refund_gold": false,
+   "refund_diamond": false,
+   "preview_required": true,
+   "proposal": true
+  }
+ }
+}
