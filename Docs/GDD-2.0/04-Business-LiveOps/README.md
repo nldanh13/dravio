@@ -1,10 +1,11 @@
 # 04 — Kinh doanh và vận hành
 
-Bản đầu không bán bằng tiền thật ([DIR.07](../00-Product/DIR-2026-12-06-Direction.md)). Luật theo khu vực: [MASTER_GDD.md §6a](../MASTER_GDD.md).
+Alpha/beta không bán bằng tiền thật; thiết kế IAP cosmetic trước P0, soft launch có gate riêng ([DIR.07](../00-Product/DIR-2026-12-06-Direction.md)). Luật theo khu vực: [MASTER_GDD.md §6a](../MASTER_GDD.md).
 
 | Tài liệu | Trạng thái |
 |---|---|
-| [Nguyên tắc kiếm tiền](MONETIZATION_PRINCIPLES.md) (luật nền, chưa chọn mô hình) | Đề xuất, cần duyệt |
+| [Nguyên tắc kiếm tiền](MONETIZATION_PRINCIPLES.md) (cosmetic-first; giá/SKU chưa duyệt) | Đề xuất, cần duyệt |
+| [BUS 1.0 — IAP sớm và xã hội tinh gọn](MONETIZATION-SOCIAL-ROADMAP.md) | Hướng thiết kế cập nhật; tất cả gate tắt |
 | [LiveOps](LIVEOPS.md) (nhịp, loại sự kiện, lịch 6 tháng, công cụ) | Đề xuất, cần duyệt |
 | [Kế hoạch phát hành](LAUNCH_PLAN.md) (giai đoạn, cộng đồng, cửa hàng) | Đề xuất, cần duyệt |
 | [Pháp lý và tuân thủ](LEGAL_COMPLIANCE.md) (Việt Nam, Google Play, chính sách, điều khoản) | Đề xuất, cần luật sư xác nhận |

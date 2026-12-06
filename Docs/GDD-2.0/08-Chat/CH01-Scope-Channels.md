@@ -112,7 +112,9 @@ Theo `ops.feature_flags` (D23-Detail §2), phạm vi `global`, `region:vn`, `uid
 
 Tắt cờ **không xóa** dữ liệu.
 
-## 7. Phase
+## 7. Phase (backlog, không cam kết mở)
+
+DIR.SOC và [BUS 1.0](../04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md) ưu tiên: P0–P2 không chat/nhắn nhanh liên UID, bạn bè, nhóm, thăm đảo người thật hay tranh stock. P3 structured trước; các kênh dưới đây chỉ ứng viên sau gate riêng, kể cả nếu P3 đã bật.
 
 | Phase | Có gì |
 |---|---|

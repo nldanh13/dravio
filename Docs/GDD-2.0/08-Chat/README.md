@@ -1,6 +1,6 @@
 # 08 — Khung chat và bạn bè
 
-**Phiên bản 2.0 | 2026-12-06 | Trạng thái: đề xuất, cần duyệt.** Bản thiết kế đầy đủ cho trò chuyện và quan hệ xã hội trong game: nội dung từng kênh, giao diện, quản lý bạn bè, kiểm duyệt và backend xử lý bên trong. Chưa dựng gì trong Unity hay Supabase.
+**Phiên bản 2.0 | 2026-12-06 | Trạng thái: backlog P3+, không triển khai P0–P2.** Theo [BUS 1.0](../04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md) và DIR.SOC, tương tác cấu trúc trước, chat tự do cần gate riêng; không tạo schema, log, Realtime hay archive chat trước gate. Các mô tả phase dưới đây là phạm vi ứng viên cũ, không phải cam kết phát hành. Bản thiết kế đầy đủ cho trò chuyện và quan hệ xã hội trong game: nội dung từng kênh, giao diện, quản lý bạn bè, kiểm duyệt và backend xử lý bên trong. Chưa dựng gì trong Unity hay Supabase.
 
 **Phạm vi do người dùng chốt 2026-12-06:** chat thế giới, chat liên minh, chat nhóm, tin riêng, chat hệ thống và quản lý bạn bè, làm đầy đủ. Quyết định này thay D15.44 và phần "không chat toàn cầu alpha" của D16.13; các quyết định khác giữ nguyên và được gom lại ở đây: D16.13–14, D16.40–41, D16.47–48, D16.50, D17.27, D21.44, D22.29, D22.36, D23.30–31, D23.38, [pháp lý](../04-Business-LiveOps/LEGAL_COMPLIANCE.md), [hỗ trợ](../04-Business-LiveOps/SUPPORT_COMMUNITY.md). Chỗ bộ này phải chọn thêm có mã **CH.xx**, **F.xx**, **G.xx**.
 
@@ -10,7 +10,7 @@
 - **Bạn bè:** kết bạn hai chiều qua mã người chơi hoặc từ ngữ cảnh (chat, liên minh, nhóm), không tìm theo tên; trần 100; lời mời, ghi chú tên, ghim, quyền riêng tư; tin riêng chỉ giữa bạn bè.
 - **An toàn:** chặn cứng số điện thoại, liên kết, mạo danh; lọc vi/en; giới hạn tốc độ theo người và theo phòng; báo cáo kèm ngữ cảnh; thang hình phạt; dưới 18 lọc chặt, mặc định chỉ nhận lời mời từ cùng liên minh; `vn` dưới 16 không có Thế giới, tin riêng, nhóm và chỉ dùng tin nhắn nhanh trong liên minh.
 - **Backend:** Edge Function `chat.send` → Postgres → Supabase Realtime Broadcast kênh riêng tư. Kênh đông người có hai bản (gốc và đã che); tin riêng và nhóm phát vào hộp thư đến cá nhân `inbox:<uid>`. Realtime chỉ khi bảng chat mở; số chưa đọc đi theo `session.delta`.
-- **Phase:** P3a bạn bè, Hệ thống, Liên minh, Tin riêng, Nhóm; P3b Thế giới (cần đội kiểm duyệt và gói Pro).
+- **Phase:** P0–P2 chỉ notice/Hộp thư server, không chat/bạn bè; P3+ backlog tương tác cấu trúc rồi chat tự do theo gate riêng. P3a/b cũ là nhãn thiết kế, không tự bật.
 
 ## Đọc theo thứ tự
 

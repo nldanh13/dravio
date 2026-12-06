@@ -18,3 +18,9 @@ for(const x of manifest.catalogs.filter(x=>!['baseline','contract'].includes(x.r
 for(const key of ['hq_levels_release','building_levels_release','../release_profiles','shop_catalog','economy_cost_review','research','market_rules','screen_actions'])deny(key);
 deny('hq_levels',{profile:'experiment_round2'});deny('hq_levels',{purpose:'production'});deny('hq_levels',{role:'experiment'});ok(Object.keys(manifest.domain_rules).length===24&&Object.values(manifest.domain_rules).every(p=>existsSync(resolve(root,p))),'domain mapping');
 console.log('PASS '+files.length+' classified catalogs; '+allowed.length+' pinned lookup paths; profile/phase/production and blocked lookup checks');
+
+const bs=manifest.business_social_policy;
+ok(bs?.version==='BUS-1.0'&&bs.design_model==='deterministic_cosmetics_first'&&bs.design_before==='P0'&&bs.earliest_live_iap==='soft_launch_after_explicit_approval','business design policy');
+for(const k of ['live_iap_enabled','paid_diamond_enabled','paid_random_enabled','paid_power_enabled','chat_enabled','free_text_enabled','friends_enabled','group_enabled','dm_enabled','world_chat_enabled','cross_uid_interaction_through_p2','chat_infrastructure_through_p2','vn_release_approved'])ok(bs[k]===false,'business/social release gate '+k);
+ok(bs.phase_scope.P2==='solo_pve_npc_map_per_uid_stock'&&bs.future_chat_retention_months===24&&existsSync(resolve(root,bs.source)),'social scope/retention/source');
+console.log('PASS BUS-1.0: IAP/chat/cross-UID through P2 locked; no live activation');

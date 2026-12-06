@@ -14,8 +14,8 @@
 |---|---|---|---|---|
 | Thử nội bộ | P0 + phần đầu P1 | Đội và bạn bè, 10–20 người | 2–4 tuần | Không lỗi chặn, không mất dữ liệu |
 | Alpha (thử kín Google Play) | P0 + P1 + PvE | 100–300 người từ Discord | 4–6 tuần | Gate Alpha → beta (KPI §5) |
-| Beta (thử mở) | Như alpha, đã sửa | 1.000–5.000 người | 4–8 tuần | Gate Beta → soft launch |
-| Soft launch | Bản ra mắt | 1–2 nước thử, có quảng cáo nhỏ | 2–3 tháng | Gate Soft launch → toàn cầu |
+| Beta (thử mở) | Như alpha, đã sửa; sandbox IAP, không tiền thật | 1.000–5.000 người | 4–8 tuần | Gate Beta → soft launch |
+| Soft launch | Bản ra mắt; IAP mỹ phẩm chỉ khi qua gate riêng | 1–2 nước thử, có quảng cáo nhỏ | 2–3 tháng | Gate Soft launch → toàn cầu |
 | Ra mắt toàn cầu | Bản ra mắt | Các nước mục tiêu | — | — |
 
 **Nước thử:** chọn theo hành vi người chơi giống thị trường đích chứ không mặc định Canada hay Úc. Với game midcore, các chuyên gia thường gợi ý Thổ Nhĩ Kỳ hoặc Brazil (PocketGamer.biz, 01/2026). Philippines phù hợp nếu dùng quảng cáo có thưởng. Tránh ra mắt toàn cầu vào quý 4.
@@ -42,3 +42,8 @@
 
 ## 6. Ngân sách quảng cáo soft launch (ước tính)
 CPI Android tham khảo 0,6–3,5 USD tùy vùng. Cần khoảng 1.000–2.000 người mỗi nước thử để đọc D7 và D30 có ý nghĩa, tức khoảng **1.000–5.000 USD mỗi nước**. Chốt khi chọn nước.
+
+
+## 7. Phạm vi tinh gọn và gate doanh thu
+
+[BUS 1.0](MONETIZATION-SOCIAL-ROADMAP.md): P0–P2 không tương tác liên UID/chat, không xây vận hành chat. Soft launch vẫn F2P nếu chưa đạt gate IAP; không tự mở thị trường VN, không cam kết ngân sách. Đo net LTV/CAC/payback, chi phí và refund trước tăng quảng cáo.

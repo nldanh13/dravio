@@ -1,14 +1,14 @@
 # Pháp lý và tuân thủ
 
-**Trạng thái:** đề xuất, cần luật sư xác nhận trước khi nộp hồ sơ hoặc phát hành. Thông tin lấy từ các trang tổng hợp luật và tài liệu chính thức của Google, truy cập 2026-12-06. Bổ sung cho mô-đun tuân thủ theo khu vực ([MASTER §6a](../MASTER_GDD.md)) và D23.36–37.
+**Trạng thái:** đề xuất, cần luật sư xác nhận trước khi nộp hồ sơ hoặc phát hành. Thông tin tham khảo; đối chiếu [NĐ 147](https://vanban.chinhphu.vn/?classid=1&docid=211654&pageid=27160&typegroupid=4) và [NĐ 116/2026](https://vanban.chinhphu.vn/?docid=217549&pageid=27160), thủ tục hiện hành trước rollout. Bổ sung cho mô-đun tuân thủ theo khu vực ([MASTER §6a](../MASTER_GDD.md)) và D23.36–37.
 
 ## 1. Việt Nam — Nghị định 147/2024/NĐ-CP
 
 ### 1.1 Phân loại
 | Loại | Định nghĩa | Thủ tục | Dravio |
 |---|---|---|---|
-| G1 | Nhiều người chơi tương tác với nhau qua máy chủ | Giấy phép G1 và quyết định phát hành từng game | Khi bật PvP, liên minh, giao thương, chat (P3) |
-| G2 | Người chơi chỉ tương tác với máy chủ | Giấy chứng nhận và thông báo phát hành | Có thể là bản đầu P0 + P1 + PvE (cần xác nhận) |
+| G1 | Nhiều người chơi tương tác với nhau qua máy chủ | Giấy phép G1 và quyết định phát hành từng game | Có thể khi bật tương tác liên UID (kể cả cấu trúc/gián tiếp); cần phân loại theo chức năng thực tế |
+| G2 | Người chơi chỉ tương tác với máy chủ | Giấy chứng nhận và thông báo phát hành | Ứng viên P0–P2 nếu chỉ tương tác với server; cần xác nhận, không miễn thủ tục |
 
 Nguồn: [LuatVietnam](https://luatvietnam.vn/linh-vuc-khac/kinh-doanh-tro-choi-dien-tu-tren-mang-883-100134-article.html).
 
@@ -55,7 +55,7 @@ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, hiệu lực 01/01/2026 ([
 2. Dữ liệu thu thập: định danh tài khoản (UID, email/token liên kết), dữ liệu gameplay, dữ liệu thiết bị và hiệu năng (D21 §9), dữ liệu hồ sơ `vn` (họ tên, ngày sinh, số điện thoại).
 3. Mục đích: vận hành game, chống gian lận, cải thiện game, tuân thủ luật.
 4. Lưu ở đâu: Supabase (khu vực), dữ liệu người chơi Việt Nam tại Việt Nam.
-5. Thời gian lưu: theo D23.38 (receipt 30 ngày, chat hiện 30 ngày và lưu trữ 24 tháng theo NĐ 53/2022, log thô 14 ngày; ledger theo yêu cầu kiểm toán). Chi tiết ở [08-Chat CH03 §8](../08-Chat/CH03-Safety-Moderation.md#8-lưu-trữ-dữ-liệu-cá-nhân-và-khu-vực).
+5. Thời gian lưu: theo D23.38 (receipt 30 ngày, chat nếu triển khai: hiện 30 ngày, lưu 24 tháng theo quyết định thiết kế có điều kiện, căn cứ pháp lý cần xác nhận, log thô 14 ngày; ledger theo yêu cầu kiểm toán). Chi tiết ở [08-Chat CH03 §8](../08-Chat/CH03-Safety-Moderation.md#8-lưu-trữ-dữ-liệu-cá-nhân-và-khu-vực).
 6. Chia sẻ với bên thứ ba: nhà cung cấp hạ tầng, analytics, crash; không bán dữ liệu.
 7. Quyền của người chơi: xem, sửa, xóa, rút đồng ý; cách thực hiện.
 8. Trẻ em: độ tuổi tối thiểu, đồng ý của phụ huynh.
@@ -85,3 +85,8 @@ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, hiệu lực 01/01/2026 ([
 - [ ] Thêm lối xóa tài khoản trong app và trang web xóa (D01, D23).
 - [ ] Thiết kế tách dữ liệu định danh hồ sơ `vn` (D23).
 - [ ] Thêm giới hạn giờ chơi dưới 18 và nhãn tuổi vào hồ sơ `vn` (D21, D23).
+
+
+## 6. Gate tối giản xã hội và IAP
+
+Theo [BUS 1.0](MONETIZATION-SOCIAL-ROADMAP.md), P0–P2 không chat hoặc tương tác liên UID; không tạo dữ liệu chat. Giữ đầy đủ nghĩa vụ định danh, tuổi, dữ liệu gameplay, lưu giữ và xóa theo luật áp dụng; không khẳng định G2 hay miễn lưu trữ trong nước. Chưa được phép phát hành VN cho tới xác nhận phân loại, hồ sơ, hạ tầng và quyền dữ liệu. Khi mở IAP phải xác nhận thanh toán, thuế, refund, lịch sử mua và bảo vệ trẻ em. P3 structured và chat tự do có gate riêng; 24 tháng là quyết định thiết kế tương lai, không tự nhận đó là nghĩa vụ cho mọi nội dung chat. Các thông tin pháp lý cũ cần rà soát văn bản hợp nhất và luật sư trước sử dụng.
