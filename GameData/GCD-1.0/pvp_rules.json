@@ -1,0 +1,112 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": {
+  "source": "D14/DIR02/D24",
+  "feature": "P3",
+  "enabled": false,
+  "linked_account": true,
+  "hq_min": 5,
+  "tutorial_required": true,
+  "matchmaking": {
+   "hq_delta_initial": 2,
+   "hq_delta_max": 3,
+   "score": "abs(HQ delta)*100 + abs(rating delta)/10 + abs(log(power ratio))*100",
+   "power_ratio": [
+    0.7,
+    1.4
+   ],
+   "candidate_count": 5,
+   "refresh_seconds": 60,
+   "exclude": [
+    "same_owner",
+    "same_alliance",
+    "protected",
+    "guest",
+    "banned",
+    "invalid_layout",
+    "active_raid",
+    "opponent_within_24h"
+   ],
+   "no_paid_refresh": true
+  },
+  "defenders_max": 5,
+  "active_raid_per_island": 1,
+  "loot_raid_cap_per_attacker_day": 3,
+  "loot_raid_cap_per_defender_day": 3,
+  "repeat_opponent_seconds": 86400,
+  "newbie_shield_seconds": 259200,
+  "damaged_shield_seconds": 43200,
+  "loss_with_loot_shield_seconds": 86400,
+  "loot_surplus_fraction": 0.1,
+  "loot_cap_by_era": [
+   {
+    "gold": 1000,
+    "food": 1500,
+    "wood": 1000,
+    "stone": 800,
+    "crystal": 0
+   },
+   {
+    "gold": 4000,
+    "food": 6000,
+    "wood": 4000,
+    "stone": 3200,
+    "crystal": 0
+   },
+   {
+    "gold": 12000,
+    "food": 18000,
+    "wood": 12000,
+    "stone": 9600,
+    "crystal": 300
+   },
+   {
+    "gold": 40000,
+    "food": 60000,
+    "wood": 40000,
+    "stone": 32000,
+    "crystal": 1000
+   },
+   {
+    "gold": 120000,
+    "food": 180000,
+    "wood": 120000,
+    "stone": 96000,
+    "crystal": 3000
+   }
+  ],
+  "cargo_weight": {
+   "gold": 1,
+   "food": 1,
+   "wood": 1,
+   "stone": 1,
+   "crystal": 1,
+   "diamond": 0
+  },
+  "victory": "all eligible defenders defeated AND headquarters snapshot destroyed within 180s; no live commands",
+  "building_damage": "snapshot only",
+  "non_tower_hp": "floor(300*(1+0.1*(level-1)))",
+  "hq_hp": "floor(1000*(1+0.12*(level-1)))",
+  "loot_delivery": "transit on return; debit/credit ownership same transaction",
+  "shield_combine": "max(existing_end,new_end)",
+  "layout_slots": [
+   1,
+   1,
+   10,
+   18,
+   25
+  ],
+  "rating": {
+   "start": 1000,
+   "k": 24,
+   "minimum": 0,
+   "season_days": 28,
+   "soft_reset": "round(1000+(rating-1000)*0.5)",
+   "no_power_effect": true
+  },
+  "regional_gate": true,
+  "notes": "Tower stats, era caps, win condition, rating and matchmaking weights proposed, not balance-tested"
+ }
+}

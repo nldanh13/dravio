@@ -16,3 +16,11 @@ Không chỉnh hệ số chỉ để ép số liệu đạt mục tiêu. Báo c�
 ## Consistency 1.3
 
 21 kiểm tra tĩnh và scheduler đã qua; 13 kiểm tra độc lập đọc lại catalog từ branch cũng PASS; [validate-consistency.mjs](../../GameData/GCD-1.0/validate-consistency.mjs) tái chạy độc lập. Đã có hai bảng riêng. So sánh [PROFILE-COMPARISON-1.3](PROFILE-COMPARISON-1.3.md): release_candidate 185,75–189,5 ngày, experiment_round2 248,5–254 ngày trong scheduler đơn giản, không phải release forecast. Chưa chạy full economy, combat hoặc integration. [Audit](../GCD-1.0/CONSISTENCY-1.3.md).
+
+## GBD 1.5
+
+[DEPTH-1.5](../GCD-1.0/DEPTH-1.5.md): 6 kịch bản ngân sách 365 ngày; 180 kịch bản prototype 10Hz; 30k kiểm tra số học. Còn nhiều boss khó và dư tài nguyên; không khóa balance. [Budget](../../GameData/GCD-1.0/simulate-budget-365.mjs) · [Combat prototype](../../GameData/GCD-1.0/simulate-combat-10hz-prototype.mjs) · [World arithmetic](../../GameData/GCD-1.0/validate-world-arithmetic.mjs).
+
+## GBD 1.6
+
+[12 kịch bản ngân sách có/không có chi tùy chọn](../GCD-1.0/SEASONS-ECONOMY-1.6.md). Không coi nhu cầu mỹ phẩm là chắc chắn; không khóa balance.

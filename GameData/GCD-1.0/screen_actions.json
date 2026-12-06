@@ -1678,6 +1678,1296 @@
    "request_id_required": true,
    "feature": "P1",
    "source": "Consistency 1.3 candidate contract, no implementation"
+  },
+  {
+   "id": "UI_resource_ledger_close",
+   "screen_id": "resource_ledger",
+   "action": "close",
+   "label_vi": "Đóng",
+   "target_view": "resource_ledger",
+   "endpoint": null,
+   "request_fields": [],
+   "operation": "local",
+   "feature": "P1",
+   "server_preconditions": [],
+   "error_codes": [],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": true,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_genetics_view_pedigree",
+   "screen_id": "genetics_view",
+   "action": "pedigree",
+   "label_vi": "Phả hệ",
+   "target_view": "genetics_view",
+   "endpoint": null,
+   "request_fields": [],
+   "operation": "local",
+   "feature": "P1",
+   "server_preconditions": [],
+   "error_codes": [],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": true,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_account_view_link",
+   "screen_id": "account_view",
+   "action": "link",
+   "label_vi": "Liên kết",
+   "target_view": "account_view",
+   "endpoint": "account.link",
+   "request_fields": [
+    "provider",
+    "proof"
+   ],
+   "operation": "mutation",
+   "feature": "P1",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "NOT_READY",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_pve_result_replay",
+   "screen_id": "pve_result",
+   "action": "replay",
+   "label_vi": "Phát lại",
+   "target_view": "pve_result",
+   "endpoint": null,
+   "request_fields": [],
+   "operation": "local",
+   "feature": "P1",
+   "server_preconditions": [],
+   "error_codes": [],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": true,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_pve_result_skip",
+   "screen_id": "pve_result",
+   "action": "skip",
+   "label_vi": "Bỏ qua",
+   "target_view": "pve_result",
+   "endpoint": null,
+   "request_fields": [],
+   "operation": "local",
+   "feature": "P1",
+   "server_preconditions": [],
+   "error_codes": [],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": true,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_pve_result_back",
+   "screen_id": "pve_result",
+   "action": "back",
+   "label_vi": "Về đảo",
+   "target_view": "pve_result",
+   "endpoint": null,
+   "request_fields": [],
+   "operation": "local",
+   "feature": "P1",
+   "server_preconditions": [],
+   "error_codes": [],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": true,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_story_claim",
+   "screen_id": "story",
+   "action": "claim",
+   "label_vi": "Nhận thưởng",
+   "target_view": "story",
+   "endpoint": "story.claim",
+   "request_fields": [
+    "story_quest_id"
+   ],
+   "operation": "mutation",
+   "feature": "P1",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "NOT_READY",
+    "ALREADY_CLAIMED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_mail_claim",
+   "screen_id": "mail",
+   "action": "claim",
+   "label_vi": "Nhận",
+   "target_view": "mail",
+   "endpoint": "mail.claim",
+   "request_fields": [
+    "entitlement_id"
+   ],
+   "operation": "mutation",
+   "feature": "P1",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ALREADY_CLAIMED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_mail_claim_all",
+   "screen_id": "mail",
+   "action": "claim_all",
+   "label_vi": "Nhận tất cả",
+   "target_view": "mail",
+   "endpoint": "mail.claim_all",
+   "request_fields": [
+    "entitlement_ids"
+   ],
+   "operation": "mutation",
+   "feature": "P1",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ALREADY_CLAIMED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_craft_preview",
+   "screen_id": "craft",
+   "action": "preview",
+   "label_vi": "Xem trước",
+   "target_view": "craft",
+   "endpoint": "craft.preview",
+   "request_fields": [
+    "recipe_id",
+    "quantity"
+   ],
+   "operation": "preview",
+   "feature": "P1",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "INSUFFICIENT",
+    "PREVIEW_EXPIRED"
+   ],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_craft_confirm",
+   "screen_id": "craft",
+   "action": "confirm",
+   "label_vi": "Chế tạo",
+   "target_view": "craft",
+   "endpoint": "craft.commit",
+   "request_fields": [
+    "recipe_id",
+    "quantity",
+    "preview_id"
+   ],
+   "operation": "mutation",
+   "feature": "P1",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "INSUFFICIENT",
+    "PREVIEW_EXPIRED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_world_map_select",
+   "screen_id": "world_map",
+   "action": "select",
+   "label_vi": "Chọn điểm",
+   "target_view": "world_map",
+   "endpoint": null,
+   "request_fields": [],
+   "operation": "local",
+   "feature": "P2",
+   "server_preconditions": [],
+   "error_codes": [],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": true,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_world_map_preview",
+   "screen_id": "world_map",
+   "action": "preview",
+   "label_vi": "Xem đường",
+   "target_view": "world_map",
+   "endpoint": "mission.preview",
+   "request_fields": [
+    "poi_id",
+    "dragon_ids",
+    "mission_type"
+   ],
+   "operation": "preview",
+   "feature": "P2",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ROUTE_BLOCKED",
+    "NODE_OCCUPIED",
+    "BUSY"
+   ],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_expedition_start",
+   "screen_id": "expedition",
+   "action": "start",
+   "label_vi": "Xuất phát",
+   "target_view": "expedition",
+   "endpoint": "mission.start",
+   "request_fields": [
+    "preview_id"
+   ],
+   "operation": "mutation",
+   "feature": "P2",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ROUTE_BLOCKED",
+    "NODE_OCCUPIED",
+    "BUSY",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_expedition_recall",
+   "screen_id": "expedition",
+   "action": "recall",
+   "label_vi": "Thu hồi",
+   "target_view": "expedition",
+   "endpoint": "mission.recall",
+   "request_fields": [
+    "mission_id"
+   ],
+   "operation": "mutation",
+   "feature": "P2",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ROUTE_BLOCKED",
+    "NODE_OCCUPIED",
+    "BUSY",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_expedition_claim",
+   "screen_id": "expedition",
+   "action": "claim",
+   "label_vi": "Nhận hàng",
+   "target_view": "expedition",
+   "endpoint": "mission.claim",
+   "request_fields": [
+    "mission_id"
+   ],
+   "operation": "mutation",
+   "feature": "P2",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ROUTE_BLOCKED",
+    "NODE_OCCUPIED",
+    "BUSY",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_defense_assign",
+   "screen_id": "defense",
+   "action": "assign",
+   "label_vi": "Gán hộ vệ",
+   "target_view": "defense",
+   "endpoint": "defense.assign",
+   "request_fields": [
+    "dragon_ids",
+    "layout_revision"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "NOT_READY",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_defense_save",
+   "screen_id": "defense",
+   "action": "save",
+   "label_vi": "Lưu bố cục",
+   "target_view": "defense",
+   "endpoint": "defense.save_layout",
+   "request_fields": [
+    "layout_id",
+    "placements",
+    "revision"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "NOT_READY",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_defense_activate",
+   "screen_id": "defense",
+   "action": "activate",
+   "label_vi": "Đổi bố cục",
+   "target_view": "defense",
+   "endpoint": "defense.activate_layout",
+   "request_fields": [
+    "layout_id",
+    "revision"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "NOT_READY",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_raid_search",
+   "screen_id": "raid",
+   "action": "search",
+   "label_vi": "Tìm đối thủ",
+   "target_view": "raid",
+   "endpoint": "raid.search_preview",
+   "request_fields": [
+    "filters"
+   ],
+   "operation": "preview",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "SHIELD_ACTIVE",
+    "RAID_CAP",
+    "REGION_LOCKED"
+   ],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_raid_preview",
+   "screen_id": "raid",
+   "action": "preview",
+   "label_vi": "Xem đối thủ",
+   "target_view": "raid",
+   "endpoint": "raid.preview",
+   "request_fields": [
+    "candidate_id",
+    "lineup",
+    "tactics"
+   ],
+   "operation": "preview",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "SHIELD_ACTIVE",
+    "RAID_CAP",
+    "REGION_LOCKED"
+   ],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_raid_resolve",
+   "screen_id": "raid",
+   "action": "resolve",
+   "label_vi": "Đột kích",
+   "target_view": "raid",
+   "endpoint": "raid.resolve",
+   "request_fields": [
+    "preview_id"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "SHIELD_ACTIVE",
+    "RAID_CAP",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_alliance_create",
+   "screen_id": "alliance",
+   "action": "create",
+   "label_vi": "Tạo hội",
+   "target_view": "alliance",
+   "endpoint": "alliance.create",
+   "request_fields": [
+    "name",
+    "tag",
+    "mode"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ROLE_FORBIDDEN",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_alliance_join",
+   "screen_id": "alliance",
+   "action": "join",
+   "label_vi": "Gia nhập",
+   "target_view": "alliance",
+   "endpoint": "alliance.join",
+   "request_fields": [
+    "alliance_id"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ROLE_FORBIDDEN",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_alliance_leave",
+   "screen_id": "alliance",
+   "action": "leave",
+   "label_vi": "Rời hội",
+   "target_view": "alliance",
+   "endpoint": "alliance.leave",
+   "request_fields": [
+    "alliance_id"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ROLE_FORBIDDEN",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_alliance_help",
+   "screen_id": "alliance",
+   "action": "help",
+   "label_vi": "Trợ giúp",
+   "target_view": "alliance",
+   "endpoint": "alliance.help",
+   "request_fields": [
+    "help_request_id"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ROLE_FORBIDDEN",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_alliance_donate",
+   "screen_id": "alliance",
+   "action": "donate",
+   "label_vi": "Đóng góp",
+   "target_view": "alliance",
+   "endpoint": "alliance.donate",
+   "request_fields": [
+    "project_id",
+    "resource",
+    "quantity"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ROLE_FORBIDDEN",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_alliance_boss",
+   "screen_id": "alliance",
+   "action": "boss",
+   "label_vi": "Đánh boss",
+   "target_view": "alliance",
+   "endpoint": "alliance.boss_resolve",
+   "request_fields": [
+    "boss_id",
+    "lineup",
+    "tactics"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ROLE_FORBIDDEN",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_alliance_claim",
+   "screen_id": "alliance",
+   "action": "claim",
+   "label_vi": "Nhận mốc",
+   "target_view": "alliance",
+   "endpoint": "alliance.claim",
+   "request_fields": [
+    "entitlement_id"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ROLE_FORBIDDEN",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_market_filter",
+   "screen_id": "market",
+   "action": "filter",
+   "label_vi": "Lọc",
+   "target_view": "market",
+   "endpoint": null,
+   "request_fields": [],
+   "operation": "local",
+   "feature": "P3",
+   "server_preconditions": [],
+   "error_codes": [],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": true,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_market_list",
+   "screen_id": "market",
+   "action": "list",
+   "label_vi": "Đăng bán",
+   "target_view": "market",
+   "endpoint": "market.list",
+   "request_fields": [
+    "resource",
+    "quantity",
+    "unit_gold"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "MARKET_BLOCKED",
+    "PRICE_CHANGED",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_market_preview",
+   "screen_id": "market",
+   "action": "preview",
+   "label_vi": "Xem tổng tiền",
+   "target_view": "market",
+   "endpoint": "market.buy_preview",
+   "request_fields": [
+    "listing_id",
+    "quantity",
+    "revision"
+   ],
+   "operation": "preview",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "MARKET_BLOCKED",
+    "PRICE_CHANGED",
+    "REGION_LOCKED"
+   ],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_market_buy",
+   "screen_id": "market",
+   "action": "buy",
+   "label_vi": "Mua",
+   "target_view": "market",
+   "endpoint": "market.buy",
+   "request_fields": [
+    "preview_id"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "MARKET_BLOCKED",
+    "PRICE_CHANGED",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_market_cancel",
+   "screen_id": "market",
+   "action": "cancel",
+   "label_vi": "Hủy đăng",
+   "target_view": "market",
+   "endpoint": "market.cancel",
+   "request_fields": [
+    "listing_id",
+    "revision"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "MARKET_BLOCKED",
+    "PRICE_CHANGED",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_breed_contract_preview",
+   "screen_id": "breed_contract",
+   "action": "preview",
+   "label_vi": "Xem trước",
+   "target_view": "breed_contract",
+   "endpoint": "contract.preview",
+   "request_fields": [
+    "parent_ids",
+    "egg_owner",
+    "fee_gold"
+   ],
+   "operation": "preview",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "PREVIEW_EXPIRED",
+    "BUSY",
+    "REGION_LOCKED"
+   ],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_breed_contract_confirm",
+   "screen_id": "breed_contract",
+   "action": "confirm",
+   "label_vi": "Xác nhận",
+   "target_view": "breed_contract",
+   "endpoint": "contract.confirm",
+   "request_fields": [
+    "contract_id",
+    "revision"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "PREVIEW_EXPIRED",
+    "BUSY",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_breed_contract_cancel",
+   "screen_id": "breed_contract",
+   "action": "cancel",
+   "label_vi": "Rút yêu cầu",
+   "target_view": "breed_contract",
+   "endpoint": "contract.cancel",
+   "request_fields": [
+    "contract_id",
+    "revision"
+   ],
+   "operation": "mutation",
+   "feature": "P3",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "PREVIEW_EXPIRED",
+    "BUSY",
+    "REGION_LOCKED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_skin_gallery_preview",
+   "screen_id": "skin_gallery",
+   "action": "preview",
+   "label_vi": "Xem thử",
+   "target_view": "skin_gallery",
+   "endpoint": null,
+   "request_fields": [],
+   "operation": "local",
+   "feature": "P4",
+   "server_preconditions": [],
+   "error_codes": [],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": true,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_skin_gallery_buy",
+   "screen_id": "skin_gallery",
+   "action": "buy",
+   "label_vi": "Mua bằng kim cương",
+   "target_view": "skin_gallery",
+   "endpoint": "skin.buy",
+   "request_fields": [
+    "skin_id",
+    "preview_id"
+   ],
+   "operation": "mutation",
+   "feature": "P4",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ASSET_NOT_READY",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_skin_gallery_apply",
+   "screen_id": "skin_gallery",
+   "action": "apply",
+   "label_vi": "Áp dụng",
+   "target_view": "skin_gallery",
+   "endpoint": "skin.apply",
+   "request_fields": [
+    "skin_id",
+    "manifest_hash"
+   ],
+   "operation": "mutation",
+   "feature": "P4",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "ASSET_NOT_READY",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_events_detail",
+   "screen_id": "events",
+   "action": "detail",
+   "label_vi": "Chi tiết",
+   "target_view": "events",
+   "endpoint": null,
+   "request_fields": [],
+   "operation": "local",
+   "feature": "P4",
+   "server_preconditions": [],
+   "error_codes": [],
+   "confirmation_required": false,
+   "pending_behavior": "no asset mutation",
+   "result": "refresh authoritative data",
+   "offline_enabled": true,
+   "request_id_required": false,
+   "source": "GSD1.5 candidate; not implemented"
+  },
+  {
+   "id": "UI_events_claim",
+   "screen_id": "events",
+   "action": "claim",
+   "label_vi": "Nhận mốc",
+   "target_view": "events",
+   "endpoint": "event.claim",
+   "request_fields": [
+    "instance_id",
+    "milestone_id"
+   ],
+   "operation": "mutation",
+   "feature": "P4",
+   "server_preconditions": [
+    "session_valid",
+    "ownership_or_role_valid",
+    "feature_and_region_enabled",
+    "requirements_met"
+   ],
+   "error_codes": [
+    "FEATURE_LOCKED",
+    "SESSION_REPLACED",
+    "OFFLINE",
+    "NOT_READY",
+    "ALREADY_CLAIMED",
+    "REQUEST_CONFLICT"
+   ],
+   "confirmation_required": true,
+   "pending_behavior": "disable submit; retry same request_id",
+   "result": "refresh authoritative data",
+   "offline_enabled": false,
+   "request_id_required": true,
+   "source": "GSD1.5 candidate; not implemented"
   }
  ]
 }

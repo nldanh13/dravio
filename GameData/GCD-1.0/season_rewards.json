@@ -1,0 +1,55 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": [
+  {
+   "id": "SEASON_BRONZE",
+   "rating_min": 0,
+   "reward": {
+    "title_id": "TITLE_BRONZE",
+    "gold": 500
+   },
+   "feature": "P3",
+   "min_valid_raids": 5,
+   "claim_highest_tier_only": true,
+   "cosmetic_title_no_buff": true
+  },
+  {
+   "id": "SEASON_SILVER",
+   "rating_min": 1100,
+   "reward": {
+    "title_id": "TITLE_SILVER",
+    "gold": 1000
+   },
+   "feature": "P3",
+   "min_valid_raids": 5,
+   "claim_highest_tier_only": true,
+   "cosmetic_title_no_buff": true
+  },
+  {
+   "id": "SEASON_GOLD",
+   "rating_min": 1400,
+   "reward": {
+    "title_id": "TITLE_GOLD",
+    "gold": 2000
+   },
+   "feature": "P3",
+   "min_valid_raids": 5,
+   "claim_highest_tier_only": true,
+   "cosmetic_title_no_buff": true
+  },
+  {
+   "id": "SEASON_JADE",
+   "rating_min": 1700,
+   "reward": {
+    "title_id": "TITLE_JADE",
+    "gold": 4000
+   },
+   "feature": "P3",
+   "min_valid_raids": 5,
+   "claim_highest_tier_only": true,
+   "cosmetic_title_no_buff": true
+  }
+ ]
+}

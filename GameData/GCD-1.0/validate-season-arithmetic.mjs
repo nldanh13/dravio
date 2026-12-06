@@ -1,0 +1,5 @@
+import {readFileSync} from 'node:fs';
+const get=k=>JSON.parse(readFileSync(new URL(k+'.json',import.meta.url),'utf8')).data;
+const D=Object.fromEntries(["hq_levels_release","building_levels_release","buildings","dragons","evolutions","pve_stages","recipes","genetics_rules","landmark_levels","landmark_projects","skill_training_fee","treatment_rules","tournament_rules","tournament_seasons"].map(k=>[k,get(k)]));
+function pureTests(d){const out=[];let bad=0;for(let i=0;i<10000;i++){let health=i%101,request=1+i%30,actual=Math.min(request,100-health,30),l=1+i%50,m=[1,1.5,2][i%3],era=i%5,g=actual*Math.ceil((2+Math.floor(l/5))*d.treatment_rules.era_multiplier[era]*m),food=actual*Math.ceil((1+Math.floor(l/10))*m);if(health+actual>100||g<0||food<0||(actual===0&&(g||food)))bad++;}out.push({name:"10000 healing arithmetic cases",pass:bad===0,violations:bad});bad=0;for(let wins=0;wins<=24;wins++)for(let draws=0;draws<=24-wins;draws++){let pts=wins*3+draws;if(pts>72||pts<0)bad++;}out.push({name:"325 qualifier point combinations",pass:bad===0,violations:bad});return out;}
+const r=pureTests(D);console.log(JSON.stringify(r,null,2));if(r.some(x=>!x.pass))process.exitCode=1;

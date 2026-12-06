@@ -1,0 +1,1087 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "12dbb9607e2a82be3d5feb678306e1eb46e99c60",
+ "data": [
+  {
+   "id": "LMP_001_R01",
+   "project_id": "LMP_001",
+   "rank": 1,
+   "previous_rank": 0,
+   "min_hq": 18,
+   "cost": {
+    "gold": 297900,
+    "food": 184100,
+    "wood": 22000,
+    "stone": 11700,
+    "crystal": 200
+   },
+   "seconds": 86400,
+   "reference_daily_output": {
+    "gold": 96000,
+    "food": 144048,
+    "wood": 40008,
+    "stone": 31992,
+    "crystal": 1992
+   },
+   "reference_days": 3.65,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_001_R02",
+   "project_id": "LMP_001",
+   "rank": 2,
+   "previous_rank": 1,
+   "min_hq": 18,
+   "cost": {
+    "gold": 350900,
+    "food": 216800,
+    "wood": 25900,
+    "stone": 13800,
+    "crystal": 200
+   },
+   "seconds": 86400,
+   "reference_daily_output": {
+    "gold": 96000,
+    "food": 144048,
+    "wood": 40008,
+    "stone": 31992,
+    "crystal": 1992
+   },
+   "reference_days": 4.3,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_001_R03",
+   "project_id": "LMP_001",
+   "rank": 3,
+   "previous_rank": 2,
+   "min_hq": 20,
+   "cost": {
+    "gold": 562500,
+    "food": 347500,
+    "wood": 41400,
+    "stone": 22100,
+    "crystal": 300
+   },
+   "seconds": 172800,
+   "reference_daily_output": {
+    "gold": 133680,
+    "food": 200544,
+    "wood": 55704,
+    "stone": 44568,
+    "crystal": 2784
+   },
+   "reference_days": 4.95,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_001_R04",
+   "project_id": "LMP_001",
+   "rank": 4,
+   "previous_rank": 3,
+   "min_hq": 20,
+   "cost": {
+    "gold": 636400,
+    "food": 393100,
+    "wood": 46800,
+    "stone": 25000,
+    "crystal": 400
+   },
+   "seconds": 172800,
+   "reference_daily_output": {
+    "gold": 133680,
+    "food": 200544,
+    "wood": 55704,
+    "stone": 44568,
+    "crystal": 2784
+   },
+   "reference_days": 5.6,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_001_R05",
+   "project_id": "LMP_001",
+   "rank": 5,
+   "previous_rank": 4,
+   "min_hq": 22,
+   "cost": {
+    "gold": 988900,
+    "food": 610900,
+    "wood": 72800,
+    "stone": 38800,
+    "crystal": 500
+   },
+   "seconds": 259200,
+   "reference_daily_output": {
+    "gold": 186144,
+    "food": 279264,
+    "wood": 77568,
+    "stone": 62040,
+    "crystal": 3864
+   },
+   "reference_days": 6.25,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_001_R06",
+   "project_id": "LMP_001",
+   "rank": 6,
+   "previous_rank": 5,
+   "min_hq": 22,
+   "cost": {
+    "gold": 1091800,
+    "food": 674500,
+    "wood": 80300,
+    "stone": 42900,
+    "crystal": 600
+   },
+   "seconds": 259200,
+   "reference_daily_output": {
+    "gold": 186144,
+    "food": 279264,
+    "wood": 77568,
+    "stone": 62040,
+    "crystal": 3864
+   },
+   "reference_days": 6.9,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_001_R07",
+   "project_id": "LMP_001",
+   "rank": 7,
+   "previous_rank": 6,
+   "min_hq": 24,
+   "cost": {
+    "gold": 1663500,
+    "food": 1027600,
+    "wood": 122400,
+    "stone": 65300,
+    "crystal": 900
+   },
+   "seconds": 345600,
+   "reference_daily_output": {
+    "gold": 259200,
+    "food": 388848,
+    "wood": 108000,
+    "stone": 86400,
+    "crystal": 5400
+   },
+   "reference_days": 7.55,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_001_R08",
+   "project_id": "LMP_001",
+   "rank": 8,
+   "previous_rank": 7,
+   "min_hq": 24,
+   "cost": {
+    "gold": 1806700,
+    "food": 1116000,
+    "wood": 132900,
+    "stone": 70900,
+    "crystal": 900
+   },
+   "seconds": 345600,
+   "reference_daily_output": {
+    "gold": 259200,
+    "food": 388848,
+    "wood": 108000,
+    "stone": 86400,
+    "crystal": 5400
+   },
+   "reference_days": 8.2,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_001_R09",
+   "project_id": "LMP_001",
+   "rank": 9,
+   "previous_rank": 8,
+   "min_hq": 25,
+   "cost": {
+    "gold": 2301200,
+    "food": 1421300,
+    "wood": 169200,
+    "stone": 90300,
+    "crystal": 1200
+   },
+   "seconds": 432000,
+   "reference_daily_output": {
+    "gold": 305904,
+    "food": 458832,
+    "wood": 127440,
+    "stone": 101952,
+    "crystal": 6360
+   },
+   "reference_days": 8.850000000000001,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_001_R10",
+   "project_id": "LMP_001",
+   "rank": 10,
+   "previous_rank": 9,
+   "min_hq": 25,
+   "cost": {
+    "gold": 2470200,
+    "food": 1525700,
+    "wood": 181700,
+    "stone": 96900,
+    "crystal": 1300
+   },
+   "seconds": 432000,
+   "reference_daily_output": {
+    "gold": 305904,
+    "food": 458832,
+    "wood": 127440,
+    "stone": 101952,
+    "crystal": 6360
+   },
+   "reference_days": 9.5,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_002_R01",
+   "project_id": "LMP_002",
+   "rank": 1,
+   "previous_rank": 0,
+   "min_hq": 18,
+   "cost": {
+    "gold": 350400,
+    "food": 63100,
+    "wood": 32200,
+    "stone": 87600,
+    "crystal": 600
+   },
+   "seconds": 86400,
+   "reference_daily_output": {
+    "gold": 96000,
+    "food": 144048,
+    "wood": 40008,
+    "stone": 31992,
+    "crystal": 1992
+   },
+   "reference_days": 3.65,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_002_R02",
+   "project_id": "LMP_002",
+   "rank": 2,
+   "previous_rank": 1,
+   "min_hq": 18,
+   "cost": {
+    "gold": 412800,
+    "food": 74400,
+    "wood": 37900,
+    "stone": 103200,
+    "crystal": 700
+   },
+   "seconds": 86400,
+   "reference_daily_output": {
+    "gold": 96000,
+    "food": 144048,
+    "wood": 40008,
+    "stone": 31992,
+    "crystal": 1992
+   },
+   "reference_days": 4.3,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_002_R03",
+   "project_id": "LMP_002",
+   "rank": 3,
+   "previous_rank": 2,
+   "min_hq": 20,
+   "cost": {
+    "gold": 661800,
+    "food": 119200,
+    "wood": 60700,
+    "stone": 165500,
+    "crystal": 1200
+   },
+   "seconds": 172800,
+   "reference_daily_output": {
+    "gold": 133680,
+    "food": 200544,
+    "wood": 55704,
+    "stone": 44568,
+    "crystal": 2784
+   },
+   "reference_days": 4.95,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_002_R04",
+   "project_id": "LMP_002",
+   "rank": 4,
+   "previous_rank": 3,
+   "min_hq": 20,
+   "cost": {
+    "gold": 748700,
+    "food": 134800,
+    "wood": 68700,
+    "stone": 187200,
+    "crystal": 1300
+   },
+   "seconds": 172800,
+   "reference_daily_output": {
+    "gold": 133680,
+    "food": 200544,
+    "wood": 55704,
+    "stone": 44568,
+    "crystal": 2784
+   },
+   "reference_days": 5.6,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_002_R05",
+   "project_id": "LMP_002",
+   "rank": 5,
+   "previous_rank": 4,
+   "min_hq": 22,
+   "cost": {
+    "gold": 1163400,
+    "food": 209500,
+    "wood": 106700,
+    "stone": 290900,
+    "crystal": 2000
+   },
+   "seconds": 259200,
+   "reference_daily_output": {
+    "gold": 186144,
+    "food": 279264,
+    "wood": 77568,
+    "stone": 62040,
+    "crystal": 3864
+   },
+   "reference_days": 6.25,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_002_R06",
+   "project_id": "LMP_002",
+   "rank": 6,
+   "previous_rank": 5,
+   "min_hq": 22,
+   "cost": {
+    "gold": 1284400,
+    "food": 231300,
+    "wood": 117800,
+    "stone": 321100,
+    "crystal": 2200
+   },
+   "seconds": 259200,
+   "reference_daily_output": {
+    "gold": 186144,
+    "food": 279264,
+    "wood": 77568,
+    "stone": 62040,
+    "crystal": 3864
+   },
+   "reference_days": 6.9,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_002_R07",
+   "project_id": "LMP_002",
+   "rank": 7,
+   "previous_rank": 6,
+   "min_hq": 24,
+   "cost": {
+    "gold": 1957000,
+    "food": 352300,
+    "wood": 179400,
+    "stone": 489300,
+    "crystal": 3300
+   },
+   "seconds": 345600,
+   "reference_daily_output": {
+    "gold": 259200,
+    "food": 388848,
+    "wood": 108000,
+    "stone": 86400,
+    "crystal": 5400
+   },
+   "reference_days": 7.55,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_002_R08",
+   "project_id": "LMP_002",
+   "rank": 8,
+   "previous_rank": 7,
+   "min_hq": 24,
+   "cost": {
+    "gold": 2125500,
+    "food": 382700,
+    "wood": 194900,
+    "stone": 531400,
+    "crystal": 3600
+   },
+   "seconds": 345600,
+   "reference_daily_output": {
+    "gold": 259200,
+    "food": 388848,
+    "wood": 108000,
+    "stone": 86400,
+    "crystal": 5400
+   },
+   "reference_days": 8.2,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_002_R09",
+   "project_id": "LMP_002",
+   "rank": 9,
+   "previous_rank": 8,
+   "min_hq": 25,
+   "cost": {
+    "gold": 2707300,
+    "food": 487300,
+    "wood": 248200,
+    "stone": 676800,
+    "crystal": 4600
+   },
+   "seconds": 432000,
+   "reference_daily_output": {
+    "gold": 305904,
+    "food": 458832,
+    "wood": 127440,
+    "stone": 101952,
+    "crystal": 6360
+   },
+   "reference_days": 8.850000000000001,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_002_R10",
+   "project_id": "LMP_002",
+   "rank": 10,
+   "previous_rank": 9,
+   "min_hq": 25,
+   "cost": {
+    "gold": 2906100,
+    "food": 523100,
+    "wood": 266400,
+    "stone": 726500,
+    "crystal": 4900
+   },
+   "seconds": 432000,
+   "reference_daily_output": {
+    "gold": 305904,
+    "food": 458832,
+    "wood": 127440,
+    "stone": 101952,
+    "crystal": 6360
+   },
+   "reference_days": 9.5,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_003_R01",
+   "project_id": "LMP_003",
+   "rank": 1,
+   "previous_rank": 0,
+   "min_hq": 18,
+   "cost": {
+    "gold": 315400,
+    "food": 52600,
+    "wood": 95000,
+    "stone": 29200,
+    "crystal": 4800
+   },
+   "seconds": 86400,
+   "reference_daily_output": {
+    "gold": 96000,
+    "food": 144048,
+    "wood": 40008,
+    "stone": 31992,
+    "crystal": 1992
+   },
+   "reference_days": 3.65,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_003_R02",
+   "project_id": "LMP_003",
+   "rank": 2,
+   "previous_rank": 1,
+   "min_hq": 18,
+   "cost": {
+    "gold": 371600,
+    "food": 62000,
+    "wood": 111900,
+    "stone": 34400,
+    "crystal": 5600
+   },
+   "seconds": 86400,
+   "reference_daily_output": {
+    "gold": 96000,
+    "food": 144048,
+    "wood": 40008,
+    "stone": 31992,
+    "crystal": 1992
+   },
+   "reference_days": 4.3,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_003_R03",
+   "project_id": "LMP_003",
+   "rank": 3,
+   "previous_rank": 2,
+   "min_hq": 20,
+   "cost": {
+    "gold": 595600,
+    "food": 99300,
+    "wood": 179300,
+    "stone": 55200,
+    "crystal": 9000
+   },
+   "seconds": 172800,
+   "reference_daily_output": {
+    "gold": 133680,
+    "food": 200544,
+    "wood": 55704,
+    "stone": 44568,
+    "crystal": 2784
+   },
+   "reference_days": 4.95,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_003_R04",
+   "project_id": "LMP_003",
+   "rank": 4,
+   "previous_rank": 3,
+   "min_hq": 20,
+   "cost": {
+    "gold": 673800,
+    "food": 112400,
+    "wood": 202800,
+    "stone": 62400,
+    "crystal": 10200
+   },
+   "seconds": 172800,
+   "reference_daily_output": {
+    "gold": 133680,
+    "food": 200544,
+    "wood": 55704,
+    "stone": 44568,
+    "crystal": 2784
+   },
+   "reference_days": 5.6,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_003_R05",
+   "project_id": "LMP_003",
+   "rank": 5,
+   "previous_rank": 4,
+   "min_hq": 22,
+   "cost": {
+    "gold": 1047100,
+    "food": 174600,
+    "wood": 315200,
+    "stone": 97000,
+    "crystal": 15700
+   },
+   "seconds": 259200,
+   "reference_daily_output": {
+    "gold": 186144,
+    "food": 279264,
+    "wood": 77568,
+    "stone": 62040,
+    "crystal": 3864
+   },
+   "reference_days": 6.25,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_003_R06",
+   "project_id": "LMP_003",
+   "rank": 6,
+   "previous_rank": 5,
+   "min_hq": 22,
+   "cost": {
+    "gold": 1156000,
+    "food": 192700,
+    "wood": 347900,
+    "stone": 107100,
+    "crystal": 17400
+   },
+   "seconds": 259200,
+   "reference_daily_output": {
+    "gold": 186144,
+    "food": 279264,
+    "wood": 77568,
+    "stone": 62040,
+    "crystal": 3864
+   },
+   "reference_days": 6.9,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_003_R07",
+   "project_id": "LMP_003",
+   "rank": 7,
+   "previous_rank": 6,
+   "min_hq": 24,
+   "cost": {
+    "gold": 1761300,
+    "food": 293600,
+    "wood": 530100,
+    "stone": 163100,
+    "crystal": 26600
+   },
+   "seconds": 345600,
+   "reference_daily_output": {
+    "gold": 259200,
+    "food": 388848,
+    "wood": 108000,
+    "stone": 86400,
+    "crystal": 5400
+   },
+   "reference_days": 7.55,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_003_R08",
+   "project_id": "LMP_003",
+   "rank": 8,
+   "previous_rank": 7,
+   "min_hq": 24,
+   "cost": {
+    "gold": 1912900,
+    "food": 318900,
+    "wood": 575700,
+    "stone": 177200,
+    "crystal": 28800
+   },
+   "seconds": 345600,
+   "reference_daily_output": {
+    "gold": 259200,
+    "food": 388848,
+    "wood": 108000,
+    "stone": 86400,
+    "crystal": 5400
+   },
+   "reference_days": 8.2,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_003_R09",
+   "project_id": "LMP_003",
+   "rank": 9,
+   "previous_rank": 8,
+   "min_hq": 25,
+   "cost": {
+    "gold": 2436600,
+    "food": 406100,
+    "wood": 733100,
+    "stone": 225600,
+    "crystal": 36600
+   },
+   "seconds": 432000,
+   "reference_daily_output": {
+    "gold": 305904,
+    "food": 458832,
+    "wood": 127440,
+    "stone": 101952,
+    "crystal": 6360
+   },
+   "reference_days": 8.850000000000001,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_003_R10",
+   "project_id": "LMP_003",
+   "rank": 10,
+   "previous_rank": 9,
+   "min_hq": 25,
+   "cost": {
+    "gold": 2615500,
+    "food": 435900,
+    "wood": 787000,
+    "stone": 242200,
+    "crystal": 39300
+   },
+   "seconds": 432000,
+   "reference_daily_output": {
+    "gold": 305904,
+    "food": 458832,
+    "wood": 127440,
+    "stone": 101952,
+    "crystal": 6360
+   },
+   "reference_days": 9.5,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_004_R01",
+   "project_id": "LMP_004",
+   "rank": 1,
+   "previous_rank": 0,
+   "min_hq": 18,
+   "cost": {
+    "gold": 280400,
+    "food": 147300,
+    "wood": 124200,
+    "stone": 17600,
+    "crystal": 300
+   },
+   "seconds": 86400,
+   "reference_daily_output": {
+    "gold": 96000,
+    "food": 144048,
+    "wood": 40008,
+    "stone": 31992,
+    "crystal": 1992
+   },
+   "reference_days": 3.65,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_004_R02",
+   "project_id": "LMP_004",
+   "rank": 2,
+   "previous_rank": 1,
+   "min_hq": 18,
+   "cost": {
+    "gold": 330300,
+    "food": 173500,
+    "wood": 146300,
+    "stone": 20700,
+    "crystal": 300
+   },
+   "seconds": 86400,
+   "reference_daily_output": {
+    "gold": 96000,
+    "food": 144048,
+    "wood": 40008,
+    "stone": 31992,
+    "crystal": 1992
+   },
+   "reference_days": 4.3,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_004_R03",
+   "project_id": "LMP_004",
+   "rank": 3,
+   "previous_rank": 2,
+   "min_hq": 20,
+   "cost": {
+    "gold": 529400,
+    "food": 278000,
+    "wood": 234400,
+    "stone": 33100,
+    "crystal": 500
+   },
+   "seconds": 172800,
+   "reference_daily_output": {
+    "gold": 133680,
+    "food": 200544,
+    "wood": 55704,
+    "stone": 44568,
+    "crystal": 2784
+   },
+   "reference_days": 4.95,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_004_R04",
+   "project_id": "LMP_004",
+   "rank": 4,
+   "previous_rank": 3,
+   "min_hq": 20,
+   "cost": {
+    "gold": 598900,
+    "food": 314500,
+    "wood": 265200,
+    "stone": 37500,
+    "crystal": 500
+   },
+   "seconds": 172800,
+   "reference_daily_output": {
+    "gold": 133680,
+    "food": 200544,
+    "wood": 55704,
+    "stone": 44568,
+    "crystal": 2784
+   },
+   "reference_days": 5.6,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_004_R05",
+   "project_id": "LMP_004",
+   "rank": 5,
+   "previous_rank": 4,
+   "min_hq": 22,
+   "cost": {
+    "gold": 930800,
+    "food": 488800,
+    "wood": 412100,
+    "stone": 58200,
+    "crystal": 800
+   },
+   "seconds": 259200,
+   "reference_daily_output": {
+    "gold": 186144,
+    "food": 279264,
+    "wood": 77568,
+    "stone": 62040,
+    "crystal": 3864
+   },
+   "reference_days": 6.25,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_004_R06",
+   "project_id": "LMP_004",
+   "rank": 6,
+   "previous_rank": 5,
+   "min_hq": 22,
+   "cost": {
+    "gold": 1027600,
+    "food": 539600,
+    "wood": 455000,
+    "stone": 64300,
+    "crystal": 800
+   },
+   "seconds": 259200,
+   "reference_daily_output": {
+    "gold": 186144,
+    "food": 279264,
+    "wood": 77568,
+    "stone": 62040,
+    "crystal": 3864
+   },
+   "reference_days": 6.9,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_004_R07",
+   "project_id": "LMP_004",
+   "rank": 7,
+   "previous_rank": 6,
+   "min_hq": 24,
+   "cost": {
+    "gold": 1565600,
+    "food": 822100,
+    "wood": 693100,
+    "stone": 97900,
+    "crystal": 1300
+   },
+   "seconds": 345600,
+   "reference_daily_output": {
+    "gold": 259200,
+    "food": 388848,
+    "wood": 108000,
+    "stone": 86400,
+    "crystal": 5400
+   },
+   "reference_days": 7.55,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_004_R08",
+   "project_id": "LMP_004",
+   "rank": 8,
+   "previous_rank": 7,
+   "min_hq": 24,
+   "cost": {
+    "gold": 1700400,
+    "food": 892800,
+    "wood": 752800,
+    "stone": 106300,
+    "crystal": 1400
+   },
+   "seconds": 345600,
+   "reference_daily_output": {
+    "gold": 259200,
+    "food": 388848,
+    "wood": 108000,
+    "stone": 86400,
+    "crystal": 5400
+   },
+   "reference_days": 8.2,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_004_R09",
+   "project_id": "LMP_004",
+   "rank": 9,
+   "previous_rank": 8,
+   "min_hq": 25,
+   "cost": {
+    "gold": 2165900,
+    "food": 1137000,
+    "wood": 958700,
+    "stone": 135400,
+    "crystal": 1700
+   },
+   "seconds": 432000,
+   "reference_daily_output": {
+    "gold": 305904,
+    "food": 458832,
+    "wood": 127440,
+    "stone": 101952,
+    "crystal": 6360
+   },
+   "reference_days": 8.850000000000001,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  },
+  {
+   "id": "LMP_004_R10",
+   "project_id": "LMP_004",
+   "rank": 10,
+   "previous_rank": 9,
+   "min_hq": 25,
+   "cost": {
+    "gold": 2324900,
+    "food": 1220500,
+    "wood": 1029100,
+    "stone": 145300,
+    "crystal": 1900
+   },
+   "seconds": 432000,
+   "reference_daily_output": {
+    "gold": 305904,
+    "food": 458832,
+    "wood": 127440,
+    "stone": 101952,
+    "crystal": 6360
+   },
+   "reference_days": 9.5,
+   "visual_unlock": "rank-specific cosmetic layer",
+   "stat_effect": 0,
+   "feature": "P4",
+   "no_refund_after_completion": true
+  }
+ ]
+}

@@ -1,0 +1,595 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "1605c731dae22f3a02ecf104495e9387f534c051",
+ "data": [
+  {
+   "id": "AV_001",
+   "event": "hatch",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/hatch",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 2,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 90,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_002",
+   "event": "feed",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/feed",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_003",
+   "event": "collect",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/collect",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_004",
+   "event": "build_start",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/build_start",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_005",
+   "event": "build_finish",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/build_finish",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_006",
+   "event": "breed_start",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/breed_start",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_007",
+   "event": "breed_finish",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/breed_finish",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_008",
+   "event": "evolution_start",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/evolution_start",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_009",
+   "event": "evolution_success",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/evolution_success",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_010",
+   "event": "evolution_fail",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/evolution_fail",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_011",
+   "event": "attack",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/attack",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_012",
+   "event": "hit",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/hit",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 6,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_013",
+   "event": "heal",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/heal",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_014",
+   "event": "shield",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/shield",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_015",
+   "event": "defeat",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/defeat",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_016",
+   "event": "victory",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/victory",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_017",
+   "event": "waves",
+   "audio_bus": "ambience",
+   "clip_key": "sfx/waves",
+   "variant_count": 1,
+   "loop": true,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    1,
+    1
+   ],
+   "distance_m": null,
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_018",
+   "event": "island_day",
+   "audio_bus": "music",
+   "clip_key": "sfx/island_day",
+   "variant_count": 1,
+   "loop": true,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 2,
+   "format": "ogg",
+   "volume_db": -18,
+   "pitch_range": [
+    1,
+    1
+   ],
+   "distance_m": null,
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_019",
+   "event": "island_night",
+   "audio_bus": "music",
+   "clip_key": "sfx/island_night",
+   "variant_count": 1,
+   "loop": true,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 2,
+   "format": "ogg",
+   "volume_db": -18,
+   "pitch_range": [
+    1,
+    1
+   ],
+   "distance_m": null,
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_020",
+   "event": "ui_click",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/ui_click",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_021",
+   "event": "ui_error",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/ui_error",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_022",
+   "event": "quest_claim",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/quest_claim",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_023",
+   "event": "reconnect",
+   "audio_bus": "sfx",
+   "clip_key": "sfx/reconnect",
+   "variant_count": 3,
+   "loop": false,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 1,
+   "format": "ogg",
+   "volume_db": -12,
+   "pitch_range": [
+    0.95,
+    1.05
+   ],
+   "distance_m": [
+    1,
+    12
+   ],
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  },
+  {
+   "id": "AV_024",
+   "event": "pve_music",
+   "audio_bus": "music",
+   "clip_key": "sfx/pve_music",
+   "variant_count": 1,
+   "loop": true,
+   "duration_seconds": 1,
+   "max_concurrent": 2,
+   "sample_rate_hz": 44100,
+   "channels": 2,
+   "format": "ogg",
+   "volume_db": -18,
+   "pitch_range": [
+    1,
+    1
+   ],
+   "distance_m": null,
+   "priority": 50,
+   "accessibility": "muteable; no gameplay condition audio-only",
+   "status": "brief_only"
+  }
+ ]
+}

@@ -4,7 +4,7 @@
 
 Ký hiệu trong bảng thao tác: **L** = thao tác cục bộ (không gọi server); **P** = xem trước (gọi server, không đổi tài sản); **M** = ghi (đổi tài sản, cần `request_id`, có trạng thái chờ). Cột "XN" = có hộp xác nhận. Ba lỗi chung `SESSION_REPLACED`, `OFFLINE`, `REQUEST_CONFLICT` có ở mọi thao tác ghi và được xử lý toàn cục (UX06 §3), nên không nhắc lại trong cột lỗi.
 
-Wireframe vẽ trên lưới 1920 × 1080. Hình khung ở [wireframes/](wireframes/README.md).
+Wireframe vẽ trên lưới 1920 × 1080. Hình khung ở [wireframes/](wireframes/README.md). Bản đặc tả sâu (kích thước, mọi trạng thái, câu chữ, trường hợp biên, tiêu chí chấp nhận) của từng màn ở [screens/](screens/README.md); khi lệch, file trong `screens/` mới hơn.
 
 ---
 

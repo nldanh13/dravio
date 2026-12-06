@@ -1,0 +1,127 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": [
+  {
+   "id": "ALP_001",
+   "name_vi": "Dựng cột hội",
+   "resource": "gold",
+   "required_total": 30000,
+   "alliance_level": 1,
+   "prerequisite_id": null,
+   "effect": {
+    "stat": "help_request_display",
+    "percent": 0
+   },
+   "effect_cap_pct": 5,
+   "completion_reward": {
+    "gold": 100
+   },
+   "min_member_contribution": 150,
+   "eligibility": "member at completion and contribution before completion",
+   "feature": "P3",
+   "unlock_level_after_completion": 2
+  },
+  {
+   "id": "ALP_002",
+   "name_vi": "Vườn chung",
+   "resource": "food",
+   "required_total": 50000,
+   "alliance_level": 2,
+   "prerequisite_id": "ALP_001",
+   "effect": {
+    "stat": "production_food_pct",
+    "percent": 2
+   },
+   "effect_cap_pct": 5,
+   "completion_reward": {
+    "gold": 200
+   },
+   "min_member_contribution": 250,
+   "eligibility": "member at completion and contribution before completion",
+   "feature": "P3",
+   "unlock_level_after_completion": 3
+  },
+  {
+   "id": "ALP_003",
+   "name_vi": "Kho vật liệu chung",
+   "resource": "wood",
+   "required_total": 75000,
+   "alliance_level": 3,
+   "prerequisite_id": "ALP_002",
+   "effect": {
+    "stat": "production_wood_pct",
+    "percent": 2
+   },
+   "effect_cap_pct": 5,
+   "completion_reward": {
+    "gold": 300
+   },
+   "min_member_contribution": 375,
+   "eligibility": "member at completion and contribution before completion",
+   "feature": "P3",
+   "unlock_level_after_completion": 4
+  },
+  {
+   "id": "ALP_004",
+   "name_vi": "Đường đá liên minh",
+   "resource": "stone",
+   "required_total": 100000,
+   "alliance_level": 4,
+   "prerequisite_id": "ALP_003",
+   "effect": {
+    "stat": "gather_speed_pct",
+    "percent": 2
+   },
+   "effect_cap_pct": 5,
+   "completion_reward": {
+    "gold": 400
+   },
+   "min_member_contribution": 500,
+   "eligibility": "member at completion and contribution before completion",
+   "feature": "P3",
+   "unlock_level_after_completion": 5
+  },
+  {
+   "id": "ALP_005",
+   "name_vi": "Đài trợ giúp",
+   "resource": "gold",
+   "required_total": 150000,
+   "alliance_level": 5,
+   "prerequisite_id": "ALP_004",
+   "effect": {
+    "stat": "research_speed_pct",
+    "percent": 2
+   },
+   "effect_cap_pct": 5,
+   "completion_reward": {
+    "gold": 500
+   },
+   "min_member_contribution": 750,
+   "eligibility": "member at completion and contribution before completion",
+   "feature": "P3",
+   "unlock_level_after_completion": 6
+  },
+  {
+   "id": "ALP_006",
+   "name_vi": "Bến giao lưu",
+   "resource": "wood",
+   "required_total": 200000,
+   "alliance_level": 6,
+   "prerequisite_id": "ALP_005",
+   "effect": {
+    "stat": "travel_speed_pct",
+    "percent": 2
+   },
+   "effect_cap_pct": 5,
+   "completion_reward": {
+    "gold": 600
+   },
+   "min_member_contribution": 1000,
+   "eligibility": "member at completion and contribution before completion",
+   "feature": "P3",
+   "unlock_level_after_completion": 7
+  }
+ ]
+}

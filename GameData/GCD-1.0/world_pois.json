@@ -1,0 +1,556 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "f5725e5c773e626c02a38963b76cc952cb7a5e59",
+ "data": [
+  {
+   "id": "POI_001",
+   "region_id": "REG_001",
+   "name_vi": "Bãi quả Lộc",
+   "type": "resource",
+   "resource": "food",
+   "tier": 1,
+   "position": [
+    3,
+    4
+   ],
+   "chunk": [
+    0,
+    0
+   ],
+   "min_hq": 3,
+   "stock": 1200,
+   "respawn_seconds": 1800,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": null
+  },
+  {
+   "id": "POI_002",
+   "region_id": "REG_001",
+   "name_vi": "Rừng Cành Non",
+   "type": "resource",
+   "resource": "wood",
+   "tier": 1,
+   "position": [
+    5,
+    2
+   ],
+   "chunk": [
+    0,
+    0
+   ],
+   "min_hq": 3,
+   "stock": 1200,
+   "respawn_seconds": 1800,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": null
+  },
+  {
+   "id": "POI_003",
+   "region_id": "REG_001",
+   "name_vi": "Mỏ đá Vân",
+   "type": "resource",
+   "resource": "stone",
+   "tier": 1,
+   "position": [
+    5,
+    6
+   ],
+   "chunk": [
+    0,
+    0
+   ],
+   "min_hq": 3,
+   "stock": 1200,
+   "respawn_seconds": 1800,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": null
+  },
+  {
+   "id": "POI_004",
+   "region_id": "REG_001",
+   "name_vi": "Bãi vàng Cát",
+   "type": "resource",
+   "resource": "gold",
+   "tier": 1,
+   "position": [
+    7,
+    4
+   ],
+   "chunk": [
+    0,
+    0
+   ],
+   "min_hq": 3,
+   "stock": 1200,
+   "respawn_seconds": 1800,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": null
+  },
+  {
+   "id": "POI_005",
+   "region_id": "REG_001",
+   "name_vi": "Rừng Gió Nhẹ",
+   "type": "resource",
+   "resource": "wood",
+   "tier": 2,
+   "position": [
+    9,
+    2
+   ],
+   "chunk": [
+    1,
+    0
+   ],
+   "min_hq": 4,
+   "stock": 2400,
+   "respawn_seconds": 1800,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": null
+  },
+  {
+   "id": "POI_006",
+   "region_id": "REG_001",
+   "name_vi": "Bờ đá Nâu",
+   "type": "resource",
+   "resource": "stone",
+   "tier": 2,
+   "position": [
+    9,
+    6
+   ],
+   "chunk": [
+    1,
+    0
+   ],
+   "min_hq": 4,
+   "stock": 2400,
+   "respawn_seconds": 1800,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": null
+  },
+  {
+   "id": "POI_007",
+   "region_id": "REG_001",
+   "name_vi": "Vườn quả Mây",
+   "type": "resource",
+   "resource": "food",
+   "tier": 3,
+   "position": [
+    12,
+    2
+   ],
+   "chunk": [
+    1,
+    0
+   ],
+   "min_hq": 7,
+   "stock": 4800,
+   "respawn_seconds": 2700,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": null
+  },
+  {
+   "id": "POI_008",
+   "region_id": "REG_001",
+   "name_vi": "Lòng suối Vàng",
+   "type": "resource",
+   "resource": "gold",
+   "tier": 3,
+   "position": [
+    12,
+    6
+   ],
+   "chunk": [
+    1,
+    0
+   ],
+   "min_hq": 7,
+   "stock": 4800,
+   "respawn_seconds": 2700,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": null
+  },
+  {
+   "id": "POI_009",
+   "region_id": "REG_001",
+   "name_vi": "Mỏ tinh thể Lam",
+   "type": "resource",
+   "resource": "crystal",
+   "tier": 4,
+   "position": [
+    15,
+    3
+   ],
+   "chunk": [
+    1,
+    0
+   ],
+   "min_hq": 10,
+   "stock": 400,
+   "respawn_seconds": 2700,
+   "gather_rate_multiplier": 0.041666666666666664,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": "i-kp-tham-do"
+  },
+  {
+   "id": "POI_010",
+   "region_id": "REG_001",
+   "name_vi": "Rừng Cổ Vân",
+   "type": "resource",
+   "resource": "wood",
+   "tier": 4,
+   "position": [
+    15,
+    7
+   ],
+   "chunk": [
+    1,
+    0
+   ],
+   "min_hq": 10,
+   "stock": 8000,
+   "respawn_seconds": 2700,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": "i-kp-tham-do"
+  },
+  {
+   "id": "POI_011",
+   "region_id": "REG_001",
+   "name_vi": "Cánh đồng Mộc",
+   "type": "resource",
+   "resource": "food",
+   "tier": 5,
+   "position": [
+    18,
+    2
+   ],
+   "chunk": [
+    2,
+    0
+   ],
+   "min_hq": 13,
+   "stock": 14000,
+   "respawn_seconds": 3600,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": "i-kp-tham-do"
+  },
+  {
+   "id": "POI_012",
+   "region_id": "REG_001",
+   "name_vi": "Vách đá Ngọc",
+   "type": "resource",
+   "resource": "stone",
+   "tier": 5,
+   "position": [
+    18,
+    6
+   ],
+   "chunk": [
+    2,
+    0
+   ],
+   "min_hq": 13,
+   "stock": 14000,
+   "respawn_seconds": 3600,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": "i-kp-tham-do"
+  },
+  {
+   "id": "POI_013",
+   "region_id": "REG_001",
+   "name_vi": "Mỏ vàng Bình Minh",
+   "type": "resource",
+   "resource": "gold",
+   "tier": 6,
+   "position": [
+    21,
+    2
+   ],
+   "chunk": [
+    2,
+    0
+   ],
+   "min_hq": 16,
+   "stock": 24000,
+   "respawn_seconds": 3600,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": "i-kp-tham-do"
+  },
+  {
+   "id": "POI_014",
+   "region_id": "REG_001",
+   "name_vi": "Mỏ tinh thể Sương",
+   "type": "resource",
+   "resource": "crystal",
+   "tier": 6,
+   "position": [
+    21,
+    6
+   ],
+   "chunk": [
+    2,
+    0
+   ],
+   "min_hq": 16,
+   "stock": 1200,
+   "respawn_seconds": 3600,
+   "gather_rate_multiplier": 0.041666666666666664,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": "i-kp-tham-do"
+  },
+  {
+   "id": "POI_015",
+   "region_id": "REG_001",
+   "name_vi": "Rừng Bóng Núi",
+   "type": "resource",
+   "resource": "wood",
+   "tier": 7,
+   "position": [
+    25,
+    3
+   ],
+   "chunk": [
+    3,
+    0
+   ],
+   "min_hq": 19,
+   "stock": 40000,
+   "respawn_seconds": 7200,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": "i-kp-tham-do"
+  },
+  {
+   "id": "POI_016",
+   "region_id": "REG_001",
+   "name_vi": "Vách đá Vực",
+   "type": "resource",
+   "resource": "stone",
+   "tier": 7,
+   "position": [
+    25,
+    7
+   ],
+   "chunk": [
+    3,
+    0
+   ],
+   "min_hq": 19,
+   "stock": 40000,
+   "respawn_seconds": 7200,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": "i-kp-tham-do"
+  },
+  {
+   "id": "POI_017",
+   "region_id": "REG_001",
+   "name_vi": "Vườn quả Cổ",
+   "type": "resource",
+   "resource": "food",
+   "tier": 8,
+   "position": [
+    28,
+    2
+   ],
+   "chunk": [
+    3,
+    0
+   ],
+   "min_hq": 22,
+   "stock": 64000,
+   "respawn_seconds": 7200,
+   "gather_rate_multiplier": 1,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": "i-kp-tham-do"
+  },
+  {
+   "id": "POI_018",
+   "region_id": "REG_001",
+   "name_vi": "Mỏ tinh thể Vực Sâu",
+   "type": "resource",
+   "resource": "crystal",
+   "tier": 8,
+   "position": [
+    28,
+    6
+   ],
+   "chunk": [
+    3,
+    0
+   ],
+   "min_hq": 22,
+   "stock": 3200,
+   "respawn_seconds": 7200,
+   "gather_rate_multiplier": 0.041666666666666664,
+   "access": "exclusive_first_arrival",
+   "feature": "P2",
+   "spawn_policy": "stable POI id; depleted instance refills at next_at; random visual subposition within node footprint only",
+   "requires_tech": "i-kp-tham-do"
+  },
+  {
+   "id": "POI_019",
+   "name_vi": "Bến Khởi Hành",
+   "region_id": "REG_001",
+   "type": "home_anchor",
+   "position": [
+    1,
+    4
+   ],
+   "chunk": [
+    0,
+    0
+   ],
+   "min_hq": 3,
+   "feature": "P2"
+  },
+  {
+   "id": "POI_020",
+   "name_vi": "Đảo Đá Trắng",
+   "region_id": "REG_001",
+   "type": "npc",
+   "position": [
+    8,
+    4
+   ],
+   "chunk": [
+    1,
+    0
+   ],
+   "min_hq": 3,
+   "feature": "P2",
+   "encounter_stage_id": "PVE_005",
+   "practice_only": true,
+   "first_discovery_reward": {
+    "gold": 200
+   },
+   "no_duplicate_first_clear_reward": true
+  },
+  {
+   "id": "POI_021",
+   "name_vi": "Di tích Cổng Lam",
+   "region_id": "REG_001",
+   "type": "ruin",
+   "position": [
+    16,
+    4
+   ],
+   "chunk": [
+    2,
+    0
+   ],
+   "min_hq": 10,
+   "feature": "P2",
+   "encounter_stage_id": "PVE_013",
+   "practice_only": true,
+   "first_discovery_reward": {
+    "gold": 1000
+   },
+   "no_duplicate_first_clear_reward": true
+  },
+  {
+   "id": "POI_022",
+   "name_vi": "Đài Quan Sát Cổ",
+   "region_id": "REG_001",
+   "type": "scout",
+   "position": [
+    24,
+    4
+   ],
+   "chunk": [
+    3,
+    0
+   ],
+   "min_hq": 18,
+   "feature": "P2",
+   "first_discovery_reward": {
+    "diamond": 5
+   }
+  },
+  {
+   "id": "POI_023",
+   "name_vi": "Bãi Góp Sức",
+   "region_id": "REG_001",
+   "type": "community_resource",
+   "position": [
+    20,
+    4
+   ],
+   "chunk": [
+    2,
+    0
+   ],
+   "min_hq": 13,
+   "feature": "P2",
+   "resource": "wood",
+   "tier": 5,
+   "stock": 14000,
+   "respawn_seconds": 3600,
+   "gather_rate_multiplier": 1,
+   "access": "atomic_shared_stock"
+  },
+  {
+   "id": "POI_024",
+   "name_vi": "Đảo Hội Ngộ",
+   "region_id": "REG_001",
+   "type": "meeting",
+   "position": [
+    30,
+    4
+   ],
+   "chunk": [
+    3,
+    0
+   ],
+   "min_hq": 22,
+   "feature": "P2"
+  }
+ ]
+}
