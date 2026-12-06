@@ -29,7 +29,7 @@
    "decorations": 30,
    "world_locations": 20,
    "reward_tables": 20,
-   "ui_screens": 14,
+   "ui_screens": 30,
    "art_assets": 312,
    "audio_vfx": 24,
    "research": 52,
@@ -42,9 +42,9 @@
    "evolution_visuals": 210,
    "item_details": 88,
    "building_profiles": 17,
-   "screen_actions": 61,
-   "error_catalog": 50,
-   "acceptance_cases": 33,
+   "screen_actions": 103,
+   "error_catalog": 59,
+   "acceptance_cases": 42,
    "skill_effect_specs": 60,
    "dragon_xp_levels": 64,
    "leader_xp_levels": 50,
@@ -67,7 +67,8 @@
    "story_chapters": 5,
    "story_quests": 25,
    "animation_clip_specs": 72,
-   "sound_cue_specs": 24
+   "sound_cue_specs": 24,
+   "wireframes": 30
   },
   "hq_base_timer_days": 180.91666666666666,
   "economy_sensitivity": [
@@ -3036,6 +3037,18 @@
     {
      "name": "tower counts consistent with buildings",
      "pass": true
+    },
+    {
+     "name": "Screen action references",
+     "pass": true
+    },
+    {
+     "name": "Localized action errors",
+     "pass": true
+    },
+    {
+     "name": "Wireframe regions fit canvas",
+     "pass": true
     }
    ],
    "production_ready": false,
@@ -3043,7 +3056,8 @@
     "P2–P4 proposed catalog, no backend, legal or runtime enable.",
     "Coordinates, trade bounds, tower values, alliance project costs and rewards authored proposals; balance not validated.",
     "Species-specific stats and innate skill changes need balance review. Form names and visual design briefs are not rendered assets.",
-    "Story rewards introduce additional sources; no live economy test. Animation and sound specifications are not actual assets."
+    "Story rewards introduce additional sources; no live economy test. Animation and sound specifications are not actual assets.",
+    "Wireframes are low fidelity; UI contracts and acceptance cases not implemented."
    ]
   }
  }

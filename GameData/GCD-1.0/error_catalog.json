@@ -302,6 +302,60 @@
    "message_vi": "Ba trang bị hoặc đầu ra nâng độ hiếm không hợp lệ.",
    "no_side_effect_on_rejection": true,
    "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "ROUTE_BLOCKED",
+   "message_vi": "Tuyến đường không hợp lệ.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "NODE_OCCUPIED",
+   "message_vi": "Điểm tài nguyên đang có đoàn khác.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "SHIELD_ACTIVE",
+   "message_vi": "Đảo đang được bảo vệ.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "RAID_CAP",
+   "message_vi": "Đã đạt giới hạn đột kích.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "MARKET_BLOCKED",
+   "message_vi": "Lô hàng không còn đủ số lượng.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "PRICE_CHANGED",
+   "message_vi": "Giá hoặc số lượng thay đổi.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "ROLE_FORBIDDEN",
+   "message_vi": "Vai trò không có quyền.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "REGION_LOCKED",
+   "message_vi": "Tính năng chưa khả dụng ở khu vực.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "ASSET_NOT_READY",
+   "message_vi": "Tài sản đồ họa chưa tải xong.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
   }
  ]
 }
