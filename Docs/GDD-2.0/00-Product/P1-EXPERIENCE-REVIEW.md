@@ -43,3 +43,6 @@ Giữ Android cho bản thử đầu. Trong thiết kế Unity, đặt đăng nh
 1. Dựng hai prototype hẹp cho tiến hóa và cảnh PvE mẫu. Chạy PT1 trước khi mở rộng sản xuất asset.
 2. Thử preview lai và benchmark phả hệ bằng dữ liệu lớn. Chốt thiết kế truy vấn cùng review server.
 3. Chuẩn bị nội dung vi/en và tuyển lứa Alpha nhỏ. Quyết định thị trường và mở beta theo gate tương ứng.
+
+## FIRST_15_MINUTES_V2 / P1_RETENTION_V1
+[Gate V3](DRAVIO-READINESS-V3.md): so sánh cảnh mẫu thụ động với bài luyện tập tùy chọn có chọn đội/chiến thuật NPC, không mutation, reward, XP hay thay tuổi. Đo mốc chơi PvE thật riêng. Audit khả năng sở hữu đội ở HQ2, PVE_004 và nội dung ngày 7/14/30; E1 là gate nội dung Alpha ứng viên, vẫn tắt tới review asset và progression. Không tự sửa timer, điều kiện hoặc cap reward.

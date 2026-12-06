@@ -90,3 +90,6 @@ Simulator đa thế hệ và ma trận combat offline, CI regression; chưa runt
 
 ## ASSET_PIPELINE_V2
 312 spec rows có feature, release_wave, dependency, production_status; 125 initial candidates nếu E1 được duyệt, 65 nếu flag off, approved 0. 13 base dragon clips + extended rig/phase references. [SYSTEM_REVIEW_V2](../00-Product/SYSTEM-REVIEW-V2.md).
+
+## DRAVIO_READINESS_V3 — điều kiện sản xuất
+Áp dụng [gate V3](../00-Product/DRAVIO-READINESS-V3.md). Trước sản xuất hàng loạt cần 6 mẫu họ rồng, Rồng Mộc E1, review thẩm mỹ/biểu cảm/licensing và thiết bị thấp, không coi script output là final. P0 tuần đầu dựng local integration harness, contract fixtures và trace xuyên tầng; không phụ thuộc APK hằng tuần để phát hiện lỗi giao dịch. Chưa duyệt mua asset hoặc runtime. Chỉ mở Alpha sau evidence và review gate, không tự mở E1.
