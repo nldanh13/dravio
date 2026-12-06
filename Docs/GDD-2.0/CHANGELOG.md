@@ -1,5 +1,8 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Dữ liệu UX/UI và hiệu năng dạng JSON
+- Thêm GameData/GCD-1.0/ux_specs.json (47 thông số, 8 ngân sách số chạm), perf_budgets.json (3 hạng máy, 3 hồ sơ mạng netem, chuẩn bị lab, 6 sự kiện telemetry), measurements.json (31 phép đo M-01–M-22, M-30–M-38) và validate-ux.mjs kiểm tra chéo. Nhóm C31–C33 trong Docs/GCD-1.0/README.md.
+
 ## 2026-12-06 — Phương pháp đo UX/UI và hiệu suất
 - Thêm [01-Gameplay/D21-Interface-Measurement.md](01-Gameplay/D21-Interface-Measurement.md): 22 phép đo lab (M-01–M-22) và 9 chỉ số sau phát hành (M-30–M-38), mỗi mục có định nghĩa, công cụ (Unity FrameTimingManager/ProfilerRecorder, adb am start -W, Perfetto, Thermal API, BatteryManager, tc netem, camera 240 fps), cỡ mẫu, điều kiện máy và ngưỡng đạt; lớp telemetry đo; ma trận thiết bị và lịch đo.
 - D21-Interface-Detail: phản hồi chạm, nhiệt, pin, RAM viết lại thành ngưỡng đo được, dẫn tới mã M-xx.

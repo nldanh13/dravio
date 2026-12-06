@@ -1,6 +1,6 @@
 # D21 — Phương pháp đo thông số UX/UI và hiệu suất
 
-**Tài liệu bổ trợ cho [D21-Interface-Detail.md](D21-Interface-Detail.md) | 2026-12-06.** Mỗi thông số trong D21-Interface-Detail có một **mã đo (M-xx)** ở đây, gồm: định nghĩa chính xác, đơn vị, công cụ, quy trình, cỡ mẫu và điều kiện **đạt**. Một thông số không có cách đo thì chưa phải thông số.
+**Tài liệu bổ trợ cho [D21-Interface-Detail.md](D21-Interface-Detail.md) | 2026-12-06.** Mỗi thông số trong D21-Interface-Detail có một **mã đo (M-xx)** ở đây, gồm: định nghĩa chính xác, đơn vị, công cụ, quy trình, cỡ mẫu và điều kiện **đạt**. Một thông số không có cách đo thì chưa phải thông số. Bản máy đọc (cho CI và test tự động): [ux_specs.json](../../../GameData/GCD-1.0/ux_specs.json), [perf_budgets.json](../../../GameData/GCD-1.0/perf_budgets.json), [measurements.json](../../../GameData/GCD-1.0/measurements.json).
 
 > **Đọc nhanh**
 > - Đo trên **bản release** (không phải development build), máy đã chuẩn bị theo §1. Profiler chỉ dùng để tìm nguyên nhân, không dùng để chấm đạt/không đạt.
