@@ -1,0 +1,91 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
+ "data": [
+  {
+   "id": "EXP_001",
+   "unlock_hq": 1,
+   "grid": [
+    32,
+    32
+   ],
+   "cost": {},
+   "seconds": 0,
+   "builders": 0,
+   "obstacle_cell_cap": 30,
+   "source": "D03-Detail"
+  },
+  {
+   "id": "EXP_002",
+   "unlock_hq": 5,
+   "grid": [
+    40,
+    40
+   ],
+   "cost": {
+    "gold": 1210,
+    "wood": 972,
+    "stone": 729
+   },
+   "seconds": 1800,
+   "builders": 1,
+   "obstacle_cell_cap": 48,
+   "source": "D03-Detail"
+  },
+  {
+   "id": "EXP_003",
+   "unlock_hq": 10,
+   "grid": [
+    48,
+    48
+   ],
+   "cost": {
+    "gold": 4870,
+    "wood": 3890,
+    "stone": 2920,
+    "crystal": 97
+   },
+   "seconds": 14400,
+   "builders": 1,
+   "obstacle_cell_cap": 69,
+   "source": "D03-Detail"
+  },
+  {
+   "id": "EXP_004",
+   "unlock_hq": 18,
+   "grid": [
+    56,
+    56
+   ],
+   "cost": {
+    "gold": 44900,
+    "wood": 35900,
+    "stone": 26900,
+    "crystal": 897
+   },
+   "seconds": 43200,
+   "builders": 1,
+   "obstacle_cell_cap": 94,
+   "source": "D03-Detail"
+  },
+  {
+   "id": "EXP_005",
+   "unlock_hq": 25,
+   "grid": [
+    64,
+    64
+   ],
+   "cost": {
+    "gold": 313000,
+    "wood": 250000,
+    "stone": 188000,
+    "crystal": 6260
+   },
+   "seconds": 86400,
+   "builders": 1,
+   "obstacle_cell_cap": 122,
+   "source": "D03-Detail"
+  }
+ ]
+}

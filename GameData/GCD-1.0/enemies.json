@@ -19,7 +19,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_001"
+   "asset_key": "enemy/ENM_001",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_002",
@@ -37,7 +48,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_002"
+   "asset_key": "enemy/ENM_002",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_003",
@@ -55,7 +77,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_003"
+   "asset_key": "enemy/ENM_003",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_004",
@@ -73,7 +106,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_004"
+   "asset_key": "enemy/ENM_004",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_005",
@@ -91,7 +135,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_005"
+   "asset_key": "enemy/ENM_005",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_006",
@@ -109,7 +164,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_006"
+   "asset_key": "enemy/ENM_006",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_007",
@@ -127,7 +193,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_007"
+   "asset_key": "enemy/ENM_007",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_008",
@@ -145,7 +222,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_008"
+   "asset_key": "enemy/ENM_008",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_009",
@@ -163,7 +251,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_009"
+   "asset_key": "enemy/ENM_009",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_010",
@@ -181,7 +280,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_010"
+   "asset_key": "enemy/ENM_010",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_011",
@@ -199,7 +309,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_011"
+   "asset_key": "enemy/ENM_011",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_012",
@@ -217,7 +338,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_012"
+   "asset_key": "enemy/ENM_012",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_013",
@@ -235,7 +367,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_013"
+   "asset_key": "enemy/ENM_013",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_014",
@@ -253,7 +396,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_014"
+   "asset_key": "enemy/ENM_014",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_015",
@@ -271,7 +425,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_015"
+   "asset_key": "enemy/ENM_015",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_016",
@@ -289,7 +454,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_016"
+   "asset_key": "enemy/ENM_016",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_017",
@@ -307,7 +483,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_017"
+   "asset_key": "enemy/ENM_017",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_018",
@@ -325,7 +512,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_018"
+   "asset_key": "enemy/ENM_018",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_019",
@@ -343,7 +541,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_019"
+   "asset_key": "enemy/ENM_019",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_020",
@@ -361,7 +570,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_020"
+   "asset_key": "enemy/ENM_020",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_021",
@@ -379,7 +599,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_021"
+   "asset_key": "enemy/ENM_021",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_022",
@@ -397,7 +628,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_022"
+   "asset_key": "enemy/ENM_022",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_023",
@@ -415,7 +657,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_023"
+   "asset_key": "enemy/ENM_023",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_024",
@@ -433,7 +686,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_024"
+   "asset_key": "enemy/ENM_024",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   },
   {
    "id": "ENM_025",
@@ -451,7 +715,18 @@
    ],
    "ai_target": "nearest",
    "attack_interval_seconds": 2,
-   "asset_key": "enemy/ENM_025"
+   "asset_key": "enemy/ENM_025",
+   "basic_attack": {
+    "range_tiles": 1.5,
+    "damage_coefficient": 1,
+    "windup_seconds": 0.4,
+    "recovery_seconds": 1.5,
+    "interval_seconds": 2
+   },
+   "level_scaling_per_level": 0.04,
+   "element_affinity": 80,
+   "drops_items_directly": false,
+   "target_tie_break": "nearest_then_position_then_entity_id"
   }
  ]
 }

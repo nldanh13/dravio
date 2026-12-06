@@ -19,8 +19,8 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
-    5,
-    5,
+    6,
+    4,
     5,
     5,
     5,
@@ -39,14 +39,15 @@
    "egg_pattern": "chấm",
    "hatch_seconds_common": 1800,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 5400,
+    "adult_after_juvenile": 32400,
+    "adult_total": 37800
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 3,
+    "production": 3,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "tutorial",
    "feature": "P1",
@@ -61,7 +62,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": 7
+   "first_tutorial_hatch_seconds": 7,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_001"
   },
   {
    "id": "DRG_002",
@@ -79,14 +89,14 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
+    4,
     5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    3,
+    8,
+    3,
+    3,
+    7,
+    7
    ],
    "innate_skill_id": "SKL_002",
    "adult_length_m": 1.8,
@@ -99,14 +109,15 @@
    "egg_pattern": "vòng",
    "hatch_seconds_common": 1800,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 5400,
+    "adult_after_juvenile": 32400,
+    "adult_total": 37800
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 3,
-    "gather": 3
+    "build": 2,
+    "production": 2,
+    "cargo": 4,
+    "gather": 4
    },
    "source": "PVE_001",
    "feature": "P1",
@@ -122,7 +133,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_001"
   },
   {
    "id": "DRG_003",
@@ -140,12 +160,12 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
+    4,
+    3,
+    4,
+    3,
+    8,
+    8,
     5,
     5
    ],
@@ -160,14 +180,15 @@
    "egg_pattern": "sọc",
    "hatch_seconds_common": 1800,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 5400,
+    "adult_after_juvenile": 32400,
+    "adult_total": 37800
    },
    "work_stars": {
-    "build": 3,
-    "production": 3,
-    "cargo": 1,
-    "gather": 1
+    "build": 4,
+    "production": 4,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "PVE_002",
    "feature": "P1",
@@ -182,7 +203,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_001"
   },
   {
    "id": "DRG_004",
@@ -201,13 +231,13 @@
    "rarity_is_individual": true,
    "genome_baseline": [
     5,
+    8,
+    4,
     5,
+    4,
+    3,
     5,
-    5,
-    5,
-    5,
-    5,
-    5
+    6
    ],
    "innate_skill_id": "SKL_001",
    "adult_length_m": 1.8,
@@ -220,14 +250,15 @@
    "egg_pattern": "vảy",
    "hatch_seconds_common": 1800,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 5400,
+    "adult_after_juvenile": 32400,
+    "adult_total": 37800
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 2,
+    "production": 2,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "PVE_003",
    "feature": "P1",
@@ -242,7 +273,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_001"
   },
   {
    "id": "DRG_005",
@@ -260,14 +300,14 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
+    8,
+    4,
+    8,
+    3,
+    4,
+    4,
     5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    4
    ],
    "innate_skill_id": "SKL_002",
    "adult_length_m": 1.8,
@@ -280,14 +320,15 @@
    "egg_pattern": "trơn",
    "hatch_seconds_common": 1800,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 5400,
+    "adult_after_juvenile": 32400,
+    "adult_total": 37800
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 2,
+    "production": 2,
+    "cargo": 3,
+    "gather": 2
    },
    "source": "PVE_004",
    "feature": "P1",
@@ -302,7 +343,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_001"
   },
   {
    "id": "DRG_006",
@@ -320,14 +370,14 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
+    4,
     5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    3,
+    8,
+    3,
+    3,
+    7,
+    7
    ],
    "innate_skill_id": "SKL_002",
    "adult_length_m": 3.2,
@@ -341,13 +391,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 3,
-    "gather": 3
+    "build": 2,
+    "production": 2,
+    "cargo": 4,
+    "gather": 4
    },
    "source": "PVE_005",
    "feature": "P1",
@@ -363,7 +414,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_002"
   },
   {
    "id": "DRG_007",
@@ -381,12 +441,12 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
+    4,
+    3,
+    4,
+    3,
+    8,
+    8,
     5,
     5
    ],
@@ -402,13 +462,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 3,
-    "production": 3,
-    "cargo": 1,
-    "gather": 1
+    "build": 4,
+    "production": 4,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "PVE_006",
    "feature": "P1",
@@ -423,7 +484,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_002"
   },
   {
    "id": "DRG_008",
@@ -442,13 +512,13 @@
    "rarity_is_individual": true,
    "genome_baseline": [
     5,
+    8,
+    4,
     5,
+    4,
+    3,
     5,
-    5,
-    5,
-    5,
-    5,
-    5
+    6
    ],
    "innate_skill_id": "SKL_001",
    "adult_length_m": 3.2,
@@ -462,13 +532,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 2,
+    "production": 2,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "PVE_007",
    "feature": "P1",
@@ -483,7 +554,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_002"
   },
   {
    "id": "DRG_009",
@@ -501,14 +581,14 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
+    8,
+    4,
+    8,
+    3,
+    4,
+    4,
     5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    4
    ],
    "innate_skill_id": "SKL_002",
    "adult_length_m": 3.2,
@@ -522,13 +602,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 2,
+    "production": 2,
+    "cargo": 3,
+    "gather": 2
    },
    "source": "PVE_008",
    "feature": "P1",
@@ -543,7 +624,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_002"
   },
   {
    "id": "DRG_010",
@@ -561,8 +651,8 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
-    5,
-    5,
+    6,
+    4,
     5,
     5,
     5,
@@ -582,13 +672,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 3,
+    "production": 3,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "PVE_009",
    "feature": "P1",
@@ -603,7 +694,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_002"
   },
   {
    "id": "DRG_011",
@@ -621,12 +721,12 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
+    4,
+    3,
+    4,
+    3,
+    8,
+    8,
     5,
     5
    ],
@@ -641,14 +741,15 @@
    "egg_pattern": "chấm",
    "hatch_seconds_common": 3600,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 10800,
+    "adult_after_juvenile": 64800,
+    "adult_total": 75600
    },
    "work_stars": {
-    "build": 3,
-    "production": 3,
-    "cargo": 1,
-    "gather": 1
+    "build": 4,
+    "production": 4,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "PVE_010",
    "feature": "P1",
@@ -663,7 +764,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_003"
   },
   {
    "id": "DRG_012",
@@ -682,13 +792,13 @@
    "rarity_is_individual": true,
    "genome_baseline": [
     5,
+    8,
+    4,
     5,
+    4,
+    3,
     5,
-    5,
-    5,
-    5,
-    5,
-    5
+    6
    ],
    "innate_skill_id": "SKL_001",
    "adult_length_m": 5.5,
@@ -701,14 +811,15 @@
    "egg_pattern": "vòng",
    "hatch_seconds_common": 3600,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 10800,
+    "adult_after_juvenile": 64800,
+    "adult_total": 75600
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 2,
+    "production": 2,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "PVE_011",
    "feature": "P1",
@@ -723,7 +834,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_003"
   },
   {
    "id": "DRG_013",
@@ -741,14 +861,14 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
+    8,
+    4,
+    8,
+    3,
+    4,
+    4,
     5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    4
    ],
    "innate_skill_id": "SKL_002",
    "adult_length_m": 5.5,
@@ -761,14 +881,15 @@
    "egg_pattern": "sọc",
    "hatch_seconds_common": 3600,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 10800,
+    "adult_after_juvenile": 64800,
+    "adult_total": 75600
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 2,
+    "production": 2,
+    "cargo": 3,
+    "gather": 2
    },
    "source": "PVE_012",
    "feature": "P1",
@@ -783,7 +904,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_003"
   },
   {
    "id": "DRG_014",
@@ -801,8 +931,8 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
-    5,
-    5,
+    6,
+    4,
     5,
     5,
     5,
@@ -821,14 +951,15 @@
    "egg_pattern": "vảy",
    "hatch_seconds_common": 3600,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 10800,
+    "adult_after_juvenile": 64800,
+    "adult_total": 75600
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 3,
+    "production": 3,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "PVE_013",
    "feature": "P1",
@@ -843,7 +974,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_003"
   },
   {
    "id": "DRG_015",
@@ -861,14 +1001,14 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
+    4,
     5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    3,
+    8,
+    3,
+    3,
+    7,
+    7
    ],
    "innate_skill_id": "SKL_002",
    "adult_length_m": 5.5,
@@ -881,14 +1021,15 @@
    "egg_pattern": "trơn",
    "hatch_seconds_common": 3600,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 10800,
+    "adult_after_juvenile": 64800,
+    "adult_total": 75600
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 3,
-    "gather": 3
+    "build": 2,
+    "production": 2,
+    "cargo": 4,
+    "gather": 4
    },
    "source": "PVE_014",
    "feature": "P1",
@@ -904,7 +1045,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_003"
   },
   {
    "id": "DRG_016",
@@ -923,13 +1073,13 @@
    "rarity_is_individual": true,
    "genome_baseline": [
     5,
+    8,
+    4,
     5,
+    4,
+    3,
     5,
-    5,
-    5,
-    5,
-    5,
-    5
+    6
    ],
    "innate_skill_id": "SKL_001",
    "adult_length_m": 4.2,
@@ -943,13 +1093,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 2,
+    "production": 2,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "PVE_015",
    "feature": "P1",
@@ -964,7 +1115,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_004"
   },
   {
    "id": "DRG_017",
@@ -982,14 +1142,14 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
+    8,
+    4,
+    8,
+    3,
+    4,
+    4,
     5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    4
    ],
    "innate_skill_id": "SKL_002",
    "adult_length_m": 4.2,
@@ -1003,13 +1163,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 2,
+    "production": 2,
+    "cargo": 3,
+    "gather": 2
    },
    "source": "PVE_016",
    "feature": "P1",
@@ -1024,7 +1185,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_004"
   },
   {
    "id": "DRG_018",
@@ -1042,8 +1212,8 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
-    5,
-    5,
+    6,
+    4,
     5,
     5,
     5,
@@ -1063,13 +1233,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 3,
+    "production": 3,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "PVE_017",
    "feature": "P1",
@@ -1084,7 +1255,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_004"
   },
   {
    "id": "DRG_019",
@@ -1102,14 +1282,14 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
+    4,
     5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    3,
+    8,
+    3,
+    3,
+    7,
+    7
    ],
    "innate_skill_id": "SKL_002",
    "adult_length_m": 4.2,
@@ -1123,13 +1303,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 3,
-    "gather": 3
+    "build": 2,
+    "production": 2,
+    "cargo": 4,
+    "gather": 4
    },
    "source": "PVE_018",
    "feature": "P1",
@@ -1145,7 +1326,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_004"
   },
   {
    "id": "DRG_020",
@@ -1163,12 +1353,12 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
+    4,
+    3,
+    4,
+    3,
+    8,
+    8,
     5,
     5
    ],
@@ -1184,13 +1374,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 3,
-    "production": 3,
-    "cargo": 1,
-    "gather": 1
+    "build": 4,
+    "production": 4,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "PVE_019",
    "feature": "P1",
@@ -1205,7 +1396,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_004"
   },
   {
    "id": "DRG_021",
@@ -1223,14 +1423,14 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
+    8,
+    4,
+    8,
+    3,
+    4,
+    4,
     5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    4
    ],
    "innate_skill_id": "SKL_002",
    "adult_length_m": 2.1,
@@ -1243,14 +1443,15 @@
    "egg_pattern": "chấm",
    "hatch_seconds_common": 1800,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 5400,
+    "adult_after_juvenile": 32400,
+    "adult_total": 37800
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 2,
+    "production": 2,
+    "cargo": 3,
+    "gather": 2
    },
    "source": "QST_001",
    "feature": "P1",
@@ -1265,7 +1466,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_005"
   },
   {
    "id": "DRG_022",
@@ -1283,8 +1493,8 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
-    5,
-    5,
+    6,
+    4,
     5,
     5,
     5,
@@ -1303,14 +1513,15 @@
    "egg_pattern": "vòng",
    "hatch_seconds_common": 1800,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 5400,
+    "adult_after_juvenile": 32400,
+    "adult_total": 37800
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 3,
+    "production": 3,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "QST_002",
    "feature": "P1",
@@ -1325,7 +1536,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_005"
   },
   {
    "id": "DRG_023",
@@ -1343,14 +1563,14 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
+    4,
     5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    3,
+    8,
+    3,
+    3,
+    7,
+    7
    ],
    "innate_skill_id": "SKL_002",
    "adult_length_m": 2.1,
@@ -1363,14 +1583,15 @@
    "egg_pattern": "sọc",
    "hatch_seconds_common": 1800,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 5400,
+    "adult_after_juvenile": 32400,
+    "adult_total": 37800
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 3,
-    "gather": 3
+    "build": 2,
+    "production": 2,
+    "cargo": 4,
+    "gather": 4
    },
    "source": "QST_003",
    "feature": "P1",
@@ -1386,7 +1607,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_005"
   },
   {
    "id": "DRG_024",
@@ -1404,12 +1634,12 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
+    4,
+    3,
+    4,
+    3,
+    8,
+    8,
     5,
     5
    ],
@@ -1424,14 +1654,15 @@
    "egg_pattern": "vảy",
    "hatch_seconds_common": 1800,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 5400,
+    "adult_after_juvenile": 32400,
+    "adult_total": 37800
    },
    "work_stars": {
-    "build": 3,
-    "production": 3,
-    "cargo": 1,
-    "gather": 1
+    "build": 4,
+    "production": 4,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "QST_004",
    "feature": "P1",
@@ -1446,7 +1677,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_005"
   },
   {
    "id": "DRG_025",
@@ -1465,13 +1705,13 @@
    "rarity_is_individual": true,
    "genome_baseline": [
     5,
+    8,
+    4,
     5,
+    4,
+    3,
     5,
-    5,
-    5,
-    5,
-    5,
-    5
+    6
    ],
    "innate_skill_id": "SKL_001",
    "adult_length_m": 2.1,
@@ -1484,14 +1724,15 @@
    "egg_pattern": "trơn",
    "hatch_seconds_common": 1800,
    "growth_seconds": {
-    "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "juvenile": 5400,
+    "adult_after_juvenile": 32400,
+    "adult_total": 37800
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 2,
+    "production": 2,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "QST_005",
    "feature": "P1",
@@ -1506,7 +1747,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_005"
   },
   {
    "id": "DRG_026",
@@ -1524,8 +1774,8 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
-    5,
-    5,
+    6,
+    4,
     5,
     5,
     5,
@@ -1545,13 +1795,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 3,
+    "production": 3,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "QST_006",
    "feature": "P1",
@@ -1566,7 +1817,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_006"
   },
   {
    "id": "DRG_027",
@@ -1584,14 +1844,14 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
+    4,
     5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    3,
+    8,
+    3,
+    3,
+    7,
+    7
    ],
    "innate_skill_id": "SKL_002",
    "adult_length_m": 3.5,
@@ -1605,13 +1865,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 3,
-    "gather": 3
+    "build": 2,
+    "production": 2,
+    "cargo": 4,
+    "gather": 4
    },
    "source": "QST_007",
    "feature": "P1",
@@ -1627,7 +1888,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_006"
   },
   {
    "id": "DRG_028",
@@ -1645,12 +1915,12 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
+    4,
+    3,
+    4,
+    3,
+    8,
+    8,
     5,
     5
    ],
@@ -1666,13 +1936,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 3,
-    "production": 3,
-    "cargo": 1,
-    "gather": 1
+    "build": 4,
+    "production": 4,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "QST_008",
    "feature": "P1",
@@ -1687,7 +1958,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_006"
   },
   {
    "id": "DRG_029",
@@ -1706,13 +1986,13 @@
    "rarity_is_individual": true,
    "genome_baseline": [
     5,
+    8,
+    4,
     5,
+    4,
+    3,
     5,
-    5,
-    5,
-    5,
-    5,
-    5
+    6
    ],
    "innate_skill_id": "SKL_001",
    "adult_length_m": 3.5,
@@ -1726,13 +2006,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 2,
+    "production": 2,
+    "cargo": 3,
+    "gather": 3
    },
    "source": "QST_009",
    "feature": "P1",
@@ -1747,7 +2028,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_006"
   },
   {
    "id": "DRG_030",
@@ -1765,14 +2055,14 @@
    "base_rarity": "Common",
    "rarity_is_individual": true,
    "genome_baseline": [
+    8,
+    4,
+    8,
+    3,
+    4,
+    4,
     5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5,
-    5
+    4
    ],
    "innate_skill_id": "SKL_002",
    "adult_length_m": 3.5,
@@ -1786,13 +2076,14 @@
    "hatch_seconds_common": 2700,
    "growth_seconds": {
     "juvenile": 7200,
-    "adult_after_juvenile": 43200
+    "adult_after_juvenile": 43200,
+    "adult_total": 50400
    },
    "work_stars": {
-    "build": 1,
-    "production": 1,
-    "cargo": 1,
-    "gather": 1
+    "build": 2,
+    "production": 2,
+    "cargo": 3,
+    "gather": 2
    },
    "source": "QST_010",
    "feature": "P1",
@@ -1807,7 +2098,16 @@
     "cargo",
     "gather"
    ],
-   "first_tutorial_hatch_seconds": null
+   "first_tutorial_hatch_seconds": null,
+   "founder_primary_affinity": 80,
+   "founder_secondary_elements": [],
+   "founder_biology": {
+    "hunger": 100,
+    "energy": 100,
+    "health": 100,
+    "age_seconds": 0
+   },
+   "basic_attack_id": "ATK_006"
   }
  ]
 }

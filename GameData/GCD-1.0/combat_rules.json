@@ -40,6 +40,18 @@
   ],
   "max_skill_known": 8,
   "max_skill_equipped": 5,
-  "source": "DIR.01,D24,D10; interval proposed"
+  "source": "DIR.01,D24,D10; interval proposed",
+  "cast_step_quantization": "ceil seconds * 10",
+  "friendly_fire": false,
+  "aoe_duplicate_target": false,
+  "max_chain_depth": 3,
+  "max_child_events_per_tick": 32,
+  "timeout": "loss_if_objective_incomplete",
+  "replay_speeds": [
+   1,
+   2,
+   4
+  ],
+  "allow_manual_commands": false
  }
 }

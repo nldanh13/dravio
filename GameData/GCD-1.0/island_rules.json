@@ -1,0 +1,21 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
+ "data": {
+  "layout_slots_unlock_hq": [
+   1,
+   1,
+   10,
+   18,
+   25
+  ],
+  "active_layout_count": 1,
+  "layout_switch_cooldown_seconds": 86400,
+  "obstacle_max_area_fraction": 0.03,
+  "temporary_storage_keeps_production": true,
+  "move_during_job_allowed": true,
+  "wall_allowed": false,
+  "source": "D03/D14-Detail"
+ }
+}

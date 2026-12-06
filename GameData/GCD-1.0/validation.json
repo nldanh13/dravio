@@ -17,9 +17,9 @@
    "hq_levels": 25,
    "buildings": 17,
    "building_levels": 376,
-   "specializations": 10,
+   "specializations": 16,
    "resources": 6,
-   "items": 86,
+   "items": 87,
    "equipment": 40,
    "recipes": 41,
    "enemies": 25,
@@ -28,12 +28,16 @@
    "achievements": 50,
    "decorations": 30,
    "world_locations": 20,
-   "reward_tables": 15,
+   "reward_tables": 16,
    "ui_screens": 13,
    "art_assets": 312,
    "audio_vfx": 24,
    "research": 49,
-   "tutorial_steps": 21
+   "tutorial_steps": 21,
+   "island_expansions": 5,
+   "obstacles": 5,
+   "roads": 5,
+   "basic_attacks": 6
   },
   "hq_base_timer_days": 180.91666666666666,
   "economy_sensitivity": [
@@ -170,7 +174,8 @@
    "210 forms including 30 EX; workload exceeds initial 60 estimate, needs production prioritization.",
    "Sources for 86 items now enumerated; some generic acquisition assumptions remain, e.g. gear recipes, achievement and reward mechanics; verify full drop/sink balance.",
    "HQ scheduler is a limited 15-minute step approximation of gold/wood/stone/crystal producer construction with 2/3/4 visits; no food, quests, PvE, buffs, research, builder support, free speedup or full job semantics. Actual HQ25 time may differ substantially.",
-   "No actual combat simulation, full economy simulation, Unity playtest or retention test. Static check PASS does not equal production readiness."
+   "No actual combat simulation, full economy simulation, Unity playtest or retention test. Static check PASS does not equal production readiness.",
+   "Completeness pass fixes specific inconsistencies and adds parameters; no full combat engine, whole economy simulation, completed UI, or player validation. P2–P4 still incomplete."
   ],
   "method": "in-memory JS checks on generated records",
   "additional_checks": [
@@ -720,6 +725,96 @@
     "hq_wait_hours_at_visits": 1128,
     "build_hours": 7818
    }
-  ]
+  ],
+  "completeness_pass": {
+   "checks": [
+    {
+     "pass": true,
+     "test": "founder potential budget <=40"
+    },
+    {
+     "pass": true,
+     "test": "founder work stars match genes"
+    },
+    {
+     "pass": true,
+     "test": "growth by size"
+    },
+    {
+     "pass": true,
+     "test": "16 specialization records"
+    },
+    {
+     "pass": true,
+     "test": "daily 5 choose 3"
+    },
+    {
+     "pass": true,
+     "test": "weekly 5 milestones"
+    },
+    {
+     "pass": true,
+     "test": "30k seeded inheritance potential tests"
+    },
+    {
+     "pass": true,
+     "test": "rarity approximate distribution"
+    },
+    {
+     "pass": true,
+     "test": "initial obstacle cells"
+    },
+    {
+     "pass": true,
+     "test": "60 skill timing and range fields"
+    },
+    {
+     "pass": true,
+     "test": "20 encounter team and timeout caps"
+    }
+   ],
+   "genetics_monte_carlo": {
+    "samples": 30000,
+    "seed": 122606,
+    "rarity_counts": [
+     21108,
+     6478,
+     1926,
+     417,
+     71
+    ],
+    "rarity_fractions": [
+     0.7036,
+     0.21593333333333334,
+     0.0642,
+     0.0139,
+     0.0023666666666666667
+    ],
+    "expected": [
+     0.7,
+     0.22,
+     0.065,
+     0.013,
+     0.002
+    ],
+    "budget_violations": 0,
+    "locus_min": 0,
+    "locus_max": 10,
+    "mean_potential_total": 38.6997,
+    "limits": "two Common parents with all 5 potential; not full breeding engine"
+   },
+   "new_catalogs": [
+    "biology_rules",
+    "genetics_rules",
+    "island_expansions",
+    "obstacles",
+    "roads",
+    "island_rules",
+    "builder_rules",
+    "basic_attacks"
+   ],
+   "source_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
+   "production_ready": false
+  }
  }
 }
