@@ -72,6 +72,22 @@
    {
     "name": "Regression cases unique and specified not run",
     "pass": true
+   },
+   {
+    "name": "Both profiles have equal HQ timers and separate cost schedules",
+    "pass": true
+   },
+   {
+    "name": "Release building levels use one step",
+    "pass": true
+   },
+   {
+    "name": "Experiment building levels use two steps above level 1",
+    "pass": true
+   },
+   {
+    "name": "All six simplified HQ simulations reach 25 without negative balances",
+    "pass": true
    }
   ],
   "scope": "Static checks, not live implementation",

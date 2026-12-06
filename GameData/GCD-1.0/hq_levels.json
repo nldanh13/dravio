@@ -15,7 +15,7 @@
      "crystal": 0
     },
     "seconds": 300,
-    "source": "NUMBERS_BASELINE"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 32,
    "grid_requires_completed_expansion": true
@@ -32,7 +32,7 @@
      "crystal": 0
     },
     "seconds": 600,
-    "source": "NUMBERS_BASELINE"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 32,
    "grid_requires_completed_expansion": true
@@ -49,7 +49,7 @@
      "crystal": 0
     },
     "seconds": 900,
-    "source": "NUMBERS_BASELINE"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 32,
    "grid_requires_completed_expansion": true
@@ -66,7 +66,7 @@
      "crystal": 0
     },
     "seconds": 1800,
-    "source": "NUMBERS_BASELINE"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 32,
    "grid_requires_completed_expansion": true
@@ -83,7 +83,7 @@
      "crystal": 0
     },
     "seconds": 3600,
-    "source": "NUMBERS_BASELINE"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 40,
    "grid_requires_completed_expansion": true
@@ -100,7 +100,7 @@
      "crystal": 0
     },
     "seconds": 7200,
-    "source": "NUMBERS_BASELINE"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 40,
    "grid_requires_completed_expansion": true
@@ -117,7 +117,7 @@
      "crystal": 0
     },
     "seconds": 14400,
-    "source": "NUMBERS_BASELINE"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 40,
    "grid_requires_completed_expansion": true
@@ -134,7 +134,7 @@
      "crystal": 0
     },
     "seconds": 21600,
-    "source": "NUMBERS_BASELINE"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 40,
    "grid_requires_completed_expansion": true
@@ -151,7 +151,7 @@
      "crystal": 0
     },
     "seconds": 28800,
-    "source": "NUMBERS_BASELINE"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 40,
    "grid_requires_completed_expansion": true
@@ -168,7 +168,7 @@
      "crystal": 97
     },
     "seconds": 86400,
-    "source": "NUMBERS_BASELINE"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 48,
    "grid_requires_completed_expansion": true
@@ -185,7 +185,7 @@
      "crystal": 128
     },
     "seconds": 172800,
-    "source": "NUMBERS_BASELINE"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 48,
    "grid_requires_completed_expansion": true
@@ -202,7 +202,7 @@
      "crystal": 293
     },
     "seconds": 259200,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 48,
    "grid_requires_completed_expansion": true
@@ -219,7 +219,7 @@
      "crystal": 692
     },
     "seconds": 345600,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 48,
    "grid_requires_completed_expansion": true
@@ -236,7 +236,7 @@
      "crystal": 1360
     },
     "seconds": 432000,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 48,
    "grid_requires_completed_expansion": true
@@ -253,7 +253,7 @@
      "crystal": 1930
     },
     "seconds": 518400,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 48,
    "grid_requires_completed_expansion": true
@@ -270,7 +270,7 @@
      "crystal": 2650
     },
     "seconds": 604800,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 48,
    "grid_requires_completed_expansion": true
@@ -287,7 +287,7 @@
      "crystal": 3580
     },
     "seconds": 691200,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 48,
    "grid_requires_completed_expansion": true
@@ -304,7 +304,7 @@
      "crystal": 14800
     },
     "seconds": 1209600,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 56,
    "grid_requires_completed_expansion": true
@@ -321,7 +321,7 @@
      "crystal": 19900
     },
     "seconds": 1382400,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 56,
    "grid_requires_completed_expansion": true
@@ -338,7 +338,7 @@
      "crystal": 26500
     },
     "seconds": 1555200,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 56,
    "grid_requires_completed_expansion": true
@@ -355,7 +355,7 @@
      "crystal": 34700
     },
     "seconds": 1728000,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 56,
    "grid_requires_completed_expansion": true
@@ -372,7 +372,7 @@
      "crystal": 45000
     },
     "seconds": 1900800,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 56,
    "grid_requires_completed_expansion": true
@@ -389,7 +389,7 @@
      "crystal": 58000
     },
     "seconds": 2073600,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 56,
    "grid_requires_completed_expansion": true
@@ -406,7 +406,7 @@
      "crystal": 85500
     },
     "seconds": 2592000,
-    "source": "DIR.10 proposal materialized in baseline"
+    "source": "D24 baseline + DIR10 hypothesis"
    },
    "max_unlock_grid": 56,
    "grid_requires_completed_expansion": true

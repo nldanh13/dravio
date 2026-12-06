@@ -9,7 +9,7 @@ Người dùng đồng ý giải quyết theo đề xuất. Bản này chốt c�
 | CA03 | Huyết thống E3 | LINEAGE_E3: tổ tiên E2 trong 2 thế hệ tại lúc tạo trứng hoặc GEN_ANCIENT | Sửa baseline |
 | CA04 | E2 khóa nguyên tố | Giữ nguyên primary và secondary thực tế của rồng, bỏ lock theo loài | Sửa baseline |
 | CA05 | Gate đường gear | Gate cao nhất của nguồn/đầu ra, server kiểm tra từng đầu ra | Sửa baseline |
-| CA06 | DIR09–12 | release_candidate false, experiment_round2 true; thiếu bảng release không được deploy | Sửa cấu hình, bảng release chưa chốt |
+| CA06 | DIR09–12 | release_candidate false, experiment_round2 true; bảng release riêng một bậc/giá D24, cả hai không được deploy | Sửa cấu hình và bảng baseline; chưa cân bằng |
 | CA07 | 49/50 nút research | Tách gỗ/đá, giữ ID cũ cho gỗ; thêm hai nút D04 hàng chờ; tổng 52, 12/10/12/9/9 | Sửa baseline |
 | CA08 | Hàng chờ | 2 cơ bản + 3 node II/IV/V, max5, P2 tắt thì 2 | Sửa baseline |
 | CA09 | Thưởng tuần trùng | Bỏ reward tổng, chỉ 5 milestone, 5 sách một lần/tuần; key theo UID/tuần/mốc | Sửa baseline |
@@ -24,7 +24,9 @@ Người dùng đồng ý giải quyết theo đề xuất. Bản này chốt c�
 - EX tinh luyện không phải hình thái thứ 211; một lần thành công, không thêm bonus hình thái, rarity giữ khi hoàn nguyên, không tái nhận tăng rarity. GEN_ANCIENT là gen phi nguyên tố: xác suất đột biến 0,5% nếu bố/mẹ từng đạt E2; kế thừa 50% theo bố/mẹ mang gen. Đây là đề xuất mới cần playtest; không truyền hình thái.
 - Sách F2P: 7 ngày + 5 mốc tuần + 3 từ entitlement thắng PvE có thưởng 3 lần/tuần = 15 nếu hoàn thành; thưởng PvE mới độc lập với milestone tuần, không được claim hai lần.
 - Hai nút hàng chờ mới và giá, điều kiện EX refinement, gen cổ, việc đóng gate nâng rarity P1 là lựa chọn cụ thể của trợ lý dựa trên luật; chưa đo với người chơi.
-- 17 kiểm tra tĩnh PASS lúc tạo dữ liệu, 33 acceptance cases chỉ đặc tả. Chạy lại script và integration trước release. Kết quả không xác nhận RLS/idempotency thực tế.
-- Vẫn còn: bảng release HQ/build không dùng DIR09/10, mô phỏng economy đa hoạt động, combat 10Hz, nhiều thế hệ có phả hệ/đột biến, đo người chơi. Không coi các vấn đề cân bằng là đã giải quyết. Không triển khai Unity/Supabase.
+- 21 kiểm tra tĩnh và scheduler PASS lúc tạo dữ liệu, 33 acceptance cases chỉ đặc tả. Chạy lại script và integration trước release. Kết quả không xác nhận RLS/idempotency thực tế.
+- Vẫn còn: phê duyệt bảng release HQ/build sau playtest, mô phỏng economy đa hoạt động, combat 10Hz, nhiều thế hệ có phả hệ/đột biến, đo người chơi. Không coi các vấn đề cân bằng là đã giải quyết. Không triển khai Unity/Supabase.
 
 [JSON checks](../../GameData/GCD-1.0/consistency_checks.json) · [Release profiles](../../GameData/GCD-1.0/release_profiles.json) · [Regression cases](../../GameData/GCD-1.0/acceptance_cases.json).
+
+Đã tạo bảng riêng và chạy 6 kịch bản: [PROFILE-COMPARISON-1.3](../GBD-1.0/PROFILE-COMPARISON-1.3.md). Không dùng kết quả giới hạn để khóa cân bằng.

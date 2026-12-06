@@ -16,7 +16,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_003_01",
@@ -34,7 +34,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_003_02",
@@ -43,8 +43,8 @@
    "min_hq": 2,
    "steps": 2,
    "cost_each_step": {
-    "gold": 108,
-    "food": 108
+    "gold": 109,
+    "food": 109
    },
    "seconds_each_step": 150,
    "rate_per_hour": 0,
@@ -52,7 +52,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_03",
@@ -61,8 +61,8 @@
    "min_hq": 3,
    "steps": 2,
    "cost_each_step": {
-    "gold": 143,
-    "food": 143
+    "gold": 144,
+    "food": 144
    },
    "seconds_each_step": 188,
    "rate_per_hour": 0,
@@ -70,7 +70,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_04",
@@ -79,8 +79,8 @@
    "min_hq": 4,
    "steps": 2,
    "cost_each_step": {
-    "gold": 189,
-    "food": 189
+    "gold": 190,
+    "food": 190
    },
    "seconds_each_step": 235,
    "rate_per_hour": 0,
@@ -88,7 +88,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_05",
@@ -106,7 +106,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_06",
@@ -115,8 +115,8 @@
    "min_hq": 6,
    "steps": 2,
    "cost_each_step": {
-    "gold": 330,
-    "food": 330
+    "gold": 331,
+    "food": 331
    },
    "seconds_each_step": 576,
    "rate_per_hour": 0,
@@ -124,7 +124,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_07",
@@ -142,7 +142,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_08",
@@ -160,7 +160,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_09",
@@ -178,7 +178,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_10",
@@ -187,8 +187,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1003,
-    "food": 1003
+    "gold": 1000,
+    "food": 1000
    },
    "seconds_each_step": 6912,
    "rate_per_hour": 0,
@@ -196,7 +196,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_11",
@@ -205,8 +205,8 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1324,
-    "food": 1324
+    "gold": 1320,
+    "food": 1320
    },
    "seconds_each_step": 13824,
    "rate_per_hour": 0,
@@ -214,7 +214,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_12",
@@ -223,8 +223,8 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1748,
-    "food": 1748
+    "gold": 1750,
+    "food": 1750
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 0,
@@ -232,7 +232,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_13",
@@ -241,8 +241,8 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2308,
-    "food": 2308
+    "gold": 2310,
+    "food": 2310
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 0,
@@ -250,7 +250,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_14",
@@ -259,8 +259,8 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "gold": 3047,
-    "food": 3047
+    "gold": 3050,
+    "food": 3050
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 0,
@@ -268,7 +268,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_15",
@@ -277,8 +277,8 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "gold": 4022,
-    "food": 4022
+    "gold": 4020,
+    "food": 4020
    },
    "seconds_each_step": 41472,
    "rate_per_hour": 0,
@@ -286,7 +286,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_16",
@@ -295,8 +295,8 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "gold": 5309,
-    "food": 5309
+    "gold": 5310,
+    "food": 5310
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 0,
@@ -304,7 +304,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_17",
@@ -313,8 +313,8 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "gold": 7008,
-    "food": 7008
+    "gold": 7010,
+    "food": 7010
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 0,
@@ -322,7 +322,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_18",
@@ -331,8 +331,8 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 9251,
-    "food": 9251
+    "gold": 9250,
+    "food": 9250
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 0,
@@ -340,7 +340,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_19",
@@ -349,8 +349,8 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 12211,
-    "food": 12211
+    "gold": 12200,
+    "food": 12200
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 0,
@@ -358,7 +358,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_20",
@@ -367,8 +367,8 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 16119,
-    "food": 16119
+    "gold": 16100,
+    "food": 16100
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 0,
@@ -376,7 +376,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_21",
@@ -385,8 +385,8 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 21278,
-    "food": 21278
+    "gold": 21300,
+    "food": 21300
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 0,
@@ -394,7 +394,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_22",
@@ -403,8 +403,8 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 28087,
-    "food": 28087
+    "gold": 28100,
+    "food": 28100
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 0,
@@ -412,7 +412,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_23",
@@ -421,8 +421,8 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 37074,
-    "food": 37074
+    "gold": 37100,
+    "food": 37100
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 0,
@@ -430,7 +430,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_24",
@@ -439,8 +439,8 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 48938,
-    "food": 48938
+    "gold": 48900,
+    "food": 48900
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -448,7 +448,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_003_25",
@@ -457,8 +457,8 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 64599,
-    "food": 64599
+    "gold": 64600,
+    "food": 64600
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -466,7 +466,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_01",
@@ -483,7 +483,7 @@
    "capacity": 1440,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_004_02",
@@ -500,7 +500,7 @@
    "capacity": 1780,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_03",
@@ -509,7 +509,7 @@
    "min_hq": 3,
    "steps": 2,
    "cost_each_step": {
-    "gold": 191
+    "gold": 192
    },
    "seconds_each_step": 188,
    "rate_per_hour": 250,
@@ -517,7 +517,7 @@
    "capacity": 2200,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_04",
@@ -526,7 +526,7 @@
    "min_hq": 4,
    "steps": 2,
    "cost_each_step": {
-    "gold": 252
+    "gold": 253
    },
    "seconds_each_step": 235,
    "rate_per_hour": 295,
@@ -534,7 +534,7 @@
    "capacity": 2714,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_05",
@@ -543,7 +543,7 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 333
+    "gold": 334
    },
    "seconds_each_step": 293,
    "rate_per_hour": 348,
@@ -551,7 +551,7 @@
    "capacity": 3340,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_06",
@@ -560,7 +560,7 @@
    "min_hq": 6,
    "steps": 2,
    "cost_each_step": {
-    "gold": 440
+    "gold": 441
    },
    "seconds_each_step": 576,
    "rate_per_hour": 411,
@@ -568,7 +568,7 @@
    "capacity": 4110,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_07",
@@ -577,7 +577,7 @@
    "min_hq": 7,
    "steps": 2,
    "cost_each_step": {
-    "gold": 581
+    "gold": 582
    },
    "seconds_each_step": 1152,
    "rate_per_hour": 485,
@@ -585,7 +585,7 @@
    "capacity": 5044,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_08",
@@ -602,7 +602,7 @@
    "capacity": 6188,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_09",
@@ -611,7 +611,7 @@
    "min_hq": 9,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1013
+    "gold": 1010
    },
    "seconds_each_step": 2304,
    "rate_per_hour": 676,
@@ -619,7 +619,7 @@
    "capacity": 7571,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_10",
@@ -628,7 +628,7 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1338
+    "gold": 1340
    },
    "seconds_each_step": 6912,
    "rate_per_hour": 798,
@@ -636,7 +636,7 @@
    "capacity": 9256,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_11",
@@ -645,7 +645,7 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1766
+    "gold": 1770
    },
    "seconds_each_step": 13824,
    "rate_per_hour": 942,
@@ -653,7 +653,7 @@
    "capacity": 11304,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_12",
@@ -662,7 +662,7 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2331
+    "gold": 2330
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 1111,
@@ -670,7 +670,7 @@
    "capacity": 13776,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_13",
@@ -679,7 +679,7 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "gold": 3078
+    "gold": 3080
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 1311,
@@ -687,7 +687,7 @@
    "capacity": 16780,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_14",
@@ -696,7 +696,7 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "gold": 4063
+    "gold": 4060
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 1547,
@@ -704,7 +704,7 @@
    "capacity": 20420,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_15",
@@ -713,7 +713,7 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "gold": 5363
+    "gold": 5360
    },
    "seconds_each_step": 41472,
    "rate_per_hour": 1826,
@@ -721,7 +721,7 @@
    "capacity": 24833,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_16",
@@ -730,7 +730,7 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "gold": 7079
+    "gold": 7080
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 2155,
@@ -738,7 +738,7 @@
    "capacity": 30170,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_17",
@@ -747,7 +747,7 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "gold": 9344
+    "gold": 9340
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 2543,
@@ -755,7 +755,7 @@
    "capacity": 36619,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_18",
@@ -764,7 +764,7 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 12335
+    "gold": 12300
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 3001,
@@ -772,7 +772,7 @@
    "capacity": 44414,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_19",
@@ -781,7 +781,7 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 16282
+    "gold": 16300
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 3541,
@@ -789,7 +789,7 @@
    "capacity": 53823,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_20",
@@ -798,7 +798,7 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 21493
+    "gold": 21500
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 4178,
@@ -806,7 +806,7 @@
    "capacity": 65176,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_21",
@@ -815,7 +815,7 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 28370
+    "gold": 28400
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 4930,
@@ -823,7 +823,7 @@
    "capacity": 78880,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_22",
@@ -832,7 +832,7 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 37449
+    "gold": 37400
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 5818,
@@ -840,7 +840,7 @@
    "capacity": 95415,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_23",
@@ -849,7 +849,7 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 49433
+    "gold": 49400
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 6865,
@@ -857,7 +857,7 @@
    "capacity": 115332,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_24",
@@ -866,7 +866,7 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 65251
+    "gold": 65300
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 8101,
@@ -874,7 +874,7 @@
    "capacity": 139337,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_004_25",
@@ -883,7 +883,7 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 86132
+    "gold": 86100
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 9559,
@@ -891,7 +891,7 @@
    "capacity": 168238,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_01",
@@ -908,7 +908,7 @@
    "capacity": 800,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_005_02",
@@ -917,7 +917,7 @@
    "min_hq": 2,
    "steps": 2,
    "cost_each_step": {
-    "gold": 108
+    "gold": 109
    },
    "seconds_each_step": 150,
    "rate_per_hour": 118,
@@ -925,7 +925,7 @@
    "capacity": 991,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_03",
@@ -934,7 +934,7 @@
    "min_hq": 3,
    "steps": 2,
    "cost_each_step": {
-    "gold": 143
+    "gold": 144
    },
    "seconds_each_step": 188,
    "rate_per_hour": 139,
@@ -942,7 +942,7 @@
    "capacity": 1223,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_04",
@@ -951,7 +951,7 @@
    "min_hq": 4,
    "steps": 2,
    "cost_each_step": {
-    "gold": 189
+    "gold": 190
    },
    "seconds_each_step": 235,
    "rate_per_hour": 164,
@@ -959,7 +959,7 @@
    "capacity": 1508,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_05",
@@ -976,7 +976,7 @@
    "capacity": 1852,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_06",
@@ -985,7 +985,7 @@
    "min_hq": 6,
    "steps": 2,
    "cost_each_step": {
-    "gold": 330
+    "gold": 331
    },
    "seconds_each_step": 576,
    "rate_per_hour": 228,
@@ -993,7 +993,7 @@
    "capacity": 2280,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_07",
@@ -1010,7 +1010,7 @@
    "capacity": 2797,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_08",
@@ -1027,7 +1027,7 @@
    "capacity": 3434,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_09",
@@ -1044,7 +1044,7 @@
    "capacity": 4200,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_10",
@@ -1053,7 +1053,7 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1003
+    "gold": 1000
    },
    "seconds_each_step": 6912,
    "rate_per_hour": 443,
@@ -1061,7 +1061,7 @@
    "capacity": 5138,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_11",
@@ -1070,7 +1070,7 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1324
+    "gold": 1320
    },
    "seconds_each_step": 13824,
    "rate_per_hour": 523,
@@ -1078,7 +1078,7 @@
    "capacity": 6276,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_12",
@@ -1087,7 +1087,7 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1748
+    "gold": 1750
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 617,
@@ -1095,7 +1095,7 @@
    "capacity": 7650,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_13",
@@ -1104,7 +1104,7 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2308
+    "gold": 2310
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 728,
@@ -1112,7 +1112,7 @@
    "capacity": 9318,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_14",
@@ -1121,7 +1121,7 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "gold": 3047
+    "gold": 3050
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 859,
@@ -1129,7 +1129,7 @@
    "capacity": 11338,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_15",
@@ -1138,7 +1138,7 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "gold": 4022
+    "gold": 4020
    },
    "seconds_each_step": 41472,
    "rate_per_hour": 1014,
@@ -1146,7 +1146,7 @@
    "capacity": 13790,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_16",
@@ -1155,7 +1155,7 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "gold": 5309
+    "gold": 5310
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 1197,
@@ -1163,7 +1163,7 @@
    "capacity": 16758,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_17",
@@ -1172,7 +1172,7 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "gold": 7008
+    "gold": 7010
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 1412,
@@ -1180,7 +1180,7 @@
    "capacity": 20332,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_18",
@@ -1189,7 +1189,7 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 9251
+    "gold": 9250
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 1667,
@@ -1197,7 +1197,7 @@
    "capacity": 24671,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_19",
@@ -1206,7 +1206,7 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 12211
+    "gold": 12200
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 1967,
@@ -1214,7 +1214,7 @@
    "capacity": 29898,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_20",
@@ -1223,7 +1223,7 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 16119
+    "gold": 16100
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 2321,
@@ -1231,7 +1231,7 @@
    "capacity": 36207,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_21",
@@ -1240,7 +1240,7 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 21278
+    "gold": 21300
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 2739,
@@ -1248,7 +1248,7 @@
    "capacity": 43824,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_22",
@@ -1257,7 +1257,7 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 28087
+    "gold": 28100
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 3232,
@@ -1265,7 +1265,7 @@
    "capacity": 53004,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_23",
@@ -1274,7 +1274,7 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 37074
+    "gold": 37100
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 3814,
@@ -1282,7 +1282,7 @@
    "capacity": 64075,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_24",
@@ -1291,7 +1291,7 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 48938
+    "gold": 48900
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 4500,
@@ -1299,7 +1299,7 @@
    "capacity": 77400,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_005_25",
@@ -1308,7 +1308,7 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 64599
+    "gold": 64600
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 5310,
@@ -1316,7 +1316,7 @@
    "capacity": 93456,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_01",
@@ -1334,7 +1334,7 @@
    "capacity": 640,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_006_02",
@@ -1343,7 +1343,7 @@
    "min_hq": 2,
    "steps": 2,
    "cost_each_step": {
-    "gold": 130,
+    "gold": 131,
     "wood": 36
    },
    "seconds_each_step": 150,
@@ -1352,7 +1352,7 @@
    "capacity": 789,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_03",
@@ -1362,7 +1362,7 @@
    "steps": 2,
    "cost_each_step": {
     "gold": 172,
-    "wood": 47
+    "wood": 48
    },
    "seconds_each_step": 188,
    "rate_per_hour": 111,
@@ -1370,7 +1370,7 @@
    "capacity": 976,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_04",
@@ -1379,7 +1379,7 @@
    "min_hq": 4,
    "steps": 2,
    "cost_each_step": {
-    "gold": 227,
+    "gold": 228,
     "wood": 63
    },
    "seconds_each_step": 235,
@@ -1388,7 +1388,7 @@
    "capacity": 1205,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_05",
@@ -1397,7 +1397,7 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 300,
+    "gold": 301,
     "wood": 83
    },
    "seconds_each_step": 293,
@@ -1406,7 +1406,7 @@
    "capacity": 1488,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_06",
@@ -1415,7 +1415,7 @@
    "min_hq": 6,
    "steps": 2,
    "cost_each_step": {
-    "gold": 396,
+    "gold": 397,
     "wood": 110
    },
    "seconds_each_step": 576,
@@ -1424,7 +1424,7 @@
    "capacity": 1830,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_07",
@@ -1433,7 +1433,7 @@
    "min_hq": 7,
    "steps": 2,
    "cost_each_step": {
-    "gold": 523,
+    "gold": 524,
     "wood": 145
    },
    "seconds_each_step": 1152,
@@ -1442,7 +1442,7 @@
    "capacity": 2236,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_08",
@@ -1460,7 +1460,7 @@
    "capacity": 2743,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_09",
@@ -1478,7 +1478,7 @@
    "capacity": 3360,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_10",
@@ -1487,8 +1487,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1204,
-    "wood": 334
+    "gold": 1200,
+    "wood": 335
    },
    "seconds_each_step": 6912,
    "rate_per_hour": 354,
@@ -1496,7 +1496,7 @@
    "capacity": 4106,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_11",
@@ -1505,8 +1505,8 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1589,
-    "wood": 441
+    "gold": 1590,
+    "wood": 442
    },
    "seconds_each_step": 13824,
    "rate_per_hour": 418,
@@ -1514,7 +1514,7 @@
    "capacity": 5016,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_12",
@@ -1523,8 +1523,8 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2098,
-    "wood": 582
+    "gold": 2100,
+    "wood": 583
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 494,
@@ -1532,7 +1532,7 @@
    "capacity": 6125,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_13",
@@ -1542,7 +1542,7 @@
    "steps": 2,
    "cost_each_step": {
     "gold": 2770,
-    "wood": 769
+    "wood": 770
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 583,
@@ -1550,7 +1550,7 @@
    "capacity": 7462,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_14",
@@ -1559,8 +1559,8 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "gold": 3656,
-    "wood": 1015
+    "gold": 3660,
+    "wood": 1020
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 687,
@@ -1568,7 +1568,7 @@
    "capacity": 9068,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_15",
@@ -1577,7 +1577,7 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "gold": 4826,
+    "gold": 4830,
     "wood": 1340
    },
    "seconds_each_step": 41472,
@@ -1586,7 +1586,7 @@
    "capacity": 11029,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_16",
@@ -1595,8 +1595,8 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "gold": 6371,
-    "wood": 1769
+    "gold": 6370,
+    "wood": 1770
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 957,
@@ -1604,7 +1604,7 @@
    "capacity": 13398,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_17",
@@ -1614,7 +1614,7 @@
    "steps": 2,
    "cost_each_step": {
     "gold": 8410,
-    "wood": 2336
+    "wood": 2340
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 1130,
@@ -1622,7 +1622,7 @@
    "capacity": 16272,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_18",
@@ -1631,8 +1631,8 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 11101,
-    "wood": 3083
+    "gold": 11100,
+    "wood": 3080
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 1333,
@@ -1640,7 +1640,7 @@
    "capacity": 19728,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_19",
@@ -1649,7 +1649,7 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 14654,
+    "gold": 14700,
     "wood": 4070
    },
    "seconds_each_step": 110592,
@@ -1658,7 +1658,7 @@
    "capacity": 23909,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_20",
@@ -1667,8 +1667,8 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 19343,
-    "wood": 5373
+    "gold": 19300,
+    "wood": 5370
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 1857,
@@ -1676,7 +1676,7 @@
    "capacity": 28969,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_21",
@@ -1685,8 +1685,8 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 25533,
-    "wood": 7092
+    "gold": 25500,
+    "wood": 7090
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 2191,
@@ -1694,7 +1694,7 @@
    "capacity": 35056,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_22",
@@ -1703,8 +1703,8 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 33704,
-    "wood": 9362
+    "gold": 33700,
+    "wood": 9360
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 2585,
@@ -1712,7 +1712,7 @@
    "capacity": 42393,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_23",
@@ -1721,8 +1721,8 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 44489,
-    "wood": 12358
+    "gold": 44500,
+    "wood": 12400
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 3051,
@@ -1730,7 +1730,7 @@
    "capacity": 51256,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_24",
@@ -1739,8 +1739,8 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 58726,
-    "wood": 16312
+    "gold": 58700,
+    "wood": 16300
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 3600,
@@ -1748,7 +1748,7 @@
    "capacity": 61920,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_006_25",
@@ -1757,8 +1757,8 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 77519,
-    "wood": 21533
+    "gold": 77500,
+    "wood": 21500
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 4248,
@@ -1766,7 +1766,7 @@
    "capacity": 74764,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_01",
@@ -1784,7 +1784,7 @@
    "capacity": 960,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_007_02",
@@ -1793,8 +1793,8 @@
    "min_hq": 2,
    "steps": 2,
    "cost_each_step": {
-    "wood": 72,
-    "stone": 72
+    "wood": 73,
+    "stone": 73
    },
    "seconds_each_step": 150,
    "rate_per_hour": 141,
@@ -1802,7 +1802,7 @@
    "capacity": 1184,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_03",
@@ -1811,8 +1811,8 @@
    "min_hq": 3,
    "steps": 2,
    "cost_each_step": {
-    "wood": 95,
-    "stone": 95
+    "wood": 96,
+    "stone": 96
    },
    "seconds_each_step": 188,
    "rate_per_hour": 167,
@@ -1820,7 +1820,7 @@
    "capacity": 1469,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_04",
@@ -1838,7 +1838,7 @@
    "capacity": 1812,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_05",
@@ -1847,8 +1847,8 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "wood": 166,
-    "stone": 166
+    "wood": 167,
+    "stone": 167
    },
    "seconds_each_step": 293,
    "rate_per_hour": 232,
@@ -1856,7 +1856,7 @@
    "capacity": 2227,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_06",
@@ -1874,7 +1874,7 @@
    "capacity": 2740,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_07",
@@ -1883,8 +1883,8 @@
    "min_hq": 7,
    "steps": 2,
    "cost_each_step": {
-    "wood": 290,
-    "stone": 290
+    "wood": 291,
+    "stone": 291
    },
    "seconds_each_step": 1152,
    "rate_per_hour": 323,
@@ -1892,7 +1892,7 @@
    "capacity": 3359,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_08",
@@ -1910,7 +1910,7 @@
    "capacity": 4125,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_09",
@@ -1919,8 +1919,8 @@
    "min_hq": 9,
    "steps": 2,
    "cost_each_step": {
-    "wood": 506,
-    "stone": 506
+    "wood": 507,
+    "stone": 507
    },
    "seconds_each_step": 2304,
    "rate_per_hour": 451,
@@ -1928,7 +1928,7 @@
    "capacity": 5051,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_10",
@@ -1946,7 +1946,7 @@
    "capacity": 6171,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_11",
@@ -1964,7 +1964,7 @@
    "capacity": 7536,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_12",
@@ -1973,8 +1973,8 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "wood": 1165,
-    "stone": 1165
+    "wood": 1170,
+    "stone": 1170
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 741,
@@ -1982,7 +1982,7 @@
    "capacity": 9188,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_13",
@@ -1991,8 +1991,8 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "wood": 1539,
-    "stone": 1539
+    "wood": 1540,
+    "stone": 1540
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 874,
@@ -2000,7 +2000,7 @@
    "capacity": 11187,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_14",
@@ -2009,8 +2009,8 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "wood": 2031,
-    "stone": 2031
+    "wood": 2030,
+    "stone": 2030
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 1031,
@@ -2018,7 +2018,7 @@
    "capacity": 13609,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_15",
@@ -2027,8 +2027,8 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "wood": 2681,
-    "stone": 2681
+    "wood": 2680,
+    "stone": 2680
    },
    "seconds_each_step": 41472,
    "rate_per_hour": 1217,
@@ -2036,7 +2036,7 @@
    "capacity": 16551,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_16",
@@ -2045,8 +2045,8 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "wood": 3539,
-    "stone": 3539
+    "wood": 3540,
+    "stone": 3540
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 1436,
@@ -2054,7 +2054,7 @@
    "capacity": 20104,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_17",
@@ -2063,8 +2063,8 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "wood": 4672,
-    "stone": 4672
+    "wood": 4670,
+    "stone": 4670
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 1695,
@@ -2072,7 +2072,7 @@
    "capacity": 24408,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_18",
@@ -2081,8 +2081,8 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "wood": 6167,
-    "stone": 6167
+    "wood": 6170,
+    "stone": 6170
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 2000,
@@ -2090,7 +2090,7 @@
    "capacity": 29600,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_19",
@@ -2099,8 +2099,8 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "wood": 8141,
-    "stone": 8141
+    "wood": 8140,
+    "stone": 8140
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 2360,
@@ -2108,7 +2108,7 @@
    "capacity": 35872,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_20",
@@ -2117,8 +2117,8 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "wood": 10746,
-    "stone": 10746
+    "wood": 10700,
+    "stone": 10700
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 2785,
@@ -2126,7 +2126,7 @@
    "capacity": 43446,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_21",
@@ -2135,8 +2135,8 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "wood": 14185,
-    "stone": 14185
+    "wood": 14200,
+    "stone": 14200
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 3287,
@@ -2144,7 +2144,7 @@
    "capacity": 52592,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_22",
@@ -2153,8 +2153,8 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "wood": 18724,
-    "stone": 18724
+    "wood": 18700,
+    "stone": 18700
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 3878,
@@ -2162,7 +2162,7 @@
    "capacity": 63599,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_23",
@@ -2171,8 +2171,8 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "wood": 24716,
-    "stone": 24716
+    "wood": 24700,
+    "stone": 24700
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 4577,
@@ -2180,7 +2180,7 @@
    "capacity": 76893,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_24",
@@ -2189,8 +2189,8 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "wood": 32625,
-    "stone": 32625
+    "wood": 32600,
+    "stone": 32600
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 5400,
@@ -2198,7 +2198,7 @@
    "capacity": 92880,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_007_25",
@@ -2207,8 +2207,8 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "wood": 43066,
-    "stone": 43066
+    "wood": 43100,
+    "stone": 43100
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 6373,
@@ -2216,7 +2216,7 @@
    "capacity": 112164,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_01",
@@ -2234,7 +2234,7 @@
    "capacity": 0,
    "protection_each_resource": 1000,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_008_02",
@@ -2244,7 +2244,7 @@
    "steps": 2,
    "cost_each_step": {
     "wood": 145,
-    "stone": 108
+    "stone": 109
    },
    "seconds_each_step": 225,
    "rate_per_hour": 0,
@@ -2252,7 +2252,7 @@
    "capacity": 0,
    "protection_each_resource": 1350,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_03",
@@ -2261,8 +2261,8 @@
    "min_hq": 3,
    "steps": 2,
    "cost_each_step": {
-    "wood": 191,
-    "stone": 143
+    "wood": 192,
+    "stone": 144
    },
    "seconds_each_step": 282,
    "rate_per_hour": 0,
@@ -2270,7 +2270,7 @@
    "capacity": 0,
    "protection_each_resource": 1822,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_04",
@@ -2279,8 +2279,8 @@
    "min_hq": 4,
    "steps": 2,
    "cost_each_step": {
-    "wood": 252,
-    "stone": 189
+    "wood": 253,
+    "stone": 190
    },
    "seconds_each_step": 352,
    "rate_per_hour": 0,
@@ -2288,7 +2288,7 @@
    "capacity": 0,
    "protection_each_resource": 2460,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_05",
@@ -2297,7 +2297,7 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "wood": 333,
+    "wood": 334,
     "stone": 250
    },
    "seconds_each_step": 440,
@@ -2306,7 +2306,7 @@
    "capacity": 0,
    "protection_each_resource": 3321,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_06",
@@ -2315,8 +2315,8 @@
    "min_hq": 6,
    "steps": 2,
    "cost_each_step": {
-    "wood": 440,
-    "stone": 330
+    "wood": 441,
+    "stone": 331
    },
    "seconds_each_step": 576,
    "rate_per_hour": 0,
@@ -2324,7 +2324,7 @@
    "capacity": 0,
    "protection_each_resource": 4484,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_07",
@@ -2333,7 +2333,7 @@
    "min_hq": 7,
    "steps": 2,
    "cost_each_step": {
-    "wood": 581,
+    "wood": 582,
     "stone": 436
    },
    "seconds_each_step": 1152,
@@ -2342,7 +2342,7 @@
    "capacity": 0,
    "protection_each_resource": 6053,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_08",
@@ -2360,7 +2360,7 @@
    "capacity": 0,
    "protection_each_resource": 8172,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_09",
@@ -2369,7 +2369,7 @@
    "min_hq": 9,
    "steps": 2,
    "cost_each_step": {
-    "wood": 1013,
+    "wood": 1010,
     "stone": 760
    },
    "seconds_each_step": 2304,
@@ -2378,7 +2378,7 @@
    "capacity": 0,
    "protection_each_resource": 11032,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_10",
@@ -2387,8 +2387,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "wood": 1338,
-    "stone": 1003
+    "wood": 1340,
+    "stone": 1000
    },
    "seconds_each_step": 6912,
    "rate_per_hour": 0,
@@ -2396,7 +2396,7 @@
    "capacity": 0,
    "protection_each_resource": 14893,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_11",
@@ -2405,8 +2405,8 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "wood": 1766,
-    "stone": 1324
+    "wood": 1770,
+    "stone": 1320
    },
    "seconds_each_step": 13824,
    "rate_per_hour": 0,
@@ -2414,7 +2414,7 @@
    "capacity": 0,
    "protection_each_resource": 20106,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_12",
@@ -2423,8 +2423,8 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "wood": 2331,
-    "stone": 1748
+    "wood": 2330,
+    "stone": 1750
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 0,
@@ -2432,7 +2432,7 @@
    "capacity": 0,
    "protection_each_resource": 27143,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_13",
@@ -2441,8 +2441,8 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "wood": 3078,
-    "stone": 2308
+    "wood": 3080,
+    "stone": 2310
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 0,
@@ -2450,7 +2450,7 @@
    "capacity": 0,
    "protection_each_resource": 36644,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_14",
@@ -2459,8 +2459,8 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "wood": 4063,
-    "stone": 3047
+    "wood": 4060,
+    "stone": 3050
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 0,
@@ -2468,7 +2468,7 @@
    "capacity": 0,
    "protection_each_resource": 49469,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_15",
@@ -2477,8 +2477,8 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "wood": 5363,
-    "stone": 4022
+    "wood": 5360,
+    "stone": 4020
    },
    "seconds_each_step": 41472,
    "rate_per_hour": 0,
@@ -2486,7 +2486,7 @@
    "capacity": 0,
    "protection_each_resource": 66784,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_16",
@@ -2495,8 +2495,8 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "wood": 7079,
-    "stone": 5309
+    "wood": 7080,
+    "stone": 5310
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 0,
@@ -2504,7 +2504,7 @@
    "capacity": 0,
    "protection_each_resource": 90158,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_17",
@@ -2513,8 +2513,8 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "wood": 9344,
-    "stone": 7008
+    "wood": 9340,
+    "stone": 7010
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 0,
@@ -2522,7 +2522,7 @@
    "capacity": 0,
    "protection_each_resource": 121713,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_18",
@@ -2531,8 +2531,8 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "wood": 12335,
-    "stone": 9251
+    "wood": 12300,
+    "stone": 9250
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 0,
@@ -2540,7 +2540,7 @@
    "capacity": 0,
    "protection_each_resource": 164313,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_19",
@@ -2549,8 +2549,8 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "wood": 16282,
-    "stone": 12211
+    "wood": 16300,
+    "stone": 12200
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 0,
@@ -2558,7 +2558,7 @@
    "capacity": 0,
    "protection_each_resource": 221823,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_20",
@@ -2567,8 +2567,8 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "wood": 21493,
-    "stone": 16119
+    "wood": 21500,
+    "stone": 16100
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 0,
@@ -2576,7 +2576,7 @@
    "capacity": 0,
    "protection_each_resource": 299461,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_21",
@@ -2585,8 +2585,8 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "wood": 28370,
-    "stone": 21278
+    "wood": 28400,
+    "stone": 21300
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 0,
@@ -2594,7 +2594,7 @@
    "capacity": 0,
    "protection_each_resource": 404273,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_22",
@@ -2603,8 +2603,8 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "wood": 37449,
-    "stone": 28087
+    "wood": 37400,
+    "stone": 28100
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 0,
@@ -2612,7 +2612,7 @@
    "capacity": 0,
    "protection_each_resource": 545769,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_23",
@@ -2621,8 +2621,8 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "wood": 49433,
-    "stone": 37074
+    "wood": 49400,
+    "stone": 37100
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 0,
@@ -2630,7 +2630,7 @@
    "capacity": 0,
    "protection_each_resource": 736788,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_24",
@@ -2639,8 +2639,8 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "wood": 65251,
-    "stone": 48938
+    "wood": 65300,
+    "stone": 48900
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -2648,7 +2648,7 @@
    "capacity": 0,
    "protection_each_resource": 994664,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_008_25",
@@ -2657,8 +2657,8 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "wood": 86132,
-    "stone": 64599
+    "wood": 86100,
+    "stone": 64600
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -2666,7 +2666,7 @@
    "capacity": 0,
    "protection_each_resource": 1342797,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_01",
@@ -2685,7 +2685,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_009_02",
@@ -2695,7 +2695,7 @@
    "steps": 2,
    "cost_each_step": {
     "gold": 290,
-    "wood": 217,
+    "wood": 218,
     "stone": 145
    },
    "seconds_each_step": 375,
@@ -2704,7 +2704,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_03",
@@ -2715,7 +2715,7 @@
    "cost_each_step": {
     "gold": 383,
     "wood": 287,
-    "stone": 191
+    "stone": 192
    },
    "seconds_each_step": 469,
    "rate_per_hour": 0,
@@ -2723,7 +2723,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_04",
@@ -2732,9 +2732,9 @@
    "min_hq": 4,
    "steps": 2,
    "cost_each_step": {
-    "gold": 505,
+    "gold": 506,
     "wood": 379,
-    "stone": 252
+    "stone": 253
    },
    "seconds_each_step": 586,
    "rate_per_hour": 0,
@@ -2742,7 +2742,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_05",
@@ -2751,9 +2751,9 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 667,
-    "wood": 500,
-    "stone": 333
+    "gold": 668,
+    "wood": 501,
+    "stone": 334
    },
    "seconds_each_step": 733,
    "rate_per_hour": 0,
@@ -2761,7 +2761,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_06",
@@ -2770,9 +2770,9 @@
    "min_hq": 6,
    "steps": 2,
    "cost_each_step": {
-    "gold": 881,
+    "gold": 882,
     "wood": 661,
-    "stone": 440
+    "stone": 441
    },
    "seconds_each_step": 916,
    "rate_per_hour": 0,
@@ -2780,7 +2780,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_07",
@@ -2789,9 +2789,9 @@
    "min_hq": 7,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1163,
-    "wood": 872,
-    "stone": 581
+    "gold": 1160,
+    "wood": 873,
+    "stone": 582
    },
    "seconds_each_step": 1152,
    "rate_per_hour": 0,
@@ -2799,7 +2799,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_08",
@@ -2808,8 +2808,8 @@
    "min_hq": 8,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1536,
-    "wood": 1152,
+    "gold": 1540,
+    "wood": 1150,
     "stone": 768
    },
    "seconds_each_step": 1728,
@@ -2818,7 +2818,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_09",
@@ -2827,9 +2827,9 @@
    "min_hq": 9,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2027,
+    "gold": 2030,
     "wood": 1520,
-    "stone": 1013
+    "stone": 1010
    },
    "seconds_each_step": 2304,
    "rate_per_hour": 0,
@@ -2837,7 +2837,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_10",
@@ -2846,9 +2846,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2676,
-    "wood": 2007,
-    "stone": 1338
+    "gold": 2680,
+    "wood": 2010,
+    "stone": 1340
    },
    "seconds_each_step": 6912,
    "rate_per_hour": 0,
@@ -2856,7 +2856,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_11",
@@ -2865,9 +2865,9 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "gold": 3533,
-    "wood": 2649,
-    "stone": 1766
+    "gold": 3530,
+    "wood": 2650,
+    "stone": 1770
    },
    "seconds_each_step": 13824,
    "rate_per_hour": 0,
@@ -2875,7 +2875,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_12",
@@ -2884,9 +2884,9 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "gold": 4663,
-    "wood": 3497,
-    "stone": 2331
+    "gold": 4660,
+    "wood": 3500,
+    "stone": 2330
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 0,
@@ -2894,7 +2894,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_13",
@@ -2903,9 +2903,9 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "gold": 6156,
-    "wood": 4617,
-    "stone": 3078
+    "gold": 6160,
+    "wood": 4620,
+    "stone": 3080
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 0,
@@ -2913,7 +2913,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_14",
@@ -2922,9 +2922,9 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "gold": 8126,
-    "wood": 6094,
-    "stone": 4063
+    "gold": 8130,
+    "wood": 6090,
+    "stone": 4060
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 0,
@@ -2932,7 +2932,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_15",
@@ -2941,9 +2941,9 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "gold": 10726,
-    "wood": 8044,
-    "stone": 5363
+    "gold": 10700,
+    "wood": 8040,
+    "stone": 5360
    },
    "seconds_each_step": 41472,
    "rate_per_hour": 0,
@@ -2951,7 +2951,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_16",
@@ -2960,9 +2960,9 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "gold": 14158,
-    "wood": 10619,
-    "stone": 7079
+    "gold": 14200,
+    "wood": 10600,
+    "stone": 7080
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 0,
@@ -2970,7 +2970,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_17",
@@ -2979,9 +2979,9 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "gold": 18689,
-    "wood": 14017,
-    "stone": 9344
+    "gold": 18700,
+    "wood": 14000,
+    "stone": 9340
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 0,
@@ -2989,7 +2989,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_18",
@@ -2998,9 +2998,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 24670,
-    "wood": 18502,
-    "stone": 12335
+    "gold": 24700,
+    "wood": 18500,
+    "stone": 12300
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 0,
@@ -3008,7 +3008,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_19",
@@ -3017,9 +3017,9 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 32565,
-    "wood": 24423,
-    "stone": 16282
+    "gold": 32600,
+    "wood": 24400,
+    "stone": 16300
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 0,
@@ -3027,7 +3027,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_20",
@@ -3036,9 +3036,9 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 42986,
-    "wood": 32239,
-    "stone": 21493
+    "gold": 43000,
+    "wood": 32200,
+    "stone": 21500
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 0,
@@ -3046,7 +3046,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_21",
@@ -3055,9 +3055,9 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 56741,
-    "wood": 42556,
-    "stone": 28370
+    "gold": 56700,
+    "wood": 42600,
+    "stone": 28400
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 0,
@@ -3065,7 +3065,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_22",
@@ -3074,9 +3074,9 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 74898,
-    "wood": 56174,
-    "stone": 37449
+    "gold": 74900,
+    "wood": 56200,
+    "stone": 37400
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 0,
@@ -3084,7 +3084,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_23",
@@ -3093,9 +3093,9 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 98866,
-    "wood": 74149,
-    "stone": 49433
+    "gold": 98900,
+    "wood": 74100,
+    "stone": 49400
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 0,
@@ -3103,7 +3103,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_24",
@@ -3112,9 +3112,9 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 130503,
-    "wood": 97877,
-    "stone": 65251
+    "gold": 131000,
+    "wood": 97900,
+    "stone": 65300
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -3122,7 +3122,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_009_25",
@@ -3131,9 +3131,9 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 172264,
-    "wood": 129198,
-    "stone": 86132
+    "gold": 172000,
+    "wood": 129000,
+    "stone": 86100
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -3141,7 +3141,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_01",
@@ -3159,7 +3159,7 @@
    "capacity": 40,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_010_02",
@@ -3168,9 +3168,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1089,
-    "stone": 1089,
-    "crystal": 21
+    "gold": 1090,
+    "stone": 1090,
+    "crystal": 22
    },
    "seconds_each_step": 375,
    "rate_per_hour": 5,
@@ -3178,7 +3178,7 @@
    "capacity": 42,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_03",
@@ -3187,9 +3187,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1437,
-    "stone": 1437,
-    "crystal": 28
+    "gold": 1440,
+    "stone": 1440,
+    "crystal": 29
    },
    "seconds_each_step": 469,
    "rate_per_hour": 6,
@@ -3197,7 +3197,7 @@
    "capacity": 52,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_04",
@@ -3206,9 +3206,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1897,
-    "stone": 1897,
-    "crystal": 37
+    "gold": 1900,
+    "stone": 1900,
+    "crystal": 38
    },
    "seconds_each_step": 586,
    "rate_per_hour": 8,
@@ -3216,7 +3216,7 @@
    "capacity": 73,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_05",
@@ -3225,8 +3225,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2504,
-    "stone": 2504,
+    "gold": 2500,
+    "stone": 2500,
     "crystal": 50
    },
    "seconds_each_step": 733,
@@ -3235,7 +3235,7 @@
    "capacity": 86,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_06",
@@ -3244,8 +3244,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 3306,
-    "stone": 3306,
+    "gold": 3310,
+    "stone": 3310,
     "crystal": 66
    },
    "seconds_each_step": 916,
@@ -3254,7 +3254,7 @@
    "capacity": 110,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_07",
@@ -3263,8 +3263,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 4364,
-    "stone": 4364,
+    "gold": 4360,
+    "stone": 4360,
     "crystal": 87
    },
    "seconds_each_step": 1152,
@@ -3273,7 +3273,7 @@
    "capacity": 135,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_08",
@@ -3292,7 +3292,7 @@
    "capacity": 162,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_09",
@@ -3301,8 +3301,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 7604,
-    "stone": 7604,
+    "gold": 7600,
+    "stone": 7600,
     "crystal": 152
    },
    "seconds_each_step": 2304,
@@ -3311,7 +3311,7 @@
    "capacity": 201,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_10",
@@ -3320,8 +3320,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 10037,
-    "stone": 10037,
+    "gold": 10000,
+    "stone": 10000,
     "crystal": 200
    },
    "seconds_each_step": 6912,
@@ -3330,7 +3330,7 @@
    "capacity": 255,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_11",
@@ -3339,8 +3339,8 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "gold": 13249,
-    "stone": 13249,
+    "gold": 13200,
+    "stone": 13200,
     "crystal": 264
    },
    "seconds_each_step": 13824,
@@ -3349,7 +3349,7 @@
    "capacity": 312,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_12",
@@ -3358,9 +3358,9 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "gold": 17489,
-    "stone": 17489,
-    "crystal": 349
+    "gold": 17500,
+    "stone": 17500,
+    "crystal": 350
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 30,
@@ -3368,7 +3368,7 @@
    "capacity": 372,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_13",
@@ -3377,9 +3377,9 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "gold": 23085,
-    "stone": 23085,
-    "crystal": 461
+    "gold": 23100,
+    "stone": 23100,
+    "crystal": 462
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 36,
@@ -3387,7 +3387,7 @@
    "capacity": 460,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_14",
@@ -3396,9 +3396,9 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "gold": 30472,
-    "stone": 30472,
-    "crystal": 609
+    "gold": 30500,
+    "stone": 30500,
+    "crystal": 610
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 42,
@@ -3406,7 +3406,7 @@
    "capacity": 554,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_15",
@@ -3415,8 +3415,8 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "gold": 40224,
-    "stone": 40224,
+    "gold": 40200,
+    "stone": 40200,
     "crystal": 804
    },
    "seconds_each_step": 41472,
@@ -3425,7 +3425,7 @@
    "capacity": 680,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_16",
@@ -3434,9 +3434,9 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "gold": 53096,
-    "stone": 53096,
-    "crystal": 1061
+    "gold": 53100,
+    "stone": 53100,
+    "crystal": 1060
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 59,
@@ -3444,7 +3444,7 @@
    "capacity": 826,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_17",
@@ -3453,9 +3453,9 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "gold": 70086,
-    "stone": 70086,
-    "crystal": 1401
+    "gold": 70100,
+    "stone": 70100,
+    "crystal": 1400
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 70,
@@ -3463,7 +3463,7 @@
    "capacity": 1008,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_18",
@@ -3472,8 +3472,8 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 92514,
-    "stone": 92514,
+    "gold": 92500,
+    "stone": 92500,
     "crystal": 1850
    },
    "seconds_each_step": 96768,
@@ -3482,7 +3482,7 @@
    "capacity": 1228,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_19",
@@ -3491,9 +3491,9 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 122119,
-    "stone": 122119,
-    "crystal": 2442
+    "gold": 122000,
+    "stone": 122000,
+    "crystal": 2440
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 98,
@@ -3501,7 +3501,7 @@
    "capacity": 1489,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_20",
@@ -3510,9 +3510,9 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 161197,
-    "stone": 161197,
-    "crystal": 3223
+    "gold": 161000,
+    "stone": 161000,
+    "crystal": 3220
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 116,
@@ -3520,7 +3520,7 @@
    "capacity": 1809,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_21",
@@ -3529,9 +3529,9 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 212780,
-    "stone": 212780,
-    "crystal": 4255
+    "gold": 213000,
+    "stone": 213000,
+    "crystal": 4260
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 136,
@@ -3539,7 +3539,7 @@
    "capacity": 2176,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_22",
@@ -3548,9 +3548,9 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 280870,
-    "stone": 280870,
-    "crystal": 5617
+    "gold": 281000,
+    "stone": 281000,
+    "crystal": 5620
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 161,
@@ -3558,7 +3558,7 @@
    "capacity": 2640,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_23",
@@ -3567,9 +3567,9 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 370749,
-    "stone": 370749,
-    "crystal": 7414
+    "gold": 371000,
+    "stone": 371000,
+    "crystal": 7420
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 190,
@@ -3577,7 +3577,7 @@
    "capacity": 3192,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_24",
@@ -3586,9 +3586,9 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 489389,
-    "stone": 489389,
-    "crystal": 9787
+    "gold": 489000,
+    "stone": 489000,
+    "crystal": 9780
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 225,
@@ -3596,7 +3596,7 @@
    "capacity": 3870,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_010_25",
@@ -3605,9 +3605,9 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 645993,
-    "stone": 645993,
-    "crystal": 12919
+    "gold": 646000,
+    "stone": 646000,
+    "crystal": 12900
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 265,
@@ -3615,7 +3615,7 @@
    "capacity": 4664,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_01",
@@ -3633,7 +3633,7 @@
    "capacity": 0,
    "protection_each_resource": 100,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_011_02",
@@ -3644,7 +3644,7 @@
    "cost_each_step": {
     "gold": 726,
     "stone": 726,
-    "crystal": 14
+    "crystal": 15
    },
    "seconds_each_step": 375,
    "rate_per_hour": 0,
@@ -3652,7 +3652,7 @@
    "capacity": 0,
    "protection_each_resource": 135,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_03",
@@ -3671,7 +3671,7 @@
    "capacity": 0,
    "protection_each_resource": 182,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_04",
@@ -3680,8 +3680,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1264,
-    "stone": 1264,
+    "gold": 1260,
+    "stone": 1260,
     "crystal": 25
    },
    "seconds_each_step": 586,
@@ -3690,7 +3690,7 @@
    "capacity": 0,
    "protection_each_resource": 246,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_05",
@@ -3699,8 +3699,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1669,
-    "stone": 1669,
+    "gold": 1670,
+    "stone": 1670,
     "crystal": 33
    },
    "seconds_each_step": 733,
@@ -3709,7 +3709,7 @@
    "capacity": 0,
    "protection_each_resource": 332,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_06",
@@ -3718,8 +3718,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2204,
-    "stone": 2204,
+    "gold": 2200,
+    "stone": 2200,
     "crystal": 44
    },
    "seconds_each_step": 916,
@@ -3728,7 +3728,7 @@
    "capacity": 0,
    "protection_each_resource": 448,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_07",
@@ -3737,8 +3737,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2909,
-    "stone": 2909,
+    "gold": 2910,
+    "stone": 2910,
     "crystal": 58
    },
    "seconds_each_step": 1152,
@@ -3747,7 +3747,7 @@
    "capacity": 0,
    "protection_each_resource": 605,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_08",
@@ -3758,7 +3758,7 @@
    "cost_each_step": {
     "gold": 3840,
     "stone": 3840,
-    "crystal": 76
+    "crystal": 77
    },
    "seconds_each_step": 1728,
    "rate_per_hour": 0,
@@ -3766,7 +3766,7 @@
    "capacity": 0,
    "protection_each_resource": 817,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_09",
@@ -3775,8 +3775,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 5069,
-    "stone": 5069,
+    "gold": 5070,
+    "stone": 5070,
     "crystal": 101
    },
    "seconds_each_step": 2304,
@@ -3785,7 +3785,7 @@
    "capacity": 0,
    "protection_each_resource": 1103,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_10",
@@ -3794,9 +3794,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 6691,
-    "stone": 6691,
-    "crystal": 133
+    "gold": 6690,
+    "stone": 6690,
+    "crystal": 134
    },
    "seconds_each_step": 6912,
    "rate_per_hour": 0,
@@ -3804,7 +3804,7 @@
    "capacity": 0,
    "protection_each_resource": 1489,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_11",
@@ -3813,9 +3813,9 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "gold": 8832,
-    "stone": 8832,
-    "crystal": 176
+    "gold": 8830,
+    "stone": 8830,
+    "crystal": 177
    },
    "seconds_each_step": 13824,
    "rate_per_hour": 0,
@@ -3823,7 +3823,7 @@
    "capacity": 0,
    "protection_each_resource": 2010,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_12",
@@ -3832,9 +3832,9 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "gold": 11659,
-    "stone": 11659,
-    "crystal": 233
+    "gold": 11700,
+    "stone": 11700,
+    "crystal": 234
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 0,
@@ -3842,7 +3842,7 @@
    "capacity": 0,
    "protection_each_resource": 2714,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_13",
@@ -3851,9 +3851,9 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "gold": 15390,
-    "stone": 15390,
-    "crystal": 307
+    "gold": 15400,
+    "stone": 15400,
+    "crystal": 308
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 0,
@@ -3861,7 +3861,7 @@
    "capacity": 0,
    "protection_each_resource": 3664,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_14",
@@ -3870,8 +3870,8 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "gold": 20315,
-    "stone": 20315,
+    "gold": 20300,
+    "stone": 20300,
     "crystal": 406
    },
    "seconds_each_step": 34560,
@@ -3880,7 +3880,7 @@
    "capacity": 0,
    "protection_each_resource": 4946,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_15",
@@ -3889,8 +3889,8 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "gold": 26816,
-    "stone": 26816,
+    "gold": 26800,
+    "stone": 26800,
     "crystal": 536
    },
    "seconds_each_step": 41472,
@@ -3899,7 +3899,7 @@
    "capacity": 0,
    "protection_each_resource": 6678,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_16",
@@ -3908,9 +3908,9 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "gold": 35397,
-    "stone": 35397,
-    "crystal": 707
+    "gold": 35400,
+    "stone": 35400,
+    "crystal": 708
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 0,
@@ -3918,7 +3918,7 @@
    "capacity": 0,
    "protection_each_resource": 9015,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_17",
@@ -3927,8 +3927,8 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "gold": 46724,
-    "stone": 46724,
+    "gold": 46700,
+    "stone": 46700,
     "crystal": 934
    },
    "seconds_each_step": 55296,
@@ -3937,7 +3937,7 @@
    "capacity": 0,
    "protection_each_resource": 12171,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_18",
@@ -3946,9 +3946,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 61676,
-    "stone": 61676,
-    "crystal": 1233
+    "gold": 61700,
+    "stone": 61700,
+    "crystal": 1230
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 0,
@@ -3956,7 +3956,7 @@
    "capacity": 0,
    "protection_each_resource": 16431,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_19",
@@ -3965,9 +3965,9 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 81412,
-    "stone": 81412,
-    "crystal": 1628
+    "gold": 81400,
+    "stone": 81400,
+    "crystal": 1630
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 0,
@@ -3975,7 +3975,7 @@
    "capacity": 0,
    "protection_each_resource": 22182,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_20",
@@ -3984,9 +3984,9 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 107465,
-    "stone": 107465,
-    "crystal": 2149
+    "gold": 107000,
+    "stone": 107000,
+    "crystal": 2140
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 0,
@@ -3994,7 +3994,7 @@
    "capacity": 0,
    "protection_each_resource": 29946,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_21",
@@ -4003,9 +4003,9 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 141853,
-    "stone": 141853,
-    "crystal": 2837
+    "gold": 142000,
+    "stone": 142000,
+    "crystal": 2840
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 0,
@@ -4013,7 +4013,7 @@
    "capacity": 0,
    "protection_each_resource": 40427,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_22",
@@ -4022,9 +4022,9 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 187247,
-    "stone": 187247,
-    "crystal": 3744
+    "gold": 187000,
+    "stone": 187000,
+    "crystal": 3740
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 0,
@@ -4032,7 +4032,7 @@
    "capacity": 0,
    "protection_each_resource": 54576,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_23",
@@ -4041,9 +4041,9 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 247166,
-    "stone": 247166,
-    "crystal": 4943
+    "gold": 247000,
+    "stone": 247000,
+    "crystal": 4940
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 0,
@@ -4051,7 +4051,7 @@
    "capacity": 0,
    "protection_each_resource": 73678,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_24",
@@ -4060,9 +4060,9 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 326259,
-    "stone": 326259,
-    "crystal": 6525
+    "gold": 326000,
+    "stone": 326000,
+    "crystal": 6520
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -4070,7 +4070,7 @@
    "capacity": 0,
    "protection_each_resource": 99466,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_011_25",
@@ -4079,9 +4079,9 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 430662,
-    "stone": 430662,
-    "crystal": 8613
+    "gold": 431000,
+    "stone": 431000,
+    "crystal": 8620
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -4089,7 +4089,7 @@
    "capacity": 0,
    "protection_each_resource": 134279,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_01",
@@ -4113,7 +4113,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_012_02",
@@ -4124,7 +4124,7 @@
    "cost_each_step": {
     "gold": 290,
     "wood": 290,
-    "stone": 217
+    "stone": 218
    },
    "seconds_each_step": 375,
    "rate_per_hour": 0,
@@ -4137,7 +4137,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_03",
@@ -4161,7 +4161,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_04",
@@ -4170,8 +4170,8 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 505,
-    "wood": 505,
+    "gold": 506,
+    "wood": 506,
     "stone": 379
    },
    "seconds_each_step": 586,
@@ -4185,7 +4185,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_05",
@@ -4194,9 +4194,9 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 667,
-    "wood": 667,
-    "stone": 500
+    "gold": 668,
+    "wood": 668,
+    "stone": 501
    },
    "seconds_each_step": 733,
    "rate_per_hour": 0,
@@ -4209,7 +4209,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_06",
@@ -4218,8 +4218,8 @@
    "min_hq": 6,
    "steps": 2,
    "cost_each_step": {
-    "gold": 881,
-    "wood": 881,
+    "gold": 882,
+    "wood": 882,
     "stone": 661
    },
    "seconds_each_step": 916,
@@ -4233,7 +4233,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_07",
@@ -4242,9 +4242,9 @@
    "min_hq": 7,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1163,
-    "wood": 1163,
-    "stone": 872
+    "gold": 1160,
+    "wood": 1160,
+    "stone": 873
    },
    "seconds_each_step": 1152,
    "rate_per_hour": 0,
@@ -4257,7 +4257,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_08",
@@ -4266,9 +4266,9 @@
    "min_hq": 8,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1536,
-    "wood": 1536,
-    "stone": 1152
+    "gold": 1540,
+    "wood": 1540,
+    "stone": 1150
    },
    "seconds_each_step": 1728,
    "rate_per_hour": 0,
@@ -4281,7 +4281,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_09",
@@ -4290,8 +4290,8 @@
    "min_hq": 9,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2027,
-    "wood": 2027,
+    "gold": 2030,
+    "wood": 2030,
     "stone": 1520
    },
    "seconds_each_step": 2304,
@@ -4305,7 +4305,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_10",
@@ -4314,9 +4314,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2676,
-    "wood": 2676,
-    "stone": 2007
+    "gold": 2680,
+    "wood": 2680,
+    "stone": 2010
    },
    "seconds_each_step": 6912,
    "rate_per_hour": 0,
@@ -4329,7 +4329,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_11",
@@ -4338,9 +4338,9 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "gold": 3533,
-    "wood": 3533,
-    "stone": 2649
+    "gold": 3530,
+    "wood": 3530,
+    "stone": 2650
    },
    "seconds_each_step": 13824,
    "rate_per_hour": 0,
@@ -4353,7 +4353,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_12",
@@ -4362,9 +4362,9 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "gold": 4663,
-    "wood": 4663,
-    "stone": 3497
+    "gold": 4660,
+    "wood": 4660,
+    "stone": 3500
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 0,
@@ -4377,7 +4377,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_13",
@@ -4386,9 +4386,9 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "gold": 6156,
-    "wood": 6156,
-    "stone": 4617
+    "gold": 6160,
+    "wood": 6160,
+    "stone": 4620
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 0,
@@ -4401,7 +4401,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_14",
@@ -4410,9 +4410,9 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "gold": 8126,
-    "wood": 8126,
-    "stone": 6094
+    "gold": 8130,
+    "wood": 8130,
+    "stone": 6090
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 0,
@@ -4425,7 +4425,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_15",
@@ -4434,9 +4434,9 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "gold": 10726,
-    "wood": 10726,
-    "stone": 8044
+    "gold": 10700,
+    "wood": 10700,
+    "stone": 8040
    },
    "seconds_each_step": 41472,
    "rate_per_hour": 0,
@@ -4449,7 +4449,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_16",
@@ -4458,9 +4458,9 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "gold": 14158,
-    "wood": 14158,
-    "stone": 10619
+    "gold": 14200,
+    "wood": 14200,
+    "stone": 10600
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 0,
@@ -4473,7 +4473,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_17",
@@ -4482,9 +4482,9 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "gold": 18689,
-    "wood": 18689,
-    "stone": 14017
+    "gold": 18700,
+    "wood": 18700,
+    "stone": 14000
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 0,
@@ -4497,7 +4497,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_18",
@@ -4506,9 +4506,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 24670,
-    "wood": 24670,
-    "stone": 18502
+    "gold": 24700,
+    "wood": 24700,
+    "stone": 18500
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 0,
@@ -4521,7 +4521,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_19",
@@ -4530,9 +4530,9 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 32565,
-    "wood": 32565,
-    "stone": 24423
+    "gold": 32600,
+    "wood": 32600,
+    "stone": 24400
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 0,
@@ -4545,7 +4545,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_20",
@@ -4554,9 +4554,9 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 42986,
-    "wood": 42986,
-    "stone": 32239
+    "gold": 43000,
+    "wood": 43000,
+    "stone": 32200
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 0,
@@ -4569,7 +4569,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_21",
@@ -4578,9 +4578,9 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 56741,
-    "wood": 56741,
-    "stone": 42556
+    "gold": 56700,
+    "wood": 56700,
+    "stone": 42600
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 0,
@@ -4593,7 +4593,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_22",
@@ -4602,9 +4602,9 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 74898,
-    "wood": 74898,
-    "stone": 56174
+    "gold": 74900,
+    "wood": 74900,
+    "stone": 56200
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 0,
@@ -4617,7 +4617,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_23",
@@ -4626,9 +4626,9 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 98866,
-    "wood": 98866,
-    "stone": 74149
+    "gold": 98900,
+    "wood": 98900,
+    "stone": 74100
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 0,
@@ -4641,7 +4641,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_24",
@@ -4650,9 +4650,9 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 130503,
-    "wood": 130503,
-    "stone": 97877
+    "gold": 131000,
+    "wood": 131000,
+    "stone": 97900
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -4665,7 +4665,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_012_25",
@@ -4674,9 +4674,9 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 172264,
-    "wood": 172264,
-    "stone": 129198
+    "gold": 172000,
+    "wood": 172000,
+    "stone": 129000
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -4689,7 +4689,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_01",
@@ -4713,7 +4713,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_013_02",
@@ -4722,8 +4722,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1452,
-    "stone": 1089,
+    "gold": 1450,
+    "stone": 1090,
     "crystal": 36
    },
    "seconds_each_step": 1125,
@@ -4737,7 +4737,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_03",
@@ -4746,9 +4746,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1916,
-    "stone": 1437,
-    "crystal": 47
+    "gold": 1920,
+    "stone": 1440,
+    "crystal": 48
    },
    "seconds_each_step": 1407,
    "rate_per_hour": 0,
@@ -4761,7 +4761,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_04",
@@ -4770,8 +4770,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2529,
-    "stone": 1897,
+    "gold": 2530,
+    "stone": 1900,
     "crystal": 63
    },
    "seconds_each_step": 1758,
@@ -4785,7 +4785,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_05",
@@ -4794,8 +4794,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 3339,
-    "stone": 2504,
+    "gold": 3340,
+    "stone": 2500,
     "crystal": 83
    },
    "seconds_each_step": 2198,
@@ -4809,7 +4809,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_06",
@@ -4818,8 +4818,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 4408,
-    "stone": 3306,
+    "gold": 4410,
+    "stone": 3310,
     "crystal": 110
    },
    "seconds_each_step": 2747,
@@ -4833,7 +4833,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_07",
@@ -4842,8 +4842,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 5818,
-    "stone": 4364,
+    "gold": 5820,
+    "stone": 4360,
     "crystal": 145
    },
    "seconds_each_step": 3434,
@@ -4857,7 +4857,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_08",
@@ -4881,7 +4881,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_09",
@@ -4890,8 +4890,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 10138,
-    "stone": 7604,
+    "gold": 10100,
+    "stone": 7600,
     "crystal": 253
    },
    "seconds_each_step": 5365,
@@ -4905,7 +4905,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_10",
@@ -4914,9 +4914,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 13383,
-    "stone": 10037,
-    "crystal": 334
+    "gold": 13400,
+    "stone": 10000,
+    "crystal": 335
    },
    "seconds_each_step": 6912,
    "rate_per_hour": 0,
@@ -4929,7 +4929,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_11",
@@ -4938,9 +4938,9 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "gold": 17665,
-    "stone": 13249,
-    "crystal": 441
+    "gold": 17700,
+    "stone": 13200,
+    "crystal": 442
    },
    "seconds_each_step": 13824,
    "rate_per_hour": 0,
@@ -4953,7 +4953,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_12",
@@ -4962,9 +4962,9 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "gold": 23318,
-    "stone": 17489,
-    "crystal": 582
+    "gold": 23300,
+    "stone": 17500,
+    "crystal": 583
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 0,
@@ -4977,7 +4977,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_13",
@@ -4986,9 +4986,9 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "gold": 30780,
-    "stone": 23085,
-    "crystal": 769
+    "gold": 30800,
+    "stone": 23100,
+    "crystal": 770
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 0,
@@ -5001,7 +5001,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_14",
@@ -5010,9 +5010,9 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "gold": 40630,
-    "stone": 30472,
-    "crystal": 1015
+    "gold": 40600,
+    "stone": 30500,
+    "crystal": 1020
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 0,
@@ -5025,7 +5025,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_15",
@@ -5034,8 +5034,8 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "gold": 53632,
-    "stone": 40224,
+    "gold": 53600,
+    "stone": 40200,
     "crystal": 1340
    },
    "seconds_each_step": 41472,
@@ -5049,7 +5049,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_16",
@@ -5058,9 +5058,9 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "gold": 70794,
-    "stone": 53096,
-    "crystal": 1769
+    "gold": 70800,
+    "stone": 53100,
+    "crystal": 1770
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 0,
@@ -5073,7 +5073,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_17",
@@ -5082,9 +5082,9 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "gold": 93449,
-    "stone": 70086,
-    "crystal": 2336
+    "gold": 93400,
+    "stone": 70100,
+    "crystal": 2340
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 0,
@@ -5097,7 +5097,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_18",
@@ -5106,9 +5106,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 123352,
-    "stone": 92514,
-    "crystal": 3083
+    "gold": 123000,
+    "stone": 92500,
+    "crystal": 3080
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 0,
@@ -5121,7 +5121,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_19",
@@ -5130,8 +5130,8 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 162825,
-    "stone": 122119,
+    "gold": 163000,
+    "stone": 122000,
     "crystal": 4070
    },
    "seconds_each_step": 110592,
@@ -5145,7 +5145,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_20",
@@ -5154,9 +5154,9 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 214930,
-    "stone": 161197,
-    "crystal": 5373
+    "gold": 215000,
+    "stone": 161000,
+    "crystal": 5370
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 0,
@@ -5169,7 +5169,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_21",
@@ -5178,9 +5178,9 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 283707,
-    "stone": 212780,
-    "crystal": 7092
+    "gold": 284000,
+    "stone": 213000,
+    "crystal": 7090
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 0,
@@ -5193,7 +5193,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_22",
@@ -5202,9 +5202,9 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 374494,
-    "stone": 280870,
-    "crystal": 9362
+    "gold": 374000,
+    "stone": 281000,
+    "crystal": 9360
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 0,
@@ -5217,7 +5217,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_23",
@@ -5226,9 +5226,9 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 494332,
-    "stone": 370749,
-    "crystal": 12358
+    "gold": 494000,
+    "stone": 371000,
+    "crystal": 12400
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 0,
@@ -5241,7 +5241,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_24",
@@ -5250,9 +5250,9 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 652518,
-    "stone": 489389,
-    "crystal": 16312
+    "gold": 653000,
+    "stone": 489000,
+    "crystal": 16300
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -5265,7 +5265,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_013_25",
@@ -5274,9 +5274,9 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 861324,
-    "stone": 645993,
-    "crystal": 21533
+    "gold": 861000,
+    "stone": 646000,
+    "crystal": 21500
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -5289,7 +5289,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_01",
@@ -5313,7 +5313,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_014_02",
@@ -5322,7 +5322,7 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 14520,
+    "gold": 14500,
     "wood": 7260,
     "crystal": 363
    },
@@ -5337,7 +5337,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_03",
@@ -5346,8 +5346,8 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 19166,
-    "wood": 9583,
+    "gold": 19200,
+    "wood": 9580,
     "crystal": 479
    },
    "seconds_each_step": 2813,
@@ -5361,7 +5361,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_04",
@@ -5370,8 +5370,8 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 25299,
-    "wood": 12649,
+    "gold": 25300,
+    "wood": 12600,
     "crystal": 632
    },
    "seconds_each_step": 3516,
@@ -5385,7 +5385,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_05",
@@ -5394,9 +5394,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 33395,
-    "wood": 16697,
-    "crystal": 834
+    "gold": 33400,
+    "wood": 16700,
+    "crystal": 835
    },
    "seconds_each_step": 4395,
    "rate_per_hour": 0,
@@ -5409,7 +5409,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_06",
@@ -5418,9 +5418,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 44082,
-    "wood": 22041,
-    "crystal": 1102
+    "gold": 44100,
+    "wood": 22000,
+    "crystal": 1100
    },
    "seconds_each_step": 5494,
    "rate_per_hour": 0,
@@ -5433,7 +5433,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_07",
@@ -5442,9 +5442,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 58188,
-    "wood": 29094,
-    "crystal": 1454
+    "gold": 58200,
+    "wood": 29100,
+    "crystal": 1450
    },
    "seconds_each_step": 6867,
    "rate_per_hour": 0,
@@ -5457,7 +5457,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_08",
@@ -5466,8 +5466,8 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 76808,
-    "wood": 38404,
+    "gold": 76800,
+    "wood": 38400,
     "crystal": 1920
    },
    "seconds_each_step": 8584,
@@ -5481,7 +5481,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_09",
@@ -5490,9 +5490,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 101387,
-    "wood": 50693,
-    "crystal": 2534
+    "gold": 101000,
+    "wood": 50700,
+    "crystal": 2530
    },
    "seconds_each_step": 10729,
    "rate_per_hour": 0,
@@ -5505,7 +5505,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_10",
@@ -5514,9 +5514,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 133831,
-    "wood": 66915,
-    "crystal": 3345
+    "gold": 134000,
+    "wood": 66900,
+    "crystal": 3350
    },
    "seconds_each_step": 13412,
    "rate_per_hour": 0,
@@ -5529,7 +5529,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_11",
@@ -5538,9 +5538,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 176657,
-    "wood": 88328,
-    "crystal": 4416
+    "gold": 177000,
+    "wood": 88300,
+    "crystal": 4420
    },
    "seconds_each_step": 16764,
    "rate_per_hour": 0,
@@ -5553,7 +5553,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_12",
@@ -5562,9 +5562,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 233187,
-    "wood": 116593,
-    "crystal": 5829
+    "gold": 233000,
+    "wood": 117000,
+    "crystal": 5830
    },
    "seconds_each_step": 20955,
    "rate_per_hour": 0,
@@ -5577,7 +5577,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_13",
@@ -5586,9 +5586,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 307807,
-    "wood": 153903,
-    "crystal": 7695
+    "gold": 308000,
+    "wood": 154000,
+    "crystal": 7700
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 0,
@@ -5601,7 +5601,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_14",
@@ -5610,9 +5610,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 406306,
-    "wood": 203153,
-    "crystal": 10157
+    "gold": 406000,
+    "wood": 203000,
+    "crystal": 10200
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 0,
@@ -5625,7 +5625,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_15",
@@ -5634,9 +5634,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 536324,
-    "wood": 268162,
-    "crystal": 13408
+    "gold": 536000,
+    "wood": 268000,
+    "crystal": 13400
    },
    "seconds_each_step": 41472,
    "rate_per_hour": 0,
@@ -5649,7 +5649,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_16",
@@ -5658,9 +5658,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 707948,
-    "wood": 353974,
-    "crystal": 17698
+    "gold": 708000,
+    "wood": 354000,
+    "crystal": 17700
    },
    "seconds_each_step": 51160,
    "rate_per_hour": 0,
@@ -5673,7 +5673,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_17",
@@ -5682,9 +5682,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 934491,
-    "wood": 467245,
-    "crystal": 23362
+    "gold": 934000,
+    "wood": 467000,
+    "crystal": 23400
    },
    "seconds_each_step": 63949,
    "rate_per_hour": 0,
@@ -5697,7 +5697,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_18",
@@ -5706,9 +5706,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1233529,
-    "wood": 616764,
-    "crystal": 30838
+    "gold": 1230000,
+    "wood": 617000,
+    "crystal": 30800
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 0,
@@ -5721,7 +5721,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_19",
@@ -5730,9 +5730,9 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1628258,
-    "wood": 814129,
-    "crystal": 40706
+    "gold": 1630000,
+    "wood": 814000,
+    "crystal": 40700
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 0,
@@ -5745,7 +5745,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_20",
@@ -5754,9 +5754,9 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2149301,
-    "wood": 1074650,
-    "crystal": 53732
+    "gold": 2150000,
+    "wood": 1070000,
+    "crystal": 53700
    },
    "seconds_each_step": 124901,
    "rate_per_hour": 0,
@@ -5769,7 +5769,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_21",
@@ -5778,9 +5778,9 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2837078,
-    "wood": 1418539,
-    "crystal": 70926
+    "gold": 2840000,
+    "wood": 1420000,
+    "crystal": 70900
    },
    "seconds_each_step": 156126,
    "rate_per_hour": 0,
@@ -5793,7 +5793,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_22",
@@ -5802,9 +5802,9 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 3744943,
-    "wood": 1872471,
-    "crystal": 93623
+    "gold": 3740000,
+    "wood": 1870000,
+    "crystal": 93600
    },
    "seconds_each_step": 195157,
    "rate_per_hour": 0,
@@ -5817,7 +5817,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_23",
@@ -5826,9 +5826,9 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 4943325,
-    "wood": 2471662,
-    "crystal": 123583
+    "gold": 4940000,
+    "wood": 2470000,
+    "crystal": 124000
    },
    "seconds_each_step": 243946,
    "rate_per_hour": 0,
@@ -5841,7 +5841,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_24",
@@ -5850,9 +5850,9 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 6525189,
-    "wood": 3262594,
-    "crystal": 163129
+    "gold": 6530000,
+    "wood": 3260000,
+    "crystal": 163000
    },
    "seconds_each_step": 304932,
    "rate_per_hour": 0,
@@ -5865,7 +5865,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_014_25",
@@ -5874,9 +5874,9 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 8613249,
-    "wood": 4306624,
-    "crystal": 215331
+    "gold": 8610000,
+    "wood": 4310000,
+    "crystal": 215000
    },
    "seconds_each_step": 381165,
    "rate_per_hour": 0,
@@ -5889,7 +5889,7 @@
     "range_tiles": 4,
     "attack_interval_seconds": 2
    },
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_01",
@@ -5907,7 +5907,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_015_02",
@@ -5916,8 +5916,8 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 435,
-    "wood": 435
+    "gold": 436,
+    "wood": 436
    },
    "seconds_each_step": 375,
    "rate_per_hour": 0,
@@ -5925,7 +5925,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_03",
@@ -5934,8 +5934,8 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 574,
-    "wood": 574
+    "gold": 575,
+    "wood": 575
    },
    "seconds_each_step": 469,
    "rate_per_hour": 0,
@@ -5943,7 +5943,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_04",
@@ -5952,8 +5952,8 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 758,
-    "wood": 758
+    "gold": 759,
+    "wood": 759
    },
    "seconds_each_step": 586,
    "rate_per_hour": 0,
@@ -5961,7 +5961,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_05",
@@ -5970,8 +5970,8 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1001,
-    "wood": 1001
+    "gold": 1000,
+    "wood": 1000
    },
    "seconds_each_step": 733,
    "rate_per_hour": 0,
@@ -5979,7 +5979,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_06",
@@ -5988,8 +5988,8 @@
    "min_hq": 6,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1322,
-    "wood": 1322
+    "gold": 1320,
+    "wood": 1320
    },
    "seconds_each_step": 916,
    "rate_per_hour": 0,
@@ -5997,7 +5997,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_07",
@@ -6006,8 +6006,8 @@
    "min_hq": 7,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1745,
-    "wood": 1745
+    "gold": 1750,
+    "wood": 1750
    },
    "seconds_each_step": 1152,
    "rate_per_hour": 0,
@@ -6015,7 +6015,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_08",
@@ -6024,8 +6024,8 @@
    "min_hq": 8,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2304,
-    "wood": 2304
+    "gold": 2300,
+    "wood": 2300
    },
    "seconds_each_step": 1728,
    "rate_per_hour": 0,
@@ -6033,7 +6033,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_09",
@@ -6042,8 +6042,8 @@
    "min_hq": 9,
    "steps": 2,
    "cost_each_step": {
-    "gold": 3041,
-    "wood": 3041
+    "gold": 3040,
+    "wood": 3040
    },
    "seconds_each_step": 2304,
    "rate_per_hour": 0,
@@ -6051,7 +6051,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_10",
@@ -6060,8 +6060,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 4014,
-    "wood": 4014
+    "gold": 4010,
+    "wood": 4010
    },
    "seconds_each_step": 6912,
    "rate_per_hour": 0,
@@ -6069,7 +6069,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_11",
@@ -6078,8 +6078,8 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "gold": 5299,
-    "wood": 5299
+    "gold": 5300,
+    "wood": 5300
    },
    "seconds_each_step": 13824,
    "rate_per_hour": 0,
@@ -6087,7 +6087,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_12",
@@ -6096,8 +6096,8 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "gold": 6995,
-    "wood": 6995
+    "gold": 7000,
+    "wood": 7000
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 0,
@@ -6105,7 +6105,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_13",
@@ -6114,8 +6114,8 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "gold": 9234,
-    "wood": 9234
+    "gold": 9230,
+    "wood": 9230
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 0,
@@ -6123,7 +6123,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_14",
@@ -6132,8 +6132,8 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "gold": 12189,
-    "wood": 12189
+    "gold": 12200,
+    "wood": 12200
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 0,
@@ -6141,7 +6141,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_15",
@@ -6150,8 +6150,8 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "gold": 16089,
-    "wood": 16089
+    "gold": 16100,
+    "wood": 16100
    },
    "seconds_each_step": 41472,
    "rate_per_hour": 0,
@@ -6159,7 +6159,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_16",
@@ -6168,8 +6168,8 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "gold": 21238,
-    "wood": 21238
+    "gold": 21200,
+    "wood": 21200
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 0,
@@ -6177,7 +6177,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_17",
@@ -6186,8 +6186,8 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "gold": 28034,
-    "wood": 28034
+    "gold": 28000,
+    "wood": 28000
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 0,
@@ -6195,7 +6195,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_18",
@@ -6204,8 +6204,8 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 37005,
-    "wood": 37005
+    "gold": 37000,
+    "wood": 37000
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 0,
@@ -6213,7 +6213,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_19",
@@ -6222,8 +6222,8 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 48847,
-    "wood": 48847
+    "gold": 48800,
+    "wood": 48800
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 0,
@@ -6231,7 +6231,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_20",
@@ -6240,8 +6240,8 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 64479,
-    "wood": 64479
+    "gold": 64500,
+    "wood": 64500
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 0,
@@ -6249,7 +6249,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_21",
@@ -6258,8 +6258,8 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 85112,
-    "wood": 85112
+    "gold": 85100,
+    "wood": 85100
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 0,
@@ -6267,7 +6267,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_22",
@@ -6276,8 +6276,8 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 112348,
-    "wood": 112348
+    "gold": 112000,
+    "wood": 112000
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 0,
@@ -6285,7 +6285,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_23",
@@ -6294,8 +6294,8 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 148299,
-    "wood": 148299
+    "gold": 148000,
+    "wood": 148000
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 0,
@@ -6303,7 +6303,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_24",
@@ -6312,8 +6312,8 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 195755,
-    "wood": 195755
+    "gold": 196000,
+    "wood": 196000
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -6321,7 +6321,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_015_25",
@@ -6330,8 +6330,8 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 258397,
-    "wood": 258397
+    "gold": 258000,
+    "wood": 258000
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -6339,7 +6339,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_01",
@@ -6358,7 +6358,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_016_02",
@@ -6367,7 +6367,7 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1089,
+    "gold": 1090,
     "wood": 726,
     "stone": 363
    },
@@ -6377,7 +6377,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_03",
@@ -6386,7 +6386,7 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1437,
+    "gold": 1440,
     "wood": 958,
     "stone": 479
    },
@@ -6396,7 +6396,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_04",
@@ -6405,8 +6405,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1897,
-    "wood": 1264,
+    "gold": 1900,
+    "wood": 1260,
     "stone": 632
    },
    "seconds_each_step": 1172,
@@ -6415,7 +6415,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_05",
@@ -6424,9 +6424,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2504,
-    "wood": 1669,
-    "stone": 834
+    "gold": 2500,
+    "wood": 1670,
+    "stone": 835
    },
    "seconds_each_step": 1465,
    "rate_per_hour": 0,
@@ -6434,7 +6434,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_06",
@@ -6443,9 +6443,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 3306,
-    "wood": 2204,
-    "stone": 1102
+    "gold": 3310,
+    "wood": 2200,
+    "stone": 1100
    },
    "seconds_each_step": 1832,
    "rate_per_hour": 0,
@@ -6453,7 +6453,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_07",
@@ -6462,9 +6462,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 4364,
-    "wood": 2909,
-    "stone": 1454
+    "gold": 4360,
+    "wood": 2910,
+    "stone": 1450
    },
    "seconds_each_step": 2289,
    "rate_per_hour": 0,
@@ -6472,7 +6472,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_08",
@@ -6491,7 +6491,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_09",
@@ -6500,9 +6500,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 7604,
-    "wood": 5069,
-    "stone": 2534
+    "gold": 7600,
+    "wood": 5070,
+    "stone": 2530
    },
    "seconds_each_step": 3577,
    "rate_per_hour": 0,
@@ -6510,7 +6510,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_10",
@@ -6519,9 +6519,9 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 10037,
-    "wood": 6691,
-    "stone": 3345
+    "gold": 10000,
+    "wood": 6690,
+    "stone": 3350
    },
    "seconds_each_step": 6912,
    "rate_per_hour": 0,
@@ -6529,7 +6529,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_11",
@@ -6538,9 +6538,9 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "gold": 13249,
-    "wood": 8832,
-    "stone": 4416
+    "gold": 13200,
+    "wood": 8830,
+    "stone": 4420
    },
    "seconds_each_step": 13824,
    "rate_per_hour": 0,
@@ -6548,7 +6548,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_12",
@@ -6557,9 +6557,9 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "gold": 17489,
-    "wood": 11659,
-    "stone": 5829
+    "gold": 17500,
+    "wood": 11700,
+    "stone": 5830
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 0,
@@ -6567,7 +6567,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_13",
@@ -6576,9 +6576,9 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "gold": 23085,
-    "wood": 15390,
-    "stone": 7695
+    "gold": 23100,
+    "wood": 15400,
+    "stone": 7700
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 0,
@@ -6586,7 +6586,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_14",
@@ -6595,9 +6595,9 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "gold": 30472,
-    "wood": 20315,
-    "stone": 10157
+    "gold": 30500,
+    "wood": 20300,
+    "stone": 10200
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 0,
@@ -6605,7 +6605,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_15",
@@ -6614,9 +6614,9 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "gold": 40224,
-    "wood": 26816,
-    "stone": 13408
+    "gold": 40200,
+    "wood": 26800,
+    "stone": 13400
    },
    "seconds_each_step": 41472,
    "rate_per_hour": 0,
@@ -6624,7 +6624,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_16",
@@ -6633,9 +6633,9 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "gold": 53096,
-    "wood": 35397,
-    "stone": 17698
+    "gold": 53100,
+    "wood": 35400,
+    "stone": 17700
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 0,
@@ -6643,7 +6643,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_17",
@@ -6652,9 +6652,9 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "gold": 70086,
-    "wood": 46724,
-    "stone": 23362
+    "gold": 70100,
+    "wood": 46700,
+    "stone": 23400
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 0,
@@ -6662,7 +6662,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_18",
@@ -6671,9 +6671,9 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 92514,
-    "wood": 61676,
-    "stone": 30838
+    "gold": 92500,
+    "wood": 61700,
+    "stone": 30800
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 0,
@@ -6681,7 +6681,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_19",
@@ -6690,9 +6690,9 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 122119,
-    "wood": 81412,
-    "stone": 40706
+    "gold": 122000,
+    "wood": 81400,
+    "stone": 40700
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 0,
@@ -6700,7 +6700,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_20",
@@ -6709,9 +6709,9 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 161197,
-    "wood": 107465,
-    "stone": 53732
+    "gold": 161000,
+    "wood": 107000,
+    "stone": 53700
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 0,
@@ -6719,7 +6719,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_21",
@@ -6728,9 +6728,9 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 212780,
-    "wood": 141853,
-    "stone": 70926
+    "gold": 213000,
+    "wood": 142000,
+    "stone": 70900
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 0,
@@ -6738,7 +6738,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_22",
@@ -6747,9 +6747,9 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 280870,
-    "wood": 187247,
-    "stone": 93623
+    "gold": 281000,
+    "wood": 187000,
+    "stone": 93600
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 0,
@@ -6757,7 +6757,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_23",
@@ -6766,9 +6766,9 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 370749,
-    "wood": 247166,
-    "stone": 123583
+    "gold": 371000,
+    "wood": 247000,
+    "stone": 124000
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 0,
@@ -6776,7 +6776,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_24",
@@ -6785,9 +6785,9 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 489389,
-    "wood": 326259,
-    "stone": 163129
+    "gold": 489000,
+    "wood": 326000,
+    "stone": 163000
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -6795,7 +6795,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_016_25",
@@ -6804,9 +6804,9 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 645993,
-    "wood": 430662,
-    "stone": 215331
+    "gold": 646000,
+    "wood": 431000,
+    "stone": 215000
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -6814,7 +6814,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_01",
@@ -6832,7 +6832,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "level 1; tutorial overrides unchanged"
   },
   {
    "id": "BLD_017_02",
@@ -6841,7 +6841,7 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 435,
+    "gold": 436,
     "wood": 290
    },
    "seconds_each_step": 375,
@@ -6850,7 +6850,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_03",
@@ -6859,7 +6859,7 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 574,
+    "gold": 575,
     "wood": 383
    },
    "seconds_each_step": 469,
@@ -6868,7 +6868,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_04",
@@ -6877,8 +6877,8 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 758,
-    "wood": 505
+    "gold": 759,
+    "wood": 506
    },
    "seconds_each_step": 586,
    "rate_per_hour": 0,
@@ -6886,7 +6886,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_05",
@@ -6895,8 +6895,8 @@
    "min_hq": 5,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1001,
-    "wood": 667
+    "gold": 1000,
+    "wood": 668
    },
    "seconds_each_step": 733,
    "rate_per_hour": 0,
@@ -6904,7 +6904,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_06",
@@ -6913,8 +6913,8 @@
    "min_hq": 6,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1322,
-    "wood": 881
+    "gold": 1320,
+    "wood": 882
    },
    "seconds_each_step": 916,
    "rate_per_hour": 0,
@@ -6922,7 +6922,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_07",
@@ -6931,8 +6931,8 @@
    "min_hq": 7,
    "steps": 2,
    "cost_each_step": {
-    "gold": 1745,
-    "wood": 1163
+    "gold": 1750,
+    "wood": 1160
    },
    "seconds_each_step": 1152,
    "rate_per_hour": 0,
@@ -6940,7 +6940,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_08",
@@ -6949,8 +6949,8 @@
    "min_hq": 8,
    "steps": 2,
    "cost_each_step": {
-    "gold": 2304,
-    "wood": 1536
+    "gold": 2300,
+    "wood": 1540
    },
    "seconds_each_step": 1728,
    "rate_per_hour": 0,
@@ -6958,7 +6958,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_09",
@@ -6967,8 +6967,8 @@
    "min_hq": 9,
    "steps": 2,
    "cost_each_step": {
-    "gold": 3041,
-    "wood": 2027
+    "gold": 3040,
+    "wood": 2030
    },
    "seconds_each_step": 2304,
    "rate_per_hour": 0,
@@ -6976,7 +6976,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_10",
@@ -6985,8 +6985,8 @@
    "min_hq": 10,
    "steps": 2,
    "cost_each_step": {
-    "gold": 4014,
-    "wood": 2676
+    "gold": 4010,
+    "wood": 2680
    },
    "seconds_each_step": 6912,
    "rate_per_hour": 0,
@@ -6994,7 +6994,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_11",
@@ -7003,8 +7003,8 @@
    "min_hq": 11,
    "steps": 2,
    "cost_each_step": {
-    "gold": 5299,
-    "wood": 3533
+    "gold": 5300,
+    "wood": 3530
    },
    "seconds_each_step": 13824,
    "rate_per_hour": 0,
@@ -7012,7 +7012,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_12",
@@ -7021,8 +7021,8 @@
    "min_hq": 12,
    "steps": 2,
    "cost_each_step": {
-    "gold": 6995,
-    "wood": 4663
+    "gold": 7000,
+    "wood": 4660
    },
    "seconds_each_step": 20736,
    "rate_per_hour": 0,
@@ -7030,7 +7030,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_13",
@@ -7039,8 +7039,8 @@
    "min_hq": 13,
    "steps": 2,
    "cost_each_step": {
-    "gold": 9234,
-    "wood": 6156
+    "gold": 9230,
+    "wood": 6160
    },
    "seconds_each_step": 27648,
    "rate_per_hour": 0,
@@ -7048,7 +7048,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_14",
@@ -7057,8 +7057,8 @@
    "min_hq": 14,
    "steps": 2,
    "cost_each_step": {
-    "gold": 12189,
-    "wood": 8126
+    "gold": 12200,
+    "wood": 8130
    },
    "seconds_each_step": 34560,
    "rate_per_hour": 0,
@@ -7066,7 +7066,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_15",
@@ -7075,8 +7075,8 @@
    "min_hq": 15,
    "steps": 2,
    "cost_each_step": {
-    "gold": 16089,
-    "wood": 10726
+    "gold": 16100,
+    "wood": 10700
    },
    "seconds_each_step": 41472,
    "rate_per_hour": 0,
@@ -7084,7 +7084,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_16",
@@ -7093,8 +7093,8 @@
    "min_hq": 16,
    "steps": 2,
    "cost_each_step": {
-    "gold": 21238,
-    "wood": 14158
+    "gold": 21200,
+    "wood": 14200
    },
    "seconds_each_step": 48384,
    "rate_per_hour": 0,
@@ -7102,7 +7102,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_17",
@@ -7111,8 +7111,8 @@
    "min_hq": 17,
    "steps": 2,
    "cost_each_step": {
-    "gold": 28034,
-    "wood": 18689
+    "gold": 28000,
+    "wood": 18700
    },
    "seconds_each_step": 55296,
    "rate_per_hour": 0,
@@ -7120,7 +7120,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_18",
@@ -7129,8 +7129,8 @@
    "min_hq": 18,
    "steps": 2,
    "cost_each_step": {
-    "gold": 37005,
-    "wood": 24670
+    "gold": 37000,
+    "wood": 24700
    },
    "seconds_each_step": 96768,
    "rate_per_hour": 0,
@@ -7138,7 +7138,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_19",
@@ -7147,8 +7147,8 @@
    "min_hq": 19,
    "steps": 2,
    "cost_each_step": {
-    "gold": 48847,
-    "wood": 32565
+    "gold": 48800,
+    "wood": 32600
    },
    "seconds_each_step": 110592,
    "rate_per_hour": 0,
@@ -7156,7 +7156,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_20",
@@ -7165,8 +7165,8 @@
    "min_hq": 20,
    "steps": 2,
    "cost_each_step": {
-    "gold": 64479,
-    "wood": 42986
+    "gold": 64500,
+    "wood": 43000
    },
    "seconds_each_step": 124416,
    "rate_per_hour": 0,
@@ -7174,7 +7174,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_21",
@@ -7183,8 +7183,8 @@
    "min_hq": 21,
    "steps": 2,
    "cost_each_step": {
-    "gold": 85112,
-    "wood": 56741
+    "gold": 85100,
+    "wood": 56700
    },
    "seconds_each_step": 138240,
    "rate_per_hour": 0,
@@ -7192,7 +7192,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_22",
@@ -7201,8 +7201,8 @@
    "min_hq": 22,
    "steps": 2,
    "cost_each_step": {
-    "gold": 112348,
-    "wood": 74898
+    "gold": 112000,
+    "wood": 74900
    },
    "seconds_each_step": 152064,
    "rate_per_hour": 0,
@@ -7210,7 +7210,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_23",
@@ -7219,8 +7219,8 @@
    "min_hq": 23,
    "steps": 2,
    "cost_each_step": {
-    "gold": 148299,
-    "wood": 98866
+    "gold": 148000,
+    "wood": 98900
    },
    "seconds_each_step": 165888,
    "rate_per_hour": 0,
@@ -7228,7 +7228,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_24",
@@ -7237,8 +7237,8 @@
    "min_hq": 24,
    "steps": 2,
    "cost_each_step": {
-    "gold": 195755,
-    "wood": 130503
+    "gold": 196000,
+    "wood": 131000
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -7246,7 +7246,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   },
   {
    "id": "BLD_017_25",
@@ -7255,8 +7255,8 @@
    "min_hq": 25,
    "steps": 2,
    "cost_each_step": {
-    "gold": 258397,
-    "wood": 172264
+    "gold": 258000,
+    "wood": 172000
    },
    "seconds_each_step": 207360,
    "rate_per_hour": 0,
@@ -7264,7 +7264,7 @@
    "capacity": 0,
    "protection_each_resource": 0,
    "defense_stats": null,
-   "proposal": "DIR.09 two steps; first build tutorial override"
+   "proposal": "DIR09 experiment: two steps, 55% cost each, max base timer and 8% HQ window"
   }
  ]
 }
