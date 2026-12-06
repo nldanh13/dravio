@@ -563,7 +563,7 @@
    "previous_stage_id": "PVE_004",
    "enemy_lineup": [
     {
-     "enemy_id": "ENM_005",
+     "enemy_id": "ENM_004",
      "level": 10,
      "position": 0
     }
@@ -702,12 +702,12 @@
    "previous_stage_id": "PVE_005",
    "enemy_lineup": [
     {
-     "enemy_id": "ENM_006",
+     "enemy_id": "ENM_005",
      "level": 12,
      "position": 0
     },
     {
-     "enemy_id": "ENM_007",
+     "enemy_id": "ENM_006",
      "level": 12,
      "position": 1
     }
@@ -2552,7 +2552,7 @@
      "position": 2
     },
     {
-     "enemy_id": "ENM_001",
+     "enemy_id": "ENM_017",
      "level": 38,
      "position": 3
     }
@@ -2700,12 +2700,12 @@
      "position": 1
     },
     {
-     "enemy_id": "ENM_001",
+     "enemy_id": "ENM_016",
      "level": 41,
      "position": 2
     },
     {
-     "enemy_id": "ENM_002",
+     "enemy_id": "ENM_017",
      "level": 41,
      "position": 3
     }
@@ -2848,18 +2848,18 @@
      "position": 0
     },
     {
-     "enemy_id": "ENM_001",
-     "level": 43,
+     "enemy_id": "ENM_019",
+     "level": 41,
      "position": 1
     },
     {
-     "enemy_id": "ENM_002",
-     "level": 43,
+     "enemy_id": "ENM_018",
+     "level": 41,
      "position": 2
     },
     {
-     "enemy_id": "ENM_003",
-     "level": 43,
+     "enemy_id": "ENM_017",
+     "level": 41,
      "position": 3
     }
    ],

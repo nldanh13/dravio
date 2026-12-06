@@ -1548,10 +1548,22 @@
      "qty": 2
     },
     {
+     "sink_id": "REC_005",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
      "sink_id": "REC_006",
      "feature": "P1",
      "action": "craft",
      "qty": 2
+    },
+    {
+     "sink_id": "REC_008",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
     },
     {
      "sink_id": "REC_010",
@@ -1560,10 +1572,22 @@
      "qty": 2
     },
     {
+     "sink_id": "REC_011",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
      "sink_id": "REC_014",
      "feature": "P2",
      "action": "craft",
      "qty": 4
+    },
+    {
+     "sink_id": "REC_017",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
     },
     {
      "sink_id": "REC_018",
@@ -1572,10 +1596,22 @@
      "qty": 4
     },
     {
+     "sink_id": "REC_020",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
      "sink_id": "REC_022",
      "feature": "P2",
      "action": "craft",
      "qty": 6
+    },
+    {
+     "sink_id": "REC_023",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
     },
     {
      "sink_id": "REC_026",
@@ -1584,22 +1620,46 @@
      "qty": 6
     },
     {
+     "sink_id": "REC_029",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
      "sink_id": "REC_030",
      "feature": "P2",
      "action": "craft",
      "qty": 6
     },
     {
+     "sink_id": "REC_032",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
      "sink_id": "REC_034",
      "feature": "P2",
      "action": "craft",
-     "qty": 8
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_035",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
     },
     {
      "sink_id": "REC_038",
      "feature": "P2",
      "action": "craft",
-     "qty": 8
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_041",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
     }
    ],
    "source_status": "defined",
@@ -1648,6 +1708,12 @@
    ],
    "sinks": [
     {
+     "sink_id": "REC_002",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
      "sink_id": "REC_003",
      "feature": "P1",
      "action": "craft",
@@ -1660,8 +1726,26 @@
      "qty": 2
     },
     {
+     "sink_id": "REC_009",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
      "sink_id": "REC_011",
      "feature": "P1",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_012",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_014",
+     "feature": "P2",
      "action": "craft",
      "qty": 2
     },
@@ -1678,10 +1762,28 @@
      "qty": 4
     },
     {
+     "sink_id": "REC_021",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
      "sink_id": "REC_023",
      "feature": "P2",
      "action": "craft",
      "qty": 6
+    },
+    {
+     "sink_id": "REC_024",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_026",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
     },
     {
      "sink_id": "REC_027",
@@ -1696,16 +1798,34 @@
      "qty": 6
     },
     {
+     "sink_id": "REC_033",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
      "sink_id": "REC_035",
      "feature": "P2",
      "action": "craft",
-     "qty": 8
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_036",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_038",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
     },
     {
      "sink_id": "REC_039",
      "feature": "P2",
      "action": "craft",
-     "qty": 8
+     "qty": 9
     }
    ],
    "source_status": "defined",
@@ -1754,10 +1874,22 @@
    ],
    "sinks": [
     {
+     "sink_id": "REC_003",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
      "sink_id": "REC_004",
      "feature": "P1",
      "action": "craft",
      "qty": 2
+    },
+    {
+     "sink_id": "REC_006",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
     },
     {
      "sink_id": "REC_008",
@@ -1772,10 +1904,28 @@
      "qty": 4
     },
     {
+     "sink_id": "REC_013",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_015",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
      "sink_id": "REC_016",
      "feature": "P2",
      "action": "craft",
      "qty": 4
+    },
+    {
+     "sink_id": "REC_018",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
     },
     {
      "sink_id": "REC_020",
@@ -1790,28 +1940,58 @@
      "qty": 6
     },
     {
+     "sink_id": "REC_025",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_027",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
      "sink_id": "REC_028",
      "feature": "P2",
      "action": "craft",
      "qty": 6
     },
     {
+     "sink_id": "REC_030",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
      "sink_id": "REC_032",
      "feature": "P2",
      "action": "craft",
-     "qty": 8
+     "qty": 9
     },
     {
      "sink_id": "REC_036",
      "feature": "P2",
      "action": "craft",
-     "qty": 8
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_037",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
+    },
+    {
+     "sink_id": "REC_039",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
     },
     {
      "sink_id": "REC_040",
      "feature": "P2",
      "action": "craft",
-     "qty": 8
+     "qty": 9
     }
    ],
    "source_status": "defined",
@@ -1860,10 +2040,22 @@
    ],
    "sinks": [
     {
+     "sink_id": "REC_004",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
      "sink_id": "REC_005",
      "feature": "P1",
      "action": "craft",
      "qty": 2
+    },
+    {
+     "sink_id": "REC_007",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
     },
     {
      "sink_id": "REC_009",
@@ -1872,10 +2064,22 @@
      "qty": 2
     },
     {
+     "sink_id": "REC_010",
+     "feature": "P1",
+     "action": "craft",
+     "qty": 1
+    },
+    {
      "sink_id": "REC_013",
      "feature": "P2",
      "action": "craft",
      "qty": 4
+    },
+    {
+     "sink_id": "REC_016",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
     },
     {
      "sink_id": "REC_017",
@@ -1884,10 +2088,22 @@
      "qty": 4
     },
     {
+     "sink_id": "REC_019",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
      "sink_id": "REC_021",
      "feature": "P2",
      "action": "craft",
      "qty": 4
+    },
+    {
+     "sink_id": "REC_022",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
     },
     {
      "sink_id": "REC_025",
@@ -1896,28 +2112,52 @@
      "qty": 6
     },
     {
+     "sink_id": "REC_028",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
      "sink_id": "REC_029",
      "feature": "P2",
      "action": "craft",
      "qty": 6
     },
     {
+     "sink_id": "REC_031",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
      "sink_id": "REC_033",
      "feature": "P2",
      "action": "craft",
-     "qty": 8
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_034",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
     },
     {
      "sink_id": "REC_037",
      "feature": "P2",
      "action": "craft",
-     "qty": 8
+     "qty": 9
+    },
+    {
+     "sink_id": "REC_040",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 4
     },
     {
      "sink_id": "REC_041",
      "feature": "P2",
      "action": "craft",
-     "qty": 8
+     "qty": 9
     }
    ],
    "source_status": "defined",
@@ -2001,10 +2241,9 @@
    "feature": "P2",
    "sources": [
     {
-     "source_id": "P2_WEEKLY_CRAFT",
+     "source_id": "P2_BLUEPRINT",
      "feature": "P2",
-     "reset": "UTC Monday",
-     "claim_rule": "once_per_period_or_condition",
+     "reset": "lifetime",
      "qty": 1
     }
    ],
@@ -2032,9 +2271,130 @@
      "qty": 1
     }
    ],
-   "sinks": [],
+   "sinks": [
+    {
+     "sink_id": "REC_022",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_023",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_024",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_025",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_026",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_027",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_028",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_029",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_030",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_031",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_032",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_033",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_034",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_035",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_036",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_037",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_038",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_039",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_040",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_041",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    }
+   ],
    "source_status": "defined",
-   "sink_status": "missing",
+   "sink_status": "defined",
    "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
   },
   {
@@ -2049,9 +2409,190 @@
      "qty": 3
     }
    ],
-   "sinks": [],
+   "sinks": [
+    {
+     "sink_id": "REC_012",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_013",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_014",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_015",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_016",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_017",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_018",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_019",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_020",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_021",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 1
+    },
+    {
+     "sink_id": "REC_022",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_023",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_024",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_025",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_026",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_027",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_028",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_029",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_030",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_031",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 2
+    },
+    {
+     "sink_id": "REC_032",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_033",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_034",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_035",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_036",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_037",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_038",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_039",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_040",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    },
+    {
+     "sink_id": "REC_041",
+     "feature": "P2",
+     "action": "craft",
+     "qty": 3
+    }
+   ],
    "source_status": "defined",
-   "sink_status": "missing",
+   "sink_status": "defined",
    "weekly_budget_note": "Shared caps are not per item; first-clear once; do not sum conditional choice pools."
   },
   {

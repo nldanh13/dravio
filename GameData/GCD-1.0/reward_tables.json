@@ -223,10 +223,6 @@
       "qty": 1
      },
      {
-      "id": "ITM_017",
-      "qty": 1
-     },
-     {
       "id": "ITM_018",
       "qty": 1
      },
@@ -519,6 +515,26 @@
    },
    "claim_once_per_reset": true,
    "entitlement_key": "uid:WEEKLY_SCROLL_CHOICE:utc_week_id",
+   "proposal": true
+  },
+  {
+   "id": "P2_BLUEPRINT",
+   "feature": "P2",
+   "trigger": "hq_level",
+   "threshold": 5,
+   "additional_requirements": {
+    "pve_first_wins": 5
+   },
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_017",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "entitlement_key": "uid:P2_BLUEPRINT",
    "proposal": true
   }
  ]

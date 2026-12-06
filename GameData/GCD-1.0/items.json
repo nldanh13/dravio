@@ -318,7 +318,14 @@
    "sources": [
     "P2_WEEKLY_CRAFT"
    ],
-   "sellable": false
+   "sellable": false,
+   "effect": {
+    "stat": "atk",
+    "percent": 3,
+    "applies_to": "equipped_dragon",
+    "stack_rule": "sum_then_cap",
+    "return_on_unsocket": true
+   }
   },
   {
    "id": "ITM_015",
@@ -331,7 +338,14 @@
    "sources": [
     "P2_WEEKLY_CRAFT"
    ],
-   "sellable": false
+   "sellable": false,
+   "effect": {
+    "stat": "def",
+    "percent": 3,
+    "applies_to": "equipped_dragon",
+    "stack_rule": "sum_then_cap",
+    "return_on_unsocket": true
+   }
   },
   {
    "id": "ITM_016",
@@ -344,18 +358,25 @@
    "sources": [
     "P2_WEEKLY_CRAFT"
    ],
-   "sellable": false
+   "sellable": false,
+   "effect": {
+    "stat": "hp",
+    "percent": 3,
+    "applies_to": "equipped_dragon",
+    "stack_rule": "sum_then_cap",
+    "return_on_unsocket": true
+   }
   },
   {
    "id": "ITM_017",
-   "name_vi": "Bản vẽ cơ sở",
+   "name_vi": "Bản vẽ chế tạo nâng cao",
    "kind": "blueprint",
    "value": 1,
    "stackable": true,
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "P2_WEEKLY_CRAFT"
+    "P2_BLUEPRINT"
    ],
    "sellable": false
   },

@@ -136,6 +136,54 @@
    "refund_diamond": false,
    "preview_required": true,
    "proposal": true
+  },
+  "blueprint_unlocks": [
+   {
+    "id": "CRAFT_ADVANCED",
+    "item_id": "ITM_017",
+    "hq_min": 10,
+    "feature": "P2",
+    "grant_once": true,
+    "affects_recipe_ids": [
+     "REC_022",
+     "REC_023",
+     "REC_024",
+     "REC_025",
+     "REC_026",
+     "REC_027",
+     "REC_028",
+     "REC_029",
+     "REC_030",
+     "REC_031",
+     "REC_032",
+     "REC_033",
+     "REC_034",
+     "REC_035",
+     "REC_036",
+     "REC_037",
+     "REC_038",
+     "REC_039",
+     "REC_040",
+     "REC_041"
+    ]
+   }
+  ],
+  "substat_roll": {
+   "source": "server seeded per gear creation, stored once; preview exact pool",
+   "distinct_stat_lines": true,
+   "selection_weights": "uniform among eligible distinct stat definitions",
+   "value_weights": [
+    0.6,
+    0.3,
+    0.1
+   ],
+   "value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "pity": false,
+   "no_paid_reroll": true
   }
  }
 }
