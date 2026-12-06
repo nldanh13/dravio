@@ -1,5 +1,13 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Khung UX/UI 1.1: rà soát theo GCD 1.5–1.6, bổ sung và chốt
+- Rà toàn bộ màn và luồng so với `ui_screens.json` (30 màn), `screen_actions.json` (103 thao tác) và `season_economy_actions.json`. Bổ sung 2 màn P1 còn thiếu: [Hành trình đảo](06-UX-UI/screens/S27-story.md) và [Chế tạo](06-UX-UI/screens/S28-craft.md), kèm wireframe W70, W71.
+- Đặc tả sâu 10 màn P2–P4 có trong GSD (Học viện, Quần đảo và viễn chinh, Phòng thủ, Đột kích, Liên minh, Chợ và hợp đồng lai, Cảnh quan, Sự kiện) và các module GCD 1.6: giải đấu mùa, đại công trình, trị thương, phí luyện kỹ năng, khắc lưu niệm (đều đang tắt).
+- Đổi mã `mailbox` thành `mail` cho khớp GSD. Sửa tab Chuyên môn công trình: đổi tốn 20% giá nâng cấp và 2/6 giờ theo D04.32 (bản trước ghi miễn phí); W21 vẽ lại.
+- UX03 có bảng thao tác cho cả 103 mã; UX04 thêm 14 luồng F-18–F-31; UX06 thêm 9 mã lỗi mới; UX08 thêm phần tử của `story`, `craft`.
+- Tự chốt 9 điểm lệch ([danh sách](06-UX-UI/screens/README.md#3-các-điểm-đã-chốt)), trong đó số ô ấp tối đa 3, nhận thưởng miễn phí không cần hộp xác nhận, bước 10 Hành trình đầu tiên khi Học viện còn ở P2.
+- `GameData/GCD-1.0/ux_action_additions.json` và `validate-ux-additions.mjs`: 35 mã màn và 43 thao tác mới do khung UX thêm, kiểm không trùng GSD và mã lỗi có trong `error_catalog.json`.
+
 ## 2026-12-06 — Khung UX/UI: đặc tả sâu từng màn
 - Thư mục mới [06-UX-UI/screens](06-UX-UI/screens/README.md): 26 file phủ cả 48 màn của bản đầu. Mỗi file có bố cục kèm kích thước, luật hiển thị lấy từ D-spec và GameData, mọi trạng thái, tương tác và thao tác server, khóa câu chữ `ui.*`, chuyển động, trường hợp biên và tiêu chí chấp nhận.
 - Danh sách 31 thao tác `UI_*` mới cần thêm vào `screen_actions.json` (dọn chướng ngại, mở rộng đảo, đường, gán thợ và rồng, hoàn thành miễn phí/kim cương, nghỉ/đánh thức/thả rồng, giảng dạy kỹ năng, phân rã, hủy/đổi nhánh/hoàn nguyên tiến hóa, hộp thư, codex, danh hiệu, xóa tài khoản…).

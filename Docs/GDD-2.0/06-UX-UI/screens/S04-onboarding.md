@@ -33,7 +33,7 @@ Hai thẻ mẫu 240 × 320 (nam, nữ), chạm chọn (viền vàng, mẫu quay 
 Quy tắc: nền mờ 60%, một lỗ sáng; chạm ngoài lỗ → bàn tay rung, không âm lỗi; không có "Bỏ qua hướng dẫn"; thoát app giữa chừng → mở lại đúng bước theo cờ server. HUD chỉ hiện dần theo bước (UX01 §5).
 
 ## 5. Thẻ "Hành trình đầu tiên"
-Thẻ 320 × 96 dp góc trái dưới, trên thanh thợ: "Bước {n}/10 · {mục tiêu}" + thưởng + **Đi tới** (camera di tới đối tượng). ˅ thu gọn thành chip "Hành trình 4/10". Xong bước: thẻ lóe 400 ms, thưởng bay về HUD, bước kế hiện. Ẩn chuỗi: tiến độ vẫn ghi ngầm. Mười bước theo [D02-Detail §4](../../01-Gameplay/D02-Tutorial-Detail.md#4-hành-trình-đầu-tiên--10-bước-với-số-liệu).
+Thẻ 320 × 96 dp góc trái dưới, trên thanh thợ: "Bước {n}/10 · {mục tiêu}" + thưởng + **Đi tới** (camera di tới đối tượng). ˅ thu gọn thành chip "Hành trình 4/10". Xong bước: thẻ lóe 400 ms, thưởng bay về HUD, bước kế hiện. Ẩn chuỗi: tiến độ vẫn ghi ngầm. **Chốt bước 10:** Học viện là công trình P2 (`buildings.json`), nên khi P2 tắt bước 10 đổi thành "Nâng Nhà chính lên cấp 4" với cùng phần thưởng (thợ xây thứ 3, khớp IMP §1); Học viện hiện trong danh mục xây ở trạng thái khóa "Sắp có" ([mục lục §3](README.md#3-các-điểm-đã-chốt)). Mười bước theo [D02-Detail §4](../../01-Gameplay/D02-Tutorial-Detail.md#4-hành-trình-đầu-tiên--10-bước-với-số-liệu).
 
 ## 6. Chấp nhận
 1. Phần bắt buộc ≤ 2,5 phút khi bỏ cảnh mở đầu.

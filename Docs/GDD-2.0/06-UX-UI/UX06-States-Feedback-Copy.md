@@ -103,6 +103,15 @@ Cột "Câu hiện" lấy nguyên từ `error_catalog.json`. Cột "Việc kế 
 | `SOCKET_OCCUPIED` | Ô khảm đã có ngọc. | Gợi ý tháo ngọc cũ | `gear_view` | `refresh_state_show_requirement` |
 | `SOCKET_EMPTY` | Ô khảm chưa có ngọc. | Làm mới ô | `gear_view` | `refresh_state_show_requirement` |
 | `GEAR_RECIPE_INVALID` | Ba trang bị hoặc đầu ra nâng độ hiếm không hợp lệ. | Đánh dấu món không hợp lệ | `gear_view` | `refresh_state_show_requirement` |
+| `ROUTE_BLOCKED` | Tuyến đường không hợp lệ. | Panel điểm hiện lý do; liệt kê điểm cùng loại gần nhất (không tự gửi) | `expedition`, `world_map` | `refresh_state_show_requirement` |
+| `NODE_OCCUPIED` | Điểm tài nguyên đang có đoàn khác. | Hiện "Đang có đoàn", giờ dự kiến trống; gợi ý điểm khác | `expedition`, `world_map` | `refresh_state_show_requirement` |
+| `SHIELD_ACTIVE` | Đảo đang được bảo vệ. | Thẻ đối thủ chuyển xám "Vừa có khiên"; làm mới danh sách khi hết 60 giây | `raid` | `refresh_state_show_requirement` |
+| `RAID_CAP` | Đã đạt giới hạn đột kích. | "Hết lượt có loot hôm nay. Lượt mới sau {t}." | `raid` | `refresh_state_show_requirement` |
+| `MARKET_BLOCKED` | Lô hàng không còn đủ số lượng. | Làm mới tin; hiện số còn lại, cho chỉnh số lượng | `market` | `refresh_state_show_requirement` |
+| `PRICE_CHANGED` | Giá hoặc số lượng thay đổi. | Hộp hiện giá mới tô vàng, cần xác nhận lại | `market` | `refresh_state_show_requirement` |
+| `ROLE_FORBIDDEN` | Vai trò không có quyền. | Làm mới quyền; ẩn nút không còn quyền | `alliance` | `refresh_state_show_requirement` |
+| `REGION_LOCKED` | Tính năng chưa khả dụng ở khu vực. | Ẩn tính năng; toast một lần "Chưa có ở khu vực của bạn" | `alliance`, `breed_contract`, `market`, `raid` | `refresh_state_show_requirement` |
+| `ASSET_NOT_READY` | Tài sản đồ họa chưa tải xong. | Dùng tạm hình mặc định; thanh tải nhỏ; tự áp khi tải xong | `skin_gallery` | `refresh_state_show_requirement` |
 
 Khi thêm mã lỗi mới vào `error_catalog.json`, thêm một dòng vào bảng này cùng lúc.
 

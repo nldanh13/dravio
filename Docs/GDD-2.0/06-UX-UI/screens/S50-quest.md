@@ -9,10 +9,12 @@
 | Ngày | 5 nhiệm vụ, nhận 3 là đủ cho mốc | 00:00 UTC (07:00 giờ Việt Nam) | "Làm mới sau 3 giờ 12 phút" theo giờ máy; phần xong chưa nhận chuyển vào hộp thư 7 ngày |
 | Tuần | 5 mốc + bảng tuần (nguyên liệu, cường hóa, sách PvE, di vật họ) | Thứ Hai 00:00 UTC | Không có chuỗi đăng nhập bị mất khi bỏ ngày |
 
-> Sửa nhỏ so với UX08 E1: nhãn `quest.reset` là "Làm mới sau {thời gian}", không ghi "00:00" vì giờ làm mới theo UTC.
+> **Chốt:** nhãn `quest.reset` là "Làm mới sau {thời gian}", không ghi "00:00" vì giờ làm mới theo UTC (07:00 giờ Việt Nam). UX08 E1 đã sửa theo.
+
+Tab thứ tư **Hành trình** mở màn cốt truyện [S27](S27-story.md) ngay trong khung Nhiệm vụ (chấm khi có nhiệm vụ cốt truyện nhận được).
 
 ## 2. Bố cục
-Thanh trên: ← · "Nhiệm vụ" · **Nhận tất cả ({n})** (48, ẩn khi < 2) · ×. Dưới: tab Chính · Ngày · Tuần (chấm khi có cái nhận). Tab Ngày/Tuần: thanh điểm mốc (C-10) với 3–5 rương ở trên danh sách. Danh sách dòng 72 dp.
+Thanh trên: ← · "Nhiệm vụ" · **Nhận tất cả ({n})** (48, ẩn khi < 2) · ×. Dưới: tab Chính · Ngày · Tuần · Hành trình (chấm khi có cái nhận). Tab Ngày/Tuần: thanh điểm mốc (C-10) với 3–5 rương ở trên danh sách. Danh sách dòng 72 dp.
 
 ## 3. Dòng nhiệm vụ
 | Vùng | Nội dung |

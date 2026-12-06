@@ -24,7 +24,7 @@ Sinh ở client từ trạng thái đã đồng bộ; không gọi server khi m�
 | 4 | Thợ rảnh | Thợ rảnh và có ≥ 1 nâng cấp đủ tài nguyên | "Thợ rảnh · đủ tài nguyên nâng {công trình}" | — | Xem | `island?focus=building:<id>` tab Nâng cấp |
 | 5 | Ô ấp trống | Ô ấp trống và kho có trứng | "Ô ấp trống · {n} trứng chờ" | — | Ấp | `hatch` |
 | 6 | PvE | Còn lượt thưởng lặp hôm nay hoặc có màn mới mở | "PvE còn {n} lượt thưởng" / "Màn mới: {tên}" | — | Đánh | `pve?stage=` |
-| 7 | Hộp thư | Có thư chưa nhận | "{n} thư chưa nhận" | — | Mở | `mailbox` |
+| 7 | Hộp thư | Có thư chưa nhận | "{n} thư chưa nhận" | — | Mở | `mail` |
 | 8 | Đàn đầy (chặn) | Đàn đầy và có trứng chờ | "Đàn đã đầy" | "Nâng Tổ rồng để thêm chỗ" | Xem | Tổ rồng tab Nâng cấp |
 
 Mỗi loại tối đa một dòng; tổng tối đa 8 dòng. Chọn "công trình đáng nâng" ở dòng 4: công trình có nhiệm vụ chính đang chờ, nếu không thì công trình rẻ nhất tính theo vàng.

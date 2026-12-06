@@ -6,7 +6,7 @@
 | Mục | Giá trị |
 |---|---|
 | Thời gian ấp | 30 phút × hệ số độ hiếm (1/2/4/8/16/24/32) × hệ số cỡ (1/1,5/2), chặn 30 phút–24 giờ; trứng tân thủ 7 giây |
-| Ô ấp | 1 ban đầu; +1 nghiên cứu Rồng II; +1 Rồng IV. **Chưa thống nhất:** D07-Detail §6.2 thêm Tổ rồng cấp 15 và 25 (tổng 5), `egg_storage_rules.json` ghi tối đa 3. UI vẽ tối đa 5 ô, ẩn ô không có nguồn mở; chốt ở GameData |
+| Ô ấp | 1 ban đầu; +1 nghiên cứu "Slot ấp thứ hai" (Rồng II); +1 "Slot ấp thứ ba" (Rồng IV). **Chốt: tối đa 3 ô** theo `egg_storage_rules.json` (`max_hatch_slots: 3`). D07-Detail §6.2 còn dòng "Tổ rồng cấp 15 và 25" (tổng 5); UI không vẽ ô 4–5. Cần sửa D07-Detail §6.2 cho khớp |
 | Kho trứng | 6 → 26 |
 | Đàn đầy | Không ấp/nhận được; trứng chờ trong kho |
 | Thông tin trứng trước khi nở | Loài (trứng hoang/PvE) hoặc "?" (trứng lai), độ hiếm, cỡ, thời gian |
