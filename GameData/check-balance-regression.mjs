@@ -9,6 +9,7 @@ function simulate(name) {
 }
 
 const winsFloor = [9, 9, 9, 0, 9, 8, 9, 1, 9, 8, 9, 3, 9, 9, 8, 1, 8, 9, 9, 0];
+const bossHpCeilings = new Map([['PVE_004', 0.5952380952380952], ['PVE_020', 0.9165566714490674]]);
 const combat = simulate('simulate-combat-10hz-prototype');
 assert.equal(combat.length, winsFloor.length * 9);
 const failures = [];
@@ -22,6 +23,15 @@ for (const [index, floor] of winsFloor.entries()) {
   assert(rows.every(row => typeof row.win === 'boolean'), stage + ' missing outcome');
   const wins = rows.filter(row => row.win).length;
   if (wins < floor) failures.push(stage + ': ' + wins + '/9 below reference ' + floor);
+  if (bossHpCeilings.has(stage)) {
+    const remaining = rows.map(row => row.enemy_hp_fraction);
+    assert(remaining.every(value => Number.isFinite(value) && value >= 0 && value <= 1));
+    if (Math.max(...remaining) > bossHpCeilings.get(stage) + 1e-9) {
+      failures.push(stage + ': worst-case remaining enemy HP increased');
+    }
+    console.log(stage, 'defeats', rows.filter(row => row.outcome === 'team_defeated').length,
+      'timeouts', rows.filter(row => row.outcome === 'timeout').length);
+  }
   if (!wins) console.warn('::warning::' + stage + ' has zero wins across all nine prototype runs');
 }
 
@@ -37,6 +47,9 @@ for (const row of simulate('simulate-budget-365')) {
   assert.equal(row.days, 365);
   const gold = row.resources.gold;
   assert(Number.isSafeInteger(gold) && gold >= 0, key + ' invalid gold');
+  const totalGold = categories => Object.values(categories).reduce((sum, category) => sum + (category.gold ?? 0), 0);
+  assert.equal(gold, 1500 + totalGold(row.earned) - totalGold(row.spent), key + ' gold reconciliation');
+  assert.equal(row.hq, 25, key + ' progression stalled before HQ25');
   console.log(key + ' ending gold: ' + gold + ' (reference ' + ceiling + ')');
   if (gold > ceiling) failures.push(key + ' ending gold exceeds reference by ' + (gold - ceiling));
 }
