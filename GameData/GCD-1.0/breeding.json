@@ -1,2767 +1,1838 @@
 {
- "schema_version": "1.0.0",
- "status": "baseline_proposal",
- "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
- "data": [
-  {
-   "id": "DRG_001__DRG_001",
-   "parent_species_ids": [
-    "DRG_001",
-    "DRG_001"
-   ],
-   "child_species_weights": [
+  "schema_version": "1.0.0",
+  "status": "baseline_proposal",
+  "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+  "data": [
     {
-     "id": "DRG_001",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_001__DRG_002",
-   "parent_species_ids": [
-    "DRG_001",
-    "DRG_002"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_001",
-     "p": 0.5
+      "id": "DRG_001__DRG_001",
+      "parent_species_ids": [
+        "DRG_001",
+        "DRG_001"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_001",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_001",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_002",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_001__DRG_003",
-   "parent_species_ids": [
-    "DRG_001",
-    "DRG_003"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_001",
-     "p": 0.5
+      "id": "DRG_001__DRG_002",
+      "parent_species_ids": [
+        "DRG_001",
+        "DRG_002"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_001",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_002",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_002",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_003",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_001__DRG_004",
-   "parent_species_ids": [
-    "DRG_001",
-    "DRG_004"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_001",
-     "p": 0.5
+      "id": "DRG_001__DRG_003",
+      "parent_species_ids": [
+        "DRG_001",
+        "DRG_003"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_001",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_003",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_003",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_004",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_001__DRG_005",
-   "parent_species_ids": [
-    "DRG_001",
-    "DRG_005"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_001",
-     "p": 0.5
+      "id": "DRG_001__DRG_004",
+      "parent_species_ids": [
+        "DRG_001",
+        "DRG_004"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_001",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_004",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_004",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_005",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_002__DRG_002",
-   "parent_species_ids": [
-    "DRG_002",
-    "DRG_002"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_002",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_002__DRG_003",
-   "parent_species_ids": [
-    "DRG_002",
-    "DRG_003"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_002",
-     "p": 0.5
+      "id": "DRG_001__DRG_005",
+      "parent_species_ids": [
+        "DRG_001",
+        "DRG_005"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_001",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_005",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_005",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_003",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_002__DRG_004",
-   "parent_species_ids": [
-    "DRG_002",
-    "DRG_004"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_002",
-     "p": 0.5
+      "id": "DRG_002__DRG_002",
+      "parent_species_ids": [
+        "DRG_002",
+        "DRG_002"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_002",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_006",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_004",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_002__DRG_005",
-   "parent_species_ids": [
-    "DRG_002",
-    "DRG_005"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_002",
-     "p": 0.5
+      "id": "DRG_002__DRG_003",
+      "parent_species_ids": [
+        "DRG_002",
+        "DRG_003"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_002",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_003",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_007",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_005",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_003__DRG_003",
-   "parent_species_ids": [
-    "DRG_003",
-    "DRG_003"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_003",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_003__DRG_004",
-   "parent_species_ids": [
-    "DRG_003",
-    "DRG_004"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_003",
-     "p": 0.5
+      "id": "DRG_002__DRG_004",
+      "parent_species_ids": [
+        "DRG_002",
+        "DRG_004"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_002",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_004",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_008",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_004",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_003__DRG_005",
-   "parent_species_ids": [
-    "DRG_003",
-    "DRG_005"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_003",
-     "p": 0.5
+      "id": "DRG_002__DRG_005",
+      "parent_species_ids": [
+        "DRG_002",
+        "DRG_005"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_002",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_005",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_009",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_005",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_004__DRG_004",
-   "parent_species_ids": [
-    "DRG_004",
-    "DRG_004"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_004",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_004__DRG_005",
-   "parent_species_ids": [
-    "DRG_004",
-    "DRG_005"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_004",
-     "p": 0.5
+      "id": "DRG_003__DRG_003",
+      "parent_species_ids": [
+        "DRG_003",
+        "DRG_003"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_003",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_010",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_005",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_005__DRG_005",
-   "parent_species_ids": [
-    "DRG_005",
-    "DRG_005"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_005",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_006__DRG_006",
-   "parent_species_ids": [
-    "DRG_006",
-    "DRG_006"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_006",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_006__DRG_007",
-   "parent_species_ids": [
-    "DRG_006",
-    "DRG_007"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_006",
-     "p": 0.5
+      "id": "DRG_003__DRG_004",
+      "parent_species_ids": [
+        "DRG_003",
+        "DRG_004"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_003",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_004",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_011",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_007",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_006__DRG_008",
-   "parent_species_ids": [
-    "DRG_006",
-    "DRG_008"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_006",
-     "p": 0.5
+      "id": "DRG_003__DRG_005",
+      "parent_species_ids": [
+        "DRG_003",
+        "DRG_005"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_003",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_005",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_012",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_008",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_006__DRG_009",
-   "parent_species_ids": [
-    "DRG_006",
-    "DRG_009"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_006",
-     "p": 0.5
+      "id": "DRG_004__DRG_004",
+      "parent_species_ids": [
+        "DRG_004",
+        "DRG_004"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_004",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_013",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_009",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_006__DRG_010",
-   "parent_species_ids": [
-    "DRG_006",
-    "DRG_010"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_006",
-     "p": 0.5
+      "id": "DRG_004__DRG_005",
+      "parent_species_ids": [
+        "DRG_004",
+        "DRG_005"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_004",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_005",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_014",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_010",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_007__DRG_007",
-   "parent_species_ids": [
-    "DRG_007",
-    "DRG_007"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_007",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_007__DRG_008",
-   "parent_species_ids": [
-    "DRG_007",
-    "DRG_008"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_007",
-     "p": 0.5
+      "id": "DRG_005__DRG_005",
+      "parent_species_ids": [
+        "DRG_005",
+        "DRG_005"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_005",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_015",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_008",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_007__DRG_009",
-   "parent_species_ids": [
-    "DRG_007",
-    "DRG_009"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_007",
-     "p": 0.5
+      "id": "DRG_006__DRG_006",
+      "parent_species_ids": [
+        "DRG_006",
+        "DRG_006"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_006",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_016",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_009",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_007__DRG_010",
-   "parent_species_ids": [
-    "DRG_007",
-    "DRG_010"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_007",
-     "p": 0.5
+      "id": "DRG_006__DRG_007",
+      "parent_species_ids": [
+        "DRG_006",
+        "DRG_007"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_006",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_007",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_017",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_010",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_008__DRG_008",
-   "parent_species_ids": [
-    "DRG_008",
-    "DRG_008"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_008",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_008__DRG_009",
-   "parent_species_ids": [
-    "DRG_008",
-    "DRG_009"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_008",
-     "p": 0.5
+      "id": "DRG_006__DRG_008",
+      "parent_species_ids": [
+        "DRG_006",
+        "DRG_008"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_006",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_008",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_018",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_009",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_008__DRG_010",
-   "parent_species_ids": [
-    "DRG_008",
-    "DRG_010"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_008",
-     "p": 0.5
+      "id": "DRG_006__DRG_009",
+      "parent_species_ids": [
+        "DRG_006",
+        "DRG_009"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_006",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_009",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_019",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_010",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_009__DRG_009",
-   "parent_species_ids": [
-    "DRG_009",
-    "DRG_009"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_009",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_009__DRG_010",
-   "parent_species_ids": [
-    "DRG_009",
-    "DRG_010"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_009",
-     "p": 0.5
+      "id": "DRG_006__DRG_010",
+      "parent_species_ids": [
+        "DRG_006",
+        "DRG_010"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_006",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_010",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_020",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_010",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_010__DRG_010",
-   "parent_species_ids": [
-    "DRG_010",
-    "DRG_010"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_010",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_011__DRG_011",
-   "parent_species_ids": [
-    "DRG_011",
-    "DRG_011"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_011",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_011__DRG_012",
-   "parent_species_ids": [
-    "DRG_011",
-    "DRG_012"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_011",
-     "p": 0.5
+      "id": "DRG_007__DRG_007",
+      "parent_species_ids": [
+        "DRG_007",
+        "DRG_007"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_007",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_021",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_012",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_011__DRG_013",
-   "parent_species_ids": [
-    "DRG_011",
-    "DRG_013"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_011",
-     "p": 0.5
+      "id": "DRG_007__DRG_008",
+      "parent_species_ids": [
+        "DRG_007",
+        "DRG_008"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_007",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_008",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_022",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_013",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_011__DRG_014",
-   "parent_species_ids": [
-    "DRG_011",
-    "DRG_014"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_011",
-     "p": 0.5
+      "id": "DRG_007__DRG_009",
+      "parent_species_ids": [
+        "DRG_007",
+        "DRG_009"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_007",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_009",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_023",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_014",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_011__DRG_015",
-   "parent_species_ids": [
-    "DRG_011",
-    "DRG_015"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_011",
-     "p": 0.5
+      "id": "DRG_007__DRG_010",
+      "parent_species_ids": [
+        "DRG_007",
+        "DRG_010"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_007",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_010",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_024",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_015",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_012__DRG_012",
-   "parent_species_ids": [
-    "DRG_012",
-    "DRG_012"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_012",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_012__DRG_013",
-   "parent_species_ids": [
-    "DRG_012",
-    "DRG_013"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_012",
-     "p": 0.5
+      "id": "DRG_008__DRG_008",
+      "parent_species_ids": [
+        "DRG_008",
+        "DRG_008"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_008",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_025",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_013",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_012__DRG_014",
-   "parent_species_ids": [
-    "DRG_012",
-    "DRG_014"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_012",
-     "p": 0.5
+      "id": "DRG_008__DRG_009",
+      "parent_species_ids": [
+        "DRG_008",
+        "DRG_009"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_008",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_009",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_026",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_014",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_012__DRG_015",
-   "parent_species_ids": [
-    "DRG_012",
-    "DRG_015"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_012",
-     "p": 0.5
+      "id": "DRG_008__DRG_010",
+      "parent_species_ids": [
+        "DRG_008",
+        "DRG_010"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_008",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_010",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_027",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_015",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_013__DRG_013",
-   "parent_species_ids": [
-    "DRG_013",
-    "DRG_013"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_013",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_013__DRG_014",
-   "parent_species_ids": [
-    "DRG_013",
-    "DRG_014"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_013",
-     "p": 0.5
+      "id": "DRG_009__DRG_009",
+      "parent_species_ids": [
+        "DRG_009",
+        "DRG_009"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_009",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_028",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_014",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_013__DRG_015",
-   "parent_species_ids": [
-    "DRG_013",
-    "DRG_015"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_013",
-     "p": 0.5
+      "id": "DRG_009__DRG_010",
+      "parent_species_ids": [
+        "DRG_009",
+        "DRG_010"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_009",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_010",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_029",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_015",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_014__DRG_014",
-   "parent_species_ids": [
-    "DRG_014",
-    "DRG_014"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_014",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_014__DRG_015",
-   "parent_species_ids": [
-    "DRG_014",
-    "DRG_015"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_014",
-     "p": 0.5
+      "id": "DRG_010__DRG_010",
+      "parent_species_ids": [
+        "DRG_010",
+        "DRG_010"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_010",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_030",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_015",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_015__DRG_015",
-   "parent_species_ids": [
-    "DRG_015",
-    "DRG_015"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_015",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_016__DRG_016",
-   "parent_species_ids": [
-    "DRG_016",
-    "DRG_016"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_016",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_016__DRG_017",
-   "parent_species_ids": [
-    "DRG_016",
-    "DRG_017"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_016",
-     "p": 0.5
+      "id": "DRG_011__DRG_011",
+      "parent_species_ids": [
+        "DRG_011",
+        "DRG_011"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_011",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_031",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_017",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_016__DRG_018",
-   "parent_species_ids": [
-    "DRG_016",
-    "DRG_018"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_016",
-     "p": 0.5
+      "id": "DRG_011__DRG_012",
+      "parent_species_ids": [
+        "DRG_011",
+        "DRG_012"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_011",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_012",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_032",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_018",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_016__DRG_019",
-   "parent_species_ids": [
-    "DRG_016",
-    "DRG_019"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_016",
-     "p": 0.5
+      "id": "DRG_011__DRG_013",
+      "parent_species_ids": [
+        "DRG_011",
+        "DRG_013"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_011",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_013",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_033",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_019",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_016__DRG_020",
-   "parent_species_ids": [
-    "DRG_016",
-    "DRG_020"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_016",
-     "p": 0.5
+      "id": "DRG_011__DRG_014",
+      "parent_species_ids": [
+        "DRG_011",
+        "DRG_014"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_011",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_014",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_034",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_020",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_017__DRG_017",
-   "parent_species_ids": [
-    "DRG_017",
-    "DRG_017"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_017",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_017__DRG_018",
-   "parent_species_ids": [
-    "DRG_017",
-    "DRG_018"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_017",
-     "p": 0.5
+      "id": "DRG_011__DRG_015",
+      "parent_species_ids": [
+        "DRG_011",
+        "DRG_015"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_011",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_015",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_035",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_018",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_017__DRG_019",
-   "parent_species_ids": [
-    "DRG_017",
-    "DRG_019"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_017",
-     "p": 0.5
+      "id": "DRG_012__DRG_012",
+      "parent_species_ids": [
+        "DRG_012",
+        "DRG_012"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_012",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_036",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_019",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_017__DRG_020",
-   "parent_species_ids": [
-    "DRG_017",
-    "DRG_020"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_017",
-     "p": 0.5
+      "id": "DRG_012__DRG_013",
+      "parent_species_ids": [
+        "DRG_012",
+        "DRG_013"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_012",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_013",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_037",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_020",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_018__DRG_018",
-   "parent_species_ids": [
-    "DRG_018",
-    "DRG_018"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_018",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_018__DRG_019",
-   "parent_species_ids": [
-    "DRG_018",
-    "DRG_019"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_018",
-     "p": 0.5
+      "id": "DRG_012__DRG_014",
+      "parent_species_ids": [
+        "DRG_012",
+        "DRG_014"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_012",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_014",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_038",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_019",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_018__DRG_020",
-   "parent_species_ids": [
-    "DRG_018",
-    "DRG_020"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_018",
-     "p": 0.5
+      "id": "DRG_012__DRG_015",
+      "parent_species_ids": [
+        "DRG_012",
+        "DRG_015"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_012",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_015",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_039",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_020",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_019__DRG_019",
-   "parent_species_ids": [
-    "DRG_019",
-    "DRG_019"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_019",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_019__DRG_020",
-   "parent_species_ids": [
-    "DRG_019",
-    "DRG_020"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_019",
-     "p": 0.5
+      "id": "DRG_013__DRG_013",
+      "parent_species_ids": [
+        "DRG_013",
+        "DRG_013"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_013",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_040",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_020",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_020__DRG_020",
-   "parent_species_ids": [
-    "DRG_020",
-    "DRG_020"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_020",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_021__DRG_021",
-   "parent_species_ids": [
-    "DRG_021",
-    "DRG_021"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_021",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_021__DRG_022",
-   "parent_species_ids": [
-    "DRG_021",
-    "DRG_022"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_021",
-     "p": 0.5
+      "id": "DRG_013__DRG_014",
+      "parent_species_ids": [
+        "DRG_013",
+        "DRG_014"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_013",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_014",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_041",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_022",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_021__DRG_023",
-   "parent_species_ids": [
-    "DRG_021",
-    "DRG_023"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_021",
-     "p": 0.5
+      "id": "DRG_013__DRG_015",
+      "parent_species_ids": [
+        "DRG_013",
+        "DRG_015"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_013",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_015",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_042",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_023",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_021__DRG_024",
-   "parent_species_ids": [
-    "DRG_021",
-    "DRG_024"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_021",
-     "p": 0.5
+      "id": "DRG_014__DRG_014",
+      "parent_species_ids": [
+        "DRG_014",
+        "DRG_014"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_014",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_043",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_024",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_021__DRG_025",
-   "parent_species_ids": [
-    "DRG_021",
-    "DRG_025"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_021",
-     "p": 0.5
+      "id": "DRG_014__DRG_015",
+      "parent_species_ids": [
+        "DRG_014",
+        "DRG_015"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_014",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_015",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_044",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_025",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_022__DRG_022",
-   "parent_species_ids": [
-    "DRG_022",
-    "DRG_022"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_022",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_022__DRG_023",
-   "parent_species_ids": [
-    "DRG_022",
-    "DRG_023"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_022",
-     "p": 0.5
+      "id": "DRG_015__DRG_015",
+      "parent_species_ids": [
+        "DRG_015",
+        "DRG_015"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_015",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_045",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_023",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_022__DRG_024",
-   "parent_species_ids": [
-    "DRG_022",
-    "DRG_024"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_022",
-     "p": 0.5
+      "id": "DRG_016__DRG_016",
+      "parent_species_ids": [
+        "DRG_016",
+        "DRG_016"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_016",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_046",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_024",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_022__DRG_025",
-   "parent_species_ids": [
-    "DRG_022",
-    "DRG_025"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_022",
-     "p": 0.5
+      "id": "DRG_016__DRG_017",
+      "parent_species_ids": [
+        "DRG_016",
+        "DRG_017"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_016",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_017",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_047",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_025",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_023__DRG_023",
-   "parent_species_ids": [
-    "DRG_023",
-    "DRG_023"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_023",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_023__DRG_024",
-   "parent_species_ids": [
-    "DRG_023",
-    "DRG_024"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_023",
-     "p": 0.5
+      "id": "DRG_016__DRG_018",
+      "parent_species_ids": [
+        "DRG_016",
+        "DRG_018"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_016",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_018",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_048",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_024",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_023__DRG_025",
-   "parent_species_ids": [
-    "DRG_023",
-    "DRG_025"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_023",
-     "p": 0.5
+      "id": "DRG_016__DRG_019",
+      "parent_species_ids": [
+        "DRG_016",
+        "DRG_019"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_016",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_019",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_049",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_025",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_024__DRG_024",
-   "parent_species_ids": [
-    "DRG_024",
-    "DRG_024"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_024",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_024__DRG_025",
-   "parent_species_ids": [
-    "DRG_024",
-    "DRG_025"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_024",
-     "p": 0.5
+      "id": "DRG_016__DRG_020",
+      "parent_species_ids": [
+        "DRG_016",
+        "DRG_020"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_016",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_020",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_050",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_025",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_025__DRG_025",
-   "parent_species_ids": [
-    "DRG_025",
-    "DRG_025"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_025",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_026__DRG_026",
-   "parent_species_ids": [
-    "DRG_026",
-    "DRG_026"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_026",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_026__DRG_027",
-   "parent_species_ids": [
-    "DRG_026",
-    "DRG_027"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_026",
-     "p": 0.5
+      "id": "DRG_017__DRG_017",
+      "parent_species_ids": [
+        "DRG_017",
+        "DRG_017"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_017",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_051",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_027",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_026__DRG_028",
-   "parent_species_ids": [
-    "DRG_026",
-    "DRG_028"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_026",
-     "p": 0.5
+      "id": "DRG_017__DRG_018",
+      "parent_species_ids": [
+        "DRG_017",
+        "DRG_018"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_017",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_018",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_052",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_028",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_026__DRG_029",
-   "parent_species_ids": [
-    "DRG_026",
-    "DRG_029"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_026",
-     "p": 0.5
+      "id": "DRG_017__DRG_019",
+      "parent_species_ids": [
+        "DRG_017",
+        "DRG_019"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_017",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_019",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_053",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_029",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_026__DRG_030",
-   "parent_species_ids": [
-    "DRG_026",
-    "DRG_030"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_026",
-     "p": 0.5
+      "id": "DRG_017__DRG_020",
+      "parent_species_ids": [
+        "DRG_017",
+        "DRG_020"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_017",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_020",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_054",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_030",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_027__DRG_027",
-   "parent_species_ids": [
-    "DRG_027",
-    "DRG_027"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_027",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_027__DRG_028",
-   "parent_species_ids": [
-    "DRG_027",
-    "DRG_028"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_027",
-     "p": 0.5
+      "id": "DRG_018__DRG_018",
+      "parent_species_ids": [
+        "DRG_018",
+        "DRG_018"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_018",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_055",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_028",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_027__DRG_029",
-   "parent_species_ids": [
-    "DRG_027",
-    "DRG_029"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_027",
-     "p": 0.5
+      "id": "DRG_018__DRG_019",
+      "parent_species_ids": [
+        "DRG_018",
+        "DRG_019"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_018",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_019",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_056",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_029",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_027__DRG_030",
-   "parent_species_ids": [
-    "DRG_027",
-    "DRG_030"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_027",
-     "p": 0.5
+      "id": "DRG_018__DRG_020",
+      "parent_species_ids": [
+        "DRG_018",
+        "DRG_020"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_018",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_020",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_057",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_030",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_028__DRG_028",
-   "parent_species_ids": [
-    "DRG_028",
-    "DRG_028"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_028",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_028__DRG_029",
-   "parent_species_ids": [
-    "DRG_028",
-    "DRG_029"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_028",
-     "p": 0.5
+      "id": "DRG_019__DRG_019",
+      "parent_species_ids": [
+        "DRG_019",
+        "DRG_019"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_019",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_058",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_029",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_028__DRG_030",
-   "parent_species_ids": [
-    "DRG_028",
-    "DRG_030"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_028",
-     "p": 0.5
+      "id": "DRG_019__DRG_020",
+      "parent_species_ids": [
+        "DRG_019",
+        "DRG_020"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_019",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_020",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_059",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_030",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_029__DRG_029",
-   "parent_species_ids": [
-    "DRG_029",
-    "DRG_029"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_029",
-     "p": 1
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_029__DRG_030",
-   "parent_species_ids": [
-    "DRG_029",
-    "DRG_030"
-   ],
-   "child_species_weights": [
-    {
-     "id": "DRG_029",
-     "p": 0.5
+      "id": "DRG_020__DRG_020",
+      "parent_species_ids": [
+        "DRG_020",
+        "DRG_020"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_020",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_060",
+      "rule_id": "BREED_STANDARD_V1"
     },
     {
-     "id": "DRG_030",
-     "p": 0.5
-    }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  },
-  {
-   "id": "DRG_030__DRG_030",
-   "parent_species_ids": [
-    "DRG_030",
-    "DRG_030"
-   ],
-   "child_species_weights": [
+      "id": "DRG_021__DRG_021",
+      "parent_species_ids": [
+        "DRG_021",
+        "DRG_021"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_021",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_061",
+      "rule_id": "BREED_STANDARD_V1"
+    },
     {
-     "id": "DRG_030",
-     "p": 1
+      "id": "DRG_021__DRG_022",
+      "parent_species_ids": [
+        "DRG_021",
+        "DRG_022"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_021",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_022",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_062",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_021__DRG_023",
+      "parent_species_ids": [
+        "DRG_021",
+        "DRG_023"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_021",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_023",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_063",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_021__DRG_024",
+      "parent_species_ids": [
+        "DRG_021",
+        "DRG_024"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_021",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_024",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_064",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_021__DRG_025",
+      "parent_species_ids": [
+        "DRG_021",
+        "DRG_025"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_021",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_025",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_065",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_022__DRG_022",
+      "parent_species_ids": [
+        "DRG_022",
+        "DRG_022"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_022",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_066",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_022__DRG_023",
+      "parent_species_ids": [
+        "DRG_022",
+        "DRG_023"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_022",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_023",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_067",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_022__DRG_024",
+      "parent_species_ids": [
+        "DRG_022",
+        "DRG_024"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_022",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_024",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_068",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_022__DRG_025",
+      "parent_species_ids": [
+        "DRG_022",
+        "DRG_025"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_022",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_025",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_069",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_023__DRG_023",
+      "parent_species_ids": [
+        "DRG_023",
+        "DRG_023"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_023",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_070",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_023__DRG_024",
+      "parent_species_ids": [
+        "DRG_023",
+        "DRG_024"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_023",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_024",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_071",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_023__DRG_025",
+      "parent_species_ids": [
+        "DRG_023",
+        "DRG_025"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_023",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_025",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_072",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_024__DRG_024",
+      "parent_species_ids": [
+        "DRG_024",
+        "DRG_024"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_024",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_073",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_024__DRG_025",
+      "parent_species_ids": [
+        "DRG_024",
+        "DRG_025"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_024",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_025",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_074",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_025__DRG_025",
+      "parent_species_ids": [
+        "DRG_025",
+        "DRG_025"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_025",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_075",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_026__DRG_026",
+      "parent_species_ids": [
+        "DRG_026",
+        "DRG_026"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_026",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_076",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_026__DRG_027",
+      "parent_species_ids": [
+        "DRG_026",
+        "DRG_027"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_026",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_027",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_077",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_026__DRG_028",
+      "parent_species_ids": [
+        "DRG_026",
+        "DRG_028"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_026",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_028",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_078",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_026__DRG_029",
+      "parent_species_ids": [
+        "DRG_026",
+        "DRG_029"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_026",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_029",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_079",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_026__DRG_030",
+      "parent_species_ids": [
+        "DRG_026",
+        "DRG_030"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_026",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_030",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_080",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_027__DRG_027",
+      "parent_species_ids": [
+        "DRG_027",
+        "DRG_027"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_027",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_081",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_027__DRG_028",
+      "parent_species_ids": [
+        "DRG_027",
+        "DRG_028"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_027",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_028",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_082",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_027__DRG_029",
+      "parent_species_ids": [
+        "DRG_027",
+        "DRG_029"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_027",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_029",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_083",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_027__DRG_030",
+      "parent_species_ids": [
+        "DRG_027",
+        "DRG_030"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_027",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_030",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_084",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_028__DRG_028",
+      "parent_species_ids": [
+        "DRG_028",
+        "DRG_028"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_028",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_085",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_028__DRG_029",
+      "parent_species_ids": [
+        "DRG_028",
+        "DRG_029"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_028",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_029",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_086",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_028__DRG_030",
+      "parent_species_ids": [
+        "DRG_028",
+        "DRG_030"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_028",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_030",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_087",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_029__DRG_029",
+      "parent_species_ids": [
+        "DRG_029",
+        "DRG_029"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_029",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_088",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_029__DRG_030",
+      "parent_species_ids": [
+        "DRG_029",
+        "DRG_030"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_029",
+          "p": 0.5,
+          "probability_bp": 5000
+        },
+        {
+          "id": "DRG_030",
+          "p": 0.5,
+          "probability_bp": 5000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_089",
+      "rule_id": "BREED_STANDARD_V1"
+    },
+    {
+      "id": "DRG_030__DRG_030",
+      "parent_species_ids": [
+        "DRG_030",
+        "DRG_030"
+      ],
+      "child_species_weights": [
+        {
+          "id": "DRG_030",
+          "p": 1,
+          "probability_bp": 10000
+        }
+      ],
+      "feature": "P1",
+      "canonical_id": "BRD_090",
+      "rule_id": "BREED_STANDARD_V1"
     }
-   ],
-   "required_adult": true,
-   "min_hunger": 50,
-   "min_energy": 40,
-   "min_health": 80,
-   "forbid_common_ancestor_generations": 2,
-   "valid_pair_egg_count": 1,
-   "primary_parent_probability": 0.5,
-   "secondary_inherit_probability": 0.35,
-   "max_secondary": 2,
-   "base_cost_common_era1": {
-    "food": 500,
-    "gold": 300
-   },
-   "feature": "P1",
-   "notes": "Same-family only; offspring species independent of rarity; no hybrid species at launch"
-  }
- ]
+  ],
+  "schema_notes": "Shared rule in genetics_rules, legacy pair id and p retained; no hybrid in baseline."
 }

@@ -7,355 +7,591 @@
       "id": "NOT_OWNED",
       "message_vi": "Không tìm thấy nội dung thuộc tài khoản.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.NOT_OWNED",
+      "message_en": "This content could not be found in your account.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "ITEM_MISSING",
       "message_vi": "Không đủ vật phẩm.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.ITEM_MISSING",
+      "message_en": "Not enough items.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "BUSY",
       "message_vi": "Đang có công việc khác.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.BUSY",
+      "message_en": "Another task is in progress.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "DRAGON_BUSY",
       "message_vi": "Rồng đang bận.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.DRAGON_BUSY",
+      "message_en": "This dragon is busy.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "INSUFFICIENT_FOOD",
       "message_vi": "Không đủ thức ăn khả dụng.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.INSUFFICIENT_FOOD",
+      "message_en": "Not enough available food.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "INSUFFICIENT",
       "message_vi": "Không đủ tài nguyên.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.INSUFFICIENT",
+      "message_en": "Not enough resources.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "INVALID_QUANTITY",
       "message_vi": "Số lượng không hợp lệ.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.INVALID_QUANTITY",
+      "message_en": "Invalid quantity.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "PREVIEW_EXPIRED",
       "message_vi": "Thông tin đã thay đổi, hãy xem lại.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_preview"
+      "recovery": "refresh_preview",
+      "message_key": "error.PREVIEW_EXPIRED",
+      "message_en": "The information has changed. Please review it again.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "DRAGON_CAP_FULL",
       "message_vi": "Khu bảo tồn đã đạt tổng sức chứa rồng. Trứng vẫn được giữ an toàn.",
       "no_side_effect_on_rejection": true,
-      "recovery": "show_owned_capacity_and_hq_unlock; never prompt forced_release"
+      "recovery": "show_owned_capacity_and_hq_unlock; never prompt forced_release",
+      "message_key": "error.DRAGON_CAP_FULL",
+      "message_en": "The sanctuary has reached its total dragon capacity. Your egg is still safe.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "HATCH_SLOT_FULL",
       "message_vi": "Không còn ô ấp.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.HATCH_SLOT_FULL",
+      "message_en": "No incubation slot is available.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "NOT_READY",
       "message_vi": "Chưa đủ điều kiện.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.NOT_READY",
+      "message_en": "Requirements have not been met.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "ALREADY_CLAIMED",
       "message_vi": "Đã nhận phần thưởng.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.ALREADY_CLAIMED",
+      "message_en": "This reward has already been claimed.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "PAIR_INVALID",
       "message_vi": "Cặp bố mẹ không hợp lệ.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.PAIR_INVALID",
+      "message_en": "This breeding pair is not valid.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "AGE_LOCKED",
       "message_vi": "Rồng chưa trưởng thành.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.AGE_LOCKED",
+      "message_en": "The dragon has not reached adulthood.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "KINSHIP_BLOCKED",
       "message_vi": "Cặp này có quan hệ huyết thống gần.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.KINSHIP_BLOCKED",
+      "message_en": "These dragons are closely related.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "BIOLOGY_LOW",
       "message_vi": "Rồng cần nghỉ ngơi hoặc chăm sóc.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.BIOLOGY_LOW",
+      "message_en": "The dragon needs rest or care.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "EGG_CAP_FULL",
       "message_vi": "Kho trứng đã đầy.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.EGG_CAP_FULL",
+      "message_en": "Egg storage is full.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "REQ_MISSING",
       "message_vi": "Chưa đạt điều kiện.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.REQ_MISSING",
+      "message_en": "A requirement has not been met.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "NO_EVOLUTION_ATTEMPT",
       "message_vi": "Không còn lượt tiến hóa.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.NO_EVOLUTION_ATTEMPT",
+      "message_en": "No evolution attempts remain.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "FEATURE_LOCKED",
       "message_vi": "Tính năng chưa mở.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.FEATURE_LOCKED",
+      "message_en": "This feature is not available yet.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "HQ_LOCKED",
       "message_vi": "Cần nâng cấp nhà chính.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.HQ_LOCKED",
+      "message_en": "Upgrade your main hall first.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CELL_OCCUPIED",
       "message_vi": "Vị trí không hợp lệ hoặc đã có vật thể.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.CELL_OCCUPIED",
+      "message_en": "This location is invalid or occupied.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "NO_BUILDER",
       "message_vi": "Không có thợ rảnh.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.NO_BUILDER",
+      "message_en": "No builder is available.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "LEVEL_INVALID",
       "message_vi": "Cấp đích không hợp lệ.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.LEVEL_INVALID",
+      "message_en": "Invalid target level.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "NOT_PRODUCER",
       "message_vi": "Công trình không sản xuất tài nguyên.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.NOT_PRODUCER",
+      "message_en": "This building does not produce resources.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "JOB_FINISHED",
       "message_vi": "Công việc đã hoàn tất.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.JOB_FINISHED",
+      "message_en": "This task has already finished.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "ALREADY_LEARNED",
       "message_vi": "Rồng đã học kỹ năng này.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.ALREADY_LEARNED",
+      "message_en": "The dragon already knows this skill.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "SKILL_CAP",
       "message_vi": "Đã đạt giới hạn học.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.SKILL_CAP",
+      "message_en": "The learned skill limit has been reached.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "SKILL_NOT_LEARNED",
       "message_vi": "Rồng chưa học kỹ năng.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.SKILL_NOT_LEARNED",
+      "message_en": "The dragon has not learned this skill.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "SLOT_CAP",
       "message_vi": "Không đủ ô kỹ năng.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.SLOT_CAP",
+      "message_en": "Not enough skill slots.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "DUPLICATE_SKILL",
       "message_vi": "Kỹ năng bị trùng.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.DUPLICATE_SKILL",
+      "message_en": "Duplicate skill.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "TARGET_INVALID",
       "message_vi": "Không thể sử dụng với mục tiêu này.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.TARGET_INVALID",
+      "message_en": "This target is not eligible.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "STAGE_LOCKED",
       "message_vi": "Màn chưa mở.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.STAGE_LOCKED",
+      "message_en": "This stage is not unlocked.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "LINEUP_INVALID",
       "message_vi": "Đội hình không hợp lệ.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.LINEUP_INVALID",
+      "message_en": "Invalid lineup.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "DRAGON_INELIGIBLE",
       "message_vi": "Có rồng chưa đủ điều kiện tham chiến.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.DRAGON_INELIGIBLE",
+      "message_en": "One or more dragons are not eligible for battle.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "TACTICS_INVALID",
       "message_vi": "Chiến thuật không hợp lệ.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.TACTICS_INVALID",
+      "message_en": "Invalid tactics.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "VERSION_MISMATCH",
       "message_vi": "Dữ liệu đã cập nhật; hãy đồng bộ lại.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.VERSION_MISMATCH",
+      "message_en": "Game data has been updated. Please sync again.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "SLOT_BUSY",
       "message_vi": "Ô đang hoạt động.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.SLOT_BUSY",
+      "message_en": "This slot is in use.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "QUEUE_FULL",
       "message_vi": "Hàng chờ đã đầy.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.QUEUE_FULL",
+      "message_en": "The queue is full.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "PREREQ_MISSING",
       "message_vi": "Thiếu công nghệ tiên quyết.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.PREREQ_MISSING",
+      "message_en": "A prerequisite technology is missing.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "SESSION_REPLACED",
       "message_vi": "Tài khoản đang được sử dụng ở thiết bị khác.",
       "no_side_effect_on_rejection": true,
-      "recovery": "return_login"
+      "recovery": "return_login",
+      "message_key": "error.SESSION_REPLACED",
+      "message_en": "Your account is being used on another device.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "OFFLINE",
       "message_vi": "Mất kết nối. Thử lại khi có mạng.",
       "no_side_effect_on_rejection": true,
-      "recovery": "retry_same_request"
+      "recovery": "retry_same_request",
+      "message_key": "error.OFFLINE",
+      "message_en": "Connection lost. Try again when online.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "REQUEST_CONFLICT",
       "message_vi": "Yêu cầu trùng mã nhưng khác nội dung.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.REQUEST_CONFLICT",
+      "message_en": "This request ID was already used with different content.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "GEAR_INCOMPATIBLE",
       "message_vi": "Trang bị không tương thích với rồng hoặc ô.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.GEAR_INCOMPATIBLE",
+      "message_en": "This gear is incompatible with the dragon or slot.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "GEAR_ALREADY_EQUIPPED",
       "message_vi": "Trang bị đang được rồng khác sử dụng.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.GEAR_ALREADY_EQUIPPED",
+      "message_en": "Another dragon is using this gear.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "GEAR_NOT_EQUIPPED",
       "message_vi": "Ô này chưa có trang bị.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.GEAR_NOT_EQUIPPED",
+      "message_en": "No gear is equipped in this slot.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "SOCKET_CAP",
       "message_vi": "Không đủ ô khảm hợp lệ.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.SOCKET_CAP",
+      "message_en": "Not enough eligible gem sockets.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "SOCKET_OCCUPIED",
       "message_vi": "Ô khảm đã có ngọc.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.SOCKET_OCCUPIED",
+      "message_en": "This socket already contains a gem.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "SOCKET_EMPTY",
       "message_vi": "Ô khảm chưa có ngọc.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.SOCKET_EMPTY",
+      "message_en": "This socket is empty.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "GEAR_RECIPE_INVALID",
       "message_vi": "Ba trang bị hoặc đầu ra nâng độ hiếm không hợp lệ.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.GEAR_RECIPE_INVALID",
+      "message_en": "The three gear items or rarity upgrade output are invalid.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "ROUTE_BLOCKED",
       "message_vi": "Tuyến đường không hợp lệ.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.ROUTE_BLOCKED",
+      "message_en": "This route is not available.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "NODE_OCCUPIED",
       "message_vi": "Điểm tài nguyên đang có đoàn khác.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.NODE_OCCUPIED",
+      "message_en": "Another expedition is at this resource point.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "SHIELD_ACTIVE",
       "message_vi": "Đảo đang được bảo vệ.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.SHIELD_ACTIVE",
+      "message_en": "This island is protected.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "RAID_CAP",
       "message_vi": "Đã đạt giới hạn đột kích.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.RAID_CAP",
+      "message_en": "The raid limit has been reached.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "MARKET_BLOCKED",
       "message_vi": "Lô hàng không còn đủ số lượng.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.MARKET_BLOCKED",
+      "message_en": "The listing no longer has enough stock.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "PRICE_CHANGED",
       "message_vi": "Giá hoặc số lượng thay đổi.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.PRICE_CHANGED",
+      "message_en": "The price or quantity has changed.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "ROLE_FORBIDDEN",
       "message_vi": "Vai trò không có quyền.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.ROLE_FORBIDDEN",
+      "message_en": "Your role does not allow this action.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "REGION_LOCKED",
       "message_vi": "Tính năng chưa khả dụng ở khu vực.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.REGION_LOCKED",
+      "message_en": "This feature is not available in your region.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "ASSET_NOT_READY",
       "message_vi": "Tài sản đồ họa chưa tải xong.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "refresh_state_show_requirement",
+      "message_key": "error.ASSET_NOT_READY",
+      "message_en": "The visual assets have not finished downloading.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "ALLIANCE_ROLE_REQUIRED",
@@ -365,7 +601,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.ALLIANCE_ROLE_REQUIRED",
+      "message_en": "Your alliance role does not allow this action.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_BLOCKED_CONTENT",
@@ -375,7 +615,13 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_BLOCKED_CONTENT",
+      "message_en": "Message not sent: {category}.",
+      "parameter_keys": [
+        "category"
+      ],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_BLOCK_LIMIT",
@@ -385,7 +631,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_BLOCK_LIMIT",
+      "message_en": "Your block list is full (200).",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_DELETE_WINDOW_PASSED",
@@ -395,7 +645,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_DELETE_WINDOW_PASSED",
+      "message_en": "Messages can only be deleted within two minutes of sending.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_DISABLED",
@@ -405,7 +659,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_DISABLED",
+      "message_en": "Chat is temporarily unavailable.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_DM_NOT_ALLOWED",
@@ -415,7 +673,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_DM_NOT_ALLOWED",
+      "message_en": "This direct conversation or message is not available.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_DUPLICATE",
@@ -425,7 +687,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_DUPLICATE",
+      "message_en": "You just sent this message.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_EMPTY",
@@ -435,7 +701,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_EMPTY",
+      "message_en": "The message is empty.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_FREE_TEXT_RESTRICTED",
@@ -445,7 +715,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_FREE_TEXT_RESTRICTED",
+      "message_en": "Only quick messages are available to you.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_MOD_DAILY_LIMIT",
@@ -455,7 +729,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_MOD_DAILY_LIMIT",
+      "message_en": "You have reached today's chat moderation limit.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_MOD_TARGET_ROLE",
@@ -465,7 +743,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_MOD_TARGET_ROLE",
+      "message_en": "You cannot moderate this player.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_MUTED",
@@ -475,7 +757,13 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_MUTED",
+      "message_en": "Chat is restricted until {ends_at}.",
+      "parameter_keys": [
+        "ends_at"
+      ],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_NOT_MEMBER",
@@ -485,7 +773,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_NOT_MEMBER",
+      "message_en": "You no longer have access to this channel.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_PIN_LIMIT",
@@ -495,7 +787,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_PIN_LIMIT",
+      "message_en": "You can pin up to three conversations.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_RATE_LIMIT",
@@ -505,7 +801,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_RATE_LIMIT",
+      "message_en": "Please send messages more slowly.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_READ_ONLY",
@@ -515,17 +815,30 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_READ_ONLY",
+      "message_en": "This channel is read-only.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_RECRUIT_COOLDOWN",
-      "message_vi": "Liên minh đã đăng tuyển ở phòng này. Đăng lại sau {giờ}.",
+      "message_vi": "Liên minh đã đăng tuyển ở phòng này. Đăng lại sau {hours} giờ.",
       "recovery": "`toast`",
       "no_side_effect_on_rejection": true,
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_RECRUIT_COOLDOWN",
+      "message_en": "Your alliance has already recruited in this room. Try again in {hours} hours.",
+      "legacy_parameter_aliases": {
+        "giờ": "hours"
+      },
+      "parameter_keys": [
+        "hours"
+      ],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_REPORT_DUPLICATE",
@@ -535,7 +848,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_REPORT_DUPLICATE",
+      "message_en": "You have already reported this message.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_REPORT_LIMIT",
@@ -545,7 +862,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_REPORT_LIMIT",
+      "message_en": "You have submitted too many reports. Try again later.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_ROOM_BUSY",
@@ -555,7 +876,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_ROOM_BUSY",
+      "message_en": "This room is busy. Try again in a few seconds.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_ROOM_FULL",
@@ -565,7 +890,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_ROOM_FULL",
+      "message_en": "This room is full.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_ROOM_SWITCH_LIMIT",
@@ -575,7 +904,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_ROOM_SWITCH_LIMIT",
+      "message_en": "You have switched rooms too often. Try again later.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_RULES_NOT_ACCEPTED",
@@ -585,7 +918,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_RULES_NOT_ACCEPTED",
+      "message_en": "Read the rules before starting to chat.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_SETTING_LOCKED",
@@ -595,7 +932,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_SETTING_LOCKED",
+      "message_en": "This setting is fixed for accounts under 18.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_TOO_LONG",
@@ -605,7 +946,13 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_TOO_LONG",
+      "message_en": "The message exceeds {n} characters.",
+      "parameter_keys": [
+        "n"
+      ],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CHAT_WORLD_LOCKED",
@@ -615,7 +962,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CHAT_WORLD_LOCKED",
+      "message_en": "You can send messages in World chat from Main Hall level 6.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "CODE_ROTATE_COOLDOWN",
@@ -625,7 +976,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.CODE_ROTATE_COOLDOWN",
+      "message_en": "You cannot change your player code yet. Try again later.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "FRIEND_ALREADY",
@@ -635,7 +990,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.FRIEND_ALREADY",
+      "message_en": "You are already friends.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "FRIEND_CODE_NOT_FOUND",
@@ -645,7 +1004,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.FRIEND_CODE_NOT_FOUND",
+      "message_en": "No available player code was found.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "FRIEND_COOLDOWN",
@@ -655,7 +1018,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.FRIEND_COOLDOWN",
+      "message_en": "You cannot send another invitation yet.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "FRIEND_LIMIT",
@@ -665,7 +1032,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.FRIEND_LIMIT",
+      "message_en": "The friend list is full.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "FRIEND_NOT_ALLOWED",
@@ -675,7 +1046,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.FRIEND_NOT_ALLOWED",
+      "message_en": "This invitation cannot be sent.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "FRIEND_PIN_LIMIT",
@@ -685,7 +1060,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.FRIEND_PIN_LIMIT",
+      "message_en": "The pinned friend limit has been reached.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "FRIEND_REQUEST_GONE",
@@ -695,7 +1074,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.FRIEND_REQUEST_GONE",
+      "message_en": "This invitation is no longer available.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "FRIEND_REQUEST_LIMIT",
@@ -705,7 +1088,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.FRIEND_REQUEST_LIMIT",
+      "message_en": "The invitation limit has been reached. Try again later.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "FRIEND_REQUEST_PENDING",
@@ -715,7 +1102,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.FRIEND_REQUEST_PENDING",
+      "message_en": "An invitation is already pending.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "FRIEND_SELF",
@@ -725,7 +1116,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.FRIEND_SELF",
+      "message_en": "You cannot add yourself as a friend.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "GROUP_FULL",
@@ -735,7 +1130,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.GROUP_FULL",
+      "message_en": "This group is full.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "GROUP_LIMIT",
@@ -745,7 +1144,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.GROUP_LIMIT",
+      "message_en": "The group limit has been reached.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "GROUP_MINOR_RULE",
@@ -755,7 +1158,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.GROUP_MINOR_RULE",
+      "message_en": "This group is not available under the safety rules.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "GROUP_NOT_FRIEND",
@@ -765,7 +1172,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.GROUP_NOT_FRIEND",
+      "message_en": "This player cannot be invited to the group.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "GROUP_OWNER_MUST_TRANSFER",
@@ -775,7 +1186,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.GROUP_OWNER_MUST_TRANSFER",
+      "message_en": "Transfer group ownership before leaving.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "GROUP_ROLE_REQUIRED",
@@ -785,7 +1200,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.GROUP_ROLE_REQUIRED",
+      "message_en": "Your group role does not allow this action.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "GROUP_SIZE",
@@ -795,7 +1214,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.GROUP_SIZE",
+      "message_en": "Invalid group size.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "GROUP_TOO_SMALL",
@@ -805,7 +1228,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH04-Backend.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.GROUP_TOO_SMALL",
+      "message_en": "A group must have at least three members.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "NAME_REJECTED",
@@ -815,7 +1242,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.NAME_REJECTED",
+      "message_en": "This name does not meet the naming rules.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "PLAYTIME_LIMIT",
@@ -825,7 +1256,11 @@
       "feature": "P3",
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
-      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+      "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur.",
+      "message_key": "error.PLAYTIME_LIMIT",
+      "message_en": "Your permitted playtime has ended.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "BATTLE_BUSY",
@@ -834,7 +1269,11 @@
       "recovery": "resume_pending_battle_or_retry_after",
       "feature": "P1",
       "source": "Docs/GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md",
-      "notes": "BATTLE_BUSY is transient, not a terminal receipt for an admitted battle; BATTLE_ABORTED is terminal without battle reward/debit."
+      "notes": "BATTLE_BUSY is transient, not a terminal receipt for an admitted battle; BATTLE_ABORTED is terminal without battle reward/debit.",
+      "message_key": "error.BATTLE_BUSY",
+      "message_en": "Another battle is being processed. Wait for its result before starting another.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "BATTLE_ABORTED",
@@ -843,7 +1282,11 @@
       "recovery": "refresh_state_then_allow_new_battle_after_terminal_receipt",
       "feature": "P1",
       "source": "Docs/GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md",
-      "notes": "BATTLE_BUSY is transient, not a terminal receipt for an admitted battle; BATTLE_ABORTED is terminal without battle reward/debit."
+      "notes": "BATTLE_BUSY is transient, not a terminal receipt for an admitted battle; BATTLE_ABORTED is terminal without battle reward/debit.",
+      "message_key": "error.BATTLE_ABORTED",
+      "message_en": "The battle could not finish due to a system error. No attempt or previously owned reward was lost.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "ACTIVE_ROSTER_FULL",
@@ -851,7 +1294,11 @@
       "no_side_effect_on_rejection": true,
       "recovery": "refresh_state_show_requirement",
       "feature": "P1",
-      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md"
+      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md",
+      "message_key": "error.ACTIVE_ROSTER_FULL",
+      "message_en": "Your active roster is full. Choose an idle dragon to swap.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "DRAGON_PRESERVED",
@@ -859,7 +1306,11 @@
       "no_side_effect_on_rejection": true,
       "recovery": "refresh_state_show_requirement",
       "feature": "P1",
-      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md"
+      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md",
+      "message_key": "error.DRAGON_PRESERVED",
+      "message_en": "This dragon is in the sanctuary. Move it to the island first.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "ROSTER_MOVE_BLOCKED",
@@ -867,7 +1318,11 @@
       "no_side_effect_on_rejection": true,
       "recovery": "refresh_state_show_requirement",
       "feature": "P1",
-      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md"
+      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md",
+      "message_key": "error.ROSTER_MOVE_BLOCKED",
+      "message_en": "This dragon cannot be moved. Check your representative dragon, tasks and active roster.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     },
     {
       "id": "ROSTER_MOVE_COOLDOWN",
@@ -875,7 +1330,11 @@
       "no_side_effect_on_rejection": true,
       "recovery": "refresh_state_show_requirement",
       "feature": "P1",
-      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md"
+      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md",
+      "message_key": "error.ROSTER_MOVE_COOLDOWN",
+      "message_en": "This dragon recently moved. Wait until the cooldown ends.",
+      "parameter_keys": [],
+      "translation_status": "draft_native_lqa_required"
     }
   ]
 }

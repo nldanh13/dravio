@@ -1,2028 +1,3439 @@
 {
- "schema_version": "1.0.0",
- "status": "baseline_proposal",
- "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
- "data": [
-  {
-   "id": "i-kt-canh-tac",
-   "name_vi": "Canh tác",
-   "branch": "Kinh tế",
-   "era": 1,
-   "kind": "S",
-   "effect_vi": "Sản lượng thức ăn +5/10/15%. Cấp 1 miễn phí, xong ngay (D12.30)",
-   "prerequisite_vi": "",
-   "feature": "P2",
-   "unlock_hq": 3,
-   "levels": [
+  "schema_version": "1.0.0",
+  "status": "baseline_proposal",
+  "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+  "data": [
     {
-     "level": 1,
-     "cost": {},
-     "seconds": 0
+      "id": "i-kt-canh-tac",
+      "name_vi": "Canh tác",
+      "branch": "Kinh tế",
+      "era": 1,
+      "kind": "S",
+      "effect_vi": "Sản lượng thức ăn +5/10/15%. Cấp 1 miễn phí, xong ngay (D12.30)",
+      "prerequisite_vi": "",
+      "feature": "P2",
+      "unlock_hq": 3,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {},
+          "seconds": 0,
+          "duration_seconds": 0
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 165,
+            "stone": 135
+          },
+          "seconds": 96,
+          "duration_seconds": 96
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 248,
+            "stone": 203
+          },
+          "seconds": 154,
+          "duration_seconds": 154
+        }
+      ],
+      "prerequisites": [],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_001",
+      "legacy_id": "i-kt-canh-tac",
+      "branch_key": "economy",
+      "name_key": "research.TEC_001.name",
+      "description_key": "research.TEC_001.description",
+      "max_level": 3,
+      "canonical_prerequisites": [],
+      "effects": [
+        {
+          "stat_key": "food_production",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "food_production",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 165,
-      "stone": 135
-     },
-     "seconds": 96
+      "id": "i-kt-khai-khoang-vang",
+      "name_vi": "Khai khoáng vàng",
+      "branch": "Kinh tế",
+      "era": 1,
+      "kind": "S",
+      "effect_vi": "Sản lượng vàng +5/10/15%",
+      "prerequisite_vi": "Canh tác c1",
+      "feature": "P2",
+      "unlock_hq": 3,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 110,
+            "stone": 90
+          },
+          "seconds": 60,
+          "duration_seconds": 60
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 165,
+            "stone": 135
+          },
+          "seconds": 96,
+          "duration_seconds": 96
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 248,
+            "stone": 203
+          },
+          "seconds": 154,
+          "duration_seconds": 154
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-kt-canh-tac",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_002",
+      "legacy_id": "i-kt-khai-khoang-vang",
+      "branch_key": "economy",
+      "name_key": "research.TEC_002.name",
+      "description_key": "research.TEC_002.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_001",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "gold_production",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "gold_production",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 248,
-      "stone": 203
-     },
-     "seconds": 154
-    }
-   ],
-   "prerequisites": [],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "i-kt-khai-khoang-vang",
-   "name_vi": "Khai khoáng vàng",
-   "branch": "Kinh tế",
-   "era": 1,
-   "kind": "S",
-   "effect_vi": "Sản lượng vàng +5/10/15%",
-   "prerequisite_vi": "Canh tác c1",
-   "feature": "P2",
-   "unlock_hq": 3,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 110,
-      "stone": 90
-     },
-     "seconds": 60
+      "id": "i-kt-ky-thuat-xay",
+      "name_vi": "Kỹ thuật xây",
+      "branch": "Kinh tế",
+      "era": 1,
+      "kind": "S",
+      "effect_vi": "Tốc độ xây +5/10/15%",
+      "prerequisite_vi": "Canh tác c1",
+      "feature": "P2",
+      "unlock_hq": 3,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 110,
+            "stone": 90
+          },
+          "seconds": 60,
+          "duration_seconds": 60
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 165,
+            "stone": 135
+          },
+          "seconds": 96,
+          "duration_seconds": 96
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 248,
+            "stone": 203
+          },
+          "seconds": 154,
+          "duration_seconds": 154
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-kt-canh-tac",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_003",
+      "legacy_id": "i-kt-ky-thuat-xay",
+      "branch_key": "economy",
+      "name_key": "research.TEC_003.name",
+      "description_key": "research.TEC_003.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_001",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "build_speed",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "build_speed",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 165,
-      "stone": 135
-     },
-     "seconds": 96
+      "id": "i-kt-bao-quan",
+      "name_vi": "Bảo quản",
+      "branch": "Kinh tế",
+      "era": 1,
+      "kind": "S",
+      "effect_vi": "Đệm nội bộ +1/2/3 giờ (trần 24 giờ, D24.09)",
+      "prerequisite_vi": "Canh tác c1",
+      "feature": "P2",
+      "unlock_hq": 3,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 110,
+            "stone": 90
+          },
+          "seconds": 60,
+          "duration_seconds": 60
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 165,
+            "stone": 135
+          },
+          "seconds": 96,
+          "duration_seconds": 96
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 248,
+            "stone": 203
+          },
+          "seconds": 154,
+          "duration_seconds": 154
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-kt-canh-tac",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_004",
+      "legacy_id": "i-kt-bao-quan",
+      "branch_key": "economy",
+      "name_key": "research.TEC_004.name",
+      "description_key": "research.TEC_004.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_001",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "production_buffer",
+          "modifier_type": "add_seconds",
+          "values_by_level": [
+            3600,
+            7200,
+            10800
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "production_buffer",
+          "research_cap": 21600
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 248,
-      "stone": 203
-     },
-     "seconds": 154
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-kt-canh-tac",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "i-kt-ky-thuat-xay",
-   "name_vi": "Kỹ thuật xây",
-   "branch": "Kinh tế",
-   "era": 1,
-   "kind": "S",
-   "effect_vi": "Tốc độ xây +5/10/15%",
-   "prerequisite_vi": "Canh tác c1",
-   "feature": "P2",
-   "unlock_hq": 3,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 110,
-      "stone": 90
-     },
-     "seconds": 60
+      "id": "i-r-dinh-duong",
+      "name_vi": "Dinh dưỡng",
+      "branch": "Rồng",
+      "era": 1,
+      "kind": "S",
+      "effect_vi": "No giảm chậm hơn 5/10/15%",
+      "prerequisite_vi": "",
+      "feature": "P2",
+      "unlock_hq": 3,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "food": 110,
+            "gold": 90
+          },
+          "seconds": 60,
+          "duration_seconds": 60
+        },
+        {
+          "level": 2,
+          "cost": {
+            "food": 165,
+            "gold": 135
+          },
+          "seconds": 96,
+          "duration_seconds": 96
+        },
+        {
+          "level": 3,
+          "cost": {
+            "food": 248,
+            "gold": 203
+          },
+          "seconds": 154,
+          "duration_seconds": 154
+        }
+      ],
+      "prerequisites": [],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_005",
+      "legacy_id": "i-r-dinh-duong",
+      "branch_key": "dragon",
+      "name_key": "research.TEC_005.name",
+      "description_key": "research.TEC_005.description",
+      "max_level": 3,
+      "canonical_prerequisites": [],
+      "effects": [
+        {
+          "stat_key": "hunger_decay",
+          "modifier_type": "reduce_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "hunger_decay"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 165,
-      "stone": 135
-     },
-     "seconds": 96
+      "id": "i-r-phan-tich-gen",
+      "name_vi": "Phân tích gen cơ bản",
+      "branch": "Rồng",
+      "era": 1,
+      "kind": "U",
+      "effect_vi": "Phân tích gen cấp 1: hiện 1 đặc điểm chưa biết, không đổi genome (D07.41)",
+      "prerequisite_vi": "Có 1 rồng trưởng thành",
+      "feature": "P2",
+      "unlock_hq": 3,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "food": 275,
+            "gold": 225
+          },
+          "seconds": 90,
+          "duration_seconds": 90
+        }
+      ],
+      "prerequisites": [],
+      "require_adult_dragon": true,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_006",
+      "legacy_id": "i-r-phan-tich-gen",
+      "branch_key": "dragon",
+      "name_key": "research.TEC_006.name",
+      "description_key": "research.TEC_006.description",
+      "max_level": 1,
+      "canonical_prerequisites": [],
+      "effects": [
+        {
+          "stat_key": "gene_analysis_level",
+          "modifier_type": "set_level",
+          "values_by_level": [
+            1
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "gene_analysis_level"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 248,
-      "stone": 203
-     },
-     "seconds": 154
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-kt-canh-tac",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "i-kt-bao-quan",
-   "name_vi": "Bảo quản",
-   "branch": "Kinh tế",
-   "era": 1,
-   "kind": "S",
-   "effect_vi": "Đệm nội bộ +1/2/3 giờ (trần 24 giờ, D24.09)",
-   "prerequisite_vi": "Canh tác c1",
-   "feature": "P2",
-   "unlock_hq": 3,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 110,
-      "stone": 90
-     },
-     "seconds": 60
+      "id": "i-r-hoi-nang-luong",
+      "name_vi": "Hồi năng lượng",
+      "branch": "Rồng",
+      "era": 1,
+      "kind": "S",
+      "effect_vi": "Hồi năng lượng +5/10/15%",
+      "prerequisite_vi": "",
+      "feature": "P2",
+      "unlock_hq": 3,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "food": 110,
+            "gold": 90
+          },
+          "seconds": 60,
+          "duration_seconds": 60
+        },
+        {
+          "level": 2,
+          "cost": {
+            "food": 165,
+            "gold": 135
+          },
+          "seconds": 96,
+          "duration_seconds": 96
+        },
+        {
+          "level": 3,
+          "cost": {
+            "food": 248,
+            "gold": 203
+          },
+          "seconds": 154,
+          "duration_seconds": 154
+        }
+      ],
+      "prerequisites": [],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_007",
+      "legacy_id": "i-r-hoi-nang-luong",
+      "branch_key": "dragon",
+      "name_key": "research.TEC_007.name",
+      "description_key": "research.TEC_007.description",
+      "max_level": 3,
+      "canonical_prerequisites": [],
+      "effects": [
+        {
+          "stat_key": "energy_recovery",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "energy_recovery"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 165,
-      "stone": 135
-     },
-     "seconds": 96
+      "id": "i-cd-tan-cong",
+      "name_vi": "Tấn công",
+      "branch": "Chiến đấu",
+      "era": 1,
+      "kind": "S",
+      "effect_vi": "Tấn công +5/10/15%",
+      "prerequisite_vi": "",
+      "feature": "P2",
+      "unlock_hq": 3,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 110,
+            "stone": 90
+          },
+          "seconds": 60,
+          "duration_seconds": 60
+        },
+        {
+          "level": 2,
+          "cost": {
+            "gold": 165,
+            "stone": 135
+          },
+          "seconds": 96,
+          "duration_seconds": 96
+        },
+        {
+          "level": 3,
+          "cost": {
+            "gold": 248,
+            "stone": 203
+          },
+          "seconds": 154,
+          "duration_seconds": 154
+        }
+      ],
+      "prerequisites": [],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_008",
+      "legacy_id": "i-cd-tan-cong",
+      "branch_key": "combat",
+      "name_key": "research.TEC_008.name",
+      "description_key": "research.TEC_008.description",
+      "max_level": 3,
+      "canonical_prerequisites": [],
+      "effects": [
+        {
+          "stat_key": "dragon_attack",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "dragon_attack",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 248,
-      "stone": 203
-     },
-     "seconds": 154
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-kt-canh-tac",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "i-r-dinh-duong",
-   "name_vi": "Dinh dưỡng",
-   "branch": "Rồng",
-   "era": 1,
-   "kind": "S",
-   "effect_vi": "No giảm chậm hơn 5/10/15%",
-   "prerequisite_vi": "",
-   "feature": "P2",
-   "unlock_hq": 3,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "food": 110,
-      "gold": 90
-     },
-     "seconds": 60
+      "id": "i-cd-phong-thu",
+      "name_vi": "Phòng thủ",
+      "branch": "Chiến đấu",
+      "era": 1,
+      "kind": "S",
+      "effect_vi": "Phòng thủ +5/10/15%",
+      "prerequisite_vi": "",
+      "feature": "P2",
+      "unlock_hq": 3,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 110,
+            "stone": 90
+          },
+          "seconds": 60,
+          "duration_seconds": 60
+        },
+        {
+          "level": 2,
+          "cost": {
+            "gold": 165,
+            "stone": 135
+          },
+          "seconds": 96,
+          "duration_seconds": 96
+        },
+        {
+          "level": 3,
+          "cost": {
+            "gold": 248,
+            "stone": 203
+          },
+          "seconds": 154,
+          "duration_seconds": 154
+        }
+      ],
+      "prerequisites": [],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_009",
+      "legacy_id": "i-cd-phong-thu",
+      "branch_key": "combat",
+      "name_key": "research.TEC_009.name",
+      "description_key": "research.TEC_009.description",
+      "max_level": 3,
+      "canonical_prerequisites": [],
+      "effects": [
+        {
+          "stat_key": "dragon_defense",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "dragon_defense",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "food": 165,
-      "gold": 135
-     },
-     "seconds": 96
+      "id": "i-cd-thao-luyen",
+      "name_vi": "Thao luyện đội hình",
+      "branch": "Chiến đấu",
+      "era": 1,
+      "kind": "U",
+      "effect_vi": "Chế độ thử đội hình; không khóa lệnh cơ bản",
+      "prerequisite_vi": "",
+      "feature": "P2",
+      "unlock_hq": 3,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 275,
+            "stone": 225
+          },
+          "seconds": 90,
+          "duration_seconds": 90
+        }
+      ],
+      "prerequisites": [],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_010",
+      "legacy_id": "i-cd-thao-luyen",
+      "branch_key": "combat",
+      "name_key": "research.TEC_010.name",
+      "description_key": "research.TEC_010.description",
+      "max_level": 1,
+      "canonical_prerequisites": [],
+      "effects": [
+        {
+          "stat_key": "formation_practice",
+          "modifier_type": "unlock",
+          "values_by_level": [
+            true
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "formation_practice"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "food": 248,
-      "gold": 203
-     },
-     "seconds": 154
-    }
-   ],
-   "prerequisites": [],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "i-r-phan-tich-gen",
-   "name_vi": "Phân tích gen cơ bản",
-   "branch": "Rồng",
-   "era": 1,
-   "kind": "U",
-   "effect_vi": "Phân tích gen cấp 1: hiện 1 đặc điểm chưa biết, không đổi genome (D07.41)",
-   "prerequisite_vi": "Có 1 rồng trưởng thành",
-   "feature": "P2",
-   "unlock_hq": 3,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "food": 275,
-      "gold": 225
-     },
-     "seconds": 90
-    }
-   ],
-   "prerequisites": [],
-   "require_adult_dragon": true,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "i-r-hoi-nang-luong",
-   "name_vi": "Hồi năng lượng",
-   "branch": "Rồng",
-   "era": 1,
-   "kind": "S",
-   "effect_vi": "Hồi năng lượng +5/10/15%",
-   "prerequisite_vi": "",
-   "feature": "P2",
-   "unlock_hq": 3,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "food": 110,
-      "gold": 90
-     },
-     "seconds": 60
+      "id": "i-kp-tham-do",
+      "name_vi": "Thăm dò địa hình",
+      "branch": "Khám phá",
+      "era": 1,
+      "kind": "S",
+      "effect_vi": "Tầm quét điểm tài nguyên +1/2/3 ô",
+      "prerequisite_vi": "",
+      "feature": "P2",
+      "unlock_hq": 3,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 110,
+            "food": 90
+          },
+          "seconds": 60,
+          "duration_seconds": 60
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 165,
+            "food": 135
+          },
+          "seconds": 96,
+          "duration_seconds": 96
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 248,
+            "food": 203
+          },
+          "seconds": 154,
+          "duration_seconds": 154
+        }
+      ],
+      "prerequisites": [],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_011",
+      "legacy_id": "i-kp-tham-do",
+      "branch_key": "exploration",
+      "name_key": "research.TEC_011.name",
+      "description_key": "research.TEC_011.description",
+      "max_level": 3,
+      "canonical_prerequisites": [],
+      "effects": [
+        {
+          "stat_key": "resource_scan_range_tiles",
+          "modifier_type": "add_flat",
+          "values_by_level": [
+            1,
+            2,
+            3
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "resource_scan_range_tiles"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "food": 165,
-      "gold": 135
-     },
-     "seconds": 96
+      "id": "i-kp-suc-tai",
+      "name_vi": "Sức tải",
+      "branch": "Khám phá",
+      "era": 1,
+      "kind": "S",
+      "effect_vi": "Sức tải đoàn khai thác +5/10/15%",
+      "prerequisite_vi": "",
+      "feature": "P2",
+      "unlock_hq": 3,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 110,
+            "food": 90
+          },
+          "seconds": 60,
+          "duration_seconds": 60
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 165,
+            "food": 135
+          },
+          "seconds": 96,
+          "duration_seconds": 96
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 248,
+            "food": 203
+          },
+          "seconds": 154,
+          "duration_seconds": 154
+        }
+      ],
+      "prerequisites": [],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_012",
+      "legacy_id": "i-kp-suc-tai",
+      "branch_key": "exploration",
+      "name_key": "research.TEC_012.name",
+      "description_key": "research.TEC_012.description",
+      "max_level": 3,
+      "canonical_prerequisites": [],
+      "effects": [
+        {
+          "stat_key": "expedition_cargo",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "expedition_cargo",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "food": 248,
-      "gold": 203
-     },
-     "seconds": 154
-    }
-   ],
-   "prerequisites": [],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "i-cd-tan-cong",
-   "name_vi": "Tấn công",
-   "branch": "Chiến đấu",
-   "era": 1,
-   "kind": "S",
-   "effect_vi": "Tấn công +5/10/15%",
-   "prerequisite_vi": "",
-   "feature": "P2",
-   "unlock_hq": 3,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "gold": 110,
-      "stone": 90
-     },
-     "seconds": 60
+      "id": "ii-kt-san-luong-go-da",
+      "name_vi": "Sản lượng gỗ",
+      "branch": "Kinh tế",
+      "era": 2,
+      "kind": "S",
+      "effect_vi": "Sản lượng gỗ +5/10/15%",
+      "prerequisite_vi": "Khai khoáng vàng c2",
+      "feature": "P2",
+      "unlock_hq": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 550,
+            "stone": 450
+          },
+          "seconds": 1800,
+          "duration_seconds": 1800
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 825,
+            "stone": 675
+          },
+          "seconds": 2880,
+          "duration_seconds": 2880
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 1238,
+            "stone": 1013
+          },
+          "seconds": 4608,
+          "duration_seconds": 4608
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-kt-khai-khoang-vang",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "effect": {
+        "stat": "wood_production_pct",
+        "levels": [
+          5,
+          10,
+          15
+        ]
+      },
+      "legacy_id_note": "Stable ID retained; previous combined effect superseded before production.",
+      "canonical_id": "TEC_013",
+      "legacy_id": "ii-kt-san-luong-go-da",
+      "branch_key": "economy",
+      "name_key": "research.TEC_013.name",
+      "description_key": "research.TEC_013.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_002",
+          "level": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "wood_production",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "wood_production",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "gold": 165,
-      "stone": 135
-     },
-     "seconds": 96
+      "id": "ii-kt-chuyen-mon",
+      "name_vi": "Chuyên môn công trình",
+      "branch": "Kinh tế",
+      "era": 2,
+      "kind": "U",
+      "effect_vi": "Mở chuyên môn công trình (D04.31)",
+      "prerequisite_vi": "Kỹ thuật xây c1",
+      "feature": "P2",
+      "unlock_hq": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 1375,
+            "stone": 1125
+          },
+          "seconds": 2700,
+          "duration_seconds": 2700
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-kt-ky-thuat-xay",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_014",
+      "legacy_id": "ii-kt-chuyen-mon",
+      "branch_key": "economy",
+      "name_key": "research.TEC_014.name",
+      "description_key": "research.TEC_014.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_003",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "building_specialization",
+          "modifier_type": "unlock",
+          "values_by_level": [
+            true
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "building_specialization"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "gold": 248,
-      "stone": 203
-     },
-     "seconds": 154
-    }
-   ],
-   "prerequisites": [],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "i-cd-phong-thu",
-   "name_vi": "Phòng thủ",
-   "branch": "Chiến đấu",
-   "era": 1,
-   "kind": "S",
-   "effect_vi": "Phòng thủ +5/10/15%",
-   "prerequisite_vi": "",
-   "feature": "P2",
-   "unlock_hq": 3,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "gold": 110,
-      "stone": 90
-     },
-     "seconds": 60
+      "id": "ii-kt-hang-cho-xay",
+      "name_vi": "Hàng chờ xây thêm",
+      "branch": "Kinh tế",
+      "era": 2,
+      "kind": "U",
+      "effect_vi": "Hàng chờ xây +1 (D04.34)",
+      "prerequisite_vi": "Kỹ thuật xây c2",
+      "feature": "P2",
+      "unlock_hq": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 1375,
+            "stone": 1125
+          },
+          "seconds": 2700,
+          "duration_seconds": 2700
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-kt-ky-thuat-xay",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "effect": {
+        "stat": "build_queue_slots",
+        "add": 1
+      },
+      "canonical_id": "TEC_015",
+      "legacy_id": "ii-kt-hang-cho-xay",
+      "branch_key": "economy",
+      "name_key": "research.TEC_015.name",
+      "description_key": "research.TEC_015.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_003",
+          "level": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "build_queue_slots",
+          "modifier_type": "add_flat",
+          "values_by_level": [
+            1
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "build_queue_slots",
+          "research_cap": 3
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "gold": 165,
-      "stone": 135
-     },
-     "seconds": 96
+      "id": "ii-r-slot-ap-2",
+      "name_vi": "Slot ấp thứ hai",
+      "branch": "Rồng",
+      "era": 2,
+      "kind": "U",
+      "effect_vi": "Slot ấp +1 (D07.47)",
+      "prerequisite_vi": "Dinh dưỡng c1",
+      "feature": "P2",
+      "unlock_hq": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "food": 1375,
+            "gold": 1125
+          },
+          "seconds": 2700,
+          "duration_seconds": 2700
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-r-dinh-duong",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_016",
+      "legacy_id": "ii-r-slot-ap-2",
+      "branch_key": "dragon",
+      "name_key": "research.TEC_016.name",
+      "description_key": "research.TEC_016.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_005",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "hatch_slots",
+          "modifier_type": "add_flat",
+          "values_by_level": [
+            1
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "hatch_slots",
+          "research_cap": 2
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "gold": 248,
-      "stone": 203
-     },
-     "seconds": 154
-    }
-   ],
-   "prerequisites": [],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "i-cd-thao-luyen",
-   "name_vi": "Thao luyện đội hình",
-   "branch": "Chiến đấu",
-   "era": 1,
-   "kind": "U",
-   "effect_vi": "Chế độ thử đội hình; không khóa lệnh cơ bản",
-   "prerequisite_vi": "",
-   "feature": "P2",
-   "unlock_hq": 3,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "gold": 275,
-      "stone": 225
-     },
-     "seconds": 90
-    }
-   ],
-   "prerequisites": [],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "i-kp-tham-do",
-   "name_vi": "Thăm dò địa hình",
-   "branch": "Khám phá",
-   "era": 1,
-   "kind": "S",
-   "effect_vi": "Tầm quét điểm tài nguyên +1/2/3 ô",
-   "prerequisite_vi": "",
-   "feature": "P2",
-   "unlock_hq": 3,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 110,
-      "food": 90
-     },
-     "seconds": 60
+      "id": "ii-r-pha-he",
+      "name_vi": "Phân tích phả hệ nâng cao",
+      "branch": "Rồng",
+      "era": 2,
+      "kind": "U",
+      "effect_vi": "Phân tích gen cấp 2: hiện allele lặn",
+      "prerequisite_vi": "Phân tích gen cơ bản",
+      "feature": "P2",
+      "unlock_hq": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "food": 1375,
+            "gold": 1125
+          },
+          "seconds": 2700,
+          "duration_seconds": 2700
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-r-phan-tich-gen",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_017",
+      "legacy_id": "ii-r-pha-he",
+      "branch_key": "dragon",
+      "name_key": "research.TEC_017.name",
+      "description_key": "research.TEC_017.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_006",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "gene_analysis_level",
+          "modifier_type": "set_level",
+          "values_by_level": [
+            2
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "gene_analysis_level"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 165,
-      "food": 135
-     },
-     "seconds": 96
+      "id": "ii-cd-khang",
+      "name_vi": "Kháng chiến đấu",
+      "branch": "Chiến đấu",
+      "era": 2,
+      "kind": "S",
+      "effect_vi": "Kháng nguyên tố +3/6/9 điểm (trong trần 60%, D24.34)",
+      "prerequisite_vi": "Phòng thủ c1",
+      "feature": "P2",
+      "unlock_hq": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 550,
+            "stone": 450
+          },
+          "seconds": 1800,
+          "duration_seconds": 1800
+        },
+        {
+          "level": 2,
+          "cost": {
+            "gold": 825,
+            "stone": 675
+          },
+          "seconds": 2880,
+          "duration_seconds": 2880
+        },
+        {
+          "level": 3,
+          "cost": {
+            "gold": 1238,
+            "stone": 1013
+          },
+          "seconds": 4608,
+          "duration_seconds": 4608
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-cd-phong-thu",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_018",
+      "legacy_id": "ii-cd-khang",
+      "branch_key": "combat",
+      "name_key": "research.TEC_018.name",
+      "description_key": "research.TEC_018.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_009",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "element_resistance",
+          "modifier_type": "add_percentage_points",
+          "values_by_level": [
+            3,
+            6,
+            9
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "element_resistance",
+          "research_cap": 60
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 248,
-      "food": 203
-     },
-     "seconds": 154
-    }
-   ],
-   "prerequisites": [],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "i-kp-suc-tai",
-   "name_vi": "Sức tải",
-   "branch": "Khám phá",
-   "era": 1,
-   "kind": "S",
-   "effect_vi": "Sức tải đoàn khai thác +5/10/15%",
-   "prerequisite_vi": "",
-   "feature": "P2",
-   "unlock_hq": 3,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 110,
-      "food": 90
-     },
-     "seconds": 60
+      "id": "ii-cd-thap-canh",
+      "name_vi": "Chuyên môn tháp canh",
+      "branch": "Chiến đấu",
+      "era": 2,
+      "kind": "U",
+      "effect_vi": "Mở chuyên môn cho tháp canh (D14)",
+      "prerequisite_vi": "Phòng thủ c1",
+      "feature": "P2",
+      "unlock_hq": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 1375,
+            "stone": 1125
+          },
+          "seconds": 2700,
+          "duration_seconds": 2700
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-cd-phong-thu",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_019",
+      "legacy_id": "ii-cd-thap-canh",
+      "branch_key": "combat",
+      "name_key": "research.TEC_019.name",
+      "description_key": "research.TEC_019.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_009",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "watchtower_specialization",
+          "modifier_type": "unlock",
+          "values_by_level": [
+            true
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "watchtower_specialization"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 165,
-      "food": 135
-     },
-     "seconds": 96
+      "id": "ii-kp-toc-do-hanh-trinh",
+      "name_vi": "Tốc độ hành trình",
+      "branch": "Khám phá",
+      "era": 2,
+      "kind": "S",
+      "effect_vi": "Tốc độ di chuyển đoàn +5/10/15%",
+      "prerequisite_vi": "Thăm dò c1",
+      "feature": "P2",
+      "unlock_hq": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 550,
+            "food": 450
+          },
+          "seconds": 1800,
+          "duration_seconds": 1800
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 825,
+            "food": 675
+          },
+          "seconds": 2880,
+          "duration_seconds": 2880
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 1238,
+            "food": 1013
+          },
+          "seconds": 4608,
+          "duration_seconds": 4608
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-kp-tham-do",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_020",
+      "legacy_id": "ii-kp-toc-do-hanh-trinh",
+      "branch_key": "exploration",
+      "name_key": "research.TEC_020.name",
+      "description_key": "research.TEC_020.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_011",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "expedition_travel_speed",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "expedition_travel_speed"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 248,
-      "food": 203
-     },
-     "seconds": 154
-    }
-   ],
-   "prerequisites": [],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "ii-kt-san-luong-go-da",
-   "name_vi": "Sản lượng gỗ",
-   "branch": "Kinh tế",
-   "era": 2,
-   "kind": "S",
-   "effect_vi": "Sản lượng gỗ +5/10/15%",
-   "prerequisite_vi": "Khai khoáng vàng c2",
-   "feature": "P2",
-   "unlock_hq": 5,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 550,
-      "stone": 450
-     },
-     "seconds": 1800
+      "id": "ii-kp-di-tich-2",
+      "name_vi": "Tiếp cận di tích II",
+      "branch": "Khám phá",
+      "era": 2,
+      "kind": "U",
+      "effect_vi": "Mở di tích vùng II (D15)",
+      "prerequisite_vi": "Thăm dò c2",
+      "feature": "P2",
+      "unlock_hq": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 1375,
+            "food": 1125
+          },
+          "seconds": 2700,
+          "duration_seconds": 2700
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-kp-tham-do",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "canonical_id": "TEC_021",
+      "legacy_id": "ii-kp-di-tich-2",
+      "branch_key": "exploration",
+      "name_key": "research.TEC_021.name",
+      "description_key": "research.TEC_021.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_011",
+          "level": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "ruins_tier_2",
+          "modifier_type": "unlock",
+          "values_by_level": [
+            true
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "ruins_tier_2"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 825,
-      "stone": 675
-     },
-     "seconds": 2880
+      "id": "iii-kt-tinh-the",
+      "era": 3,
+      "branch": "Kinh tế",
+      "name_vi": "Tinh thể",
+      "kind": "S",
+      "effect_vi": "Sản lượng tinh thể +5/10/15%",
+      "prerequisite_vi": "Sản lượng gỗ c2 và sản lượng đá c2",
+      "feature": "P2",
+      "unlock_hq": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 2200,
+            "stone": 1800,
+            "crystal": 200
+          },
+          "seconds": 7200,
+          "duration_seconds": 7200
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 3300,
+            "stone": 2700,
+            "crystal": 300
+          },
+          "seconds": 11520,
+          "duration_seconds": 11520
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 4950,
+            "stone": 4050,
+            "crystal": 450
+          },
+          "seconds": 18432,
+          "duration_seconds": 18432
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "ii-kt-san-luong-go-da",
+          "level": 2
+        },
+        {
+          "id": "ii-kt-san-luong-da",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_022",
+      "legacy_id": "iii-kt-tinh-the",
+      "branch_key": "economy",
+      "name_key": "research.TEC_022.name",
+      "description_key": "research.TEC_022.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_013",
+          "level": 2
+        },
+        {
+          "id": "TEC_050",
+          "level": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "crystal_production",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "crystal_production",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 1238,
-      "stone": 1013
-     },
-     "seconds": 4608
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-kt-khai-khoang-vang",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail",
-   "effect": {
-    "stat": "wood_production_pct",
-    "levels": [
-     5,
-     10,
-     15
-    ]
-   },
-   "legacy_id_note": "Stable ID retained; previous combined effect superseded before production."
-  },
-  {
-   "id": "ii-kt-chuyen-mon",
-   "name_vi": "Chuyên môn công trình",
-   "branch": "Kinh tế",
-   "era": 2,
-   "kind": "U",
-   "effect_vi": "Mở chuyên môn công trình (D04.31)",
-   "prerequisite_vi": "Kỹ thuật xây c1",
-   "feature": "P2",
-   "unlock_hq": 5,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 1375,
-      "stone": 1125
-     },
-     "seconds": 2700
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-kt-ky-thuat-xay",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "ii-kt-hang-cho-xay",
-   "name_vi": "Hàng chờ xây thêm",
-   "branch": "Kinh tế",
-   "era": 2,
-   "kind": "U",
-   "effect_vi": "Hàng chờ xây +1 (D04.34)",
-   "prerequisite_vi": "Kỹ thuật xây c2",
-   "feature": "P2",
-   "unlock_hq": 5,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 1375,
-      "stone": 1125
-     },
-     "seconds": 2700
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-kt-ky-thuat-xay",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail",
-   "effect": {
-    "stat": "build_queue_slots",
-    "add": 1
-   }
-  },
-  {
-   "id": "ii-r-slot-ap-2",
-   "name_vi": "Slot ấp thứ hai",
-   "branch": "Rồng",
-   "era": 2,
-   "kind": "U",
-   "effect_vi": "Slot ấp +1 (D07.47)",
-   "prerequisite_vi": "Dinh dưỡng c1",
-   "feature": "P2",
-   "unlock_hq": 5,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "food": 1375,
-      "gold": 1125
-     },
-     "seconds": 2700
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-r-dinh-duong",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "ii-r-pha-he",
-   "name_vi": "Phân tích phả hệ nâng cao",
-   "branch": "Rồng",
-   "era": 2,
-   "kind": "U",
-   "effect_vi": "Phân tích gen cấp 2: hiện allele lặn",
-   "prerequisite_vi": "Phân tích gen cơ bản",
-   "feature": "P2",
-   "unlock_hq": 5,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "food": 1375,
-      "gold": 1125
-     },
-     "seconds": 2700
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-r-phan-tich-gen",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "ii-cd-khang",
-   "name_vi": "Kháng chiến đấu",
-   "branch": "Chiến đấu",
-   "era": 2,
-   "kind": "S",
-   "effect_vi": "Kháng nguyên tố +3/6/9 điểm (trong trần 60%, D24.34)",
-   "prerequisite_vi": "Phòng thủ c1",
-   "feature": "P2",
-   "unlock_hq": 5,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "gold": 550,
-      "stone": 450
-     },
-     "seconds": 1800
+      "id": "iii-kt-slot-2",
+      "era": 3,
+      "branch": "Kinh tế",
+      "name_vi": "Slot nghiên cứu thứ hai",
+      "kind": "U",
+      "effect_vi": "+1 slot",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 5500,
+            "stone": 4500,
+            "crystal": 500
+          },
+          "seconds": 10800,
+          "duration_seconds": 10800
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "ii-kt-hang-cho-xay",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_023",
+      "legacy_id": "iii-kt-slot-2",
+      "branch_key": "economy",
+      "name_key": "research.TEC_023.name",
+      "description_key": "research.TEC_023.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_015",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "research_slots",
+          "modifier_type": "add_flat",
+          "values_by_level": [
+            1
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "research_slots",
+          "research_cap": 1
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "gold": 825,
-      "stone": 675
-     },
-     "seconds": 2880
+      "id": "iii-kt-khai-thac",
+      "era": 3,
+      "branch": "Kinh tế",
+      "name_vi": "Tốc độ khai thác",
+      "kind": "S",
+      "effect_vi": "+5/10/15%",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 2200,
+            "stone": 1800,
+            "crystal": 200
+          },
+          "seconds": 7200,
+          "duration_seconds": 7200
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 3300,
+            "stone": 2700,
+            "crystal": 300
+          },
+          "seconds": 11520,
+          "duration_seconds": 11520
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 4950,
+            "stone": 4050,
+            "crystal": 450
+          },
+          "seconds": 18432,
+          "duration_seconds": 18432
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "ii-kt-chuyen-mon",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_024",
+      "legacy_id": "iii-kt-khai-thac",
+      "branch_key": "economy",
+      "name_key": "research.TEC_024.name",
+      "description_key": "research.TEC_024.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_014",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "gather_speed",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "gather_speed",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "gold": 1238,
-      "stone": 1013
-     },
-     "seconds": 4608
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-cd-phong-thu",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "ii-cd-thap-canh",
-   "name_vi": "Chuyên môn tháp canh",
-   "branch": "Chiến đấu",
-   "era": 2,
-   "kind": "U",
-   "effect_vi": "Mở chuyên môn cho tháp canh (D14)",
-   "prerequisite_vi": "Phòng thủ c1",
-   "feature": "P2",
-   "unlock_hq": 5,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "gold": 1375,
-      "stone": 1125
-     },
-     "seconds": 2700
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-cd-phong-thu",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "ii-kp-toc-do-hanh-trinh",
-   "name_vi": "Tốc độ hành trình",
-   "branch": "Khám phá",
-   "era": 2,
-   "kind": "S",
-   "effect_vi": "Tốc độ di chuyển đoàn +5/10/15%",
-   "prerequisite_vi": "Thăm dò c1",
-   "feature": "P2",
-   "unlock_hq": 5,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 550,
-      "food": 450
-     },
-     "seconds": 1800
+      "id": "iii-kt-bao-ve",
+      "era": 3,
+      "branch": "Kinh tế",
+      "name_vi": "Ngưỡng bảo vệ",
+      "kind": "S",
+      "effect_vi": "+5/10/15%",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 2200,
+            "stone": 1800,
+            "crystal": 200
+          },
+          "seconds": 7200,
+          "duration_seconds": 7200
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 3300,
+            "stone": 2700,
+            "crystal": 300
+          },
+          "seconds": 11520,
+          "duration_seconds": 11520
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 4950,
+            "stone": 4050,
+            "crystal": 450
+          },
+          "seconds": 18432,
+          "duration_seconds": 18432
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-kt-bao-quan",
+          "level": 3
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_025",
+      "legacy_id": "iii-kt-bao-ve",
+      "branch_key": "economy",
+      "name_key": "research.TEC_025.name",
+      "description_key": "research.TEC_025.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_004",
+          "level": 3
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "resource_protection",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "resource_protection",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 825,
-      "food": 675
-     },
-     "seconds": 2880
+      "id": "iii-r-tiem-nang",
+      "era": 3,
+      "branch": "Rồng",
+      "name_vi": "Phân tích tiềm năng",
+      "kind": "U",
+      "effect_vi": "Hiện tiềm năng",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "food": 5500,
+            "gold": 4500,
+            "crystal": 500
+          },
+          "seconds": 10800,
+          "duration_seconds": 10800
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "ii-r-pha-he",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_026",
+      "legacy_id": "iii-r-tiem-nang",
+      "branch_key": "dragon",
+      "name_key": "research.TEC_026.name",
+      "description_key": "research.TEC_026.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_017",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "potential_analysis",
+          "modifier_type": "unlock",
+          "values_by_level": [
+            true
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "potential_analysis"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 1238,
-      "food": 1013
-     },
-     "seconds": 4608
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-kp-tham-do",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "ii-kp-di-tich-2",
-   "name_vi": "Tiếp cận di tích II",
-   "branch": "Khám phá",
-   "era": 2,
-   "kind": "U",
-   "effect_vi": "Mở di tích vùng II (D15)",
-   "prerequisite_vi": "Thăm dò c2",
-   "feature": "P2",
-   "unlock_hq": 5,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 1375,
-      "food": 1125
-     },
-     "seconds": 2700
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-kp-tham-do",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail"
-  },
-  {
-   "id": "iii-kt-tinh-the",
-   "era": 3,
-   "branch": "Kinh tế",
-   "name_vi": "Tinh thể",
-   "kind": "S",
-   "effect_vi": "Sản lượng tinh thể +5/10/15%",
-   "prerequisite_vi": "Sản lượng gỗ c2 và sản lượng đá c2",
-   "feature": "P2",
-   "unlock_hq": 10,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 2200,
-      "stone": 1800,
-      "crystal": 200
-     },
-     "seconds": 7200
+      "id": "iii-r-hang-cho",
+      "era": 3,
+      "branch": "Rồng",
+      "name_vi": "Hàng chờ tiến hóa",
+      "kind": "U",
+      "effect_vi": "+1 hàng chờ",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "food": 5500,
+            "gold": 4500,
+            "crystal": 500
+          },
+          "seconds": 10800,
+          "duration_seconds": 10800
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "ii-r-slot-ap-2",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_027",
+      "legacy_id": "iii-r-hang-cho",
+      "branch_key": "dragon",
+      "name_key": "research.TEC_027.name",
+      "description_key": "research.TEC_027.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_016",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "evolution_queue_slots",
+          "modifier_type": "add_flat",
+          "values_by_level": [
+            1
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "evolution_queue_slots"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 3300,
-      "stone": 2700,
-      "crystal": 300
-     },
-     "seconds": 11520
+      "id": "iii-r-cham-soc",
+      "era": 3,
+      "branch": "Rồng",
+      "name_vi": "Hiệu quả chăm sóc",
+      "kind": "S",
+      "effect_vi": "+5/10/15%",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "food": 2200,
+            "gold": 1800,
+            "crystal": 200
+          },
+          "seconds": 7200,
+          "duration_seconds": 7200
+        },
+        {
+          "level": 2,
+          "cost": {
+            "food": 3300,
+            "gold": 2700,
+            "crystal": 300
+          },
+          "seconds": 11520,
+          "duration_seconds": 11520
+        },
+        {
+          "level": 3,
+          "cost": {
+            "food": 4950,
+            "gold": 4050,
+            "crystal": 450
+          },
+          "seconds": 18432,
+          "duration_seconds": 18432
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-r-dinh-duong",
+          "level": 3
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_028",
+      "legacy_id": "iii-r-cham-soc",
+      "branch_key": "dragon",
+      "name_key": "research.TEC_028.name",
+      "description_key": "research.TEC_028.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_005",
+          "level": 3
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "hatch_speed",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "hatch_speed"
+        },
+        {
+          "stat_key": "growth_speed",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "growth_speed"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 4950,
-      "stone": 4050,
-      "crystal": 450
-     },
-     "seconds": 18432
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "ii-kt-san-luong-go-da",
-     "level": 2
+      "id": "iii-cd-ho-ve",
+      "era": 3,
+      "branch": "Chiến đấu",
+      "name_vi": "Hộ vệ",
+      "kind": "S",
+      "effect_vi": "+5/10/15%",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 2200,
+            "stone": 1800,
+            "crystal": 200
+          },
+          "seconds": 7200,
+          "duration_seconds": 7200
+        },
+        {
+          "level": 2,
+          "cost": {
+            "gold": 3300,
+            "stone": 2700,
+            "crystal": 300
+          },
+          "seconds": 11520,
+          "duration_seconds": 11520
+        },
+        {
+          "level": 3,
+          "cost": {
+            "gold": 4950,
+            "stone": 4050,
+            "crystal": 450
+          },
+          "seconds": 18432,
+          "duration_seconds": 18432
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "ii-cd-khang",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_029",
+      "legacy_id": "iii-cd-ho-ve",
+      "branch_key": "combat",
+      "name_key": "research.TEC_029.name",
+      "description_key": "research.TEC_029.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_018",
+          "level": 2
+        }
+      ],
+      "effects": [],
+      "effect_status": "blocked_ambiguous",
+      "effect_blocker": "Hộ vệ: chưa rõ chỉ số và đối tượng."
     },
     {
-     "id": "ii-kt-san-luong-da",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iii-kt-slot-2",
-   "era": 3,
-   "branch": "Kinh tế",
-   "name_vi": "Slot nghiên cứu thứ hai",
-   "kind": "U",
-   "effect_vi": "+1 slot",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 10,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 5500,
-      "stone": 4500,
-      "crystal": 500
-     },
-     "seconds": 10800
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "ii-kt-hang-cho-xay",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iii-kt-khai-thac",
-   "era": 3,
-   "branch": "Kinh tế",
-   "name_vi": "Tốc độ khai thác",
-   "kind": "S",
-   "effect_vi": "+5/10/15%",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 10,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 2200,
-      "stone": 1800,
-      "crystal": 200
-     },
-     "seconds": 7200
+      "id": "iii-cd-thap-ho-ve",
+      "era": 3,
+      "branch": "Chiến đấu",
+      "name_vi": "Tháp hộ vệ",
+      "kind": "U",
+      "effect_vi": "Mở BLD_013",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 5500,
+            "stone": 4500,
+            "crystal": 500
+          },
+          "seconds": 10800,
+          "duration_seconds": 10800
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "ii-cd-thap-canh",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_030",
+      "legacy_id": "iii-cd-thap-ho-ve",
+      "branch_key": "combat",
+      "name_key": "research.TEC_030.name",
+      "description_key": "research.TEC_030.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_019",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "building_BLD_013",
+          "modifier_type": "unlock",
+          "values_by_level": [
+            true
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "building_BLD_013"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 3300,
-      "stone": 2700,
-      "crystal": 300
-     },
-     "seconds": 11520
+      "id": "iii-cd-gia-co",
+      "era": 3,
+      "branch": "Chiến đấu",
+      "name_vi": "Gia cố công trình",
+      "kind": "S",
+      "effect_vi": "+5/10/15% HP",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 2200,
+            "stone": 1800,
+            "crystal": 200
+          },
+          "seconds": 7200,
+          "duration_seconds": 7200
+        },
+        {
+          "level": 2,
+          "cost": {
+            "gold": 3300,
+            "stone": 2700,
+            "crystal": 300
+          },
+          "seconds": 11520,
+          "duration_seconds": 11520
+        },
+        {
+          "level": 3,
+          "cost": {
+            "gold": 4950,
+            "stone": 4050,
+            "crystal": 450
+          },
+          "seconds": 18432,
+          "duration_seconds": 18432
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-cd-phong-thu",
+          "level": 3
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_031",
+      "legacy_id": "iii-cd-gia-co",
+      "branch_key": "combat",
+      "name_key": "research.TEC_031.name",
+      "description_key": "research.TEC_031.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_009",
+          "level": 3
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "building_hp",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "building_hp"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 4950,
-      "stone": 4050,
-      "crystal": 450
-     },
-     "seconds": 18432
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "ii-kt-chuyen-mon",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iii-kt-bao-ve",
-   "era": 3,
-   "branch": "Kinh tế",
-   "name_vi": "Ngưỡng bảo vệ",
-   "kind": "S",
-   "effect_vi": "+5/10/15%",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 10,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 2200,
-      "stone": 1800,
-      "crystal": 200
-     },
-     "seconds": 7200
+      "id": "iii-kp-van-chuyen",
+      "era": 3,
+      "branch": "Khám phá",
+      "name_vi": "Vận chuyển nâng cao",
+      "kind": "S",
+      "effect_vi": "+5/10/15%",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 2200,
+            "food": 1800,
+            "crystal": 200
+          },
+          "seconds": 7200,
+          "duration_seconds": 7200
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 3300,
+            "food": 2700,
+            "crystal": 300
+          },
+          "seconds": 11520,
+          "duration_seconds": 11520
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 4950,
+            "food": 4050,
+            "crystal": 450
+          },
+          "seconds": 18432,
+          "duration_seconds": 18432
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-kp-suc-tai",
+          "level": 2
+        },
+        {
+          "id": "ii-kp-toc-do-hanh-trinh",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_032",
+      "legacy_id": "iii-kp-van-chuyen",
+      "branch_key": "exploration",
+      "name_key": "research.TEC_032.name",
+      "description_key": "research.TEC_032.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_012",
+          "level": 2
+        },
+        {
+          "id": "TEC_020",
+          "level": 2
+        }
+      ],
+      "effects": [],
+      "effect_status": "blocked_ambiguous",
+      "effect_blocker": "Vận chuyển nâng cao: chưa rõ sức tải hay tốc độ."
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 3300,
-      "stone": 2700,
-      "crystal": 300
-     },
-     "seconds": 11520
+      "id": "iii-kp-di-tich-3",
+      "era": 3,
+      "branch": "Khám phá",
+      "name_vi": "Di tích III",
+      "kind": "U",
+      "effect_vi": "Mở di tích III",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 10,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 5500,
+            "food": 4500,
+            "crystal": 500
+          },
+          "seconds": 10800,
+          "duration_seconds": 10800
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "ii-kp-di-tich-2",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_033",
+      "legacy_id": "iii-kp-di-tich-3",
+      "branch_key": "exploration",
+      "name_key": "research.TEC_033.name",
+      "description_key": "research.TEC_033.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_021",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "ruins_tier_3",
+          "modifier_type": "unlock",
+          "values_by_level": [
+            true
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "ruins_tier_3"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 4950,
-      "stone": 4050,
-      "crystal": 450
-     },
-     "seconds": 18432
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-kt-bao-quan",
-     "level": 3
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iii-r-tiem-nang",
-   "era": 3,
-   "branch": "Rồng",
-   "name_vi": "Phân tích tiềm năng",
-   "kind": "U",
-   "effect_vi": "Hiện tiềm năng",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 10,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "food": 5500,
-      "gold": 4500,
-      "crystal": 500
-     },
-     "seconds": 10800
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "ii-r-pha-he",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iii-r-hang-cho",
-   "era": 3,
-   "branch": "Rồng",
-   "name_vi": "Hàng chờ tiến hóa",
-   "kind": "U",
-   "effect_vi": "+1 hàng chờ",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 10,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "food": 5500,
-      "gold": 4500,
-      "crystal": 500
-     },
-     "seconds": 10800
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "ii-r-slot-ap-2",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iii-r-cham-soc",
-   "era": 3,
-   "branch": "Rồng",
-   "name_vi": "Hiệu quả chăm sóc",
-   "kind": "S",
-   "effect_vi": "+5/10/15%",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 10,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "food": 2200,
-      "gold": 1800,
-      "crystal": 200
-     },
-     "seconds": 7200
+      "id": "iv-kt-hieu-suat",
+      "era": 4,
+      "branch": "Kinh tế",
+      "name_vi": "Hiệu suất công trình",
+      "kind": "S",
+      "effect_vi": "+5/10/15% tốc độ xây",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 18,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 8250,
+            "stone": 6750,
+            "crystal": 750
+          },
+          "seconds": 28800,
+          "duration_seconds": 28800
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 12375,
+            "stone": 10125,
+            "crystal": 1125
+          },
+          "seconds": 46080,
+          "duration_seconds": 46080
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 18563,
+            "stone": 15188,
+            "crystal": 1688
+          },
+          "seconds": 73728,
+          "duration_seconds": 73728
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iii-kt-khai-thac",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_034",
+      "legacy_id": "iv-kt-hieu-suat",
+      "branch_key": "economy",
+      "name_key": "research.TEC_034.name",
+      "description_key": "research.TEC_034.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_024",
+          "level": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "build_speed",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "build_speed",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "food": 3300,
-      "gold": 2700,
-      "crystal": 300
-     },
-     "seconds": 11520
+      "id": "iv-kt-dem",
+      "era": 4,
+      "branch": "Kinh tế",
+      "name_vi": "Sức chứa đệm",
+      "kind": "S",
+      "effect_vi": "+1/2/3 giờ",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 18,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 8250,
+            "stone": 6750,
+            "crystal": 750
+          },
+          "seconds": 28800,
+          "duration_seconds": 28800
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 12375,
+            "stone": 10125,
+            "crystal": 1125
+          },
+          "seconds": 46080,
+          "duration_seconds": 46080
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 18563,
+            "stone": 15188,
+            "crystal": 1688
+          },
+          "seconds": 73728,
+          "duration_seconds": 73728
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iii-kt-bao-ve",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_035",
+      "legacy_id": "iv-kt-dem",
+      "branch_key": "economy",
+      "name_key": "research.TEC_035.name",
+      "description_key": "research.TEC_035.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_025",
+          "level": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "production_buffer",
+          "modifier_type": "add_seconds",
+          "values_by_level": [
+            3600,
+            7200,
+            10800
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "production_buffer",
+          "research_cap": 21600
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "food": 4950,
-      "gold": 4050,
-      "crystal": 450
-     },
-     "seconds": 18432
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-r-dinh-duong",
-     "level": 3
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iii-cd-ho-ve",
-   "era": 3,
-   "branch": "Chiến đấu",
-   "name_vi": "Hộ vệ",
-   "kind": "S",
-   "effect_vi": "+5/10/15%",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 10,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "gold": 2200,
-      "stone": 1800,
-      "crystal": 200
-     },
-     "seconds": 7200
+      "id": "iv-r-du-bao",
+      "era": 4,
+      "branch": "Rồng",
+      "name_vi": "Dự báo gen nâng cao",
+      "kind": "U",
+      "effect_vi": "Dự báo",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 18,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "food": 20625,
+            "gold": 16875,
+            "crystal": 1875
+          },
+          "seconds": 43200,
+          "duration_seconds": 43200
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iii-r-tiem-nang",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_036",
+      "legacy_id": "iv-r-du-bao",
+      "branch_key": "dragon",
+      "name_key": "research.TEC_036.name",
+      "description_key": "research.TEC_036.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_026",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "advanced_gene_prediction",
+          "modifier_type": "unlock",
+          "values_by_level": [
+            true
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "advanced_gene_prediction"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "gold": 3300,
-      "stone": 2700,
-      "crystal": 300
-     },
-     "seconds": 11520
+      "id": "iv-r-slot-ap-3",
+      "era": 4,
+      "branch": "Rồng",
+      "name_vi": "Slot ấp thứ ba",
+      "kind": "U",
+      "effect_vi": "+1 slot",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 18,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "food": 20625,
+            "gold": 16875,
+            "crystal": 1875
+          },
+          "seconds": 43200,
+          "duration_seconds": 43200
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "ii-r-slot-ap-2",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_037",
+      "legacy_id": "iv-r-slot-ap-3",
+      "branch_key": "dragon",
+      "name_key": "research.TEC_037.name",
+      "description_key": "research.TEC_037.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_016",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "hatch_slots",
+          "modifier_type": "add_flat",
+          "values_by_level": [
+            1
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "hatch_slots",
+          "research_cap": 2
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "gold": 4950,
-      "stone": 4050,
-      "crystal": 450
-     },
-     "seconds": 18432
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "ii-cd-khang",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iii-cd-thap-ho-ve",
-   "era": 3,
-   "branch": "Chiến đấu",
-   "name_vi": "Tháp hộ vệ",
-   "kind": "U",
-   "effect_vi": "Mở BLD_013",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 10,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "gold": 5500,
-      "stone": 4500,
-      "crystal": 500
-     },
-     "seconds": 10800
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "ii-cd-thap-canh",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iii-cd-gia-co",
-   "era": 3,
-   "branch": "Chiến đấu",
-   "name_vi": "Gia cố công trình",
-   "kind": "S",
-   "effect_vi": "+5/10/15% HP",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 10,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "gold": 2200,
-      "stone": 1800,
-      "crystal": 200
-     },
-     "seconds": 7200
+      "id": "iv-cd-xuyen-khang",
+      "era": 4,
+      "branch": "Chiến đấu",
+      "name_vi": "Xuyên kháng",
+      "kind": "S",
+      "effect_vi": "+3/6/9 điểm",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 18,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 8250,
+            "stone": 6750,
+            "crystal": 750
+          },
+          "seconds": 28800,
+          "duration_seconds": 28800
+        },
+        {
+          "level": 2,
+          "cost": {
+            "gold": 12375,
+            "stone": 10125,
+            "crystal": 1125
+          },
+          "seconds": 46080,
+          "duration_seconds": 46080
+        },
+        {
+          "level": 3,
+          "cost": {
+            "gold": 18563,
+            "stone": 15188,
+            "crystal": 1688
+          },
+          "seconds": 73728,
+          "duration_seconds": 73728
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iii-cd-ho-ve",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_038",
+      "legacy_id": "iv-cd-xuyen-khang",
+      "branch_key": "combat",
+      "name_key": "research.TEC_038.name",
+      "description_key": "research.TEC_038.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_029",
+          "level": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "element_penetration",
+          "modifier_type": "add_percentage_points",
+          "values_by_level": [
+            3,
+            6,
+            9
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "element_penetration",
+          "research_cap": 20
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "gold": 3300,
-      "stone": 2700,
-      "crystal": 300
-     },
-     "seconds": 11520
+      "id": "iv-cd-tram-ho-tro",
+      "era": 4,
+      "branch": "Chiến đấu",
+      "name_vi": "Trạm hỗ trợ phòng thủ",
+      "kind": "U",
+      "effect_vi": "Mở BLD_014",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 18,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 20625,
+            "stone": 16875,
+            "crystal": 1875
+          },
+          "seconds": 43200,
+          "duration_seconds": 43200
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iii-cd-thap-ho-ve",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_039",
+      "legacy_id": "iv-cd-tram-ho-tro",
+      "branch_key": "combat",
+      "name_key": "research.TEC_039.name",
+      "description_key": "research.TEC_039.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_030",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "building_BLD_014",
+          "modifier_type": "unlock",
+          "values_by_level": [
+            true
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "building_BLD_014"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "gold": 4950,
-      "stone": 4050,
-      "crystal": 450
-     },
-     "seconds": 18432
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-cd-phong-thu",
-     "level": 3
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iii-kp-van-chuyen",
-   "era": 3,
-   "branch": "Khám phá",
-   "name_vi": "Vận chuyển nâng cao",
-   "kind": "S",
-   "effect_vi": "+5/10/15%",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 10,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 2200,
-      "food": 1800,
-      "crystal": 200
-     },
-     "seconds": 7200
+      "id": "iv-kp-suc-tai",
+      "era": 4,
+      "branch": "Khám phá",
+      "name_vi": "Sức tải nâng cao",
+      "kind": "S",
+      "effect_vi": "+5/10/15%",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 18,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 8250,
+            "food": 6750,
+            "crystal": 750
+          },
+          "seconds": 28800,
+          "duration_seconds": 28800
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 12375,
+            "food": 10125,
+            "crystal": 1125
+          },
+          "seconds": 46080,
+          "duration_seconds": 46080
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 18563,
+            "food": 15188,
+            "crystal": 1688
+          },
+          "seconds": 73728,
+          "duration_seconds": 73728
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iii-kp-van-chuyen",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_040",
+      "legacy_id": "iv-kp-suc-tai",
+      "branch_key": "exploration",
+      "name_key": "research.TEC_040.name",
+      "description_key": "research.TEC_040.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_032",
+          "level": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "expedition_cargo",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "expedition_cargo",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 3300,
-      "food": 2700,
-      "crystal": 300
-     },
-     "seconds": 11520
+      "id": "iv-kp-di-tich-4",
+      "era": 4,
+      "branch": "Khám phá",
+      "name_vi": "Di tích IV",
+      "kind": "U",
+      "effect_vi": "Mở di tích IV",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 18,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 20625,
+            "food": 16875,
+            "crystal": 1875
+          },
+          "seconds": 43200,
+          "duration_seconds": 43200
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iii-kp-di-tich-3",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_041",
+      "legacy_id": "iv-kp-di-tich-4",
+      "branch_key": "exploration",
+      "name_key": "research.TEC_041.name",
+      "description_key": "research.TEC_041.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_033",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "ruins_tier_4",
+          "modifier_type": "unlock",
+          "values_by_level": [
+            true
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "ruins_tier_4"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 4950,
-      "food": 4050,
-      "crystal": 450
-     },
-     "seconds": 18432
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-kp-suc-tai",
-     "level": 2
+      "id": "v-kt-san-xuat",
+      "era": 5,
+      "branch": "Kinh tế",
+      "name_vi": "Tối ưu sản xuất",
+      "kind": "S",
+      "effect_vi": "+5/10/15%",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 25,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 33000,
+            "stone": 27000,
+            "crystal": 3000
+          },
+          "seconds": 57600,
+          "duration_seconds": 57600
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 49500,
+            "stone": 40500,
+            "crystal": 4500
+          },
+          "seconds": 92160,
+          "duration_seconds": 92160
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 74250,
+            "stone": 60750,
+            "crystal": 6750
+          },
+          "seconds": 147456,
+          "duration_seconds": 147456
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iv-kt-hieu-suat",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_042",
+      "legacy_id": "v-kt-san-xuat",
+      "branch_key": "economy",
+      "name_key": "research.TEC_042.name",
+      "description_key": "research.TEC_042.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_034",
+          "level": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "gold_production",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "gold_production",
+          "research_cap": 30
+        },
+        {
+          "stat_key": "food_production",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "food_production",
+          "research_cap": 30
+        },
+        {
+          "stat_key": "wood_production",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "wood_production",
+          "research_cap": 30
+        },
+        {
+          "stat_key": "stone_production",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "stone_production",
+          "research_cap": 30
+        },
+        {
+          "stat_key": "crystal_production",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "crystal_production",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "id": "ii-kp-toc-do-hanh-trinh",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iii-kp-di-tich-3",
-   "era": 3,
-   "branch": "Khám phá",
-   "name_vi": "Di tích III",
-   "kind": "U",
-   "effect_vi": "Mở di tích III",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 10,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 5500,
-      "food": 4500,
-      "crystal": 500
-     },
-     "seconds": 10800
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "ii-kp-di-tich-2",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iv-kt-hieu-suat",
-   "era": 4,
-   "branch": "Kinh tế",
-   "name_vi": "Hiệu suất công trình",
-   "kind": "S",
-   "effect_vi": "+5/10/15% tốc độ xây",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 18,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 8250,
-      "stone": 6750,
-      "crystal": 750
-     },
-     "seconds": 28800
+      "id": "v-kt-bao-ve-tinh-the",
+      "era": 5,
+      "branch": "Kinh tế",
+      "name_vi": "Bảo vệ tinh thể",
+      "kind": "S",
+      "effect_vi": "+5/10/15%",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 25,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 33000,
+            "stone": 27000,
+            "crystal": 3000
+          },
+          "seconds": 57600,
+          "duration_seconds": 57600
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 49500,
+            "stone": 40500,
+            "crystal": 4500
+          },
+          "seconds": 92160,
+          "duration_seconds": 92160
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 74250,
+            "stone": 60750,
+            "crystal": 6750
+          },
+          "seconds": 147456,
+          "duration_seconds": 147456
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iii-kt-bao-ve",
+          "level": 3
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_043",
+      "legacy_id": "v-kt-bao-ve-tinh-the",
+      "branch_key": "economy",
+      "name_key": "research.TEC_043.name",
+      "description_key": "research.TEC_043.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_025",
+          "level": 3
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "crystal_protection",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "crystal_protection",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 12375,
-      "stone": 10125,
-      "crystal": 1125
-     },
-     "seconds": 46080
+      "id": "v-r-di-truyen",
+      "era": 5,
+      "branch": "Rồng",
+      "name_vi": "Phân tích di truyền hoàn chỉnh",
+      "kind": "U",
+      "effect_vi": "Hiện genome",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 25,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "food": 82500,
+            "gold": 67500,
+            "crystal": 7500
+          },
+          "seconds": 86400,
+          "duration_seconds": 86400
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iv-r-du-bao",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_044",
+      "legacy_id": "v-r-di-truyen",
+      "branch_key": "dragon",
+      "name_key": "research.TEC_044.name",
+      "description_key": "research.TEC_044.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_036",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "complete_genome_analysis",
+          "modifier_type": "unlock",
+          "values_by_level": [
+            true
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "complete_genome_analysis"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 18563,
-      "stone": 15188,
-      "crystal": 1688
-     },
-     "seconds": 73728
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iii-kt-khai-thac",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iv-kt-dem",
-   "era": 4,
-   "branch": "Kinh tế",
-   "name_vi": "Sức chứa đệm",
-   "kind": "S",
-   "effect_vi": "+1/2/3 giờ",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 18,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 8250,
-      "stone": 6750,
-      "crystal": 750
-     },
-     "seconds": 28800
+      "id": "v-r-hang-cho",
+      "era": 5,
+      "branch": "Rồng",
+      "name_vi": "Hàng chờ tiến hóa thêm",
+      "kind": "U",
+      "effect_vi": "+1 hàng chờ",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 25,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "food": 82500,
+            "gold": 67500,
+            "crystal": 7500
+          },
+          "seconds": 86400,
+          "duration_seconds": 86400
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iii-r-hang-cho",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_045",
+      "legacy_id": "v-r-hang-cho",
+      "branch_key": "dragon",
+      "name_key": "research.TEC_045.name",
+      "description_key": "research.TEC_045.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_027",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "evolution_queue_slots",
+          "modifier_type": "add_flat",
+          "values_by_level": [
+            1
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "evolution_queue_slots"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 12375,
-      "stone": 10125,
-      "crystal": 1125
-     },
-     "seconds": 46080
+      "id": "v-cd-khang-hieu-ung",
+      "era": 5,
+      "branch": "Chiến đấu",
+      "name_vi": "Kháng hiệu ứng",
+      "kind": "S",
+      "effect_vi": "+5/10/15%",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 25,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 33000,
+            "stone": 27000,
+            "crystal": 3000
+          },
+          "seconds": 57600,
+          "duration_seconds": 57600
+        },
+        {
+          "level": 2,
+          "cost": {
+            "gold": 49500,
+            "stone": 40500,
+            "crystal": 4500
+          },
+          "seconds": 92160,
+          "duration_seconds": 92160
+        },
+        {
+          "level": 3,
+          "cost": {
+            "gold": 74250,
+            "stone": 60750,
+            "crystal": 6750
+          },
+          "seconds": 147456,
+          "duration_seconds": 147456
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iv-cd-xuyen-khang",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_046",
+      "legacy_id": "v-cd-khang-hieu-ung",
+      "branch_key": "combat",
+      "name_key": "research.TEC_046.name",
+      "description_key": "research.TEC_046.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_038",
+          "level": 2
+        }
+      ],
+      "effects": [],
+      "effect_status": "blocked_ambiguous",
+      "effect_blocker": "Kháng hiệu ứng: chưa rõ giảm thời gian, cường độ hay xác suất."
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 18563,
-      "stone": 15188,
-      "crystal": 1688
-     },
-     "seconds": 73728
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iii-kt-bao-ve",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iv-r-du-bao",
-   "era": 4,
-   "branch": "Rồng",
-   "name_vi": "Dự báo gen nâng cao",
-   "kind": "U",
-   "effect_vi": "Dự báo",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 18,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "food": 20625,
-      "gold": 16875,
-      "crystal": 1875
-     },
-     "seconds": 43200
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iii-r-tiem-nang",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iv-r-slot-ap-3",
-   "era": 4,
-   "branch": "Rồng",
-   "name_vi": "Slot ấp thứ ba",
-   "kind": "U",
-   "effect_vi": "+1 slot",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 18,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "food": 20625,
-      "gold": 16875,
-      "crystal": 1875
-     },
-     "seconds": 43200
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "ii-r-slot-ap-2",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iv-cd-xuyen-khang",
-   "era": 4,
-   "branch": "Chiến đấu",
-   "name_vi": "Xuyên kháng",
-   "kind": "S",
-   "effect_vi": "+3/6/9 điểm",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 18,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "gold": 8250,
-      "stone": 6750,
-      "crystal": 750
-     },
-     "seconds": 28800
+      "id": "v-cd-boss",
+      "era": 5,
+      "branch": "Chiến đấu",
+      "name_vi": "Thử thách boss nâng cao",
+      "kind": "U",
+      "effect_vi": "Mở boss",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 25,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 82500,
+            "stone": 67500,
+            "crystal": 7500
+          },
+          "seconds": 86400,
+          "duration_seconds": 86400
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iv-cd-tram-ho-tro",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_047",
+      "legacy_id": "v-cd-boss",
+      "branch_key": "combat",
+      "name_key": "research.TEC_047.name",
+      "description_key": "research.TEC_047.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_039",
+          "level": 1
+        }
+      ],
+      "effects": [],
+      "effect_status": "blocked_ambiguous",
+      "effect_blocker": "Boss nâng cao: chưa chốt ID đích/gate."
     },
     {
-     "level": 2,
-     "cost": {
-      "gold": 12375,
-      "stone": 10125,
-      "crystal": 1125
-     },
-     "seconds": 46080
+      "id": "v-kp-tham-hiem",
+      "era": 5,
+      "branch": "Khám phá",
+      "name_vi": "Thám hiểm cao cấp",
+      "kind": "U",
+      "effect_vi": "Mở thám hiểm",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 25,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 82500,
+            "food": 67500,
+            "crystal": 7500
+          },
+          "seconds": 86400,
+          "duration_seconds": 86400
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iv-kp-di-tich-4",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_048",
+      "legacy_id": "v-kp-tham-hiem",
+      "branch_key": "exploration",
+      "name_key": "research.TEC_048.name",
+      "description_key": "research.TEC_048.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_041",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "advanced_exploration",
+          "modifier_type": "unlock",
+          "values_by_level": [
+            true
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "advanced_exploration"
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "gold": 18563,
-      "stone": 15188,
-      "crystal": 1688
-     },
-     "seconds": 73728
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iii-cd-ho-ve",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iv-cd-tram-ho-tro",
-   "era": 4,
-   "branch": "Chiến đấu",
-   "name_vi": "Trạm hỗ trợ phòng thủ",
-   "kind": "U",
-   "effect_vi": "Mở BLD_014",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 18,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "gold": 20625,
-      "stone": 16875,
-      "crystal": 1875
-     },
-     "seconds": 43200
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iii-cd-thap-ho-ve",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iv-kp-suc-tai",
-   "era": 4,
-   "branch": "Khám phá",
-   "name_vi": "Sức tải nâng cao",
-   "kind": "S",
-   "effect_vi": "+5/10/15%",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 18,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 8250,
-      "food": 6750,
-      "crystal": 750
-     },
-     "seconds": 28800
+      "id": "v-kp-van-chuyen",
+      "era": 5,
+      "branch": "Khám phá",
+      "name_vi": "Vận chuyển cao cấp",
+      "kind": "S",
+      "effect_vi": "+5/10/15%",
+      "prerequisite_vi": "preceding era same branch (proposal)",
+      "feature": "P2",
+      "unlock_hq": 25,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 33000,
+            "food": 27000,
+            "crystal": 3000
+          },
+          "seconds": 57600,
+          "duration_seconds": 57600
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 49500,
+            "food": 40500,
+            "crystal": 4500
+          },
+          "seconds": 92160,
+          "duration_seconds": 92160
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 74250,
+            "food": 60750,
+            "crystal": 6750
+          },
+          "seconds": 147456,
+          "duration_seconds": 147456
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iv-kp-suc-tai",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "proposal",
+      "canonical_id": "TEC_049",
+      "legacy_id": "v-kp-van-chuyen",
+      "branch_key": "exploration",
+      "name_key": "research.TEC_049.name",
+      "description_key": "research.TEC_049.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_040",
+          "level": 2
+        }
+      ],
+      "effects": [],
+      "effect_status": "blocked_ambiguous",
+      "effect_blocker": "Vận chuyển cao cấp: chưa rõ chỉ số và stacking."
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 12375,
-      "food": 10125,
-      "crystal": 1125
-     },
-     "seconds": 46080
+      "id": "ii-kt-san-luong-da",
+      "name_vi": "Sản lượng đá",
+      "branch": "Kinh tế",
+      "era": 2,
+      "kind": "S",
+      "effect_vi": "Sản lượng đá +5/10/15%",
+      "prerequisite_vi": "Khai khoáng vàng c2",
+      "feature": "P2",
+      "unlock_hq": 5,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 550,
+            "stone": 450
+          },
+          "seconds": 1800,
+          "duration_seconds": 1800
+        },
+        {
+          "level": 2,
+          "cost": {
+            "wood": 825,
+            "stone": 675
+          },
+          "seconds": 2880,
+          "duration_seconds": 2880
+        },
+        {
+          "level": 3,
+          "cost": {
+            "wood": 1238,
+            "stone": 1013
+          },
+          "seconds": 4608,
+          "duration_seconds": 4608
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "i-kt-khai-khoang-vang",
+          "level": 2
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D12-detail",
+      "effect": {
+        "stat": "stone_production_pct",
+        "levels": [
+          5,
+          10,
+          15
+        ]
+      },
+      "canonical_id": "TEC_050",
+      "legacy_id": "ii-kt-san-luong-da",
+      "branch_key": "economy",
+      "name_key": "research.TEC_050.name",
+      "description_key": "research.TEC_050.description",
+      "max_level": 3,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_002",
+          "level": 2
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "stone_production",
+          "modifier_type": "add_percent",
+          "values_by_level": [
+            5,
+            10,
+            15
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "stone_production",
+          "research_cap": 30
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 3,
-     "cost": {
-      "wood": 18563,
-      "food": 15188,
-      "crystal": 1688
-     },
-     "seconds": 73728
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iii-kp-van-chuyen",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "iv-kp-di-tich-4",
-   "era": 4,
-   "branch": "Khám phá",
-   "name_vi": "Di tích IV",
-   "kind": "U",
-   "effect_vi": "Mở di tích IV",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 18,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 20625,
-      "food": 16875,
-      "crystal": 1875
-     },
-     "seconds": 43200
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iii-kp-di-tich-3",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "v-kt-san-xuat",
-   "era": 5,
-   "branch": "Kinh tế",
-   "name_vi": "Tối ưu sản xuất",
-   "kind": "S",
-   "effect_vi": "+5/10/15%",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 25,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 33000,
-      "stone": 27000,
-      "crystal": 3000
-     },
-     "seconds": 57600
+      "id": "iv-kt-hang-cho-xay",
+      "name_vi": "Hàng chờ xây IV",
+      "branch": "Kinh tế",
+      "era": 4,
+      "kind": "U",
+      "effect_vi": "Hàng chờ xây +1",
+      "effect": {
+        "stat": "build_queue_slots",
+        "add": 1
+      },
+      "prerequisite_vi": "ii-kt-hang-cho-xay",
+      "feature": "P2",
+      "unlock_hq": 18,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 20625,
+            "stone": 16875,
+            "crystal": 1875
+          },
+          "seconds": 43200,
+          "duration_seconds": 43200
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "ii-kt-hang-cho-xay",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D04-Detail plus proposed cost",
+      "canonical_id": "TEC_051",
+      "legacy_id": "iv-kt-hang-cho-xay",
+      "branch_key": "economy",
+      "name_key": "research.TEC_051.name",
+      "description_key": "research.TEC_051.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_015",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "build_queue_slots",
+          "modifier_type": "add_flat",
+          "values_by_level": [
+            1
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "build_queue_slots",
+          "research_cap": 3
+        }
+      ],
+      "effect_status": "mapped_design_only"
     },
     {
-     "level": 2,
-     "cost": {
-      "wood": 49500,
-      "stone": 40500,
-      "crystal": 4500
-     },
-     "seconds": 92160
-    },
-    {
-     "level": 3,
-     "cost": {
-      "wood": 74250,
-      "stone": 60750,
-      "crystal": 6750
-     },
-     "seconds": 147456
+      "id": "v-kt-hang-cho-xay",
+      "name_vi": "Hàng chờ xây V",
+      "branch": "Kinh tế",
+      "era": 5,
+      "kind": "U",
+      "effect_vi": "Hàng chờ xây +1",
+      "effect": {
+        "stat": "build_queue_slots",
+        "add": 1
+      },
+      "prerequisite_vi": "iv-kt-hang-cho-xay",
+      "feature": "P2",
+      "unlock_hq": 25,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "wood": 82500,
+            "stone": 67500,
+            "crystal": 7500
+          },
+          "seconds": 86400,
+          "duration_seconds": 86400
+        }
+      ],
+      "prerequisites": [
+        {
+          "id": "iv-kt-hang-cho-xay",
+          "level": 1
+        }
+      ],
+      "require_adult_dragon": false,
+      "prerequisite_status": "D04-Detail plus proposed cost",
+      "canonical_id": "TEC_052",
+      "legacy_id": "v-kt-hang-cho-xay",
+      "branch_key": "economy",
+      "name_key": "research.TEC_052.name",
+      "description_key": "research.TEC_052.description",
+      "max_level": 1,
+      "canonical_prerequisites": [
+        {
+          "id": "TEC_051",
+          "level": 1
+        }
+      ],
+      "effects": [
+        {
+          "stat_key": "build_queue_slots",
+          "modifier_type": "add_flat",
+          "values_by_level": [
+            1
+          ],
+          "value_mode": "cumulative",
+          "stack_group": "build_queue_slots",
+          "research_cap": 3
+        }
+      ],
+      "effect_status": "mapped_design_only"
     }
-   ],
-   "prerequisites": [
-    {
-     "id": "iv-kt-hieu-suat",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "v-kt-bao-ve-tinh-the",
-   "era": 5,
-   "branch": "Kinh tế",
-   "name_vi": "Bảo vệ tinh thể",
-   "kind": "S",
-   "effect_vi": "+5/10/15%",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 25,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 33000,
-      "stone": 27000,
-      "crystal": 3000
-     },
-     "seconds": 57600
-    },
-    {
-     "level": 2,
-     "cost": {
-      "wood": 49500,
-      "stone": 40500,
-      "crystal": 4500
-     },
-     "seconds": 92160
-    },
-    {
-     "level": 3,
-     "cost": {
-      "wood": 74250,
-      "stone": 60750,
-      "crystal": 6750
-     },
-     "seconds": 147456
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iii-kt-bao-ve",
-     "level": 3
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "v-r-di-truyen",
-   "era": 5,
-   "branch": "Rồng",
-   "name_vi": "Phân tích di truyền hoàn chỉnh",
-   "kind": "U",
-   "effect_vi": "Hiện genome",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 25,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "food": 82500,
-      "gold": 67500,
-      "crystal": 7500
-     },
-     "seconds": 86400
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iv-r-du-bao",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "v-r-hang-cho",
-   "era": 5,
-   "branch": "Rồng",
-   "name_vi": "Hàng chờ tiến hóa thêm",
-   "kind": "U",
-   "effect_vi": "+1 hàng chờ",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 25,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "food": 82500,
-      "gold": 67500,
-      "crystal": 7500
-     },
-     "seconds": 86400
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iii-r-hang-cho",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "v-cd-khang-hieu-ung",
-   "era": 5,
-   "branch": "Chiến đấu",
-   "name_vi": "Kháng hiệu ứng",
-   "kind": "S",
-   "effect_vi": "+5/10/15%",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 25,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "gold": 33000,
-      "stone": 27000,
-      "crystal": 3000
-     },
-     "seconds": 57600
-    },
-    {
-     "level": 2,
-     "cost": {
-      "gold": 49500,
-      "stone": 40500,
-      "crystal": 4500
-     },
-     "seconds": 92160
-    },
-    {
-     "level": 3,
-     "cost": {
-      "gold": 74250,
-      "stone": 60750,
-      "crystal": 6750
-     },
-     "seconds": 147456
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iv-cd-xuyen-khang",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "v-cd-boss",
-   "era": 5,
-   "branch": "Chiến đấu",
-   "name_vi": "Thử thách boss nâng cao",
-   "kind": "U",
-   "effect_vi": "Mở boss",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 25,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "gold": 82500,
-      "stone": 67500,
-      "crystal": 7500
-     },
-     "seconds": 86400
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iv-cd-tram-ho-tro",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "v-kp-tham-hiem",
-   "era": 5,
-   "branch": "Khám phá",
-   "name_vi": "Thám hiểm cao cấp",
-   "kind": "U",
-   "effect_vi": "Mở thám hiểm",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 25,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 82500,
-      "food": 67500,
-      "crystal": 7500
-     },
-     "seconds": 86400
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iv-kp-di-tich-4",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "v-kp-van-chuyen",
-   "era": 5,
-   "branch": "Khám phá",
-   "name_vi": "Vận chuyển cao cấp",
-   "kind": "S",
-   "effect_vi": "+5/10/15%",
-   "prerequisite_vi": "preceding era same branch (proposal)",
-   "feature": "P2",
-   "unlock_hq": 25,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 33000,
-      "food": 27000,
-      "crystal": 3000
-     },
-     "seconds": 57600
-    },
-    {
-     "level": 2,
-     "cost": {
-      "wood": 49500,
-      "food": 40500,
-      "crystal": 4500
-     },
-     "seconds": 92160
-    },
-    {
-     "level": 3,
-     "cost": {
-      "wood": 74250,
-      "food": 60750,
-      "crystal": 6750
-     },
-     "seconds": 147456
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iv-kp-suc-tai",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "proposal"
-  },
-  {
-   "id": "ii-kt-san-luong-da",
-   "name_vi": "Sản lượng đá",
-   "branch": "Kinh tế",
-   "era": 2,
-   "kind": "S",
-   "effect_vi": "Sản lượng đá +5/10/15%",
-   "prerequisite_vi": "Khai khoáng vàng c2",
-   "feature": "P2",
-   "unlock_hq": 5,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 550,
-      "stone": 450
-     },
-     "seconds": 1800
-    },
-    {
-     "level": 2,
-     "cost": {
-      "wood": 825,
-      "stone": 675
-     },
-     "seconds": 2880
-    },
-    {
-     "level": 3,
-     "cost": {
-      "wood": 1238,
-      "stone": 1013
-     },
-     "seconds": 4608
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "i-kt-khai-khoang-vang",
-     "level": 2
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D12-detail",
-   "effect": {
-    "stat": "stone_production_pct",
-    "levels": [
-     5,
-     10,
-     15
-    ]
-   }
-  },
-  {
-   "id": "iv-kt-hang-cho-xay",
-   "name_vi": "Hàng chờ xây IV",
-   "branch": "Kinh tế",
-   "era": 4,
-   "kind": "U",
-   "effect_vi": "Hàng chờ xây +1",
-   "effect": {
-    "stat": "build_queue_slots",
-    "add": 1
-   },
-   "prerequisite_vi": "ii-kt-hang-cho-xay",
-   "feature": "P2",
-   "unlock_hq": 18,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 20625,
-      "stone": 16875,
-      "crystal": 1875
-     },
-     "seconds": 43200
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "ii-kt-hang-cho-xay",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D04-Detail plus proposed cost"
-  },
-  {
-   "id": "v-kt-hang-cho-xay",
-   "name_vi": "Hàng chờ xây V",
-   "branch": "Kinh tế",
-   "era": 5,
-   "kind": "U",
-   "effect_vi": "Hàng chờ xây +1",
-   "effect": {
-    "stat": "build_queue_slots",
-    "add": 1
-   },
-   "prerequisite_vi": "iv-kt-hang-cho-xay",
-   "feature": "P2",
-   "unlock_hq": 25,
-   "levels": [
-    {
-     "level": 1,
-     "cost": {
-      "wood": 82500,
-      "stone": 67500,
-      "crystal": 7500
-     },
-     "seconds": 86400
-    }
-   ],
-   "prerequisites": [
-    {
-     "id": "iv-kt-hang-cho-xay",
-     "level": 1
-    }
-   ],
-   "require_adult_dragon": false,
-   "prerequisite_status": "D04-Detail plus proposed cost"
-  }
- ]
+  ],
+  "schema_notes": "Legacy keys preserved; canonical projection TEC/branch_key/effects; P2 gated. No gameplay activation."
 }

@@ -217,3 +217,6 @@ Phân tích không đổi bộ gen. Dự báo trước khi lai chỉ dùng thôn
 
 ## Regression đa thế hệ
 [GENETICS_SIM_V2](../00-Product/QUALITY-GATE-V2.md): đọc catalog, 49 tổ hợp rarity, 90 cặp hợp lệ và 375 cặp bị cấm, kinship, GEN_ANCIENT, đa thế hệ đến F10, lựa chọn quần thể. Mô hình ứng viên không thay engine, chưa xác định đầy đủ cap theo loài (không có trường cap riêng trong dragons.json), mutation expression, E2 progress, cooldown hay inheritance affinity. Các giả định ghi trong báo cáo. Không thay xác suất.
+
+## BREEDING_SCHEMA_V2 / HYBRID_SPECIES_V1
+90 pair chỉ compatibility/weights, shared BREED_STANDARD_V1 trong genetics_rules; timer/cost theo cá thể, BRD canonical aliases, probability_bp. 12 hybrid candidates 2/họ, mặc định thử 10% chỉ experiment; không grant/đổi luật baseline. [Đặc tả](../00-Product/GAMEDATA-SCHEMA-V2.md).

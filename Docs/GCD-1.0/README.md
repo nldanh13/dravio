@@ -129,3 +129,6 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ### Xuất thử dữ liệu theo mục đích
 
 Từ thư mục gốc, chạy `node GameData/project-species-skills.mjs server`, `appearance` hoặc `vi` (thay đối số cuối). Công cụ đọc dragons và skills qua resolver đã pin. Mỗi gói có schema, stable ID và SHA-256 riêng. Notes phục vụ biên tập. Khi sửa chuỗi Việt và cập nhật pin nguồn, chỉ hash gói vi đổi. Gói server chứa genome và thông số gameplay, chỉ dùng phía máy chủ. Gói appearance cung cấp các tham số dựng hình, gói vi chứa văn bản được biên tập. Đây là công cụ xuất ở bước build cho hai catalog; tích hợp phân phối Unity/server, các locale khác và việc chọn version cho job/receipt cần được kiểm thử riêng.
+
+## Chuẩn dữ liệu V2
+[Đặc tả](../GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md): canonical_id/legacy_id, branch_key, effects, duration_seconds, primary_element, message_key. Legacy aliases; không parse tên/mô tả; schema-v2.mjs offline; hybrid experiment gated.

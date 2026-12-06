@@ -1,0 +1,451 @@
+{
+  "schema_version": "1.0.0",
+  "status": "experiment_not_deployable",
+  "data": {
+    "id": "HYBRID_SPECIES_V1",
+    "enabled": false,
+    "required_subflag": "hybrid_species",
+    "probability_scenarios_bp": [
+      500,
+      1000,
+      1500,
+      2000
+    ],
+    "default_trial_bp": 1000,
+    "baseline_unchanged": true,
+    "candidates": [
+      {
+        "id": "HYB_001",
+        "family_id": "FAM_001",
+        "parent_species_ids": [
+          "DRG_001",
+          "DRG_002"
+        ],
+        "name_vi": "Rồng Mầm Rêu",
+        "name_en": "Mossprout",
+        "child_weights": [
+          {
+            "candidate_id": "DRG_001",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "DRG_002",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "HYB_001",
+            "probability_bp": 1000
+          }
+        ],
+        "status": "concept_only",
+        "asset_ready": false,
+        "breedable": false,
+        "requires": [
+          "species_catalog",
+          "rig_assets",
+          "offspring_compatibility",
+          "evolutions",
+          "genetics_f1_f10",
+          "playtest",
+          "explicit_promotion"
+        ]
+      },
+      {
+        "id": "HYB_002",
+        "family_id": "FAM_001",
+        "parent_species_ids": [
+          "DRG_003",
+          "DRG_004"
+        ],
+        "name_vi": "Rồng Rừng Cổ",
+        "name_en": "Fernspore",
+        "child_weights": [
+          {
+            "candidate_id": "DRG_003",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "DRG_004",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "HYB_002",
+            "probability_bp": 1000
+          }
+        ],
+        "status": "concept_only",
+        "asset_ready": false,
+        "breedable": false,
+        "requires": [
+          "species_catalog",
+          "rig_assets",
+          "offspring_compatibility",
+          "evolutions",
+          "genetics_f1_f10",
+          "playtest",
+          "explicit_promotion"
+        ]
+      },
+      {
+        "id": "HYB_003",
+        "family_id": "FAM_002",
+        "parent_species_ids": [
+          "DRG_006",
+          "DRG_008"
+        ],
+        "name_vi": "Rồng Hỏa Lôi",
+        "name_en": "Emberstorm",
+        "child_weights": [
+          {
+            "candidate_id": "DRG_006",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "DRG_008",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "HYB_003",
+            "probability_bp": 1000
+          }
+        ],
+        "status": "concept_only",
+        "asset_ready": false,
+        "breedable": false,
+        "requires": [
+          "species_catalog",
+          "rig_assets",
+          "offspring_compatibility",
+          "evolutions",
+          "genetics_f1_f10",
+          "playtest",
+          "explicit_promotion"
+        ]
+      },
+      {
+        "id": "HYB_004",
+        "family_id": "FAM_002",
+        "parent_species_ids": [
+          "DRG_007",
+          "DRG_009"
+        ],
+        "name_vi": "Rồng Mây Bình Minh",
+        "name_en": "Dawncloud",
+        "child_weights": [
+          {
+            "candidate_id": "DRG_007",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "DRG_009",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "HYB_004",
+            "probability_bp": 1000
+          }
+        ],
+        "status": "concept_only",
+        "asset_ready": false,
+        "breedable": false,
+        "requires": [
+          "species_catalog",
+          "rig_assets",
+          "offspring_compatibility",
+          "evolutions",
+          "genetics_f1_f10",
+          "playtest",
+          "explicit_promotion"
+        ]
+      },
+      {
+        "id": "HYB_005",
+        "family_id": "FAM_003",
+        "parent_species_ids": [
+          "DRG_011",
+          "DRG_013"
+        ],
+        "name_vi": "Rồng Hắc Nham",
+        "name_en": "Obsidian Crest",
+        "child_weights": [
+          {
+            "candidate_id": "DRG_011",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "DRG_013",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "HYB_005",
+            "probability_bp": 1000
+          }
+        ],
+        "status": "concept_only",
+        "asset_ready": false,
+        "breedable": false,
+        "requires": [
+          "species_catalog",
+          "rig_assets",
+          "offspring_compatibility",
+          "evolutions",
+          "genetics_f1_f10",
+          "playtest",
+          "explicit_promotion"
+        ]
+      },
+      {
+        "id": "HYB_006",
+        "family_id": "FAM_003",
+        "parent_species_ids": [
+          "DRG_012",
+          "DRG_015"
+        ],
+        "name_vi": "Rồng Tinh Nham",
+        "name_en": "Glacier Ore",
+        "child_weights": [
+          {
+            "candidate_id": "DRG_012",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "DRG_015",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "HYB_006",
+            "probability_bp": 1000
+          }
+        ],
+        "status": "concept_only",
+        "asset_ready": false,
+        "breedable": false,
+        "requires": [
+          "species_catalog",
+          "rig_assets",
+          "offspring_compatibility",
+          "evolutions",
+          "genetics_f1_f10",
+          "playtest",
+          "explicit_promotion"
+        ]
+      },
+      {
+        "id": "HYB_007",
+        "family_id": "FAM_004",
+        "parent_species_ids": [
+          "DRG_016",
+          "DRG_017"
+        ],
+        "name_vi": "Rồng Xoáy Hà",
+        "name_en": "Rivercoil",
+        "child_weights": [
+          {
+            "candidate_id": "DRG_016",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "DRG_017",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "HYB_007",
+            "probability_bp": 1000
+          }
+        ],
+        "status": "concept_only",
+        "asset_ready": false,
+        "breedable": false,
+        "requires": [
+          "species_catalog",
+          "rig_assets",
+          "offspring_compatibility",
+          "evolutions",
+          "genetics_f1_f10",
+          "playtest",
+          "explicit_promotion"
+        ]
+      },
+      {
+        "id": "HYB_008",
+        "family_id": "FAM_004",
+        "parent_species_ids": [
+          "DRG_018",
+          "DRG_019"
+        ],
+        "name_vi": "Rồng Nguyệt Vân",
+        "name_en": "Moonnebula",
+        "child_weights": [
+          {
+            "candidate_id": "DRG_018",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "DRG_019",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "HYB_008",
+            "probability_bp": 1000
+          }
+        ],
+        "status": "concept_only",
+        "asset_ready": false,
+        "breedable": false,
+        "requires": [
+          "species_catalog",
+          "rig_assets",
+          "offspring_compatibility",
+          "evolutions",
+          "genetics_f1_f10",
+          "playtest",
+          "explicit_promotion"
+        ]
+      },
+      {
+        "id": "HYB_009",
+        "family_id": "FAM_005",
+        "parent_species_ids": [
+          "DRG_021",
+          "DRG_022"
+        ],
+        "name_vi": "Rồng Tuyết Vũ",
+        "name_en": "Snowplume",
+        "child_weights": [
+          {
+            "candidate_id": "DRG_021",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "DRG_022",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "HYB_009",
+            "probability_bp": 1000
+          }
+        ],
+        "status": "concept_only",
+        "asset_ready": false,
+        "breedable": false,
+        "requires": [
+          "species_catalog",
+          "rig_assets",
+          "offspring_compatibility",
+          "evolutions",
+          "genetics_f1_f10",
+          "playtest",
+          "explicit_promotion"
+        ]
+      },
+      {
+        "id": "HYB_010",
+        "family_id": "FAM_005",
+        "parent_species_ids": [
+          "DRG_023",
+          "DRG_025"
+        ],
+        "name_vi": "Rồng Lôi Sương",
+        "name_en": "Mistflash",
+        "child_weights": [
+          {
+            "candidate_id": "DRG_023",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "DRG_025",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "HYB_010",
+            "probability_bp": 1000
+          }
+        ],
+        "status": "concept_only",
+        "asset_ready": false,
+        "breedable": false,
+        "requires": [
+          "species_catalog",
+          "rig_assets",
+          "offspring_compatibility",
+          "evolutions",
+          "genetics_f1_f10",
+          "playtest",
+          "explicit_promotion"
+        ]
+      },
+      {
+        "id": "HYB_011",
+        "family_id": "FAM_006",
+        "parent_species_ids": [
+          "DRG_026",
+          "DRG_027"
+        ],
+        "name_vi": "Rồng Lam Hô",
+        "name_en": "Reefspring",
+        "child_weights": [
+          {
+            "candidate_id": "DRG_026",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "DRG_027",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "HYB_011",
+            "probability_bp": 1000
+          }
+        ],
+        "status": "concept_only",
+        "asset_ready": false,
+        "breedable": false,
+        "requires": [
+          "species_catalog",
+          "rig_assets",
+          "offspring_compatibility",
+          "evolutions",
+          "genetics_f1_f10",
+          "playtest",
+          "explicit_promotion"
+        ]
+      },
+      {
+        "id": "HYB_012",
+        "family_id": "FAM_006",
+        "parent_species_ids": [
+          "DRG_028",
+          "DRG_029"
+        ],
+        "name_vi": "Rồng Băng Triều",
+        "name_en": "Frosttide",
+        "child_weights": [
+          {
+            "candidate_id": "DRG_028",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "DRG_029",
+            "probability_bp": 4500
+          },
+          {
+            "candidate_id": "HYB_012",
+            "probability_bp": 1000
+          }
+        ],
+        "status": "concept_only",
+        "asset_ready": false,
+        "breedable": false,
+        "requires": [
+          "species_catalog",
+          "rig_assets",
+          "offspring_compatibility",
+          "evolutions",
+          "genetics_f1_f10",
+          "playtest",
+          "explicit_promotion"
+        ]
+      }
+    ]
+  }
+}

@@ -22,7 +22,7 @@ function founder(def,id,r,opts={}){
 function normalize(p,budget){while(sum(p)>budget)p[p.indexOf(Math.max(...p))]--;return p;}
 function breed(a,b,r,id){
  const rule=pairs.get(pairKey(a.species,b.species));if(!rule||kin(a,b))return null;
- const childSpecies=choose(rule.child_species_weights,r).id, tier=rarity(a.rarity,b.rarity,r),budget=G.potential_budgets[tier];
+ const childSpecies=choose(rule.child_species_weights.map(w=>({id:w.id,p:w.probability_bp/10000})),r).id, tier=rarity(a.rarity,b.rarity,r),budget=G.potential_budgets[tier];
  const p=normalize(a.potential.map((x,i)=>clamp(Math.round((x+b.potential[i])/2+G.polygenic_sigma*Math.sqrt(-2*Math.log(Math.max(r(),1e-12)))*Math.cos(2*Math.PI*r())),G.locus_min,G.locus_max)),budget);
  // Independent base event draws are an explicit candidate assumption; full expression/research not modeled.
  const events=Object.fromEntries(Object.entries(mutation).map(([k,v])=>[k,r()<v]));let bonus=0;
