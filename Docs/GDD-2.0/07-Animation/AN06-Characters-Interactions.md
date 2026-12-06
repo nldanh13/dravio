@@ -43,7 +43,7 @@ Mỗi thợ đang làm việc có một mô hình trên đảo (tối đa 5, `bu
 | Clip | Lặp | Dài (s) | Marker | Khi nào |
 |---|---|---:|---|---|
 | `idle` | Có | 3,0 | — | Rảnh ở nhà thợ |
-| `walk` | Có | 0,9 | `ev_foot_l`, `ev_foot_r` | Đi tới hoặc về công trình |
+| `walk` | Có | 0,8 | `ev_foot_l`, `ev_foot_r` | Đi tới hoặc về công trình |
 | `hammer` | Có | 1,0 | `ev_hammer` 0,4 | Làm việc tại công trình; cue gõ chỉ cho thợ gần camera |
 | `carry` | Có | 1,0 | `ev_foot_l`, `ev_foot_r` | Đi kèm prop gỗ/đá khi bắt đầu dự án |
 | `cheer` | Không | 1,5 | — | Công trình xong (`build_finish`) |

@@ -1,12 +1,12 @@
 # AN02 — Bộ clip
 
-**Trạng thái:** đề xuất. 10 clip lõi theo ART_BIBLE §6 và `art_assets.json`; 3 clip mở rộng chờ AN.Q2. Mọi clip **tại chỗ** (in-place, không root motion): code di chuyển `root`, clip chỉ lo dáng. Mọi mốc thời gian là bội số 0,1 giây để trùng bước 10 Hz của trận (D13.48).
+**Trạng thái:** đề xuất. 10 clip lõi theo ART_BIBLE §6 và `art_assets.json`; 3 clip mở rộng làm trong P1 (AN.Q2 đã chốt). Mọi clip **tại chỗ** (in-place, không root motion): code di chuyển `root`, clip chỉ lo dáng. Mọi mốc thời gian là bội số 0,1 giây để trùng bước 10 Hz của trận (D13.48), trừ marker bước chân. Keyframe chi tiết: [AN07](AN07-Dragon-Keyframes.md) (rồng), [AN08](AN08-Human-Enemy-Keyframes.md) (người, quái, boss).
 
 ## 1. Clip lõi của rồng (mỗi rig một bộ, dùng chung cả họ)
 | Clip | Lặp | Dài (s) | Marker sự kiện | Mô tả chuyển động | Ràng buộc từ GDD |
 |---|---|---:|---|---|---|
 | `idle` | Có | 3,0 | — | Thở (ngực phồng 2%), đuôi đung đưa, đầu nhìn quanh nhẹ | Dùng cả trên đảo và chờ trong trận |
-| `walk` | Có | 1,0 (1 chu kỳ) | `ev_foot_l`, `ev_foot_r` | Dáng đi theo họ (§3), không trượt chân | Tốc độ phát = tốc độ di chuyển / bước chuẩn, kẹp 0,8–1,25× |
+| `walk` | Có | 0,6–1,2 (1 chu kỳ, theo họ) | `ev_foot_l`, `ev_foot_r` | Dáng đi theo họ (§3), không trượt chân | Tốc độ phát = tốc độ di chuyển / bước chuẩn, kẹp 0,8–1,25× |
 | `sleep` | Có | 4,0 | — | Nằm cuộn, thở chậm | Vào/ra bằng crossfade 0,5 s từ `idle` |
 | `eat` | Không (lặp được) | 0,8 | `ev_bite` 0,3 | Cúi, đớp, nhai | Phản hồi cho ăn ≤ 800 ms (UX06) |
 | `work` | Có | 2,0 | `ev_work` 0,6 và 1,6 | Động tác dùng sức chung (đẩy, đập, kéo); loại việc phân biệt bằng prop/VFX | Một clip cho build/production/cargo/gather |
@@ -16,7 +16,7 @@
 | `defeat` | Không, giữ khung cuối | 1,2 | `ev_down` 0,8 | Lảo đảo rồi nằm gục, kiệt sức | Rồng không chết (D06); không máu, không gãy |
 | `hatch` | Không | 2,0 | `ev_break` 0,4, `ev_reveal` 1,0 | Vỏ nứt, rồng con chui ra, lắc đầu, ngẩng lên | Khớp cue `hatch` 2 s (`audio_vfx.json` AV_001) |
 
-## 2. Clip mở rộng (AN.Q2, đề xuất làm trong P1)
+## 2. Clip mở rộng (AN.Q2 đã chốt: làm trong P1)
 | Clip | Lặp | Dài (s) | Khi nào phát | Lý do |
 |---|---|---:|---|---|
 | `happy` | Không | 1,5 | Vừa ăn no, vừa nở, chơi với rồng khác | Tâm trạng chỉ là hình ảnh (D06 §3), cần một clip để thể hiện |
@@ -29,10 +29,10 @@ Ngoài 13 clip, các biến thể "sống" khác (ngáp, gãi, nhìn quanh, đi 
 | Rig | Dáng `walk` | Chu kỳ walk (s) | `attack` (ATK_00x) | `skill` | Trọng lượng |
 |---|---|---:|---|---|---|
 | QWL | 4 nhịp, chân lệch pha 0 / 0,5 / 0,25 / 0,75, thân nảy nhẹ | 0,8 | Cắn: chồm đầu, hàm khép ở 0,5 | Ngẩng đầu, sừng lá phát sáng, phóng từ `sk_mouth` | Nhẹ: ít khung lắng |
-| QWG | Như QWL, cánh gập, nhún vai | 0,9 | Vồ: bung cánh 0–0,4, lao tới | Bung cánh rộng, đập một nhịp ở 0,6 | Vừa |
+| QWG | Như QWL, cánh gập, nhún vai | 1,0 | Vồ: bung cánh 0–0,4, lao tới | Bung cánh rộng, đập một nhịp ở 0,6 | Vừa |
 | HQD | 4 nhịp chậm, hạ trọng tâm khi đặt chân, rung nhẹ ở `ev_foot` | 1,2 | Húc: lùi người 0–0,4, húc đầu | Dậm hai chân trước ở 0,6 | Nặng: 2–3 khung lắng sau mỗi va chạm |
 | SRP | Sóng sin chạy dọc 14 đốt, lệch pha 1/14 chu kỳ mỗi đốt | 1,2 | Quật đuôi (tầm 2 ô): cuộn người 0–0,4, quật | Dựng thân chữ S, mào xòe | Uyển chuyển, không dừng gắt |
-| FBP | 2 nhịp, đầu gật theo bước | 0,7 | Mổ: rụt cổ 0–0,4, mổ nhanh | Xòe cánh nhỏ và mào | Nhẹ, nhanh |
+| FBP | 2 nhịp, đầu gật theo bước | 0,6 | Mổ: rụt cổ 0–0,4, mổ nhanh | Xòe cánh nhỏ và mào | Nhẹ, nhanh |
 | AQD | Vây chèo đối pha, đuôi lắc ngang | 1,0 | Quất vây: xoay người, vây quét ngang | Ngẩng đầu, đuôi chèo hất lên | Mềm, có quán tính đuôi |
 
 ## 4. Clip của địch

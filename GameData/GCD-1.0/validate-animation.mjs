@@ -1,6 +1,7 @@
 // Kiểm tra chéo animation_specs với families, art_assets, basic_attacks, skills, enemies, boss_profiles, audio_vfx.
 // Chạy: node GameData/GCD-1.0/validate-animation.mjs
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 const dir = new URL('.', import.meta.url);
 const load = (f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
 const an = load('animation_specs.json');
@@ -13,6 +14,11 @@ if (an.schema_version !== '1.0.0' || !an.source_gdd_commit) errors.push('header 
 
 const clips = new Map(A.clips.map((c) => [c.name, c]));
 for (const c of A.clips) {
+  if (c.marker_unit === 'cycle_fraction') {
+    if (c.length_rule !== 'rig.walk_cycle_s') errors.push(`${c.name}: thiếu length_rule`);
+    for (const [m, t] of Object.entries(c.markers)) if (t < 0 || t >= 1) errors.push(`${c.name}.${m}: phân số chu kỳ sai`);
+    continue;
+  }
   if (!(c.length_s > 0) || !isQ(c.length_s)) errors.push(`${c.name}: độ dài phải > 0 và bội số 0,1 s`);
   for (const [m, t] of Object.entries(c.markers)) {
     if (!isQ(t)) errors.push(`${c.name}.${m}: marker không phải bội số 0,1 s`);
@@ -25,6 +31,25 @@ const rigByName = new Map(A.rigs.map((r) => [r.rig, r])), rigByCode = new Map(A.
 for (const r of A.rigs) {
   r.bones_by_lod.forEach((b, i) => { if (b > A.bone_limits_by_lod[i]) errors.push(`${r.code}: LOD${i} ${b} xương > ${A.bone_limits_by_lod[i]}`); });
   if (!(r.bones_by_lod[0] >= r.bones_by_lod[1] && r.bones_by_lod[1] >= r.bones_by_lod[2])) errors.push(`${r.code}: xương không giảm theo LOD`);
+  const wf = Math.round(r.walk_cycle_s * A.keyframe_fps);
+  if (!eq(wf, r.walk_cycle_s * A.keyframe_fps) || wf % 2) errors.push(`${r.code}: chu kỳ đi phải là số khung chẵn`);
+  if (r.bones) {
+    const names = r.bones.map((b) => b.name), seen = new Set();
+    r.bones.forEach((b, i) => {
+      if (seen.has(b.name)) errors.push(`${r.code}: trùng xương ${b.name}`);
+      if (i === 0 ? b.parent !== null || b.name !== 'root' : !seen.has(b.parent)) errors.push(`${r.code}: ${b.name} cha sai hoặc đứng trước cha`);
+      seen.add(b.name);
+    });
+    const lods = [0, 1, 2].map((l) => r.bones.filter((b) => b.max_lod >= l).length);
+    if (lods.join() !== r.bones_by_lod.join()) errors.push(`${r.code}: bones_by_lod ${r.bones_by_lod} ≠ bảng xương ${lods}`);
+    const hash = createHash('sha1').update(r.bones.map((b) => `${b.name}|${b.parent ?? ''}`).join(';')).digest('hex').slice(0, 12);
+    if (hash !== r.contract_hash) errors.push(`${r.code}: contract_hash ${r.contract_hash} ≠ ${hash}`);
+    for (const p of r.animated_position_bones) if (!names.includes(p)) errors.push(`${r.code}: kênh vị trí ${p} không có xương`);
+    for (const s of r.module_slots ?? []) for (const a of s.attach.split('|')) {
+      const [lo, hi] = a.split('..');
+      for (const n of hi ? [lo, hi] : [lo]) if (!names.includes(n)) errors.push(`${r.code}.${s.slot}: xương gắn ${n} không có`);
+    }
+  } else errors.push(`${r.code}: thiếu bảng xương hợp đồng`);
   if (r.sockets.length > 7) errors.push(`${r.code}: quá 7 socket`);
   if (!A.clip_sets[r.clip_set]) errors.push(`${r.code}: clip_set ${r.clip_set} không có`);
   if (A.rideable_rigs.includes(r.code) !== r.sockets.includes('sk_saddle')) errors.push(`${r.code}: sk_saddle không khớp rideable_rigs`);

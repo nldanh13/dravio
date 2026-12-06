@@ -142,7 +142,7 @@ Hạng được đặt tự động lần đầu chạy bằng benchmark 10 giâ
 | Cấp phát bộ nhớ mỗi khung lúc ổn định | 0 byte (không GC trong lúc pan/zoom) | [Đề xuất] |
 | Tần số màn hình | Khớp với FPS mục tiêu bằng frame pacing (Swappy, `optimizedFramePacing` trong Unity); màn 90/120 Hz không chạy cao hơn mục tiêu | [Nền tảng: Android power](https://developer.android.com/games/optimize/power?hl=en) |
 | UI toàn màn hình (hồ sơ rồng, Học viện, kho) | Tắt camera 3D phía sau, giới hạn 30 FPS | [Nền tảng: Unity UI tips](https://unity.com/how-to/unity-ui-optimization-tips) |
-| Nhiệt | Đọc `getThermalHeadroom` mỗi 10 giây; > 0,85 tắt hiệu ứng phụ; > 0,95 hạ độ phân giải render và tần số animation rồng xa | [Nền tảng: Android ADPF](https://developer.android.com/games/engines/unity/unity-adpf) |
+| Nhiệt | Đọc `getThermalHeadroom` mỗi 10 giây; > 0,85 hạ độ phân giải render một bậc rồi tắt hiệu ứng phụ; > 0,95 hạ thêm độ phân giải rồi mới giảm tần số animation rồng xa (thứ tự theo [AN09 AN-D09](../07-Animation/AN09-Research-Decisions.md)); có công tắc "Tự điều chỉnh hiệu năng" | [Nền tảng: Android ADPF](https://developer.android.com/games/engines/unity/unity-adpf) |
 | Pin | Phiên 30 phút chuẩn trên máy thấp tiêu ≤ 10% pin, trung vị 3 lần (M-18) | D24 release gate, [Đề xuất] |
 | Nhiệt sau 30 phút | `getThermalHeadroom` không lần nào ≥ 1,0, p95 ≤ 0,85; khung hình phút 25–30 vẫn đạt (M-17) | [Nền tảng: Android Thermal API](https://developer.android.com/games/optimize/adpf/thermal), [Đề xuất] |
 

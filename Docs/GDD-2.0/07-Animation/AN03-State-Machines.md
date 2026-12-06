@@ -107,5 +107,6 @@ Kích thước và khung xương giữ nguyên (D08.13), nên đổi mô-đun kh
 ## 5. Gợi ý triển khai Unity
 - Một `AnimatorController` cho mỗi rig, dùng `AnimatorOverrideController` khi loài cần biến thể clip; không tạo controller cho từng loài.
 - Tham số tối thiểu: `State` (int), `Speed` (float), trigger `Attack`, `Skill`, `Hit`, `Eat`. Layer 0 là trạng thái, layer 1 additive cho `hit`.
-- Rồng xa camera: tắt `Animator.enabled`, gọi `Animator.Update(dt)` thủ công ở 15 Hz hoặc 10 Hz (AN05 §4). Ngoài khung nhìn: `cullingMode = CullCompletely`.
+- Mọi Animator chạy bình thường để Unity tự chia đa luồng; ngoài khung nhìn: `cullingMode = CullCompletely` (AN09 AN-D04). Chỉ khi đo ở A0 thấy CPU animation > 5 ms mới bật giảm tần số rồng xa: tắt `Animator.enabled`, gọi `Animator.Update(dt)` thủ công ở 15/10 Hz, chia lượt qua các khung.
+- Gọi tham số Animator bằng hash (`Animator.StringToHash`), không bằng chuỗi; layer `hit` về trọng số 0 khi không dùng để Unity bỏ qua.
 - UI không dùng Animator (D21-Detail §7.4); chuyển động UI theo token của UX05.
