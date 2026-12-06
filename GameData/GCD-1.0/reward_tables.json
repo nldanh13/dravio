@@ -195,10 +195,6 @@
       "qty": 2
      },
      {
-      "id": "ITM_019",
-      "qty": 3
-     },
-     {
       "id": "ITM_087",
       "qty": 2
      }
@@ -227,12 +223,12 @@
       "qty": 1
      },
      {
-      "id": "ITM_017",
+      "id": "ITM_018",
       "qty": 1
      },
      {
-      "id": "ITM_018",
-      "qty": 1
+      "id": "ITM_019",
+      "qty": 3
      }
     ]
    },
@@ -240,7 +236,7 @@
   },
   {
    "id": "ISLAND_BADGE",
-   "feature": "P1",
+   "feature": "P2",
    "trigger": "pve_first_wins",
    "threshold": 20,
    "reward": {
@@ -251,7 +247,8 @@
      }
     ]
    },
-   "claim_once": true
+   "claim_once": true,
+   "condition": "first-clear 20 recorded; deferred until P2 enabled"
   },
   {
    "id": "FAMILY_RELIC_1",
@@ -503,6 +500,41 @@
    },
    "claim_once_per_reset": true,
    "entitlement_key": "uid:WEEKLY_PVE_BOOKS:utc_week_id",
+   "proposal": true
+  },
+  {
+   "id": "WEEKLY_SCROLL_CHOICE",
+   "feature": "P1",
+   "reset": "UTC Monday",
+   "trigger": "rewarded_pve_wins",
+   "threshold": 5,
+   "choice": {
+    "pool": "skill scrolls unlocked by recorded stage first win AND enabled feature",
+    "quantity": 1,
+    "require_original_scroll_feature": true
+   },
+   "claim_once_per_reset": true,
+   "entitlement_key": "uid:WEEKLY_SCROLL_CHOICE:utc_week_id",
+   "proposal": true
+  },
+  {
+   "id": "P2_BLUEPRINT",
+   "feature": "P2",
+   "trigger": "hq_level",
+   "threshold": 5,
+   "additional_requirements": {
+    "pve_first_wins": 5
+   },
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_017",
+      "qty": 1
+     }
+    ]
+   },
+   "claim_once": true,
+   "entitlement_key": "uid:P2_BLUEPRINT",
    "proposal": true
   }
  ]

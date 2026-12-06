@@ -1,0 +1,20 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "e1517c34f9a35c9e0267a9851196d5a63023a098",
+ "data": {
+  "source": "GCD1.4 baseline",
+  "position_unit": "tile",
+  "target_health_fraction": "current_hp/max_hp",
+  "ally_includes_self_unless_other": true,
+  "cone_orientation": "toward selected target at cast start",
+  "circle_target_center": "selected target position at commit",
+  "frontline_sort": "distance to enemy centroid ascending, stable entity id",
+  "lowest_hp_ally": "lowest current HP fraction",
+  "highest_missing_hp_ally": "max_hp-current_hp descending",
+  "target_in_range_inclusive": true,
+  "guard_failure": "do not consume cast if invalid at start; if invalid at commit, no effect and 50% cooldown",
+  "range_source": "simulation coordinates, not visual anatomy",
+  "work_condition": "check on server job assignment and timestamp intervals; no changes from client animation"
+ }
+}

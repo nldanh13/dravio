@@ -72,3 +72,8 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ## Consistency 1.3 — tài liệu hiện hành
 
 [CONSISTENCY-1.3](CONSISTENCY-1.3.md) thay thế các ghi chú mâu thuẫn cũ của DETAIL-1.2/COMPLETENESS-1.1. 52 công nghệ, 14 màn, 61 thao tác, 50 mã lỗi, 33 ca chấp nhận chưa chạy. Hai profile dữ liệu đã có bảng riêng nhưng đều fail closed đối với production; không import production.
+
+## Content Depth 1.4 — danh mục đọc trực tiếp
+
+- [Danh mục tiếng Việt](Catalog/README.md): rồng, kỹ năng, vật phẩm/gear/công thức, công trình/cấp, PvE, nhiệm vụ/thành tựu.
+- [Báo cáo chiều sâu](CONTENT-DEPTH-1.4.md): 20 kiểm tra thiết kế và 9 kiểm tra độc lập trên catalog; không tuyên bố production. Số bảng thưởng hiện tại: 20.

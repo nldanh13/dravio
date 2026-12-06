@@ -32,8 +32,9 @@
     "PVE_018:first_win",
     "PVE_019:first_win",
     "PVE_020:first_win",
-    "DAILY",
-    "WEEKLY",
+    "DAILY:claim_all",
+    "WEEKLY:WKL_05",
+    "WEEKLY_PVE_BOOKS",
     "QST_013",
     "QST_016",
     "QST_019",
@@ -60,8 +61,7 @@
     "QST_089",
     "QST_093",
     "QST_096",
-    "QST_099",
-    "WEEKLY_PVE_BOOKS"
+    "QST_099"
    ],
    "sellable": false
   },
@@ -87,6 +87,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
+    "WEEKLY:WKL_01",
     "WEEKLY_MATERIALS"
    ],
    "sellable": false
@@ -137,13 +138,58 @@
     "PVE_018:first_win",
     "PVE_019:first_win",
     "PVE_020:first_win",
+    "WEEKLY:WKL_03",
     "TOWER",
     "WEEKLY_MATERIALS",
-    "EVOLUTION_CODEX",
-    "EVOLUTION_CODEX",
-    "EVOLUTION_CODEX",
-    "EVOLUTION_CODEX",
-    "ACH_001–050 excluding tier-10"
+    "EVOLUTION_CODEX:E1",
+    "EVOLUTION_CODEX:E2",
+    "EVOLUTION_CODEX:E3",
+    "EVOLUTION_CODEX:EX",
+    "ACH_001",
+    "ACH_002",
+    "ACH_003",
+    "ACH_004",
+    "ACH_005",
+    "ACH_006",
+    "ACH_007",
+    "ACH_008",
+    "ACH_009",
+    "ACH_011",
+    "ACH_012",
+    "ACH_013",
+    "ACH_014",
+    "ACH_015",
+    "ACH_016",
+    "ACH_017",
+    "ACH_018",
+    "ACH_019",
+    "ACH_021",
+    "ACH_022",
+    "ACH_023",
+    "ACH_024",
+    "ACH_025",
+    "ACH_026",
+    "ACH_027",
+    "ACH_028",
+    "ACH_029",
+    "ACH_031",
+    "ACH_032",
+    "ACH_033",
+    "ACH_034",
+    "ACH_035",
+    "ACH_036",
+    "ACH_037",
+    "ACH_038",
+    "ACH_039",
+    "ACH_041",
+    "ACH_042",
+    "ACH_043",
+    "ACH_044",
+    "ACH_045",
+    "ACH_046",
+    "ACH_047",
+    "ACH_048",
+    "ACH_049"
    ],
    "sellable": false
   },
@@ -185,7 +231,11 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "ACH_010/020/030/040/050"
+    "ACH_010",
+    "ACH_020",
+    "ACH_030",
+    "ACH_040",
+    "ACH_050"
    ],
    "sellable": false
   },
@@ -268,7 +318,14 @@
    "sources": [
     "P2_WEEKLY_CRAFT"
    ],
-   "sellable": false
+   "sellable": false,
+   "effect": {
+    "stat": "atk",
+    "percent": 3,
+    "applies_to": "equipped_dragon",
+    "stack_rule": "sum_then_cap",
+    "return_on_unsocket": true
+   }
   },
   {
    "id": "ITM_015",
@@ -281,7 +338,14 @@
    "sources": [
     "P2_WEEKLY_CRAFT"
    ],
-   "sellable": false
+   "sellable": false,
+   "effect": {
+    "stat": "def",
+    "percent": 3,
+    "applies_to": "equipped_dragon",
+    "stack_rule": "sum_then_cap",
+    "return_on_unsocket": true
+   }
   },
   {
    "id": "ITM_016",
@@ -294,18 +358,25 @@
    "sources": [
     "P2_WEEKLY_CRAFT"
    ],
-   "sellable": false
+   "sellable": false,
+   "effect": {
+    "stat": "hp",
+    "percent": 3,
+    "applies_to": "equipped_dragon",
+    "stack_rule": "sum_then_cap",
+    "return_on_unsocket": true
+   }
   },
   {
    "id": "ITM_017",
-   "name_vi": "Bản vẽ cơ sở",
+   "name_vi": "Bản vẽ chế tạo nâng cao",
    "kind": "blueprint",
    "value": 1,
    "stackable": true,
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "P2_WEEKLY_CRAFT"
+    "P2_BLUEPRINT"
    ],
    "sellable": false
   },
@@ -331,7 +402,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "WEEKLY_MATERIALS"
+    "P2_WEEKLY_CRAFT"
    ],
    "sellable": false
   },
@@ -358,7 +429,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_001:first_win"
+    "PVE_001:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -372,7 +444,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_002:first_win"
+    "PVE_002:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -386,7 +459,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_003:first_win"
+    "PVE_003:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -400,7 +474,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_004:first_win"
+    "PVE_004:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -414,7 +489,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_005:first_win"
+    "PVE_005:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -428,7 +504,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_006:first_win"
+    "PVE_006:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -442,7 +519,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_007:first_win"
+    "PVE_007:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -456,7 +534,8 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "PVE_008:P2_entitlement"
+    "PVE_008:ITM_028",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -470,7 +549,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_009:first_win"
+    "PVE_009:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -484,7 +564,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_010:first_win"
+    "PVE_010:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -498,7 +579,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_011:first_win"
+    "PVE_011:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -512,7 +594,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_012:first_win"
+    "PVE_012:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -526,7 +609,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_013:first_win"
+    "PVE_013:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -540,7 +624,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_014:first_win"
+    "PVE_014:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -554,7 +639,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_015:first_win"
+    "PVE_015:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -568,7 +654,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_016:first_win"
+    "PVE_016:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -582,7 +669,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_017:first_win"
+    "PVE_017:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -596,7 +684,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_018:first_win"
+    "PVE_018:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -610,7 +699,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_019:first_win"
+    "PVE_019:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -624,7 +714,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_020:first_win"
+    "PVE_020:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -638,7 +729,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_001:first_win"
+    "PVE_001:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -652,7 +744,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_002:first_win"
+    "PVE_002:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -666,7 +759,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_003:first_win"
+    "PVE_003:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -680,7 +774,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_004:first_win"
+    "PVE_004:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -694,7 +789,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_005:first_win"
+    "PVE_005:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -708,7 +804,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_006:first_win"
+    "PVE_006:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -722,7 +819,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_007:first_win"
+    "PVE_007:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -736,7 +834,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_008:first_win"
+    "PVE_008:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -750,7 +849,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_009:first_win"
+    "PVE_009:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -764,7 +864,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_010:first_win"
+    "PVE_010:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -778,7 +879,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_011:first_win"
+    "PVE_011:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -792,7 +894,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_012:first_win"
+    "PVE_012:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -806,7 +909,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_013:first_win"
+    "PVE_013:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -820,7 +924,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_014:first_win"
+    "PVE_014:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -834,7 +939,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_015:first_win"
+    "PVE_015:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -848,7 +954,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_016:first_win"
+    "PVE_016:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -862,7 +969,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_017:first_win"
+    "PVE_017:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -876,7 +984,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_018:first_win"
+    "PVE_018:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -890,7 +999,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_019:first_win"
+    "PVE_019:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -904,7 +1014,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_020:first_win"
+    "PVE_020:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -918,7 +1029,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_001:first_win"
+    "PVE_001:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -932,7 +1044,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_002:first_win"
+    "PVE_002:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -946,7 +1059,8 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "PVE_003:P2_entitlement"
+    "PVE_003:ITM_063",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -960,7 +1074,8 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "PVE_004:P2_entitlement"
+    "PVE_004:ITM_064",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -974,7 +1089,8 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "PVE_005:P2_entitlement"
+    "PVE_005:ITM_065",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -988,7 +1104,8 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "PVE_006:P2_entitlement"
+    "PVE_006:ITM_066",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1002,7 +1119,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_007:first_win"
+    "PVE_007:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1016,7 +1134,8 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "PVE_008:P2_entitlement"
+    "PVE_008:ITM_068",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1030,7 +1149,8 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "PVE_009:P2_entitlement"
+    "PVE_009:ITM_069",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1044,7 +1164,8 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "PVE_010:P2_entitlement"
+    "PVE_010:ITM_070",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1058,7 +1179,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_011:first_win"
+    "PVE_011:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1072,7 +1194,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_012:first_win"
+    "PVE_012:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1086,7 +1209,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_013:first_win"
+    "PVE_013:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1100,7 +1224,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_014:first_win"
+    "PVE_014:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1114,7 +1239,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_015:first_win"
+    "PVE_015:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1128,7 +1254,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_016:first_win"
+    "PVE_016:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1142,7 +1269,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_017:first_win"
+    "PVE_017:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1156,7 +1284,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_018:first_win"
+    "PVE_018:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1170,7 +1299,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_019:first_win"
+    "PVE_019:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1184,7 +1314,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_020:first_win"
+    "PVE_020:first_win",
+    "WEEKLY_SCROLL_CHOICE"
    ],
    "sellable": false
   },
@@ -1301,12 +1432,12 @@
    "feature": "P1",
    "sellable": false,
    "sources": [
-    "WEEKLY_ENHANCE",
     "PVE_004:repeat_win",
     "PVE_008:repeat_win",
     "PVE_012:repeat_win",
     "PVE_016:repeat_win",
-    "PVE_020:repeat_win"
+    "PVE_020:repeat_win",
+    "WEEKLY_ENHANCE"
    ]
   }
  ]
