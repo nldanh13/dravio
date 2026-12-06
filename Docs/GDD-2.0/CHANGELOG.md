@@ -1,5 +1,9 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — UX/UI: bản đồ thế giới nhìn 2.5D hình thoi
+- [Thiết kế bản đồ thế giới §1.3](06-UX-UI/screens/S72-world-map-design.md#13-góc-nhìn-25d-hình-thoi-đích): bản đồ dùng camera nghiêng cố định như [UX10](06-UX-UI/UX10-Camera-2.5D.md), lưới xoay thành hình thoi. Thêm quy tắc chiếu, thứ tự vẽ, marker đứng có bóng, tên vùng, viền ranh giới, nhãn tránh chồng, bản đồ nhỏ có tọa độ, danh sách đoàn thu gọn ở cột trái.
+- Wireframe W80 là hình đích; W77–W79 giữ làm sơ đồ nhìn thẳng.
+
 ## 2026-12-06 — Keyframe animation chi tiết (đề xuất)
 - [AN07](07-Animation/AN07-Dragon-Keyframes.md): dòng thời gian từng khung (30 fps), tư thế, góc xương, easing cho 13 clip rồng; bảng khác biệt của 6 họ.
 - [AN08](07-Animation/AN08-Human-Enemy-Keyframes.md): keyframe clip thủ lĩnh, thợ xây, NPC; 3 rig quái; hệ số quái trên rig rồng; tư thế telegraph từng boss.

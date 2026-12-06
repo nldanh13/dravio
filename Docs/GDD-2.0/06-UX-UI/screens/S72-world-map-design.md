@@ -1,6 +1,6 @@
 # Thiết kế bản đồ thế giới — Quần đảo Mầm Xanh (P2, đặc tả sâu)
 
-**Thuộc [khung UX/UI](../README.md).** Bổ sung cho [S72 `world_map`](S72-world-map.md): S72 mô tả màn và luồng gửi đoàn, file này mô tả **chính tấm bản đồ**: không gian, vùng cảnh, các mức zoom, biểu tượng, đường đi, sương mù, đoàn đang chạy, đảo người chơi, camera, hiệu năng và dữ liệu. Luật: D15, D11.26–28, D21.26. Dữ liệu: `world_regions.json` (REG_001), `world_pois.json` (24 điểm), `world_routes.json` (26 tuyến), `mission_rules.json`. Wireframe: W77 (toàn vùng), W78 (mặc định), W79 (cận + panel).
+**Thuộc [khung UX/UI](../README.md).** Bổ sung cho [S72 `world_map`](S72-world-map.md): S72 mô tả màn và luồng gửi đoàn, file này mô tả **chính tấm bản đồ**: không gian, vùng cảnh, các mức zoom, biểu tượng, đường đi, sương mù, đoàn đang chạy, đảo người chơi, camera, hiệu năng và dữ liệu. Luật: D15, D11.26–28, D21.26. Dữ liệu: `world_regions.json` (REG_001), `world_pois.json` (24 điểm), `world_routes.json` (26 tuyến), `mission_rules.json`. Wireframe: W77 (toàn vùng), W78 (mặc định), W79 (cận + panel) là sơ đồ nhìn thẳng để đọc tọa độ; **W80 là góc nhìn đích** khi vào game (§1.3).
 
 ## 1. Không gian
 
@@ -34,6 +34,22 @@ Mỗi chunk của chuỗi đảo là một vùng cảnh. Màu nền và chất l
 | Vực Sương | 24–31 | 18–22 | Núi cao, vực sâu, mây thấp, đảo hội ngộ có cờ nhiều màu | POI_022, 024, 015–018 |
 
 Biển đảo nhà: nước sâu xanh đậm hơn, ít chi tiết, để đảo người chơi nổi lên.
+
+### 1.3 Góc nhìn 2.5D hình thoi (đích)
+
+Bản đồ trong game nhìn nghiêng cố định giống camera đảo ở [UX10 §2](../UX10-Camera-2.5D.md#2-thông-số-camera-theo-cảnh): lưới xoay 45° thành hình thoi, không xoay được, chỉ kéo và zoom. W80 là hình đích; W77–W79 giữ dạng nhìn thẳng chỉ để đọc tọa độ và khoảng cách.
+
+| Mục | Quy tắc |
+|---|---|
+| Chiếu | Hình thoi 2 : 1. Ô (x, y) ra màn hình: `sx = cx + (x − y) · t / 2`, `sy = cy + (x + y) · t / 4`, với `t` là bề ngang một ô theo mức zoom. Bản đồ dựng 3D với camera của UX10, công thức này chỉ để đặt lớp UI (nhãn, chạm) |
+| Thứ tự vẽ | Marker sắp theo `x + y` tăng dần, điểm gần người xem (dưới màn hình) vẽ sau và đè lên |
+| Marker | Đứng thẳng, luôn quay mặt về camera, có bóng elip dưới chân để đọc được vị trí trên mặt đất. Chip cấp mỏ T1–T5 ở góc trên phải marker |
+| Vùng cảnh | Mảng màu hình thoi theo §1.2; tên vùng đặt ở đỉnh trên của vùng, ngoài mép đất. Nếu đỉnh bị thanh trên che thì lùi vào trong dọc mép trên |
+| Ranh giới | Viền đứt nét màu cam quanh phần đã mở của vùng; phần sương mù (§6) phủ trắng xám |
+| Nhãn tên | Bảng tên tối dưới marker. Nếu chạm marker khác hay nhãn khác thì lên trên marker; vẫn chạm thì ẩn. Thứ tự ưu tiên: điểm không phải mỏ trước, rồi mỏ cấp cao trước cấp thấp. Nhãn ẩn hiện lại khi zoom gần hơn |
+| Bản đồ nhỏ | Góc trên phải, 128 × 80 dp: dải chuỗi đảo, biển đảo nhà, sương mù và khung đang xem (trắng). Chạm để nhảy tới. Dưới là dòng tọa độ "Ô x, y · tên vùng" của tâm màn hình |
+| Danh sách đoàn | Cột trái 168 dp, thay dải đoàn ở Z2–Z3: mỗi ô đoàn một thẻ (biểu tượng trạng thái, điểm đến, tiến độ hoặc thời gian còn). Chạm tiêu đề "Đoàn n/m" để thu gọn còn một dòng. Ở Z1 vẫn dùng dải chip §7 |
+| Vùng an toàn | Danh sách đoàn, bản đồ nhỏ và nút Về bến có nền đặc; camera kéo tâm mặc định sang phải để Bến Khởi Hành không nằm dưới danh sách đoàn |
 
 ## 2. 24 điểm, khoảng cách và thời gian đi
 
@@ -146,7 +162,7 @@ Vòng tồn kho (Z3): cung tròn quanh marker, đầy = `stock` tối đa. Số 
 | Biểu tượng đoàn | Chân dung rồng dẫn đầu 32 dp trong vòng tròn màu trạng thái + biểu tượng (⛵ đi, ⛏ làm, ⚠ gặp chuyện, ↩ về) |
 | Vị trí | Client nội suy dọc spline theo `depart_at`, `arrive_at`, cập nhật 2 lần/giây; vị trí thật chỉ lấy từ máy chủ khi đổi trạng thái |
 | Ở Z1 | Chấm 8 dp màu trạng thái |
-| Dải đoàn (dưới trái) | Một chip 56 dp cho mỗi ô đoàn đã mở (`slots_by_hq`); ô trống "＋ Đoàn trống" mở màn chuẩn bị |
+| Dải đoàn (dưới trái, Z1) | Một chip 56 dp cho mỗi ô đoàn đã mở (`slots_by_hq`); ô trống "＋ Đoàn trống" mở màn chuẩn bị |
 | Chạm biểu tượng đoàn | Mở panel đoàn (S72 §4) |
 | Đoàn của người khác | Không vẽ (D15.05) |
 
@@ -162,7 +178,8 @@ Vòng tồn kho (Z3): cung tròn quanh marker, đầy = `stock` tối đa. Số 
 | **Lọc** | Thanh trên phải | Tài nguyên theo loại · NPC · Di tích · Đoàn của tôi · Đảo bạn bè (D15.40). Lọc chỉ làm mờ marker khác, không ẩn tuyến |
 | ⚓ Về bến | Cột phải | Căn giữa Bến Khởi Hành |
 | ＋ / － | Cột phải | Đổi một mức zoom |
-| Dải đoàn | Dưới trái | §7 |
+| Danh sách đoàn | Cột trái, thu gọn được | §1.3, §7 |
+| Bản đồ nhỏ | Trên phải | §1.3 |
 
 Điểm vào sâu: `world_map?poi=POI_xxx` (căn giữa và mở panel), `world_map?mission=<id>` (căn theo đoàn), `world_map?friend=<player_ref>` (căn theo đảo bạn bè).
 
