@@ -1,0 +1,563 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "e1517c34f9a35c9e0267a9851196d5a63023a098",
+ "data": [
+  {
+   "id": "ENM_001",
+   "role": "tank",
+   "description_vi": "Giáp dày, sát thương thấp; dạy chọn mục tiêu và hồi máu.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_002"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 0.9,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_001",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_002",
+   "role": "skirmisher",
+   "description_vi": "Tấn công kẻ yếu nhất, phòng thủ thấp.",
+   "ai": {
+    "basic_target": "lowest_hp",
+    "skill_priority": [
+     "SKL_010"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.1,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_002",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_003",
+   "role": "striker",
+   "description_vi": "Tốc độ cao, HP thấp.",
+   "ai": {
+    "basic_target": "lowest_hp",
+    "skill_priority": [
+     "SKL_014"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.18,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_003",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_004",
+   "role": "tank",
+   "description_vi": "Chặn tuyến đầu và tự tạo khiên.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_025"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 0.9,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_004",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_005",
+   "role": "controller",
+   "description_vi": "Làm chậm rồng nhanh nhất.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_053"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.1,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_005",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_006",
+   "role": "striker",
+   "description_vi": "Ưu tiên tấn công nguồn sát thương.",
+   "ai": {
+    "basic_target": "highest_atk",
+    "skill_priority": [
+     "SKL_014"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.21,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_006",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_007",
+   "role": "tank",
+   "description_vi": "HP và DEF cao, nhịp đánh chậm.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_002"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 0.86,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_007",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_008",
+   "role": "controller",
+   "description_vi": "Khống chế nhóm đứng gần.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_051"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.07,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_008",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_009",
+   "role": "striker",
+   "description_vi": "Kết liễu mục tiêu còn ít HP.",
+   "ai": {
+    "basic_target": "lowest_hp",
+    "skill_priority": [
+     "SKL_009"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.07,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_009",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_010",
+   "role": "controller",
+   "description_vi": "Giảm tốc kẻ mạnh.",
+   "ai": {
+    "basic_target": "highest_atk",
+    "skill_priority": [
+     "SKL_054"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.1,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_010",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_011",
+   "role": "tank",
+   "description_vi": "Khiên khi máu thấp.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_025"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 0.93,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_011",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_012",
+   "role": "striker",
+   "description_vi": "Nhịp đánh ngắn.",
+   "ai": {
+    "basic_target": "lowest_hp",
+    "skill_priority": [
+     "SKL_010"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.21,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_012",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_013",
+   "role": "tank",
+   "description_vi": "Bảo vệ đồng đội tuyến đầu.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_027"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 0.86,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_013",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_014",
+   "role": "controller",
+   "description_vi": "Khống chế khu vực.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_055"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.14,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_014",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_015",
+   "role": "striker",
+   "description_vi": "Ưu tiên phòng thủ thấp.",
+   "ai": {
+    "basic_target": "lowest_hp",
+    "skill_priority": [
+     "SKL_012"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.07,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_015",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_016",
+   "role": "support",
+   "description_vi": "Tăng ATK đồng đội.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_057"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.18,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_016",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_017",
+   "role": "support",
+   "description_vi": "Hồi mục tiêu mất nhiều HP.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_033"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 0.97,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_017",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_018",
+   "role": "striker",
+   "description_vi": "Tấn công nặng, hồi chậm.",
+   "ai": {
+    "basic_target": "highest_atk",
+    "skill_priority": [
+     "SKL_013"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.14,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_018",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_019",
+   "role": "tank",
+   "description_vi": "Khiên nhóm, chống AoE.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_024"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 0.9,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_019",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_020",
+   "role": "striker",
+   "description_vi": "Đòn nặng vào mục tiêu nhiều HP.",
+   "ai": {
+    "basic_target": "lowest_hp",
+    "skill_priority": [
+     "SKL_016"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.04,
+    "collision_radius_tiles": 0.4,
+    "initial_skill_delay_seconds": 2
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_020",
+    "telegraph_required": false,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_021",
+   "role": "boss",
+   "description_vi": "Khiên một lần khi còn 60% HP, sau đó sóng xung kích.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_017",
+     "SKL_025"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 0.9,
+    "collision_radius_tiles": 0.65,
+    "initial_skill_delay_seconds": 4
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_021",
+    "telegraph_required": true,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_022",
+   "role": "boss",
+   "description_vi": "Phòng thủ cao, chuyển pha tăng ATK thay vì miễn nhiễm.",
+   "ai": {
+    "basic_target": "nearest",
+    "skill_priority": [
+     "SKL_018",
+     "SKL_027"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 0.86,
+    "collision_radius_tiles": 0.65,
+    "initial_skill_delay_seconds": 4
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_022",
+    "telegraph_required": true,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_023",
+   "role": "boss",
+   "description_vi": "Đòn vùng và hồi nhóm; hồi có giới hạn.",
+   "ai": {
+    "basic_target": "lowest_hp",
+    "skill_priority": [
+     "SKL_020",
+     "SKL_030"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1,
+    "collision_radius_tiles": 0.65,
+    "initial_skill_delay_seconds": 4
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_023",
+    "telegraph_required": true,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_024",
+   "role": "boss",
+   "description_vi": "Đòn hình quạt, khống chế vùng.",
+   "ai": {
+    "basic_target": "highest_atk",
+    "skill_priority": [
+     "SKL_019",
+     "SKL_055"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 1.14,
+    "collision_radius_tiles": 0.65,
+    "initial_skill_delay_seconds": 4
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_024",
+    "telegraph_required": true,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  },
+  {
+   "id": "ENM_025",
+   "role": "boss",
+   "description_vi": "Khiên nhóm, nhiều mục tiêu, khích lệ đồng đội.",
+   "ai": {
+    "basic_target": "highest_atk",
+    "skill_priority": [
+     "SKL_022",
+     "SKL_024",
+     "SKL_057"
+    ],
+    "movement": "approach until in range; no immunity from visual flight",
+    "speed_tiles_per_second": 0.97,
+    "collision_radius_tiles": 0.65,
+    "initial_skill_delay_seconds": 4
+   },
+   "visual": {
+    "asset_key": "enemy/ENM_025",
+    "telegraph_required": true,
+    "hit_flash_ms": 100
+   },
+   "loot_rule": "stage rewards only",
+   "feature": "P1"
+  }
+ ]
+}

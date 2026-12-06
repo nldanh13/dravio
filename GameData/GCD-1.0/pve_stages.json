@@ -5,7 +5,7 @@
  "data": [
   {
    "id": "PVE_001",
-   "name_vi": "Bìa rừng 1",
+   "name_vi": "Lối mòn lá non",
    "unlock_hq": 1,
    "previous_stage_id": null,
    "enemy_lineup": [
@@ -15,7 +15,7 @@
      "position": 0
     }
    ],
-   "recommended_dragon_level": 1,
+   "recommended_dragon_level": 2,
    "recommended_team_size": 1,
    "first_win": {
     "gold": 80,
@@ -121,14 +121,22 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "forest",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "juvenile",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Học tấn công cơ bản và hồi HP.",
+   "recommended_roles": [
+    "any"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_002",
-   "name_vi": "Bìa rừng 2",
+   "name_vi": "Vết chân trong rêu",
    "unlock_hq": 1,
    "previous_stage_id": "PVE_001",
    "enemy_lineup": [
@@ -244,14 +252,22 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "forest",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Nhận biết kẻ địch ưu tiên mục tiêu yếu.",
+   "recommended_roles": [
+    "any"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_003",
-   "name_vi": "Bìa rừng 3",
+   "name_vi": "Vách đá đổ",
    "unlock_hq": 2,
    "previous_stage_id": "PVE_002",
    "enemy_lineup": [
@@ -375,14 +391,22 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "forest",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Thử đội hình chống kẻ nhanh.",
+   "recommended_roles": [
+    "any"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_004",
-   "name_vi": "Bìa rừng 4",
+   "name_vi": "Tổ Vua Bọ",
    "unlock_hq": 2,
    "previous_stage_id": "PVE_003",
    "enemy_lineup": [
@@ -510,25 +534,36 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "forest",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
    "boss_phase_config": [
     {
-     "hp_fraction_below": 0.5,
-     "attack_bonus_fraction": 0.1,
-     "telegraph_seconds": 1.5
+     "hp_fraction_at_or_below": 0.6,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_shield",
+     "value_percent": 15,
+     "duration_seconds": 6
     }
-   ]
+   ],
+   "description_vi": "Vượt boss có khiên, không yêu cầu nguyên tố cụ thể.",
+   "recommended_roles": [
+    "any"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_005",
-   "name_vi": "Bờ đá 1",
+   "name_vi": "Bãi cát vỏ sò",
    "unlock_hq": 3,
    "previous_stage_id": "PVE_004",
    "enemy_lineup": [
     {
-     "enemy_id": "ENM_005",
+     "enemy_id": "ENM_004",
      "level": 10,
      "position": 0
     }
@@ -647,24 +682,32 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "shore",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Đánh kẻ phòng thủ cao.",
+   "recommended_roles": [
+    "any"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_006",
-   "name_vi": "Bờ đá 2",
+   "name_vi": "Cánh gió trên bờ",
    "unlock_hq": 4,
    "previous_stage_id": "PVE_005",
    "enemy_lineup": [
     {
-     "enemy_id": "ENM_006",
+     "enemy_id": "ENM_005",
      "level": 12,
      "position": 0
     },
     {
-     "enemy_id": "ENM_007",
+     "enemy_id": "ENM_006",
      "level": 12,
      "position": 1
     }
@@ -783,14 +826,23 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "shore",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Thử đội hình hai rồng.",
+   "recommended_roles": [
+    "attack",
+    "support_or_defense"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_007",
-   "name_vi": "Bờ đá 3",
+   "name_vi": "Mỏ đá bỏ hoang",
    "unlock_hq": 5,
    "previous_stage_id": "PVE_006",
    "enemy_lineup": [
@@ -911,14 +963,23 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "shore",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Đánh tuyến trước và khống chế.",
+   "recommended_roles": [
+    "attack",
+    "support_or_defense"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_008",
-   "name_vi": "Bờ đá 4",
+   "name_vi": "Trụ đá thức tỉnh",
    "unlock_hq": 5,
    "previous_stage_id": "PVE_007",
    "enemy_lineup": [
@@ -1058,20 +1119,40 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "shore",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
    "boss_phase_config": [
     {
-     "hp_fraction_below": 0.5,
-     "attack_bonus_fraction": 0.1,
-     "telegraph_seconds": 1.5
+     "hp_fraction_at_or_below": 0.65,
+     "once": true,
+     "telegraph_seconds": 1.6,
+     "action": "self_atk_buff",
+     "value_percent": 15,
+     "duration_seconds": 12
+    },
+    {
+     "hp_fraction_at_or_below": 0.3,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_shield",
+     "value_percent": 12,
+     "duration_seconds": 5
     }
-   ]
+   ],
+   "description_vi": "Vượt boss phòng thủ, chọn kỹ năng đơn mục tiêu.",
+   "recommended_roles": [
+    "attack",
+    "support_or_defense"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_009",
-   "name_vi": "Hang sương 1",
+   "name_vi": "Lối vào hang lửa",
    "unlock_hq": 6,
    "previous_stage_id": "PVE_008",
    "enemy_lineup": [
@@ -1200,14 +1281,23 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "cave",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Tập trung kẻ sát thương cao.",
+   "recommended_roles": [
+    "attack",
+    "support_or_defense"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_010",
-   "name_vi": "Hang sương 2",
+   "name_vi": "Màn sương ẩm",
    "unlock_hq": 7,
    "previous_stage_id": "PVE_009",
    "enemy_lineup": [
@@ -1340,14 +1430,23 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "cave",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Đối phó khống chế.",
+   "recommended_roles": [
+    "attack",
+    "support_or_defense"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_011",
-   "name_vi": "Hang sương 3",
+   "name_vi": "Đầm lầy trong hang",
    "unlock_hq": 8,
    "previous_stage_id": "PVE_010",
    "enemy_lineup": [
@@ -1477,14 +1576,24 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "cave",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Phối hợp tuyến trước và hỗ trợ.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_012",
-   "name_vi": "Hang sương 4",
+   "name_vi": "Vực nước ngầm",
    "unlock_hq": 9,
    "previous_stage_id": "PVE_011",
    "enemy_lineup": [
@@ -1618,20 +1727,40 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "cave",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
    "boss_phase_config": [
     {
-     "hp_fraction_below": 0.5,
-     "attack_bonus_fraction": 0.1,
-     "telegraph_seconds": 1.5
+     "hp_fraction_at_or_below": 0.5,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_heal",
+     "value_percent": 10
+    },
+    {
+     "hp_fraction_at_or_below": 0.25,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_atk_buff",
+     "value_percent": 12,
+     "duration_seconds": 10
     }
-   ]
+   ],
+   "description_vi": "Vượt boss có tự hồi giới hạn.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_013",
-   "name_vi": "Đỉnh gió 1",
+   "name_vi": "Sườn núi hộ vệ",
    "unlock_hq": 10,
    "previous_stage_id": "PVE_012",
    "enemy_lineup": [
@@ -1761,14 +1890,24 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "ridge",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Phân bổ vai trò tấn công và thủ.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_014",
-   "name_vi": "Đỉnh gió 2",
+   "name_vi": "Gió lạnh trên dốc",
    "unlock_hq": 11,
    "previous_stage_id": "PVE_013",
    "enemy_lineup": [
@@ -1898,14 +2037,24 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "ridge",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Đối phó hai nguồn khống chế.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_015",
-   "name_vi": "Đỉnh gió 3",
+   "name_vi": "Bóng tối trên đỉnh",
    "unlock_hq": 12,
    "previous_stage_id": "PVE_014",
    "enemy_lineup": [
@@ -2039,14 +2188,24 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "ridge",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Cân bằng đòn vùng và đòn đơn.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_016",
-   "name_vi": "Đỉnh gió 4",
+   "name_vi": "Đỉnh Bóng Núi",
    "unlock_hq": 14,
    "previous_stage_id": "PVE_015",
    "enemy_lineup": [
@@ -2185,20 +2344,42 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "ridge",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
    "boss_phase_config": [
     {
-     "hp_fraction_below": 0.5,
-     "attack_bonus_fraction": 0.1,
-     "telegraph_seconds": 1.5
+     "hp_fraction_at_or_below": 0.6,
+     "once": true,
+     "telegraph_seconds": 1.8,
+     "action": "self_atk_buff",
+     "value_percent": 10,
+     "duration_seconds": 10
+    },
+    {
+     "hp_fraction_at_or_below": 0.25,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_shield",
+     "value_percent": 10,
+     "duration_seconds": 4
     }
-   ]
+   ],
+   "description_vi": "Boss chuyển pha có tín hiệu.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support",
+    "attack_or_support"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_017",
-   "name_vi": "Di tích đảo 1",
+   "name_vi": "Cổng ngọc cổ",
    "unlock_hq": 16,
    "previous_stage_id": "PVE_016",
    "enemy_lineup": [
@@ -2333,14 +2514,25 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "ruins",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Chống đội hình có hồi phục.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support",
+    "attack_or_support"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_018",
-   "name_vi": "Di tích đảo 2",
+   "name_vi": "Hành lang tia sét",
    "unlock_hq": 18,
    "previous_stage_id": "PVE_017",
    "enemy_lineup": [
@@ -2360,7 +2552,7 @@
      "position": 2
     },
     {
-     "enemy_id": "ENM_001",
+     "enemy_id": "ENM_017",
      "level": 38,
      "position": 3
     }
@@ -2475,14 +2667,25 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "ruins",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Chọn ưu tiên mục tiêu sát thương.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support",
+    "attack_or_support"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_019",
-   "name_vi": "Di tích đảo 3",
+   "name_vi": "Sân trong di tích",
    "unlock_hq": 21,
    "previous_stage_id": "PVE_018",
    "enemy_lineup": [
@@ -2497,12 +2700,12 @@
      "position": 1
     },
     {
-     "enemy_id": "ENM_001",
+     "enemy_id": "ENM_016",
      "level": 41,
      "position": 2
     },
     {
-     "enemy_id": "ENM_002",
+     "enemy_id": "ENM_017",
      "level": 41,
      "position": 3
     }
@@ -2617,14 +2820,25 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "ruins",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
-   "boss_phase_config": []
+   "boss_phase_config": [],
+   "description_vi": "Đánh đội hình bốn rồng địch.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support",
+    "attack_or_support"
+   ],
+   "recommended_roles_are_not_requirements": true
   },
   {
    "id": "PVE_020",
-   "name_vi": "Di tích đảo 4",
+   "name_vi": "Hộ Thần của đảo",
    "unlock_hq": 25,
    "previous_stage_id": "PVE_019",
    "enemy_lineup": [
@@ -2634,18 +2848,18 @@
      "position": 0
     },
     {
-     "enemy_id": "ENM_001",
-     "level": 43,
+     "enemy_id": "ENM_019",
+     "level": 41,
      "position": 1
     },
     {
-     "enemy_id": "ENM_002",
-     "level": 43,
+     "enemy_id": "ENM_018",
+     "level": 41,
      "position": 2
     },
     {
-     "enemy_id": "ENM_003",
-     "level": 43,
+     "enemy_id": "ENM_017",
+     "level": 41,
      "position": 3
     }
    ],
@@ -2767,16 +2981,45 @@
       5
      ]
     ],
-    "obstacles": []
+    "obstacles": [],
+    "environment_id": "ruins",
+    "camera_fixed_angle_deg": 35,
+    "layout_variation": "spawn positions per stage; no blocking obstacles in P1"
    },
    "recommended_age": "adult",
    "boss_phase_config": [
     {
-     "hp_fraction_below": 0.5,
-     "attack_bonus_fraction": 0.1,
-     "telegraph_seconds": 1.5
+     "hp_fraction_at_or_below": 0.7,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_shield",
+     "value_percent": 15,
+     "duration_seconds": 6
+    },
+    {
+     "hp_fraction_at_or_below": 0.4,
+     "once": true,
+     "telegraph_seconds": 2,
+     "action": "self_atk_buff",
+     "value_percent": 15,
+     "duration_seconds": 12
+    },
+    {
+     "hp_fraction_at_or_below": 0.15,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_heal",
+     "value_percent": 5
     }
-   ]
+   ],
+   "description_vi": "Hoàn thành thử thách lõi của đảo.",
+   "recommended_roles": [
+    "defense",
+    "attack",
+    "support",
+    "attack_or_support"
+   ],
+   "recommended_roles_are_not_requirements": true
   }
  ]
 }

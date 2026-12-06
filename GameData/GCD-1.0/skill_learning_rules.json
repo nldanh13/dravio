@@ -1,0 +1,64 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "52d8b53aee1adc9bc34ccbdac5519f03780c6a74",
+ "data": {
+  "source": "D10-Detail; repeatable selectable scroll proposed",
+  "learned_max": 8,
+  "innate_skill_counts_in_cap": true,
+  "slot_unlocks": [
+   [
+    1,
+    2
+   ],
+   [
+    10,
+    3
+   ],
+   [
+    25,
+    4
+   ],
+   [
+    40,
+    5
+   ]
+  ],
+  "learning_success_percent": 100,
+  "learning_grants_level": 1,
+  "scroll_learn": {
+   "consume_one": true,
+   "requires_unlearned_skill": true,
+   "require_skill_feature_enabled": true,
+   "require_owned_dragon_idle_on_island": true
+  },
+  "teaching": {
+   "teacher_min_skill_level": 3,
+   "same_family": true,
+   "gold_base": 300,
+   "era_multipliers": [
+    1,
+    2,
+    4.5,
+    17,
+    53
+   ],
+   "instant": true,
+   "teacher_retains_skill_and_level": true,
+   "learner_starts_level": 1,
+   "forbid_self": true,
+   "both_owned_idle": true,
+   "book_cost": 0,
+   "scroll_cost": 0
+  },
+  "repeat_scroll": {
+   "reward_table_id": "WEEKLY_SCROLL_CHOICE",
+   "eligible": "only skill scrolls with original first-clear stage completed and feature enabled",
+   "max_choices_per_utc_week": 1,
+   "player_selects_exact_id": true,
+   "no_random": true
+  },
+  "no_automatic_equip": true,
+  "no_inherit_skill_level_or_pity": true
+ }
+}

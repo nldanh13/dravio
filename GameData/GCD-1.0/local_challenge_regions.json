@@ -1,0 +1,72 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "e1517c34f9a35c9e0267a9851196d5a63023a098",
+ "data": [
+  {
+   "id": "forest",
+   "name_vi": "Rừng non",
+   "visual_brief_vi": "Rễ cây, tán thấp, nền cỏ",
+   "stage_ids": [
+    "PVE_001",
+    "PVE_002",
+    "PVE_003",
+    "PVE_004"
+   ],
+   "feature": "P1",
+   "world_map_travel": false
+  },
+  {
+   "id": "shore",
+   "name_vi": "Bờ đá",
+   "visual_brief_vi": "Cát, đá xám và vỏ sò",
+   "stage_ids": [
+    "PVE_005",
+    "PVE_006",
+    "PVE_007",
+    "PVE_008"
+   ],
+   "feature": "P1",
+   "world_map_travel": false
+  },
+  {
+   "id": "cave",
+   "name_vi": "Hang sương",
+   "visual_brief_vi": "Đá tối, khe nước, ánh sáng dịu",
+   "stage_ids": [
+    "PVE_009",
+    "PVE_010",
+    "PVE_011",
+    "PVE_012"
+   ],
+   "feature": "P1",
+   "world_map_travel": false
+  },
+  {
+   "id": "ridge",
+   "name_vi": "Đỉnh gió",
+   "visual_brief_vi": "Sườn dốc, đá sáng, cỏ thấp",
+   "stage_ids": [
+    "PVE_013",
+    "PVE_014",
+    "PVE_015",
+    "PVE_016"
+   ],
+   "feature": "P1",
+   "world_map_travel": false
+  },
+  {
+   "id": "ruins",
+   "name_vi": "Di tích đảo",
+   "visual_brief_vi": "Cột đá, họa tiết ngọc, sân cổ",
+   "stage_ids": [
+    "PVE_017",
+    "PVE_018",
+    "PVE_019",
+    "PVE_020"
+   ],
+   "feature": "P1",
+   "world_map_travel": false
+  }
+ ]
+}

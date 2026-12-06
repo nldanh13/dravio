@@ -1,5 +1,9 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Khung UX/UI
+- Thư mục mới [06-UX-UI](06-UX-UI/README.md): nguyên tắc và kiến trúc thông tin, danh mục 48 màn (13 màn GSD + 35 mã mới hoặc target_view), đặc tả từng màn với bảng thao tác sinh từ `screen_actions.json`, 17 luồng người dùng có ngân sách chạm, hệ thống thiết kế (token đã đo tương phản, 26 thành phần), bảng đủ 50 mã lỗi kèm việc kế tiếp, checklist trợ năng và duyệt thiết kế, 19 wireframe 1920 × 1080.
+- Là bản thiết kế trước khi dựng; chưa dựng gì trong Unity và chưa đổi `ui_screens.json`.
+
 ## 2026-12-06 — Bổ sung đợt 2
 - Đặc tả chi tiết cho bản phát hành đầu: [D13 chi tiết](01-Gameplay/D13-Combat-Detail.md) (engine trận 10 bước/giây, số học xác định, công thức sát thương, chọn mục tiêu, nhật ký phát lại), [D20 chi tiết](01-Gameplay/D20-Progression-Detail.md) (trigger, nhiệm vụ, codex, sự kiện, hộp thư), [D23 chi tiết](03-Tech/D23-Server-Detail.md) (schema, endpoint, scheduler, hồ sơ `vn`, xóa tài khoản, sao lưu).
 - README: thứ tự ưu tiên tài liệu và bảng nguồn đúng theo chủ đề.

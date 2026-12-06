@@ -1,0 +1,140 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "e1517c34f9a35c9e0267a9851196d5a63023a098",
+ "data": [
+  {
+   "id": "ENM_021",
+   "phases": [
+    {
+     "hp_fraction_at_or_below": 0.6,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_shield",
+     "value_percent": 15,
+     "duration_seconds": 6
+    }
+   ],
+   "trigger_order": "highest threshold first; queue at most one phase per tick",
+   "phase_does_not_reset_cooldowns": true,
+   "phase_interruptible": false,
+   "phase_requires_alive": true,
+   "phase_reward": "none; stage completion only",
+   "warning_vi": "Vua Bọ đang dựng giáp."
+  },
+  {
+   "id": "ENM_022",
+   "phases": [
+    {
+     "hp_fraction_at_or_below": 0.65,
+     "once": true,
+     "telegraph_seconds": 1.6,
+     "action": "self_atk_buff",
+     "value_percent": 15,
+     "duration_seconds": 12
+    },
+    {
+     "hp_fraction_at_or_below": 0.3,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_shield",
+     "value_percent": 12,
+     "duration_seconds": 5
+    }
+   ],
+   "trigger_order": "highest threshold first; queue at most one phase per tick",
+   "phase_does_not_reset_cooldowns": true,
+   "phase_interruptible": false,
+   "phase_requires_alive": true,
+   "phase_reward": "none; stage completion only",
+   "warning_vi": "Golem Cổ đang gia cố thân đá."
+  },
+  {
+   "id": "ENM_023",
+   "phases": [
+    {
+     "hp_fraction_at_or_below": 0.5,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_heal",
+     "value_percent": 10
+    },
+    {
+     "hp_fraction_at_or_below": 0.25,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_atk_buff",
+     "value_percent": 12,
+     "duration_seconds": 10
+    }
+   ],
+   "trigger_order": "highest threshold first; queue at most one phase per tick",
+   "phase_does_not_reset_cooldowns": true,
+   "phase_interruptible": false,
+   "phase_requires_alive": true,
+   "phase_reward": "none; stage completion only",
+   "warning_vi": "Hải Vương đang hồi sinh lực."
+  },
+  {
+   "id": "ENM_024",
+   "phases": [
+    {
+     "hp_fraction_at_or_below": 0.6,
+     "once": true,
+     "telegraph_seconds": 1.8,
+     "action": "self_atk_buff",
+     "value_percent": 10,
+     "duration_seconds": 10
+    },
+    {
+     "hp_fraction_at_or_below": 0.25,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_shield",
+     "value_percent": 10,
+     "duration_seconds": 4
+    }
+   ],
+   "trigger_order": "highest threshold first; queue at most one phase per tick",
+   "phase_does_not_reset_cooldowns": true,
+   "phase_interruptible": false,
+   "phase_requires_alive": true,
+   "phase_reward": "none; stage completion only",
+   "warning_vi": "Bóng Núi đang tập trung sức mạnh."
+  },
+  {
+   "id": "ENM_025",
+   "phases": [
+    {
+     "hp_fraction_at_or_below": 0.7,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_shield",
+     "value_percent": 15,
+     "duration_seconds": 6
+    },
+    {
+     "hp_fraction_at_or_below": 0.4,
+     "once": true,
+     "telegraph_seconds": 2,
+     "action": "self_atk_buff",
+     "value_percent": 15,
+     "duration_seconds": 12
+    },
+    {
+     "hp_fraction_at_or_below": 0.15,
+     "once": true,
+     "telegraph_seconds": 1.5,
+     "action": "self_heal",
+     "value_percent": 5
+    }
+   ],
+   "trigger_order": "highest threshold first; queue at most one phase per tick",
+   "phase_does_not_reset_cooldowns": true,
+   "phase_interruptible": false,
+   "phase_requires_alive": true,
+   "phase_reward": "none; stage completion only",
+   "warning_vi": "Hộ Thần Đảo chuyển trạng thái."
+  }
+ ]
+}

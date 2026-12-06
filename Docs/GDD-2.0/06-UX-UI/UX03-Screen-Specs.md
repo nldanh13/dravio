@@ -300,7 +300,7 @@ Tên, mẫu, cấp và XP, danh hiệu đang đeo, chỉ số tổng (số rồn
 **Mục đích:** chọn màn PvE quanh đảo (20 màn ở bản đầu). Wireframe W12.
 
 - Bản đồ cuộn ngang các vùng (Bìa rừng…), mỗi màn là một nút tròn 64 dp nối đường. Màn đã thắng có dấu ✓; màn kế tiếp nhấp nháy nhẹ; màn khóa có ổ khóa và "Nhà chính {n}".
-- Chọn màn → thẻ bên phải: tên, kẻ địch (biểu tượng nguyên tố), cấp rồng gợi ý, số rồng gợi ý, thưởng lần đầu / thưởng lặp, **lượt thưởng lặp còn {n}/3 hôm nay**. Nút chính **Chuẩn bị**.
+- Chọn màn → thẻ bên phải: tên, kẻ địch (biểu tượng nguyên tố), cấp rồng gợi ý, số rồng gợi ý, thưởng lần đầu / thưởng lặp, **lượt thưởng lặp còn {n}/3 hôm nay**, điều kiện thắng (`win_condition`), vai trò gợi ý (`recommended_roles`, ghi rõ "gợi ý, không bắt buộc"), mô tả ngắn (`description_vi`) và dòng cố định "Thua không mất rồng hay tài nguyên" (`on_defeat`). Màn trùm có thêm chip "Trùm · {n} giai đoạn" (`boss_phase_config`). Nút chính **Chuẩn bị**.
 
 **Trạng thái:** `locked` · `ready` · `busy` · `result` · `reconnect`.
 

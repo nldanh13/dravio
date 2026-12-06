@@ -1,0 +1,133 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "e1517c34f9a35c9e0267a9851196d5a63023a098",
+ "data": [
+  {
+   "id": "hq_level",
+   "event": "hq_upgrade_completed",
+   "aggregate": "max_value",
+   "dedupe": "server event_id",
+   "filter": null,
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "collect_gold",
+   "event": "resource_collected",
+   "aggregate": "sum",
+   "dedupe": "server event_id",
+   "filter": {
+    "resource": "gold",
+    "source": "production_collection_only"
+   },
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "collect_food",
+   "event": "resource_collected",
+   "aggregate": "sum",
+   "dedupe": "server event_id",
+   "filter": {
+    "resource": "food",
+    "source": "production_collection_only"
+   },
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "collect_wood",
+   "event": "resource_collected",
+   "aggregate": "sum",
+   "dedupe": "server event_id",
+   "filter": {
+    "resource": "wood",
+    "source": "production_collection_only"
+   },
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "collect_stone",
+   "event": "resource_collected",
+   "aggregate": "sum",
+   "dedupe": "server event_id",
+   "filter": {
+    "resource": "stone",
+    "source": "production_collection_only"
+   },
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "feed_food",
+   "event": "dragon_food_xp_committed",
+   "aggregate": "sum",
+   "dedupe": "server event_id",
+   "filter": {
+    "kind": "manual_xp_feed",
+    "exclude_auto_maintenance": true
+   },
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "build_steps",
+   "event": "construction_level_completed",
+   "aggregate": "sum",
+   "dedupe": "server event_id",
+   "filter": {
+    "exclude_half_steps": true,
+    "exclude_hq": false
+   },
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "hatch_eggs",
+   "event": "hatch_claim_committed",
+   "aggregate": "sum",
+   "dedupe": "server event_id",
+   "filter": null,
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "pve_first_wins",
+   "event": "pve_first_win_committed",
+   "aggregate": "count_distinct_id",
+   "dedupe": "server event_id",
+   "filter": null,
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "breed_eggs",
+   "event": "breed_egg_claim_committed",
+   "aggregate": "sum",
+   "dedupe": "server event_id",
+   "filter": null,
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "owned_species_discovered",
+   "event": "codex_species_unlocked",
+   "aggregate": "count_distinct_id",
+   "dedupe": "server event_id",
+   "filter": null,
+   "retroactive": true,
+   "negative_delta_allowed": false
+  },
+  {
+   "id": "evolve_success",
+   "event": "evolution_success_committed",
+   "aggregate": "sum",
+   "dedupe": "server event_id",
+   "filter": null,
+   "retroactive": true,
+   "negative_delta_allowed": false
+  }
+ ]
+}
