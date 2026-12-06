@@ -1,6 +1,6 @@
 # Dravio — IAP sớm, xã hội tinh gọn (BUS 1.0)
 
-Ngày 2026-12-06. Định hướng thiết kế được cập nhật theo yêu cầu người dùng: quyết định mô hình trước P0, không bán tiền thật trong alpha/beta; P0–P2 không chat tự do hay tương tác giữa người chơi. **Chưa phê duyệt giá, SKU, mở thị trường, production hoặc thanh toán.** Đọc cùng [CURRENT](../../CURRENT.md), [DIR](../00-Product/DIR-2026-12-06-Direction.md). Khi mâu thuẫn về phạm vi, DIR cập nhật thắng. Không đổi catalog kinh tế, sàn HQ, GCD1.6–1.10 hay profile release_candidate.
+Ngày 2026-12-06. Định hướng thiết kế được cập nhật theo yêu cầu người dùng: quyết định mô hình trước P0, không bán tiền thật trong alpha/beta; P0–P2 không chat tự do hay tương tác liên UID trong Dravio; P1/P2 được thiết kế xuất ảnh cục bộ theo SHOWCASE_V1 sau gate. **Chưa phê duyệt giá, SKU, mở thị trường, production hoặc thanh toán.** Đọc cùng [CURRENT](../../CURRENT.md), [DIR](../00-Product/DIR-2026-12-06-Direction.md). Khi mâu thuẫn về phạm vi, DIR cập nhật thắng. Không đổi catalog kinh tế, sàn HQ, GCD1.6–1.10 hay profile release_candidate.
 
 ## 1. Quyết định phạm vi
 
@@ -8,7 +8,7 @@ Ngày 2026-12-06. Định hướng thiết kế được cập nhật theo yêu 
 |---|---|---|
 | Trước P0 | Chọn cosmetic-first; lập hợp đồng entitlement/ledger và mô hình kinh tế | Thiết kế thông báo NPC/hệ thống một chiều, không UGC |
 | P0 | Thiết kế dữ liệu, mock provider, test idempotency, audit; không SDK thanh toán live | Không chat tables, Realtime chat, bạn bè, nhóm hoặc kho archive chat |
-| P1/alpha | F2P; sandbox riêng, không tiền thật; UI bán hàng ẩn | Hộp thư/thông báo do server tạo, PvE/NPC, không chat người chơi |
+| P1/alpha | F2P; sandbox riêng, không tiền thật; UI bán hàng ẩn | Hộp thư/thông báo do server tạo, PvE/NPC; chia sẻ ảnh cục bộ sau gate, không chat người chơi |
 | Beta | Đo F2P, khảo sát nhu cầu mỹ phẩm, sandbox; không IAP live | Như P1 |
 | Soft launch | Ứng viên IAP mỹ phẩm một lần, chỉ sau gate và quyết định mở riêng | Như P1; không tự mở P3 |
 | P2 | Mở rộng gameplay PvE, nghiên cứu, bản đồ NPC/cá nhân; IAP đã duyệt nếu có | Không chat tự do, bạn bè/nhóm/DM, PvP, chợ, liên minh, đảo người thật, bảng xếp hạng tương tác hoặc tranh stock giữa UID |
@@ -61,7 +61,7 @@ Với marketing 1,000 USD/tháng và ops giả định 100 USD/tháng, cần g�
 
 ## 5. Xã hội tối giản và dữ liệu
 
-P0–P2 chỉ Hộp thư, thông báo cá nhân, thông báo vận hành dạng template server, NPC, PvE cá nhân. Không hộp nhập chat, không gửi tin nhanh người → người, không DM/nhóm/friend list/rooms, không thẻ tuyển, không push chat, không feed do người chơi tạo. Không tạo schema lưu nội dung chat hay Realtime subscription/archive jobs trước gate. Tên rồng/thủ lĩnh tự nhập vẫn cần an toàn/kiểm duyệt ở nơi hiển thị; không công khai liên UID trước gate. Hỗ trợ qua kênh hỗ trợ riêng theo privacy, không phải chat game. Hệ thống thông báo không tự gửi lời chào bán hàng.
+P0–P2 giữ Hộp thư, thông báo cá nhân, thông báo vận hành dạng template server, NPC, PvE cá nhân; P1/P2 thêm xuất ảnh đảo/thẻ rồng của chính UID theo [SHOWCASE_V1](../06-UX-UI/SHOWCASE-P1.md), không upload hay tương tác liên UID trong game. Không hộp nhập chat, không gửi tin nhanh người → người, không DM/nhóm/friend list/rooms, không thẻ tuyển, không push chat, không feed do người chơi tạo. Không tạo schema lưu nội dung chat hay Realtime subscription/archive jobs trước gate. Tên rồng/thủ lĩnh tự nhập vẫn cần an toàn/kiểm duyệt ở nơi hiển thị; không công khai liên UID trước gate. Hỗ trợ qua kênh hỗ trợ riêng theo privacy, không phải chat game. Hệ thống thông báo không tự gửi lời chào bán hàng.
 
 P3 ứng viên A: liên minh/tác vụ cấu trúc, yêu cầu hỗ trợ template/ID, chỉ mở theo quyền; báo cáo/chặn, chống spam, không tự do. Cả PvP, giao thương, đảo người khác, bảng xếp hạng liên UID đều gate riêng. P3+ ứng viên B: chat liên minh giới hạn, sau đó DM/nhóm và cuối cùng thế giới, nếu có nguồn lực. Không hứa bật một kênh nào; 6 kênh và 23 wireframe, 54 endpoint placeholder giữ ở backlog; không xóa lịch sử thiết kế hay làm yếu age/region controls.
 
@@ -81,3 +81,8 @@ Test tối thiểu: 1) mua pending không grant; 2) token lặp cùng UID; 3) to
 ## 7. Pháp lý và nguồn kiểm tra (2026-12-06)
 
 [NĐ 147/2024/NĐ-CP](https://vanban.chinhphu.vn/?classid=1&docid=211654&pageid=27160&typegroupid=4), [NĐ 116/2026/NĐ-CP](https://vanban.chinhphu.vn/?docid=217549&pageid=27160), [QĐ 2883/QĐ-BVHTTDL 2026](https://thuvienphapluat.vn/van-ban/cong-nghe-thong-tin/quyet-dinh-2883-qd-bvhttdl-2026-cong-bo-thu-tuc-hanh-chinh-thong-tin-dien-tu-va-chuyen-doi-so-732712.aspx): kiểm văn bản hợp nhất và thủ tục đang áp dụng trước phát hành. G1/G2 phụ thuộc cách tương tác, không chỉ tên module chat. Không có chat không miễn giấy phép, xác thực tuổi/định danh, bảo vệ dữ liệu, giao dịch hoặc lưu trữ theo quy định áp dụng. Chưa có ý kiến luật sư, không kết luận đủ điều kiện phát hành VN. Mọi VN rollout giữ blocked đến khi xác nhận. [Google Play billing security](https://developer.android.com/google/play/billing/security), [one-time lifecycle](https://developer.android.com/google/play/billing/lifecycle/one-time), [service fees](https://support.google.com/googleplay/android-developer/answer/112622), [lower service fees](https://support.google.com/googleplay/android-developer/answer/16954621): phí thực tế thay đổi theo chương trình/thị trường; xác minh server, grant/acknowledge và xử lý refund. Không cam kết mức phí 15% cho tài khoản.
+
+
+## 8. SHOWCASE_V1 — phạm vi P1/P2
+
+Ngoại lệ cục bộ: ảnh tĩnh whitelist, preview và chia sẻ bằng hệ điều hành do người dùng xác nhận; không data API, bucket, public code, social graph, feed, chat hoặc reward. Gate tuổi/region/privacy/device và legal trước bật. Không đổi mô hình IAP, P2 solo hay P3 structured; read-only visit vẫn ứng viên P3 riêng. Không khẳng định xuất ảnh làm tăng retention hay miễn nghĩa vụ pháp lý.

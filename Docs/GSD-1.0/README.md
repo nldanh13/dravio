@@ -25,3 +25,8 @@ Thêm `gear_view` với 10 thao tác, 7 mã lỗi và 13 ca kiểm thử hồi q
 ## BATTLE_TX_V1
 
 Hợp đồng [battle ba pha](../GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md) trong mutation_contract, UI_pve_resolve hỗ trợ pending/terminal và BATTLE_BUSY/BATTLE_ABORTED (tổng error_catalog 108). 157 action, 81 mã màn không đổi. Không dùng receipt pending làm grant; runtime chưa triển khai, các ca fault injection chưa chạy trên DB.
+
+
+## ROSTER_V1 / SHOWCASE_V1
+
+Hiện hành: 41 màn GSD + 40 màn UX = 81, 158 action GSD (gồm roster_move), 112 mã lỗi; UX extension 57 action (55 cũ + 2 local Showcase P1). Không thêm screen/endpoint server cho Showcase. [SHOWCASE_V1](../GDD-2.0/06-UX-UI/SHOWCASE-P1.md) là preview/ảnh cục bộ, gate riêng; runtime chưa triển khai. Các số liệu cũ phía trên là snapshot lịch sử.

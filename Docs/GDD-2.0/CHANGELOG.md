@@ -1,5 +1,9 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — SHOWCASE_V1: chia sẻ thành quả P1
+- DIR.04/DIR.SOC bổ sung ảnh đảo và thẻ rồng own qua native share, local-only; 2 action P1, preview whitelist, không PII/ảnh upload/cross-UID/reward. [Đặc tả](06-UX-UI/SHOWCASE-P1.md).
+- Giữ chat/visit/profile P3+ tắt, BUS 1.0/P2 solo, IAP và kinh tế không đổi. Gate region/age/legal/QA; chưa runtime/device/retention test.
+
 ## 2026-12-06 — ROSTER_V1: tách sở hữu và active
 - Active 4–40 giữ nguyên, owned riêng 12→1.000 theo HQ, bảo tồn miễn phí không tick/scene/thưởng. Hatch reserve owned; active full claim preserved. Giữ gen/phả hệ/ID, không ép thả. [Đặc tả](01-Gameplay/D05-Dragon-Roster-Preservation.md).
 - Update JSON/manifest/UI contract và test; cap/cooldown/biology preservation là thiết kế chưa runtime/benchmark, không đổi giá, phase hoặc production.

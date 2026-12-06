@@ -26,8 +26,9 @@ Khi Claude làm, giới hạn tốc độ không còn là số giờ viết code
 |---|---|---|---|---|
 | Tiền sản xuất | Pipeline asset bằng script, Rồng Mộc mẫu, cảnh đảo mẫu trên máy yếu | 2–4 tuần | Duy Anh duyệt phong cách; cảnh mẫu đạt ngân sách D21 trên máy hạng thấp | [Art bible](../02-World-Art-Audio/ART_BIBLE.md) chốt, prototype |
 | P0 | Nền máy chủ: UID/session, RLS, idempotency, ledger, scheduler, config version, test harness; battle registry/reservation/lease/fence (BATTLE_TX_V1); contract IAP/entitlement, mock provider, không chat schema | 3–6 tuần | 2 UID cách ly, retry không nhân đôi, timestamp offline đúng | Backend chạy staging |
-| P1 | Tân thủ, đảo 32→64, nhà/thợ/kho/thu hoạch, sở hữu và sinh học rồng, lai/ấp/tiến hóa, kỹ năng | 2–4 tháng | Vòng lõi hoàn chỉnh, không mất tài sản, đo máy thấp | Bản alpha |
+| P1 | Tân thủ, đảo 32→64, nhà/thợ/kho/thu hoạch, sở hữu và sinh học rồng, lai/ấp/tiến hóa, kỹ năng; SHOWCASE_V1 ảnh đảo/thẻ rồng cục bộ | 2–4 tháng | Vòng lõi hoàn chỉnh, không mất tài sản, đo máy thấp | Bản alpha |
 | PvE bản đầu | 20 màn PvE đơn giản, engine trận một lần gọi (DIR.01); Tháp Thử thách DIR.12 tắt | 3–5 tuần, song song cuối P1 | CPU <500 ms; A/B p95 ≤50 ms/transaction, không checkout DB trong CPU; retry không nhân thưởng; đo tải thật | Có trong alpha |
+| Showcase P1 | 2 local actions trong S20/S32; native share, whitelist, privacy/LQA/device test; không backend | Ứng viên 3–7 ngày công, đo lại khi prototype | Region/age/legal/QA gate; không ảnh PII, không upload, không mutation | Ảnh chia sẻ nếu đạt gate |
 | Alpha → beta | Sửa lỗi, cân bằng, KPI tân thủ; sandbox billing, không tiền thật | 1–2 tháng | [KPI gate](../03-Tech/KPI_ANALYTICS.md) | Bản beta |
 | Soft launch | Bản ra mắt ở nước thử; IAP cosmetic chỉ sau gate | 2–3 tháng (thời gian đo người chơi, không rút ngắn được) | KPI soft launch | Quyết định ra mắt toàn cầu |
 | P2 | Học viện, bản đồ cá nhân/NPC, PvE đầy đủ, nhiệm vụ; không liên UID/chat | 2–3 tháng, sau ra mắt | Gate P2 trong D24 | Cập nhật lớn 1 |

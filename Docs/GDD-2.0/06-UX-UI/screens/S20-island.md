@@ -181,3 +181,8 @@ Giảm chuyển động: biểu tượng không bay, số chỉ đổi; không �
 4. **Cho** chữ 200% trên máy 20:9, **thì** không phần tử HUD nào chồng nhau hay ra ngoài safe area.
 5. **Cho** hai công trình chồng nhau trên màn, **khi** chạm hai lần cùng chỗ, **thì** lần hai chọn công trình phía sau.
 6. **Cho** tính năng PvE chưa mở, **thì** nút PvE không hiện (không có nút chết).
+
+
+## SHOWCASE_V1 — Chụp đảo (P1)
+
+Menu phụ có mục Chụp đảo sau tutorial và export gate. Render composition riêng chỉ từ scene own đã load, 1280×720, ẩn HUD/PII/tên custom; preview → Chia sẻ (native sheet) hoặc Hủy. Không đổi camera/job, không upload, không reward; UI_island_showcase local. Chi tiết và gate: [SHOWCASE_V1](../SHOWCASE-P1.md). W01/W19 là hình cũ, không thêm screen ID; cần cập nhật thiết kế visual trước ship.

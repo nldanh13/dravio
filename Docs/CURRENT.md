@@ -51,7 +51,7 @@ GCD1.9 thay quote 1.8 khi mô phỏng cùng bộ thử nghiệm, không nhân ha
 | Journey | Học viện và nghiên cứu miễn phí hoãn đến P2, không dời thưởng thợ 3 | DIR04, tutorial_steps |
 | Kho/chợ | ngưỡng bảo vệ không trần số dư; không đổi trực tiếp sáu tài nguyên; P2P phí 5% seller khi P3 mở | D11.36–50, D17 |
 | Camera | rồng 3D, camera 2.5D cố định; không xuất toàn bộ rồng thành sprite 2D | UX10, CHANGELOG |
-| Chat/xã hội | P0–P2 không chat/tương tác liên UID; P3 structured trước, chat tự do backlog; giữ retention 24 tháng khi triển khai | DIR.SOC, BUS 1.0 |
+| Chat/xã hội | P0–P2 không chat/tương tác liên UID trong game; P1/P2 xuất ảnh own cục bộ theo SHOWCASE_V1 sau gate; P3 structured trước, chat tự do backlog; giữ retention 24 tháng khi triển khai | DIR.SOC, BUS 1.0 |
 | Locale | vi/en nền, locale mới sau LQA; không đổi region | D21.41, L10N |
 
 Không tuyên bố đã audit từng dòng 1.150 quyết định. Ngoài bảng, dùng domain ở §4; nếu luật/chi tiết/JSON mâu thuẫn chưa được giải quyết thì block, không tự quyết. Nguồn truy vết: [DIR](GDD-2.0/00-Product/DIR-2026-12-06-Direction.md), [Consistency 1.3](GCD-1.0/CONSISTENCY-1.3.md), [IMP](GDD-2.0/01-Gameplay/IMP-2026-12-05-Improvements.md), [CHANGELOG](GDD-2.0/CHANGELOG.md).
@@ -115,7 +115,7 @@ DIR09–12: tiêu đề vòng 2 nói người dùng duyệt theo đề xuất nh
 
 ## 8. Phạm vi kinh doanh và xã hội đã cập nhật
 
-[BUS 1.0](GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md) là đặc tả cho DIR.07 và DIR.SOC: cosmetic-first trước P0; không IAP live trước soft launch và phê duyệt riêng, không paid diamond đợt đầu. P0–P2 notice/Hộp thư server, NPC/PvE cá nhân; P2 node stock theo UID, không PvP/market/alliance/friends/visit/chat hay tranh stock liên UID. Catalog mission/world giữ nguyên đang tắt, cần triển khai và kiểm chứng isolation khi mở P2; không đọc luật tranh stock chung thành luật P2. 08-Chat là backlog P3+, không dựng hạ tầng/lưu log chat trước gate. Giữ nghĩa vụ VN/retention tương lai; chưa xác nhận pháp lý. Manifest có business_social_policy, không đổi 12 module hoặc catalog pin.
+[BUS 1.0](GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md) là đặc tả cho DIR.07 và DIR.SOC: cosmetic-first trước P0; không IAP live trước soft launch và phê duyệt riêng, không paid diamond đợt đầu. P0–P2 notice/Hộp thư server, NPC/PvE cá nhân; P1/P2 bổ sung ảnh Showcase cục bộ sau gate; P2 node stock theo UID, không PvP/market/alliance/friends/visit/chat hay tranh stock liên UID. Catalog mission/world giữ nguyên đang tắt, cần triển khai và kiểm chứng isolation khi mở P2; không đọc luật tranh stock chung thành luật P2. 08-Chat là backlog P3+, không dựng hạ tầng/lưu log chat trước gate. Giữ nghĩa vụ VN/retention tương lai; chưa xác nhận pháp lý. Manifest có business_social_policy, không đổi 12 module hoặc catalog pin.
 
 
 ## 9. Hợp đồng transaction chiến đấu
@@ -126,3 +126,8 @@ DIR09–12: tiêu đề vòng 2 nói người dùng duyệt theo đề xuất nh
 ## 10. Sức chứa rồng (ROSTER_V1)
 
 [ROSTER_V1](GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md) thay cap sở hữu cũ. `hq_levels.dragon_cap` qua release alias chỉ active 4–40; owned riêng 12–1.000 từ `progression_rules.dragon_roster_policy.ownership_cap_by_hq`. Preserved không scene/food/XP/recovery/work, freeze biology; move/swap idle thủ công 300s, không reset trạng thái. Hatch reserve owned, claim active nếu còn chỗ nếu không preserved; cap giảm honor reservation; không ép thả. Giữ mọi cap lao động/đội và bảng giá, không mở module hoặc production. 1.000 là target capacity chưa benchmark; không vô hạn.
+
+
+## 11. Showcase P1 — chia sẻ thành quả cục bộ
+
+[SHOWCASE_V1](GDD-2.0/06-UX-UI/SHOWCASE-P1.md) cập nhật DIR.04/DIR.SOC: S20 chụp đảo và S32 thẻ rồng own (kể cả preserved), 2 local actions; preview và native share theo thao tác người dùng. Không ảnh raw HUD, tên custom, UID/gen ẩn, public code/URL, upload, reward, cross-UID hoặc backend mới. Runtime off tới gate region/age/privacy/legal/QA; P1 design, P2 solo giữ nguyên. Read-only visit là ứng viên P3 riêng. Chưa benchmark thiết bị/retention; không đổi gameplay, phase flags hay giá.

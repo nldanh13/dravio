@@ -546,7 +546,7 @@
     {
       "path": "GameData/GCD-1.0/ux_action_additions.json",
       "role": "contract",
-      "git_blob_sha": "fb90129bf74b2112d6553a7025ba1bed03b0e7e6"
+      "git_blob_sha": "0c53b94e777e7c834a8ad5c095c5af9b49449a51"
     },
     {
       "path": "GameData/GCD-1.0/ux_specs.json",
@@ -701,7 +701,7 @@
     "paid_power_enabled": false,
     "phase_scope": {
       "P0": "server_notices_only",
-      "P1": "server_notices_and_solo_pve",
+      "P1": "server_notices_solo_pve_and_local_showcase_after_gate",
       "P2": "solo_pve_npc_map_per_uid_stock",
       "P3": "structured_social_candidate_separate_gate",
       "P3plus": "free_text_chat_candidate_separate_gate"
@@ -717,7 +717,51 @@
     "vn_release_approved": false,
     "future_chat_retention_months": 24,
     "future_vn_data_location_policy": "preserve_existing_design_subject_to_legal_review",
-    "source": "Docs/GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md"
+    "source": "Docs/GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md",
+    "local_showcase": {
+      "id": "SHOWCASE_V1",
+      "source": "Docs/GDD-2.0/06-UX-UI/SHOWCASE-P1.md",
+      "feature": "P1",
+      "design_scope": [
+        "P1",
+        "P2"
+      ],
+      "runtime_enabled": false,
+      "requires_region_age_privacy_legal_device_approval": true,
+      "own_content_only": true,
+      "local_image_only": true,
+      "explicit_preview_and_share": true,
+      "custom_text": false,
+      "public_code": false,
+      "public_profile": false,
+      "upload": false,
+      "cross_uid": false,
+      "server_mutation": false,
+      "share_reward": false,
+      "new_backend_infrastructure": false,
+      "max_png_bytes": 2097152,
+      "max_concurrent_renders": 1,
+      "local_render_cooldown_seconds": 3,
+      "temp_file_ttl_hours": 24,
+      "templates": [
+        {
+          "id": "island",
+          "width": 1280,
+          "height": 720,
+          "fallback_width": 960,
+          "fallback_height": 540
+        },
+        {
+          "id": "dragon",
+          "width": 720,
+          "height": 900,
+          "fallback_width": 576,
+          "fallback_height": 720
+        }
+      ],
+      "read_only_visit": "P3_candidate_separate_gate",
+      "runtime_tests": "specified_not_run"
+    }
   },
   "battle_transaction_policy": {
     "contract": "BATTLE_TX_V1",
