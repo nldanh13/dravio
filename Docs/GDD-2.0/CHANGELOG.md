@@ -1,8 +1,14 @@
 # Changelog — GDD 2.0
 
-## 2026-12-06 — UX/UI: bản đồ thế giới nhìn 2.5D hình thoi
-- [Thiết kế bản đồ thế giới §1.3](06-UX-UI/screens/S72-world-map-design.md#13-góc-nhìn-25d-hình-thoi-đích): bản đồ dùng camera nghiêng cố định như [UX10](06-UX-UI/UX10-Camera-2.5D.md), lưới xoay thành hình thoi. Thêm quy tắc chiếu, thứ tự vẽ, marker đứng có bóng, tên vùng, viền ranh giới, nhãn tránh chồng, bản đồ nhỏ có tọa độ, danh sách đoàn thu gọn ở cột trái.
-- Wireframe W80 là hình đích; W77–W79 giữ làm sơ đồ nhìn thẳng.
+## 2026-12-06 — Clip animation đời sống và xã hội (đề xuất)
+- [AN12](07-Animation/AN12-Life-Social-Clips.md): 29 clip mới với keyframe từng xương cho 8 nhóm: sinh sản và trứng, khoảnh khắc tiến hóa, rồng với rồng, tính cách, nhu cầu (đói, kiệt sức, hồi phục), nước và sóng, thủ lĩnh với rồng, cảnh ngắn.
+- Bảng tham số tính cách theo 2 locus Năng động, Hòa đồng (biến thể đứng rảnh, tốc độ, khoảng chờ, bán kính cá nhân); dòng thời gian cảnh lai và tiến hóa; camera cảnh tân thủ trứng nở, mở khóa loài, khoe hình sau tiến hóa.
+- AN03 §3.2 và AN06 §4.1–4.3 trỏ sang clip mới thay `sleep`, `happy`, `tired` dùng tạm. Thời tiết ngoài ngày đêm và sóng vẫn ngoài phạm vi (MASTER §5).
+- `animation_keyframes.json` lên 49 clip; `validate-keyframes.mjs` kiểm tra đủ.
+
+## 2026-12-06 — Bộ clip animation mở rộng (đề xuất)
+- [AN11](07-Animation/AN11-Extended-Clips.md): 20 clip mới cho 7 nhóm (viễn chinh và bản đồ, phòng thủ, thả về tự nhiên, lên cấp/kỹ năng/trang bị, chạm/gọi/kéo, hồ sơ/codex, ngày đêm) với keyframe từng xương, easing, marker; hệ số biên độ xoay, tịnh tiến, nhịp và ánh xạ xương cho 6 họ; thông số chuyển động gốc, VFX, quy tắc kích hoạt và vị trí trong state machine.
+- Dữ liệu máy đọc `GameData/GCD-1.0/animation_keyframes.json` và kiểm tra `validate-keyframes.mjs` (xương theo hợp đồng AN10, kênh vị trí, clip lặp khép kín).
 
 ## 2026-12-06 — Keyframe animation chi tiết (đề xuất)
 - [AN07](07-Animation/AN07-Dragon-Keyframes.md): dòng thời gian từng khung (30 fps), tư thế, góc xương, easing cho 13 clip rồng; bảng khác biệt của 6 họ.
@@ -10,6 +16,10 @@
 - [AN09](07-Animation/AN09-Research-Decisions.md): đối chiếu cách người làm game xử lý animation (GDC, Unity, Android ADPF, game cùng thể loại) và chốt AN.Q2, AN.Q3 cùng 12 quyết định kỹ thuật kèm nguồn.
 - [AN10](07-Animation/AN10-Skeleton-Contract-Appearance.md): hợp đồng khung xương (tên, cha, thứ tự, kênh, LOD, đường dẫn Unity, hash) cho 10 rig; tỷ lệ loài và bộ bù kênh vị trí; mô-đun tiến hóa theo khe và mức; shader bề mặt; quy trình Blender; code Unity đổi hình thái không dựng lại Animator; mã lỗi kiểm tra; checklist thêm loài/hình thái/mô-đun/clip. Số xương LOD1/LOD2 cập nhật theo bảng hợp đồng.
 - Chu kỳ đi chỉnh về số khung chẵn: Dực long 1,0 s, Vũ long 0,6 s, côn trùng 0,6 s, linh thể 1,4 s.
+
+## 2026-12-06 — UX/UI: bản đồ thế giới nhìn 2.5D hình thoi
+- [Thiết kế bản đồ thế giới §1.3](06-UX-UI/screens/S72-world-map-design.md#13-góc-nhìn-25d-hình-thoi-đích): bản đồ dùng camera nghiêng cố định như [UX10](06-UX-UI/UX10-Camera-2.5D.md), lưới xoay thành hình thoi. Thêm quy tắc chiếu, thứ tự vẽ, marker đứng có bóng, tên vùng, viền ranh giới, nhãn tránh chồng, bản đồ nhỏ có tọa độ, danh sách đoàn thu gọn ở cột trái.
+- Wireframe W80 là hình đích; W77–W79 giữ làm sơ đồ nhìn thẳng.
 
 ## 2026-12-06 — Thiết kế khung chat và bạn bè (đề xuất)
 - **Quyết định người dùng:** làm đầy đủ chat thế giới, liên minh, nhóm, tin riêng, hệ thống và quản lý bạn bè. Thay D15.44 và phần "không chat toàn cầu alpha" của D16.13; giữ các giới hạn khác (không thoại, hình, file).
