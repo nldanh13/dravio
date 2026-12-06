@@ -826,6 +826,24 @@
       "status": "specified_not_implemented",
       "source": "Docs/GDD-2.0/08-Chat/CH06-Friends.md",
       "notes": "No gameplay asset/message commit on rejection; security/rate-limit/audit logging may still occur."
+    },
+    {
+      "id": "BATTLE_BUSY",
+      "message_vi": "Đang xử lý một trận khác. Hãy đợi kết quả trước khi đánh tiếp.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "resume_pending_battle_or_retry_after",
+      "feature": "P1",
+      "source": "Docs/GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md",
+      "notes": "BATTLE_BUSY is transient, not a terminal receipt for an admitted battle; BATTLE_ABORTED is terminal without battle reward/debit."
+    },
+    {
+      "id": "BATTLE_ABORTED",
+      "message_vi": "Không thể hoàn tất trận do lỗi hệ thống. Không mất lượt hay phần thưởng đã sở hữu.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_then_allow_new_battle_after_terminal_receipt",
+      "feature": "P1",
+      "source": "Docs/GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md",
+      "notes": "BATTLE_BUSY is transient, not a terminal receipt for an admitted battle; BATTLE_ABORTED is terminal without battle reward/debit."
     }
   ]
 }

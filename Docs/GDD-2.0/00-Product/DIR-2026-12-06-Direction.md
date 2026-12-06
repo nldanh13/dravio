@@ -21,24 +21,24 @@
 
 ## DIR.01 — Trận đấu tính trọn trong một lần gọi
 
-**Lý do:** Edge Function của Supabase giới hạn CPU và thời gian cho mỗi lần gọi, không giữ được vòng lặp trận chạy liên tục. Tính trọn trận một lần là cách duy nhất vừa server-authoritative vừa chạy trên hạ tầng đã chọn.
+**Lý do:** Edge Function của Supabase giới hạn CPU và thời gian cho mỗi lần gọi, không giữ được vòng lặp trận chạy liên tục. Tính trọn trận trong một lần gọi thông thường là mô hình được chọn; không đồng nghĩa một DB transaction.
 
 **Luồng**
 1. **Chuẩn bị (trên đảo):** chọn tối đa 5 rồng, xếp 5 vị trí, chọn **chiến thuật** cho từng rồng: ưu tiên mục tiêu (gần nhất / máu thấp nhất / mạnh nhất / bảo vệ đồng đội) và thứ tự ưu tiên kỹ năng đang trang bị. Lưu được tối đa 3 mẫu chiến thuật.
 2. **Gửi yêu cầu:** client gửi `battle/resolve` với `request_id`, đội hình, chiến thuật, encounter. Không có lệnh nào trong lúc trận diễn ra.
-3. **Server tính:** khóa nhiệm vụ rồng, tạo snapshot (D13.08), chạy mô phỏng xác định bước cố định 10 bước/giây thời gian trận, tối đa 180 giây thời gian trận, với seed RNG của server. Ghi kết quả, thưởng/loot và nhật ký sự kiện gọn trong **cùng một transaction**, rồi trả về.
+3. **Server tính (BATTLE_TX_V1):** (A) transaction ngắn kiểm quyền, tạo snapshot bất biến, seed/version, battle_id, reservation rồng và job có lease/fence; COMMIT và nhả DB. (B) mô phỏng thuần trong bộ nhớ Edge Function 10 Hz, tối đa 1.800 bước, không DB I/O/connection/transaction/row lock. (C) transaction ngắn kiểm fence và reservation, ghi kết quả, thưởng/loot, XP, ledger/outbox, nhật ký và receipt, giải phóng đúng reservation nguyên tử; COMMIT rồi trả kết quả. [Hợp đồng chi tiết](../03-Tech/D23-Battle-Transaction-Contract.md).
 4. **Phát lại:** Unity phát lại nhật ký ở tốc độ 1×/2×/4× hoặc bỏ qua để xem kết quả ngay. Kết quả đã chốt trước khi phát; tắt app giữa chừng không đổi gì.
 
-**Ngân sách:** mục tiêu dưới 500 ms CPU mỗi trận 5 đấu 5 (đo trong P0); nhật ký sự kiện ≤ 64 KB. Không đạt thì giảm độ phân giải bước hoặc số sự kiện, không chuyển sang thời gian thực.
+**Ngân sách:** mục tiêu dưới 500 ms CPU mỗi trận 5 đấu 5 (đo trong P0); nhật ký sự kiện ≤ 64 KB. Không đạt thì tối ưu CPU/giảm chi tiết nhật ký không đổi kết quả; không tự đổi 10 Hz hoặc logic.
 
 **Hệ quả**
 - Bỏ lệnh tay trong trận (di chuyển, chọn mục tiêu, dùng skill, rút lui). Người chơi thắng bằng chuẩn bị: đội hình, chiến thuật, kỹ năng, nguyên tố, gear.
-- Mất kết nối không ảnh hưởng kết quả. Retry cùng `request_id` trả lại đúng kết quả cũ.
+- Mất kết nối: retry cùng `request_id` nhận pending hoặc terminal receipt; nếu worker chết, claim lại đúng snapshot/seed với fence mới. Không reroll, không cộng thưởng hai lần; abort do lỗi hạ tầng không phải thua.
 - PvP tấn công (D14) dùng cùng engine: bên thủ là snapshot bố cục và rồng phòng thủ, bên công là đội và chiến thuật.
-- Boss liên minh (D16) dùng cùng cách: mỗi lượt đánh là một lần gọi, sát thương cộng dồn vào boss.
+- Boss liên minh (D16) dùng cùng engine, nhưng P3 phải có hợp đồng settlement/đồng thời riêng trước mở; không dùng trực tiếp settlement PvE.
 - Replay (D13.45) có sẵn nhờ nhật ký; xem lại được trong thời hạn lưu báo cáo.
 
-**Kiểm thử:** cùng seed + đội + chiến thuật + version cho cùng kết quả; retry không cộng thưởng hai lần; rồng bận bị từ chối; trận dài nhất vẫn dưới ngân sách CPU; phát lại 4× và bỏ qua hiển thị đúng kết quả server.
+**Kiểm thử:** cùng seed + đội + chiến thuật + version cho cùng kết quả; retry không cộng thưởng hai lần; rồng bận bị từ chối; crash A/B, stale fence, lease expiry, pool checkout trong CPU, race recovery và reset UTC đều phải test; trận dài nhất vẫn dưới ngân sách CPU; phát lại 4× và bỏ qua hiển thị đúng kết quả server.
 
 ## DIR.02 — PvP giữ luật cướp phần vượt
 Không đổi D13/D14: thắng cướp tối đa 10% phần vượt ngưỡng bảo vệ, 3 trận có loot mỗi ngày, khiên 12/24 giờ, không mất rồng hay công trình. PvP vẫn nằm ngoài bản phát hành đầu (DIR.04).

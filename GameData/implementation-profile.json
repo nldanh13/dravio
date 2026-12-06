@@ -226,7 +226,7 @@
     {
       "path": "GameData/GCD-1.0/error_catalog.json",
       "role": "contract",
-      "git_blob_sha": "ec6501b4c9711de800fd9e87c5dccdebeb1da5ee"
+      "git_blob_sha": "cc6dbd60e02f8d474a9ebf2c20e7ae6b36790155"
     },
     {
       "path": "GameData/GCD-1.0/event_catalog.json",
@@ -356,7 +356,7 @@
     {
       "path": "GameData/GCD-1.0/mutation_contract.json",
       "role": "contract",
-      "git_blob_sha": "bd64d0575d9342e7a40622104a8d462ba39716d8"
+      "git_blob_sha": "d70b80226aeb866c1b64bb7dc72562d8514bef6a"
     },
     {
       "path": "GameData/GCD-1.0/obstacles.json",
@@ -431,7 +431,7 @@
     {
       "path": "GameData/GCD-1.0/screen_actions.json",
       "role": "contract",
-      "git_blob_sha": "77032b58cf5cca4d6e986877e99c6dc644387faf"
+      "git_blob_sha": "b554c3c1ea7defc4dbfa519ef2422fccf1f8a359"
     },
     {
       "path": "GameData/GCD-1.0/season_economy_acceptance.json",
@@ -718,5 +718,14 @@
     "future_chat_retention_months": 24,
     "future_vn_data_location_policy": "preserve_existing_design_subject_to_legal_review",
     "source": "Docs/GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md"
+  },
+  "battle_transaction_policy": {
+    "contract": "BATTLE_TX_V1",
+    "source": "Docs/GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md",
+    "contract_path": "GameData/GCD-1.0/mutation_contract.json",
+    "runtime_deployed": false,
+    "simulation_db_io": false,
+    "simulation_db_connection_held": false,
+    "atomic_prepare_finalize": true
   }
 }

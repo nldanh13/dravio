@@ -4,7 +4,7 @@
 
 ## 1. Phạm vi
 - Dùng cho PvE bản đầu (20 màn, Tháp Thử thách khi bật) và sau này cho PvP/boss (D13.01).
-- Chạy trọn trận trong một lần gọi `battle.resolve` trên Edge Function (Deno/TypeScript), trả kết quả và nhật ký phát lại.
+- Chạy trọn trận trong một lần gọi `battle.resolve` bình thường trên Edge Function; prepare RPC commit, mô phỏng thuần không DB, finalize RPC commit rồi trả kết quả/replay. [BATTLE_TX_V1](../03-Tech/D23-Battle-Transaction-Contract.md) áp dụng cả pending, lease, fence và recovery.
 - Không có lệnh trong trận (`allow_manual_commands: false`).
 
 ## 2. Hằng số
@@ -24,7 +24,7 @@
 | Tốc độ di chuyển | `speed / 10` ô mỗi giây (ví dụ speed 11 → 1,1 ô/giây) | **[Đề xuất]** |
 
 ## 3. Số học xác định
-Cùng đầu vào phải ra cùng kết quả trên mọi máy chủ và phiên bản (D13.50).
+Cùng đầu vào và cùng engine/config version phải ra cùng kết quả trên mọi máy chủ (D13.50).
 - **Không dùng số thực trong logic.** Mọi giá trị dùng số nguyên cố định ×1000 (milli): HP, sát thương, vị trí (milli-ô), hệ số. Làm tròn: nửa lên, chỉ ở các điểm ghi trong §6.
 - **RNG:** `xoshiro128**` khởi tạo từ `HMAC-SHA256(server_secret, battle_id)` lấy 128 bit đầu **[Đề xuất]**. Seed không gửi về client (D23.09). Mỗi lần rút ghi thứ tự rút cố định theo §5, không rút "thừa" khi không cần.
 - **Thứ tự duyệt thực thể:** bên công trước, rồi bên thủ; trong một bên theo `position` rồi `entity_id`.
@@ -109,7 +109,7 @@ Kỹ năng có `target_selection` riêng (`self`, `lowest_hp_ally`, `radius_2_ti
 | Tháp | Như PvE | Như PvE; không thưởng nếu hết lượt có thưởng trong ngày |
 | PvP (P3) | Hạ nhà chính hoặc ≥ 60% điểm mục tiêu chức năng trong 180 giây (D13.33) | Ngược lại |
 
-Kết quả ghi trong cùng transaction với thưởng, mở khóa nhiệm vụ rồng, ledger (DIR.01). Thua không mất rồng, không mất trang bị.
+Chỉ finalize transaction B ghi kết quả cùng thưởng, mở đúng reservation, ledger/outbox và terminal receipt; không giữ transaction A khi mô phỏng. Lỗi hạ tầng terminal abort không tính thua; retry dùng snapshot/seed/version cũ. Thua không mất rồng, không mất trang bị.
 
 ## 10. Trạng thái và phản ứng
 - 9 trạng thái nguyên tố trong `statuses.json`, quy tắc `refresh_no_magnitude_stack`: áp lại thì làm mới thời gian, không cộng độ lớn.
@@ -142,7 +142,7 @@ Mục tiêu ≤ 64 KB với trận 5 đấu 5, 180 giây. Định dạng nhị p
 ## 12. Ngân sách CPU
 - Độ phức tạp mỗi bước: O(n²) chọn mục tiêu với n ≤ 10 (PvE) → khoảng 100 phép so sánh × 1.800 bước = 180.000 phép, cộng sát thương. Ước tính dưới 20 ms trên Deno **[Đề xuất, cần đo P0]**.
 - Đo bằng bộ trận chuẩn: 20 màn PvE × 3 đội mẫu × 10 seed; ghi p50/p95/p99 thời gian CPU và kích thước nhật ký.
-- Vượt ngân sách: giảm số sự kiện ghi trước, rồi mới giảm tần số bước (D23.28).
+- Vượt ngân sách: tối ưu CPU và giảm chi tiết replay không đổi kết quả; không tự giảm tick 10 Hz. Đổi engine/tick cần version/approval riêng. Đo riêng transaction A/B và pool wait theo BATTLE_TX_V1.
 
 ## 13. Phát lại trên Unity
 - Tốc độ 1×/2×/4× và bỏ qua (D13.47). Bỏ qua thì hiện ngay màn kết quả.
@@ -151,7 +151,7 @@ Mục tiêu ≤ 64 KB với trận 5 đấu 5, 180 giây. Định dạng nhị p
 
 ## 14. Kiểm thử bắt buộc
 1. Cùng `BattleInput` + seed + `engine_version` → nhật ký giống từng byte (1.000 trận ngẫu nhiên).
-2. Retry cùng `request_id` trả lại đúng kết quả cũ, không cộng thưởng lần hai.
+2. Retry cùng `request_id` trả pending hoặc terminal receipt đúng, không cộng thưởng lần hai; stale worker không finalize.
 3. Rồng bận, chưa đủ tuổi, sức khỏe dưới 40, chiến thuật sai → từ chối trước khi tính.
 4. Trận 5 đấu 5 dài 180 giây: CPU < 500 ms, nhật ký < 64 KB.
 5. Khống chế không vượt 3 giây/10 giây; khiên không vượt 25% HP; chí mạng không vượt trần.

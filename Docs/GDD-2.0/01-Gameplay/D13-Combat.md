@@ -4,9 +4,9 @@
 
 ## Luồng, phụ thuộc và ngoại lệ
 
-**Định hướng 2026-12-06 (DIR.01):** server tính trọn trận trong một lần gọi; Unity phát lại. Không lệnh tay, không rút lui giữa trận. Chi tiết: [DIR-2026-12-06-Direction.md](../00-Product/DIR-2026-12-06-Direction.md). Bản đầu có chuỗi PvE quanh đảo và Tháp Thử thách lặp vô hạn (DIR.04, DIR.12).
+**Định hướng 2026-12-06 (DIR.01):** server tính trọn trận trong một lần gọi; Unity phát lại. Không lệnh tay, không rút lui giữa trận. Chi tiết: [DIR-2026-12-06-Direction.md](../00-Product/DIR-2026-12-06-Direction.md). Bản đầu có chuỗi PvE quanh đảo; Tháp Thử thách DIR.12 tắt.
 
-Luồng: chuẩn bị ở đảo (đội hình + chiến thuật) → xuất phát (D15) → khóa encounter → snapshot → server mô phỏng trọn trận → kết quả + nhật ký → Unity phát lại → thưởng một lần → tiếp tục hoặc về. PvP mục tiêu 60% tính theo tổng trọng số công trình chức năng, mỗi công trình chỉ tính một lần, không tính đường/trang trí; nhà chính đủ điều kiện thắng độc lập. Cơ chế phòng thủ chi tiết D14. Alpha triển khai PvE trước, PvP chỉ mở sau kiểm thử máy chủ.
+Luồng: chuẩn bị ở đảo (đội hình + chiến thuật) → xuất phát (D15) → prepare transaction (snapshot/reservation) → COMMIT → mô phỏng ngoài DB → finalize transaction (kết quả + nhật ký + thưởng một lần) → COMMIT → Unity phát lại → tiếp tục hoặc về. PvP mục tiêu 60% tính theo tổng trọng số công trình chức năng, mỗi công trình chỉ tính một lần, không tính đường/trang trí; nhà chính đủ điều kiện thắng độc lập. Cơ chế phòng thủ chi tiết D14. Alpha triển khai PvE trước, PvP chỉ mở sau kiểm thử máy chủ.
 Kiểm thử: 5 rồng, rồng bận bị từ chối, chiến thuật sai bị từ chối trước khi tính, retry cùng request_id trả đúng kết quả cũ, xung đột claim, kết quả không phụ thuộc FPS. Trường hợp snapshot version cũ phải chạy hết hoặc hủy an toàn không loot nếu lỗi hệ thống. Baseline số ở D24 chưa đo. 
 
 ## Truy vết luật gameplay và kỹ thuật
@@ -51,7 +51,7 @@ Kiểm thử: 5 rồng, rồng bận bị từ chối, chiến thuật sai bị 
 |D13.37|Ủy quyền|Trận PvE thắng có thể tiếp tục mục tiêu kế nếu đội còn điều kiện; không tự mở chuyến mới ngoài quyền.|
 |D13.38|Ủy quyền|HP còn lại theo chuyến, hồi ngoài trận theo thời gian; khi về đảo rồng phục hồi chiến đấu tự nhiên, không cần thuốc.|
 |D13.39|Tùy chỉnh|Mất kết nối không ảnh hưởng kết quả đã tính; retry cùng request_id trả lại đúng kết quả; không chơi offline. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
-|D13.40|Tùy chỉnh|Kết quả tính một lần theo battle_id/request_id; server xác nhận thắng/thua và giải phóng đúng khóa nhiệm vụ. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
+|D13.40|Tùy chỉnh BATTLE_TX_V1|Một kết quả terminal theo battle_id/request_id; compute retry cùng seed/snapshot; finalize fence và reward/receipt/release nguyên tử, không double grant.|
 |D13.41|Ủy quyền|Thưởng PvE gồm EXP rồng/tài nguyên/vật phẩm có bảng lần đầu và trần lặp; thủ lĩnh chỉ EXP qua nhiệm vụ.|
 |D13.42|Ủy quyền|Thưởng PvP chuyển giao tài nguyên thực theo D11/D14, điểm xếp hạng không quy đổi tiền; không thưởng khi cố tình lặp đối thủ.|
 |D13.43|Ủy quyền|Tổn hao chiến đấu chỉ là HP tạm thời, thời gian và năng lượng nhiệm vụ theo D06; không tước rồng/trang bị.|
@@ -59,6 +59,9 @@ Kiểm thử: 5 rồng, rồng bận bị từ chối, chiến thuật sai bị 
 |D13.45|Tùy chỉnh|Replay phát lại từ nhật ký sự kiện gọn (tối đa 64 KB) server trả về; xem lại trong thời hạn lưu báo cáo. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
 |D13.46|Ủy quyền|Màn chuẩn bị hiện đội hình, HP, nhiệm vụ, giới hạn, chi phí; không cho đổi skill khi đang ở ngoài đảo.|
 |D13.47|Tùy chỉnh|Màn phát lại landscape: 5 thẻ rồng, HP, kỹ năng đang thi triển, mục tiêu, giờ, tốc độ 1×/2×/4× và bỏ qua; không nút lệnh. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
-|D13.48|Tùy chỉnh|Server tính trọn trận trong một lần gọi: bước cố định 10/giây thời gian trận, seed server, mục tiêu dưới 500 ms CPU/trận; Unity chỉ phát lại. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
+|D13.48|Tùy chỉnh BATTLE_TX_V1|Server tính trọn trận một lần gọi bình thường, 10 Hz, seed server, CPU mục tiêu <500 ms; prepare/finalize riêng, không DB trong mô phỏng; client chỉ phát lại.|
 |D13.49|Ủy quyền|Chống cheat kiểm tra session, quyền sở hữu, khoảng cách, cooldown, mục tiêu và thứ tự lệnh; không tin client báo sát thương.|
 |D13.50|Ủy quyền|Test đối chiếu xác định cùng seed/lệnh/version, timeout, disconnect, toàn đội gục, loot retry, cooldown và trần hiệu ứng trước khi bật PvP.|
+
+
+Chi tiết transaction/recovery: [BATTLE_TX_V1](../03-Tech/D23-Battle-Transaction-Contract.md). Hạ tầng abort không phải thua trận; pending không cấp reward/replay.

@@ -118,6 +118,8 @@ create table game.eggs (
 ```
 
 ### 2.5 Trận, nhiệm vụ, vật phẩm, cấu hình
+
+**BATTLE_TX_V1:** bảng battles dưới đây chỉ lưu kết quả cuối, không phải job đang xử lý. Bổ sung registry request pending/terminal dùng chung, battle_jobs, active UID/dragon reservations, lease/fence, snapshot/seed và durable reward keys theo [hợp đồng ba pha](D23-Battle-Transaction-Contract.md). Schema này là phác thảo, chưa migration; không dùng command_receipts schema cũ một mình để xử lý pending.
 ```sql
 create table game.battles (
   id uuid primary key, uid uuid not null, request_id uuid not null,
@@ -163,7 +165,7 @@ Mỗi endpoint là một Edge Function (hoặc một function gom theo domain), 
 | Tài khoản | `account.link`, `account.delete_request`, `account.delete_cancel`, `account.export` |
 | Tuân thủ | `compliance.verify_phone` (hồ sơ `vn`), `compliance.guardian_consent` |
 
-**Khung xử lý chung một mutation:**
+**Khung xử lý chung một mutation (trừ battle.resolve):**
 1. Xác thực JWT → `uid`. Không nhận `owner_id` từ client.
 2. Kiểm tra `session_epoch` khớp, `accounts.status = active`, cờ tính năng theo hồ sơ.
 3. Tìm `command_receipts(uid, request_id)`: có và `payload_hash` khớp thì trả receipt cũ; khác thì `REQUEST_CONFLICT`.
@@ -172,7 +174,10 @@ Mỗi endpoint là một Edge Function (hoặc một function gom theo domain), 
 6. Kiểm tra điều kiện, trừ chi phí, ghi kết quả, ghi `ledger_entries`, tăng `revision`.
 7. Ghi `command_receipts`, commit, trả receipt.
 
+Idempotency lookup bước 3 chỉ tối ưu; recheck unique request/hash dưới lock trong transaction trước khi mutate, gồm registry battle pending. Riêng battle.resolve: RPC prepare commit → nhả connection → CPU thuần → RPC finalize commit. Không bọc hai RPC trong BEGIN, không client gọi internal RPC hoặc gửi kết quả. Pending/resume/abort và lease/fence theo [BATTLE_TX_V1](D23-Battle-Transaction-Contract.md).
+
 ## 4. Scheduler
+- Recovery battle: quét job hết lease/deadline mỗi 60s, batch ≤20; claim/CAS ngắn, nhả DB rồi mới simulate; abort và release đúng owner nguyên tử. Chỉ target chưa đo, có lazy recovery khi retry; không unlock bằng TTL đơn thuần.
 - Cron Supabase mỗi phút gọi `jobs.tick`: lấy tối đa 200 job `running` có `end_at ≤ now()` theo `jobs_due`, dùng `for update skip locked`, chuyển sang `done`, ghi outbox thông báo.
 - Mọi endpoint đọc cũng quyết toán lười nên trễ scheduler không đổi kết quả (D23.23).
 - Mục tiêu trễ ≤ 60 giây (D23.44).
@@ -224,3 +229,4 @@ Chỉ bật khi phát hành tại Việt Nam ([pháp lý](../04-Business-LiveOps
 6. Bất biến: `sum(ledger.delta) = balances.amount` cho mọi tài khoản sau test tải.
 7. Hồ sơ `vn`: chưa xác thực không chơi được; tài khoản dưới 18 bị chặn ở phút 60; job vẫn chạy.
 8. Xóa tài khoản: sau 7 ngày không còn dữ liệu cá nhân; giao dịch mua (nếu có) chỉ còn bản ẩn danh.
+9. Battle: fault injection A/B, stale lease, fence, reward UTC, reentry và pool instrumentation theo BATTLE_TX_V1; test thật ở local/staging trước release.
