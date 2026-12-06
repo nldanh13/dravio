@@ -58,6 +58,8 @@ Mỗi thợ đang làm việc có một mô hình trên đảo (tối đa 5, `bu
 
 ## 4. Tương tác giữa các nhân vật
 ### 4.1 Thủ lĩnh và rồng (D01.18–20)
+> Keyframe phía rồng (`pet_receive`, `nuzzle_leader`, `mount_crouch`): [AN12 §7](AN12-Life-Social-Clips.md#7-thủ-lĩnh-và-rồng).
+
 Thuần hình ảnh: không nút, không bond, không EXP, không tâm trạng (D01.19).
 
 | Bước | Thủ lĩnh | Rồng |
@@ -70,6 +72,8 @@ Thuần hình ảnh: không nút, không bond, không EXP, không tâm trạng (
 Tần suất: tối đa 1 lần mỗi 60 s, chỉ khi camera ở mức zoom gần hoặc vừa. Nếu rồng nhận nhiệm vụ từ máy chủ giữa chừng, rồng rời đi ngay, thủ lĩnh `idle`.
 
 ### 4.2 Rồng với rồng (D06 §3)
+> Clip riêng và khoảng cách: [AN12 §3](AN12-Life-Social-Clips.md#3-rồng-với-rồng); tham số theo tính cách: [AN12 §4](AN12-Life-Social-Clips.md#4-tính-cách).
+
 Chỉ đổi hành vi, không ảnh hưởng chỉ số. Cả hai rồng phải đang rảnh.
 
 | Tương tác | Điều kiện | Chuyển động | Dài |
@@ -83,6 +87,8 @@ Chỉ đổi hành vi, không ảnh hưởng chỉ số. Cả hai rồng phải 
 Rồng chênh kích thước lớn (sơ sinh với Thạch long trưởng thành) không cụng mũi mà chỉ chào. Đi cùng tạo hiệu ứng hai rồng có quan hệ, nhưng quan hệ do máy chủ lưu (D06.31); Unity không tự tạo quan hệ.
 
 ### 4.3 Lai tạo (D07)
+> Dòng thời gian chi tiết và clip (`nose_touch`, `nest_prep`, `egg_guard`, `egg_nudge`, `parent_greet`): [AN12 §1](AN12-Life-Social-Clips.md#1-sinh-sản-và-trứng).
+
 | Pha | Hình ảnh | Thời lượng |
 |---|---|---|
 | Xác nhận lai (`breed_start`) | Hai rồng bố mẹ đi tới cạnh tổ ấp, quay mặt vào nhau, cụng mũi hoặc chào (theo chênh độ cao), vòng sáng hai màu nguyên tố chủ đạo của bố và mẹ | 1 s + đường đi |

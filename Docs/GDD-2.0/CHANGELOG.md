@@ -1,5 +1,11 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Clip animation đời sống và xã hội (đề xuất)
+- [AN12](07-Animation/AN12-Life-Social-Clips.md): 29 clip mới với keyframe từng xương cho 8 nhóm: sinh sản và trứng, khoảnh khắc tiến hóa, rồng với rồng, tính cách, nhu cầu (đói, kiệt sức, hồi phục), nước và sóng, thủ lĩnh với rồng, cảnh ngắn.
+- Bảng tham số tính cách theo 2 locus Năng động, Hòa đồng (biến thể đứng rảnh, tốc độ, khoảng chờ, bán kính cá nhân); dòng thời gian cảnh lai và tiến hóa; camera cảnh tân thủ trứng nở, mở khóa loài, khoe hình sau tiến hóa.
+- AN03 §3.2 và AN06 §4.1–4.3 trỏ sang clip mới thay `sleep`, `happy`, `tired` dùng tạm. Thời tiết ngoài ngày đêm và sóng vẫn ngoài phạm vi (MASTER §5).
+- `animation_keyframes.json` lên 49 clip; `validate-keyframes.mjs` kiểm tra đủ.
+
 ## 2026-12-06 — Bộ clip animation mở rộng (đề xuất)
 - [AN11](07-Animation/AN11-Extended-Clips.md): 20 clip mới cho 7 nhóm (viễn chinh và bản đồ, phòng thủ, thả về tự nhiên, lên cấp/kỹ năng/trang bị, chạm/gọi/kéo, hồ sơ/codex, ngày đêm) với keyframe từng xương, easing, marker; hệ số biên độ xoay, tịnh tiến, nhịp và ánh xạ xương cho 6 họ; thông số chuyển động gốc, VFX, quy tắc kích hoạt và vị trí trong state machine.
 - Dữ liệu máy đọc `GameData/GCD-1.0/animation_keyframes.json` và kiểm tra `validate-keyframes.mjs` (xương theo hợp đồng AN10, kênh vị trí, clip lặp khép kín).

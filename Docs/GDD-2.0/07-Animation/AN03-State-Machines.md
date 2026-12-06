@@ -80,6 +80,8 @@ stateDiagram-v2
 Không phát `hatch` trước khi có receipt; nếu receipt chậm > 1 s, trứng rung lặp và nút hiện vòng tiến trình (D21-Detail §5).
 
 ### 3.2 Tiến hóa
+> Clip riêng và thời gian chi tiết: [AN12 §2](AN12-Life-Social-Clips.md#2-khoảnh-khắc-tiến-hóa) (`evolve_enter`, `evolve_cocoon`, `evolve_burst`, `evolve_pose`) thay `sleep`/`happy` trong bảng dưới. Trạng thái `Exhausted`, biến thể `Idle` theo tính cách: [AN12 §4–5, §9](AN12-Life-Social-Clips.md#9-thay-đổi-trong-state-machine-an03).
+
 Khi tiến hóa, nhiệm vụ dừng và sinh học đóng băng (D08.28–29, `evolution_freeze`).
 
 | Pha | Hình ảnh | Thời lượng |
