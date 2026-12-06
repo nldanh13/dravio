@@ -9,7 +9,7 @@
 | Code Unity (C#): client, render, UI, tối ưu | Claude | Qua PR trên GitHub |
 | Backend Supabase: schema, migration, RLS, Edge Function, test | Claude | Chạy trên project staging |
 | Asset 3D low-poly stylized: rồng, công trình, đảo, trang trí | Claude | Dựng bằng script Blender (Python) và procedural; xem §3 |
-| Animation | Claude | Animation theo code/procedural trên rig chung 6 họ; xem §3 |
+| Animation | Claude | Animation theo code/procedural trên rig chung 6 họ; xem §3 và [07-Animation](../07-Animation/README.md) |
 | UI 2D, icon | Claude | SVG/vector, xuất atlas |
 | Âm thanh | Claude | SFX tổng hợp bằng code; nhạc dùng thư viện có giấy phép thương mại |
 | Tài liệu, chính sách, điều khoản, trang cửa hàng, nội dung cộng đồng | Claude | Pháp lý vẫn cần luật sư xem |

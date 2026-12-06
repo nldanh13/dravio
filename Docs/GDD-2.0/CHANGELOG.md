@@ -1,5 +1,10 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Thiết kế animation (đề xuất)
+- Thư mục mới [07-Animation](07-Animation/README.md): 6 rig rồng + 3 rig địch đề xuất với cây xương theo LOD và socket; 10 clip lõi + 3 clip mở rộng có marker sự kiện; state machine đảo, trận phát lại, ấp nở, tiến hóa; ánh xạ nhật ký trận 10 bước/giây sang clip ở 1×/2×/4×; VFX theo mẫu hình dạng × nguyên tố; ngân sách theo hạng máy và nhiệt; pipeline Blender Python và gate sản xuất A0–A4.
+- `GameData/GCD-1.0/animation_specs.json` và `validate-animation.mjs`: kiểm marker khớp windup + commit của 6 đòn thường, 25 địch, 39 kỹ năng chủ động; rig khớp `families.json`; xương trong giới hạn D21.
+- Chuyển động UI giữ theo token UX05; chưa dựng asset nào trong Blender hay Unity.
+
 ## 2026-12-06 — Khung UX/UI
 - Thư mục mới [06-UX-UI](06-UX-UI/README.md): nguyên tắc và kiến trúc thông tin, danh mục 48 màn (13 màn GSD + 35 mã mới hoặc target_view), đặc tả từng màn với bảng thao tác sinh từ `screen_actions.json`, 17 luồng người dùng có ngân sách chạm, hệ thống thiết kế (token đã đo tương phản, 26 thành phần), bảng đủ 50 mã lỗi kèm việc kế tiếp, checklist trợ năng và duyệt thiết kế, 19 wireframe 1920 × 1080.
 - Là bản thiết kế trước khi dựng; chưa dựng gì trong Unity và chưa đổi `ui_screens.json`.

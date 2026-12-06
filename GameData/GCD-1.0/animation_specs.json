@@ -1,0 +1,536 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "13e0ef86c74290874bcc48c743a92f670f1e220f",
+ "source": "Docs/GDD-2.0/07-Animation (AN01–AN05); ART_BIBLE §2/§6; D21-Detail §7; DIR.01",
+ "data": {
+  "keyframe_fps": 30,
+  "marker_quantum_s": 0.1,
+  "root_motion": false,
+  "scale_curves": false,
+  "bone_limits_by_lod": [
+   40,
+   20,
+   10
+  ],
+  "rigs": [
+   {
+    "code": "QWL",
+    "rig": "quadruped_wingless",
+    "kind": "dragon",
+    "bones_by_lod": [
+     25,
+     15,
+     9
+    ],
+    "walk_cycle_s": 0.8,
+    "family_id": "FAM_001",
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "dragon_full"
+   },
+   {
+    "code": "QWG",
+    "rig": "quadruped_winged",
+    "kind": "dragon",
+    "bones_by_lod": [
+     33,
+     19,
+     9
+    ],
+    "walk_cycle_s": 0.9,
+    "family_id": "FAM_002",
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "dragon_full"
+   },
+   {
+    "code": "HQD",
+    "rig": "heavy_quadruped",
+    "kind": "dragon",
+    "bones_by_lod": [
+     24,
+     14,
+     9
+    ],
+    "walk_cycle_s": 1.2,
+    "family_id": "FAM_003",
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "dragon_full"
+   },
+   {
+    "code": "SRP",
+    "rig": "serpentine",
+    "kind": "dragon",
+    "bones_by_lod": [
+     18,
+     10,
+     6
+    ],
+    "walk_cycle_s": 1.2,
+    "family_id": "FAM_004",
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "dragon_full"
+   },
+   {
+    "code": "FBP",
+    "rig": "feathered_biped",
+    "kind": "dragon",
+    "bones_by_lod": [
+     25,
+     14,
+     8
+    ],
+    "walk_cycle_s": 0.7,
+    "family_id": "FAM_005",
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "dragon_full"
+   },
+   {
+    "code": "AQD",
+    "rig": "aquatic_quadruped",
+    "kind": "dragon",
+    "bones_by_lod": [
+     23,
+     13,
+     8
+    ],
+    "walk_cycle_s": 1.0,
+    "family_id": "FAM_006",
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "dragon_full"
+   },
+   {
+    "code": "ARP",
+    "rig": "arthropod",
+    "kind": "enemy_proposal",
+    "bones_by_lod": [
+     18,
+     12,
+     6
+    ],
+    "walk_cycle_s": 0.8,
+    "family_id": null,
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "combat"
+   },
+   {
+    "code": "GLM",
+    "rig": "golem_biped",
+    "kind": "enemy_proposal",
+    "bones_by_lod": [
+     17,
+     11,
+     7
+    ],
+    "walk_cycle_s": 1.2,
+    "family_id": null,
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "combat"
+   },
+   {
+    "code": "SPR",
+    "rig": "spirit_float",
+    "kind": "enemy_proposal",
+    "bones_by_lod": [
+     6,
+     4,
+     2
+    ],
+    "walk_cycle_s": 1.5,
+    "family_id": null,
+    "sockets": [
+     "sk_mouth",
+     "sk_chest",
+     "sk_ground",
+     "sk_head_top",
+     "sk_hit",
+     "sk_tail_tip"
+    ],
+    "clip_set": "combat"
+   }
+  ],
+  "clip_sets": {
+   "dragon_full": [
+    "idle",
+    "walk",
+    "sleep",
+    "eat",
+    "work",
+    "attack",
+    "skill",
+    "hit",
+    "defeat",
+    "hatch",
+    "happy",
+    "tired",
+    "victory"
+   ],
+   "combat": [
+    "idle",
+    "walk",
+    "attack",
+    "skill",
+    "hit",
+    "defeat"
+   ],
+   "boss_extra": [
+    "telegraph"
+   ]
+  },
+  "clips": [
+   {
+    "name": "idle",
+    "loop": true,
+    "length_s": 3.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {}
+   },
+   {
+    "name": "walk",
+    "loop": true,
+    "length_s": 1.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {
+     "ev_foot_l": 0.0,
+     "ev_foot_r": 0.5
+    }
+   },
+   {
+    "name": "sleep",
+    "loop": true,
+    "length_s": 4.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {}
+   },
+   {
+    "name": "eat",
+    "loop": false,
+    "length_s": 0.8,
+    "additive": false,
+    "tier": "core",
+    "markers": {
+     "ev_bite": 0.3
+    }
+   },
+   {
+    "name": "work",
+    "loop": true,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {
+     "ev_work": 0.6,
+     "ev_work_2": 1.6
+    }
+   },
+   {
+    "name": "attack",
+    "loop": false,
+    "length_s": 1.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {
+     "ev_contact": 0.5
+    }
+   },
+   {
+    "name": "skill",
+    "loop": false,
+    "length_s": 1.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {
+     "ev_cast": 0.0,
+     "ev_release": 0.6
+    }
+   },
+   {
+    "name": "hit",
+    "loop": false,
+    "length_s": 0.3,
+    "additive": true,
+    "tier": "core",
+    "markers": {}
+   },
+   {
+    "name": "defeat",
+    "loop": false,
+    "length_s": 1.2,
+    "additive": false,
+    "tier": "core",
+    "hold_last_frame": true,
+    "markers": {
+     "ev_down": 0.8
+    }
+   },
+   {
+    "name": "hatch",
+    "loop": false,
+    "length_s": 2.0,
+    "additive": false,
+    "tier": "core",
+    "markers": {
+     "ev_break": 0.4,
+     "ev_reveal": 1.0
+    }
+   },
+   {
+    "name": "happy",
+    "loop": false,
+    "length_s": 1.5,
+    "additive": false,
+    "tier": "extension",
+    "markers": {}
+   },
+   {
+    "name": "tired",
+    "loop": true,
+    "length_s": 3.0,
+    "additive": false,
+    "tier": "extension",
+    "markers": {}
+   },
+   {
+    "name": "victory",
+    "loop": false,
+    "length_s": 1.5,
+    "additive": false,
+    "tier": "extension",
+    "markers": {}
+   },
+   {
+    "name": "telegraph",
+    "loop": true,
+    "length_s": 0.5,
+    "additive": false,
+    "tier": "boss",
+    "markers": {}
+   }
+  ],
+  "enemy_rig_map": {
+   "ENM_001": "ARP",
+   "ENM_002": "QWL",
+   "ENM_003": "QWG",
+   "ENM_004": "ARP",
+   "ENM_005": "SRP",
+   "ENM_006": "FBP",
+   "ENM_007": "GLM",
+   "ENM_008": "ARP",
+   "ENM_009": "QWL",
+   "ENM_010": "SPR",
+   "ENM_011": "AQD",
+   "ENM_012": "ARP",
+   "ENM_013": "GLM",
+   "ENM_014": "FBP",
+   "ENM_015": "SPR",
+   "ENM_016": "SPR",
+   "ENM_017": "GLM",
+   "ENM_018": "QWL",
+   "ENM_019": "GLM",
+   "ENM_020": "HQD",
+   "ENM_021": "ARP",
+   "ENM_022": "GLM",
+   "ENM_023": "AQD",
+   "ENM_024": "HQD",
+   "ENM_025": "GLM"
+  },
+  "stage_offsets": {
+   "baby": {
+    "head_scale": 1.3,
+    "leg_scale": 0.9,
+    "idle_rate": 1.15
+   },
+   "juvenile": {
+    "head_scale": 1.12,
+    "leg_scale": 0.95,
+    "idle_rate": 1.05
+   },
+   "adult": {
+    "head_scale": 1.0,
+    "leg_scale": 1.0,
+    "idle_rate": 1.0
+   }
+  },
+  "crossfade_s": {
+   "idle_walk": 0.2,
+   "to_eat": 0.15,
+   "idle_sleep": 0.5,
+   "to_work": 0.25,
+   "to_tired": 0.4,
+   "happy_return": 0.25,
+   "combat_interrupt": 0.05,
+   "attack_to_idle": 0.2
+  },
+  "walk_rate_clamp": [
+   0.8,
+   1.25
+  ],
+  "replay": {
+   "speeds": [
+    1,
+    2,
+    4
+   ],
+   "schedule": "clip_start = event_tick/10 - marker_s; playback_rate = speed",
+   "min_visible_s": {
+    "hit": 0.1,
+    "damage_number": 0.4
+   }
+  },
+  "runtime_by_tier": {
+   "low": {
+    "full_rate_max": 10,
+    "near_hz": 30,
+    "mid_hz": 15,
+    "far_hz": 10,
+    "offscreen": "stop",
+    "skin_weights": 2,
+    "procedural_layers": false,
+    "max_particles": 300
+   },
+   "mid": {
+    "full_rate_max": 15,
+    "near_hz": 30,
+    "mid_hz": 15,
+    "far_hz": 15,
+    "offscreen": "stop",
+    "skin_weights": 4,
+    "procedural_layers": true,
+    "max_particles": 600
+   },
+   "high": {
+    "full_rate_max": 20,
+    "near_hz": 60,
+    "mid_hz": 30,
+    "far_hz": 30,
+    "offscreen": "stop",
+    "skin_weights": 4,
+    "procedural_layers": true,
+    "max_particles": 1000
+   }
+  },
+  "thermal": [
+   {
+    "headroom_above": 0.85,
+    "actions": [
+     "vfx_secondary_off",
+     "procedural_off",
+     "lod1_hz_10"
+    ]
+   },
+   {
+    "headroom_above": 0.95,
+    "actions": [
+     "full_rate_max_5",
+     "lod2_hz_5"
+    ]
+   }
+  ],
+  "budgets": {
+   "anim_cpu_ms_low": 5,
+   "clip_memory_target_mb": 8,
+   "clip_memory_cap_mb": 40,
+   "alloc_per_frame_bytes": 0
+  },
+  "vfx_templates": {
+   "fx_cone": [
+    "enemy_cone",
+    "cone_3_tiles"
+   ],
+   "fx_circle_self": [
+    "enemy_circle_self",
+    "allies_circle_self",
+    "radius_2_tiles"
+   ],
+   "fx_circle_target": [
+    "enemy_circle_target"
+   ],
+   "fx_ally_beam": [
+    "lowest_hp_ally",
+    "highest_atk_ally",
+    "frontline_ally_pair",
+    "nearest_other_ally",
+    "lowest_hp_other_ally",
+    "highest_missing_hp_ally"
+   ],
+   "fx_self_aura": [
+    "self"
+   ],
+   "fx_projectile": [
+    "nearest_enemy",
+    "highest_atk_enemy_in_range",
+    "furthest_enemy_in_range",
+    "lowest_hp_enemy",
+    "lowest_def_enemy_in_range",
+    "highest_def_enemy_in_range",
+    "highest_hp_fraction_enemy",
+    "highest_max_hp_enemy",
+    "fastest_enemy_in_range",
+    "attacker"
+   ]
+  },
+  "open_questions": [
+   "AN.Q1 enemy rigs ARP/GLM/SPR",
+   "AN.Q2 extension clips happy/tired/victory",
+   "AN.Q3 fly/swim on island"
+  ]
+ }
+}

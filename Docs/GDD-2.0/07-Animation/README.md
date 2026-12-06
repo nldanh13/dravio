@@ -1,0 +1,29 @@
+# 07 — Animation
+
+**Trạng thái:** đề xuất, cần duyệt. Bản thiết kế (blueprint) cho toàn bộ chuyển động của Dravio: rig, clip, state machine, đồng bộ với trận đấu 10 bước/giây, VFX, ngân sách hiệu năng và quy trình sinh animation bằng code. Chưa dựng asset trong Blender hay Unity.
+
+**Nguyên tắc gốc**
+1. **Animation không quyết định kết quả.** Máy chủ tính sinh học, sản xuất, tiến hóa và trọn trận (D06.50, DIR.01, D20.22). Unity chỉ trình bày; tắt hoặc bỏ qua animation không đổi gì.
+2. **Ít rig, nhiều tái dùng.** 6 rig rồng theo họ (ART_BIBLE §2) dùng chung cho 30 loài và 210 biến thể tiến hóa (D08.12–13). Địch dùng lại rig rồng cộng 3 rig địch đề xuất.
+3. **Sinh bằng code.** Keyframe tạo bằng script Blender Python từ thư viện chuyển động tham số (PRODUCTION_PLAN §3), nên đổi nhịp, biên độ, trọng lượng chỉ là đổi số.
+4. **Đọc được trên màn hình nhỏ.** Tư thế rõ, đà chuẩn bị (anticipation) rõ, ít rung lắc nhỏ. Telegraph không bao giờ chỉ dựa vào animation (D21, D13.26).
+5. **Vừa máy yếu.** CPU animation ≤ 5 ms/khung, xương ≤ 40/20/10 theo LOD, bộ nhớ animation ≤ 40 MB (D21-Detail §7).
+
+| Tài liệu | Nội dung |
+|---|---|
+| [AN01 Rig và xương](AN01-Rigs.md) | 6 rig rồng + 3 rig địch, danh sách xương theo LOD, socket, tỷ lệ theo tuổi, ghép mô-đun tiến hóa |
+| [AN02 Bộ clip](AN02-Clip-Catalog.md) | 10 clip lõi + 3 clip mở rộng, thời lượng, vòng lặp, marker sự kiện, khác biệt theo họ |
+| [AN03 State machine](AN03-State-Machines.md) | Máy trạng thái trên đảo, trong trận phát lại, ấp nở, tiến hóa; thời gian chuyển |
+| [AN04 Chiến đấu, VFX và UI](AN04-Combat-VFX-UI.md) | Ánh xạ tick 10 Hz sang clip, tốc độ 1×/2×/4×, trạng thái hiệu ứng, telegraph boss, VFX theo nguyên tố, chỗ giao với UX05 |
+| [AN05 Pipeline, hiệu năng và QA](AN05-Pipeline-Performance-QA.md) | Quy ước đặt tên, sinh clip bằng Blender, import Unity, ngân sách, hạ chất lượng theo nhiệt, kiểm thử và gate duyệt |
+
+**Dữ liệu máy đọc:** [animation_specs.json](../../../GameData/GCD-1.0/animation_specs.json), kiểm chéo bằng `node GameData/GCD-1.0/validate-animation.mjs` (rig khớp `families.json`, marker trúng `basic_attacks.json`/`skills.json`, thời lượng khớp `audio_vfx.json`, xương trong giới hạn D21).
+
+**Liên quan:** [Art bible](../02-World-Art-Audio/ART_BIBLE.md) · [D22 Âm thanh](../02-World-Art-Audio/D22-Audio.md) · [D21 hiệu năng](../03-Tech/D21-Interface-Detail.md) · [D13 Chiến đấu](../01-Gameplay/D13-Combat.md) · [DIR.01](../00-Product/DIR-2026-12-06-Direction.md) · [Kế hoạch sản xuất](../05-Production/PRODUCTION_PLAN.md) · UX05 Design System (motion token UI, thư mục `06-UX-UI`, PR #48).
+
+## Cần Duy Anh chốt
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| AN.Q1 | Thêm 3 rig địch (côn trùng nhiều chân, golem, linh thể) hay chỉ dùng lại rig rồng | Thêm 3 rig: bọ/cua/nhện và golem gắn lên rig rồng sẽ sai dáng, khó đọc |
+| AN.Q2 | Làm 3 clip mở rộng (vui, mệt, chiến thắng) trong P1 hay để sau | Làm trong P1: tổng thêm khoảng 1 MB, giúp đảo "sống" theo D06 |
+| AN.Q3 | Dực long bay, Hải long bơi trên đảo | Bản đầu chỉ đi bộ; bay/bơi là clip bổ sung sau P1, cần vùng nước và đường bay trong D03 |

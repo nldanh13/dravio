@@ -1,0 +1,106 @@
+# AN05 — Pipeline, hiệu năng và kiểm thử
+
+**Trạng thái:** đề xuất. Nguồn: PRODUCTION_PLAN §3 và §5, D21-Detail §7, `perf_budgets.json`.
+
+## 1. Quy ước đặt tên
+| Loại | Mẫu | Ví dụ |
+|---|---|---|
+| Rig (FBX) | `rig_<MÃ>.fbx` | `rig_QWL.fbx` |
+| Clip | `<MÃ>@<clip>[_v<n>]` | `QWL@attack`, `SRP@walk_v2` |
+| Clip địch riêng boss | `<MÃ>@telegraph_<ENM_id>` | `ARP@telegraph_ENM_021` |
+| Marker | `ev_<tên>` | `ev_contact`, `ev_release`, `ev_foot_l` |
+| Socket | `sk_<tên>` | `sk_mouth` |
+| Controller | `AC_<MÃ>` / override `AOC_<DRG_id>` | `AC_QWL`, `AOC_DRG_005` |
+| VFX | `fx_<mẫu>_<nguyên tố>` | `fx_cone_fire` |
+| Script sinh | `tools/blender/anim/<MÃ>/<clip>.py` | |
+
+Tên marker khớp tên sự kiện âm thanh/VFX: `ev_contact` → cue `hit`, `ev_foot_*` → bước chân (chỉ ≤ 10 rồng gần), `ev_bite` → `feed`.
+
+## 2. Sinh animation bằng code
+```
+tools/blender/
+  rigs/<MÃ>.py          # dựng xương, socket, bind pose từ bảng AN01
+  lib/motion.py         # thư viện chuyển động tham số
+  anim/<MÃ>/<clip>.py   # mỗi clip = tổ hợp hàm trong lib + tham số họ (AN02 §3)
+  species/<DRG_id>.json # tham số dáng riêng của loài (AN01 §5)
+  export.py             # xuất FBX + anim_manifest.json
+```
+
+**Thư viện chuyển động (`lib/motion.py`)**
+| Hàm | Dùng cho |
+|---|---|
+| `breathe(bone, amp, period)` | Thở ở `chest`/`spine_02` |
+| `sway_chain(bones, amp, period, phase_step)` | Đuôi, cổ, thân Xà long (sóng chạy dọc chuỗi) |
+| `gait(legs, phase_offsets, stride, lift, period)` | Bước 4 nhịp / 2 nhịp, có nảy thân |
+| `strike(bone, anticipation, contact_t, overshoot, settle)` | Ra đòn: lùi → lao → vượt → lắng |
+| `recoil(bones, dir, amp, t)` | `hit` additive |
+| `collapse(root, t_down)` | `defeat` |
+| `hold_pose(pose, t)` | Ngủ, tired |
+
+Quy tắc: keyframe ở 30 fps; mọi marker làm tròn về bội số 0,1 s; clip lặp phải có khung đầu = khung cuối (sai lệch góc < 0,5°); không curve scale; `root` không có chuyển động tịnh tiến (in-place).
+
+`anim_manifest.json` do `export.py` sinh ra liệt kê số xương, độ dài, marker của từng clip để CI so với `animation_specs.json`.
+
+## 3. Import Unity
+| Thiết lập | Giá trị |
+|---|---|
+| Animation Type | Generic (không Humanoid) |
+| Optimize Game Objects | Bật, chỉ lộ các socket `sk_*` |
+| Anim Compression | Optimal; sai số xoay 0,5°, vị trí 0,5%, scale tắt |
+| Root motion | Tắt |
+| Skin Weights | 2 xương (máy thấp), 4 (trung/cao) |
+| GPU Skinning | Bật (Vulkan/GLES3) |
+| Import preset | Một preset cho mọi file `rig_*`, `*@*` |
+
+## 4. Ngân sách hiệu năng
+| Thông số | Máy thấp | Trung | Cao | Nguồn |
+|---|---|---|---|---|
+| CPU animation mỗi khung | ≤ 5 ms trong 33,3 ms | ≤ 5 ms | ≤ 4 ms ở 60 FPS | D21-Detail §7.2 |
+| Rồng animate đầy đủ tần số | ≤ 10 gần camera | ≤ 15 | ≤ 20 | D21-Detail §7.3 (máy thấp) |
+| Rồng xa | 15 Hz, xa hơn 10 Hz | 15 Hz | 30 Hz | D21-Detail §7.3 |
+| Ngoài khung nhìn | Dừng hẳn | Dừng | Dừng | D21-Detail §7.3 |
+| Xương LOD0 / 1 / 2 | ≤ 40 / 20 / 10 | | | D21-Detail §7.3 |
+| Lớp procedural | Tắt (trừ nhìn cho rồng được chọn) | ≤ 10 rồng gần | ≤ 10 rồng gần | AN03 §4 |
+| Bộ nhớ clip | Mục tiêu ≤ 8 MB; trần 40 MB | | | D21-Detail §7.5 |
+| Cấp phát mỗi khung | 0 byte | | | D21-Detail §7.2 |
+| Hạt VFX trên màn | ≤ 300 | ≤ 600 | ≤ 1.000 | Đề xuất |
+
+**Phân tầng theo khoảng cách camera (cảnh 40 rồng):** dùng chung ngưỡng LOD mesh. LOD0 = animate đầy đủ (≤ 10 con gần nhất), LOD1 = 15 Hz, LOD2 = 10 Hz. Bộ xếp hạng chạy 2 lần/giây, không mỗi khung.
+
+**Hạ chất lượng theo nhiệt (ADPF, D21-Detail §7.2):**
+| Headroom | Hành động animation |
+|---|---|
+| > 0,85 | Tắt VFX phụ và lớp procedural; LOD1 xuống 10 Hz |
+| > 0,95 | Thêm: số rồng đầy đủ tần số còn 5; LOD2 xuống 5 Hz |
+| Về < 0,75 trong 30 s | Khôi phục từng bước, mỗi bước cách 10 s |
+
+**Đo:** thêm vào sự kiện `perf_frame_batch` các trường `anim_ms_p95`, `anim_full_rate_count`, `vfx_particles_p95` (khi chốt sẽ cập nhật `perf_budgets.json`). Cảnh đo: tài khoản `acct.heaviest_island` 40 rồng, kịch bản camera 120 s.
+
+## 5. Kiểm thử
+### 5.1 Tự động
+| Kiểm tra | Ở đâu |
+|---|---|
+| Rig từng họ khớp `families.json`; mọi clip trong `art_assets.json` có trong bộ clip | `validate-animation.mjs` |
+| `ev_contact` = windup + commit của đòn thường từng họ và của địch; `ev_release` = windup + commit kỹ năng chủ động | `validate-animation.mjs` |
+| Marker là bội số 0,1 s và nằm trong clip | `validate-animation.mjs` |
+| `eat` ≤ 0,8 s (UX06), `hatch` = cue `hatch` (2 s) | `validate-animation.mjs` |
+| Xương từng LOD ≤ giới hạn D21; mọi địch có rig | `validate-animation.mjs` |
+| `anim_manifest.json` khớp `animation_specs.json` | CI khi có pipeline Blender |
+| Phát lại nhật ký mẫu ở 1×/2×/4×: mọi `ev_contact` lệch tick sự kiện ≤ 1 khung | Test Unity PlayMode |
+
+### 5.2 Thủ công (trên máy hạng thấp)
+- Mỗi clip: GIF 3 góc + bảng khung (contact sheet) đính trong PR để Duy Anh duyệt cảm giác.
+- Silhouette: nhận ra họ ở zoom xa nhất khi đang `walk` và `sleep` (ART_BIBLE §1).
+- Đảo 40 rồng 30 phút: khung hình đạt D21, không trượt chân thấy được, không rồng kẹt ở trạng thái sai sau khi đóng/mở app.
+- Giảm chuyển động bật: telegraph vẫn đọc được, không chớp sáng.
+
+## 6. Thứ tự sản xuất và gate
+| Bước | Phạm vi | Gate để đi tiếp |
+|---|---|---|
+| A0 | Thư viện `motion.py`, rig `QWL`, 10 clip lõi cho Rồng Mộc (tiền sản xuất, PRODUCTION_PLAN §2) | Duy Anh duyệt cảm giác; cảnh mẫu đạt ngân sách trên máy thấp |
+| A1 | 5 rig rồng còn lại + 10 clip lõi | Silhouette và tiếp đất đúng cả 6 họ |
+| A2 | Clip mở rộng (nếu AN.Q2 chọn), state machine đảo, lớp procedural | Đảo 40 rồng 30 phút đạt D21 |
+| A3 | Rig địch (nếu AN.Q1 chọn), clip chiến đấu, telegraph boss, VFX theo mẫu | Phát lại 20 màn PvE đúng tick ở 1×/2×/4× |
+| A4 | Chuỗi ấp nở, tiến hóa, lớn lên | Tân thủ: trứng nở trong ≤ 90 s từ lúc mở app (D02-Detail) |
+
+Mỗi bước là một PR nhỏ theo PRODUCTION_PLAN §5.
