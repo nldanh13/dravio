@@ -89,3 +89,23 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ## GCD 1.6 — mùa giải và nguồn chi
 
 [SEASONS-ECONOMY-1.6](SEASONS-ECONOMY-1.6.md) — 6 mùa giải, trị thương, phí skill, 40 cấp đại công trình, 12 kịch bản ngân sách; module đều tắt.
+
+
+## GCD 1.7 — chống lạm phát (thử nghiệm)
+
+[D11-ANTI-INFLATION](../GDD-2.0/01-Gameplay/D11-ANTI-INFLATION.md) · [Catalog](../../GameData/GCD-1.0/anti_inflation_rules.json) · [Mô phỏng 730 ngày](../../GameData/GCD-1.0/simulate-anti-inflation.mjs). 25 mốc tham chiếu, 40 giá thử nghiệm, 75 kịch bản × 1000 seed; không đổi rule/flag cũ, không production.
+
+
+## GCD 1.8 — rà soát giá và Nhà trị thương
+
+[COST-REVIEW-1.8](COST-REVIEW-1.8.md) · [Catalog ứng viên](../../GameData/GCD-1.0/economy_cost_review.json) · [Mô phỏng 365 ngày](../../GameData/GCD-1.0/simulate-cost-review-365.mjs). Profile riêng disabled, 24 giá HQ, 376 công trình, 110 cấp research, 490 cấp gear, 41 recipe, 210 evolution và 25 cấp Nhà trị thương; không đổi bảng gốc, chưa triển khai.
+
+
+## GCD 1.9 — chế tạo, thức ăn và nghiên cứu
+
+[CRAFT-FOOD-RESEARCH-1.9](CRAFT-FOOD-RESEARCH-1.9.md) · [Catalog](../../GameData/GCD-1.0/craft_food_research_review.json) · [Validator](../../GameData/GCD-1.0/validate-craft-food-research.mjs). 41 recipe, 115 quote nâng rarity, 27 mức duy trì, 64 cấp XP, 25 ngân sách HQ, 15 quote mua food, 110 cấp nghiên cứu. Profile extension tắt, không chồng giá 1.8; giữ D11.45 và era enhancement.
+
+
+## GCD 1.10 — Shop
+
+[D19-SHOP-DETAIL](../GDD-2.0/01-Gameplay/D19-SHOP-DETAIL.md) · [41 SKU](../../GameData/GCD-1.0/shop_catalog.json) · [Validator](../../GameData/GCD-1.0/validate-shop-catalog.mjs). 7 tab, giá/cap/phase, UX/transaction/food market; toàn bộ tắt, không tiền thật, không NPC mint tài nguyên.
