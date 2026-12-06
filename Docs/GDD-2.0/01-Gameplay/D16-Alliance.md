@@ -59,3 +59,9 @@ Luồng: liên kết → tạo/gia nhập → yêu cầu trợ giúp → thành 
 |D16.48|Ủy quyền|Moderation có báo cáo, ẩn nội dung, cảnh báo/đình chỉ có lý do và quy trình khiếu nại; không tự cấm vĩnh viễn chỉ từ keyword.|
 |D16.49|Ủy quyền|Kiểm thử race gia nhập/rời, quyền phó, chuyển trưởng, help retry, project cap, boss kill trùng, vùng hạn chế.|
 |D16.50|Ủy quyền|Bật alpha chỉ hồ sơ/thành viên/trợ giúp nếu đạt tải và moderation; boss/chat/market rollout riêng qua flag.|
+
+## Thử nghiệm giá trị hợp tác khi mở liên minh
+
+Một job 10–20 giờ tiết kiệm 6–12 phút mỗi lượt giúp hợp lệ, hoặc 30–60 phút sau năm người giúp nếu vẫn còn đủ thời gian. Trong hàng chờ, hiển thị thời điểm hoàn thành đã cập nhật, số phút thực giảm và tổng số thành viên đã giúp. Phản hồi chỉ xuất hiện sau biên nhận. Một lượt retry hoặc một job vừa hoàn tất không tăng bộ đếm.
+
+Khi dự án hoặc boss được bật qua gate riêng, tổng quan nhóm hiển thị mục tiêu chung hiện tại, tiến độ tới mốc kế và đóng góp vừa được ghi nhận của người chơi. Thành viên có thể tham gia ở các giờ khác nhau. Đợt thử đầu giữ cap và quy tắc claim hiện hành. So các nhóm hoạt động tương đương về quy mô và tuổi nhóm: tỷ lệ yêu cầu được người khác đáp lại, số người đóng góp khác nhau mỗi tuần, mức tập trung vào một cặp tài khoản, lý do quay lại hoặc rời nhóm. Theo dõi D30 và các mốc xa hơn khi đủ thời gian quan sát; tránh suy ra hiệu quả giữ chân từ số lượt bấm giúp.

@@ -24,3 +24,7 @@ Không chỉnh hệ số chỉ để ép số liệu đạt mục tiêu. Báo c�
 ## GBD 1.6
 
 [12 kịch bản ngân sách có/không có chi tùy chọn](../GCD-1.0/SEASONS-ECONOMY-1.6.md). Không coi nhu cầu mỹ phẩm là chắc chắn; không khóa balance.
+
+## Hồi quy trên pull request
+
+Chạy `node GameData/check-balance-regression.mjs` từ gốc repo. CI đối chiếu số trận thắng của từng màn qua ba đội hình × ba seed và số vàng cuối kỳ trong sáu kịch bản 365 ngày. Mốc tham chiếu lấy từ main tại dbf07df. Giảm số trận thắng hoặc tăng tồn vàng so với từng mốc sẽ làm job thất bại. PVE_004 và PVE_020 đang có 0/9 trận thắng, được ghi cảnh báo riêng; mức tồn vàng lớn được in theo từng kịch bản. Đây là điểm yếu đã biết của mô hình. Khi thay đổi cân bằng có chủ ý, review cả kết quả trước/sau và nguyên nhân trước khi sửa mốc. Cổng phát hành vẫn cần mô hình đầy đủ và playtest.

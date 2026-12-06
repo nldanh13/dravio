@@ -59,3 +59,9 @@ Luồng item: nguồn reward/recipe/purchase → kiểm tra entitlement → inve
 |D19.48|Ủy quyền|Kiểm thử double use, equip race, rollback purchase, cap pity, retry, full inbox, đổi gear khi battle, region flag.|
 |D19.49|Ủy quyền|Alpha chỉ item cần vòng lõi, sách, Tinh hoa, tăng tốc kiếm từ chơi và gear cơ bản; monetization sau alpha.|
 |D19.50|Ủy quyền|D24 cân bằng giá/nguồn/sink và pity, không thêm item chỉ để kéo dài grind.|
+
+## Trình bày gear theo việc người chơi muốn làm
+
+Ở P1, khi chọn một món, hiện vai trò, biểu tượng và chênh lệch hiệu quả so với món đang mặc, ví dụ thời gian làm việc hoặc chỉ số chiến đấu liên quan. Khi đủ điều kiện cường hóa, cho xem chi phí, kết quả và bảo hộ trước xác nhận. Ẩn hành động của phase tắt. Khi mở khảm, nâng hiếm hoặc chuyên môn hóa, giới thiệu từng hành động tại lần đầu có món đủ điều kiện. Dùng ảnh trang bị trong bảng so sánh để nhận diện món đồ. Kiểm thử liệu người mới chọn đúng một món cho công việc và giải thích được lý do trước khi giới thiệu trục nâng tiếp theo.
+
+D10 hiện có hai mẫu kỹ năng thủ công Chiến đấu/Lao động. Màn trang bị và màn kỹ năng dùng cùng từ “Lưu mẫu”, “Áp dụng” và cùng phản hồi khi rồng bận. Mỗi màn hiển thị rõ phạm vi áp dụng, kiểm tra item/ô/skill hợp lệ và hiển thị bộ đang dùng sau biên nhận. Áp dụng mẫu đồ chỉ thay đồ; áp dụng mẫu kỹ năng chỉ thay kỹ năng. Thử chuyển vai trò theo hai chiều với món gear đang thuộc rồng khác và skill đang hồi chiêu.
