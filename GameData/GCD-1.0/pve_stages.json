@@ -59,7 +59,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 1,
+    "previous_stage_id": null,
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "juvenile",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_002",
@@ -117,7 +182,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 1,
+    "previous_stage_id": "PVE_001",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_003",
@@ -183,7 +313,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 2,
+    "previous_stage_id": "PVE_002",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_004",
@@ -249,7 +444,78 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 2,
+    "previous_stage_id": "PVE_003",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [
+    {
+     "hp_fraction_below": 0.5,
+     "attack_bonus_fraction": 0.1,
+     "telegraph_seconds": 1.5
+    }
+   ]
   },
   {
    "id": "PVE_005",
@@ -315,7 +581,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 3,
+    "previous_stage_id": "PVE_004",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_006",
@@ -386,7 +717,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 4,
+    "previous_stage_id": "PVE_005",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_007",
@@ -449,7 +845,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 5,
+    "previous_stage_id": "PVE_006",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_008",
@@ -527,7 +988,78 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 5,
+    "previous_stage_id": "PVE_007",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [
+    {
+     "hp_fraction_below": 0.5,
+     "attack_bonus_fraction": 0.1,
+     "telegraph_seconds": 1.5
+    }
+   ]
   },
   {
    "id": "PVE_009",
@@ -598,7 +1130,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 6,
+    "previous_stage_id": "PVE_008",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_010",
@@ -673,7 +1270,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 7,
+    "previous_stage_id": "PVE_009",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_011",
@@ -745,7 +1407,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 8,
+    "previous_stage_id": "PVE_010",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_012",
@@ -817,7 +1544,78 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 9,
+    "previous_stage_id": "PVE_011",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [
+    {
+     "hp_fraction_below": 0.5,
+     "attack_bonus_fraction": 0.1,
+     "telegraph_seconds": 1.5
+    }
+   ]
   },
   {
    "id": "PVE_013",
@@ -889,7 +1687,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 10,
+    "previous_stage_id": "PVE_012",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_014",
@@ -961,7 +1824,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 11,
+    "previous_stage_id": "PVE_013",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_015",
@@ -1037,7 +1965,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 12,
+    "previous_stage_id": "PVE_014",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_016",
@@ -1114,7 +2107,78 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 14,
+    "previous_stage_id": "PVE_015",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [
+    {
+     "hp_fraction_below": 0.5,
+     "attack_bonus_fraction": 0.1,
+     "telegraph_seconds": 1.5
+    }
+   ]
   },
   {
    "id": "PVE_017",
@@ -1191,7 +2255,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 16,
+    "previous_stage_id": "PVE_016",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_018",
@@ -1268,7 +2397,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 18,
+    "previous_stage_id": "PVE_017",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_019",
@@ -1345,7 +2539,72 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 21,
+    "previous_stage_id": "PVE_018",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": []
   },
   {
    "id": "PVE_020",
@@ -1426,7 +2685,78 @@
     90
    ],
    "feature": "P1",
-   "repeat_reward_cap_scope": "account_all_pve_stages"
+   "repeat_reward_cap_scope": "account_all_pve_stages",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "min_hq": 25,
+    "previous_stage_id": "PVE_019",
+    "min_eligible_dragons": 1,
+    "min_age": "juvenile",
+    "min_health": 40
+   },
+   "win_condition": "all_enemies_defeated",
+   "timeout_seconds": 180,
+   "on_defeat": {
+    "reward": false,
+    "permanent_loss": false
+   },
+   "battlefield": {
+    "width_tiles": 12,
+    "height_tiles": 8,
+    "player_positions": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "enemy_positions": [
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      9,
+      6
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "obstacles": []
+   },
+   "recommended_age": "adult",
+   "boss_phase_config": [
+    {
+     "hp_fraction_below": 0.5,
+     "attack_bonus_fraction": 0.1,
+     "telegraph_seconds": 1.5
+    }
+   ]
   }
  ]
 }
