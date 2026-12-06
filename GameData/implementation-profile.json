@@ -81,7 +81,7 @@
     {
       "path": "GameData/GCD-1.0/art_assets.json",
       "role": "contract",
-      "git_blob_sha": "a79bd25809d2b688ef8198398a9e8e85fbf2c3ae"
+      "git_blob_sha": "cdc060812c06bb85cc798c2403c5f326bf7b43d0"
     },
     {
       "path": "GameData/GCD-1.0/audio_vfx.json",
@@ -512,6 +512,11 @@
       "path": "GameData/GCD-1.0/story_quests.json",
       "role": "gated_design",
       "git_blob_sha": "9b711033d56fa4b35afb0a7ee1366339efe1c577"
+    },
+    {
+      "path": "GameData/GCD-1.0/system_review_v2.json",
+      "role": "experiment",
+      "git_blob_sha": "636ebd3f95613f1c40211973ab0a86986d6e8096"
     },
     {
       "path": "GameData/GCD-1.0/title_defs.json",
@@ -987,5 +992,17 @@
     "error_lqa_approved": false,
     "adapter": "GameData/GCD-1.0/schema-v2.mjs",
     "schema": "GameData/schemas/gamedata-v2.schema.json"
+  },
+  "system_review_policy": {
+    "id": "SYSTEM_REVIEW_V2",
+    "source": "Docs/GDD-2.0/00-Product/SYSTEM-REVIEW-V2.md",
+    "catalog": "GameData/GCD-1.0/system_review_v2.json",
+    "runtime_enabled": false,
+    "asset_metadata_updated": true,
+    "approved_assets": 0,
+    "initial_spec_candidates": 125,
+    "all_gameplay_candidates_disabled": true,
+    "simulation": "GameData/GCD-1.0/simulate-system-review-v2.mjs",
+    "asset_plan": "GameData/GCD-1.0/asset-pipeline-v2.mjs"
   }
 }

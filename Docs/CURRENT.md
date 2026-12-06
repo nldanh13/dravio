@@ -148,3 +148,6 @@ Sách trong túi tích lũy tới giá cố định 1/2/3/5 cho Lv2/3/4/5. Thanh
 
 ## GAMEDATA_SCHEMA_V2
 [Đặc tả](GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md): canonical TEC/BRD adapter, 47 mapped/5 blocked research, breeding shared rule, 112 vi/en draft, six content subflags false; giữ phase, giá, ownership, production. 12 hybrid experiment không import.
+
+## SYSTEM_REVIEW_V2
+[Đặc tả](GDD-2.0/00-Product/SYSTEM-REVIEW-V2.md) bổ sung asset phase/animation metadata, offline pipeline plan, 25 HQ daily reward rows, 41 craft candidate rows, Academy 27 nodes/53 levels, market/chat/shop/expedition/CDN/support candidates. system_review_v2 là experiment, không import runtime; phase/subflags/production unchanged.

@@ -121,3 +121,6 @@ Cấu hình sự kiện **[Đề xuất]**, lưu trong `config_versions`:
 6. EXP thủ lĩnh ở trần → không lưu dư, phần thưởng khác vẫn nhận.
 7. Vùng tắt giao thương → nhiệm vụ liên quan đổi sang PvE.
 8. Mọi `trigger` trong JSON có trong danh mục §2.
+
+## DAILY_REWARD_SCALE_V1 (ứng viên)
+25 HQ reward rows in system_review_v2, fixed reference gold, 0.5%/task +1% milestone (min20/100), round up5; 3/5 +1 book and daily entitlement preserved. Snapshot assignment HQ/catalog; no repricing or duplicate inbox. Current baseline remains. [SYSTEM_REVIEW_V2](../00-Product/SYSTEM-REVIEW-V2.md).

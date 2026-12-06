@@ -31,3 +31,6 @@ Thanh trên: ← · "Chế tạo" · tab trạm · ×. Trái (≈ 300 dp): danh 
 1. Không có công thức nào bán bằng kim cương hay rút ngẫu nhiên trả phí.
 2. Số lần tối đa không vượt `batch_max` hay số nguyên liệu đang có.
 3. Trang bị chế tạo hiện rõ phần nào cố định, phần nào ngẫu nhiên trước khi xác nhận.
+
+## CRAFT_JOB_V1 (ứng viên, chưa runtime)
+When approved, preview duration/batch/slot, atomic start/debit and pinned job, timestamp completion and idempotent claim; no auto reroll; 11 instant P1 unchanged; P2 timed candidate only. [SYSTEM_REVIEW_V2](../../00-Product/SYSTEM-REVIEW-V2.md).

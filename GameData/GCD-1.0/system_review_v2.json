@@ -1,0 +1,868 @@
+{
+  "schema_version": "1.0.0",
+  "status": "experiment_not_deployable",
+  "data": {
+    "id": "SYSTEM_REVIEW_V2",
+    "enabled": false,
+    "academy": {
+      "id": "ACADEMY_CORE_P1",
+      "enabled": false,
+      "building_id": "BLD_009",
+      "candidate_feature": "P1",
+      "unlock_hq": 3,
+      "tech_ids": [
+        "i-kt-canh-tac",
+        "i-kt-khai-khoang-vang",
+        "i-kt-ky-thuat-xay",
+        "i-kt-bao-quan",
+        "i-r-dinh-duong",
+        "i-r-phan-tich-gen",
+        "i-r-hoi-nang-luong",
+        "ii-kt-san-luong-go-da",
+        "ii-kt-chuyen-mon",
+        "ii-kt-hang-cho-xay",
+        "ii-r-slot-ap-2",
+        "ii-r-pha-he",
+        "iii-kt-tinh-the",
+        "iii-kt-slot-2",
+        "iii-kt-khai-thac",
+        "iii-r-tiem-nang",
+        "iii-r-hang-cho",
+        "iii-r-cham-soc",
+        "iv-kt-hieu-suat",
+        "iv-r-du-bao",
+        "iv-r-slot-ap-3",
+        "v-kt-san-xuat",
+        "v-r-di-truyen",
+        "v-r-hang-cho",
+        "ii-kt-san-luong-da",
+        "iv-kt-hang-cho-xay",
+        "v-kt-hang-cho-xay"
+      ],
+      "canonical_tech_ids": [
+        "TEC_001",
+        "TEC_002",
+        "TEC_003",
+        "TEC_004",
+        "TEC_005",
+        "TEC_006",
+        "TEC_007",
+        "TEC_013",
+        "TEC_014",
+        "TEC_015",
+        "TEC_016",
+        "TEC_017",
+        "TEC_022",
+        "TEC_023",
+        "TEC_024",
+        "TEC_026",
+        "TEC_027",
+        "TEC_028",
+        "TEC_034",
+        "TEC_036",
+        "TEC_037",
+        "TEC_042",
+        "TEC_044",
+        "TEC_045",
+        "TEC_050",
+        "TEC_051",
+        "TEC_052"
+      ],
+      "levels": 53,
+      "price_policy": "baseline",
+      "tutorial": "retain free third builder HQ4 fallback; unique entitlement; no duplicate reward",
+      "requires": [
+        "DIR04_explicit_scope_promotion",
+        "hatch_cap_reconciliation",
+        "economy_180_365",
+        "runtime"
+      ]
+    },
+    "market": {
+      "id": "MARKET_LIQUIDITY_V1",
+      "enabled": false,
+      "feature": "P3",
+      "specialization": {
+        "min_hq": 10,
+        "chosen_output_bp": 12000,
+        "other_three_output_bp": 9500,
+        "change_cooldown_days": 14,
+        "voluntary": true
+      },
+      "buy_order": {
+        "enabled": false,
+        "matching": "best_price_then_server_sequence",
+        "execution_price": "resting_order",
+        "reserve_gold_and_stock": true,
+        "expiry_seconds": 86400,
+        "existing_caps_and_fees": true,
+        "no_npc": true
+      },
+      "kpi": {
+        "fill_any_24h_min": 0.6,
+        "median_fill_hours_max": 4,
+        "unfilled_expiry_max": 0.3,
+        "ceiling_trade_fraction_max": 0.2,
+        "distinct_buyers_and_sellers_each_resource_min": 30,
+        "window_days": 7
+      },
+      "breeding_partner": {
+        "enabled": false,
+        "public_discovered_traits_only": true,
+        "kinship_and_owner_checks": true,
+        "no_guaranteed_odds": true
+      }
+    },
+    "chat": {
+      "id": "CHAT_QUOTA_V2",
+      "enabled": false,
+      "feature": "P3",
+      "assumed_pro": {
+        "monthly_messages": 5000000,
+        "message_rate": 500,
+        "connections": 500,
+        "overage_per_million_usd": 2.5
+      },
+      "warning": {
+        "messages_per_second": 300,
+        "connections": 350,
+        "monthly_fraction": 0.7
+      },
+      "degrade": {
+        "messages_per_second": 400,
+        "connections": 450,
+        "monthly_fraction": 0.9
+      },
+      "notification_batch_ms": [
+        250,
+        1000
+      ],
+      "notification_only": true,
+      "group_epoch_topic": true,
+      "sync": {
+        "id": "CHAT_SYNC_V2",
+        "enabled": false,
+        "authoritative_history": true,
+        "reconnect_subscribe_then_backfill": true,
+        "cursor": "per_channel_commit_order",
+        "page_limit": 50,
+        "buffer_notifications": true,
+        "dedupe_message_id": true,
+        "apply_deletions": true,
+        "reauthorize_and_purge": true,
+        "periodic_reconciliation": true
+      }
+    },
+    "shop": {
+      "id": "SHOP_VALUE_V2",
+      "enabled": false,
+      "skin_candidates": [
+        {
+          "id": "SKIN_003",
+          "baseline_diamond": 100,
+          "candidate_diamond": 300
+        },
+        {
+          "id": "SKIN_004",
+          "baseline_diamond": 150,
+          "candidate_diamond": 450
+        }
+      ],
+      "evolution_extension_diamond": 300,
+      "paid_diamond": false,
+      "existing_gold_weekly_cap": 180000,
+      "optional_sink_adoption": [
+        0.1,
+        0.25,
+        0.5,
+        1
+      ],
+      "no_new_power": true
+    },
+    "expedition": {
+      "id": "EXPEDITION_FALLBACK_V1",
+      "enabled": false,
+      "feature": "P3",
+      "p2_uid_stock_unchanged": true,
+      "max_alternate_points": 1,
+      "max_reroutes": 1,
+      "max_extra_travel_seconds": 1800,
+      "max_wait_seconds": 900,
+      "return_energy_reserved": true,
+      "preconfirm": true,
+      "no_auto_new_mission": true,
+      "no_compensation_mint": true
+    },
+    "asset_cdn": {
+      "id": "ASSET_CDN_V1",
+      "enabled": false,
+      "candidate_provider": "Cloudflare R2 + custom-domain CDN",
+      "ordinary_skin_mb": 12,
+      "premium_exception_mb": 20,
+      "cache_mb": 256,
+      "max_concurrent_downloads": 2,
+      "hash": "sha256",
+      "content_addressed": true,
+      "free_redownload": true,
+      "no_personal_data": true,
+      "ownership_authoritative": "Supabase",
+      "purchase_approved": false
+    },
+    "support": {
+      "id": "SOLO_SUPPORT_V2",
+      "enabled": false,
+      "recovery": {
+        "id": "ACCOUNT_RECOVERY_V1",
+        "linked_auth_preferred": true,
+        "one_time_secret_candidate": true,
+        "hashed_server_side": true,
+        "rate_limited": true,
+        "revoke_old_sessions": true,
+        "weak_evidence_never_sufficient": true,
+        "starter_species_evidence": false
+      },
+      "targets_business_days": {
+        "asset_loss_or_payment": [
+          1,
+          2
+        ],
+        "normal": [
+          3,
+          5
+        ],
+        "appeal": [
+          5,
+          7
+        ]
+      },
+      "incident_notice": "as soon as reliably detected; no 24/7 guarantee",
+      "auto_ack": true,
+      "discord_sessions_per_week": [
+        2,
+        3
+      ],
+      "store_review_weekly": true,
+      "solo_review_delay_hours": 24,
+      "independent_review_claim": false,
+      "ai_account_transfer_or_ban": false,
+      "legal_deadlines_override": true
+    },
+    "daily": {
+      "id": "DAILY_REWARD_SCALE_V1",
+      "enabled": false,
+      "feature": "P1",
+      "task_fraction_bp": 50,
+      "milestone_fraction_bp": 100,
+      "round_up_gold": 5,
+      "minimum_task_gold": 20,
+      "minimum_milestone_gold": 100,
+      "required_completed": 3,
+      "milestone_item_id": "ITM_001",
+      "milestone_item_qty": 1,
+      "snapshot": "utc_day_id+hq_at_assignment+catalog_version",
+      "same_entitlement_key": true,
+      "rows": [
+        {
+          "hq": 1,
+          "reference_daily_gold": 2880,
+          "task_gold": 20,
+          "milestone_gold": 100
+        },
+        {
+          "hq": 2,
+          "reference_daily_gold": 3384,
+          "task_gold": 20,
+          "milestone_gold": 100
+        },
+        {
+          "hq": 3,
+          "reference_daily_gold": 4008,
+          "task_gold": 25,
+          "milestone_gold": 100
+        },
+        {
+          "hq": 4,
+          "reference_daily_gold": 4728,
+          "task_gold": 25,
+          "milestone_gold": 100
+        },
+        {
+          "hq": 5,
+          "reference_daily_gold": 5568,
+          "task_gold": 30,
+          "milestone_gold": 100
+        },
+        {
+          "hq": 6,
+          "reference_daily_gold": 6576,
+          "task_gold": 35,
+          "milestone_gold": 100
+        },
+        {
+          "hq": 7,
+          "reference_daily_gold": 7752,
+          "task_gold": 40,
+          "milestone_gold": 100
+        },
+        {
+          "hq": 8,
+          "reference_daily_gold": 9168,
+          "task_gold": 50,
+          "milestone_gold": 100
+        },
+        {
+          "hq": 9,
+          "reference_daily_gold": 10824,
+          "task_gold": 55,
+          "milestone_gold": 110
+        },
+        {
+          "hq": 10,
+          "reference_daily_gold": 12768,
+          "task_gold": 65,
+          "milestone_gold": 130
+        },
+        {
+          "hq": 11,
+          "reference_daily_gold": 15072,
+          "task_gold": 80,
+          "milestone_gold": 155
+        },
+        {
+          "hq": 12,
+          "reference_daily_gold": 17784,
+          "task_gold": 90,
+          "milestone_gold": 180
+        },
+        {
+          "hq": 13,
+          "reference_daily_gold": 20976,
+          "task_gold": 105,
+          "milestone_gold": 210
+        },
+        {
+          "hq": 14,
+          "reference_daily_gold": 24744,
+          "task_gold": 125,
+          "milestone_gold": 250
+        },
+        {
+          "hq": 15,
+          "reference_daily_gold": 29208,
+          "task_gold": 150,
+          "milestone_gold": 295
+        },
+        {
+          "hq": 16,
+          "reference_daily_gold": 34464,
+          "task_gold": 175,
+          "milestone_gold": 345
+        },
+        {
+          "hq": 17,
+          "reference_daily_gold": 40680,
+          "task_gold": 205,
+          "milestone_gold": 410
+        },
+        {
+          "hq": 18,
+          "reference_daily_gold": 96000,
+          "task_gold": 480,
+          "milestone_gold": 960
+        },
+        {
+          "hq": 19,
+          "reference_daily_gold": 113280,
+          "task_gold": 570,
+          "milestone_gold": 1135
+        },
+        {
+          "hq": 20,
+          "reference_daily_gold": 133680,
+          "task_gold": 670,
+          "milestone_gold": 1340
+        },
+        {
+          "hq": 21,
+          "reference_daily_gold": 157776,
+          "task_gold": 790,
+          "milestone_gold": 1580
+        },
+        {
+          "hq": 22,
+          "reference_daily_gold": 186144,
+          "task_gold": 935,
+          "milestone_gold": 1865
+        },
+        {
+          "hq": 23,
+          "reference_daily_gold": 219696,
+          "task_gold": 1100,
+          "milestone_gold": 2200
+        },
+        {
+          "hq": 24,
+          "reference_daily_gold": 259200,
+          "task_gold": 1300,
+          "milestone_gold": 2595
+        },
+        {
+          "hq": 25,
+          "reference_daily_gold": 305904,
+          "task_gold": 1530,
+          "milestone_gold": 3060
+        }
+      ]
+    },
+    "craft": {
+      "id": "CRAFT_JOB_V1",
+      "enabled": false,
+      "feature": "P2",
+      "slots_by_hq": [
+        [
+          5,
+          1
+        ],
+        [
+          18,
+          2
+        ]
+      ],
+      "extra_hq_reduction_bp_per_level": 100,
+      "max_reduction_bp": 2000,
+      "serial_batch": true,
+      "max_job_seconds": 7200,
+      "instant_p1_unchanged": true,
+      "builder_required": false,
+      "paid_slots": false,
+      "paid_finish": false,
+      "offline": true,
+      "recipes": [
+        {
+          "id": "REC_001",
+          "rarity": "item",
+          "feature": "P1",
+          "required_hq": 1,
+          "station_id": "BLD_003",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 0,
+          "batch_max": 10
+        },
+        {
+          "id": "REC_002",
+          "rarity": "Common",
+          "feature": "P1",
+          "required_hq": 1,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 0,
+          "batch_max": 10
+        },
+        {
+          "id": "REC_003",
+          "rarity": "Common",
+          "feature": "P1",
+          "required_hq": 1,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 0,
+          "batch_max": 10
+        },
+        {
+          "id": "REC_004",
+          "rarity": "Common",
+          "feature": "P1",
+          "required_hq": 1,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 0,
+          "batch_max": 10
+        },
+        {
+          "id": "REC_005",
+          "rarity": "Common",
+          "feature": "P1",
+          "required_hq": 1,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 0,
+          "batch_max": 10
+        },
+        {
+          "id": "REC_006",
+          "rarity": "Common",
+          "feature": "P1",
+          "required_hq": 1,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 0,
+          "batch_max": 10
+        },
+        {
+          "id": "REC_007",
+          "rarity": "Common",
+          "feature": "P1",
+          "required_hq": 1,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 0,
+          "batch_max": 10
+        },
+        {
+          "id": "REC_008",
+          "rarity": "Common",
+          "feature": "P1",
+          "required_hq": 1,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 0,
+          "batch_max": 10
+        },
+        {
+          "id": "REC_009",
+          "rarity": "Common",
+          "feature": "P1",
+          "required_hq": 1,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 0,
+          "batch_max": 10
+        },
+        {
+          "id": "REC_010",
+          "rarity": "Common",
+          "feature": "P1",
+          "required_hq": 1,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 0,
+          "batch_max": 10
+        },
+        {
+          "id": "REC_011",
+          "rarity": "Common",
+          "feature": "P1",
+          "required_hq": 1,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 0,
+          "batch_max": 10
+        },
+        {
+          "id": "REC_012",
+          "rarity": "Uncommon",
+          "feature": "P2",
+          "required_hq": 5,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 600,
+          "batch_max": 3
+        },
+        {
+          "id": "REC_013",
+          "rarity": "Uncommon",
+          "feature": "P2",
+          "required_hq": 5,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 600,
+          "batch_max": 3
+        },
+        {
+          "id": "REC_014",
+          "rarity": "Uncommon",
+          "feature": "P2",
+          "required_hq": 5,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 600,
+          "batch_max": 3
+        },
+        {
+          "id": "REC_015",
+          "rarity": "Uncommon",
+          "feature": "P2",
+          "required_hq": 5,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 600,
+          "batch_max": 3
+        },
+        {
+          "id": "REC_016",
+          "rarity": "Uncommon",
+          "feature": "P2",
+          "required_hq": 5,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 600,
+          "batch_max": 3
+        },
+        {
+          "id": "REC_017",
+          "rarity": "Uncommon",
+          "feature": "P2",
+          "required_hq": 5,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 600,
+          "batch_max": 3
+        },
+        {
+          "id": "REC_018",
+          "rarity": "Uncommon",
+          "feature": "P2",
+          "required_hq": 5,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 600,
+          "batch_max": 3
+        },
+        {
+          "id": "REC_019",
+          "rarity": "Uncommon",
+          "feature": "P2",
+          "required_hq": 5,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 600,
+          "batch_max": 3
+        },
+        {
+          "id": "REC_020",
+          "rarity": "Uncommon",
+          "feature": "P2",
+          "required_hq": 5,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 600,
+          "batch_max": 3
+        },
+        {
+          "id": "REC_021",
+          "rarity": "Uncommon",
+          "feature": "P2",
+          "required_hq": 5,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 600,
+          "batch_max": 3
+        },
+        {
+          "id": "REC_022",
+          "rarity": "Rare",
+          "feature": "P2",
+          "required_hq": 10,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 2700,
+          "batch_max": 2
+        },
+        {
+          "id": "REC_023",
+          "rarity": "Rare",
+          "feature": "P2",
+          "required_hq": 10,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 2700,
+          "batch_max": 2
+        },
+        {
+          "id": "REC_024",
+          "rarity": "Rare",
+          "feature": "P2",
+          "required_hq": 10,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 2700,
+          "batch_max": 2
+        },
+        {
+          "id": "REC_025",
+          "rarity": "Rare",
+          "feature": "P2",
+          "required_hq": 10,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 2700,
+          "batch_max": 2
+        },
+        {
+          "id": "REC_026",
+          "rarity": "Rare",
+          "feature": "P2",
+          "required_hq": 10,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 2700,
+          "batch_max": 2
+        },
+        {
+          "id": "REC_027",
+          "rarity": "Rare",
+          "feature": "P2",
+          "required_hq": 10,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 2700,
+          "batch_max": 2
+        },
+        {
+          "id": "REC_028",
+          "rarity": "Rare",
+          "feature": "P2",
+          "required_hq": 10,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 2700,
+          "batch_max": 2
+        },
+        {
+          "id": "REC_029",
+          "rarity": "Rare",
+          "feature": "P2",
+          "required_hq": 10,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 2700,
+          "batch_max": 2
+        },
+        {
+          "id": "REC_030",
+          "rarity": "Rare",
+          "feature": "P2",
+          "required_hq": 10,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 2700,
+          "batch_max": 2
+        },
+        {
+          "id": "REC_031",
+          "rarity": "Rare",
+          "feature": "P2",
+          "required_hq": 10,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 2700,
+          "batch_max": 2
+        },
+        {
+          "id": "REC_032",
+          "rarity": "Epic",
+          "feature": "P2",
+          "required_hq": 18,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 7200,
+          "batch_max": 1
+        },
+        {
+          "id": "REC_033",
+          "rarity": "Epic",
+          "feature": "P2",
+          "required_hq": 18,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 7200,
+          "batch_max": 1
+        },
+        {
+          "id": "REC_034",
+          "rarity": "Epic",
+          "feature": "P2",
+          "required_hq": 18,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 7200,
+          "batch_max": 1
+        },
+        {
+          "id": "REC_035",
+          "rarity": "Epic",
+          "feature": "P2",
+          "required_hq": 18,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 7200,
+          "batch_max": 1
+        },
+        {
+          "id": "REC_036",
+          "rarity": "Epic",
+          "feature": "P2",
+          "required_hq": 18,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 7200,
+          "batch_max": 1
+        },
+        {
+          "id": "REC_037",
+          "rarity": "Epic",
+          "feature": "P2",
+          "required_hq": 18,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 7200,
+          "batch_max": 1
+        },
+        {
+          "id": "REC_038",
+          "rarity": "Epic",
+          "feature": "P2",
+          "required_hq": 18,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 7200,
+          "batch_max": 1
+        },
+        {
+          "id": "REC_039",
+          "rarity": "Epic",
+          "feature": "P2",
+          "required_hq": 18,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 7200,
+          "batch_max": 1
+        },
+        {
+          "id": "REC_040",
+          "rarity": "Epic",
+          "feature": "P2",
+          "required_hq": 18,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 7200,
+          "batch_max": 1
+        },
+        {
+          "id": "REC_041",
+          "rarity": "Epic",
+          "feature": "P2",
+          "required_hq": 18,
+          "station_id": "BLD_001",
+          "baseline_seconds": 0,
+          "duration_seconds_per_unit": 7200,
+          "batch_max": 1
+        }
+      ]
+    },
+    "economy": {
+      "id": "ECONOMY_SIM_V2",
+      "enabled": false,
+      "days": [
+        180,
+        365
+      ],
+      "visits_per_day": [
+        2,
+        3,
+        4
+      ],
+      "scope": "paired budget sensitivity, not full player/DB simulation"
+    }
+  }
+}

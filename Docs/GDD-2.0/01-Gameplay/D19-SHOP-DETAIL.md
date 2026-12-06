@@ -91,3 +91,6 @@ Acceptance pending runtime: 3 sách/day across concurrent clients; mua lô book 
 
 ## Ngoại lệ phạm vi IAP
 [FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md) chỉ cập nhật thiết kế starter IAP mỹ phẩm riêng; không thay gate 24h/HQ5/cap/giá của shop_catalog GCD1.10, không đưa IAP tiền thật vào SKU hiện có. Convenience/tháng/pass gate độc lập, không bán slot sở hữu rồng.
+
+## SHOP_VALUE_V2 (ứng viên)
+SKIN_003 300, SKIN_004 450 earnable diamond, giữ extension300; no paid diamond. Mô hình sink uptake 10/25/50/100% gồm festival/archive/academy; không đổi giá hoặc cap hiện tại. [SYSTEM_REVIEW_V2](../00-Product/SYSTEM-REVIEW-V2.md).

@@ -255,3 +255,6 @@ D10 dùng chi phí sách cố định và hai mẫu ô thủ công. D23 nhận p
 
 ## 2026-12-07 — GAMEDATA_SCHEMA_V2
 Canonical research/breeding aliases, 47 mapped/5 blocked, 112 errors vi/en draft, 12 hybrid candidates experiment, 210 form content gates, schema + adapter + validator. Không đổi giá, odds, phase, production, chưa DB cutover/runtime. [Đặc tả](00-Product/GAMEDATA-SCHEMA-V2.md).
+
+## 2026-12-07 — SYSTEM_REVIEW_V2
+312 asset phase/bindings, offline plan & validator; 25 daily reward/41 craft/27 academy candidate tables, market/chat/shop/expedition/CDN/support, budget sensitivity. [Đặc tả](00-Product/SYSTEM-REVIEW-V2.md). No production or gameplay activation.
