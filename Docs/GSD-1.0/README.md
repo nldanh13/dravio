@@ -20,3 +20,8 @@ Thêm `gear_view` với 10 thao tác, 7 mã lỗi và 13 ca kiểm thử hồi q
 ## Đồng bộ phạm vi UI/chat
 
 41 mã màn trong ui_screens (30 gốc + 11 chat), 157 action trong screen_actions, 106 mã lỗi trong error_catalog; 40 mã màn và 55 action UX mở rộng vẫn riêng, không trùng. Tổng 81 mã màn. 30 wireframe JSON GSD là tập con, không phải tổng UI. 23 wireframe chat ánh xạ trạng thái/tab; P3a/b tắt. Chưa chạy integration; 54 action chat giữ payload mô tả, `payload_review_required`, không dùng request_fields rỗng để triển khai. Xem [CURRENT](../CURRENT.md).
+
+
+## BATTLE_TX_V1
+
+Hợp đồng [battle ba pha](../GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md) trong mutation_contract, UI_pve_resolve hỗ trợ pending/terminal và BATTLE_BUSY/BATTLE_ABORTED (tổng error_catalog 108). 157 action, 81 mã màn không đổi. Không dùng receipt pending làm grant; runtime chưa triển khai, các ca fault injection chưa chạy trên DB.

@@ -1,5 +1,9 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — BATTLE_TX_V1: hai transaction, CPU ngoài DB
+- Theo yêu cầu người dùng, thay transaction dài của DIR.01/D23 bằng prepare commit, simulate thuần ngoài DB, finalize commit. Reservation bền vững, immutable snapshot/seed, lease/fence, terminal receipt, recovery/abort, reward UTC và test gate. [Hợp đồng](03-Tech/D23-Battle-Transaction-Contract.md).
+- Đồng bộ D13/D23, CURRENT, GSD/UI, manifest, 2 mã lỗi và CI model test; không đổi gameplay/tick/giá hoặc mở phase. Chưa migration, Edge Function, runtime/load test.
+
 ## 2026-12-06 — IAP sớm và xã hội tinh gọn (BUS 1.0)
 - Theo yêu cầu người dùng: cập nhật DIR.07, chọn cosmetic-first trước P0; alpha/beta không tiền thật, soft launch gate riêng. DIR.SOC giữ P0–P2 solo/NPC, notice server, không chat hoặc liên UID. P2 node instance theo UID; 08-Chat giữ backlog P3+, không xóa quyết định retention 24 tháng và dữ liệu vn khi áp dụng.
 - [BUS 1.0](04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md) có contract, ví dụ giá chưa duyệt, mô hình chi phí, gate và test; manifest khóa IAP/chat. Không đổi catalog giá, không bật P2/P3/P4, chưa production/pháp lý/runtime.

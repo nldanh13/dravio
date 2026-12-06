@@ -21,9 +21,9 @@
 ### Contract API logic
 - Đọc: bootstrap, delta, catalog, roster/page, genealogy/branch, map/chunk, battle/report, alliance/page, market/page. Authorization server; cursor bounded.
 - Ghi: session/takeover, harvest, build/start/cancel, feed, assign, breed/confirm, hatch, evolve, learn/upgrade/equip, research/queue/start/speedup, mission/start/recall, battle/resolve, layout/save/activate, trade/match, quest/claim. Envelope: request_id, session_epoch, expected_revision (nếu cần), payload; response receipt_id, server_now, revision, result/error_code, delta.
-- Bắt buộc idempotency + transaction cho mọi mutation; kiểm tra input range, owner, version và feature flag. Auth không đồng nghĩa authorization.
+- Bắt buộc idempotency + transaction cho mọi ghi trạng thái; battle.resolve có hai transaction riêng, không bao CPU; kiểm tra input range, owner, version và feature flag. Auth không đồng nghĩa authorization.
 - Bất biến tài nguyên: mint/sink có loại nguồn, transfer có debit/credit cùng transaction, không dùng client clock. Nếu scheduler lag, lazy resolver quyết toán đúng cutoff khi đọc.
-- **DIR.01:** không có trận thời gian thực. `battle/resolve` tính trọn trận trong một transaction (mục tiêu dưới 500 ms CPU, nhật ký ≤ 64 KB) và trả nhật ký cho Unity phát lại. Trước đây: với trận thời gian thực, runtime CPU cần được đo và lựa chọn sau khi benchmark; không đặt giả định Edge Function chạy vô hạn. PvP tắt nếu hạ tầng miễn phí không đạt.
+- **DIR.01 / BATTLE_TX_V1:** `battle/resolve` một lần gọi bình thường, hai transaction ngắn (prepare/finalize) bao quanh mô phỏng 10 Hz thuần ngoài DB. Không giữ connection/row lock khi tính CPU; reservation bền vững và lease/fence chống race. Thưởng, ledger, receipt và giải phóng reservation nguyên tử ở finalize. [Hợp đồng](D23-Battle-Transaction-Contract.md). CPU <500 ms và log ≤64 KB là mục tiêu; PvP/boss tắt, settlement riêng trước mở.
 ### Kịch bản tải và khôi phục
 Chạy local/staging không phát sinh chi phí: 100 users với thu hoạch, bio catchup, 2 tech slots, 5 gather trips, 20 battle sessions. Kiểm tra concurrent harvest/loot/match/claim, fault injection sau commit trước response, restart worker, restore backup. Nếu 100 không đạt thì giới hạn rollout ở mức đã chứng minh, không tăng phí tự động. Không coi các chỉ tiêu là đo thực tế. 
 
@@ -55,9 +55,9 @@ Chạy local/staging không phát sinh chi phí: 100 users với thu hoạch, bi
 |D23.23|Ủy quyền|Scheduler xử lý due jobs theo index end_at, batch nhỏ, lease/lock chống hai worker; lazy catchup khi đọc/mutation.|
 |D23.24|Ủy quyền|Sinh học chỉ no, năng lượng, sức khỏe, tuổi và timestamp theo IMP; resolve ngưỡng/sự kiện, không log mỗi phút.|
 |D23.25|Ủy quyền|Sản xuất tính theo thời điểm/rate/cap nội bộ, harvest atomic vào balance; world node stock và regen theo sự kiện.|
-|D23.26|Ủy quyền|Trận dùng snapshot/version/seed server và lệnh có sequence; engine xác định; tải CPU đo trước PvP, không DB mỗi tick/đòn.|
+|D23.26|Tùy chỉnh BATTLE_TX_V1|Trận dùng snapshot/version/seed bất biến; engine xác định thuần ngoài DB; không lệnh trong trận, không checkout connection trong CPU; recovery cùng seed, fence mới.|
 |D23.27|Ủy quyền|PvE alpha chỉ số encounter nhỏ, server kết quả có thẩm quyền, không dùng Unity report làm reward; giới hạn concurrent battle.|
-|D23.28|Tùy chỉnh|Combat dùng mô phỏng một lần gọi; không đạt ngân sách CPU thì giảm độ phân giải bước/sự kiện, PvP/boss giữ tắt đến khi đạt gate; không giả lập bảo mật bằng client. Định hướng 2026-12-06 (DIR.01), thay Ủy quyền.|
+|D23.28|Tùy chỉnh BATTLE_TX_V1|Một lần gọi bình thường, prepare/finalize hai transaction ngắn; reservation bền vững, lease/fence, receipt terminal; tối ưu CPU/replay không đổi kết quả; PvP/boss tắt đến gate riêng.|
 |D23.29|Ủy quyền|API bootstrap trả server_now, config_version, revision và state summary; delta từ cursor revision, snapshot mới khi cursor quá cũ.|
 |D23.30|Ủy quyền|Payload phân trang roster, genealogy, report, chat, POI; không gửi toàn genome chưa khám phá hoặc toàn world.|
 |D23.31|Ủy quyền|Realtime chỉ kênh đang mở và có quyền, ưu tiên pull delta có backoff; không subscribe từng rồng/công trình.|

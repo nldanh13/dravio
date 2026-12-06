@@ -38,7 +38,7 @@ Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức 
 
 ### Tiêu chí release
 - P0/P1 defect = 0 (mất tài sản, double claim, lộ thông tin, crash/core loop fail, exploit); test ownership/transaction/clock/retry/race phải pass.
-- Đo tải server 1/10/50/100 user, 5/20 trận, p95 theo D23; beta đo trên gói Pro; không tuyên bố hạ tầng đủ nếu chưa đo quota, latency, CPU, bandwidth.
+- Đo tải server 1/10/50/100 user, 5/20 trận, p95 theo D23/BATTLE_TX_V1; kiểm không connection checkout trong CPU, A/B p95 ≤50ms target, stale fence/recovery và double reward; beta đo trên gói Pro; không tuyên bố hạ tầng đủ nếu chưa đo quota, latency, CPU, bandwidth.
 - Device thấp/trung/cao: island cap, camera pan, 40 rồng với LOD, 5-rồng battle, 30 phút thermal/battery, memory peak, reconnect.
 - Playtest F2P: giờ đầu, 1 ngày, 7 ngày và giai đoạn cuối; kiểm tra ngân sách thức ăn, time-to-next, số lần blocked, không bắt trả tiền.
 - Monetization và region feature chỉ bật sau review chính sách/pháp lý; không phát sinh chi phí hoặc release tự động.

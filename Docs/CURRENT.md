@@ -29,7 +29,7 @@ GCD1.9 thay quote 1.8 khi mô phỏng cùng bộ thử nghiệm, không nhân ha
 
 | Chủ đề | Luật triển khai | Truy vết |
 |---|---|---|
-| Battle | Server tính một lần 10Hz, tối đa 180s, đội 5, replay, không lệnh tay | DIR01 |
+| Battle | Một lần gọi bình thường, 10Hz/180s/đội5; prepare commit → CPU không DB → finalize commit, reservation/lease/fence, replay sau commit | DIR01, BATTLE_TX_V1 |
 | PvP | Chỉ loot phần vượt bảo vệ; P3 tắt | DIR02/04, D14 |
 | Nhịp chơi | 5–10 phút, 2–4 phiên/ngày; HQ25 khoảng 180 ngày trở lên, sàn cứng; research ≤48h | DIR03/05 |
 | Phase | P0+P1 cộng PvE đơn giản; nghiên cứu, map, market, raid, xã hội, skin tắt | DIR04, CA06 |
@@ -116,3 +116,8 @@ DIR09–12: tiêu đề vòng 2 nói người dùng duyệt theo đề xuất nh
 ## 8. Phạm vi kinh doanh và xã hội đã cập nhật
 
 [BUS 1.0](GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md) là đặc tả cho DIR.07 và DIR.SOC: cosmetic-first trước P0; không IAP live trước soft launch và phê duyệt riêng, không paid diamond đợt đầu. P0–P2 notice/Hộp thư server, NPC/PvE cá nhân; P2 node stock theo UID, không PvP/market/alliance/friends/visit/chat hay tranh stock liên UID. Catalog mission/world giữ nguyên đang tắt, cần triển khai và kiểm chứng isolation khi mở P2; không đọc luật tranh stock chung thành luật P2. 08-Chat là backlog P3+, không dựng hạ tầng/lưu log chat trước gate. Giữ nghĩa vụ VN/retention tương lai; chưa xác nhận pháp lý. Manifest có business_social_policy, không đổi 12 module hoặc catalog pin.
+
+
+## 9. Hợp đồng transaction chiến đấu
+
+[BATTLE_TX_V1](GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md) + mutation_contract là quy tắc hiện hành khi code PvE: hai transaction ngắn, không DB I/O/connection/row lock trong CPU, snapshot/seed/version pin, reservation bền vững, recovery lease/fence và terminal reward/receipt nguyên tử. Không reroll, abort không tính thua. P1 tối đa một active battle/UID, 15s lease/120s deadline/3 compute attempts là target cần benchmark; reset reward UTC theo finalize. P3 PvP/boss cần settlement riêng. Không đổi 10 Hz, cap thưởng hay giá; chưa migration/runtime/load test.

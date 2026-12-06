@@ -41,3 +41,6 @@ Khóa khi đội trống ("Chọn ít nhất 1 rồng"). Đội ít hơn gợi �
 1. Đội lần trước luôn nạp sẵn; đánh lại ≤ 1 chạm trên màn này.
 2. Không có gợi ý mua hay tự xếp đội.
 3. Mọi rồng mờ có lý do đọc được.
+
+
+**BATTLE_TX_V1:** pending/timeout không phải thất bại hay thắng. Giữ request_id và đội hình đã gửi; disable tạo trận khác, retry cùng ID theo retry_after_ms hoặc resume qua bootstrap/delta. Chỉ sang S42 khi terminal committed có replay; BATTLE_ABORTED hiển thị lỗi hệ thống, không tính thua, refresh và cho đánh lại sau terminal. BATTLE_BUSY hướng tới trận đang xử lý, không tạo ID mới tự động. [Hợp đồng](../../03-Tech/D23-Battle-Transaction-Contract.md).
