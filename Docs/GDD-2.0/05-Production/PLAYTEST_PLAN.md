@@ -8,13 +8,13 @@
 | PT0 Giấy | Tiền sản xuất | 5–8 người | Mô phỏng HTML (Simulations/Dravio-UI-Lab.html), phỏng vấn | Người chơi hiểu gen, lai, tiến hóa ra sao? |
 | PT1 Tân thủ | Cuối P1 sớm | 8–12 người chưa biết game | Ngồi cạnh quan sát, ghi màn hình, nói to suy nghĩ | Có kẹt ở bước nào? 90 giây tới trứng nở có đạt? |
 | PT2 Vòng lõi | P1 xong | 20–30 người, chơi tại nhà 7 ngày | Bản thử kín + khảo sát ngày 1, 3, 7 | Phiên có 5–10 phút? Quay lại mấy lần/ngày? Muốn làm gì tiếp? |
-| PT3 Alpha khám phá | Alpha | 30–50 người đúng nhóm mục tiêu, chia lứa nhỏ | Thử kín, phỏng vấn và telemetry theo scope đã duyệt | Phát hiện lỗi chặn, hiểu FTUE và vòng lõi. Mở rộng cohort trước khi đánh giá gate KPI Alpha → Beta. |
+| PT3 Alpha khám phá | Alpha | 30–50 người đúng nhóm mục tiêu, chia lứa nhỏ | Thử kín, phỏng vấn và telemetry theo scope đã duyệt | Phát hiện lỗi chặn, hiểu FTUE và vòng lõi. Sau khi sửa lỗi chính, mở rộng mẫu đánh giá D1 lên ít nhất 200 người và áp dụng đầy đủ [KPI Alpha → Beta](../03-Tech/KPI_ANALYTICS.md). |
 | PT4 Kinh tế dài | Beta | 1.000+ người, 4–8 tuần | Telemetry, khảo sát giữa game | Tài nguyên dư, thời gian chờ, cảm giác tiến bộ ở nhà chính 8–15 |
 | PT5 Máy yếu | Song song mọi vòng | 3 hạng máy D21 | Lab đo M-01–M-22 | Ngân sách hiệu năng |
 
 ## 2. Kịch bản PT1 (tân thủ, 45 phút mỗi người)
 1. Không giải thích gì; đưa máy đã cài game.
-2. Quan sát 10 phút đầu: ghi thời gian từng bước TUT, chỗ dừng lại lâu hơn 10 giây, chỗ chạm sai.
+2. Quan sát 10 phút đầu và ghi thời gian từng bước TUT, chỗ dừng lại lâu hơn 10 giây, chỗ chạm sai. Với bản có cảnh PvE mẫu, tiếp tục quan sát tới phút 15. Ghi riêng lúc thấy lời mời, xem hoặc bỏ qua cảnh mẫu, và lúc đủ điều kiện vào PvE001. Nếu chưa đạt mốc trong phiên, ghi rõ để giữ người chơi đó trong mẫu báo cáo.
 3. Để chơi tiếp tới 35 phút (Hành trình đầu tiên).
 4. Phỏng vấn 10 phút (dưới đây).
 
