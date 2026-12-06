@@ -63,3 +63,9 @@ Luồng phòng thủ: lưu bố cục hợp lệ → đăng ký matchmaking → 
 
 ## Tông lore P3
 [LORE](../02-World-Art-Audio/LORE.md) — Accord Trials là cách trình bày tranh tài có luật. Không đổi DIR.02, số tài nguyên bị chuyển, protection/cap, điều kiện thắng hay phase. Quỹ tự nguyện chỉ nghiên cứu, cần duyệt và mô phỏng conservation riêng.
+
+## Kiểm chứng động lực PvP trước khi mở P3
+
+Với ví dụ ở đầu tài liệu, một lần thủ thành công giữ được tối đa 2.000 vàng nếu bên công thắng sẽ lấy hết mức trần. Chi phí của đội thủ là **sản lượng tăng thêm bị mất** khi rút rồng khỏi nhà, có tính rồng thay ca và phần đệm đã đầy. So theo cùng khoảng 24 giờ, tách từng tài nguyên và ghi cả thời gian có khiên. Khi người chơi vừa tiêu hết phần vượt ngưỡng, lợi ích kinh tế trực tiếp của thủ kho bằng 0.
+
+Trước khi mở raid, so các đội 0/1/3/5 rồng trên cùng lịch thu hoạch, mức dư, tháp và đối thủ. Đo phần loot tránh mất, sản lượng thực thu, xác suất thắng và số giờ có khiên. Với bên công, ghi loot sau giới hạn tải, chi phí đội hình và thiệt hại kỳ vọng khi mất khiên. Ghi riêng lượt người chơi xem mục tiêu rồi hủy. Nếu đội trống thắng về kinh tế ở hầu hết hồ sơ hoặc người có khiên thường bỏ đánh, thử phương án phân công phòng thủ theo ca ngắn và mục tiêu thành tích theo mùa. Đánh giá từng phương án trước khi đổi giá trị loot, khiên hay quyền sử dụng rồng. Các số đo PvP hiện còn thiếu.
