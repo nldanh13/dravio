@@ -60,3 +60,6 @@ Luồng phòng thủ: lưu bố cục hợp lệ → đăng ký matchmaking → 
 |D14.48|Ủy quyền|Snapshot lưu hash/version/layout, danh sách defender và reservation loot reference; không lưu bản sao toàn bộ DB đảo.|
 |D14.49|Ủy quyền|Test race hai attacker, rút khiên, spend cùng loot, hàng đặt trước thiếu, không giảm bảo vệ do hư hại, layout cooldown và slot F2P.|
 |D14.50|Ủy quyền|Chỉ mở PvP sau gate D23/D24; alpha đầu không raid thật và không thu phí vật phẩm PvP.|
+
+## Tông lore P3
+[LORE](../02-World-Art-Audio/LORE.md) — Accord Trials là cách trình bày tranh tài có luật. Không đổi DIR.02, số tài nguyên bị chuyển, protection/cap, điều kiện thắng hay phase. Quỹ tự nguyện chỉ nghiên cứu, cần duyệt và mô phỏng conservation riêng.

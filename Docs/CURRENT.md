@@ -142,3 +142,6 @@ Sách trong túi tích lũy tới giá cố định 1/2/3/5 cho Lv2/3/4/5. Thanh
 ## FEASIBILITY_V1 — cập nhật thiết kế, chưa runtime
 
 [FEASIBILITY_V1](GDD-2.0/00-Product/FEASIBILITY-V1.md) phân giải gate IAP starter trước 24h (chỉ sau duyệt, GCD1.10 vẫn 24h), analytics ngoài DB, tỷ lệ visual, cue nguyên tố, Skip và solo review, KPI/UA ba mức. Không đổi 12 module, release flags, catalog pin, social scope hoặc gameplay balance.
+
+## QUALITY_GATE_V2 — offline quality review
+[QUALITY_GATE_V2](GDD-2.0/00-Product/QUALITY-GATE-V2.md) bổ sung simulator độc lập, combat readiness ứng viên, lore/PvP presentation, LQA vi/en, licensed audio. Không thay catalog pins, phase, gameplay, release gates, tên chính thức hay mua asset.
