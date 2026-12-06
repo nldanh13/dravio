@@ -48,7 +48,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "description_vi": "Gây sát thương hình nón 3 ô, tối đa 3 mục tiêu.",
+   "activation_guard": "target_in_range"
   },
   {
    "id": "SKL_002",
@@ -95,7 +97,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "description_vi": "Tăng DEF bản thân trong trận.",
+   "activation_guard": "always"
   },
   {
    "id": "SKL_003",
@@ -142,7 +146,9 @@
    "duration_rule": "value_by_level",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "description_vi": "Giảm tốc 30% trong vùng 2 ô.",
+   "activation_guard": "target_in_range"
   },
   {
    "id": "SKL_004",
@@ -189,7 +195,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "description_vi": "Hồi HP cho đồng đội có tỷ lệ HP thấp nhất.",
+   "activation_guard": "target_hp_fraction<=0.8"
   },
   {
    "id": "SKL_005",
@@ -236,7 +244,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 5
+   "internal_cooldown_seconds": 5,
+   "description_vi": "15% cơ hội phản sát thương, hồi nội bộ 5 giây; không phản dây chuyền.",
+   "activation_guard": "on_direct_damage_received"
   },
   {
    "id": "SKL_006",
@@ -283,7 +293,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "description_vi": "Tăng hỗ trợ sản xuất khi được gán công trình.",
+   "activation_guard": "assigned_production"
   },
   {
    "id": "SKL_007",
@@ -330,7 +342,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "description_vi": "Tăng hỗ trợ xây khi được gán dự án.",
+   "activation_guard": "assigned_build"
   },
   {
    "id": "SKL_008",
@@ -377,14 +391,16 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "description_vi": "Tăng sức tải đoàn khi được gán vận chuyển.",
+   "activation_guard": "assigned_cargo"
   },
   {
    "id": "SKL_009",
    "name_vi": "Cắn chính xác",
    "kind": "active",
    "effect": "attack",
-   "target": "enemy_priority",
+   "target": "lowest_hp_enemy",
    "max_targets": 1,
    "values_by_level": [
     1.6,
@@ -408,9 +424,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_029",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 3,
+   "range_tiles": 1.4,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -424,28 +440,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_hp_fraction<=0.45",
+   "description_vi": "Kết liễu mục tiêu yếu; nếu không có mục tiêu dưới 45% HP thì đánh thường."
   },
   {
    "id": "SKL_010",
    "name_vi": "Vồ nhanh",
    "kind": "active",
    "effect": "attack",
-   "target": "enemy_priority",
+   "target": "nearest_enemy",
    "max_targets": 1,
    "values_by_level": [
-    1.65,
-    1.81,
-    1.98,
-    2.15,
-    2.31
+    1.2,
+    1.32,
+    1.44,
+    1.56,
+    1.68
    ],
    "cooldown_seconds_by_level": [
-    12,
-    12,
-    12,
-    12,
-    12
+    9,
+    9,
+    9,
+    9,
+    9
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -455,9 +473,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_030",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 3,
+   "range_tiles": 2.4,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -471,28 +489,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_in_range",
+   "description_vi": "Đòn ngắn hồi nhanh, ưu tiên kẻ gần nhất."
   },
   {
    "id": "SKL_011",
    "name_vi": "Quật đuôi",
    "kind": "active",
    "effect": "attack",
-   "target": "enemy_priority",
+   "target": "highest_atk_enemy_in_range",
    "max_targets": 1,
    "values_by_level": [
-    1.7,
-    1.87,
-    2.04,
-    2.21,
-    2.38
+    1.8,
+    1.98,
+    2.16,
+    2.34,
+    2.52
    ],
    "cooldown_seconds_by_level": [
-    12,
-    12,
-    12,
-    12,
-    12
+    13.5,
+    13.5,
+    13.5,
+    13.5,
+    13.5
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -502,9 +522,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_031",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 3,
+   "range_tiles": 2.2,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -518,14 +538,16 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_in_range",
+   "description_vi": "Đánh kẻ có ATK cao nhất trong tầm."
   },
   {
    "id": "SKL_012",
    "name_vi": "Móng xé",
    "kind": "active",
    "effect": "attack",
-   "target": "enemy_priority",
+   "target": "lowest_def_enemy_in_range",
    "max_targets": 1,
    "values_by_level": [
     1.6,
@@ -549,9 +571,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_032",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 3,
+   "range_tiles": 1.5,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -565,28 +587,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_in_range",
+   "description_vi": "Ưu tiên đối thủ có DEF thấp nhất."
   },
   {
    "id": "SKL_013",
    "name_vi": "Đâm sừng",
    "kind": "active",
    "effect": "attack",
-   "target": "enemy_priority",
+   "target": "highest_def_enemy_in_range",
    "max_targets": 1,
    "values_by_level": [
-    1.65,
-    1.81,
-    1.98,
-    2.15,
-    2.31
+    2,
+    2.2,
+    2.4,
+    2.6,
+    2.8
    ],
    "cooldown_seconds_by_level": [
-    12,
-    12,
-    12,
-    12,
-    12
+    15,
+    15,
+    15,
+    15,
+    15
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -596,9 +620,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_033",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 3,
+   "range_tiles": 1.6,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -612,28 +636,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_in_range",
+   "description_vi": "Tấn công mục tiêu phòng thủ cao; không xuyên giáp bổ sung."
   },
   {
    "id": "SKL_014",
    "name_vi": "Lao tới",
    "kind": "active",
    "effect": "attack",
-   "target": "enemy_priority",
+   "target": "furthest_enemy_in_range",
    "max_targets": 1,
    "values_by_level": [
-    1.7,
-    1.87,
-    2.04,
-    2.21,
-    2.38
+    1.8,
+    1.98,
+    2.16,
+    2.34,
+    2.52
    ],
    "cooldown_seconds_by_level": [
-    12,
-    12,
-    12,
-    12,
-    12
+    13.5,
+    13.5,
+    13.5,
+    13.5,
+    13.5
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -643,9 +669,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_034",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 3,
+   "range_tiles": 3.5,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -659,14 +685,16 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_in_range",
+   "description_vi": "Đánh kẻ xa nhất trong tầm; không dịch chuyển tức thời."
   },
   {
    "id": "SKL_015",
    "name_vi": "Nanh xoáy",
    "kind": "active",
    "effect": "attack",
-   "target": "enemy_priority",
+   "target": "highest_hp_fraction_enemy",
    "max_targets": 1,
    "values_by_level": [
     1.6,
@@ -690,9 +718,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_035",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 3,
+   "range_tiles": 2,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -706,28 +734,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_in_range",
+   "description_vi": "Chọn kẻ địch còn tỷ lệ HP cao nhất."
   },
   {
    "id": "SKL_016",
    "name_vi": "Cú bổ",
    "kind": "active",
    "effect": "attack",
-   "target": "enemy_priority",
+   "target": "highest_max_hp_enemy",
    "max_targets": 1,
    "values_by_level": [
-    1.65,
-    1.81,
-    1.98,
-    2.15,
-    2.31
+    2,
+    2.2,
+    2.4,
+    2.6,
+    2.8
    ],
    "cooldown_seconds_by_level": [
-    12,
-    12,
-    12,
-    12,
-    12
+    15,
+    15,
+    15,
+    15,
+    15
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -737,9 +767,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_036",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 3,
+   "range_tiles": 2.8,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -753,28 +783,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_in_range",
+   "description_vi": "Tập trung mục tiêu có HP tối đa lớn nhất."
   },
   {
    "id": "SKL_017",
    "name_vi": "Sóng xung kích",
    "kind": "active",
    "effect": "attack",
-   "target": "radius_2_tiles",
+   "target": "enemy_circle_self",
    "max_targets": 3,
    "values_by_level": [
-    1.4,
-    1.56,
-    1.7,
-    1.83,
-    1.99
+    1,
+    1.1,
+    1.2,
+    1.3,
+    1.4
    ],
    "cooldown_seconds_by_level": [
-    12,
-    12,
-    12,
-    12,
-    12
+    8,
+    8,
+    8,
+    8,
+    8
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -784,7 +816,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_037",
    "feature": "P1",
-   "notes": "Area budget aligned with D10 Hơi thở rực per-target cap, still requires playtest",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 2,
@@ -800,21 +832,23 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Sóng tròn quanh bản thân, tối đa 3 kẻ địch."
   },
   {
    "id": "SKL_018",
    "name_vi": "Đập đất",
    "kind": "active",
    "effect": "attack",
-   "target": "radius_2_tiles",
-   "max_targets": 3,
+   "target": "enemy_circle_self",
+   "max_targets": 4,
    "values_by_level": [
+    1.13,
+    1.24,
+    1.35,
     1.46,
-    1.62,
-    1.75,
-    1.91,
-    2.04
+    1.57
    ],
    "cooldown_seconds_by_level": [
     12,
@@ -831,10 +865,10 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_038",
    "feature": "P1",
-   "notes": "Area budget aligned with D10 Hơi thở rực per-target cap, still requires playtest",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
-   "area_radius_tiles": 2,
+   "area_radius_tiles": 1.5,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
    "windup_seconds": 0.5,
@@ -847,21 +881,23 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Tầm nhỏ, tối đa 4 kẻ địch đứng sát."
   },
   {
    "id": "SKL_019",
    "name_vi": "Quét cánh",
    "kind": "active",
    "effect": "attack",
-   "target": "radius_2_tiles",
+   "target": "enemy_cone",
    "max_targets": 3,
    "values_by_level": [
-    1.51,
-    1.64,
+    1.5,
+    1.65,
     1.8,
-    1.96,
-    2.09
+    1.95,
+    2.1
    ],
    "cooldown_seconds_by_level": [
     12,
@@ -878,11 +914,11 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_039",
    "feature": "P1",
-   "notes": "Area budget aligned with D10 Hơi thở rực per-target cap, still requires playtest",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 0,
-   "area_radius_tiles": 2,
-   "cone_angle_deg": 0,
+   "range_tiles": 3,
+   "area_radius_tiles": 0,
+   "cone_angle_deg": 120,
    "target_tie_break": "lowest_position_then_entity_id",
    "windup_seconds": 0.5,
    "commit_seconds": 0.1,
@@ -894,21 +930,23 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Quét hình quạt rộng, không yêu cầu rồng có cánh."
   },
   {
    "id": "SKL_020",
    "name_vi": "Vòng xoáy",
    "kind": "active",
    "effect": "attack",
-   "target": "radius_2_tiles",
+   "target": "enemy_circle_target",
    "max_targets": 3,
    "values_by_level": [
-    1.4,
-    1.56,
-    1.7,
-    1.83,
-    1.99
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.1
    ],
    "cooldown_seconds_by_level": [
     12,
@@ -925,10 +963,10 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_040",
    "feature": "P1",
-   "notes": "Area budget aligned with D10 Hơi thở rực per-target cap, still requires playtest",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 0,
-   "area_radius_tiles": 2,
+   "range_tiles": 4,
+   "area_radius_tiles": 1.25,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
    "windup_seconds": 0.5,
@@ -941,28 +979,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Vùng tròn tại mục tiêu ở xa."
   },
   {
    "id": "SKL_021",
    "name_vi": "Hất đuôi",
    "kind": "active",
    "effect": "attack",
-   "target": "radius_2_tiles",
-   "max_targets": 3,
+   "target": "enemy_cone",
+   "max_targets": 2,
    "values_by_level": [
-    1.46,
-    1.62,
-    1.75,
-    1.91,
-    2.04
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.1
    ],
    "cooldown_seconds_by_level": [
-    12,
-    12,
-    12,
-    12,
-    12
+    8,
+    8,
+    8,
+    8,
+    8
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -972,11 +1012,11 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_041",
    "feature": "P1",
-   "notes": "Area budget aligned with D10 Hơi thở rực per-target cap, still requires playtest",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 0,
-   "area_radius_tiles": 2,
-   "cone_angle_deg": 0,
+   "range_tiles": 2.5,
+   "area_radius_tiles": 0,
+   "cone_angle_deg": 180,
    "target_tie_break": "lowest_position_then_entity_id",
    "windup_seconds": 0.5,
    "commit_seconds": 0.1,
@@ -988,21 +1028,23 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Quét nửa vòng trước mặt, tối đa hai mục tiêu."
   },
   {
    "id": "SKL_022",
    "name_vi": "Vũ điệu móng",
    "kind": "active",
    "effect": "attack",
-   "target": "radius_2_tiles",
-   "max_targets": 3,
+   "target": "enemy_circle_self",
+   "max_targets": 5,
    "values_by_level": [
-    1.51,
-    1.64,
-    1.8,
-    1.96,
-    2.09
+    0.9,
+    0.99,
+    1.08,
+    1.17,
+    1.26
    ],
    "cooldown_seconds_by_level": [
     12,
@@ -1019,10 +1061,10 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_042",
    "feature": "P1",
-   "notes": "Area budget aligned with D10 Hơi thở rực per-target cap, still requires playtest",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
-   "area_radius_tiles": 2,
+   "area_radius_tiles": 1.6,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
    "windup_seconds": 0.5,
@@ -1035,7 +1077,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": true,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "enemy_count_in_area>=3",
+   "description_vi": "Đòn nhiều mục tiêu, hệ số mỗi mục tiêu thấp."
   },
   {
    "id": "SKL_023",
@@ -1045,11 +1089,11 @@
    "target": "lowest_hp_ally",
    "max_targets": 1,
    "values_by_level": [
-    15.52,
-    17.07,
-    18.62,
-    20.18,
-    21.73
+    16,
+    17.6,
+    19.2,
+    20.8,
+    22.4
    ],
    "cooldown_seconds_by_level": [
     20,
@@ -1066,7 +1110,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_043",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 5,
    "area_radius_tiles": 0,
@@ -1082,28 +1126,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_hp_fraction<=0.60",
+   "description_vi": "Khiên khẩn cấp cho đồng đội yếu."
   },
   {
    "id": "SKL_024",
    "name_vi": "Giáp đồng đội",
    "kind": "active",
    "effect": "shield_max_hp_pct",
-   "target": "lowest_hp_ally",
-   "max_targets": 1,
+   "target": "allies_circle_self",
+   "max_targets": 3,
    "values_by_level": [
-    16,
-    17.6,
-    19.2,
-    20.8,
-    22.4
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
    ],
    "cooldown_seconds_by_level": [
-    20,
-    20,
-    20,
-    20,
-    20
+    30,
+    30,
+    30,
+    30,
+    30
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 6,
@@ -1113,10 +1159,10 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_044",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 5,
-   "area_radius_tiles": 0,
+   "range_tiles": 0,
+   "area_radius_tiles": 3,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
    "windup_seconds": 0.5,
@@ -1129,21 +1175,23 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "ally_count_in_area>=2",
+   "description_vi": "Khiên nhỏ cho tối đa 3 đồng đội gần."
   },
   {
    "id": "SKL_025",
    "name_vi": "Chắn đường",
    "kind": "active",
    "effect": "shield_max_hp_pct",
-   "target": "lowest_hp_ally",
+   "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    16.48,
-    18.13,
-    19.78,
-    21.42,
-    23.07
+    16,
+    17.6,
+    19.2,
+    20.8,
+    22.4
    ],
    "cooldown_seconds_by_level": [
     20,
@@ -1160,9 +1208,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_045",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 5,
+   "range_tiles": 0,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -1176,61 +1224,16 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "self_hp_fraction<=0.65",
+   "description_vi": "Khiên bản thân khi đang chịu áp lực."
   },
   {
    "id": "SKL_026",
    "name_vi": "Bảo hộ",
    "kind": "active",
    "effect": "shield_max_hp_pct",
-   "target": "lowest_hp_ally",
-   "max_targets": 1,
-   "values_by_level": [
-    15.52,
-    17.07,
-    18.62,
-    20.18,
-    21.73
-   ],
-   "cooldown_seconds_by_level": [
-    20,
-    20,
-    20,
-    20,
-    20
-   ],
-   "cast_seconds": 0.5,
-   "duration_seconds": 6,
-   "slow_percent": 0,
-   "trigger_chance_percent": 0,
-   "element_requirement": null,
-   "max_level": 5,
-   "learn_scroll_id": "ITM_046",
-   "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
-   "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 5,
-   "area_radius_tiles": 0,
-   "cone_angle_deg": 0,
-   "target_tie_break": "lowest_position_then_entity_id",
-   "windup_seconds": 0.5,
-   "commit_seconds": 0.1,
-   "recovery_seconds": 0.4,
-   "interruptible": true,
-   "friendly_fire": false,
-   "effect_application": "at_commit",
-   "no_target_policy": "do_not_cast",
-   "duration_rule": "fixed_seconds",
-   "cooldown_start": "end_of_cast",
-   "element_component": false,
-   "internal_cooldown_seconds": 0
-  },
-  {
-   "id": "SKL_027",
-   "name_vi": "Phòng tuyến",
-   "kind": "active",
-   "effect": "shield_max_hp_pct",
-   "target": "lowest_hp_ally",
+   "target": "highest_atk_ally",
    "max_targets": 1,
    "values_by_level": [
     16,
@@ -1252,9 +1255,9 @@
    "trigger_chance_percent": 0,
    "element_requirement": null,
    "max_level": 5,
-   "learn_scroll_id": "ITM_047",
+   "learn_scroll_id": "ITM_046",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 5,
    "area_radius_tiles": 0,
@@ -1270,28 +1273,79 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_hp_fraction<=0.8",
+   "description_vi": "Bảo vệ rồng sát thương cao nhất."
+  },
+  {
+   "id": "SKL_027",
+   "name_vi": "Phòng tuyến",
+   "kind": "active",
+   "effect": "shield_max_hp_pct",
+   "target": "frontline_ally_pair",
+   "max_targets": 2,
+   "values_by_level": [
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "cooldown_seconds_by_level": [
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "cast_seconds": 0.5,
+   "duration_seconds": 6,
+   "slow_percent": 0,
+   "trigger_chance_percent": 0,
+   "element_requirement": null,
+   "max_level": 5,
+   "learn_scroll_id": "ITM_047",
+   "feature": "P1",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
+   "source_policy": "fixed_reward_not_random_purchase",
+   "range_tiles": 5,
+   "area_radius_tiles": 0,
+   "cone_angle_deg": 0,
+   "target_tie_break": "lowest_position_then_entity_id",
+   "windup_seconds": 0.5,
+   "commit_seconds": 0.1,
+   "recovery_seconds": 0.4,
+   "interruptible": true,
+   "friendly_fire": false,
+   "effect_application": "at_commit",
+   "no_target_policy": "do_not_cast",
+   "duration_rule": "fixed_seconds",
+   "cooldown_start": "end_of_cast",
+   "element_component": false,
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "eligible_ally_count>=2",
+   "description_vi": "Chia khiên cho hai đồng đội ở tuyến đầu."
   },
   {
    "id": "SKL_028",
    "name_vi": "Vệ sĩ",
    "kind": "active",
    "effect": "shield_max_hp_pct",
-   "target": "lowest_hp_ally",
+   "target": "nearest_other_ally",
    "max_targets": 1,
    "values_by_level": [
-    16.48,
-    18.13,
-    19.78,
-    21.42,
-    23.07
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
    ],
    "cooldown_seconds_by_level": [
-    20,
-    20,
-    20,
-    20,
-    20
+    15,
+    15,
+    15,
+    15,
+    15
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 6,
@@ -1301,9 +1355,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_048",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 5,
+   "range_tiles": 3,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -1317,7 +1371,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_hp_fraction<=0.7",
+   "description_vi": "Khiên hồi nhanh cho đồng đội gần nhất, không tự chọn."
   },
   {
    "id": "SKL_029",
@@ -1327,11 +1383,11 @@
    "target": "lowest_hp_ally",
    "max_targets": 1,
    "values_by_level": [
-    11.64,
-    12.8,
-    13.97,
-    15.13,
-    16.3
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
    ],
    "cooldown_seconds_by_level": [
     20,
@@ -1348,7 +1404,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_049",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 5,
    "area_radius_tiles": 0,
@@ -1364,28 +1420,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_hp_fraction<=0.50",
+   "description_vi": "Hồi phục cứu nguy; không hồi sinh."
   },
   {
    "id": "SKL_030",
    "name_vi": "Hơi thở dịu",
    "kind": "active",
    "effect": "heal_max_hp_pct",
-   "target": "lowest_hp_ally",
-   "max_targets": 1,
+   "target": "allies_circle_self",
+   "max_targets": 3,
    "values_by_level": [
-    12,
-    13.2,
-    14.4,
-    15.6,
-    16.8
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
    ],
    "cooldown_seconds_by_level": [
-    20,
-    20,
-    20,
-    20,
-    20
+    30,
+    30,
+    30,
+    30,
+    30
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -1395,10 +1453,10 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_050",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 5,
-   "area_radius_tiles": 0,
+   "range_tiles": 0,
+   "area_radius_tiles": 3,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
    "windup_seconds": 0.5,
@@ -1411,21 +1469,23 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "injured_ally_count>=2",
+   "description_vi": "Hồi lượng nhỏ cho nhóm đồng đội gần."
   },
   {
    "id": "SKL_031",
    "name_vi": "Hồi sức",
    "kind": "active",
    "effect": "heal_max_hp_pct",
-   "target": "lowest_hp_ally",
+   "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    12.36,
-    13.6,
-    14.83,
-    16.07,
-    17.3
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
    ],
    "cooldown_seconds_by_level": [
     20,
@@ -1442,9 +1502,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_051",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 5,
+   "range_tiles": 0,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -1458,28 +1518,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "self_hp_fraction<=0.55",
+   "description_vi": "Tự hồi khi máu thấp."
   },
   {
    "id": "SKL_032",
    "name_vi": "Chia sẻ sinh lực",
    "kind": "active",
    "effect": "heal_max_hp_pct",
-   "target": "lowest_hp_ally",
+   "target": "lowest_hp_other_ally",
    "max_targets": 1,
    "values_by_level": [
-    11.64,
-    12.8,
-    13.97,
-    15.13,
-    16.3
+    9,
+    9.9,
+    10.8,
+    11.7,
+    12.6
    ],
    "cooldown_seconds_by_level": [
-    20,
-    20,
-    20,
-    20,
-    20
+    15,
+    15,
+    15,
+    15,
+    15
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -1489,9 +1551,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_052",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 5,
+   "range_tiles": 4,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -1505,28 +1567,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_hp_fraction<=0.65",
+   "description_vi": "Hồi nhanh một đồng đội, không tự hồi."
   },
   {
    "id": "SKL_033",
    "name_vi": "Bàn tay lành",
    "kind": "active",
    "effect": "heal_max_hp_pct",
-   "target": "lowest_hp_ally",
+   "target": "highest_missing_hp_ally",
    "max_targets": 1,
    "values_by_level": [
-    12,
-    13.2,
-    14.4,
-    15.6,
-    16.8
+    15,
+    16.5,
+    18,
+    19.5,
+    21
    ],
    "cooldown_seconds_by_level": [
-    20,
-    20,
-    20,
-    20,
-    20
+    25,
+    25,
+    25,
+    25,
+    25
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -1536,7 +1600,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_053",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 5,
    "area_radius_tiles": 0,
@@ -1552,28 +1616,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_hp_fraction<=0.70",
+   "description_vi": "Ưu tiên lượng HP đã mất tuyệt đối cao nhất."
   },
   {
    "id": "SKL_034",
    "name_vi": "Tịnh dưỡng",
    "kind": "active",
    "effect": "heal_max_hp_pct",
-   "target": "lowest_hp_ally",
-   "max_targets": 1,
+   "target": "frontline_ally_pair",
+   "max_targets": 2,
    "values_by_level": [
-    12.36,
-    13.6,
-    14.83,
-    16.07,
-    17.3
+    7.5,
+    8.25,
+    9,
+    9.75,
+    10.5
    ],
    "cooldown_seconds_by_level": [
-    20,
-    20,
-    20,
-    20,
-    20
+    25,
+    25,
+    25,
+    25,
+    25
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -1583,7 +1649,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_054",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 5,
    "area_radius_tiles": 0,
@@ -1599,7 +1665,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "injured_ally_count>=2",
+   "description_vi": "Chia hồi phục cho hai đồng đội tuyến đầu."
   },
   {
    "id": "SKL_035",
@@ -1609,11 +1677,11 @@
    "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    5.82,
-    6.4,
-    6.98,
-    7.57,
-    8.15
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
    ],
    "cooldown_seconds_by_level": [
     0,
@@ -1630,7 +1698,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_055",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -1646,7 +1714,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "while_hp_above_50",
+   "description_vi": "Tăng DEF khi còn trên 50% HP; tắt dưới ngưỡng."
   },
   {
    "id": "SKL_036",
@@ -1677,7 +1747,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_056",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -1693,7 +1763,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "always",
+   "description_vi": "Thêm xác suất né đòn trực tiếp; không né DoT."
   },
   {
    "id": "SKL_037",
@@ -1703,11 +1775,11 @@
    "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    6.18,
-    6.8,
-    7.42,
-    8.03,
-    8.65
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
    ],
    "cooldown_seconds_by_level": [
     0,
@@ -1724,7 +1796,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_057",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -1740,7 +1812,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "always",
+   "description_vi": "Giảm xác suất đánh trượt; không vượt 100% trúng."
   },
   {
    "id": "SKL_038",
@@ -1750,11 +1824,11 @@
    "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    5.82,
-    6.4,
-    6.98,
-    7.57,
-    8.15
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
    ],
    "cooldown_seconds_by_level": [
     0,
@@ -1771,7 +1845,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_058",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -1787,7 +1861,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "always",
+   "description_vi": "Tăng ATK trong trận, không tăng sản lượng."
   },
   {
    "id": "SKL_039",
@@ -1818,7 +1894,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_059",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -1834,105 +1910,13 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "always",
+   "description_vi": "Giảm chu kỳ đòn thường; không giảm hồi chiêu kỹ năng."
   },
   {
    "id": "SKL_040",
    "name_vi": "Kiên cường",
-   "kind": "passive",
-   "effect": "hp_pct",
-   "target": "self",
-   "max_targets": 1,
-   "values_by_level": [
-    6.18,
-    6.8,
-    7.42,
-    8.03,
-    8.65
-   ],
-   "cooldown_seconds_by_level": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
-   "cast_seconds": 0,
-   "duration_seconds": 0,
-   "slow_percent": 0,
-   "trigger_chance_percent": 0,
-   "element_requirement": null,
-   "max_level": 5,
-   "learn_scroll_id": "ITM_060",
-   "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
-   "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 0,
-   "area_radius_tiles": 0,
-   "cone_angle_deg": 0,
-   "target_tie_break": "lowest_position_then_entity_id",
-   "windup_seconds": 0,
-   "commit_seconds": 0,
-   "recovery_seconds": 0,
-   "interruptible": false,
-   "friendly_fire": false,
-   "effect_application": "at_commit",
-   "no_target_policy": "do_not_cast",
-   "duration_rule": "fixed_seconds",
-   "cooldown_start": "end_of_cast",
-   "element_component": false,
-   "internal_cooldown_seconds": 0
-  },
-  {
-   "id": "SKL_041",
-   "name_vi": "Hộ thân",
-   "kind": "passive",
-   "effect": "defense_pct",
-   "target": "self",
-   "max_targets": 1,
-   "values_by_level": [
-    5.82,
-    6.4,
-    6.98,
-    7.57,
-    8.15
-   ],
-   "cooldown_seconds_by_level": [
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
-   "cast_seconds": 0,
-   "duration_seconds": 0,
-   "slow_percent": 0,
-   "trigger_chance_percent": 0,
-   "element_requirement": null,
-   "max_level": 5,
-   "learn_scroll_id": "ITM_061",
-   "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
-   "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 0,
-   "area_radius_tiles": 0,
-   "cone_angle_deg": 0,
-   "target_tie_break": "lowest_position_then_entity_id",
-   "windup_seconds": 0,
-   "commit_seconds": 0,
-   "recovery_seconds": 0,
-   "interruptible": false,
-   "friendly_fire": false,
-   "effect_application": "at_commit",
-   "no_target_policy": "do_not_cast",
-   "duration_rule": "fixed_seconds",
-   "cooldown_start": "end_of_cast",
-   "element_component": false,
-   "internal_cooldown_seconds": 0
-  },
-  {
-   "id": "SKL_042",
-   "name_vi": "Bền bỉ",
    "kind": "passive",
    "effect": "hp_pct",
    "target": "self",
@@ -1957,9 +1941,9 @@
    "trigger_chance_percent": 0,
    "element_requirement": null,
    "max_level": 5,
-   "learn_scroll_id": "ITM_062",
+   "learn_scroll_id": "ITM_060",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -1975,7 +1959,117 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "always",
+   "description_vi": "Tăng HP tối đa tại lúc snapshot trận."
+  },
+  {
+   "id": "SKL_041",
+   "name_vi": "Hộ thân",
+   "kind": "passive",
+   "effect": "defense_pct",
+   "target": "self",
+   "max_targets": 1,
+   "values_by_level": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "cooldown_seconds_by_level": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "cast_seconds": 0,
+   "duration_seconds": 0,
+   "slow_percent": 0,
+   "trigger_chance_percent": 0,
+   "element_requirement": null,
+   "max_level": 5,
+   "learn_scroll_id": "ITM_061",
+   "feature": "P1",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
+   "source_policy": "fixed_reward_not_random_purchase",
+   "range_tiles": 0,
+   "area_radius_tiles": 0,
+   "cone_angle_deg": 0,
+   "target_tie_break": "lowest_position_then_entity_id",
+   "windup_seconds": 0,
+   "commit_seconds": 0,
+   "recovery_seconds": 0,
+   "interruptible": false,
+   "friendly_fire": false,
+   "effect_application": "at_commit",
+   "no_target_policy": "do_not_cast",
+   "duration_rule": "fixed_seconds",
+   "cooldown_start": "end_of_cast",
+   "element_component": false,
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "while_hp_at_or_below_50",
+   "description_vi": "Tăng DEF khi HP còn 50% trở xuống."
+  },
+  {
+   "id": "SKL_042",
+   "name_vi": "Bền bỉ",
+   "kind": "passive",
+   "effect": "hp_pct",
+   "target": "self",
+   "max_targets": 1,
+   "values_by_level": [
+    4,
+    4.4,
+    4.8,
+    5.2,
+    5.6
+   ],
+   "cooldown_seconds_by_level": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "cast_seconds": 0,
+   "duration_seconds": 0,
+   "slow_percent": 0,
+   "trigger_chance_percent": 0,
+   "element_requirement": null,
+   "max_level": 5,
+   "learn_scroll_id": "ITM_062",
+   "feature": "P1",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
+   "source_policy": "fixed_reward_not_random_purchase",
+   "range_tiles": 0,
+   "area_radius_tiles": 0,
+   "cone_angle_deg": 0,
+   "target_tie_break": "lowest_position_then_entity_id",
+   "windup_seconds": 0,
+   "commit_seconds": 0,
+   "recovery_seconds": 0,
+   "interruptible": false,
+   "friendly_fire": false,
+   "effect_application": "at_commit",
+   "no_target_policy": "do_not_cast",
+   "duration_rule": "fixed_seconds",
+   "cooldown_start": "end_of_cast",
+   "element_component": false,
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "always",
+   "description_vi": "HP tối đa +4%; bổ trợ hồi HP ngoài trận +10%, không hồi sinh.",
+   "secondary_effect": {
+    "effect": "out_of_battle_hp_recovery_pct",
+    "values_by_level": [
+     10,
+     11,
+     12,
+     13,
+     14
+    ]
+   }
   },
   {
    "id": "SKL_043",
@@ -1985,11 +2079,11 @@
    "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    4.85,
-    5.33,
-    5.82,
-    6.3,
-    6.79
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
    ],
    "cooldown_seconds_by_level": [
     0,
@@ -2006,7 +2100,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_063",
    "feature": "P2",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -2022,7 +2116,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "gather_node_type_food",
+   "description_vi": "Chỉ tăng tốc thu thập thức ăn trên bản đồ."
   },
   {
    "id": "SKL_044",
@@ -2032,11 +2128,11 @@
    "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    5,
-    5.5,
-    6,
-    6.5,
-    7
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
    ],
    "cooldown_seconds_by_level": [
     0,
@@ -2053,7 +2149,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_064",
    "feature": "P2",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -2069,7 +2165,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "gather_node_type_crystal",
+   "description_vi": "Chỉ tăng tốc khai thác tinh thể."
   },
   {
    "id": "SKL_045",
@@ -2079,11 +2177,11 @@
    "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    5.15,
-    5.67,
-    6.18,
-    6.7,
-    7.21
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
    ],
    "cooldown_seconds_by_level": [
     0,
@@ -2100,7 +2198,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_065",
    "feature": "P2",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -2116,7 +2214,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "cargo_kind_wood",
+   "description_vi": "Tăng sức tải gỗ."
   },
   {
    "id": "SKL_046",
@@ -2126,11 +2226,11 @@
    "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    4.85,
-    5.33,
-    5.82,
-    6.3,
-    6.79
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
    ],
    "cooldown_seconds_by_level": [
     0,
@@ -2147,7 +2247,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_066",
    "feature": "P2",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -2163,7 +2263,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "gather_node_type_stone",
+   "description_vi": "Chỉ tăng tốc khai thác đá."
   },
   {
    "id": "SKL_047",
@@ -2173,11 +2275,11 @@
    "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    5,
-    5.5,
-    6,
-    6.5,
-    7
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
    ],
    "cooldown_seconds_by_level": [
     0,
@@ -2194,7 +2296,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_067",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -2210,7 +2312,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "building_upgrade_only",
+   "description_vi": "Tăng hỗ trợ nâng cấp công trình, không tác dụng khi xây mới."
   },
   {
    "id": "SKL_048",
@@ -2220,11 +2324,11 @@
    "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    5.15,
-    5.67,
-    6.18,
-    6.7,
-    7.21
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
    ],
    "cooldown_seconds_by_level": [
     0,
@@ -2241,7 +2345,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_068",
    "feature": "P2",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -2257,7 +2361,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "cargo_kind_stone",
+   "description_vi": "Tăng sức tải đá."
   },
   {
    "id": "SKL_049",
@@ -2267,11 +2373,11 @@
    "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    4.85,
-    5.33,
-    5.82,
-    6.3,
-    6.79
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
    ],
    "cooldown_seconds_by_level": [
     0,
@@ -2288,7 +2394,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_069",
    "feature": "P2",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -2304,7 +2410,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "gather_node_type_gold",
+   "description_vi": "Chỉ tăng tốc khai thác vàng."
   },
   {
    "id": "SKL_050",
@@ -2314,11 +2422,11 @@
    "target": "self",
    "max_targets": 1,
    "values_by_level": [
-    5,
-    5.5,
-    6,
-    6.5,
-    7
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
    ],
    "cooldown_seconds_by_level": [
     0,
@@ -2335,7 +2443,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_070",
    "feature": "P2",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD1.4 conditional passive proposal; balance/engine support pending",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 0,
    "area_radius_tiles": 0,
@@ -2351,28 +2459,30 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "return_trip_only",
+   "description_vi": "Tăng tốc hành trình trở về, không tăng sức tải."
   },
   {
    "id": "SKL_051",
    "name_vi": "Gầm cảnh cáo",
    "kind": "active",
    "effect": "slow_duration",
-   "target": "enemy_priority",
-   "max_targets": 1,
+   "target": "enemy_cone",
+   "max_targets": 2,
    "values_by_level": [
-    1.94,
-    2.13,
-    2.33,
-    2.52,
-    2.72
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.1
    ],
    "cooldown_seconds_by_level": [
-    10,
-    10,
-    10,
-    10,
-    10
+    15,
+    15,
+    15,
+    15,
+    15
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -2382,11 +2492,11 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_071",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 3,
    "area_radius_tiles": 0,
-   "cone_angle_deg": 0,
+   "cone_angle_deg": 90,
    "target_tie_break": "lowest_position_then_entity_id",
    "windup_seconds": 0.5,
    "commit_seconds": 0.1,
@@ -2398,14 +2508,16 @@
    "duration_rule": "value_by_level",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Làm chậm hai kẻ trước mặt."
   },
   {
    "id": "SKL_052",
    "name_vi": "Đẩy lui",
    "kind": "active",
    "effect": "slow_duration",
-   "target": "enemy_priority",
+   "target": "nearest_enemy",
    "max_targets": 1,
    "values_by_level": [
     2,
@@ -2429,9 +2541,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_072",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 3,
+   "range_tiles": 1.5,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -2445,28 +2557,30 @@
    "duration_rule": "value_by_level",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_in_range",
+   "description_vi": "Cản kẻ sát bên; chỉ giảm tốc, không đẩy vị trí."
   },
   {
    "id": "SKL_053",
    "name_vi": "Cản bước",
    "kind": "active",
    "effect": "slow_duration",
-   "target": "enemy_priority",
+   "target": "fastest_enemy_in_range",
    "max_targets": 1,
    "values_by_level": [
-    2.06,
-    2.27,
-    2.47,
-    2.68,
-    2.88
+    2.4,
+    2.64,
+    2.88,
+    3,
+    3
    ],
    "cooldown_seconds_by_level": [
-    10,
-    10,
-    10,
-    10,
-    10
+    12,
+    12,
+    12,
+    12,
+    12
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -2476,7 +2590,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_073",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 3,
    "area_radius_tiles": 0,
@@ -2492,28 +2606,30 @@
    "duration_rule": "value_by_level",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_in_range",
+   "description_vi": "Ưu tiên kẻ di chuyển nhanh nhất."
   },
   {
    "id": "SKL_054",
    "name_vi": "Gây nhiễu",
    "kind": "active",
    "effect": "slow_duration",
-   "target": "enemy_priority",
+   "target": "highest_atk_enemy_in_range",
    "max_targets": 1,
    "values_by_level": [
-    1.94,
-    2.13,
-    2.33,
-    2.52,
-    2.72
+    3,
+    3,
+    3,
+    3,
+    3
    ],
    "cooldown_seconds_by_level": [
-    10,
-    10,
-    10,
-    10,
-    10
+    15,
+    15,
+    15,
+    15,
+    15
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -2523,9 +2639,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_074",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 3,
+   "range_tiles": 4,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -2539,28 +2655,30 @@
    "duration_rule": "value_by_level",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_in_range",
+   "description_vi": "Giảm tốc di chuyển đối thủ tấn công mạnh nhất."
   },
   {
    "id": "SKL_055",
    "name_vi": "Dồn ép",
    "kind": "active",
    "effect": "slow_duration",
-   "target": "enemy_priority",
-   "max_targets": 1,
+   "target": "enemy_circle_target",
+   "max_targets": 3,
    "values_by_level": [
-    2,
-    2.2,
-    2.4,
-    2.6,
-    2.8
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
    ],
    "cooldown_seconds_by_level": [
-    10,
-    10,
-    10,
-    10,
-    10
+    24,
+    24,
+    24,
+    24,
+    24
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -2570,10 +2688,10 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_075",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 3,
-   "area_radius_tiles": 0,
+   "range_tiles": 4,
+   "area_radius_tiles": 1.25,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
    "windup_seconds": 0.5,
@@ -2586,28 +2704,30 @@
    "duration_rule": "value_by_level",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "enemy_count_in_area>=2",
+   "description_vi": "Làm chậm vùng tại mục tiêu, không gây stun."
   },
   {
    "id": "SKL_056",
    "name_vi": "Mất nhịp",
    "kind": "active",
    "effect": "slow_duration",
-   "target": "enemy_priority",
+   "target": "furthest_enemy_in_range",
    "max_targets": 1,
    "values_by_level": [
-    2.06,
-    2.27,
-    2.47,
-    2.68,
-    2.88
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
    ],
    "cooldown_seconds_by_level": [
-    10,
-    10,
-    10,
-    10,
-    10
+    8,
+    8,
+    8,
+    8,
+    8
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 0,
@@ -2617,9 +2737,9 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_076",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 3,
+   "range_tiles": 3.5,
    "area_radius_tiles": 0,
    "cone_angle_deg": 0,
    "target_tie_break": "lowest_position_then_entity_id",
@@ -2633,61 +2753,16 @@
    "duration_rule": "value_by_level",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_in_range",
+   "description_vi": "Giảm tốc ngắn, hồi nhanh, ưu tiên kẻ xa."
   },
   {
    "id": "SKL_057",
    "name_vi": "Hỗ trợ tiến công",
    "kind": "active",
    "effect": "atk_buff_pct",
-   "target": "lowest_hp_ally",
-   "max_targets": 1,
-   "values_by_level": [
-    9.7,
-    10.67,
-    11.64,
-    12.61,
-    13.58
-   ],
-   "cooldown_seconds_by_level": [
-    18,
-    18,
-    18,
-    18,
-    18
-   ],
-   "cast_seconds": 0.5,
-   "duration_seconds": 5,
-   "slow_percent": 0,
-   "trigger_chance_percent": 0,
-   "element_requirement": null,
-   "max_level": 5,
-   "learn_scroll_id": "ITM_077",
-   "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
-   "source_policy": "fixed_reward_not_random_purchase",
-   "range_tiles": 5,
-   "area_radius_tiles": 0,
-   "cone_angle_deg": 0,
-   "target_tie_break": "lowest_position_then_entity_id",
-   "windup_seconds": 0.5,
-   "commit_seconds": 0.1,
-   "recovery_seconds": 0.4,
-   "interruptible": true,
-   "friendly_fire": false,
-   "effect_application": "at_commit",
-   "no_target_policy": "do_not_cast",
-   "duration_rule": "fixed_seconds",
-   "cooldown_start": "end_of_cast",
-   "element_component": false,
-   "internal_cooldown_seconds": 0
-  },
-  {
-   "id": "SKL_058",
-   "name_vi": "Thủ thế tập thể",
-   "kind": "active",
-   "effect": "def_buff_pct",
-   "target": "lowest_hp_ally",
+   "target": "highest_atk_ally",
    "max_targets": 1,
    "values_by_level": [
     10,
@@ -2709,9 +2784,9 @@
    "trigger_chance_percent": 0,
    "element_requirement": null,
    "max_level": 5,
-   "learn_scroll_id": "ITM_078",
+   "learn_scroll_id": "ITM_077",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 5,
    "area_radius_tiles": 0,
@@ -2727,28 +2802,79 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_alive",
+   "description_vi": "Tăng ATK cho đồng đội gây sát thương chính."
+  },
+  {
+   "id": "SKL_058",
+   "name_vi": "Thủ thế tập thể",
+   "kind": "active",
+   "effect": "def_buff_pct",
+   "target": "allies_circle_self",
+   "max_targets": 3,
+   "values_by_level": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "cooldown_seconds_by_level": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "cast_seconds": 0.5,
+   "duration_seconds": 5,
+   "slow_percent": 0,
+   "trigger_chance_percent": 0,
+   "element_requirement": null,
+   "max_level": 5,
+   "learn_scroll_id": "ITM_078",
+   "feature": "P1",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
+   "source_policy": "fixed_reward_not_random_purchase",
+   "range_tiles": 0,
+   "area_radius_tiles": 3,
+   "cone_angle_deg": 0,
+   "target_tie_break": "lowest_position_then_entity_id",
+   "windup_seconds": 0.5,
+   "commit_seconds": 0.1,
+   "recovery_seconds": 0.4,
+   "interruptible": true,
+   "friendly_fire": false,
+   "effect_application": "at_commit",
+   "no_target_policy": "do_not_cast",
+   "duration_rule": "fixed_seconds",
+   "cooldown_start": "end_of_cast",
+   "element_component": false,
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "ally_count_in_area>=2",
+   "description_vi": "Tăng DEF nhóm gần."
   },
   {
    "id": "SKL_059",
    "name_vi": "Khích lệ",
    "kind": "active",
    "effect": "atk_buff_pct",
-   "target": "lowest_hp_ally",
-   "max_targets": 1,
+   "target": "frontline_ally_pair",
+   "max_targets": 2,
    "values_by_level": [
-    10.3,
-    11.33,
-    12.36,
-    13.39,
-    14.42
+    7,
+    7.7,
+    8.4,
+    9.1,
+    9.8
    ],
    "cooldown_seconds_by_level": [
-    18,
-    18,
-    18,
-    18,
-    18
+    25,
+    25,
+    25,
+    25,
+    25
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 5,
@@ -2758,7 +2884,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_079",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 5,
    "area_radius_tiles": 0,
@@ -2774,7 +2900,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "eligible_ally_count>=2",
+   "description_vi": "Tăng ATK hai đồng đội tuyến đầu."
   },
   {
    "id": "SKL_060",
@@ -2784,18 +2912,18 @@
    "target": "lowest_hp_ally",
    "max_targets": 1,
    "values_by_level": [
-    9.7,
-    10.67,
-    11.64,
-    12.61,
-    13.58
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
    ],
    "cooldown_seconds_by_level": [
-    18,
-    18,
-    18,
-    18,
-    18
+    22,
+    22,
+    22,
+    22,
+    22
    ],
    "cast_seconds": 0.5,
    "duration_seconds": 5,
@@ -2805,7 +2933,7 @@
    "max_level": 5,
    "learn_scroll_id": "ITM_080",
    "feature": "P1",
-   "notes": "proposed value; group budget needs combat test",
+   "notes": "GCD 1.4 authored tactical baseline; combat playtest required",
    "source_policy": "fixed_reward_not_random_purchase",
    "range_tiles": 5,
    "area_radius_tiles": 0,
@@ -2821,7 +2949,9 @@
    "duration_rule": "fixed_seconds",
    "cooldown_start": "end_of_cast",
    "element_component": false,
-   "internal_cooldown_seconds": 0
+   "internal_cooldown_seconds": 0,
+   "activation_guard": "target_hp_fraction<=0.6",
+   "description_vi": "Tăng DEF khi đồng đội bị đe dọa."
   }
  ]
 }

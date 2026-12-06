@@ -7,30 +7,33 @@
    "id": "ENM_001",
    "name_vi": "Bọ vỏ cứng",
    "boss": false,
-   "element": "fire",
+   "element": "earth",
    "base_stats": {
-    "hp": 210,
-    "atk": 22,
-    "def": 12,
-    "speed": 9
+    "hp": 340,
+    "atk": 17,
+    "def": 35,
+    "speed": 7
    },
    "skill_ids": [
-    "SKL_009"
+    "SKL_002"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.5,
    "asset_key": "enemy/ENM_001",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 2,
+    "interval_seconds": 2.5,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "tank",
+   "behavior_description_vi": "Giáp dày, sát thương thấp; dạy chọn mục tiêu và hồi máu."
   },
   {
    "id": "ENM_002",
@@ -38,28 +41,31 @@
    "boss": false,
    "element": "wood",
    "base_stats": {
-    "hp": 225,
-    "atk": 25,
+    "hp": 210,
+    "atk": 29,
     "def": 15,
-    "speed": 10
+    "speed": 13
    },
    "skill_ids": [
     "SKL_010"
    ],
-   "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "ai_target": "lowest_hp",
+   "attack_interval_seconds": 2.2,
    "asset_key": "enemy/ENM_002",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.7,
+    "interval_seconds": 2.2,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "skirmisher",
+   "behavior_description_vi": "Tấn công kẻ yếu nhất, phòng thủ thấp."
   },
   {
    "id": "ENM_003",
@@ -67,376 +73,415 @@
    "boss": false,
    "element": "earth",
    "base_stats": {
-    "hp": 240,
-    "atk": 28,
-    "def": 18,
-    "speed": 11
+    "hp": 180,
+    "atk": 32,
+    "def": 10,
+    "speed": 15
    },
    "skill_ids": [
-    "SKL_011"
+    "SKL_014"
    ],
-   "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "ai_target": "lowest_hp",
+   "attack_interval_seconds": 1.8,
    "asset_key": "enemy/ENM_003",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.3,
+    "interval_seconds": 1.8,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "striker",
+   "behavior_description_vi": "Tốc độ cao, HP thấp."
   },
   {
    "id": "ENM_004",
    "name_vi": "Cua cát",
    "boss": false,
-   "element": "lightning",
+   "element": "earth",
    "base_stats": {
-    "hp": 255,
-    "atk": 31,
-    "def": 21,
-    "speed": 12
+    "hp": 410,
+    "atk": 19,
+    "def": 40,
+    "speed": 7
    },
    "skill_ids": [
-    "SKL_012"
+    "SKL_025"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.5,
    "asset_key": "enemy/ENM_004",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 2,
+    "interval_seconds": 2.5,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "tank",
+   "behavior_description_vi": "Chặn tuyến đầu và tự tạo khiên."
   },
   {
    "id": "ENM_005",
    "name_vi": "Rắn gai",
    "boss": false,
-   "element": "water",
+   "element": "wood",
    "base_stats": {
-    "hp": 270,
-    "atk": 34,
-    "def": 24,
-    "speed": 9
+    "hp": 235,
+    "atk": 31,
+    "def": 15,
+    "speed": 13
    },
    "skill_ids": [
-    "SKL_013"
+    "SKL_053"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.2,
    "asset_key": "enemy/ENM_005",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.7,
+    "interval_seconds": 2.2,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "controller",
+   "behavior_description_vi": "Làm chậm rồng nhanh nhất."
   },
   {
    "id": "ENM_006",
    "name_vi": "Diều gió",
    "boss": false,
-   "element": "ice",
+   "element": "wind",
    "base_stats": {
-    "hp": 210,
-    "atk": 22,
+    "hp": 195,
+    "atk": 30,
     "def": 12,
-    "speed": 10
+    "speed": 16
    },
    "skill_ids": [
     "SKL_014"
    ],
-   "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "ai_target": "highest_atk",
+   "attack_interval_seconds": 1.8,
    "asset_key": "enemy/ENM_006",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.3,
+    "interval_seconds": 1.8,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "striker",
+   "behavior_description_vi": "Ưu tiên tấn công nguồn sát thương."
   },
   {
    "id": "ENM_007",
    "name_vi": "Golem nhỏ",
    "boss": false,
-   "element": "wind",
+   "element": "earth",
    "base_stats": {
-    "hp": 225,
-    "atk": 25,
-    "def": 15,
-    "speed": 11
+    "hp": 460,
+    "atk": 20,
+    "def": 42,
+    "speed": 6
    },
    "skill_ids": [
-    "SKL_015"
+    "SKL_002"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.5,
    "asset_key": "enemy/ENM_007",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 2,
+    "interval_seconds": 2.5,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "tank",
+   "behavior_description_vi": "HP và DEF cao, nhịp đánh chậm."
   },
   {
    "id": "ENM_008",
    "name_vi": "Nhện hang",
    "boss": false,
-   "element": "light",
+   "element": "dark",
    "base_stats": {
-    "hp": 240,
-    "atk": 28,
-    "def": 18,
+    "hp": 225,
+    "atk": 26,
+    "def": 16,
     "speed": 12
    },
    "skill_ids": [
-    "SKL_016"
+    "SKL_051"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.2,
    "asset_key": "enemy/ENM_008",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.7,
+    "interval_seconds": 2.2,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "controller",
+   "behavior_description_vi": "Khống chế nhóm đứng gần."
   },
   {
    "id": "ENM_009",
    "name_vi": "Thằn lằn lửa",
    "boss": false,
-   "element": "dark",
+   "element": "fire",
    "base_stats": {
-    "hp": 255,
-    "atk": 31,
-    "def": 21,
-    "speed": 9
+    "hp": 250,
+    "atk": 36,
+    "def": 14,
+    "speed": 12
    },
    "skill_ids": [
     "SKL_009"
    ],
-   "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "ai_target": "lowest_hp",
+   "attack_interval_seconds": 1.8,
    "asset_key": "enemy/ENM_009",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.3,
+    "interval_seconds": 1.8,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "striker",
+   "behavior_description_vi": "Kết liễu mục tiêu còn ít HP."
   },
   {
    "id": "ENM_010",
    "name_vi": "Hồn sương",
    "boss": false,
-   "element": "fire",
+   "element": "ice",
    "base_stats": {
-    "hp": 270,
-    "atk": 34,
-    "def": 24,
-    "speed": 10
+    "hp": 200,
+    "atk": 23,
+    "def": 12,
+    "speed": 13
    },
    "skill_ids": [
-    "SKL_010"
+    "SKL_054"
    ],
-   "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "ai_target": "highest_atk",
+   "attack_interval_seconds": 2.2,
    "asset_key": "enemy/ENM_010",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.7,
+    "interval_seconds": 2.2,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "controller",
+   "behavior_description_vi": "Giảm tốc kẻ mạnh."
   },
   {
    "id": "ENM_011",
    "name_vi": "Cá sấu bùn",
    "boss": false,
-   "element": "wood",
+   "element": "water",
    "base_stats": {
-    "hp": 210,
-    "atk": 22,
-    "def": 12,
-    "speed": 11
+    "hp": 375,
+    "atk": 30,
+    "def": 30,
+    "speed": 8
    },
    "skill_ids": [
-    "SKL_011"
+    "SKL_025"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.5,
    "asset_key": "enemy/ENM_011",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 2,
+    "interval_seconds": 2.5,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "tank",
+   "behavior_description_vi": "Khiên khi máu thấp."
   },
   {
    "id": "ENM_012",
    "name_vi": "Bọ điện",
    "boss": false,
-   "element": "earth",
+   "element": "lightning",
    "base_stats": {
-    "hp": 225,
-    "atk": 25,
+    "hp": 215,
+    "atk": 34,
     "def": 15,
-    "speed": 12
+    "speed": 16
    },
    "skill_ids": [
-    "SKL_012"
+    "SKL_010"
    ],
-   "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "ai_target": "lowest_hp",
+   "attack_interval_seconds": 1.8,
    "asset_key": "enemy/ENM_012",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.3,
+    "interval_seconds": 1.8,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "striker",
+   "behavior_description_vi": "Nhịp đánh ngắn."
   },
   {
    "id": "ENM_013",
    "name_vi": "Hộ vệ đá",
    "boss": false,
-   "element": "lightning",
+   "element": "earth",
    "base_stats": {
-    "hp": 240,
-    "atk": 28,
-    "def": 18,
-    "speed": 9
+    "hp": 480,
+    "atk": 24,
+    "def": 45,
+    "speed": 6
    },
    "skill_ids": [
-    "SKL_013"
+    "SKL_027"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.5,
    "asset_key": "enemy/ENM_013",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 2,
+    "interval_seconds": 2.5,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "tank",
+   "behavior_description_vi": "Bảo vệ đồng đội tuyến đầu."
   },
   {
    "id": "ENM_014",
    "name_vi": "Cú băng",
    "boss": false,
-   "element": "water",
+   "element": "ice",
    "base_stats": {
-    "hp": 255,
-    "atk": 31,
-    "def": 21,
-    "speed": 10
+    "hp": 220,
+    "atk": 27,
+    "def": 15,
+    "speed": 14
    },
    "skill_ids": [
-    "SKL_014"
+    "SKL_055"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.2,
    "asset_key": "enemy/ENM_014",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.7,
+    "interval_seconds": 2.2,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "controller",
+   "behavior_description_vi": "Khống chế khu vực."
   },
   {
    "id": "ENM_015",
    "name_vi": "Bóng đêm",
    "boss": false,
-   "element": "ice",
+   "element": "dark",
    "base_stats": {
-    "hp": 270,
-    "atk": 34,
-    "def": 24,
-    "speed": 11
+    "hp": 240,
+    "atk": 39,
+    "def": 14,
+    "speed": 12
    },
    "skill_ids": [
-    "SKL_015"
+    "SKL_012"
    ],
-   "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "ai_target": "lowest_hp",
+   "attack_interval_seconds": 1.8,
    "asset_key": "enemy/ENM_015",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.3,
+    "interval_seconds": 1.8,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "striker",
+   "behavior_description_vi": "Ưu tiên phòng thủ thấp."
   },
   {
    "id": "ENM_016",
@@ -444,28 +489,31 @@
    "boss": false,
    "element": "wind",
    "base_stats": {
-    "hp": 210,
-    "atk": 22,
-    "def": 12,
-    "speed": 12
+    "hp": 255,
+    "atk": 31,
+    "def": 20,
+    "speed": 15
    },
    "skill_ids": [
-    "SKL_016"
+    "SKL_057"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.2,
    "asset_key": "enemy/ENM_016",
    "basic_attack": {
-    "range_tiles": 1.5,
+    "range_tiles": 3,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.7,
+    "interval_seconds": 2.2,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "support",
+   "behavior_description_vi": "Tăng ATK đồng đội."
   },
   {
    "id": "ENM_017",
@@ -473,115 +521,127 @@
    "boss": false,
    "element": "light",
    "base_stats": {
-    "hp": 225,
-    "atk": 25,
-    "def": 15,
+    "hp": 360,
+    "atk": 24,
+    "def": 30,
     "speed": 9
    },
    "skill_ids": [
-    "SKL_009"
+    "SKL_033"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.2,
    "asset_key": "enemy/ENM_017",
    "basic_attack": {
-    "range_tiles": 1.5,
+    "range_tiles": 3,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.7,
+    "interval_seconds": 2.2,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "support",
+   "behavior_description_vi": "Hồi mục tiêu mất nhiều HP."
   },
   {
    "id": "ENM_018",
    "name_vi": "Kỳ nhông sét",
    "boss": false,
-   "element": "dark",
+   "element": "lightning",
    "base_stats": {
-    "hp": 240,
-    "atk": 28,
-    "def": 18,
-    "speed": 10
+    "hp": 255,
+    "atk": 40,
+    "def": 16,
+    "speed": 14
    },
    "skill_ids": [
-    "SKL_010"
+    "SKL_013"
    ],
-   "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "ai_target": "highest_atk",
+   "attack_interval_seconds": 1.8,
    "asset_key": "enemy/ENM_018",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.3,
+    "interval_seconds": 1.8,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "striker",
+   "behavior_description_vi": "Tấn công nặng, hồi chậm."
   },
   {
    "id": "ENM_019",
    "name_vi": "Hộ vệ cổ",
    "boss": false,
-   "element": "fire",
+   "element": "earth",
    "base_stats": {
-    "hp": 255,
-    "atk": 31,
-    "def": 21,
-    "speed": 11
+    "hp": 530,
+    "atk": 27,
+    "def": 48,
+    "speed": 7
    },
    "skill_ids": [
-    "SKL_011"
+    "SKL_024"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.5,
    "asset_key": "enemy/ENM_019",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 2,
+    "interval_seconds": 2.5,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "tank",
+   "behavior_description_vi": "Khiên nhóm, chống AoE."
   },
   {
    "id": "ENM_020",
    "name_vi": "Quái thú vực",
    "boss": false,
-   "element": "wood",
+   "element": "dark",
    "base_stats": {
-    "hp": 270,
-    "atk": 34,
-    "def": 24,
-    "speed": 12
+    "hp": 320,
+    "atk": 44,
+    "def": 20,
+    "speed": 11
    },
    "skill_ids": [
-    "SKL_012"
+    "SKL_016"
    ],
-   "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "ai_target": "lowest_hp",
+   "attack_interval_seconds": 1.8,
    "asset_key": "enemy/ENM_020",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.3,
+    "interval_seconds": 1.8,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "striker",
+   "behavior_description_vi": "Đòn nặng vào mục tiêu nhiều HP."
   },
   {
    "id": "ENM_021",
@@ -589,57 +649,65 @@
    "boss": true,
    "element": "earth",
    "base_stats": {
-    "hp": 760,
-    "atk": 45,
-    "def": 30,
-    "speed": 8
+    "hp": 1050,
+    "atk": 34,
+    "def": 38,
+    "speed": 7
    },
    "skill_ids": [
-    "SKL_003"
+    "SKL_017",
+    "SKL_025"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.2,
    "asset_key": "enemy/ENM_021",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.7,
+    "interval_seconds": 2.2,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "boss",
+   "behavior_description_vi": "Khiên một lần khi còn 60% HP, sau đó sóng xung kích."
   },
   {
    "id": "ENM_022",
    "name_vi": "Golem Cổ",
    "boss": true,
-   "element": "lightning",
+   "element": "earth",
    "base_stats": {
-    "hp": 760,
-    "atk": 45,
-    "def": 30,
-    "speed": 8
+    "hp": 1380,
+    "atk": 39,
+    "def": 54,
+    "speed": 6
    },
    "skill_ids": [
-    "SKL_003"
+    "SKL_018",
+    "SKL_027"
    ],
    "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "attack_interval_seconds": 2.2,
    "asset_key": "enemy/ENM_022",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.7,
+    "interval_seconds": 2.2,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "boss",
+   "behavior_description_vi": "Phòng thủ cao, chuyển pha tăng ATK thay vì miễn nhiễm."
   },
   {
    "id": "ENM_023",
@@ -647,86 +715,99 @@
    "boss": true,
    "element": "water",
    "base_stats": {
-    "hp": 760,
-    "atk": 45,
-    "def": 30,
-    "speed": 8
+    "hp": 1260,
+    "atk": 46,
+    "def": 32,
+    "speed": 10
    },
    "skill_ids": [
-    "SKL_003"
+    "SKL_020",
+    "SKL_030"
    ],
-   "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "ai_target": "lowest_hp",
+   "attack_interval_seconds": 2.2,
    "asset_key": "enemy/ENM_023",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.7,
+    "interval_seconds": 2.2,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "boss",
+   "behavior_description_vi": "Đòn vùng và hồi nhóm; hồi có giới hạn."
   },
   {
    "id": "ENM_024",
    "name_vi": "Bóng Núi",
    "boss": true,
-   "element": "ice",
+   "element": "wind",
    "base_stats": {
-    "hp": 760,
-    "atk": 45,
-    "def": 30,
-    "speed": 8
+    "hp": 1180,
+    "atk": 57,
+    "def": 28,
+    "speed": 14
    },
    "skill_ids": [
-    "SKL_003"
+    "SKL_019",
+    "SKL_055"
    ],
-   "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "ai_target": "highest_atk",
+   "attack_interval_seconds": 2.2,
    "asset_key": "enemy/ENM_024",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.7,
+    "interval_seconds": 2.2,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "boss",
+   "behavior_description_vi": "Đòn hình quạt, khống chế vùng."
   },
   {
    "id": "ENM_025",
    "name_vi": "Hộ Thần Đảo",
    "boss": true,
-   "element": "wind",
+   "element": "light",
    "base_stats": {
-    "hp": 760,
-    "atk": 45,
-    "def": 30,
-    "speed": 8
+    "hp": 1750,
+    "atk": 60,
+    "def": 48,
+    "speed": 9
    },
    "skill_ids": [
-    "SKL_003"
+    "SKL_022",
+    "SKL_024",
+    "SKL_057"
    ],
-   "ai_target": "nearest",
-   "attack_interval_seconds": 2,
+   "ai_target": "highest_atk",
+   "attack_interval_seconds": 2.2,
    "asset_key": "enemy/ENM_025",
    "basic_attack": {
     "range_tiles": 1.5,
     "damage_coefficient": 1,
     "windup_seconds": 0.4,
-    "recovery_seconds": 1.5,
-    "interval_seconds": 2
+    "recovery_seconds": 1.7,
+    "interval_seconds": 2.2,
+    "commit_seconds": 0.1
    },
    "level_scaling_per_level": 0.04,
    "element_affinity": 80,
    "drops_items_directly": false,
-   "target_tie_break": "nearest_then_position_then_entity_id"
+   "target_tie_break": "nearest_then_position_then_entity_id",
+   "role": "boss",
+   "behavior_description_vi": "Khiên nhóm, nhiều mục tiêu, khích lệ đồng đội."
   }
  ]
 }

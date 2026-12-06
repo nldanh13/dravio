@@ -48,7 +48,11 @@
    "skill_effect_specs": 60,
    "dragon_xp_levels": 64,
    "leader_xp_levels": 50,
-   "gear_upgrade_paths": 46
+   "gear_upgrade_paths": 46,
+   "enemy_profiles": 25,
+   "boss_profiles": 5,
+   "local_challenge_regions": 5,
+   "progress_event_rules": 12
   },
   "hq_base_timer_days": 180.91666666666666,
   "economy_sensitivity": [
@@ -2339,6 +2343,53 @@
      }
     ]
    }
+  },
+  "content_depth_1_4": {
+   "checks": [
+    {
+     "name": "60 skill descriptions and guards",
+     "pass": true
+    },
+    {
+     "name": "all skill specs synchronized",
+     "pass": true
+    },
+    {
+     "name": "all enemy skill IDs exist",
+     "pass": true
+    },
+    {
+     "name": "25 distinct enemy stat profiles",
+     "pass": true
+    },
+    {
+     "name": "5 distinct boss phase profiles",
+     "pass": true
+    },
+    {
+     "name": "20 stages and location names match",
+     "pass": true
+    },
+    {
+     "name": "all quests and achievements have typed event IDs",
+     "pass": true
+    },
+    {
+     "name": "100 quests and 50 achievement entitlement keys unique",
+     "pass": true
+    },
+    {
+     "name": "all tutorial steps structured",
+     "pass": true
+    }
+   ],
+   "status": "design_baseline_only",
+   "limitations": [
+    "Skill and enemy authored variants need combat engine and balance verification.",
+    "Tutorial structured actions are design labels, not implemented endpoints.",
+    "Quest thresholds retained; event semantics revised, especially complete level rather than half-step, requires economy review.",
+    "World map P2 not completed; local regions only."
+   ]
   }
  }
 }

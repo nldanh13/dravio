@@ -5,7 +5,7 @@
  "data": [
   {
    "id": "QST_001",
-   "name_vi": "Khám phá loài Rồng Gió",
+   "name_vi": "Trứng mới — Rồng Gió",
    "trigger": "hq_level",
    "threshold": 2,
    "reward": {
@@ -14,11 +14,28 @@
     "leader_xp": 50
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Nâng nhà chính lên cấp 2 để nhận một trứng Rồng Gió.",
+   "progress_event_id": "hq_level",
+   "progress_mode": "max_value",
+   "previous_milestone_id": null,
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_001",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_002",
-   "name_vi": "Khám phá loài Rồng Tuyết",
+   "name_vi": "Trứng mới — Rồng Tuyết",
    "trigger": "hq_level",
    "threshold": 3,
    "reward": {
@@ -27,11 +44,28 @@
     "leader_xp": 50
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Nâng nhà chính lên cấp 3 để nhận một trứng Rồng Tuyết.",
+   "progress_event_id": "hq_level",
+   "progress_mode": "max_value",
+   "previous_milestone_id": "QST_001",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_002",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_003",
-   "name_vi": "Khám phá loài Rồng Chớp",
+   "name_vi": "Trứng mới — Rồng Chớp",
    "trigger": "hq_level",
    "threshold": 4,
    "reward": {
@@ -40,11 +74,28 @@
     "leader_xp": 50
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Nâng nhà chính lên cấp 4 để nhận một trứng Rồng Chớp.",
+   "progress_event_id": "hq_level",
+   "progress_mode": "max_value",
+   "previous_milestone_id": "QST_002",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_003",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_004",
-   "name_vi": "Khám phá loài Rồng Nắng",
+   "name_vi": "Trứng mới — Rồng Nắng",
    "trigger": "hq_level",
    "threshold": 5,
    "reward": {
@@ -53,11 +104,28 @@
     "leader_xp": 50
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Nâng nhà chính lên cấp 5 để nhận một trứng Rồng Nắng.",
+   "progress_event_id": "hq_level",
+   "progress_mode": "max_value",
+   "previous_milestone_id": "QST_003",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_004",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_005",
-   "name_vi": "Khám phá loài Rồng Sương",
+   "name_vi": "Trứng mới — Rồng Sương",
    "trigger": "hq_level",
    "threshold": 6,
    "reward": {
@@ -66,11 +134,28 @@
     "leader_xp": 50
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Nâng nhà chính lên cấp 6 để nhận một trứng Rồng Sương.",
+   "progress_event_id": "hq_level",
+   "progress_mode": "max_value",
+   "previous_milestone_id": "QST_004",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_005",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_006",
-   "name_vi": "Khám phá loài Rồng Nước",
+   "name_vi": "Trứng mới — Rồng Nước",
    "trigger": "hq_level",
    "threshold": 7,
    "reward": {
@@ -79,11 +164,28 @@
     "leader_xp": 50
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Nâng nhà chính lên cấp 7 để nhận một trứng Rồng Nước.",
+   "progress_event_id": "hq_level",
+   "progress_mode": "max_value",
+   "previous_milestone_id": "QST_005",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_006",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_007",
-   "name_vi": "Khám phá loài Rồng San Hô",
+   "name_vi": "Trứng mới — Rồng San Hô",
    "trigger": "hq_level",
    "threshold": 8,
    "reward": {
@@ -92,11 +194,28 @@
     "leader_xp": 50
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Nâng nhà chính lên cấp 8 để nhận một trứng Rồng San Hô.",
+   "progress_event_id": "hq_level",
+   "progress_mode": "max_value",
+   "previous_milestone_id": "QST_006",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_007",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_008",
-   "name_vi": "Khám phá loài Rồng Sóng",
+   "name_vi": "Trứng mới — Rồng Sóng",
    "trigger": "hq_level",
    "threshold": 9,
    "reward": {
@@ -105,11 +224,28 @@
     "leader_xp": 50
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Nâng nhà chính lên cấp 9 để nhận một trứng Rồng Sóng.",
+   "progress_event_id": "hq_level",
+   "progress_mode": "max_value",
+   "previous_milestone_id": "QST_007",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_008",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_009",
-   "name_vi": "Khám phá loài Rồng Hàn Hải",
+   "name_vi": "Trứng mới — Rồng Hàn Hải",
    "trigger": "hq_level",
    "threshold": 10,
    "reward": {
@@ -118,11 +254,28 @@
     "leader_xp": 50
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Nâng nhà chính lên cấp 10 để nhận một trứng Rồng Hàn Hải.",
+   "progress_event_id": "hq_level",
+   "progress_mode": "max_value",
+   "previous_milestone_id": "QST_008",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_009",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_010",
-   "name_vi": "Khám phá loài Rồng Vực Sâu",
+   "name_vi": "Trứng mới — Rồng Vực Sâu",
    "trigger": "hq_level",
    "threshold": 11,
    "reward": {
@@ -131,11 +284,28 @@
     "leader_xp": 50
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Nâng nhà chính lên cấp 11 để nhận một trứng Rồng Vực Sâu.",
+   "progress_event_id": "hq_level",
+   "progress_mode": "max_value",
+   "previous_milestone_id": "QST_009",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_010",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_011",
-   "name_vi": "Thu vàng 1",
+   "name_vi": "Kho vàng — Khởi đầu",
    "trigger": "collect_gold",
    "threshold": 100,
    "reward": {
@@ -144,11 +314,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu vàng tổng cộng 100 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_gold",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": null,
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_011",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_012",
-   "name_vi": "Thu vàng 2",
+   "name_vi": "Kho vàng — Làm quen",
    "trigger": "collect_gold",
    "threshold": 200,
    "reward": {
@@ -157,11 +344,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu vàng tổng cộng 200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_gold",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_011",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_012",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_013",
-   "name_vi": "Thu vàng 3",
+   "name_vi": "Kho vàng — Vững bước",
    "trigger": "collect_gold",
    "threshold": 400,
    "reward": {
@@ -175,11 +379,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu vàng tổng cộng 400 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_gold",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_012",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_013",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_014",
-   "name_vi": "Thu vàng 4",
+   "name_vi": "Kho vàng — Gom góp",
    "trigger": "collect_gold",
    "threshold": 800,
    "reward": {
@@ -188,11 +409,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu vàng tổng cộng 800 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_gold",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_013",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_014",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_015",
-   "name_vi": "Thu vàng 5",
+   "name_vi": "Kho vàng — Mở rộng",
    "trigger": "collect_gold",
    "threshold": 1600,
    "reward": {
@@ -201,11 +439,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu vàng tổng cộng 1.600 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_gold",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_014",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_015",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_016",
-   "name_vi": "Thu vàng 6",
+   "name_vi": "Kho vàng — Chăm chỉ",
    "trigger": "collect_gold",
    "threshold": 3200,
    "reward": {
@@ -219,11 +474,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu vàng tổng cộng 3.200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_gold",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_015",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_016",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_017",
-   "name_vi": "Thu vàng 7",
+   "name_vi": "Kho vàng — Thành thạo",
    "trigger": "collect_gold",
    "threshold": 6400,
    "reward": {
@@ -232,11 +504,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu vàng tổng cộng 6.400 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_gold",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_016",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_017",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_018",
-   "name_vi": "Thu vàng 8",
+   "name_vi": "Kho vàng — Bền bỉ",
    "trigger": "collect_gold",
    "threshold": 12800,
    "reward": {
@@ -245,11 +534,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu vàng tổng cộng 12.800 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_gold",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_017",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_018",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_019",
-   "name_vi": "Thu vàng 9",
+   "name_vi": "Kho vàng — Chuyên nghiệp",
    "trigger": "collect_gold",
    "threshold": 25600,
    "reward": {
@@ -263,11 +569,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu vàng tổng cộng 25.600 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_gold",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_018",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_019",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_020",
-   "name_vi": "Thu vàng 10",
+   "name_vi": "Kho vàng — Bậc thầy",
    "trigger": "collect_gold",
    "threshold": 51200,
    "reward": {
@@ -276,11 +599,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu vàng tổng cộng 51.200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_gold",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_019",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_020",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_021",
-   "name_vi": "Thu thức ăn 1",
+   "name_vi": "Mùa thu hoạch — Khởi đầu",
    "trigger": "collect_food",
    "threshold": 100,
    "reward": {
@@ -289,11 +629,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu thức ăn tổng cộng 100 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": null,
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_021",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_022",
-   "name_vi": "Thu thức ăn 2",
+   "name_vi": "Mùa thu hoạch — Làm quen",
    "trigger": "collect_food",
    "threshold": 200,
    "reward": {
@@ -302,11 +659,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu thức ăn tổng cộng 200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_021",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_022",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_023",
-   "name_vi": "Thu thức ăn 3",
+   "name_vi": "Mùa thu hoạch — Vững bước",
    "trigger": "collect_food",
    "threshold": 400,
    "reward": {
@@ -320,11 +694,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu thức ăn tổng cộng 400 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_022",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_023",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_024",
-   "name_vi": "Thu thức ăn 4",
+   "name_vi": "Mùa thu hoạch — Gom góp",
    "trigger": "collect_food",
    "threshold": 800,
    "reward": {
@@ -333,11 +724,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu thức ăn tổng cộng 800 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_023",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_024",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_025",
-   "name_vi": "Thu thức ăn 5",
+   "name_vi": "Mùa thu hoạch — Mở rộng",
    "trigger": "collect_food",
    "threshold": 1600,
    "reward": {
@@ -346,11 +754,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu thức ăn tổng cộng 1.600 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_024",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_025",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_026",
-   "name_vi": "Thu thức ăn 6",
+   "name_vi": "Mùa thu hoạch — Chăm chỉ",
    "trigger": "collect_food",
    "threshold": 3200,
    "reward": {
@@ -364,11 +789,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu thức ăn tổng cộng 3.200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_025",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_026",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_027",
-   "name_vi": "Thu thức ăn 7",
+   "name_vi": "Mùa thu hoạch — Thành thạo",
    "trigger": "collect_food",
    "threshold": 6400,
    "reward": {
@@ -377,11 +819,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu thức ăn tổng cộng 6.400 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_026",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_027",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_028",
-   "name_vi": "Thu thức ăn 8",
+   "name_vi": "Mùa thu hoạch — Bền bỉ",
    "trigger": "collect_food",
    "threshold": 12800,
    "reward": {
@@ -390,11 +849,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu thức ăn tổng cộng 12.800 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_027",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_028",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_029",
-   "name_vi": "Thu thức ăn 9",
+   "name_vi": "Mùa thu hoạch — Chuyên nghiệp",
    "trigger": "collect_food",
    "threshold": 25600,
    "reward": {
@@ -408,11 +884,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu thức ăn tổng cộng 25.600 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_028",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_029",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_030",
-   "name_vi": "Thu thức ăn 10",
+   "name_vi": "Mùa thu hoạch — Bậc thầy",
    "trigger": "collect_food",
    "threshold": 51200,
    "reward": {
@@ -421,11 +914,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu thức ăn tổng cộng 51.200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_029",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_030",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_031",
-   "name_vi": "Thu gỗ 1",
+   "name_vi": "Vân gỗ — Khởi đầu",
    "trigger": "collect_wood",
    "threshold": 100,
    "reward": {
@@ -434,11 +944,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu gỗ tổng cộng 100 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_wood",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": null,
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_031",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_032",
-   "name_vi": "Thu gỗ 2",
+   "name_vi": "Vân gỗ — Làm quen",
    "trigger": "collect_wood",
    "threshold": 200,
    "reward": {
@@ -447,11 +974,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu gỗ tổng cộng 200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_wood",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_031",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_032",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_033",
-   "name_vi": "Thu gỗ 3",
+   "name_vi": "Vân gỗ — Vững bước",
    "trigger": "collect_wood",
    "threshold": 400,
    "reward": {
@@ -465,11 +1009,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu gỗ tổng cộng 400 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_wood",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_032",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_033",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_034",
-   "name_vi": "Thu gỗ 4",
+   "name_vi": "Vân gỗ — Gom góp",
    "trigger": "collect_wood",
    "threshold": 800,
    "reward": {
@@ -478,11 +1039,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu gỗ tổng cộng 800 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_wood",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_033",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_034",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_035",
-   "name_vi": "Thu gỗ 5",
+   "name_vi": "Vân gỗ — Mở rộng",
    "trigger": "collect_wood",
    "threshold": 1600,
    "reward": {
@@ -491,11 +1069,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu gỗ tổng cộng 1.600 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_wood",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_034",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_035",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_036",
-   "name_vi": "Thu gỗ 6",
+   "name_vi": "Vân gỗ — Chăm chỉ",
    "trigger": "collect_wood",
    "threshold": 3200,
    "reward": {
@@ -509,11 +1104,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu gỗ tổng cộng 3.200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_wood",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_035",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_036",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_037",
-   "name_vi": "Thu gỗ 7",
+   "name_vi": "Vân gỗ — Thành thạo",
    "trigger": "collect_wood",
    "threshold": 6400,
    "reward": {
@@ -522,11 +1134,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu gỗ tổng cộng 6.400 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_wood",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_036",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_037",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_038",
-   "name_vi": "Thu gỗ 8",
+   "name_vi": "Vân gỗ — Bền bỉ",
    "trigger": "collect_wood",
    "threshold": 12800,
    "reward": {
@@ -535,11 +1164,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu gỗ tổng cộng 12.800 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_wood",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_037",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_038",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_039",
-   "name_vi": "Thu gỗ 9",
+   "name_vi": "Vân gỗ — Chuyên nghiệp",
    "trigger": "collect_wood",
    "threshold": 25600,
    "reward": {
@@ -553,11 +1199,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu gỗ tổng cộng 25.600 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_wood",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_038",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_039",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_040",
-   "name_vi": "Thu gỗ 10",
+   "name_vi": "Vân gỗ — Bậc thầy",
    "trigger": "collect_wood",
    "threshold": 51200,
    "reward": {
@@ -566,11 +1229,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu gỗ tổng cộng 51.200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_wood",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_039",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_040",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_041",
-   "name_vi": "Thu đá 1",
+   "name_vi": "Nền đá — Khởi đầu",
    "trigger": "collect_stone",
    "threshold": 100,
    "reward": {
@@ -579,11 +1259,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu đá tổng cộng 100 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_stone",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": null,
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_041",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_042",
-   "name_vi": "Thu đá 2",
+   "name_vi": "Nền đá — Làm quen",
    "trigger": "collect_stone",
    "threshold": 200,
    "reward": {
@@ -592,11 +1289,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu đá tổng cộng 200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_stone",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_041",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_042",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_043",
-   "name_vi": "Thu đá 3",
+   "name_vi": "Nền đá — Vững bước",
    "trigger": "collect_stone",
    "threshold": 400,
    "reward": {
@@ -610,11 +1324,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu đá tổng cộng 400 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_stone",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_042",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_043",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_044",
-   "name_vi": "Thu đá 4",
+   "name_vi": "Nền đá — Gom góp",
    "trigger": "collect_stone",
    "threshold": 800,
    "reward": {
@@ -623,11 +1354,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu đá tổng cộng 800 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_stone",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_043",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_044",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_045",
-   "name_vi": "Thu đá 5",
+   "name_vi": "Nền đá — Mở rộng",
    "trigger": "collect_stone",
    "threshold": 1600,
    "reward": {
@@ -636,11 +1384,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu đá tổng cộng 1.600 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_stone",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_044",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_045",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_046",
-   "name_vi": "Thu đá 6",
+   "name_vi": "Nền đá — Chăm chỉ",
    "trigger": "collect_stone",
    "threshold": 3200,
    "reward": {
@@ -654,11 +1419,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu đá tổng cộng 3.200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_stone",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_045",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_046",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_047",
-   "name_vi": "Thu đá 7",
+   "name_vi": "Nền đá — Thành thạo",
    "trigger": "collect_stone",
    "threshold": 6400,
    "reward": {
@@ -667,11 +1449,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu đá tổng cộng 6.400 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_stone",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_046",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_047",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_048",
-   "name_vi": "Thu đá 8",
+   "name_vi": "Nền đá — Bền bỉ",
    "trigger": "collect_stone",
    "threshold": 12800,
    "reward": {
@@ -680,11 +1479,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu đá tổng cộng 12.800 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_stone",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_047",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_048",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_049",
-   "name_vi": "Thu đá 9",
+   "name_vi": "Nền đá — Chuyên nghiệp",
    "trigger": "collect_stone",
    "threshold": 25600,
    "reward": {
@@ -698,11 +1514,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu đá tổng cộng 25.600 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_stone",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_048",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_049",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_050",
-   "name_vi": "Thu đá 10",
+   "name_vi": "Nền đá — Bậc thầy",
    "trigger": "collect_stone",
    "threshold": 51200,
    "reward": {
@@ -711,11 +1544,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thu đá tổng cộng 51.200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "collect_stone",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_049",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_050",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "island"
   },
   {
    "id": "QST_051",
-   "name_vi": "Nuôi rồng 1",
+   "name_vi": "Bữa ăn của đàn — Khởi đầu",
    "trigger": "feed_food",
    "threshold": 100,
    "reward": {
@@ -724,11 +1574,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Cho rồng ăn tổng cộng 100 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "feed_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": null,
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_051",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "dragon_profile"
   },
   {
    "id": "QST_052",
-   "name_vi": "Nuôi rồng 2",
+   "name_vi": "Bữa ăn của đàn — Làm quen",
    "trigger": "feed_food",
    "threshold": 200,
    "reward": {
@@ -737,11 +1604,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Cho rồng ăn tổng cộng 200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "feed_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_051",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_052",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "dragon_profile"
   },
   {
    "id": "QST_053",
-   "name_vi": "Nuôi rồng 3",
+   "name_vi": "Bữa ăn của đàn — Vững bước",
    "trigger": "feed_food",
    "threshold": 400,
    "reward": {
@@ -755,11 +1639,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Cho rồng ăn tổng cộng 400 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "feed_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_052",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_053",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "dragon_profile"
   },
   {
    "id": "QST_054",
-   "name_vi": "Nuôi rồng 4",
+   "name_vi": "Bữa ăn của đàn — Gom góp",
    "trigger": "feed_food",
    "threshold": 800,
    "reward": {
@@ -768,11 +1669,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Cho rồng ăn tổng cộng 800 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "feed_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_053",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_054",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "dragon_profile"
   },
   {
    "id": "QST_055",
-   "name_vi": "Nuôi rồng 5",
+   "name_vi": "Bữa ăn của đàn — Mở rộng",
    "trigger": "feed_food",
    "threshold": 1600,
    "reward": {
@@ -781,11 +1699,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Cho rồng ăn tổng cộng 1.600 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "feed_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_054",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_055",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "dragon_profile"
   },
   {
    "id": "QST_056",
-   "name_vi": "Nuôi rồng 6",
+   "name_vi": "Bữa ăn của đàn — Chăm chỉ",
    "trigger": "feed_food",
    "threshold": 3200,
    "reward": {
@@ -799,11 +1734,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Cho rồng ăn tổng cộng 3.200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "feed_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_055",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_056",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "dragon_profile"
   },
   {
    "id": "QST_057",
-   "name_vi": "Nuôi rồng 7",
+   "name_vi": "Bữa ăn của đàn — Thành thạo",
    "trigger": "feed_food",
    "threshold": 6400,
    "reward": {
@@ -812,11 +1764,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Cho rồng ăn tổng cộng 6.400 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "feed_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_056",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_057",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "dragon_profile"
   },
   {
    "id": "QST_058",
-   "name_vi": "Nuôi rồng 8",
+   "name_vi": "Bữa ăn của đàn — Bền bỉ",
    "trigger": "feed_food",
    "threshold": 12800,
    "reward": {
@@ -825,11 +1794,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Cho rồng ăn tổng cộng 12.800 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "feed_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_057",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_058",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "dragon_profile"
   },
   {
    "id": "QST_059",
-   "name_vi": "Nuôi rồng 9",
+   "name_vi": "Bữa ăn của đàn — Chuyên nghiệp",
    "trigger": "feed_food",
    "threshold": 25600,
    "reward": {
@@ -843,11 +1829,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Cho rồng ăn tổng cộng 25.600 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "feed_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_058",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_059",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "dragon_profile"
   },
   {
    "id": "QST_060",
-   "name_vi": "Nuôi rồng 10",
+   "name_vi": "Bữa ăn của đàn — Bậc thầy",
    "trigger": "feed_food",
    "threshold": 51200,
    "reward": {
@@ -856,11 +1859,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Cho rồng ăn tổng cộng 51.200 đơn vị kể từ khi tạo đảo.",
+   "progress_event_id": "feed_food",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_059",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_060",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "dragon_profile"
   },
   {
    "id": "QST_061",
-   "name_vi": "Xây dựng 1",
+   "name_vi": "Dựng đảo — Khởi đầu",
    "trigger": "build_steps",
    "threshold": 2,
    "reward": {
@@ -869,11 +1889,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành công việc xây tổng cộng 2 cấp công trình kể từ khi tạo đảo.",
+   "progress_event_id": "build_steps",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": null,
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_061",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_062",
-   "name_vi": "Xây dựng 2",
+   "name_vi": "Dựng đảo — Làm quen",
    "trigger": "build_steps",
    "threshold": 4,
    "reward": {
@@ -882,11 +1919,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành công việc xây tổng cộng 4 cấp công trình kể từ khi tạo đảo.",
+   "progress_event_id": "build_steps",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_061",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_062",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_063",
-   "name_vi": "Xây dựng 3",
+   "name_vi": "Dựng đảo — Vững bước",
    "trigger": "build_steps",
    "threshold": 6,
    "reward": {
@@ -900,11 +1954,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành công việc xây tổng cộng 6 cấp công trình kể từ khi tạo đảo.",
+   "progress_event_id": "build_steps",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_062",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_063",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_064",
-   "name_vi": "Xây dựng 4",
+   "name_vi": "Dựng đảo — Gom góp",
    "trigger": "build_steps",
    "threshold": 8,
    "reward": {
@@ -913,11 +1984,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành công việc xây tổng cộng 8 cấp công trình kể từ khi tạo đảo.",
+   "progress_event_id": "build_steps",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_063",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_064",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_065",
-   "name_vi": "Xây dựng 5",
+   "name_vi": "Dựng đảo — Mở rộng",
    "trigger": "build_steps",
    "threshold": 10,
    "reward": {
@@ -926,11 +2014,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành công việc xây tổng cộng 10 cấp công trình kể từ khi tạo đảo.",
+   "progress_event_id": "build_steps",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_064",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_065",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_066",
-   "name_vi": "Xây dựng 6",
+   "name_vi": "Dựng đảo — Chăm chỉ",
    "trigger": "build_steps",
    "threshold": 12,
    "reward": {
@@ -944,11 +2049,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành công việc xây tổng cộng 12 cấp công trình kể từ khi tạo đảo.",
+   "progress_event_id": "build_steps",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_065",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_066",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_067",
-   "name_vi": "Xây dựng 7",
+   "name_vi": "Dựng đảo — Thành thạo",
    "trigger": "build_steps",
    "threshold": 14,
    "reward": {
@@ -957,11 +2079,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành công việc xây tổng cộng 14 cấp công trình kể từ khi tạo đảo.",
+   "progress_event_id": "build_steps",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_066",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_067",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_068",
-   "name_vi": "Xây dựng 8",
+   "name_vi": "Dựng đảo — Bền bỉ",
    "trigger": "build_steps",
    "threshold": 16,
    "reward": {
@@ -970,11 +2109,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành công việc xây tổng cộng 16 cấp công trình kể từ khi tạo đảo.",
+   "progress_event_id": "build_steps",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_067",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_068",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_069",
-   "name_vi": "Xây dựng 9",
+   "name_vi": "Dựng đảo — Chuyên nghiệp",
    "trigger": "build_steps",
    "threshold": 18,
    "reward": {
@@ -988,11 +2144,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành công việc xây tổng cộng 18 cấp công trình kể từ khi tạo đảo.",
+   "progress_event_id": "build_steps",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_068",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_069",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_070",
-   "name_vi": "Xây dựng 10",
+   "name_vi": "Dựng đảo — Bậc thầy",
    "trigger": "build_steps",
    "threshold": 20,
    "reward": {
@@ -1001,11 +2174,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành công việc xây tổng cộng 20 cấp công trình kể từ khi tạo đảo.",
+   "progress_event_id": "build_steps",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_069",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_070",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "building"
   },
   {
    "id": "QST_071",
-   "name_vi": "Ấp trứng 1",
+   "name_vi": "Mầm sống — Khởi đầu",
    "trigger": "hatch_eggs",
    "threshold": 1,
    "reward": {
@@ -1014,11 +2204,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Ấp và nhận rồng tổng cộng 1 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "hatch_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": null,
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_071",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "hatch"
   },
   {
    "id": "QST_072",
-   "name_vi": "Ấp trứng 2",
+   "name_vi": "Mầm sống — Làm quen",
    "trigger": "hatch_eggs",
    "threshold": 2,
    "reward": {
@@ -1027,11 +2234,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Ấp và nhận rồng tổng cộng 2 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "hatch_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_071",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_072",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "hatch"
   },
   {
    "id": "QST_073",
-   "name_vi": "Ấp trứng 3",
+   "name_vi": "Mầm sống — Vững bước",
    "trigger": "hatch_eggs",
    "threshold": 3,
    "reward": {
@@ -1045,11 +2269,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Ấp và nhận rồng tổng cộng 3 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "hatch_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_072",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_073",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "hatch"
   },
   {
    "id": "QST_074",
-   "name_vi": "Ấp trứng 4",
+   "name_vi": "Mầm sống — Gom góp",
    "trigger": "hatch_eggs",
    "threshold": 4,
    "reward": {
@@ -1058,11 +2299,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Ấp và nhận rồng tổng cộng 4 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "hatch_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_073",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_074",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "hatch"
   },
   {
    "id": "QST_075",
-   "name_vi": "Ấp trứng 5",
+   "name_vi": "Mầm sống — Mở rộng",
    "trigger": "hatch_eggs",
    "threshold": 5,
    "reward": {
@@ -1071,11 +2329,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Ấp và nhận rồng tổng cộng 5 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "hatch_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_074",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_075",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "hatch"
   },
   {
    "id": "QST_076",
-   "name_vi": "Ấp trứng 6",
+   "name_vi": "Mầm sống — Chăm chỉ",
    "trigger": "hatch_eggs",
    "threshold": 6,
    "reward": {
@@ -1089,11 +2364,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Ấp và nhận rồng tổng cộng 6 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "hatch_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_075",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_076",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "hatch"
   },
   {
    "id": "QST_077",
-   "name_vi": "Ấp trứng 7",
+   "name_vi": "Mầm sống — Thành thạo",
    "trigger": "hatch_eggs",
    "threshold": 7,
    "reward": {
@@ -1102,11 +2394,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Ấp và nhận rồng tổng cộng 7 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "hatch_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_076",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_077",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "hatch"
   },
   {
    "id": "QST_078",
-   "name_vi": "Ấp trứng 8",
+   "name_vi": "Mầm sống — Bền bỉ",
    "trigger": "hatch_eggs",
    "threshold": 8,
    "reward": {
@@ -1115,11 +2424,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Ấp và nhận rồng tổng cộng 8 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "hatch_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_077",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_078",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "hatch"
   },
   {
    "id": "QST_079",
-   "name_vi": "Ấp trứng 9",
+   "name_vi": "Mầm sống — Chuyên nghiệp",
    "trigger": "hatch_eggs",
    "threshold": 9,
    "reward": {
@@ -1133,11 +2459,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Ấp và nhận rồng tổng cộng 9 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "hatch_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_078",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_079",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "hatch"
   },
   {
    "id": "QST_080",
-   "name_vi": "Ấp trứng 10",
+   "name_vi": "Mầm sống — Bậc thầy",
    "trigger": "hatch_eggs",
    "threshold": 10,
    "reward": {
@@ -1146,11 +2489,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Ấp và nhận rồng tổng cộng 10 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "hatch_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_079",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_080",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "hatch"
   },
   {
    "id": "QST_081",
-   "name_vi": "Chinh phục đảo 1",
+   "name_vi": "Bảo vệ đảo — Khởi đầu",
    "trigger": "pve_first_wins",
    "threshold": 2,
    "reward": {
@@ -1159,11 +2519,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thắng lần đầu màn PvE tổng cộng 2 màn kể từ khi tạo đảo.",
+   "progress_event_id": "pve_first_wins",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": null,
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_081",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "pve"
   },
   {
    "id": "QST_082",
-   "name_vi": "Chinh phục đảo 2",
+   "name_vi": "Bảo vệ đảo — Làm quen",
    "trigger": "pve_first_wins",
    "threshold": 4,
    "reward": {
@@ -1172,11 +2549,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thắng lần đầu màn PvE tổng cộng 4 màn kể từ khi tạo đảo.",
+   "progress_event_id": "pve_first_wins",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_081",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_082",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "pve"
   },
   {
    "id": "QST_083",
-   "name_vi": "Chinh phục đảo 3",
+   "name_vi": "Bảo vệ đảo — Vững bước",
    "trigger": "pve_first_wins",
    "threshold": 6,
    "reward": {
@@ -1190,11 +2584,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thắng lần đầu màn PvE tổng cộng 6 màn kể từ khi tạo đảo.",
+   "progress_event_id": "pve_first_wins",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_082",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_083",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "pve"
   },
   {
    "id": "QST_084",
-   "name_vi": "Chinh phục đảo 4",
+   "name_vi": "Bảo vệ đảo — Gom góp",
    "trigger": "pve_first_wins",
    "threshold": 8,
    "reward": {
@@ -1203,11 +2614,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thắng lần đầu màn PvE tổng cộng 8 màn kể từ khi tạo đảo.",
+   "progress_event_id": "pve_first_wins",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_083",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_084",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "pve"
   },
   {
    "id": "QST_085",
-   "name_vi": "Chinh phục đảo 5",
+   "name_vi": "Bảo vệ đảo — Mở rộng",
    "trigger": "pve_first_wins",
    "threshold": 10,
    "reward": {
@@ -1216,11 +2644,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thắng lần đầu màn PvE tổng cộng 10 màn kể từ khi tạo đảo.",
+   "progress_event_id": "pve_first_wins",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_084",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_085",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "pve"
   },
   {
    "id": "QST_086",
-   "name_vi": "Chinh phục đảo 6",
+   "name_vi": "Bảo vệ đảo — Chăm chỉ",
    "trigger": "pve_first_wins",
    "threshold": 12,
    "reward": {
@@ -1234,11 +2679,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thắng lần đầu màn PvE tổng cộng 12 màn kể từ khi tạo đảo.",
+   "progress_event_id": "pve_first_wins",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_085",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_086",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "pve"
   },
   {
    "id": "QST_087",
-   "name_vi": "Chinh phục đảo 7",
+   "name_vi": "Bảo vệ đảo — Thành thạo",
    "trigger": "pve_first_wins",
    "threshold": 14,
    "reward": {
@@ -1247,11 +2709,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thắng lần đầu màn PvE tổng cộng 14 màn kể từ khi tạo đảo.",
+   "progress_event_id": "pve_first_wins",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_086",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_087",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "pve"
   },
   {
    "id": "QST_088",
-   "name_vi": "Chinh phục đảo 8",
+   "name_vi": "Bảo vệ đảo — Bền bỉ",
    "trigger": "pve_first_wins",
    "threshold": 16,
    "reward": {
@@ -1260,11 +2739,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thắng lần đầu màn PvE tổng cộng 16 màn kể từ khi tạo đảo.",
+   "progress_event_id": "pve_first_wins",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_087",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_088",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "pve"
   },
   {
    "id": "QST_089",
-   "name_vi": "Chinh phục đảo 9",
+   "name_vi": "Bảo vệ đảo — Chuyên nghiệp",
    "trigger": "pve_first_wins",
    "threshold": 18,
    "reward": {
@@ -1278,11 +2774,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thắng lần đầu màn PvE tổng cộng 18 màn kể từ khi tạo đảo.",
+   "progress_event_id": "pve_first_wins",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_088",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_089",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "pve"
   },
   {
    "id": "QST_090",
-   "name_vi": "Chinh phục đảo 10",
+   "name_vi": "Bảo vệ đảo — Bậc thầy",
    "trigger": "pve_first_wins",
    "threshold": 20,
    "reward": {
@@ -1291,11 +2804,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Thắng lần đầu màn PvE tổng cộng 20 màn kể từ khi tạo đảo.",
+   "progress_event_id": "pve_first_wins",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_089",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_090",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "pve"
   },
   {
    "id": "QST_091",
-   "name_vi": "Lai tạo 1",
+   "name_vi": "Dòng giống — Khởi đầu",
    "trigger": "breed_eggs",
    "threshold": 1,
    "reward": {
@@ -1304,11 +2834,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành lai và nhận trứng tổng cộng 1 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "breed_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": null,
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_091",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "breed"
   },
   {
    "id": "QST_092",
-   "name_vi": "Lai tạo 2",
+   "name_vi": "Dòng giống — Làm quen",
    "trigger": "breed_eggs",
    "threshold": 2,
    "reward": {
@@ -1317,11 +2864,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành lai và nhận trứng tổng cộng 2 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "breed_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_091",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_092",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "breed"
   },
   {
    "id": "QST_093",
-   "name_vi": "Lai tạo 3",
+   "name_vi": "Dòng giống — Vững bước",
    "trigger": "breed_eggs",
    "threshold": 3,
    "reward": {
@@ -1335,11 +2899,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành lai và nhận trứng tổng cộng 3 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "breed_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_092",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_093",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "breed"
   },
   {
    "id": "QST_094",
-   "name_vi": "Lai tạo 4",
+   "name_vi": "Dòng giống — Gom góp",
    "trigger": "breed_eggs",
    "threshold": 4,
    "reward": {
@@ -1348,11 +2929,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành lai và nhận trứng tổng cộng 4 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "breed_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_093",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_094",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "breed"
   },
   {
    "id": "QST_095",
-   "name_vi": "Lai tạo 5",
+   "name_vi": "Dòng giống — Mở rộng",
    "trigger": "breed_eggs",
    "threshold": 5,
    "reward": {
@@ -1361,11 +2959,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành lai và nhận trứng tổng cộng 5 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "breed_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_094",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_095",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "breed"
   },
   {
    "id": "QST_096",
-   "name_vi": "Lai tạo 6",
+   "name_vi": "Dòng giống — Chăm chỉ",
    "trigger": "breed_eggs",
    "threshold": 6,
    "reward": {
@@ -1379,11 +2994,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành lai và nhận trứng tổng cộng 6 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "breed_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_095",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_096",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "breed"
   },
   {
    "id": "QST_097",
-   "name_vi": "Lai tạo 7",
+   "name_vi": "Dòng giống — Thành thạo",
    "trigger": "breed_eggs",
    "threshold": 7,
    "reward": {
@@ -1392,11 +3024,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành lai và nhận trứng tổng cộng 7 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "breed_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_096",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_097",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "breed"
   },
   {
    "id": "QST_098",
-   "name_vi": "Lai tạo 8",
+   "name_vi": "Dòng giống — Bền bỉ",
    "trigger": "breed_eggs",
    "threshold": 8,
    "reward": {
@@ -1405,11 +3054,28 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành lai và nhận trứng tổng cộng 8 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "breed_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_097",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_098",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "breed"
   },
   {
    "id": "QST_099",
-   "name_vi": "Lai tạo 9",
+   "name_vi": "Dòng giống — Chuyên nghiệp",
    "trigger": "breed_eggs",
    "threshold": 9,
    "reward": {
@@ -1423,11 +3089,28 @@
     ]
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành lai và nhận trứng tổng cộng 9 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "breed_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_098",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_099",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "breed"
   },
   {
    "id": "QST_100",
-   "name_vi": "Lai tạo 10",
+   "name_vi": "Dòng giống — Bậc thầy",
    "trigger": "breed_eggs",
    "threshold": 10,
    "reward": {
@@ -1436,7 +3119,24 @@
     "items": []
    },
    "claim_once": true,
-   "feature": "P1"
+   "feature": "P1",
+   "description_vi": "Hoàn thành lai và nhận trứng tổng cộng 10 trứng kể từ khi tạo đảo.",
+   "progress_event_id": "breed_eggs",
+   "progress_mode": "lifetime_cumulative",
+   "previous_milestone_id": "QST_099",
+   "unlock_requirements": {
+    "tutorial_done": true,
+    "feature": "P1"
+   },
+   "visibility": "show next unclaimed milestone in chain; count progress even before visible",
+   "claim_rule": {
+    "entitlement_key": "uid:QST_100",
+    "retroactive": true,
+    "claim_once": true,
+    "overflow_to_inbox": true,
+    "grant_on_commit_only": true
+   },
+   "navigation_target": "breed"
   }
  ]
 }

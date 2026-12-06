@@ -5,10 +5,10 @@
  "data": [
   {
    "id": "ACH_001",
-   "name_vi": "Nhà sưu tầm 1",
+   "name_vi": "Nhà sưu tầm — Khởi đầu",
    "trigger": "owned_species_discovered",
    "threshold": 3,
-   "title": "Danh hiệu Sưu tầm 1",
+   "title": "Nhà sưu tầm 1",
    "reward": {
     "leader_xp": 100,
     "items": [
@@ -19,14 +19,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 3 loài đã khám phá trên toàn tài khoản.",
+   "progress_event_id": "owned_species_discovered",
+   "previous_milestone_id": null,
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_001",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_002",
-   "name_vi": "Nhà sưu tầm 2",
+   "name_vi": "Nhà sưu tầm — Làm quen",
    "trigger": "owned_species_discovered",
    "threshold": 6,
-   "title": "Danh hiệu Sưu tầm 2",
+   "title": "Nhà sưu tầm 2",
    "reward": {
     "leader_xp": 200,
     "items": [
@@ -37,14 +48,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 6 loài đã khám phá trên toàn tài khoản.",
+   "progress_event_id": "owned_species_discovered",
+   "previous_milestone_id": "ACH_001",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_002",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_003",
-   "name_vi": "Nhà sưu tầm 3",
+   "name_vi": "Nhà sưu tầm — Vững bước",
    "trigger": "owned_species_discovered",
    "threshold": 9,
-   "title": "Danh hiệu Sưu tầm 3",
+   "title": "Nhà sưu tầm 3",
    "reward": {
     "leader_xp": 300,
     "items": [
@@ -55,14 +77,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 9 loài đã khám phá trên toàn tài khoản.",
+   "progress_event_id": "owned_species_discovered",
+   "previous_milestone_id": "ACH_002",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_003",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_004",
-   "name_vi": "Nhà sưu tầm 4",
+   "name_vi": "Nhà sưu tầm — Gom góp",
    "trigger": "owned_species_discovered",
    "threshold": 12,
-   "title": "Danh hiệu Sưu tầm 4",
+   "title": "Nhà sưu tầm 4",
    "reward": {
     "leader_xp": 400,
     "items": [
@@ -73,14 +106,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 12 loài đã khám phá trên toàn tài khoản.",
+   "progress_event_id": "owned_species_discovered",
+   "previous_milestone_id": "ACH_003",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_004",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_005",
-   "name_vi": "Nhà sưu tầm 5",
+   "name_vi": "Nhà sưu tầm — Mở rộng",
    "trigger": "owned_species_discovered",
    "threshold": 15,
-   "title": "Danh hiệu Sưu tầm 5",
+   "title": "Nhà sưu tầm 5",
    "reward": {
     "leader_xp": 500,
     "items": [
@@ -91,14 +135,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 15 loài đã khám phá trên toàn tài khoản.",
+   "progress_event_id": "owned_species_discovered",
+   "previous_milestone_id": "ACH_004",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_005",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_006",
-   "name_vi": "Nhà sưu tầm 6",
+   "name_vi": "Nhà sưu tầm — Chăm chỉ",
    "trigger": "owned_species_discovered",
    "threshold": 18,
-   "title": "Danh hiệu Sưu tầm 6",
+   "title": "Nhà sưu tầm 6",
    "reward": {
     "leader_xp": 600,
     "items": [
@@ -109,14 +164,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 18 loài đã khám phá trên toàn tài khoản.",
+   "progress_event_id": "owned_species_discovered",
+   "previous_milestone_id": "ACH_005",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_006",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_007",
-   "name_vi": "Nhà sưu tầm 7",
+   "name_vi": "Nhà sưu tầm — Thành thạo",
    "trigger": "owned_species_discovered",
    "threshold": 21,
-   "title": "Danh hiệu Sưu tầm 7",
+   "title": "Nhà sưu tầm 7",
    "reward": {
     "leader_xp": 700,
     "items": [
@@ -127,14 +193,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 21 loài đã khám phá trên toàn tài khoản.",
+   "progress_event_id": "owned_species_discovered",
+   "previous_milestone_id": "ACH_006",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_007",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_008",
-   "name_vi": "Nhà sưu tầm 8",
+   "name_vi": "Nhà sưu tầm — Bền bỉ",
    "trigger": "owned_species_discovered",
    "threshold": 24,
-   "title": "Danh hiệu Sưu tầm 8",
+   "title": "Nhà sưu tầm 8",
    "reward": {
     "leader_xp": 800,
     "items": [
@@ -145,14 +222,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 24 loài đã khám phá trên toàn tài khoản.",
+   "progress_event_id": "owned_species_discovered",
+   "previous_milestone_id": "ACH_007",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_008",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_009",
-   "name_vi": "Nhà sưu tầm 9",
+   "name_vi": "Nhà sưu tầm — Chuyên nghiệp",
    "trigger": "owned_species_discovered",
    "threshold": 27,
-   "title": "Danh hiệu Sưu tầm 9",
+   "title": "Nhà sưu tầm 9",
    "reward": {
     "leader_xp": 900,
     "items": [
@@ -163,14 +251,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 27 loài đã khám phá trên toàn tài khoản.",
+   "progress_event_id": "owned_species_discovered",
+   "previous_milestone_id": "ACH_008",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_009",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_010",
-   "name_vi": "Nhà sưu tầm 10",
+   "name_vi": "Nhà sưu tầm — Bậc thầy",
    "trigger": "owned_species_discovered",
    "threshold": 30,
-   "title": "Danh hiệu Sưu tầm 10",
+   "title": "Nhà sưu tầm 10",
    "reward": {
     "leader_xp": 1000,
     "items": [
@@ -181,14 +280,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 30 loài đã khám phá trên toàn tài khoản.",
+   "progress_event_id": "owned_species_discovered",
+   "previous_milestone_id": "ACH_009",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_010",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_011",
-   "name_vi": "Nhà di truyền 1",
+   "name_vi": "Nhà gây giống — Khởi đầu",
    "trigger": "breed_eggs",
    "threshold": 5,
-   "title": "Danh hiệu Di truyền 1",
+   "title": "Nhà gây giống 1",
    "reward": {
     "leader_xp": 100,
     "items": [
@@ -199,14 +309,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 5 trứng lai đã nhận trên toàn tài khoản.",
+   "progress_event_id": "breed_eggs",
+   "previous_milestone_id": null,
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_011",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_012",
-   "name_vi": "Nhà di truyền 2",
+   "name_vi": "Nhà gây giống — Làm quen",
    "trigger": "breed_eggs",
    "threshold": 10,
-   "title": "Danh hiệu Di truyền 2",
+   "title": "Nhà gây giống 2",
    "reward": {
     "leader_xp": 200,
     "items": [
@@ -217,14 +338,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 10 trứng lai đã nhận trên toàn tài khoản.",
+   "progress_event_id": "breed_eggs",
+   "previous_milestone_id": "ACH_011",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_012",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_013",
-   "name_vi": "Nhà di truyền 3",
+   "name_vi": "Nhà gây giống — Vững bước",
    "trigger": "breed_eggs",
    "threshold": 15,
-   "title": "Danh hiệu Di truyền 3",
+   "title": "Nhà gây giống 3",
    "reward": {
     "leader_xp": 300,
     "items": [
@@ -235,14 +367,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 15 trứng lai đã nhận trên toàn tài khoản.",
+   "progress_event_id": "breed_eggs",
+   "previous_milestone_id": "ACH_012",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_013",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_014",
-   "name_vi": "Nhà di truyền 4",
+   "name_vi": "Nhà gây giống — Gom góp",
    "trigger": "breed_eggs",
    "threshold": 20,
-   "title": "Danh hiệu Di truyền 4",
+   "title": "Nhà gây giống 4",
    "reward": {
     "leader_xp": 400,
     "items": [
@@ -253,14 +396,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 20 trứng lai đã nhận trên toàn tài khoản.",
+   "progress_event_id": "breed_eggs",
+   "previous_milestone_id": "ACH_013",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_014",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_015",
-   "name_vi": "Nhà di truyền 5",
+   "name_vi": "Nhà gây giống — Mở rộng",
    "trigger": "breed_eggs",
    "threshold": 25,
-   "title": "Danh hiệu Di truyền 5",
+   "title": "Nhà gây giống 5",
    "reward": {
     "leader_xp": 500,
     "items": [
@@ -271,14 +425,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 25 trứng lai đã nhận trên toàn tài khoản.",
+   "progress_event_id": "breed_eggs",
+   "previous_milestone_id": "ACH_014",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_015",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_016",
-   "name_vi": "Nhà di truyền 6",
+   "name_vi": "Nhà gây giống — Chăm chỉ",
    "trigger": "breed_eggs",
    "threshold": 30,
-   "title": "Danh hiệu Di truyền 6",
+   "title": "Nhà gây giống 6",
    "reward": {
     "leader_xp": 600,
     "items": [
@@ -289,14 +454,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 30 trứng lai đã nhận trên toàn tài khoản.",
+   "progress_event_id": "breed_eggs",
+   "previous_milestone_id": "ACH_015",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_016",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_017",
-   "name_vi": "Nhà di truyền 7",
+   "name_vi": "Nhà gây giống — Thành thạo",
    "trigger": "breed_eggs",
    "threshold": 35,
-   "title": "Danh hiệu Di truyền 7",
+   "title": "Nhà gây giống 7",
    "reward": {
     "leader_xp": 700,
     "items": [
@@ -307,14 +483,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 35 trứng lai đã nhận trên toàn tài khoản.",
+   "progress_event_id": "breed_eggs",
+   "previous_milestone_id": "ACH_016",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_017",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_018",
-   "name_vi": "Nhà di truyền 8",
+   "name_vi": "Nhà gây giống — Bền bỉ",
    "trigger": "breed_eggs",
    "threshold": 40,
-   "title": "Danh hiệu Di truyền 8",
+   "title": "Nhà gây giống 8",
    "reward": {
     "leader_xp": 800,
     "items": [
@@ -325,14 +512,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 40 trứng lai đã nhận trên toàn tài khoản.",
+   "progress_event_id": "breed_eggs",
+   "previous_milestone_id": "ACH_017",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_018",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_019",
-   "name_vi": "Nhà di truyền 9",
+   "name_vi": "Nhà gây giống — Chuyên nghiệp",
    "trigger": "breed_eggs",
    "threshold": 45,
-   "title": "Danh hiệu Di truyền 9",
+   "title": "Nhà gây giống 9",
    "reward": {
     "leader_xp": 900,
     "items": [
@@ -343,14 +541,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 45 trứng lai đã nhận trên toàn tài khoản.",
+   "progress_event_id": "breed_eggs",
+   "previous_milestone_id": "ACH_018",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_019",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_020",
-   "name_vi": "Nhà di truyền 10",
+   "name_vi": "Nhà gây giống — Bậc thầy",
    "trigger": "breed_eggs",
    "threshold": 50,
-   "title": "Danh hiệu Di truyền 10",
+   "title": "Nhà gây giống 10",
    "reward": {
     "leader_xp": 1000,
     "items": [
@@ -361,14 +570,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 50 trứng lai đã nhận trên toàn tài khoản.",
+   "progress_event_id": "breed_eggs",
+   "previous_milestone_id": "ACH_019",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_020",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_021",
-   "name_vi": "Nhà tiến hóa 1",
+   "name_vi": "Nhà tiến hóa — Khởi đầu",
    "trigger": "evolve_success",
    "threshold": 5,
-   "title": "Danh hiệu Tiến hóa 1",
+   "title": "Nhà tiến hóa 1",
    "reward": {
     "leader_xp": 100,
     "items": [
@@ -379,14 +599,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 5 lần tiến hóa thành công trên toàn tài khoản.",
+   "progress_event_id": "evolve_success",
+   "previous_milestone_id": null,
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_021",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_022",
-   "name_vi": "Nhà tiến hóa 2",
+   "name_vi": "Nhà tiến hóa — Làm quen",
    "trigger": "evolve_success",
    "threshold": 10,
-   "title": "Danh hiệu Tiến hóa 2",
+   "title": "Nhà tiến hóa 2",
    "reward": {
     "leader_xp": 200,
     "items": [
@@ -397,14 +628,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 10 lần tiến hóa thành công trên toàn tài khoản.",
+   "progress_event_id": "evolve_success",
+   "previous_milestone_id": "ACH_021",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_022",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_023",
-   "name_vi": "Nhà tiến hóa 3",
+   "name_vi": "Nhà tiến hóa — Vững bước",
    "trigger": "evolve_success",
    "threshold": 15,
-   "title": "Danh hiệu Tiến hóa 3",
+   "title": "Nhà tiến hóa 3",
    "reward": {
     "leader_xp": 300,
     "items": [
@@ -415,14 +657,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 15 lần tiến hóa thành công trên toàn tài khoản.",
+   "progress_event_id": "evolve_success",
+   "previous_milestone_id": "ACH_022",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_023",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_024",
-   "name_vi": "Nhà tiến hóa 4",
+   "name_vi": "Nhà tiến hóa — Gom góp",
    "trigger": "evolve_success",
    "threshold": 20,
-   "title": "Danh hiệu Tiến hóa 4",
+   "title": "Nhà tiến hóa 4",
    "reward": {
     "leader_xp": 400,
     "items": [
@@ -433,14 +686,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 20 lần tiến hóa thành công trên toàn tài khoản.",
+   "progress_event_id": "evolve_success",
+   "previous_milestone_id": "ACH_023",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_024",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_025",
-   "name_vi": "Nhà tiến hóa 5",
+   "name_vi": "Nhà tiến hóa — Mở rộng",
    "trigger": "evolve_success",
    "threshold": 25,
-   "title": "Danh hiệu Tiến hóa 5",
+   "title": "Nhà tiến hóa 5",
    "reward": {
     "leader_xp": 500,
     "items": [
@@ -451,14 +715,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 25 lần tiến hóa thành công trên toàn tài khoản.",
+   "progress_event_id": "evolve_success",
+   "previous_milestone_id": "ACH_024",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_025",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_026",
-   "name_vi": "Nhà tiến hóa 6",
+   "name_vi": "Nhà tiến hóa — Chăm chỉ",
    "trigger": "evolve_success",
    "threshold": 30,
-   "title": "Danh hiệu Tiến hóa 6",
+   "title": "Nhà tiến hóa 6",
    "reward": {
     "leader_xp": 600,
     "items": [
@@ -469,14 +744,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 30 lần tiến hóa thành công trên toàn tài khoản.",
+   "progress_event_id": "evolve_success",
+   "previous_milestone_id": "ACH_025",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_026",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_027",
-   "name_vi": "Nhà tiến hóa 7",
+   "name_vi": "Nhà tiến hóa — Thành thạo",
    "trigger": "evolve_success",
    "threshold": 35,
-   "title": "Danh hiệu Tiến hóa 7",
+   "title": "Nhà tiến hóa 7",
    "reward": {
     "leader_xp": 700,
     "items": [
@@ -487,14 +773,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 35 lần tiến hóa thành công trên toàn tài khoản.",
+   "progress_event_id": "evolve_success",
+   "previous_milestone_id": "ACH_026",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_027",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_028",
-   "name_vi": "Nhà tiến hóa 8",
+   "name_vi": "Nhà tiến hóa — Bền bỉ",
    "trigger": "evolve_success",
    "threshold": 40,
-   "title": "Danh hiệu Tiến hóa 8",
+   "title": "Nhà tiến hóa 8",
    "reward": {
     "leader_xp": 800,
     "items": [
@@ -505,14 +802,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 40 lần tiến hóa thành công trên toàn tài khoản.",
+   "progress_event_id": "evolve_success",
+   "previous_milestone_id": "ACH_027",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_028",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_029",
-   "name_vi": "Nhà tiến hóa 9",
+   "name_vi": "Nhà tiến hóa — Chuyên nghiệp",
    "trigger": "evolve_success",
    "threshold": 45,
-   "title": "Danh hiệu Tiến hóa 9",
+   "title": "Nhà tiến hóa 9",
    "reward": {
     "leader_xp": 900,
     "items": [
@@ -523,14 +831,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 45 lần tiến hóa thành công trên toàn tài khoản.",
+   "progress_event_id": "evolve_success",
+   "previous_milestone_id": "ACH_028",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_029",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_030",
-   "name_vi": "Nhà tiến hóa 10",
+   "name_vi": "Nhà tiến hóa — Bậc thầy",
    "trigger": "evolve_success",
    "threshold": 50,
-   "title": "Danh hiệu Tiến hóa 10",
+   "title": "Nhà tiến hóa 10",
    "reward": {
     "leader_xp": 1000,
     "items": [
@@ -541,14 +860,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 50 lần tiến hóa thành công trên toàn tài khoản.",
+   "progress_event_id": "evolve_success",
+   "previous_milestone_id": "ACH_029",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_030",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_031",
-   "name_vi": "Kiến trúc sư 1",
+   "name_vi": "Kiến trúc sư — Khởi đầu",
    "trigger": "build_steps",
    "threshold": 5,
-   "title": "Danh hiệu Xây dựng 1",
+   "title": "Kiến trúc sư 1",
    "reward": {
     "leader_xp": 100,
     "items": [
@@ -559,14 +889,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 5 cấp công trình đã hoàn tất trên toàn tài khoản.",
+   "progress_event_id": "build_steps",
+   "previous_milestone_id": null,
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_031",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_032",
-   "name_vi": "Kiến trúc sư 2",
+   "name_vi": "Kiến trúc sư — Làm quen",
    "trigger": "build_steps",
    "threshold": 10,
-   "title": "Danh hiệu Xây dựng 2",
+   "title": "Kiến trúc sư 2",
    "reward": {
     "leader_xp": 200,
     "items": [
@@ -577,14 +918,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 10 cấp công trình đã hoàn tất trên toàn tài khoản.",
+   "progress_event_id": "build_steps",
+   "previous_milestone_id": "ACH_031",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_032",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_033",
-   "name_vi": "Kiến trúc sư 3",
+   "name_vi": "Kiến trúc sư — Vững bước",
    "trigger": "build_steps",
    "threshold": 15,
-   "title": "Danh hiệu Xây dựng 3",
+   "title": "Kiến trúc sư 3",
    "reward": {
     "leader_xp": 300,
     "items": [
@@ -595,14 +947,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 15 cấp công trình đã hoàn tất trên toàn tài khoản.",
+   "progress_event_id": "build_steps",
+   "previous_milestone_id": "ACH_032",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_033",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_034",
-   "name_vi": "Kiến trúc sư 4",
+   "name_vi": "Kiến trúc sư — Gom góp",
    "trigger": "build_steps",
    "threshold": 20,
-   "title": "Danh hiệu Xây dựng 4",
+   "title": "Kiến trúc sư 4",
    "reward": {
     "leader_xp": 400,
     "items": [
@@ -613,14 +976,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 20 cấp công trình đã hoàn tất trên toàn tài khoản.",
+   "progress_event_id": "build_steps",
+   "previous_milestone_id": "ACH_033",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_034",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_035",
-   "name_vi": "Kiến trúc sư 5",
+   "name_vi": "Kiến trúc sư — Mở rộng",
    "trigger": "build_steps",
    "threshold": 25,
-   "title": "Danh hiệu Xây dựng 5",
+   "title": "Kiến trúc sư 5",
    "reward": {
     "leader_xp": 500,
     "items": [
@@ -631,14 +1005,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 25 cấp công trình đã hoàn tất trên toàn tài khoản.",
+   "progress_event_id": "build_steps",
+   "previous_milestone_id": "ACH_034",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_035",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_036",
-   "name_vi": "Kiến trúc sư 6",
+   "name_vi": "Kiến trúc sư — Chăm chỉ",
    "trigger": "build_steps",
    "threshold": 30,
-   "title": "Danh hiệu Xây dựng 6",
+   "title": "Kiến trúc sư 6",
    "reward": {
     "leader_xp": 600,
     "items": [
@@ -649,14 +1034,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 30 cấp công trình đã hoàn tất trên toàn tài khoản.",
+   "progress_event_id": "build_steps",
+   "previous_milestone_id": "ACH_035",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_036",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_037",
-   "name_vi": "Kiến trúc sư 7",
+   "name_vi": "Kiến trúc sư — Thành thạo",
    "trigger": "build_steps",
    "threshold": 35,
-   "title": "Danh hiệu Xây dựng 7",
+   "title": "Kiến trúc sư 7",
    "reward": {
     "leader_xp": 700,
     "items": [
@@ -667,14 +1063,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 35 cấp công trình đã hoàn tất trên toàn tài khoản.",
+   "progress_event_id": "build_steps",
+   "previous_milestone_id": "ACH_036",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_037",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_038",
-   "name_vi": "Kiến trúc sư 8",
+   "name_vi": "Kiến trúc sư — Bền bỉ",
    "trigger": "build_steps",
    "threshold": 40,
-   "title": "Danh hiệu Xây dựng 8",
+   "title": "Kiến trúc sư 8",
    "reward": {
     "leader_xp": 800,
     "items": [
@@ -685,14 +1092,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 40 cấp công trình đã hoàn tất trên toàn tài khoản.",
+   "progress_event_id": "build_steps",
+   "previous_milestone_id": "ACH_037",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_038",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_039",
-   "name_vi": "Kiến trúc sư 9",
+   "name_vi": "Kiến trúc sư — Chuyên nghiệp",
    "trigger": "build_steps",
    "threshold": 45,
-   "title": "Danh hiệu Xây dựng 9",
+   "title": "Kiến trúc sư 9",
    "reward": {
     "leader_xp": 900,
     "items": [
@@ -703,14 +1121,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 45 cấp công trình đã hoàn tất trên toàn tài khoản.",
+   "progress_event_id": "build_steps",
+   "previous_milestone_id": "ACH_038",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_039",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_040",
-   "name_vi": "Kiến trúc sư 10",
+   "name_vi": "Kiến trúc sư — Bậc thầy",
    "trigger": "build_steps",
    "threshold": 50,
-   "title": "Danh hiệu Xây dựng 10",
+   "title": "Kiến trúc sư 10",
    "reward": {
     "leader_xp": 1000,
     "items": [
@@ -721,14 +1150,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 50 cấp công trình đã hoàn tất trên toàn tài khoản.",
+   "progress_event_id": "build_steps",
+   "previous_milestone_id": "ACH_039",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_040",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_041",
-   "name_vi": "Nhà thám hiểm 1",
+   "name_vi": "Người bảo vệ đảo — Khởi đầu",
    "trigger": "pve_first_wins",
    "threshold": 2,
-   "title": "Danh hiệu Khám phá 1",
+   "title": "Người bảo vệ đảo 1",
    "reward": {
     "leader_xp": 100,
     "items": [
@@ -739,14 +1179,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 2 màn PvE thắng lần đầu trên toàn tài khoản.",
+   "progress_event_id": "pve_first_wins",
+   "previous_milestone_id": null,
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_041",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_042",
-   "name_vi": "Nhà thám hiểm 2",
+   "name_vi": "Người bảo vệ đảo — Làm quen",
    "trigger": "pve_first_wins",
    "threshold": 4,
-   "title": "Danh hiệu Khám phá 2",
+   "title": "Người bảo vệ đảo 2",
    "reward": {
     "leader_xp": 200,
     "items": [
@@ -757,14 +1208,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 4 màn PvE thắng lần đầu trên toàn tài khoản.",
+   "progress_event_id": "pve_first_wins",
+   "previous_milestone_id": "ACH_041",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_042",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_043",
-   "name_vi": "Nhà thám hiểm 3",
+   "name_vi": "Người bảo vệ đảo — Vững bước",
    "trigger": "pve_first_wins",
    "threshold": 6,
-   "title": "Danh hiệu Khám phá 3",
+   "title": "Người bảo vệ đảo 3",
    "reward": {
     "leader_xp": 300,
     "items": [
@@ -775,14 +1237,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 6 màn PvE thắng lần đầu trên toàn tài khoản.",
+   "progress_event_id": "pve_first_wins",
+   "previous_milestone_id": "ACH_042",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_043",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_044",
-   "name_vi": "Nhà thám hiểm 4",
+   "name_vi": "Người bảo vệ đảo — Gom góp",
    "trigger": "pve_first_wins",
    "threshold": 8,
-   "title": "Danh hiệu Khám phá 4",
+   "title": "Người bảo vệ đảo 4",
    "reward": {
     "leader_xp": 400,
     "items": [
@@ -793,14 +1266,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 8 màn PvE thắng lần đầu trên toàn tài khoản.",
+   "progress_event_id": "pve_first_wins",
+   "previous_milestone_id": "ACH_043",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_044",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_045",
-   "name_vi": "Nhà thám hiểm 5",
+   "name_vi": "Người bảo vệ đảo — Mở rộng",
    "trigger": "pve_first_wins",
    "threshold": 10,
-   "title": "Danh hiệu Khám phá 5",
+   "title": "Người bảo vệ đảo 5",
    "reward": {
     "leader_xp": 500,
     "items": [
@@ -811,14 +1295,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 10 màn PvE thắng lần đầu trên toàn tài khoản.",
+   "progress_event_id": "pve_first_wins",
+   "previous_milestone_id": "ACH_044",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_045",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_046",
-   "name_vi": "Nhà thám hiểm 6",
+   "name_vi": "Người bảo vệ đảo — Chăm chỉ",
    "trigger": "pve_first_wins",
    "threshold": 12,
-   "title": "Danh hiệu Khám phá 6",
+   "title": "Người bảo vệ đảo 6",
    "reward": {
     "leader_xp": 600,
     "items": [
@@ -829,14 +1324,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 12 màn PvE thắng lần đầu trên toàn tài khoản.",
+   "progress_event_id": "pve_first_wins",
+   "previous_milestone_id": "ACH_045",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_046",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_047",
-   "name_vi": "Nhà thám hiểm 7",
+   "name_vi": "Người bảo vệ đảo — Thành thạo",
    "trigger": "pve_first_wins",
    "threshold": 14,
-   "title": "Danh hiệu Khám phá 7",
+   "title": "Người bảo vệ đảo 7",
    "reward": {
     "leader_xp": 700,
     "items": [
@@ -847,14 +1353,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 14 màn PvE thắng lần đầu trên toàn tài khoản.",
+   "progress_event_id": "pve_first_wins",
+   "previous_milestone_id": "ACH_046",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_047",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_048",
-   "name_vi": "Nhà thám hiểm 8",
+   "name_vi": "Người bảo vệ đảo — Bền bỉ",
    "trigger": "pve_first_wins",
    "threshold": 16,
-   "title": "Danh hiệu Khám phá 8",
+   "title": "Người bảo vệ đảo 8",
    "reward": {
     "leader_xp": 800,
     "items": [
@@ -865,14 +1382,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 16 màn PvE thắng lần đầu trên toàn tài khoản.",
+   "progress_event_id": "pve_first_wins",
+   "previous_milestone_id": "ACH_047",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_048",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_049",
-   "name_vi": "Nhà thám hiểm 9",
+   "name_vi": "Người bảo vệ đảo — Chuyên nghiệp",
    "trigger": "pve_first_wins",
    "threshold": 18,
-   "title": "Danh hiệu Khám phá 9",
+   "title": "Người bảo vệ đảo 9",
    "reward": {
     "leader_xp": 900,
     "items": [
@@ -883,14 +1411,25 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 18 màn PvE thắng lần đầu trên toàn tài khoản.",
+   "progress_event_id": "pve_first_wins",
+   "previous_milestone_id": "ACH_048",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_049",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   },
   {
    "id": "ACH_050",
-   "name_vi": "Nhà thám hiểm 10",
+   "name_vi": "Người bảo vệ đảo — Bậc thầy",
    "trigger": "pve_first_wins",
    "threshold": 20,
-   "title": "Danh hiệu Khám phá 10",
+   "title": "Người bảo vệ đảo 10",
    "reward": {
     "leader_xp": 1000,
     "items": [
@@ -901,7 +1440,18 @@
     ]
    },
    "claim_once": true,
-   "combat_buff": 0
+   "combat_buff": 0,
+   "description_vi": "Đạt 20 màn PvE thắng lần đầu trên toàn tài khoản.",
+   "progress_event_id": "pve_first_wins",
+   "previous_milestone_id": "ACH_049",
+   "feature": "P1",
+   "claim_rule": {
+    "entitlement_key": "uid:ACH_050",
+    "claim_once": true,
+    "retroactive": true,
+    "overflow_to_inbox": true
+   },
+   "title_effect": "cosmetic_only"
   }
  ]
 }
