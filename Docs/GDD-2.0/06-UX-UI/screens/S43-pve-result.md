@@ -27,3 +27,6 @@ Tiêu đề phóng 0,9 → 1 trong 200 ms; phần thưởng hiện lần lượt
 1. Gợi ý khi thua không bao giờ nhắc mua hay kim cương.
 2. Kết quả khớp số dư HUD ngay khi hộp mở (receipt từ cùng `request_id`).
 3. Thua không trừ tài nguyên nào.
+
+## COMBAT_READINESS_V1 (ứng viên)
+Phân biệt thua do toàn đội gục và hết giờ; timeout nêu HP địch còn lại, sát thương thực, hồi máu và shield absorbed nếu receipt có dữ liệu; không suy diễn HP sinh học hoặc bán hàng. Gợi ý thử rồng tấn công, đổi chiến thuật hoặc nâng cấp qua đường F2P. Skip không đổi receipt. Chưa thay endpoint/action/runtime; [QUALITY_GATE_V2](../../00-Product/QUALITY-GATE-V2.md).

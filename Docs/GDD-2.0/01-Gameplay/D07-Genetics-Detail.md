@@ -214,3 +214,6 @@ Phân tích không đổi bộ gen. Dự báo trước khi lai chỉ dùng thôn
 - Thời gian lai và ấp luôn trong 30 phút–24 giờ (trừ trứng tân thủ); hồi phục bố mẹ trong 6–24 giờ.
 - Gửi lại lệnh lai cùng `request_id` không tạo trứng thứ hai.
 - Kho trứng đầy: chặn lai mới; active đầy: trứng vẫn vào kho và được ấp nếu owned còn chỗ; claim preserved. Owned đầy: giữ trứng, không ép thả.
+
+## Regression đa thế hệ
+[GENETICS_SIM_V2](../00-Product/QUALITY-GATE-V2.md): đọc catalog, 49 tổ hợp rarity, 90 cặp hợp lệ và 375 cặp bị cấm, kinship, GEN_ANCIENT, đa thế hệ đến F10, lựa chọn quần thể. Mô hình ứng viên không thay engine, chưa xác định đầy đủ cap theo loài (không có trường cap riêng trong dragons.json), mutation expression, E2 progress, cooldown hay inheritance affinity. Các giả định ghi trong báo cáo. Không thay xác suất.

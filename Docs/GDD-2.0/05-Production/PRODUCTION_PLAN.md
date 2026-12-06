@@ -11,7 +11,7 @@
 | Asset 3D low-poly stylized: rồng, công trình, đảo, trang trí | Claude | Dựng bằng script Blender (Python) và procedural; xem §3 |
 | Animation | Claude | Animation theo code/procedural trên rig chung 6 họ; xem §3 và [07-Animation](../07-Animation/README.md) |
 | UI 2D, icon | Claude | SVG/vector, xuất atlas |
-| Âm thanh | Claude | SFX tổng hợp bằng code; nhạc dùng thư viện có giấy phép thương mại |
+| Âm thanh | Claude | Licensed asset-first: foley thiên nhiên/sinh vật từ thư viện hợp lệ, code chỉ mix/variation; nhạc có license thương mại |
 | Tài liệu, chính sách, điều khoản, trang cửa hàng, nội dung cộng đồng | Claude | Pháp lý vẫn cần luật sư xem |
 | Duyệt mọi PR, chốt quyết định thiết kế | **Duy Anh** | Mỗi PR một quyết định rõ |
 | Chạy và thử game trên điện thoại Android thật | **Duy Anh** (Claude điều khiển qua Remote Control khi máy kết nối) | Claude không có điện thoại thật trong môi trường đám mây |
@@ -46,7 +46,7 @@ Khi Claude làm, giới hạn tốc độ không còn là số giờ viết code
 | Công trình | 17 (× cấp) | Mô-đun low-poly, mỗi cấp thêm chi tiết |
 | Địch | 25 | Dùng lại rig rồng hoặc 3 rig địch riêng (côn trùng, golem, linh thể; [AN01](../07-Animation/AN01-Rigs.md)), đổi màu và mô-đun |
 | Trang trí | 30 | Procedural, ưu tiên thấp |
-| Âm thanh/VFX | 24 cue (GCD C29) | SFX tổng hợp; VFX bằng particle Unity |
+| Âm thanh/VFX | 24 cue (GCD C29) | Licensed SFX ưu tiên, procedural chỉ placeholder hoặc cue phù hợp đã duyệt; VFX bằng particle Unity |
 | UI | 70 mã UX + 11 mã chat = 81 mã màn/hộp thoại | 30 wireframe GSD là tập con cũ; 79 ảnh UX và 23 ảnh chat là trạng thái, không phải 102 màn. Phạm vi P1: 50 mã UX; chat P3a/b tắt. |
 
 **Giới hạn cần biết:** phong cách low-poly làm bằng script sẽ gọn và đồng nhất, nhưng không đạt độ chi tiết như một họa sĩ 3D chuyên nghiệp vẽ tay. Nếu sau khi xem Rồng Mộc mẫu Duy Anh muốn chất lượng cao hơn, có hai cách thay thế mà vẫn không thuê người: mua asset có giấy phép thương mại trên Unity Asset Store và chỉnh lại, hoặc dùng công cụ AI tạo 3D rồi Claude làm sạch, giảm tam giác và gắn rig. Cả hai đều ghi vào sổ giấy phép ([pháp lý](../04-Business-LiveOps/LEGAL_COMPLIANCE.md)).
@@ -81,3 +81,6 @@ Không có chi phí nhân sự hay thuê ngoài. Chỉ còn chi phí dịch vụ
 
 ## 6. Feasibility solo
 [FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md): GameAnalytics ứng viên ngoài gameplay DB, kiểm chứng phí/quota/privacy trước SDK; không mua thêm hạ tầng trước duyệt. Prototype 6 họ/9 nguyên tố và 5v5 trên máy yếu, chốt bounds trước sản xuất hàng loạt. Animation theo catalog 25 + 49, 78 brief dẫn xuất. Solo admin review hai thời điểm, không giả định người duyệt thứ hai. Mọi IAP/UA spend/runtime chưa bật.
+
+## QUALITY_GATE_V2 — chất lượng trước sản xuất
+Simulator đa thế hệ và ma trận combat offline, CI regression; chưa runtime. Playtest vi/en từ PT0. Audio licensed asset-first: phạm vi alpha D22.48; ngân sách tham khảo 0–120 USD, chưa duyệt mua. Lưu license, attribution, receipt/version, không commit source pack trái license. [QUALITY_GATE_V2](../00-Product/QUALITY-GATE-V2.md).

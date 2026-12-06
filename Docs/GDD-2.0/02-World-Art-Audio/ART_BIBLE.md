@@ -69,3 +69,6 @@ Chia sẻ rig theo họ (6 rig), chia sẻ material, atlas texture để giảm 
 
 ## 9. Tỷ lệ hiển thị thử nghiệm (FEASIBILITY_V1)
 Giữ adult_length_m, stage_scale, size class sinh học; không đổi chi phí, stat hay hitbox server. Chuẩn hóa mesh trưởng thành theo reference visual extent (không nhân tỷ lệ này thêm vào chiều dài sinh học), đảo Lâm/Dực/Thạch/Xà/Vũ/Hải = 1/1,25/1,65/1,40/1,05/1,30; chiến đấu = 1/1,15/1,40/1,25/1,05/1,20. Đo projected extent theo camera, không chỉ transform scale; navigation/selection/bounds độc lập, fit ô và slot. Các tỷ lệ là ứng viên, chưa render/đo máy. Xem [FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md).
+
+## Âm thanh đồng bộ mỹ thuật
+Licensed asset-first theo D22 và [QUALITY_GATE_V2](../00-Product/QUALITY-GATE-V2.md): chất liệu mộc, tự nhiên, ít âm điện tử; cue dễ đọc, tắt tiếng vẫn chơi được. Nghe thử trên loa máy thấp và tai nghe trước duyệt. Không có asset audio mới trong PR này.

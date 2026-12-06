@@ -56,5 +56,8 @@ Tên tiếng Anh và một dòng lore cho từng loài đã có trong `dragon_pr
 
 - Tên loài rồng: "Rồng" + danh từ thiên nhiên Việt (Rồng Rêu, Rồng Sóng), như `dragons.json` hiện có.
 - Tên hình thái tiến hóa: tên loài + một tính từ hoặc danh hiệu (ví dụ "Rồng Rêu Cổ Thụ"); tối đa 4 từ để vừa UI.
-- Tên tiếng Anh: dịch nghĩa, không phiên âm (Moss Dragon). Lưu trong bảng bản địa hóa, không làm khóa.
+- Tên tiếng Anh: ưu tiên tên riêng ngắn, dễ đọc và gợi thiên nhiên; mô tả loại rồng ở subtitle/glossary. Tên dịch nghĩa hiện tại là fallback cho đến khi duyệt LQA và tra trùng. Không đổi ID loài, key hoặc catalog pin. Ví dụ ứng viên DRG_002 Mossveil, DRG_028 Tidewhisper, DRG_011 Stonewarden, DRG_006 Embercrest, DRG_025 Mistweaver, DRG_021 Galewing, DRG_008 Stormquill. Chưa clearance thương hiệu; không công bố là tên chính thức.
 - Tránh tên trùng game hoặc thương hiệu đã có; tra trước khi chốt.
+
+## 8. Hội Tranh Tài Hòa Ước (Accord Trials, ứng viên P3)
+PvP trình bày như tranh tài có luật, rồng rút lui không chết. Dùng thách đấu đảo/đối thủ/kết quả phòng thủ/ấn bảo hộ; nếu có chuyển tài nguyên, UI ghi rõ bên mất, bên nhận và phần vượt bị lấy, không ngụy trang thành thưởng miễn phí. DIR.02/D14 hiện hành giữ nguyên và P3 tắt. Quỹ tranh tài tự nguyện là nghiên cứu khác, không thay luật hay mint tài nguyên; cần mô phỏng và duyệt riêng. [QUALITY_GATE_V2](../00-Product/QUALITY-GATE-V2.md).

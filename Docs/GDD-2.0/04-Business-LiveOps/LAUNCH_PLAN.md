@@ -51,3 +51,6 @@ CPI Android 0,6–3,5 USD là giả định lập kế hoạch, không phải b�
 
 ## 8. Gate mở rộng
 Phát hành giới hạn nếu đạt ngưỡng tối thiểu KPI và hard gates; giữ cap chi phí và lịch review. Mở rộng thận trọng khi đạt mục tiêu, chỉ scale paid UA khi net LTV/CAC ≥1,2, payback ≤180 ngày, đóng góp dương và đủ mẫu theo [FEASIBILITY_V1](../00-Product/FEASIBILITY-V1.md). Không ép F2P-only soft launch phải có IAP LTV vượt CPI; nếu chưa chứng minh LTV thì không scale paid.
+
+## Playtest ngôn ngữ trước thị trường
+PT0/PT1/PT2 vi/en song song theo [PLAYTEST_PLAN](../05-Production/PLAYTEST_PLAN.md). Nếu chọn quốc tế trước, phải có nhóm en đúng thị trường thử, sửa lỗi thuật ngữ và retest trước UA; không dùng nhóm vi làm đại diện retention quốc tế. PT3/PT4 cohort KPI theo từng thị trường/kênh. Chưa mở thị trường hay cấp ngân sách.

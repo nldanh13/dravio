@@ -59,3 +59,6 @@ Luồng: gameplay event hợp lệ hoặc Unity visual event → audio router �
 |D22.48|Ủy quyền|Alpha cần 1 nhạc đảo, 1 battle, ambient biển/gió, 10–20 cue cơ sở; mở rộng theo chất lượng thực tế.|
 |D22.49|Ủy quyền|Tiêu chí release: không clipping, không lỗi focus, cue quan trọng nghe rõ ở volume vừa, không tụt FPS do âm.|
 |D22.50|Ủy quyền|D22 chỉ đặc tả âm thanh, không tạo file nhạc/asset thật hoặc dùng dịch vụ trả phí.|
+
+## AUDIO_LICENSED_V1
+Ưu tiên thu âm/asset thiết kế có quyền thương mại, code làm mixer/pitch/priority/spatial; procedural chỉ prototype hoặc cue phù hợp sau duyệt nghe. Alpha giữ 1 track đảo, 1 battle, ambient biển/gió, 10–20 cue; 24 cue C29 là backlog. Thư viện ứng viên Sonniss, Freesound (ưu tiên CC0, CC BY có attribution, không NC), Kenney; verify từng file và quyền phân phối bản build/repo, không mua/tải trước duyệt. Ngân sách 0–120 USD là giả định. [QUALITY_GATE_V2](../00-Product/QUALITY-GATE-V2.md).

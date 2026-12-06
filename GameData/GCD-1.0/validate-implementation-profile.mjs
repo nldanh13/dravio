@@ -47,3 +47,10 @@ for(const key of ['d1','d7','d30','tutorial'])ok(fz.kpi.minimum[key]<fz.kpi.targ
 for(const key of ['crash_max','anr_max'])ok(fz.kpi.minimum[key]>fz.kpi.target[key]&&fz.kpi.target[key]>fz.kpi.scale[key],'KPI decreasing '+key);
 ok(fz.kpi.hard_gates_required&&fz.paid_ua.enabled===false&&fz.paid_ua.min_net_ltv_cac>=1.2&&fz.paid_ua.max_payback_days<=180&&fz.paid_ua.positive_contribution,'UA locks/gate');
 console.log('PASS FEASIBILITY_V1 design-only locks and consistency');
+
+const qg=manifest.quality_gate_policy;
+ok(qg?.id==='QUALITY_GATE_V2'&&qg.runtime_enabled===false&&existsSync(resolve(root,qg.source)),'quality policy lock/source');
+ok(qg.genetics.model_only&&qg.genetics.rarity_pairs===49&&qg.genetics.max_generation===10&&qg.genetics.ancient_trials_per_case===1000000&&existsSync(resolve(root,qg.genetics.script)),'genetics design');
+ok(qg.combat.model_only&&qg.combat.profiles===7&&qg.combat.final_stage_seeds===100&&!qg.combat.boss_balance_changed&&!qg.combat.readiness_enabled&&existsSync(resolve(root,qg.combat.script)),'combat design lock');
+ok(!qg.lore.pvp_mechanics_changed&&!qg.lore.official_names_changed&&!qg.playtest.human_tests_run&&qg.playtest.pt1.en===6&&qg.playtest.pt2.en===15&&qg.audio.licensed_asset_first&&!qg.audio.purchase_approved&&!qg.audio.assets_acquired,'lore/playtest/audio lock');
+console.log('PASS QUALITY_GATE_V2 design-only scope');

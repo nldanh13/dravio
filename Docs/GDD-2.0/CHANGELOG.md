@@ -1,5 +1,8 @@
 # Changelog — GDD 2.0
 
+## 2026-12-07 — QUALITY_GATE_V2
+- GENETICS_SIM_V2 và COMBAT_SIM_V2 offline + CI regression, phân loại timeout, lore/tranh tài và tên en ứng viên, PT0–3 vi/en, licensed audio. [Đặc tả](00-Product/QUALITY-GATE-V2.md). Không đổi luật combat/di truyền, catalog pin, phase/production hoặc mua asset.
+
 ## 2026-12-06 — FEASIBILITY_V1
 - Cosmetic-first giữ nguyên, ngoại lệ thiết kế starter sau tutorial trước 24h chỉ sau gate; thẻ tháng/pass/tiện lợi nghiên cứu riêng. Analytics tách, Art Bible tỷ lệ/cue và animation 25 + 49, Skip không làm tín hiệu ban, solo review, KPI/UA ba mức. [Đặc tả](00-Product/FEASIBILITY-V1.md). Không bật runtime, không đổi catalog/số dư/phase.
 

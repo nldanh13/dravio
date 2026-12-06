@@ -902,5 +902,56 @@
       "max_payback_days": 180,
       "positive_contribution": true
     }
+  },
+  "quality_gate_policy": {
+    "id": "QUALITY_GATE_V2",
+    "source": "Docs/GDD-2.0/00-Product/QUALITY-GATE-V2.md",
+    "runtime_enabled": false,
+    "genetics": {
+      "script": "GameData/GCD-1.0/simulate-genetics-v2.mjs",
+      "rarity_pairs": 49,
+      "ancient_trials_per_case": 1000000,
+      "max_generation": 10,
+      "model_only": true
+    },
+    "combat": {
+      "script": "GameData/GCD-1.0/simulate-combat-v2.mjs",
+      "profiles": 7,
+      "ci_seeds": 3,
+      "final_stage_seeds": 100,
+      "full_seeds": 100,
+      "model_only": true,
+      "boss_balance_changed": false,
+      "readiness_enabled": false
+    },
+    "lore": {
+      "pvp_mechanics_changed": false,
+      "official_names_changed": false
+    },
+    "playtest": {
+      "pt0": {
+        "vi": 5,
+        "en": 5
+      },
+      "pt1": {
+        "vi": 6,
+        "en": 6
+      },
+      "pt2": {
+        "vi": 15,
+        "en": 15
+      },
+      "pt3": {
+        "vi": 25,
+        "en": 25
+      },
+      "human_tests_run": false
+    },
+    "audio": {
+      "licensed_asset_first": true,
+      "proposed_budget_usd_max": 120,
+      "purchase_approved": false,
+      "assets_acquired": false
+    }
   }
 }

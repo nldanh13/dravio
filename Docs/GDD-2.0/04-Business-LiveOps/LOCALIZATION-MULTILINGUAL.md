@@ -185,3 +185,6 @@ Gate đề xuất: 100% key bắt buộc của phase bật (bao gồm lỗi, xá
 ## 10. Phạm vi công việc sau duyệt
 
 Tạo manifest và danh mục key thực tế từ GCD/GSD/UX; chuẩn hóa vi-VN và en-US, mapping catalog, glossary bản chính, screen/context, gói font và pipeline CI; triển khai resolver/setting/push, kiểm 16 ca trên. Sau A, chọn B/C/D theo dữ liệu. Các con số ngân sách, 18 locale, đợt mở và thiết kế package là đề xuất, không phải chức năng đã tích hợp. Không tạo 18 bộ dịch giả, không cam kết thị trường phát hành hoặc triển khai tự động.
+
+## LORE_IDENTITY_V1
+Tên loài en có thể là coined nature-inspired name + subtitle dễ hiểu; giữ catalog ID/key bất biến, tên hiện tại là fallback. LQA với nhóm en trước rollout, kiểm trùng nhãn hiệu/game và cách phát âm; chưa đổi tên chính thức. Xem [LORE](../02-World-Art-Audio/LORE.md).

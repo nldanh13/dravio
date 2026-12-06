@@ -162,3 +162,6 @@ Mục tiêu ≤ 64 KB với trận 5 đấu 5, 180 giây. Định dạng nhị p
 - Chỉ số chí mạng cơ bản của rồng chưa có trong `dragons.json`: đề xuất 5% tỷ lệ, hệ số 1,5 cho mọi loài ở bản đầu.
 - Kháng nguyên tố của địch dùng `element_affinity` 80 chưa quy đổi: đề xuất coi như kháng chủ đạo 15%.
 - Pha boss (`boss_phase_config`) đang rỗng ở các màn đầu; cần đặc tả khi làm 5 boss.
+
+## COMBAT_SIM_V2 / COMBAT_READINESS_V1
+[QUALITY_GATE_V2](../00-Product/QUALITY-GATE-V2.md): ma trận 7 profile × đội đề xuất/5 × seed, phân timeout/defeat/win, DPS hữu hiệu và HP còn. Prototype còn thiếu gear, tactics và nhiều effect; không đổi boss HP/180s/win condition. Readiness ứng viên dự báo 90/135/180s chỉ khi mô hình đủ hiệu chỉnh, không chặn vào trận, không tiết lộ seed/kết quả server, không upsell. Sau commit giải thích nguyên nhân timeout; nếu không đủ dữ liệu, chỉ hiển thị dữ kiện đã đo.
