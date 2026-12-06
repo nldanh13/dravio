@@ -1,0 +1,2950 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "main@2026-12-06",
+ "source": "Docs/GDD-2.0/07-Animation/AN11-Extended-Clips.md",
+ "data": {
+  "reference_rig": "QWL",
+  "fps": 30,
+  "units": {
+   "rot": "degrees, local Euler per AN07 §0 (X gật, Y nghiêng, Z quay)",
+   "pos": "meters at reference size, only animated_position_bones"
+  },
+  "easing": [
+   "lin",
+   "in",
+   "out",
+   "inout",
+   "const"
+  ],
+  "key_format": "[frame, value, easing_into_this_key]",
+  "family_apply": "value_rot*=rot; value_pos*=pos; frame=round(frame*tempo); frames=round(frames*tempo); bone=bone_map.get(bone,bone); skip if bone matches drop or clip.family_drop[family]",
+  "family": {
+   "QWL": {
+    "rot": 1.0,
+    "pos": 1.0,
+    "tempo": 1.0,
+    "bone_map": {},
+    "drop": []
+   },
+   "QWG": {
+    "rot": 1.0,
+    "pos": 1.0,
+    "tempo": 1.0,
+    "bone_map": {},
+    "drop": []
+   },
+   "HQD": {
+    "rot": 0.7,
+    "pos": 0.6,
+    "tempo": 1.25,
+    "bone_map": {},
+    "drop": [
+     "tail_04"
+    ]
+   },
+   "SRP": {
+    "rot": 1.2,
+    "pos": 0.5,
+    "tempo": 1.1,
+    "bone_map": {
+     "pelvis": "spine_01",
+     "chest": "spine_03",
+     "spine_02": "spine_05",
+     "spine_01": "spine_07",
+     "neck_01": "spine_02",
+     "neck_02": "spine_01",
+     "tail_01": "spine_10",
+     "tail_02": "spine_11",
+     "tail_03": "spine_12",
+     "tail_04": "spine_13"
+    },
+    "drop": [
+     "leg_*"
+    ]
+   },
+   "FBP": {
+    "rot": 1.15,
+    "pos": 1.2,
+    "tempo": 0.85,
+    "bone_map": {
+     "leg_fl_upper": "wing_l_upper",
+     "leg_fl_lower": "wing_l_lower",
+     "leg_fr_upper": "wing_r_upper",
+     "leg_fr_lower": "wing_r_lower",
+     "leg_hl_upper": "leg_l_thigh",
+     "leg_hl_lower": "leg_l_shin",
+     "leg_hl_foot": "leg_l_tarsus",
+     "leg_hr_upper": "leg_r_thigh",
+     "leg_hr_lower": "leg_r_shin",
+     "leg_hr_foot": "leg_r_tarsus",
+     "wing_l_fore": "wing_l_lower",
+     "wing_r_fore": "wing_r_lower"
+    },
+    "drop": [
+     "leg_fl_foot",
+     "leg_fr_foot",
+     "tail_04"
+    ]
+   },
+   "AQD": {
+    "rot": 0.9,
+    "pos": 0.8,
+    "tempo": 1.1,
+    "bone_map": {
+     "leg_fl_upper": "fin_fl_upper",
+     "leg_fl_lower": "fin_fl_lower",
+     "leg_fr_upper": "fin_fr_upper",
+     "leg_fr_lower": "fin_fr_lower",
+     "leg_hl_upper": "fin_hl_upper",
+     "leg_hl_lower": "fin_hl_lower",
+     "leg_hr_upper": "fin_hr_upper",
+     "leg_hr_lower": "fin_hr_lower"
+    },
+    "drop": [
+     "leg_*_foot"
+    ]
+   }
+  },
+  "clips": [
+   {
+    "name": "depart",
+    "group": "A. Viễn chinh và bản đồ",
+    "phase": "P2",
+    "loop": false,
+    "additive": false,
+    "frames": 46,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {
+     "ev_roar": 24
+    },
+    "purpose": "Rồng rời đảo đi viễn chinh, khai thác hoặc thám sát (D15.16)",
+    "trigger": "Receipt xuất phát; code xoay `root` 180° về lối ra từ f30 đến f46, rồi chuyển `walk`/`fly_takeoff`/`swim_loop` theo hình thái",
+    "tracks": [
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        9,
+        -0.04,
+        "in"
+       ],
+       [
+        18,
+        0.02,
+        "out"
+       ],
+       [
+        46,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        9,
+        -10,
+        "in"
+       ],
+       [
+        18,
+        20,
+        "out"
+       ],
+       [
+        36,
+        20,
+        "inout"
+       ],
+       [
+        46,
+        5,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "jaw",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        18,
+        0,
+        "inout"
+       ],
+       [
+        24,
+        -30,
+        "out"
+       ],
+       [
+        33,
+        0,
+        "in"
+       ],
+       [
+        46,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "tail_01",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        18,
+        15,
+        "out"
+       ],
+       [
+        30,
+        -10,
+        "inout"
+       ],
+       [
+        46,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "return",
+    "group": "A. Viễn chinh và bản đồ",
+    "phase": "P2",
+    "loop": false,
+    "additive": false,
+    "frames": 46,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {
+     "ev_shake": 28
+    },
+    "purpose": "Đoàn về tới đảo, giao hàng/kết quả",
+    "trigger": "Sự kiện đoàn về (D15.27); sau clip chuyển hành vi đảo",
+    "tracks": [
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        6,
+        -0.05,
+        "out"
+       ],
+       [
+        15,
+        0.03,
+        "out"
+       ],
+       [
+        24,
+        0,
+        "in"
+       ],
+       [
+        46,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "spine_02",
+      "channel": "rot",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        24,
+        0,
+        "inout"
+       ],
+       [
+        27,
+        12,
+        "out"
+       ],
+       [
+        30,
+        -12,
+        "inout"
+       ],
+       [
+        33,
+        8,
+        "inout"
+       ],
+       [
+        36,
+        -6,
+        "inout"
+       ],
+       [
+        40,
+        0,
+        "inout"
+       ],
+       [
+        46,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -10,
+        "inout"
+       ],
+       [
+        15,
+        10,
+        "out"
+       ],
+       [
+        46,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "scout_look",
+    "group": "A. Viễn chinh và bản đồ",
+    "phase": "P2",
+    "loop": false,
+    "additive": false,
+    "frames": 60,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {
+     "ev_spot": 36
+    },
+    "purpose": "Rồng thám sát tới điểm, quan sát rồi mở thông tin (D15.19)",
+    "trigger": "Tới điểm thám sát; `ev_spot` mở thông tin trên bản đồ",
+    "tracks": [
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        12,
+        0.05,
+        "out"
+       ],
+       [
+        48,
+        0.05,
+        "inout"
+       ],
+       [
+        60,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "neck_01",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        12,
+        15,
+        "out"
+       ],
+       [
+        48,
+        15,
+        "inout"
+       ],
+       [
+        60,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        12,
+        0,
+        "inout"
+       ],
+       [
+        24,
+        35,
+        "inout"
+       ],
+       [
+        36,
+        -35,
+        "inout"
+       ],
+       [
+        48,
+        0,
+        "inout"
+       ],
+       [
+        60,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "fly_takeoff",
+    "group": "A. Viễn chinh và bản đồ",
+    "phase": "P2",
+    "loop": false,
+    "additive": false,
+    "frames": 30,
+    "families": [
+     "QWG",
+     "FBP"
+    ],
+    "markers": {
+     "ev_takeoff": 15
+    },
+    "purpose": "Cất cánh (rồng có cánh, D15.11)",
+    "trigger": "Sau `depart` nếu hình thái bay; code nâng `root` theo đường cong cất cánh",
+    "tracks": [
+     {
+      "bone": "wing_l_upper",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        9,
+        -30,
+        "in"
+       ],
+       [
+        15,
+        80,
+        "out"
+       ],
+       [
+        21,
+        -40,
+        "in"
+       ],
+       [
+        27,
+        80,
+        "out"
+       ],
+       [
+        30,
+        60,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "wing_r_upper",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        9,
+        -30,
+        "in"
+       ],
+       [
+        15,
+        80,
+        "out"
+       ],
+       [
+        21,
+        -40,
+        "in"
+       ],
+       [
+        27,
+        80,
+        "out"
+       ],
+       [
+        30,
+        60,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        9,
+        -0.08,
+        "in"
+       ],
+       [
+        15,
+        0.15,
+        "out"
+       ],
+       [
+        30,
+        0.1,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "chest",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        9,
+        -10,
+        "in"
+       ],
+       [
+        15,
+        15,
+        "out"
+       ],
+       [
+        30,
+        10,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_fl_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        15,
+        0,
+        "inout"
+       ],
+       [
+        24,
+        -60,
+        "out"
+       ],
+       [
+        30,
+        -60,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_fr_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        15,
+        0,
+        "inout"
+       ],
+       [
+        24,
+        -60,
+        "out"
+       ],
+       [
+        30,
+        -60,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_hl_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        15,
+        0,
+        "inout"
+       ],
+       [
+        24,
+        -60,
+        "out"
+       ],
+       [
+        30,
+        -60,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_hr_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        15,
+        0,
+        "inout"
+       ],
+       [
+        24,
+        -60,
+        "out"
+       ],
+       [
+        30,
+        -60,
+        "inout"
+       ]
+      ]
+     }
+    ],
+    "family_drop": {
+     "FBP": [
+      "leg_fl_*",
+      "leg_fr_*"
+     ]
+    },
+    "reference_rig": "QWG"
+   },
+   {
+    "name": "fly_loop",
+    "group": "A. Viễn chinh và bản đồ",
+    "phase": "P2",
+    "loop": true,
+    "additive": false,
+    "frames": 30,
+    "families": [
+     "QWG",
+     "FBP"
+    ],
+    "markers": {
+     "ev_flap": 15
+    },
+    "purpose": "Bay (trên bản đồ, khi thả về tự nhiên)",
+    "trigger": "Đang di chuyển bằng đường bay",
+    "tracks": [
+     {
+      "bone": "wing_l_upper",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        80,
+        "inout"
+       ],
+       [
+        15,
+        -40,
+        "inout"
+       ],
+       [
+        30,
+        80,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "wing_r_upper",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        80,
+        "inout"
+       ],
+       [
+        15,
+        -40,
+        "inout"
+       ],
+       [
+        30,
+        80,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "wing_l_fore",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        -20,
+        "inout"
+       ],
+       [
+        4,
+        -20,
+        "inout"
+       ],
+       [
+        19,
+        30,
+        "inout"
+       ],
+       [
+        30,
+        -20,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "wing_r_fore",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        -20,
+        "inout"
+       ],
+       [
+        4,
+        -20,
+        "inout"
+       ],
+       [
+        19,
+        30,
+        "inout"
+       ],
+       [
+        30,
+        -20,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        15,
+        0.08,
+        "inout"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "tail_01",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        5,
+        "inout"
+       ],
+       [
+        15,
+        -5,
+        "inout"
+       ],
+       [
+        30,
+        5,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "chest",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        10,
+        "const"
+       ],
+       [
+        30,
+        10,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_fl_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -60,
+        "const"
+       ],
+       [
+        30,
+        -60,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_fr_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -60,
+        "const"
+       ],
+       [
+        30,
+        -60,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_hl_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -60,
+        "const"
+       ],
+       [
+        30,
+        -60,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_hr_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -60,
+        "const"
+       ],
+       [
+        30,
+        -60,
+        "const"
+       ]
+      ]
+     }
+    ],
+    "family_drop": {
+     "FBP": [
+      "leg_fl_*",
+      "leg_fr_*"
+     ]
+    },
+    "reference_rig": "QWG"
+   },
+   {
+    "name": "fly_land",
+    "group": "A. Viễn chinh và bản đồ",
+    "phase": "P2",
+    "loop": false,
+    "additive": false,
+    "frames": 30,
+    "families": [
+     "QWG",
+     "FBP"
+    ],
+    "markers": {
+     "ev_land": 21
+    },
+    "purpose": "Hạ cánh",
+    "trigger": "Tới đích hoặc về đảo; code hạ `root` tới đất đúng f21",
+    "tracks": [
+     {
+      "bone": "wing_l_upper",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        80,
+        "inout"
+       ],
+       [
+        12,
+        90,
+        "out"
+       ],
+       [
+        21,
+        0,
+        "inout"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "wing_r_upper",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        80,
+        "inout"
+       ],
+       [
+        12,
+        90,
+        "out"
+       ],
+       [
+        21,
+        0,
+        "inout"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0.1,
+        "inout"
+       ],
+       [
+        21,
+        0,
+        "in"
+       ],
+       [
+        24,
+        -0.06,
+        "out"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_fl_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -60,
+        "inout"
+       ],
+       [
+        15,
+        -60,
+        "inout"
+       ],
+       [
+        21,
+        0,
+        "out"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_fr_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -60,
+        "inout"
+       ],
+       [
+        15,
+        -60,
+        "inout"
+       ],
+       [
+        21,
+        0,
+        "out"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_hl_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -60,
+        "inout"
+       ],
+       [
+        15,
+        -60,
+        "inout"
+       ],
+       [
+        21,
+        0,
+        "out"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_hr_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -60,
+        "inout"
+       ],
+       [
+        15,
+        -60,
+        "inout"
+       ],
+       [
+        21,
+        0,
+        "out"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ],
+    "family_drop": {
+     "FBP": [
+      "leg_fl_*",
+      "leg_fr_*"
+     ]
+    },
+    "reference_rig": "QWG"
+   },
+   {
+    "name": "swim_loop",
+    "group": "A. Viễn chinh và bản đồ",
+    "phase": "P2",
+    "loop": true,
+    "additive": false,
+    "frames": 36,
+    "families": [
+     "AQD",
+     "SRP"
+    ],
+    "markers": {},
+    "purpose": "Bơi (Hải long, Xà long, D15.11)",
+    "trigger": "Đoạn đường nước; `root` ở mặt nước, thân chìm 0,4 m",
+    "tracks": [
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        -0.4,
+        "const"
+       ],
+       [
+        36,
+        -0.4,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        10,
+        "const"
+       ],
+       [
+        36,
+        10,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "spine_02",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        6,
+        "inout"
+       ],
+       [
+        18,
+        -6,
+        "inout"
+       ],
+       [
+        36,
+        6,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "tail_01",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        20.0,
+        "inout"
+       ],
+       [
+        18,
+        -20.0,
+        "inout"
+       ],
+       [
+        36,
+        20.0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "tail_02",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        17.0,
+        "inout"
+       ],
+       [
+        18,
+        -17.0,
+        "inout"
+       ],
+       [
+        36,
+        17.0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "tail_03",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        14.45,
+        "inout"
+       ],
+       [
+        18,
+        -14.45,
+        "inout"
+       ],
+       [
+        36,
+        14.45,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "tail_04",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        12.282499999999999,
+        "inout"
+       ],
+       [
+        18,
+        -12.282499999999999,
+        "inout"
+       ],
+       [
+        36,
+        12.282499999999999,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_fl_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        25,
+        "inout"
+       ],
+       [
+        18,
+        -25,
+        "inout"
+       ],
+       [
+        36,
+        25,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_fr_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -25,
+        "inout"
+       ],
+       [
+        18,
+        25,
+        "inout"
+       ],
+       [
+        36,
+        -25,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_hl_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -25,
+        "inout"
+       ],
+       [
+        18,
+        25,
+        "inout"
+       ],
+       [
+        36,
+        -25,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_hr_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        25,
+        "inout"
+       ],
+       [
+        18,
+        -25,
+        "inout"
+       ],
+       [
+        36,
+        25,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "guard",
+    "group": "B. Phòng thủ",
+    "phase": "P3",
+    "loop": true,
+    "additive": false,
+    "frames": 90,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {},
+    "purpose": "Rồng được gán phòng thủ đứng canh gần tháp canh/tháp hộ vệ (D14.03, D14.07)",
+    "trigger": "Rồng có nhiệm vụ phòng thủ và đang rảnh tại vị trí canh",
+    "tracks": [
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        -0.03,
+        "const"
+       ],
+       [
+        90,
+        -0.03,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "chest",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        5,
+        "const"
+       ],
+       [
+        90,
+        5,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        -30,
+        "inout"
+       ],
+       [
+        45,
+        30,
+        "inout"
+       ],
+       [
+        90,
+        -30,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "tail_01",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        8,
+        "inout"
+       ],
+       [
+        45,
+        -8,
+        "inout"
+       ],
+       [
+        90,
+        8,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "spine_02",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        45,
+        2,
+        "inout"
+       ],
+       [
+        90,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "alert",
+    "group": "B. Phòng thủ",
+    "phase": "P3",
+    "loop": false,
+    "additive": false,
+    "frames": 30,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {
+     "ev_alert": 6
+    },
+    "purpose": "Báo hiệu đảo vừa bị tấn công khi người chơi quay lại (báo cáo raid, D14)",
+    "trigger": "Mở game có báo cáo phòng thủ chưa xem: mỗi rồng phòng thủ phát 1 lần, lệch nhau 0–0,5 s",
+    "tracks": [
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        3,
+        15,
+        "out"
+       ],
+       [
+        12,
+        15,
+        "inout"
+       ],
+       [
+        30,
+        5,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "jaw",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        3,
+        0,
+        "inout"
+       ],
+       [
+        6,
+        -30,
+        "out"
+       ],
+       [
+        18,
+        -30,
+        "inout"
+       ],
+       [
+        24,
+        0,
+        "in"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        3,
+        -0.04,
+        "out"
+       ],
+       [
+        9,
+        0.02,
+        "inout"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "farewell",
+    "group": "C. Thả về tự nhiên",
+    "phase": "P1",
+    "loop": false,
+    "additive": false,
+    "frames": 60,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {
+     "ev_nod": 30
+    },
+    "purpose": "Rồng nhìn lại người chơi, gật đầu, vẫy đuôi trước khi đi (D05.18, không cảm giác bị phạt)",
+    "trigger": "Xác nhận thả; sau clip là đường bay về chân trời (§C)",
+    "tracks": [
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        15,
+        60,
+        "inout"
+       ],
+       [
+        30,
+        60,
+        "inout"
+       ],
+       [
+        45,
+        0,
+        "inout"
+       ],
+       [
+        60,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        24,
+        0,
+        "inout"
+       ],
+       [
+        30,
+        -15,
+        "inout"
+       ],
+       [
+        36,
+        0,
+        "inout"
+       ],
+       [
+        60,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "tail_01",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ],
+       [
+        36,
+        20,
+        "inout"
+       ],
+       [
+        42,
+        -20,
+        "inout"
+       ],
+       [
+        48,
+        20,
+        "inout"
+       ],
+       [
+        54,
+        0,
+        "inout"
+       ],
+       [
+        60,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "levelup",
+    "group": "D. Lên cấp, kỹ năng, trang bị",
+    "phase": "P1",
+    "loop": false,
+    "additive": false,
+    "frames": 36,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {
+     "ev_glow": 12
+    },
+    "purpose": "Rồng lên cấp",
+    "trigger": "Receipt lên cấp; nếu rồng đang làm việc thì chỉ phát VFX vòng sáng, không ngắt `work`",
+    "tracks": [
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        6,
+        -0.05,
+        "in"
+       ],
+       [
+        12,
+        0.1,
+        "out"
+       ],
+       [
+        21,
+        0,
+        "in"
+       ],
+       [
+        24,
+        -0.03,
+        "out"
+       ],
+       [
+        36,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        6,
+        -5,
+        "inout"
+       ],
+       [
+        12,
+        20,
+        "out"
+       ],
+       [
+        36,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "spine_02",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        6,
+        -5,
+        "inout"
+       ],
+       [
+        12,
+        8,
+        "inout"
+       ],
+       [
+        24,
+        0,
+        "inout"
+       ],
+       [
+        36,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "nod",
+    "group": "D. Lên cấp, kỹ năng, trang bị",
+    "phase": "P1",
+    "loop": false,
+    "additive": true,
+    "frames": 18,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {},
+    "purpose": "Xác nhận học/nâng kỹ năng, đổi trang bị (trang bị không hiện trên mô hình, D05.38)",
+    "trigger": "Receipt nâng kỹ năng hoặc đổi trang bị; cộng lên clip đang chạy",
+    "tracks": [
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        6,
+        -12,
+        "out"
+       ],
+       [
+        12,
+        4,
+        "inout"
+       ],
+       [
+        18,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "tap_react",
+    "group": "E. Chạm, gọi, kéo",
+    "phase": "P1",
+    "loop": false,
+    "additive": true,
+    "frames": 16,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {},
+    "purpose": "Người chơi chạm vào rồng",
+    "trigger": "Chạm rồng; cùng lúc lớp nhìn quay đầu về camera (AN03 §4)",
+    "tracks": [
+     {
+      "bone": "neck_02",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        4,
+        10,
+        "out"
+       ],
+       [
+        16,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "spine_02",
+      "channel": "rot",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        4,
+        3,
+        "out"
+       ],
+       [
+        16,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "picked_up",
+    "group": "E. Chạm, gọi, kéo",
+    "phase": "P1",
+    "loop": true,
+    "additive": false,
+    "frames": 30,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {},
+    "purpose": "Rồng bị nhấc lên khi người chơi kéo đi giao việc",
+    "trigger": "Giữ và kéo rồng; code nâng `root` 0,6 m × `stage_scale`, rồng đi theo ngón tay có trễ 0,1 s",
+    "tracks": [
+     {
+      "bone": "leg_fl_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        20,
+        "inout"
+       ],
+       [
+        15,
+        30,
+        "inout"
+       ],
+       [
+        30,
+        20,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_fr_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        30,
+        "inout"
+       ],
+       [
+        15,
+        20,
+        "inout"
+       ],
+       [
+        30,
+        30,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_hl_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -20,
+        "inout"
+       ],
+       [
+        15,
+        -30,
+        "inout"
+       ],
+       [
+        30,
+        -20,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_hr_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -30,
+        "inout"
+       ],
+       [
+        15,
+        -20,
+        "inout"
+       ],
+       [
+        30,
+        -30,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_fl_lower",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        15,
+        "const"
+       ],
+       [
+        30,
+        15,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_fr_lower",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        15,
+        "const"
+       ],
+       [
+        30,
+        15,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_hl_lower",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        15,
+        "const"
+       ],
+       [
+        30,
+        15,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_hr_lower",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        15,
+        "const"
+       ],
+       [
+        30,
+        15,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "tail_01",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -20,
+        "inout"
+       ],
+       [
+        15,
+        -30,
+        "inout"
+       ],
+       [
+        30,
+        -20,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        -5,
+        "inout"
+       ],
+       [
+        15,
+        0,
+        "inout"
+       ],
+       [
+        30,
+        -5,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "put_down",
+    "group": "E. Chạm, gọi, kéo",
+    "phase": "P1",
+    "loop": false,
+    "additive": false,
+    "frames": 16,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {
+     "ev_land": 4
+    },
+    "purpose": "Thả rồng xuống vị trí mới",
+    "trigger": "Nhả tay; code hạ `root` tới đất trong 4 khung",
+    "tracks": [
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0.05,
+        "inout"
+       ],
+       [
+        4,
+        -0.06,
+        "in"
+       ],
+       [
+        9,
+        0.01,
+        "out"
+       ],
+       [
+        16,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "refuse",
+    "group": "E. Chạm, gọi, kéo",
+    "phase": "P1",
+    "loop": false,
+    "additive": false,
+    "frames": 30,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {},
+    "purpose": "Rồng không nhận việc (đói 0–9, năng lượng < 20, đang bận; D06.06)",
+    "trigger": "Server từ chối giao việc; kèm toast lý do",
+    "tracks": [
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        5,
+        -20,
+        "inout"
+       ],
+       [
+        12,
+        20,
+        "inout"
+       ],
+       [
+        19,
+        -15,
+        "inout"
+       ],
+       [
+        26,
+        0,
+        "inout"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        6,
+        -0.02,
+        "inout"
+       ],
+       [
+        30,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "showcase",
+    "group": "F. Hồ sơ và bộ sưu tập",
+    "phase": "P1",
+    "loop": true,
+    "additive": false,
+    "frames": 120,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {},
+    "purpose": "Tư thế trưng bày trong màn hồ sơ rồng và codex",
+    "trigger": "Mở `dragon_profile`/`codex`; xoay xem theo §F",
+    "tracks": [
+     {
+      "bone": "chest",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        8,
+        "const"
+       ],
+       [
+        120,
+        8,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "spine_02",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        60,
+        3,
+        "inout"
+       ],
+       [
+        120,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        12,
+        "const"
+       ],
+       [
+        120,
+        12,
+        "const"
+       ]
+      ]
+     },
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        -10,
+        "inout"
+       ],
+       [
+        60,
+        10,
+        "inout"
+       ],
+       [
+        120,
+        -10,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "tail_01",
+      "channel": "rot",
+      "axis": "z",
+      "keys": [
+       [
+        0,
+        10,
+        "inout"
+       ],
+       [
+        60,
+        -10,
+        "inout"
+       ],
+       [
+        120,
+        10,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "yawn",
+    "group": "G. Ngày đêm",
+    "phase": "P1",
+    "loop": false,
+    "additive": false,
+    "frames": 60,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {
+     "ev_yawn": 24
+    },
+    "purpose": "Ngáp lúc chiều tối",
+    "trigger": "Pha `dusk` bắt đầu (`day_night_seconds`)",
+    "tracks": [
+     {
+      "bone": "neck_01",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        15,
+        20,
+        "in"
+       ],
+       [
+        30,
+        25,
+        "inout"
+       ],
+       [
+        45,
+        0,
+        "inout"
+       ],
+       [
+        60,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "jaw",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        12,
+        0,
+        "inout"
+       ],
+       [
+        24,
+        -45,
+        "inout"
+       ],
+       [
+        36,
+        -45,
+        "inout"
+       ],
+       [
+        45,
+        0,
+        "inout"
+       ],
+       [
+        60,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "spine_02",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        15,
+        4,
+        "inout"
+       ],
+       [
+        30,
+        6,
+        "inout"
+       ],
+       [
+        45,
+        0,
+        "inout"
+       ],
+       [
+        60,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "stretch",
+    "group": "G. Ngày đêm",
+    "phase": "P1",
+    "loop": false,
+    "additive": false,
+    "frames": 76,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {},
+    "purpose": "Vươn vai lúc bình minh",
+    "trigger": "Pha `dawn` bắt đầu, rồng đang thức dậy",
+    "tracks": [
+     {
+      "bone": "leg_fl_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        20,
+        45,
+        "inout"
+       ],
+       [
+        50,
+        45,
+        "inout"
+       ],
+       [
+        66,
+        0,
+        "inout"
+       ],
+       [
+        76,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "leg_fr_upper",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        20,
+        45,
+        "inout"
+       ],
+       [
+        50,
+        45,
+        "inout"
+       ],
+       [
+        66,
+        0,
+        "inout"
+       ],
+       [
+        76,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "spine_01",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        20,
+        -12,
+        "inout"
+       ],
+       [
+        50,
+        -12,
+        "inout"
+       ],
+       [
+        66,
+        0,
+        "inout"
+       ],
+       [
+        76,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "pelvis",
+      "channel": "pos",
+      "axis": "y",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        20,
+        0.03,
+        "inout"
+       ],
+       [
+        50,
+        0.03,
+        "inout"
+       ],
+       [
+        66,
+        0,
+        "inout"
+       ],
+       [
+        76,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        20,
+        15,
+        "inout"
+       ],
+       [
+        50,
+        15,
+        "inout"
+       ],
+       [
+        66,
+        0,
+        "inout"
+       ],
+       [
+        76,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "tail_01",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        20,
+        25,
+        "inout"
+       ],
+       [
+        50,
+        25,
+        "inout"
+       ],
+       [
+        66,
+        0,
+        "inout"
+       ],
+       [
+        76,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "look_sky",
+    "group": "G. Ngày đêm",
+    "phase": "P1",
+    "loop": false,
+    "additive": false,
+    "frames": 60,
+    "families": [
+     "QWL",
+     "QWG",
+     "HQD",
+     "SRP",
+     "FBP",
+     "AQD"
+    ],
+    "markers": {},
+    "purpose": "Ngước nhìn trời đêm",
+    "trigger": "Pha `night`, rồng rảnh, tính cách điềm tĩnh",
+    "tracks": [
+     {
+      "bone": "neck_01",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        15,
+        25,
+        "inout"
+       ],
+       [
+        45,
+        25,
+        "inout"
+       ],
+       [
+        60,
+        0,
+        "inout"
+       ]
+      ]
+     },
+     {
+      "bone": "head",
+      "channel": "rot",
+      "axis": "x",
+      "keys": [
+       [
+        0,
+        0,
+        "inout"
+       ],
+       [
+        15,
+        15,
+        "inout"
+       ],
+       [
+        45,
+        15,
+        "inout"
+       ],
+       [
+        60,
+        0,
+        "inout"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

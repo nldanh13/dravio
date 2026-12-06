@@ -1,5 +1,9 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Bộ clip animation mở rộng (đề xuất)
+- [AN11](07-Animation/AN11-Extended-Clips.md): 20 clip mới cho 7 nhóm (viễn chinh và bản đồ, phòng thủ, thả về tự nhiên, lên cấp/kỹ năng/trang bị, chạm/gọi/kéo, hồ sơ/codex, ngày đêm) với keyframe từng xương, easing, marker; hệ số biên độ xoay, tịnh tiến, nhịp và ánh xạ xương cho 6 họ; thông số chuyển động gốc, VFX, quy tắc kích hoạt và vị trí trong state machine.
+- Dữ liệu máy đọc `GameData/GCD-1.0/animation_keyframes.json` và kiểm tra `validate-keyframes.mjs` (xương theo hợp đồng AN10, kênh vị trí, clip lặp khép kín).
+
 ## 2026-12-06 — Keyframe animation chi tiết (đề xuất)
 - [AN07](07-Animation/AN07-Dragon-Keyframes.md): dòng thời gian từng khung (30 fps), tư thế, góc xương, easing cho 13 clip rồng; bảng khác biệt của 6 họ.
 - [AN08](07-Animation/AN08-Human-Enemy-Keyframes.md): keyframe clip thủ lĩnh, thợ xây, NPC; 3 rig quái; hệ số quái trên rig rồng; tư thế telegraph từng boss.
