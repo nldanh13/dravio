@@ -249,6 +249,41 @@
     "layer": "L3",
     "feature": "P4",
     "spec": "Docs/GDD-2.0/06-UX-UI/screens/S75-skin-gallery.md"
+   },
+   {
+    "id": "player_card",
+    "name_vi": "Hồ sơ người chơi khác",
+    "layer": "L4",
+    "feature": "P3",
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
+   },
+   {
+    "id": "lineup_inspect",
+    "name_vi": "Đội hình người khác",
+    "layer": "L3",
+    "feature": "P3",
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S85-lineup-inspect.md"
+   },
+   {
+    "id": "dragon_inspect",
+    "name_vi": "Rồng của người khác (chỉ đọc)",
+    "layer": "L3",
+    "feature": "P3",
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S86-dragon-inspect.md"
+   },
+   {
+    "id": "island_visit",
+    "name_vi": "Thăm đảo người khác",
+    "layer": "L1",
+    "feature": "P3",
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
+   },
+   {
+    "id": "map_island_card",
+    "name_vi": "Thẻ đảo trên bản đồ",
+    "layer": "L4",
+    "feature": "P2",
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
    }
   ],
   "actions": [
@@ -1120,6 +1155,201 @@
     "request_id_required": true,
     "optional_module_flag": "archive_commissions",
     "spec": "Docs/GDD-2.0/06-UX-UI/screens/S53-codex.md"
+   },
+   {
+    "id": "UI_player_card_open",
+    "screen_id": "player_card",
+    "label_vi": "Mở hồ sơ người chơi",
+    "endpoint": "profile.get_public",
+    "operation": "query",
+    "feature": "P3",
+    "confirmation": "none",
+    "confirmation_required": false,
+    "error_codes": [
+     "TARGET_INVALID",
+     "REGION_LOCKED",
+     "OFFLINE"
+    ],
+    "request_id_required": false,
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
+   },
+   {
+    "id": "UI_player_card_add_friend",
+    "screen_id": "player_card",
+    "label_vi": "Gửi lời mời kết bạn",
+    "endpoint": "friend.request",
+    "operation": "mutation",
+    "feature": "P3",
+    "confirmation": "none",
+    "confirmation_required": false,
+    "error_codes": [
+     "TARGET_INVALID",
+     "ROLE_FORBIDDEN",
+     "SESSION_REPLACED",
+     "OFFLINE",
+     "REQUEST_CONFLICT"
+    ],
+    "request_id_required": true,
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
+   },
+   {
+    "id": "UI_player_card_invite_alliance",
+    "screen_id": "player_card",
+    "label_vi": "Mời vào liên minh",
+    "endpoint": "alliance.invite",
+    "operation": "mutation",
+    "feature": "P3",
+    "confirmation": "none",
+    "confirmation_required": false,
+    "error_codes": [
+     "TARGET_INVALID",
+     "ROLE_FORBIDDEN",
+     "HQ_LOCKED",
+     "SESSION_REPLACED",
+     "OFFLINE",
+     "REQUEST_CONFLICT"
+    ],
+    "request_id_required": true,
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
+   },
+   {
+    "id": "UI_player_card_visit",
+    "screen_id": "player_card",
+    "label_vi": "Thăm đảo",
+    "endpoint": "island.visit_get",
+    "operation": "query",
+    "feature": "P3",
+    "confirmation": "none",
+    "confirmation_required": false,
+    "error_codes": [
+     "TARGET_INVALID",
+     "ROLE_FORBIDDEN",
+     "ASSET_NOT_READY",
+     "OFFLINE"
+    ],
+    "request_id_required": false,
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
+   },
+   {
+    "id": "UI_player_card_block",
+    "screen_id": "player_card",
+    "label_vi": "Chặn người chơi",
+    "endpoint": "chat.block",
+    "operation": "mutation",
+    "feature": "P3",
+    "confirmation": "irreversible",
+    "confirmation_required": true,
+    "error_codes": [
+     "TARGET_INVALID",
+     "SESSION_REPLACED",
+     "OFFLINE",
+     "REQUEST_CONFLICT"
+    ],
+    "request_id_required": true,
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
+   },
+   {
+    "id": "UI_player_card_report",
+    "screen_id": "player_card",
+    "label_vi": "Báo cáo hồ sơ",
+    "endpoint": "chat.report",
+    "operation": "mutation",
+    "feature": "P3",
+    "confirmation": "none",
+    "confirmation_required": false,
+    "error_codes": [
+     "TARGET_INVALID",
+     "SESSION_REPLACED",
+     "OFFLINE",
+     "REQUEST_CONFLICT"
+    ],
+    "request_id_required": true,
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S84-player-card.md"
+   },
+   {
+    "id": "UI_lineup_inspect_open",
+    "screen_id": "lineup_inspect",
+    "label_vi": "Xem đội hình người khác",
+    "endpoint": "lineup.get_public",
+    "operation": "query",
+    "feature": "P3",
+    "confirmation": "none",
+    "confirmation_required": false,
+    "error_codes": [
+     "TARGET_INVALID",
+     "PREVIEW_EXPIRED",
+     "OFFLINE"
+    ],
+    "request_id_required": false,
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S85-lineup-inspect.md"
+   },
+   {
+    "id": "UI_lineup_inspect_dragon",
+    "screen_id": "lineup_inspect",
+    "label_vi": "Xem một rồng trong đội hình",
+    "endpoint": "—",
+    "operation": "local",
+    "feature": "P3",
+    "confirmation": "none",
+    "confirmation_required": false,
+    "error_codes": [],
+    "request_id_required": false,
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S86-dragon-inspect.md"
+   },
+   {
+    "id": "UI_dragon_inspect_codex",
+    "screen_id": "dragon_inspect",
+    "label_vi": "Mở loài trong Codex",
+    "endpoint": "—",
+    "operation": "local",
+    "feature": "P3",
+    "confirmation": "none",
+    "confirmation_required": false,
+    "error_codes": [],
+    "request_id_required": false,
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S86-dragon-inspect.md"
+   },
+   {
+    "id": "UI_map_island_select",
+    "screen_id": "map_island_card",
+    "label_vi": "Chạm đảo bạn bè/cùng hội trên bản đồ",
+    "endpoint": "map.island_card",
+    "operation": "query",
+    "feature": "P2",
+    "confirmation": "none",
+    "confirmation_required": false,
+    "error_codes": [
+     "TARGET_INVALID",
+     "OFFLINE"
+    ],
+    "request_id_required": false,
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
+   },
+   {
+    "id": "UI_island_visit_building",
+    "screen_id": "island_visit",
+    "label_vi": "Xem thẻ công trình khi thăm",
+    "endpoint": "—",
+    "operation": "local",
+    "feature": "P3",
+    "confirmation": "none",
+    "confirmation_required": false,
+    "error_codes": [],
+    "request_id_required": false,
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
+   },
+   {
+    "id": "UI_island_visit_leave",
+    "screen_id": "island_visit",
+    "label_vi": "Về đảo của mình",
+    "endpoint": "—",
+    "operation": "local",
+    "feature": "P3",
+    "confirmation": "none",
+    "confirmation_required": false,
+    "error_codes": [],
+    "request_id_required": false,
+    "spec": "Docs/GDD-2.0/06-UX-UI/screens/S87-island-visit.md"
    }
   ]
  }

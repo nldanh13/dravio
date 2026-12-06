@@ -16,6 +16,8 @@
 ## 2. Bố cục
 Bước 1 (tìm): lưới 5 thẻ đảo 280 × 200: tên thủ lĩnh, NC, hạng, sức mạnh tương đối ("Gần bằng", "Mạnh hơn"), loot có thể lấy (theo tài nguyên, đã tính trần). Nút **Làm mới** (đếm 60 giây). Bước 2 (chuẩn bị): như S41, thêm bản đồ đảo đối thủ (ảnh chụp bố cục, tháp và phạm vi) và dòng "Lượt có loot còn {n}/3". Nút **Đột kích**.
 
+Chạm tên thủ lĩnh trên thẻ mở [hồ sơ người chơi](S84-player-card.md); chạm khối hộ vệ ở bước 2 mở [đội hình đối thủ](S85-lineup-inspect.md) tại snapshot.
+
 ## 3. Luồng
 `UI_raid_search` → chọn thẻ → S41 dạng đột kích → `UI_raid_preview` (khóa đội và chiến thuật, ra `preview_id`) → **Đột kích** → C-14 "Đột kích {tên}? Lượt có loot còn {n}" → `UI_raid_resolve` → S42 → S43 (Thắng/Thua, loot đang chở, đổi hạng).
 

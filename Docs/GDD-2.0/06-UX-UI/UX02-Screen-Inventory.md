@@ -94,7 +94,7 @@ Mã và phase lấy theo `ui_screens.json` (GSD 1.5) và `season_economy_actions
 |---|---|---|---|---|---|
 | S70 | `research` | Học viện | P2 | GSD | [S70](screens/S70-research.md) |
 | S71 | `defense` | Phòng thủ (bố cục, hộ vệ, phạm vi tháp) | P3 | GSD | [S71](screens/S71-defense.md) |
-| S72 | `world_map` | Quần đảo | P2 | GSD | [S72](screens/S72-world-map.md) |
+| S72 | `world_map` | Quần đảo | P2 | GSD | [S72](screens/S72-world-map.md), [thiết kế bản đồ](screens/S72-world-map-design.md) |
 | S73 | `alliance` | Liên minh | P3 | GSD | [S73](screens/S73-alliance.md) |
 | S74 | `market` | Chợ | P3 | GSD | [S74](screens/S74-market.md) |
 | S75 | `skin_gallery` | Cảnh quan đảo | P4 | GSD | [S75](screens/S75-skin-gallery.md) |
@@ -106,6 +106,11 @@ Mã và phase lấy theo `ui_screens.json` (GSD 1.5) và `season_economy_actions
 | S81 | `breed_contract` | Hợp đồng lai | P3 | GSD | [S74](screens/S74-market.md) |
 | S82 | `tournament`, `tournament_lineup` | Giải đấu mùa | P3, module tắt | GCD 1.6 | [S82](screens/S82-tournament.md) |
 | S83 | `landmark_gallery` | Đại công trình | P4, module tắt | GCD 1.6 | [S75](screens/S75-skin-gallery.md) |
+| S84 | `player_card` | Hồ sơ người chơi khác (mọi lối chạm tên/avatar) | P3 | [Mới] | [S84](screens/S84-player-card.md) |
+| S85 | `lineup_inspect` | Đội hình người khác (đột kích, báo cáo, giải đấu, boss hội) | P3 | [Mới] | [S85](screens/S85-lineup-inspect.md) |
+| S86 | `dragon_inspect` | Rồng của người khác, chỉ đọc | P3 | [Mới] | [S86](screens/S86-dragon-inspect.md) |
+| S87 | `island_visit` | Thăm đảo bạn bè/cùng hội | P3 | [Mới] | [S87](screens/S87-island-visit.md) |
+| S88 | `map_island_card` | Chạm đảo trên bản đồ | P2 | [Mới] | [S87](screens/S87-island-visit.md#1-s88-map_island_card--chạm-một-đảo-trên-bản-đồ-quần-đảo) |
 
 Module tùy chọn không có màn riêng: **trị thương** (trong S32), **phí luyện kỹ năng** (trong S34), **khắc lưu niệm** (trong S53).
 

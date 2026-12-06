@@ -53,7 +53,7 @@ Thứ tự mặc định: ghim trước, rồi đang chơi, rồi theo lần ho�
 
 ## 4. Thẻ bạn bè `friend_card` (CW22)
 
-L4. Hồ sơ công khai theo D01-Detail (tên, avatar, cấp, danh hiệu, liên minh) cộng "Bạn bè từ dd/mm".
+L4. Hồ sơ công khai theo D01-Detail (tên, avatar, cấp, danh hiệu, liên minh) cộng "Bạn bè từ dd/mm". Đây là biến thể bạn bè của thẻ hồ sơ người chơi dùng chung [S84 `player_card`](../06-UX-UI/screens/S84-player-card.md).
 
 | Nút | Điều kiện | Tác dụng |
 |---|---|---|
@@ -87,6 +87,7 @@ Tab mới **Quyền riêng tư** trong `settings` (sau Trò chuyện).
 | Ai thấy bạn đang chơi | Bạn bè · Cùng liên minh · Không ai | Bạn bè | Bạn bè |
 | Hiện trong gợi ý kết bạn | Bật/tắt | Bật | Tắt, khóa |
 | Chia sẻ tin vui với bạn bè | Bật/tắt | Tắt | Tắt |
+| Ai được xem đảo của bạn ([S87](../06-UX-UI/screens/S87-island-visit.md)) | Bạn bè và liên minh · Chỉ liên minh · Không ai | Bạn bè và liên minh | Chỉ liên minh |
 
 "Ai thấy bạn đang chơi = Không ai" là hai chiều: bạn cũng không thấy trạng thái của người khác (tránh dùng tính năng để rình người khác mà không bị thấy lại).
 
