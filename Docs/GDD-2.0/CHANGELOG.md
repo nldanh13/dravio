@@ -16,6 +16,15 @@
 - Backend: schema `game.chat_*`, `friend*`, `chat_groups`; Broadcast kênh riêng tư (hai bản std/strict, epoch kênh, hộp thư đến cá nhân); mã lỗi `CHAT_*`, `FRIEND_*`, `GROUP_*`; ước lượng dung lượng Realtime.
 - **Quyết định người dùng: lưu chat 24 tháng** (Q2). Người chơi vẫn thấy 30 ngày (Thế giới 7 ngày); lưu trữ `archive.*` chỉ vai trò pháp lý đọc, có nhật ký truy cập; dữ liệu người chơi `vn` đặt tại Việt Nam. Sửa D23.38, chính sách riêng tư §6, LEGAL §3.1.
 - 23 wireframe CW01–CW23. Chưa sửa `error_catalog.json`, `ui_screens.json`.
+## 2026-12-06 — UX/UI: camera và khung hình 2.5D
+- **Quyết định người dùng:** giữ rồng 3D, nhìn bằng camera cố định góc 2.5D, không xuất sprite 2D cho toàn bộ rồng.
+- [UX10](06-UX-UI/UX10-Camera-2.5D.md) gồm:
+  - thông số camera cho đảo, trận, hồ sơ và thăm đảo (góc, FOV, zoom, không xoay);
+  - ánh sáng và lưu ý dựng mô hình cho góc nhìn từ trên;
+  - danh sách ảnh chụp trên máy hoặc xuất sẵn (chân dung theo cá thể, Codex, bản đồ);
+  - bảng chống giật;
+  - rồng ở xa đổi sang ảnh 4 hướng nhuộm màu gen.
+
 ## 2026-12-06 — UX/UI: thiết kế bản đồ thế giới
 - [Thiết kế bản đồ thế giới](06-UX-UI/screens/S72-world-map-design.md) cho Quần đảo Mầm Xanh (P2), wireframe W77–W79 vẽ đúng tọa độ 24 điểm và 26 tuyến trong GameData:
   - lưới 32 × 24 ô, chia dải chuỗi đảo và biển đảo nhà; 4 vùng cảnh (tên đề xuất);

@@ -1,0 +1,80 @@
+# UX10 — Camera và khung hình 2.5D (đề xuất)
+
+**Thuộc [khung UX/UI](README.md).** **Trạng thái: đã chọn hướng (06/12/2026): giữ mô hình 3D, camera cố định góc 2.5D.** Thông số góc và ngưỡng là đề xuất, chốt khi thử trên máy thật. Rồng, công trình và cảnh vẫn là **mô hình 3D** (07-Animation, `art_assets.json`). "2.5D" ở đây nghĩa là **camera cố định góc**: nhìn chéo từ trên xuống, không xoay tự do, nên người chơi thấy một thế giới như tranh vẽ nghiêng. Ảnh 2D chỉ xuất sẵn cho những chỗ cần ảnh nhỏ (§5).
+
+## 1. Vì sao giữ 3D thay vì xuất sprite
+
+| Tiêu chí | 3D + camera 2.5D | Sprite 2D xuất từ 3D |
+|---|---|---|
+| Biến dị gen (màu, hoa văn, sừng, kích cỡ theo `species_phenotypes.json`) | Ghép lúc chạy bằng shader và blendshape, mọi tổ hợp đều có | Phải xuất trước từng tổ hợp; chỉ giữ được vài bảng màu |
+| Số tài sản | 30 loài + 210 hình thái (`art_assets.json`), 10 clip mỗi rig | 240 mô hình × 3 tuổi × 8 hướng × 10 clip × ~20 khung ≈ 1,15 triệu ảnh, chưa tính màu |
+| Dung lượng | Theo ngân sách LOD đã chốt (4.500/1.800/450 tam giác, texture ≤ 1024) | Vượt xa giới hạn tải về của Google Play |
+| Hoạt ảnh | Giữ nguyên 07-Animation (marker, chuyển tiếp, LOD) | Mất chuyển tiếp mượt, nhìn nhảy khung |
+| Hiệu năng máy thấp | Đã có kế hoạch (≤ 10 rồng animate đầy đủ, D21-Detail §7) | Nhẹ GPU hơn nhưng tốn RAM texture lớn |
+
+## 2. Thông số camera theo cảnh
+
+| Cảnh | Chiếu | Góc nghiêng | Hướng | Zoom | Xoay | Ghi chú |
+|---|---|---|---|---|---|---|
+| **Đảo** (L1) | Phối cảnh FOV hẹp 20° (gần trực giao, vẫn có chiều sâu nhẹ) | 50° so với mặt đất | Cố định, lưới đảo thành hình thoi (xoay 45°) | 3 mức liên tục: xa (cả đảo), vừa (mặc định), gần (1 công trình 5×5 chiếm ~40% màn) | Không | Ở mức xa, rồng vẫn có vùng chạm ≥ 48 dp (D21-Detail) |
+| **Trận PvE / đột kích** | Phối cảnh FOV 25° | 40° | Ngang, hai đội trái–phải | Cố định, không tự zoom (AN04 §5) | Không | Đủ 5 vs 5 trong khung |
+| **Hồ sơ rồng, tiến hóa, nở** | Phối cảnh FOV 30° | 15° (gần ngang để thấy rõ dáng) | Rồng quay mặt 30° về phía camera | Cố định | Người chơi kéo để xoay mô hình (không xoay camera) | Render texture 30 FPS (AN04 §6) |
+| **Thăm đảo** (S87) | Như đảo | Như đảo | Như đảo | Như đảo | Không | — |
+| **Bản đồ thế giới** | Không 3D: ảnh 2.5D vẽ sẵn theo chunk (D15.05, [thiết kế bản đồ](screens/S72-world-map-design.md#10-hiệu-năng)) | — | — | 3 mức | Không | — |
+
+Giá trị góc và FOV là điểm xuất phát để thử trên máy thật, chỉnh trong `ux_specs.json` khi chốt.
+
+## 3. Ánh sáng và bóng
+- Một nguồn sáng hướng cố định từ trên–trái, hợp với góc camera; ngày đêm 120 phút chỉ đổi màu và cường độ (ART_BIBLE §4).
+- Bóng dưới chân dùng **bóng đĩa** (blob) ở máy thấp và trung bình; bóng thật chỉ ở máy cao.
+- Viền nhẹ (rim light) giúp rồng tách khỏi nền cỏ khi nhìn từ trên.
+
+## 4. Lưu ý khi làm mô hình cho góc 2.5D
+- **Nhìn từ trên là chính:** lưng, cánh, sừng và hoa văn lưng là phần người chơi thấy nhiều nhất; bụng ít thấy, được giảm chi tiết.
+- **Bóng đen nhận ra từ trên–nghiêng ở zoom xa nhất** (ART_BIBLE §1): kiểm bằng ảnh chụp góc đảo 50°, không chỉ ảnh nhìn ngang.
+- Tỷ lệ đầu và cánh hơi phóng to (chibi nhẹ) để đọc được ở 48 dp.
+- Hướng chạy chủ yếu theo 4 hướng chéo của lưới thoi; quay đầu dùng lớp nhìn (AN04).
+
+## 5. Ảnh 2.5D xuất sẵn hoặc chụp lúc chạy
+
+| Dùng ở | Cách tạo | Lý do |
+|---|---|---|
+| Chân dung trong danh sách rồng, thẻ đội hình, Codex | **Chụp trên máy** lần đầu rồng xuất hiện (render texture 256 px, góc hồ sơ), lưu đệm theo `dragon_id` + `phenotype_version` | Mỗi cá thể có màu gen riêng nên không xuất trước được |
+| Bóng loài "???" và loài chưa sở hữu trong Codex | Xuất sẵn theo loài/hình thái, màu gốc | Không phụ thuộc gen |
+| Biểu tượng điểm trên bản đồ thế giới | Vẽ hoặc xuất sẵn | D15.05 |
+| Rồng rất xa / đám đông sự kiện | Ảnh billboard xuất sẵn (AN09) | Chỉ khi cần |
+| Ảnh đảo trên thẻ đảo (S88) | Máy chủ chụp khi bố cục đổi | S87 §1.2 |
+
+## 6. Chống giật
+
+Giật trên điện thoại đến từ vài nguồn cụ thể. Bảng dưới gom giới hạn đã có và phần camera 2.5D thêm vào.
+
+| Nguồn gây giật | Giới hạn | Nguồn |
+|---|---|---|
+| Nhiều rồng chạy hoạt ảnh | ≤ 10 con gần camera chạy đủ tần số; còn lại 15 Hz hoặc 10 Hz; ngoài khung dừng | D21-Detail §7, AN05 |
+| Mô hình nặng | LOD 4.500 / 1.800 / 450 tam giác; texture ≤ 1024 | `art_assets.json` |
+| Bóng đổ | Bóng đĩa ở máy thấp và trung bình | §3 |
+| Hiệu ứng hạt | ≤ 300 hạt, ≤ 20 hệ hạt | AN04 §4.3 |
+| Nóng máy | Hạ độ phân giải trước, rồi hiệu ứng phụ, hoạt ảnh sau cùng | AN09 (ADPF) |
+| Màn toàn phần | Tắt camera đảo, 30 FPS | D21-Detail §7.2 |
+| Cấp phát bộ nhớ khi kéo/zoom | 0 byte mỗi khung | D21-Detail |
+
+**Camera cố định giúp thêm:**
+- Không thấy chân trời và mặt dưới, nên cắt được nhiều đối tượng hơn và cảnh xa vẽ đơn giản.
+- Ánh sáng cảnh đảo nướng sẵn (lightmap), chỉ rồng và công trình đang đổi nhận ánh sáng động.
+- Khung nhìn có giới hạn biết trước, nên số rồng và công trình trên màn có thể chặn cứng.
+
+### 6.1 Rồng ở xa đổi sang ảnh (impostor)
+- Ở mức zoom xa của đảo, rồng ngoài 10 con gần tâm màn hình đổi sang **ảnh 2D xuất sẵn theo 4 hướng chéo**, nhuộm theo màu gen chính lúc chạy (một tham số tint). Hoa văn và sừng riêng không hiện ở cự ly này.
+- Ảnh dùng chung theo loài × hình thái × giai đoạn tuổi: 240 mô hình × 3 tuổi × 4 hướng × 1 tư thế đứng + 1 tư thế đi 2 khung ≈ 8.640 ảnh 128 px trong atlas nén, tải theo loài có trên đảo.
+- Chuyển giữa 3D và ảnh bằng mờ dần 150 ms để không thấy "nhảy".
+- Ở mức zoom vừa và gần, mọi rồng trong khung là 3D.
+- Máy hạng cao có thể tắt impostor (cài đặt Hiển thị › Chất lượng Cao).
+
+## 7. Chấp nhận
+1. Ở mọi mức zoom đảo, chạm trúng rồng và công trình với vùng ≥ 48 dp.
+2. Nhận ra đủ 6 họ rồng bằng bóng đen ở zoom xa nhất và góc 50°.
+3. Không có nút hay cử chỉ xoay camera ở đảo và trận.
+4. Chân dung chụp trên máy khớp màu với mô hình 3D của cùng cá thể.
+5. Đảo 40 rồng, pan/zoom 2 phút trên máy hạng thấp: giữ khung hình theo D21-Detail §7.2.
+6. Đổi 3D ↔ ảnh ở rồng xa không thấy giật hình hay đổi vị trí.
