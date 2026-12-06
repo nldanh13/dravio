@@ -1,62 +1,66 @@
 {
- "schema_version": "1.0.0",
- "status": "baseline_proposal",
- "source_gdd_commit": "81a43a0b4d2c23b370e73fe737c8f5fc0a97ebca",
- "data": {
-  "ordinary_tiers": [
-   "E1",
-   "E2",
-   "E3"
-  ],
-  "base_attempts": 3,
-  "max_attempts": 6,
-  "extension_essence_item_id": "ITM_007",
-  "extension_max": 3,
-  "paid_extension_max": 1,
-  "diamond_extension_cost": 300,
-  "attempt_consumed_on_success_only": true,
-  "ordinary_success_percent": 100,
-  "ex": {
-   "base_percent": 40,
-   "pity_increment_pp": 10,
-   "max_failures": 6,
-   "pity_scope": "dragon_id,transition_id",
-   "rarity_increment_only_once": true
-  },
-  "primordial_refinement": {
-   "id": "EX_PRIMORDIAL_REFINE",
-   "feature": "P1",
-   "required_current_tier": "EX",
-   "required_current_rarity": "Mythic",
-   "required_hq": 25,
-   "required_dragon_level": 50,
-   "lineage_rule_id": "LINEAGE_PRIMORDIAL",
-   "same_form": true,
-   "attempt_cost_on_success": 1,
-   "additional_stat_bonus_pct": 0,
-   "additional_level_cap_bonus": 2,
-   "rarity_target": "Primordial",
-   "max_successes_per_dragon": 1,
-   "cost": {
-    "food": 200000,
-    "gold": 120000,
-    "crystal": 4000
-   },
-   "items_policy": "same EX branch required items",
-   "seconds": 172800,
-   "success_percent": 40,
-   "pity_increment_pp": 10,
-   "max_failures": 6
-  },
-  "revert_policy": {
-   "preserve_rarity": true,
-   "preserve_historical_success_count": true,
-   "no_repeat_rarity_reward": true,
-   "no_repeat_stat_bonus": true,
-   "stats_recomputed_from_current_form": true,
-   "preserve_level_and_xp": true,
-   "block_new_xp_if_over_cap": true
-  },
-  "source": "D08; refinement route proposed to resolve unreachable Primordial without infinite rarity farming"
- }
+  "schema_version": "1.0.0",
+  "status": "baseline_proposal",
+  "source_gdd_commit": "81a43a0b4d2c23b370e73fe737c8f5fc0a97ebca",
+  "data": {
+    "ordinary_tiers": [
+      "E1",
+      "E2",
+      "E3"
+    ],
+    "base_attempts": 3,
+    "max_attempts": 6,
+    "extension_essence_item_id": "ITM_007",
+    "extension_max": 3,
+    "paid_extension_max": 1,
+    "diamond_extension_cost": 300,
+    "attempt_consumed_on_success_only": true,
+    "ordinary_success_percent": 100,
+    "ex": {
+      "base_percent": 40,
+      "pity_increment_pp": 10,
+      "max_failures": 6,
+      "pity_scope": "dragon_id,transition_id",
+      "rarity_increment_only_once": true
+    },
+    "primordial_refinement": {
+      "id": "EX_PRIMORDIAL_REFINE",
+      "feature": "P1",
+      "required_current_tier": "EX",
+      "required_current_rarity": "Mythic",
+      "required_hq": 25,
+      "required_dragon_level": 50,
+      "lineage_rule_id": "LINEAGE_PRIMORDIAL",
+      "same_form": true,
+      "attempt_cost_on_success": 1,
+      "additional_stat_bonus_pct": 0,
+      "additional_level_cap_bonus": 2,
+      "rarity_target": "Primordial",
+      "max_successes_per_dragon": 1,
+      "cost": {
+        "food": 200000,
+        "gold": 120000,
+        "crystal": 4000
+      },
+      "items_policy": "same EX branch required items",
+      "seconds": 172800,
+      "success_percent": 40,
+      "pity_increment_pp": 10,
+      "max_failures": 6,
+      "duration_seconds": 172800,
+      "required_subflag": "evolution_primordial",
+      "required_parent_subflag": "evolution_ex",
+      "asset_approval_required": true
+    },
+    "revert_policy": {
+      "preserve_rarity": true,
+      "preserve_historical_success_count": true,
+      "no_repeat_rarity_reward": true,
+      "no_repeat_stat_bonus": true,
+      "stats_recomputed_from_current_form": true,
+      "preserve_level_and_xp": true,
+      "block_new_xp_if_over_cap": true
+    },
+    "source": "D08; refinement route proposed to resolve unreachable Primordial without infinite rarity farming"
+  }
 }

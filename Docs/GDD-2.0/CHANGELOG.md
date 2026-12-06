@@ -252,3 +252,6 @@
 ## Cập nhật P1
 
 D10 dùng chi phí sách cố định và hai mẫu ô thủ công. D23 nhận phần schema H02, xử lý thao tác đảo theo mục và tách định danh phục vụ xóa tài khoản. LiveOps ưu tiên lịch tự động. [Luật hiện hành](../CURRENT.md)
+
+## 2026-12-07 — GAMEDATA_SCHEMA_V2
+Canonical research/breeding aliases, 47 mapped/5 blocked, 112 errors vi/en draft, 12 hybrid candidates experiment, 210 form content gates, schema + adapter + validator. Không đổi giá, odds, phase, production, chưa DB cutover/runtime. [Đặc tả](00-Product/GAMEDATA-SCHEMA-V2.md).

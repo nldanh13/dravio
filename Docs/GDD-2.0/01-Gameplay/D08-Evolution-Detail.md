@@ -162,3 +162,6 @@ Nguồn Tinh hoa của người chơi miễn phí: khoảng 1 Tinh hoa mỗi 2�
 - E2 không khóa rồng lai theo nguyên tố chủ đạo nền loài. E3 dùng bằng chứng tổ tiên E2 tại lúc tạo trứng hoặc GEN_ANCIENT, không truyền hình thái đã đạt.
 - EX tinh luyện: rồng Mythic ở EX, HQ25, Lv50, có cả tổ tiên E2 trong 2 thế hệ và GEN_ANCIENT; tiêu một lượt khi thành công, cùng hình thái EX, không cộng thêm bonus hình thái; +2 trần cấp theo lượt thành công. Giá và pity theo EX. Một lần thành công duy nhất, tối đa 6 lượt trọn đời. Giữ rarity khi hoàn nguyên; không tái nhận rarity khi làm lại EX. Đây là baseline đề xuất được cụ thể hóa theo yêu cầu giải quyết nhất quán, chưa cân bằng qua playtest.
 - Quy tắc cụ thể: [lineage_rules](../../../GameData/GCD-1.0/lineage_rules.json), [evolution_rules](../../../GameData/GCD-1.0/evolution_rules.json).
+
+## EVOLUTION_RELEASE_GATE_V1
+P1 gameplay không đồng nghĩa mở từng form. E1/E2/E3/EX/Primordial subflag riêng, tất cả false tới duyệt; gate chuỗi tier + approved asset + server requirements. E1 60 là scope ứng viên, 150 form hoãn. Không tạo job/reward/cost khi khóa. Rà soát cap cấp/quest/PvE/item/lineage trước release E1-only. [Đặc tả](../00-Product/GAMEDATA-SCHEMA-V2.md).
