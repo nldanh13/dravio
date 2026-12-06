@@ -36,7 +36,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_031"
+   "asset_id": "ART_031",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_002",
@@ -68,7 +69,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_032"
+   "asset_id": "ART_032",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_003",
@@ -108,7 +110,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_033"
+   "asset_id": "ART_033",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_004",
@@ -143,7 +147,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_034"
+   "asset_id": "ART_034",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_005",
@@ -175,7 +180,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_035"
+   "asset_id": "ART_035",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_006",
@@ -215,7 +221,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_036"
+   "asset_id": "ART_036",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_007",
@@ -250,7 +258,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_037"
+   "asset_id": "ART_037",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_008",
@@ -282,7 +291,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_038"
+   "asset_id": "ART_038",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_009",
@@ -322,7 +332,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_039"
+   "asset_id": "ART_039",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_010",
@@ -357,7 +369,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_040"
+   "asset_id": "ART_040",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_011",
@@ -389,7 +402,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_041"
+   "asset_id": "ART_041",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_012",
@@ -429,7 +443,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_042"
+   "asset_id": "ART_042",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_013",
@@ -464,7 +480,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_043"
+   "asset_id": "ART_043",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_014",
@@ -496,7 +513,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_044"
+   "asset_id": "ART_044",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_015",
@@ -536,7 +554,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_045"
+   "asset_id": "ART_045",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_016",
@@ -571,7 +591,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_046"
+   "asset_id": "ART_046",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_017",
@@ -603,7 +624,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_047"
+   "asset_id": "ART_047",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_018",
@@ -643,7 +665,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_048"
+   "asset_id": "ART_048",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_019",
@@ -678,7 +702,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_049"
+   "asset_id": "ART_049",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_020",
@@ -710,7 +735,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_050"
+   "asset_id": "ART_050",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_021",
@@ -750,7 +776,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_051"
+   "asset_id": "ART_051",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_022",
@@ -785,7 +813,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_052"
+   "asset_id": "ART_052",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_023",
@@ -817,7 +846,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_053"
+   "asset_id": "ART_053",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_024",
@@ -857,7 +887,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_054"
+   "asset_id": "ART_054",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_025",
@@ -892,7 +924,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_055"
+   "asset_id": "ART_055",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_026",
@@ -924,7 +957,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_056"
+   "asset_id": "ART_056",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_027",
@@ -964,7 +998,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_057"
+   "asset_id": "ART_057",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_028",
@@ -999,7 +1035,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_058"
+   "asset_id": "ART_058",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_029",
@@ -1031,7 +1068,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_059"
+   "asset_id": "ART_059",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_030",
@@ -1071,7 +1109,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_060"
+   "asset_id": "ART_060",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_031",
@@ -1106,7 +1146,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_061"
+   "asset_id": "ART_061",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_032",
@@ -1138,7 +1179,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_062"
+   "asset_id": "ART_062",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_033",
@@ -1178,7 +1220,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_063"
+   "asset_id": "ART_063",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_034",
@@ -1213,7 +1257,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_064"
+   "asset_id": "ART_064",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_035",
@@ -1245,7 +1290,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_065"
+   "asset_id": "ART_065",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_036",
@@ -1285,7 +1331,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_066"
+   "asset_id": "ART_066",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_037",
@@ -1320,7 +1368,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_067"
+   "asset_id": "ART_067",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_038",
@@ -1352,7 +1401,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_068"
+   "asset_id": "ART_068",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_039",
@@ -1392,7 +1442,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_069"
+   "asset_id": "ART_069",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_040",
@@ -1427,7 +1479,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_070"
+   "asset_id": "ART_070",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_041",
@@ -1459,7 +1512,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_071"
+   "asset_id": "ART_071",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_042",
@@ -1499,7 +1553,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_072"
+   "asset_id": "ART_072",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_043",
@@ -1534,7 +1590,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_073"
+   "asset_id": "ART_073",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_044",
@@ -1566,7 +1623,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_074"
+   "asset_id": "ART_074",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_045",
@@ -1606,7 +1664,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_075"
+   "asset_id": "ART_075",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_046",
@@ -1641,7 +1701,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_076"
+   "asset_id": "ART_076",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_047",
@@ -1673,7 +1734,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_077"
+   "asset_id": "ART_077",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_048",
@@ -1713,7 +1775,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_078"
+   "asset_id": "ART_078",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_049",
@@ -1748,7 +1812,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_079"
+   "asset_id": "ART_079",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_050",
@@ -1780,7 +1845,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_080"
+   "asset_id": "ART_080",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_051",
@@ -1820,7 +1886,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_081"
+   "asset_id": "ART_081",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_052",
@@ -1855,7 +1923,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_082"
+   "asset_id": "ART_082",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_053",
@@ -1887,7 +1956,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_083"
+   "asset_id": "ART_083",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_054",
@@ -1927,7 +1997,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_084"
+   "asset_id": "ART_084",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_055",
@@ -1962,7 +2034,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_085"
+   "asset_id": "ART_085",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_056",
@@ -1994,7 +2067,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_086"
+   "asset_id": "ART_086",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_057",
@@ -2034,7 +2108,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_087"
+   "asset_id": "ART_087",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_058",
@@ -2069,7 +2145,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_088"
+   "asset_id": "ART_088",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_059",
@@ -2101,7 +2178,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_089"
+   "asset_id": "ART_089",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_060",
@@ -2141,7 +2219,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_090"
+   "asset_id": "ART_090",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_061",
@@ -2176,7 +2256,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_091"
+   "asset_id": "ART_091",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_062",
@@ -2208,7 +2289,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_092"
+   "asset_id": "ART_092",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_063",
@@ -2248,7 +2330,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_093"
+   "asset_id": "ART_093",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_064",
@@ -2283,7 +2367,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_094"
+   "asset_id": "ART_094",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_065",
@@ -2315,7 +2400,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_095"
+   "asset_id": "ART_095",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_066",
@@ -2355,7 +2441,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_096"
+   "asset_id": "ART_096",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_067",
@@ -2390,7 +2478,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_097"
+   "asset_id": "ART_097",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_068",
@@ -2422,7 +2511,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_098"
+   "asset_id": "ART_098",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_069",
@@ -2462,7 +2552,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_099"
+   "asset_id": "ART_099",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_070",
@@ -2497,7 +2589,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_100"
+   "asset_id": "ART_100",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_071",
@@ -2529,7 +2622,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_101"
+   "asset_id": "ART_101",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_072",
@@ -2569,7 +2663,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_102"
+   "asset_id": "ART_102",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_073",
@@ -2604,7 +2700,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_103"
+   "asset_id": "ART_103",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_074",
@@ -2636,7 +2733,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_104"
+   "asset_id": "ART_104",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_075",
@@ -2676,7 +2774,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_105"
+   "asset_id": "ART_105",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_076",
@@ -2711,7 +2811,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_106"
+   "asset_id": "ART_106",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_077",
@@ -2743,7 +2844,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_107"
+   "asset_id": "ART_107",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_078",
@@ -2783,7 +2885,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_108"
+   "asset_id": "ART_108",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_079",
@@ -2818,7 +2922,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_109"
+   "asset_id": "ART_109",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_080",
@@ -2850,7 +2955,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_110"
+   "asset_id": "ART_110",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_081",
@@ -2890,7 +2996,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_111"
+   "asset_id": "ART_111",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_082",
@@ -2925,7 +3033,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_112"
+   "asset_id": "ART_112",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_083",
@@ -2957,7 +3066,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_113"
+   "asset_id": "ART_113",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_084",
@@ -2997,7 +3107,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_114"
+   "asset_id": "ART_114",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_085",
@@ -3032,7 +3144,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_115"
+   "asset_id": "ART_115",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_086",
@@ -3064,7 +3177,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_116"
+   "asset_id": "ART_116",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_087",
@@ -3104,7 +3218,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_117"
+   "asset_id": "ART_117",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_088",
@@ -3139,7 +3255,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_118"
+   "asset_id": "ART_118",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_089",
@@ -3171,7 +3288,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_119"
+   "asset_id": "ART_119",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_090",
@@ -3211,7 +3329,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_120"
+   "asset_id": "ART_120",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_091",
@@ -3246,7 +3366,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_121"
+   "asset_id": "ART_121",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_092",
@@ -3278,7 +3399,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_122"
+   "asset_id": "ART_122",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_093",
@@ -3318,7 +3440,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_123"
+   "asset_id": "ART_123",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_094",
@@ -3353,7 +3477,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_124"
+   "asset_id": "ART_124",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_095",
@@ -3385,7 +3510,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_125"
+   "asset_id": "ART_125",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_096",
@@ -3425,7 +3551,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_126"
+   "asset_id": "ART_126",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_097",
@@ -3460,7 +3588,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_127"
+   "asset_id": "ART_127",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_098",
@@ -3492,7 +3621,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_128"
+   "asset_id": "ART_128",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_099",
@@ -3532,7 +3662,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_129"
+   "asset_id": "ART_129",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_100",
@@ -3567,7 +3699,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_130"
+   "asset_id": "ART_130",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_101",
@@ -3599,7 +3732,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_131"
+   "asset_id": "ART_131",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_102",
@@ -3639,7 +3773,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_132"
+   "asset_id": "ART_132",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_103",
@@ -3674,7 +3810,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_133"
+   "asset_id": "ART_133",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_104",
@@ -3706,7 +3843,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_134"
+   "asset_id": "ART_134",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_105",
@@ -3746,7 +3884,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_135"
+   "asset_id": "ART_135",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_106",
@@ -3781,7 +3921,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_136"
+   "asset_id": "ART_136",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_107",
@@ -3813,7 +3954,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_137"
+   "asset_id": "ART_137",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_108",
@@ -3853,7 +3995,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_138"
+   "asset_id": "ART_138",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_109",
@@ -3888,7 +4032,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_139"
+   "asset_id": "ART_139",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_110",
@@ -3920,7 +4065,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_140"
+   "asset_id": "ART_140",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_111",
@@ -3960,7 +4106,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_141"
+   "asset_id": "ART_141",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_112",
@@ -3995,7 +4143,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_142"
+   "asset_id": "ART_142",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_113",
@@ -4027,7 +4176,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_143"
+   "asset_id": "ART_143",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_114",
@@ -4067,7 +4217,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_144"
+   "asset_id": "ART_144",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_115",
@@ -4102,7 +4254,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_145"
+   "asset_id": "ART_145",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_116",
@@ -4134,7 +4287,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_146"
+   "asset_id": "ART_146",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_117",
@@ -4174,7 +4328,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_147"
+   "asset_id": "ART_147",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_118",
@@ -4209,7 +4365,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_148"
+   "asset_id": "ART_148",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_119",
@@ -4241,7 +4398,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_149"
+   "asset_id": "ART_149",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_120",
@@ -4281,7 +4439,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_150"
+   "asset_id": "ART_150",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_121",
@@ -4316,7 +4476,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_151"
+   "asset_id": "ART_151",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_122",
@@ -4348,7 +4509,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_152"
+   "asset_id": "ART_152",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_123",
@@ -4388,7 +4550,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_153"
+   "asset_id": "ART_153",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_124",
@@ -4423,7 +4587,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_154"
+   "asset_id": "ART_154",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_125",
@@ -4455,7 +4620,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_155"
+   "asset_id": "ART_155",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_126",
@@ -4495,7 +4661,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_156"
+   "asset_id": "ART_156",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_127",
@@ -4530,7 +4698,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_157"
+   "asset_id": "ART_157",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_128",
@@ -4562,7 +4731,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_158"
+   "asset_id": "ART_158",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_129",
@@ -4602,7 +4772,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_159"
+   "asset_id": "ART_159",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_130",
@@ -4637,7 +4809,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_160"
+   "asset_id": "ART_160",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_131",
@@ -4669,7 +4842,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_161"
+   "asset_id": "ART_161",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_132",
@@ -4709,7 +4883,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_162"
+   "asset_id": "ART_162",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_133",
@@ -4744,7 +4920,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_163"
+   "asset_id": "ART_163",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_134",
@@ -4776,7 +4953,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_164"
+   "asset_id": "ART_164",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_135",
@@ -4816,7 +4994,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_165"
+   "asset_id": "ART_165",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_136",
@@ -4851,7 +5031,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_166"
+   "asset_id": "ART_166",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_137",
@@ -4883,7 +5064,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_167"
+   "asset_id": "ART_167",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_138",
@@ -4923,7 +5105,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_168"
+   "asset_id": "ART_168",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_139",
@@ -4958,7 +5142,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_169"
+   "asset_id": "ART_169",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_140",
@@ -4990,7 +5175,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_170"
+   "asset_id": "ART_170",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_141",
@@ -5030,7 +5216,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_171"
+   "asset_id": "ART_171",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_142",
@@ -5065,7 +5253,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_172"
+   "asset_id": "ART_172",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_143",
@@ -5097,7 +5286,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_173"
+   "asset_id": "ART_173",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_144",
@@ -5137,7 +5327,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_174"
+   "asset_id": "ART_174",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_145",
@@ -5172,7 +5364,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_175"
+   "asset_id": "ART_175",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_146",
@@ -5204,7 +5397,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_176"
+   "asset_id": "ART_176",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_147",
@@ -5244,7 +5438,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_177"
+   "asset_id": "ART_177",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_148",
@@ -5279,7 +5475,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_178"
+   "asset_id": "ART_178",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_149",
@@ -5311,7 +5508,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_179"
+   "asset_id": "ART_179",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_150",
@@ -5351,7 +5549,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_180"
+   "asset_id": "ART_180",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_151",
@@ -5386,7 +5586,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_181"
+   "asset_id": "ART_181",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_152",
@@ -5418,7 +5619,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_182"
+   "asset_id": "ART_182",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_153",
@@ -5458,7 +5660,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_183"
+   "asset_id": "ART_183",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_154",
@@ -5493,7 +5697,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_184"
+   "asset_id": "ART_184",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_155",
@@ -5525,7 +5730,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_185"
+   "asset_id": "ART_185",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_156",
@@ -5565,7 +5771,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_186"
+   "asset_id": "ART_186",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_157",
@@ -5600,7 +5808,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_187"
+   "asset_id": "ART_187",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_158",
@@ -5632,7 +5841,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_188"
+   "asset_id": "ART_188",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_159",
@@ -5672,7 +5882,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_189"
+   "asset_id": "ART_189",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_160",
@@ -5707,7 +5919,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_190"
+   "asset_id": "ART_190",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_161",
@@ -5739,7 +5952,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_191"
+   "asset_id": "ART_191",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_162",
@@ -5779,7 +5993,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_192"
+   "asset_id": "ART_192",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_163",
@@ -5814,7 +6030,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_193"
+   "asset_id": "ART_193",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_164",
@@ -5846,7 +6063,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_194"
+   "asset_id": "ART_194",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_165",
@@ -5886,7 +6104,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_195"
+   "asset_id": "ART_195",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_166",
@@ -5921,7 +6141,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_196"
+   "asset_id": "ART_196",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_167",
@@ -5953,7 +6174,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_197"
+   "asset_id": "ART_197",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_168",
@@ -5993,7 +6215,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_198"
+   "asset_id": "ART_198",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_169",
@@ -6028,7 +6252,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_199"
+   "asset_id": "ART_199",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_170",
@@ -6060,7 +6285,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_200"
+   "asset_id": "ART_200",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_171",
@@ -6100,7 +6326,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_201"
+   "asset_id": "ART_201",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_172",
@@ -6135,7 +6363,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_202"
+   "asset_id": "ART_202",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_173",
@@ -6167,7 +6396,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_203"
+   "asset_id": "ART_203",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_174",
@@ -6207,7 +6437,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_204"
+   "asset_id": "ART_204",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_175",
@@ -6242,7 +6474,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_205"
+   "asset_id": "ART_205",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_176",
@@ -6274,7 +6507,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_206"
+   "asset_id": "ART_206",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_177",
@@ -6314,7 +6548,9 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_207"
+   "asset_id": "ART_207",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
   },
   {
    "id": "EVO_178",
@@ -6349,7 +6585,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_208"
+   "asset_id": "ART_208",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_179",
@@ -6381,7 +6618,8 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_209"
+   "asset_id": "ART_209",
+   "level_cap_bonus": 2
   },
   {
    "id": "EVO_180",
@@ -6421,7 +6659,1629 @@
    "preserve_biological_size": true,
    "preserve_learned_skills": true,
    "feature": "P1",
-   "asset_id": "ART_210"
+   "asset_id": "ART_210",
+   "level_cap_bonus": 2,
+   "required_lineage_or_special_gene": true
+  },
+  {
+   "id": "EVO_181",
+   "species_id": "DRG_001",
+   "from_id": "EVO_003",
+   "alternate_from_id": "EVO_006",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Mộc — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_081",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_211",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_182",
+   "species_id": "DRG_002",
+   "from_id": "EVO_009",
+   "alternate_from_id": "EVO_012",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Rêu — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_081",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_212",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_183",
+   "species_id": "DRG_003",
+   "from_id": "EVO_015",
+   "alternate_from_id": "EVO_018",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Dương Xỉ — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_081",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_213",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_184",
+   "species_id": "DRG_004",
+   "from_id": "EVO_021",
+   "alternate_from_id": "EVO_024",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Nấm — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_081",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_214",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_185",
+   "species_id": "DRG_005",
+   "from_id": "EVO_027",
+   "alternate_from_id": "EVO_030",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Cổ Thụ — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_081",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_215",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_186",
+   "species_id": "DRG_006",
+   "from_id": "EVO_033",
+   "alternate_from_id": "EVO_036",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Lửa — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_082",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_216",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_187",
+   "species_id": "DRG_007",
+   "from_id": "EVO_039",
+   "alternate_from_id": "EVO_042",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Mây — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_082",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_217",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_188",
+   "species_id": "DRG_008",
+   "from_id": "EVO_045",
+   "alternate_from_id": "EVO_048",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Sét — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_082",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_218",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_189",
+   "species_id": "DRG_009",
+   "from_id": "EVO_051",
+   "alternate_from_id": "EVO_054",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Bình Minh — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_082",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_219",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_190",
+   "species_id": "DRG_010",
+   "from_id": "EVO_057",
+   "alternate_from_id": "EVO_060",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Hoàng Hôn — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_082",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_220",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_191",
+   "species_id": "DRG_011",
+   "from_id": "EVO_063",
+   "alternate_from_id": "EVO_066",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Đá — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_083",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_221",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_192",
+   "species_id": "DRG_012",
+   "from_id": "EVO_069",
+   "alternate_from_id": "EVO_072",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Quặng — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_083",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_222",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_193",
+   "species_id": "DRG_013",
+   "from_id": "EVO_075",
+   "alternate_from_id": "EVO_078",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Núi Lửa — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_083",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_223",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_194",
+   "species_id": "DRG_014",
+   "from_id": "EVO_081",
+   "alternate_from_id": "EVO_084",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Sa Thạch — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_083",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_224",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_195",
+   "species_id": "DRG_015",
+   "from_id": "EVO_087",
+   "alternate_from_id": "EVO_090",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Băng Sơn — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_083",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_225",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_196",
+   "species_id": "DRG_016",
+   "from_id": "EVO_093",
+   "alternate_from_id": "EVO_096",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Dòng Sông — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_084",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_226",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_197",
+   "species_id": "DRG_017",
+   "from_id": "EVO_099",
+   "alternate_from_id": "EVO_102",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Lốc — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_084",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_227",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_198",
+   "species_id": "DRG_018",
+   "from_id": "EVO_105",
+   "alternate_from_id": "EVO_108",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Tinh Vân — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_084",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_228",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_199",
+   "species_id": "DRG_019",
+   "from_id": "EVO_111",
+   "alternate_from_id": "EVO_114",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Nguyệt — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_084",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_229",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_200",
+   "species_id": "DRG_020",
+   "from_id": "EVO_117",
+   "alternate_from_id": "EVO_120",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Hắc Xà — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_084",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_230",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_201",
+   "species_id": "DRG_021",
+   "from_id": "EVO_123",
+   "alternate_from_id": "EVO_126",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Gió — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_085",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_231",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_202",
+   "species_id": "DRG_022",
+   "from_id": "EVO_129",
+   "alternate_from_id": "EVO_132",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Tuyết — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_085",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_232",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_203",
+   "species_id": "DRG_023",
+   "from_id": "EVO_135",
+   "alternate_from_id": "EVO_138",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Chớp — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_085",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_233",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_204",
+   "species_id": "DRG_024",
+   "from_id": "EVO_141",
+   "alternate_from_id": "EVO_144",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Nắng — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_085",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_234",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_205",
+   "species_id": "DRG_025",
+   "from_id": "EVO_147",
+   "alternate_from_id": "EVO_150",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Sương — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_085",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_235",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_206",
+   "species_id": "DRG_026",
+   "from_id": "EVO_153",
+   "alternate_from_id": "EVO_156",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Nước — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_086",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_236",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_207",
+   "species_id": "DRG_027",
+   "from_id": "EVO_159",
+   "alternate_from_id": "EVO_162",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng San Hô — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_086",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_237",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_208",
+   "species_id": "DRG_028",
+   "from_id": "EVO_165",
+   "alternate_from_id": "EVO_168",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Sóng — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_086",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_238",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_209",
+   "species_id": "DRG_029",
+   "from_id": "EVO_171",
+   "alternate_from_id": "EVO_174",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Hàn Hải — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_086",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_239",
+   "level_cap_bonus": 2
+  },
+  {
+   "id": "EVO_210",
+   "species_id": "DRG_030",
+   "from_id": "EVO_177",
+   "alternate_from_id": "EVO_180",
+   "tier": "EX",
+   "branch": "ancient",
+   "name_vi": "Rồng Vực Sâu — Cổ nguyên",
+   "required_hq": 18,
+   "required_level": 45,
+   "required_age": "adult",
+   "required_gene": {
+    "locus": "hp",
+    "min": 6
+   },
+   "required_achievement_id": "ACH_021",
+   "cost": {
+    "food": 200000,
+    "gold": 120000,
+    "crystal": 4000
+   },
+   "items": [
+    {
+     "id": "ITM_008",
+     "qty": 3
+    },
+    {
+     "id": "ITM_086",
+     "qty": 1
+    }
+   ],
+   "seconds": 172800,
+   "success_percent": 40,
+   "pity_increment_pp": 10,
+   "max_failures": 6,
+   "consume_evolution_attempt_on_success_only": true,
+   "rarity_increase": 1,
+   "rarity_max": "Mythic",
+   "primordial_exception": {
+    "parent_rarity": "Mythic",
+    "required_ancient_lineage": true
+   },
+   "stat_bonus_pct": {
+    "hp": 10,
+    "atk": 10,
+    "def": 10,
+    "speed": 10
+   },
+   "preserve_biological_size": true,
+   "preserve_learned_skills": true,
+   "feature": "P1",
+   "asset_id": "ART_240",
+   "level_cap_bonus": 2
   }
  ]
 }

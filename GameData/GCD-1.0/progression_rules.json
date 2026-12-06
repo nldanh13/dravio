@@ -54,6 +54,10 @@
    "P2": false,
    "P3": false,
    "P4": false
-  }
+  },
+  "third_builder_unlock_hq_if_P2_disabled": 4,
+  "tutorial_p2_step_deferred": true,
+  "evolution_codex_claim_once": true,
+  "pve_repeat_account_cap": 3
  }
 }

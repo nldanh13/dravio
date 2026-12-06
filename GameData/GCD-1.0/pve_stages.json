@@ -24,22 +24,42 @@
      {
       "id": "ITM_001",
       "qty": 1
+     },
+     {
+      "id": "ITM_021",
+      "qty": 1
+     },
+     {
+      "id": "ITM_041",
+      "qty": 1
+     },
+     {
+      "id": "ITM_061",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_002",
-    "dragon_xp_per_participant": 30
+    "dragon_xp_per_participant": 30,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 20,
     "food": 25,
-    "dragon_xp_per_participant": 10
+    "dragon_xp_per_participant": 10,
+    "items": [
+     {
+      "id": "ITM_010",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_002",
@@ -62,22 +82,42 @@
      {
       "id": "ITM_001",
       "qty": 1
+     },
+     {
+      "id": "ITM_022",
+      "qty": 1
+     },
+     {
+      "id": "ITM_042",
+      "qty": 1
+     },
+     {
+      "id": "ITM_062",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_003",
-    "dragon_xp_per_participant": 90
+    "dragon_xp_per_participant": 90,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 24,
     "food": 30,
-    "dragon_xp_per_participant": 30
+    "dragon_xp_per_participant": 30,
+    "items": [
+     {
+      "id": "ITM_011",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_003",
@@ -100,22 +140,50 @@
      {
       "id": "ITM_001",
       "qty": 1
+     },
+     {
+      "id": "ITM_023",
+      "qty": 1
+     },
+     {
+      "id": "ITM_043",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_004",
-    "dragon_xp_per_participant": 150
+    "dragon_xp_per_participant": 150,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_003:ITM_063",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_063",
+        "qty": 1
+       }
+      ]
+     }
+    ]
    },
    "repeat_win": {
     "gold": 28,
     "food": 35,
-    "dragon_xp_per_participant": 50
+    "dragon_xp_per_participant": 50,
+    "items": [
+     {
+      "id": "ITM_012",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_004",
@@ -138,22 +206,50 @@
      {
       "id": "ITM_001",
       "qty": 1
+     },
+     {
+      "id": "ITM_024",
+      "qty": 1
+     },
+     {
+      "id": "ITM_044",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_005",
-    "dragon_xp_per_participant": 240
+    "dragon_xp_per_participant": 240,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_004:ITM_064",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_064",
+        "qty": 1
+       }
+      ]
+     }
+    ]
    },
    "repeat_win": {
     "gold": 33,
     "food": 41,
-    "dragon_xp_per_participant": 80
+    "dragon_xp_per_participant": 80,
+    "items": [
+     {
+      "id": "ITM_013",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_005",
@@ -176,22 +272,50 @@
      {
       "id": "ITM_001",
       "qty": 1
+     },
+     {
+      "id": "ITM_025",
+      "qty": 1
+     },
+     {
+      "id": "ITM_045",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_006",
-    "dragon_xp_per_participant": 300
+    "dragon_xp_per_participant": 300,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_005:ITM_065",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_065",
+        "qty": 1
+       }
+      ]
+     }
+    ]
    },
    "repeat_win": {
     "gold": 39,
     "food": 48,
-    "dragon_xp_per_participant": 100
+    "dragon_xp_per_participant": 100,
+    "items": [
+     {
+      "id": "ITM_010",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_006",
@@ -219,22 +343,50 @@
      {
       "id": "ITM_001",
       "qty": 1
+     },
+     {
+      "id": "ITM_026",
+      "qty": 1
+     },
+     {
+      "id": "ITM_046",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_007",
-    "dragon_xp_per_participant": 360
+    "dragon_xp_per_participant": 360,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_006:ITM_066",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_066",
+        "qty": 1
+       }
+      ]
+     }
+    ]
    },
    "repeat_win": {
     "gold": 46,
     "food": 57,
-    "dragon_xp_per_participant": 120
+    "dragon_xp_per_participant": 120,
+    "items": [
+     {
+      "id": "ITM_011",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_007",
@@ -262,22 +414,42 @@
      {
       "id": "ITM_001",
       "qty": 1
+     },
+     {
+      "id": "ITM_027",
+      "qty": 1
+     },
+     {
+      "id": "ITM_047",
+      "qty": 1
+     },
+     {
+      "id": "ITM_067",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_008",
-    "dragon_xp_per_participant": 420
+    "dragon_xp_per_participant": 420,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 54,
     "food": 67,
-    "dragon_xp_per_participant": 140
+    "dragon_xp_per_participant": 140,
+    "items": [
+     {
+      "id": "ITM_012",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_008",
@@ -305,22 +477,57 @@
      {
       "id": "ITM_001",
       "qty": 1
+     },
+     {
+      "id": "ITM_048",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_009",
-    "dragon_xp_per_participant": 480
+    "dragon_xp_per_participant": 480,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_008:ITM_028",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_028",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "feature": "P2",
+      "claim_id": "PVE_008:ITM_068",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_068",
+        "qty": 1
+       }
+      ]
+     }
+    ]
    },
    "repeat_win": {
     "gold": 64,
     "food": 80,
-    "dragon_xp_per_participant": 160
+    "dragon_xp_per_participant": 160,
+    "items": [
+     {
+      "id": "ITM_013",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_009",
@@ -348,22 +555,50 @@
      {
       "id": "ITM_001",
       "qty": 1
+     },
+     {
+      "id": "ITM_029",
+      "qty": 1
+     },
+     {
+      "id": "ITM_049",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_010",
-    "dragon_xp_per_participant": 570
+    "dragon_xp_per_participant": 570,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_009:ITM_069",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_069",
+        "qty": 1
+       }
+      ]
+     }
+    ]
    },
    "repeat_win": {
     "gold": 75,
     "food": 94,
-    "dragon_xp_per_participant": 190
+    "dragon_xp_per_participant": 190,
+    "items": [
+     {
+      "id": "ITM_010",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_010",
@@ -395,22 +630,50 @@
      {
       "id": "ITM_006",
       "qty": 1
+     },
+     {
+      "id": "ITM_030",
+      "qty": 1
+     },
+     {
+      "id": "ITM_050",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_011",
-    "dragon_xp_per_participant": 630
+    "dragon_xp_per_participant": 630,
+    "extra_claims": [
+     {
+      "feature": "P2",
+      "claim_id": "PVE_010:ITM_070",
+      "condition": "stage first win recorded; claim once after feature enable",
+      "items": [
+       {
+        "id": "ITM_070",
+        "qty": 1
+       }
+      ]
+     }
+    ]
    },
    "repeat_win": {
     "gold": 89,
     "food": 111,
-    "dragon_xp_per_participant": 210
+    "dragon_xp_per_participant": 210,
+    "items": [
+     {
+      "id": "ITM_011",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_011",
@@ -447,22 +710,42 @@
      {
       "id": "ITM_006",
       "qty": 1
+     },
+     {
+      "id": "ITM_031",
+      "qty": 1
+     },
+     {
+      "id": "ITM_051",
+      "qty": 1
+     },
+     {
+      "id": "ITM_071",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_012",
-    "dragon_xp_per_participant": 690
+    "dragon_xp_per_participant": 690,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 105,
     "food": 131,
-    "dragon_xp_per_participant": 230
+    "dragon_xp_per_participant": 230,
+    "items": [
+     {
+      "id": "ITM_012",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_012",
@@ -499,22 +782,42 @@
      {
       "id": "ITM_006",
       "qty": 1
+     },
+     {
+      "id": "ITM_032",
+      "qty": 1
+     },
+     {
+      "id": "ITM_052",
+      "qty": 1
+     },
+     {
+      "id": "ITM_072",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_013",
-    "dragon_xp_per_participant": 750
+    "dragon_xp_per_participant": 750,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 124,
     "food": 154,
-    "dragon_xp_per_participant": 250
+    "dragon_xp_per_participant": 250,
+    "items": [
+     {
+      "id": "ITM_013",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_013",
@@ -551,22 +854,42 @@
      {
       "id": "ITM_006",
       "qty": 1
+     },
+     {
+      "id": "ITM_033",
+      "qty": 1
+     },
+     {
+      "id": "ITM_053",
+      "qty": 1
+     },
+     {
+      "id": "ITM_073",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_014",
-    "dragon_xp_per_participant": 810
+    "dragon_xp_per_participant": 810,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 146,
     "food": 182,
-    "dragon_xp_per_participant": 270
+    "dragon_xp_per_participant": 270,
+    "items": [
+     {
+      "id": "ITM_010",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_014",
@@ -603,22 +926,42 @@
      {
       "id": "ITM_006",
       "qty": 1
+     },
+     {
+      "id": "ITM_034",
+      "qty": 1
+     },
+     {
+      "id": "ITM_054",
+      "qty": 1
+     },
+     {
+      "id": "ITM_074",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_015",
-    "dragon_xp_per_participant": 900
+    "dragon_xp_per_participant": 900,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 172,
     "food": 215,
-    "dragon_xp_per_participant": 300
+    "dragon_xp_per_participant": 300,
+    "items": [
+     {
+      "id": "ITM_011",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_015",
@@ -659,22 +1002,42 @@
      {
       "id": "ITM_008",
       "qty": 1
+     },
+     {
+      "id": "ITM_035",
+      "qty": 1
+     },
+     {
+      "id": "ITM_055",
+      "qty": 1
+     },
+     {
+      "id": "ITM_075",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_016",
-    "dragon_xp_per_participant": 960
+    "dragon_xp_per_participant": 960,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 203,
     "food": 254,
-    "dragon_xp_per_participant": 320
+    "dragon_xp_per_participant": 320,
+    "items": [
+     {
+      "id": "ITM_012",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_016",
@@ -716,22 +1079,42 @@
      {
       "id": "ITM_006",
       "qty": 1
+     },
+     {
+      "id": "ITM_036",
+      "qty": 1
+     },
+     {
+      "id": "ITM_056",
+      "qty": 1
+     },
+     {
+      "id": "ITM_076",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_017",
-    "dragon_xp_per_participant": 1020
+    "dragon_xp_per_participant": 1020,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 239,
     "food": 299,
-    "dragon_xp_per_participant": 340
+    "dragon_xp_per_participant": 340,
+    "items": [
+     {
+      "id": "ITM_013",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_017",
@@ -773,22 +1156,42 @@
      {
       "id": "ITM_006",
       "qty": 1
+     },
+     {
+      "id": "ITM_037",
+      "qty": 1
+     },
+     {
+      "id": "ITM_057",
+      "qty": 1
+     },
+     {
+      "id": "ITM_077",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_018",
-    "dragon_xp_per_participant": 1080
+    "dragon_xp_per_participant": 1080,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 283,
     "food": 353,
-    "dragon_xp_per_participant": 360
+    "dragon_xp_per_participant": 360,
+    "items": [
+     {
+      "id": "ITM_010",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_018",
@@ -830,22 +1233,42 @@
      {
       "id": "ITM_006",
       "qty": 1
+     },
+     {
+      "id": "ITM_038",
+      "qty": 1
+     },
+     {
+      "id": "ITM_058",
+      "qty": 1
+     },
+     {
+      "id": "ITM_078",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_019",
-    "dragon_xp_per_participant": 1140
+    "dragon_xp_per_participant": 1140,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 333,
     "food": 417,
-    "dragon_xp_per_participant": 380
+    "dragon_xp_per_participant": 380,
+    "items": [
+     {
+      "id": "ITM_011",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_019",
@@ -887,22 +1310,42 @@
      {
       "id": "ITM_006",
       "qty": 1
+     },
+     {
+      "id": "ITM_039",
+      "qty": 1
+     },
+     {
+      "id": "ITM_059",
+      "qty": 1
+     },
+     {
+      "id": "ITM_079",
+      "qty": 1
      }
     ],
     "egg_species_id": "DRG_020",
-    "dragon_xp_per_participant": 1230
+    "dragon_xp_per_participant": 1230,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 393,
     "food": 492,
-    "dragon_xp_per_participant": 410
+    "dragon_xp_per_participant": 410,
+    "items": [
+     {
+      "id": "ITM_012",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   },
   {
    "id": "PVE_020",
@@ -948,22 +1391,42 @@
      {
       "id": "ITM_008",
       "qty": 3
+     },
+     {
+      "id": "ITM_040",
+      "qty": 1
+     },
+     {
+      "id": "ITM_060",
+      "qty": 1
+     },
+     {
+      "id": "ITM_080",
+      "qty": 1
      }
     ],
     "egg_species_id": null,
-    "dragon_xp_per_participant": 1290
+    "dragon_xp_per_participant": 1290,
+    "extra_claims": []
    },
    "repeat_win": {
     "gold": 464,
     "food": 580,
-    "dragon_xp_per_participant": 430
+    "dragon_xp_per_participant": 430,
+    "items": [
+     {
+      "id": "ITM_013",
+      "qty": 1
+     }
+    ]
    },
    "repeat_reward_cap_account_per_day": 3,
    "simulation_target_seconds": [
     30,
     90
    ],
-   "feature": "P1"
+   "feature": "P1",
+   "repeat_reward_cap_scope": "account_all_pve_stages"
   }
  ]
 }

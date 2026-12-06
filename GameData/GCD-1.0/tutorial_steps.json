@@ -13,7 +13,9 @@
     "",
     "`region_ok`"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1"
   },
   {
    "id": "TUT_002",
@@ -25,7 +27,9 @@
     "Camera lướt qua đảo",
     "`intro_seen`"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1"
   },
   {
    "id": "TUT_003",
@@ -37,7 +41,9 @@
     "",
     "`leader_created`"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1"
   },
   {
    "id": "TUT_004",
@@ -49,7 +55,9 @@
     "Trứng cổ hiện ra",
     "`egg_found`"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1"
   },
   {
    "id": "TUT_005",
@@ -61,7 +69,9 @@
     "",
     "`egg_placed`"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1"
   },
   {
    "id": "TUT_006",
@@ -73,7 +83,9 @@
     "Vòng tiến độ, trứng rung ở giây 5",
     "`egg_hatched` (tạo đúng 1 Rồng Mộc)"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1"
   },
   {
    "id": "TUT_007",
@@ -85,7 +97,9 @@
     "Rồng nói câu đầu tiên",
     "`dragon_1_id`"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1"
   },
   {
    "id": "TUT_008",
@@ -97,7 +111,9 @@
     "Thủ lĩnh và Rồng Mộc cùng xây, **miễn phí, xong ngay** (D02.09–11)",
     "`farm_1_built`"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1"
   },
   {
    "id": "TUT_009",
@@ -109,7 +125,9 @@
     "Nông trại tân thủ có sẵn 200 thức ăn trong đệm; số thức ăn trên HUD tăng",
     "`first_harvest`"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1"
   },
   {
    "id": "TUT_010",
@@ -121,7 +139,9 @@
     "Rồng lên **cấp 2** ngay, ngoại lệ tân thủ một lần (D20.09); tuổi sinh học không đổi (D02.16)",
     "`first_feed`"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1"
   },
   {
    "id": "TUT_011",
@@ -133,47 +153,9 @@
     "",
     "`tutorial_done`"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
-  },
-  {
-   "id": "TUT_012",
-   "source_step": "6",
-   "fields": [
-    "\"Chào! Tớ ngủ lâu quá… Đảo này giờ là nhà của chúng ta!\""
-   ],
-   "source": "D02-Tutorial-Detail; original column order"
-  },
-  {
-   "id": "TUT_013",
-   "source_step": "7",
-   "fields": [
-    "\"Xây nông trại ở đây nhé, tớ phụ một tay!\""
-   ],
-   "source": "D02-Tutorial-Detail; original column order"
-  },
-  {
-   "id": "TUT_014",
-   "source_step": "8",
-   "fields": [
-    "\"Có thức ăn rồi! Nông trại sẽ tự làm thêm khi cậu đi vắng.\""
-   ],
-   "source": "D02-Tutorial-Detail; original column order"
-  },
-  {
-   "id": "TUT_015",
-   "source_step": "9",
-   "fields": [
-    "\"Ngon quá! Tớ thấy khỏe hơn hẳn!\""
-   ],
-   "source": "D02-Tutorial-Detail; original column order"
-  },
-  {
-   "id": "TUT_016",
-   "source_step": "10",
-   "fields": [
-    "\"Đảo còn rộng lắm. Đi khám phá thôi!\""
-   ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "mandatory",
+   "feature": "P1"
   },
   {
    "id": "TUT_017",
@@ -185,7 +167,9 @@
     "200 vàng",
     "9"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1"
   },
   {
    "id": "TUT_018",
@@ -197,7 +181,9 @@
     "100 gỗ, 150 vàng (thêm 100 gỗ từ cây đổ)",
     "11"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1"
   },
   {
    "id": "TUT_019",
@@ -209,7 +195,9 @@
     "200 đá",
     "12"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1"
   },
   {
    "id": "TUT_020",
@@ -221,7 +209,9 @@
     "300 vàng",
     "13"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1"
   },
   {
    "id": "TUT_021",
@@ -233,7 +223,23 @@
     "Trứng thứ hai (loài phổ thông, ngẫu nhiên trong 3 loài thời đại I)",
     "14"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1",
+   "egg_species_weights": [
+    {
+     "id": "DRG_002",
+     "p": 0.3333333333333333
+    },
+    {
+     "id": "DRG_003",
+     "p": 0.3333333333333333
+    },
+    {
+     "id": "DRG_004",
+     "p": 0.3333333333333333
+    }
+   ]
   },
   {
    "id": "TUT_022",
@@ -245,7 +251,9 @@
     "300 thức ăn",
     "15"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1"
   },
   {
    "id": "TUT_023",
@@ -257,7 +265,9 @@
     "300 vàng, 200 gỗ",
     "17"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1"
   },
   {
    "id": "TUT_024",
@@ -269,7 +279,9 @@
     "20 kim cương",
     "19"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1"
   },
   {
    "id": "TUT_025",
@@ -281,7 +293,9 @@
     "400 vàng, 300 gỗ",
     "25"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P1"
   },
   {
    "id": "TUT_026",
@@ -293,73 +307,11 @@
     "**Thợ xây thứ 3**",
     "30–40"
    ],
-   "source": "D02-Tutorial-Detail; original column order"
-  },
-  {
-   "id": "TUT_027",
-   "source_step": "2",
-   "fields": [
-    "1.750",
-    "1.200",
-    "600",
-    "+200, −50, −50, +150 vàng; +100 +100 gỗ"
-   ],
-   "source": "D02-Tutorial-Detail; original column order"
-  },
-  {
-   "id": "TUT_028",
-   "source_step": "4",
-   "fields": [
-    "1.720",
-    "1.150",
-    "800",
-    "−150 −180 +300 vàng; −50 gỗ; +200 đá"
-   ],
-   "source": "D02-Tutorial-Detail; original column order"
-  },
-  {
-   "id": "TUT_029",
-   "source_step": "7",
-   "fields": [
-    "1.620",
-    "1.030",
-    "800",
-    "−400 +300 vàng; −320 +200 gỗ"
-   ],
-   "source": "D02-Tutorial-Detail; original column order"
-  },
-  {
-   "id": "TUT_030",
-   "source_step": "8",
-   "fields": [
-    "1.620",
-    "830",
-    "650",
-    "−200 gỗ; −150 đá"
-   ],
-   "source": "D02-Tutorial-Detail; original column order"
-  },
-  {
-   "id": "TUT_031",
-   "source_step": "9",
-   "fields": [
-    "1.492",
-    "708",
-    "333",
-    "−528 +400 vàng; −422 +300 gỗ; −317 đá"
-   ],
-   "source": "D02-Tutorial-Detail; original column order"
-  },
-  {
-   "id": "TUT_032",
-   "source_step": "10",
-   "fields": [
-    "1.092",
-    "408",
-    "133",
-    "−400 vàng; −300 gỗ; −200 đá"
-   ],
-   "source": "D02-Tutorial-Detail; original column order"
+   "source": "D02-Tutorial-Detail; original column order",
+   "section": "first_journey",
+   "feature": "P2",
+   "deferred_when_feature_disabled": true,
+   "alternate_third_builder_unlock_hq": 4
   }
  ]
 }

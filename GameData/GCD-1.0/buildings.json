@@ -91,7 +91,8 @@
     "hq": 10,
     "cost": {
      "gold": 900
-    }
+    },
+    "catchup_upgrade_discount_percent": 30
    },
    "max_instances": 2,
    "asset_key": "building/BLD_004",
@@ -168,7 +169,8 @@
     "cost": {
      "wood": 1700,
      "stone": 1700
-    }
+    },
+    "catchup_upgrade_discount_percent": 30
    },
    "max_instances": 2,
    "asset_key": "building/BLD_007",

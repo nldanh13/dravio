@@ -12,9 +12,55 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "daily",
-    "weekly",
-    "pve"
+    "PVE_001:first_win",
+    "PVE_002:first_win",
+    "PVE_003:first_win",
+    "PVE_004:first_win",
+    "PVE_005:first_win",
+    "PVE_006:first_win",
+    "PVE_007:first_win",
+    "PVE_008:first_win",
+    "PVE_009:first_win",
+    "PVE_010:first_win",
+    "PVE_011:first_win",
+    "PVE_012:first_win",
+    "PVE_013:first_win",
+    "PVE_014:first_win",
+    "PVE_015:first_win",
+    "PVE_016:first_win",
+    "PVE_017:first_win",
+    "PVE_018:first_win",
+    "PVE_019:first_win",
+    "PVE_020:first_win",
+    "DAILY",
+    "WEEKLY",
+    "QST_013",
+    "QST_016",
+    "QST_019",
+    "QST_023",
+    "QST_026",
+    "QST_029",
+    "QST_033",
+    "QST_036",
+    "QST_039",
+    "QST_043",
+    "QST_046",
+    "QST_049",
+    "QST_053",
+    "QST_056",
+    "QST_059",
+    "QST_063",
+    "QST_066",
+    "QST_069",
+    "QST_073",
+    "QST_076",
+    "QST_079",
+    "QST_083",
+    "QST_086",
+    "QST_089",
+    "QST_093",
+    "QST_096",
+    "QST_099"
    ],
    "sellable": false
   },
@@ -27,8 +73,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve"
+    "WEEKLY_MATERIALS"
    ],
    "sellable": false
   },
@@ -41,8 +86,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve"
+    "WEEKLY_MATERIALS"
    ],
    "sellable": false
   },
@@ -55,8 +99,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve"
+    "WEEKLY_MATERIALS"
    ],
    "sellable": false
   },
@@ -69,8 +112,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve"
+    "WEEKLY_MATERIALS"
    ],
    "sellable": false
   },
@@ -83,8 +125,24 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve"
+    "PVE_010:first_win",
+    "PVE_011:first_win",
+    "PVE_012:first_win",
+    "PVE_013:first_win",
+    "PVE_014:first_win",
+    "PVE_015:first_win",
+    "PVE_016:first_win",
+    "PVE_017:first_win",
+    "PVE_018:first_win",
+    "PVE_019:first_win",
+    "PVE_020:first_win",
+    "TOWER",
+    "WEEKLY_MATERIALS",
+    "EVOLUTION_CODEX",
+    "EVOLUTION_CODEX",
+    "EVOLUTION_CODEX",
+    "EVOLUTION_CODEX",
+    "ACH_001–050 excluding tier-10"
    ],
    "sellable": false
   },
@@ -97,7 +155,8 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "recipe:REC_001"
+    "EVOLUTION_MILESTONES",
+    "REC_001"
    ],
    "sellable": false
   },
@@ -110,8 +169,9 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "PVE_015",
-    "PVE_020"
+    "PVE_015:first_win",
+    "PVE_020:first_win",
+    "PVE_DAILY_SCALE"
    ],
    "sellable": false
   },
@@ -124,7 +184,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "achievement"
+    "ACH_010/020/030/040/050"
    ],
    "sellable": false
   },
@@ -137,8 +197,11 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve"
+    "PVE_001:repeat_win",
+    "PVE_005:repeat_win",
+    "PVE_009:repeat_win",
+    "PVE_013:repeat_win",
+    "PVE_017:repeat_win"
    ],
    "sellable": false
   },
@@ -151,8 +214,11 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve"
+    "PVE_002:repeat_win",
+    "PVE_006:repeat_win",
+    "PVE_010:repeat_win",
+    "PVE_014:repeat_win",
+    "PVE_018:repeat_win"
    ],
    "sellable": false
   },
@@ -165,8 +231,11 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve"
+    "PVE_003:repeat_win",
+    "PVE_007:repeat_win",
+    "PVE_011:repeat_win",
+    "PVE_015:repeat_win",
+    "PVE_019:repeat_win"
    ],
    "sellable": false
   },
@@ -179,8 +248,11 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve"
+    "PVE_004:repeat_win",
+    "PVE_008:repeat_win",
+    "PVE_012:repeat_win",
+    "PVE_016:repeat_win",
+    "PVE_020:repeat_win"
    ],
    "sellable": false
   },
@@ -193,8 +265,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve"
+    "P2_WEEKLY_CRAFT"
    ],
    "sellable": false
   },
@@ -207,8 +278,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve"
+    "P2_WEEKLY_CRAFT"
    ],
    "sellable": false
   },
@@ -221,8 +291,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve"
+    "P2_WEEKLY_CRAFT"
    ],
    "sellable": false
   },
@@ -235,8 +304,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve"
+    "P2_WEEKLY_CRAFT"
    ],
    "sellable": false
   },
@@ -249,8 +317,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve"
+    "P2_WEEKLY_CRAFT"
    ],
    "sellable": false
   },
@@ -263,8 +330,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve"
+    "WEEKLY_MATERIALS"
    ],
    "sellable": false
   },
@@ -277,8 +343,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve"
+    "ISLAND_BADGE"
    ],
    "sellable": false
   },
@@ -292,9 +357,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_001:first_win"
    ],
    "sellable": false
   },
@@ -308,9 +371,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_002:first_win"
    ],
    "sellable": false
   },
@@ -324,9 +385,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_003:first_win"
    ],
    "sellable": false
   },
@@ -340,9 +399,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_004:first_win"
    ],
    "sellable": false
   },
@@ -356,9 +413,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_005:first_win"
    ],
    "sellable": false
   },
@@ -372,9 +427,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_006:first_win"
    ],
    "sellable": false
   },
@@ -388,9 +441,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_007:first_win"
    ],
    "sellable": false
   },
@@ -404,9 +455,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_008:P2_entitlement"
    ],
    "sellable": false
   },
@@ -420,9 +469,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_009:first_win"
    ],
    "sellable": false
   },
@@ -436,9 +483,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_010:first_win"
    ],
    "sellable": false
   },
@@ -452,9 +497,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_011:first_win"
    ],
    "sellable": false
   },
@@ -468,9 +511,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_012:first_win"
    ],
    "sellable": false
   },
@@ -484,9 +525,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_013:first_win"
    ],
    "sellable": false
   },
@@ -500,9 +539,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_014:first_win"
    ],
    "sellable": false
   },
@@ -516,9 +553,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_015:first_win"
    ],
    "sellable": false
   },
@@ -532,9 +567,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_016:first_win"
    ],
    "sellable": false
   },
@@ -548,9 +581,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_017:first_win"
    ],
    "sellable": false
   },
@@ -564,9 +595,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_018:first_win"
    ],
    "sellable": false
   },
@@ -580,9 +609,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_019:first_win"
    ],
    "sellable": false
   },
@@ -596,9 +623,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_020:first_win"
    ],
    "sellable": false
   },
@@ -612,9 +637,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_001:first_win"
    ],
    "sellable": false
   },
@@ -628,9 +651,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_002:first_win"
    ],
    "sellable": false
   },
@@ -644,9 +665,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_003:first_win"
    ],
    "sellable": false
   },
@@ -660,9 +679,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_004:first_win"
    ],
    "sellable": false
   },
@@ -676,9 +693,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_005:first_win"
    ],
    "sellable": false
   },
@@ -692,9 +707,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_006:first_win"
    ],
    "sellable": false
   },
@@ -708,9 +721,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_007:first_win"
    ],
    "sellable": false
   },
@@ -724,9 +735,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_008:first_win"
    ],
    "sellable": false
   },
@@ -740,9 +749,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_009:first_win"
    ],
    "sellable": false
   },
@@ -756,9 +763,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_010:first_win"
    ],
    "sellable": false
   },
@@ -772,9 +777,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_011:first_win"
    ],
    "sellable": false
   },
@@ -788,9 +791,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_012:first_win"
    ],
    "sellable": false
   },
@@ -804,9 +805,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_013:first_win"
    ],
    "sellable": false
   },
@@ -820,9 +819,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_014:first_win"
    ],
    "sellable": false
   },
@@ -836,9 +833,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_015:first_win"
    ],
    "sellable": false
   },
@@ -852,9 +847,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_016:first_win"
    ],
    "sellable": false
   },
@@ -868,9 +861,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_017:first_win"
    ],
    "sellable": false
   },
@@ -884,9 +875,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_018:first_win"
    ],
    "sellable": false
   },
@@ -900,9 +889,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_019:first_win"
    ],
    "sellable": false
   },
@@ -916,9 +903,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_020:first_win"
    ],
    "sellable": false
   },
@@ -932,9 +917,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_001:first_win"
    ],
    "sellable": false
   },
@@ -948,9 +931,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_002:first_win"
    ],
    "sellable": false
   },
@@ -964,9 +945,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_003:P2_entitlement"
    ],
    "sellable": false
   },
@@ -980,9 +959,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_004:P2_entitlement"
    ],
    "sellable": false
   },
@@ -996,9 +973,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_005:P2_entitlement"
    ],
    "sellable": false
   },
@@ -1012,9 +987,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_006:P2_entitlement"
    ],
    "sellable": false
   },
@@ -1028,9 +1001,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_007:first_win"
    ],
    "sellable": false
   },
@@ -1044,9 +1015,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_008:P2_entitlement"
    ],
    "sellable": false
   },
@@ -1060,9 +1029,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_009:P2_entitlement"
    ],
    "sellable": false
   },
@@ -1076,9 +1043,7 @@
    "bound_to_account": true,
    "feature": "P2",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_010:P2_entitlement"
    ],
    "sellable": false
   },
@@ -1092,9 +1057,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_011:first_win"
    ],
    "sellable": false
   },
@@ -1108,9 +1071,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_012:first_win"
    ],
    "sellable": false
   },
@@ -1124,9 +1085,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_013:first_win"
    ],
    "sellable": false
   },
@@ -1140,9 +1099,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_014:first_win"
    ],
    "sellable": false
   },
@@ -1156,9 +1113,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_015:first_win"
    ],
    "sellable": false
   },
@@ -1172,9 +1127,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_016:first_win"
    ],
    "sellable": false
   },
@@ -1188,9 +1141,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_017:first_win"
    ],
    "sellable": false
   },
@@ -1204,9 +1155,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_018:first_win"
    ],
    "sellable": false
   },
@@ -1220,9 +1169,7 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_019:first_win"
    ],
    "sellable": false
   },
@@ -1236,11 +1183,87 @@
    "bound_to_account": true,
    "feature": "P1",
    "sources": [
-    "quest",
-    "pve",
-    "achievement"
+    "PVE_020:first_win"
    ],
    "sellable": false
+  },
+  {
+   "id": "ITM_081",
+   "name_vi": "Ấn cổ Lâm long",
+   "kind": "evolution_branch_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "FAMILY_RELIC_1"
+   ]
+  },
+  {
+   "id": "ITM_082",
+   "name_vi": "Ấn cổ Dực long",
+   "kind": "evolution_branch_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "FAMILY_RELIC_2"
+   ]
+  },
+  {
+   "id": "ITM_083",
+   "name_vi": "Ấn cổ Thạch long",
+   "kind": "evolution_branch_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "FAMILY_RELIC_3"
+   ]
+  },
+  {
+   "id": "ITM_084",
+   "name_vi": "Ấn cổ Xà long",
+   "kind": "evolution_branch_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "FAMILY_RELIC_4"
+   ]
+  },
+  {
+   "id": "ITM_085",
+   "name_vi": "Ấn cổ Vũ long",
+   "kind": "evolution_branch_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "FAMILY_RELIC_5"
+   ]
+  },
+  {
+   "id": "ITM_086",
+   "name_vi": "Ấn cổ Hải long",
+   "kind": "evolution_branch_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "FAMILY_RELIC_6"
+   ]
   }
  ]
 }

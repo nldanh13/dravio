@@ -35,7 +35,10 @@
      },
      "seconds": 154
     }
-   ]
+   ],
+   "prerequisites": [],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "i-kt-khai-khoang-vang",
@@ -72,7 +75,15 @@
      },
      "seconds": 154
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-kt-canh-tac",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "i-kt-ky-thuat-xay",
@@ -109,7 +120,15 @@
      },
      "seconds": 154
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-kt-canh-tac",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "i-kt-bao-quan",
@@ -146,7 +165,15 @@
      },
      "seconds": 154
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-kt-canh-tac",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "i-r-dinh-duong",
@@ -183,7 +210,10 @@
      },
      "seconds": 154
     }
-   ]
+   ],
+   "prerequisites": [],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "i-r-phan-tich-gen",
@@ -204,7 +234,10 @@
      },
      "seconds": 90
     }
-   ]
+   ],
+   "prerequisites": [],
+   "require_adult_dragon": true,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "i-r-hoi-nang-luong",
@@ -241,7 +274,10 @@
      },
      "seconds": 154
     }
-   ]
+   ],
+   "prerequisites": [],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "i-cd-tan-cong",
@@ -278,7 +314,10 @@
      },
      "seconds": 154
     }
-   ]
+   ],
+   "prerequisites": [],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "i-cd-phong-thu",
@@ -315,7 +354,10 @@
      },
      "seconds": 154
     }
-   ]
+   ],
+   "prerequisites": [],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "i-cd-thao-luyen",
@@ -336,7 +378,10 @@
      },
      "seconds": 90
     }
-   ]
+   ],
+   "prerequisites": [],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "i-kp-tham-do",
@@ -373,7 +418,10 @@
      },
      "seconds": 154
     }
-   ]
+   ],
+   "prerequisites": [],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "i-kp-suc-tai",
@@ -410,7 +458,10 @@
      },
      "seconds": 154
     }
-   ]
+   ],
+   "prerequisites": [],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "ii-kt-san-luong-go-da",
@@ -447,7 +498,15 @@
      },
      "seconds": 4608
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-kt-khai-khoang-vang",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "ii-kt-chuyen-mon",
@@ -468,7 +527,15 @@
      },
      "seconds": 2700
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-kt-ky-thuat-xay",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "ii-kt-hang-cho-xay",
@@ -489,7 +556,15 @@
      },
      "seconds": 2700
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-kt-ky-thuat-xay",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "ii-r-slot-ap-2",
@@ -510,7 +585,15 @@
      },
      "seconds": 2700
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-r-dinh-duong",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "ii-r-pha-he",
@@ -531,7 +614,15 @@
      },
      "seconds": 2700
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-r-phan-tich-gen",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "ii-cd-khang",
@@ -568,7 +659,15 @@
      },
      "seconds": 4608
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-cd-phong-thu",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "ii-cd-thap-canh",
@@ -589,7 +688,15 @@
      },
      "seconds": 2700
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-cd-phong-thu",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "ii-kp-toc-do-hanh-trinh",
@@ -626,7 +733,15 @@
      },
      "seconds": 4608
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-kp-tham-do",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "ii-kp-di-tich-2",
@@ -647,7 +762,15 @@
      },
      "seconds": 2700
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-kp-tham-do",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "D12-detail"
   },
   {
    "id": "iii-kt-tinh-the",
@@ -687,7 +810,15 @@
      },
      "seconds": 18432
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "ii-kt-san-luong-go-da",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iii-kt-slot-2",
@@ -709,7 +840,15 @@
      },
      "seconds": 10800
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "ii-kt-hang-cho-xay",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iii-kt-khai-thac",
@@ -749,7 +888,15 @@
      },
      "seconds": 18432
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "ii-kt-chuyen-mon",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iii-kt-bao-ve",
@@ -789,7 +936,15 @@
      },
      "seconds": 18432
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-kt-bao-quan",
+     "level": 3
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iii-r-tiem-nang",
@@ -811,7 +966,15 @@
      },
      "seconds": 10800
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "ii-r-pha-he",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iii-r-hang-cho",
@@ -833,7 +996,15 @@
      },
      "seconds": 10800
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "ii-r-slot-ap-2",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iii-r-cham-soc",
@@ -873,7 +1044,15 @@
      },
      "seconds": 18432
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-r-dinh-duong",
+     "level": 3
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iii-cd-ho-ve",
@@ -913,7 +1092,15 @@
      },
      "seconds": 18432
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "ii-cd-khang",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iii-cd-thap-ho-ve",
@@ -935,7 +1122,15 @@
      },
      "seconds": 10800
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "ii-cd-thap-canh",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iii-cd-gia-co",
@@ -975,7 +1170,15 @@
      },
      "seconds": 18432
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-cd-phong-thu",
+     "level": 3
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iii-kp-van-chuyen",
@@ -1015,7 +1218,19 @@
      },
      "seconds": 18432
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "i-kp-suc-tai",
+     "level": 2
+    },
+    {
+     "id": "ii-kp-toc-do-hanh-trinh",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iii-kp-di-tich-3",
@@ -1037,7 +1252,15 @@
      },
      "seconds": 10800
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "ii-kp-di-tich-2",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iv-kt-hieu-suat",
@@ -1077,7 +1300,15 @@
      },
      "seconds": 73728
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iii-kt-khai-thac",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iv-kt-dem",
@@ -1117,7 +1348,15 @@
      },
      "seconds": 73728
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iii-kt-bao-ve",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iv-r-du-bao",
@@ -1139,7 +1378,15 @@
      },
      "seconds": 43200
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iii-r-tiem-nang",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iv-r-slot-ap-3",
@@ -1161,7 +1408,15 @@
      },
      "seconds": 43200
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "ii-r-slot-ap-2",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iv-cd-xuyen-khang",
@@ -1201,7 +1456,15 @@
      },
      "seconds": 73728
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iii-cd-ho-ve",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iv-cd-tram-ho-tro",
@@ -1223,7 +1486,15 @@
      },
      "seconds": 43200
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iii-cd-thap-ho-ve",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iv-kp-suc-tai",
@@ -1263,7 +1534,15 @@
      },
      "seconds": 73728
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iii-kp-van-chuyen",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "iv-kp-di-tich-4",
@@ -1285,7 +1564,15 @@
      },
      "seconds": 43200
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iii-kp-di-tich-3",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "v-kt-san-xuat",
@@ -1325,7 +1612,15 @@
      },
      "seconds": 147456
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iv-kt-hieu-suat",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "v-kt-bao-ve-tinh-the",
@@ -1365,7 +1660,15 @@
      },
      "seconds": 147456
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iii-kt-bao-ve",
+     "level": 3
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "v-r-di-truyen",
@@ -1387,7 +1690,15 @@
      },
      "seconds": 86400
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iv-r-du-bao",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "v-r-hang-cho",
@@ -1409,7 +1720,15 @@
      },
      "seconds": 86400
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iii-r-hang-cho",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "v-cd-khang-hieu-ung",
@@ -1449,7 +1768,15 @@
      },
      "seconds": 147456
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iv-cd-xuyen-khang",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "v-cd-boss",
@@ -1471,7 +1798,15 @@
      },
      "seconds": 86400
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iv-cd-tram-ho-tro",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "v-kp-tham-hiem",
@@ -1493,7 +1828,15 @@
      },
      "seconds": 86400
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iv-kp-di-tich-4",
+     "level": 1
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   },
   {
    "id": "v-kp-van-chuyen",
@@ -1533,7 +1876,15 @@
      },
      "seconds": 147456
     }
-   ]
+   ],
+   "prerequisites": [
+    {
+     "id": "iv-kp-suc-tai",
+     "level": 2
+    }
+   ],
+   "require_adult_dragon": false,
+   "prerequisite_status": "proposal"
   }
  ]
 }

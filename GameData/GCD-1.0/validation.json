@@ -13,13 +13,13 @@
    "dragons": 30,
    "genetics": 23,
    "breeding": 90,
-   "evolutions": 180,
+   "evolutions": 210,
    "hq_levels": 25,
    "buildings": 17,
    "building_levels": 376,
    "specializations": 10,
    "resources": 6,
-   "items": 80,
+   "items": 86,
    "equipment": 40,
    "recipes": 41,
    "enemies": 25,
@@ -28,12 +28,12 @@
    "achievements": 50,
    "decorations": 30,
    "world_locations": 20,
-   "reward_tables": 3,
+   "reward_tables": 15,
    "ui_screens": 13,
-   "art_assets": 282,
+   "art_assets": 312,
    "audio_vfx": 24,
    "research": 49,
-   "tutorial_steps": 32
+   "tutorial_steps": 21
   },
   "hq_base_timer_days": 180.91666666666666,
   "economy_sensitivity": [
@@ -162,15 +162,564 @@
    }
   ],
   "warnings": [
-   "Only static reference checks and idealized food throughput; no complete event-driven simulation, no actual combat or playtest.",
    "DIR.09/10/12 are proposals in direction doc but used by baseline; kept marked; compare old single-step scenario before adoption.",
-   "D12 source era II table appears to contain 9 instead of declared 10 nodes; no invented official missing node; research prerequisite text is not yet machine DAG.",
-   "30 species × 6 evolution forms = 180 forms (more than prior 60 estimate); asset workload must be cut into waves before release.",
-   "Gear, scroll sources, exact stage difficulty, all 40 recipes and UX are proposals; generic source labels need per-item drop table audit.",
    "P1 species/gear/quest catalog is not evidence of feasibility; PvE tests and material accessibility need verification.",
    "E3 and high-level progression have potential level-cap/lineage bottlenecks; verify reachable with genotype, XP and resource simulation.",
-   "Food model assumes buildings equal HQ, no bonuses, automatic maintenance at 144 per adult/day; not an implementation or measured retention."
+   "Food model assumes buildings equal HQ, no bonuses, automatic maintenance at 144 per adult/day; not an implementation or measured retention.",
+   "Research 49 nodes: missing 1 in original era II count, later prerequisites proposed; DAG verified.",
+   "210 forms including 30 EX; workload exceeds initial 60 estimate, needs production prioritization.",
+   "Sources for 86 items now enumerated; some generic acquisition assumptions remain, e.g. gear recipes, achievement and reward mechanics; verify full drop/sink balance.",
+   "HQ scheduler is a limited 15-minute step approximation of gold/wood/stone/crystal producer construction with 2/3/4 visits; no food, quests, PvE, buffs, research, builder support, free speedup or full job semantics. Actual HQ25 time may differ substantially.",
+   "No actual combat simulation, full economy simulation, Unity playtest or retention test. Static check PASS does not equal production readiness."
   ],
-  "method": "in-memory JS checks on generated records"
+  "method": "in-memory JS checks on generated records",
+  "additional_checks": [
+   {
+    "pass": true,
+    "test": "i-kt-khai-khoang-vang prerequisite i-kt-canh-tac"
+   },
+   {
+    "pass": true,
+    "test": "i-kt-ky-thuat-xay prerequisite i-kt-canh-tac"
+   },
+   {
+    "pass": true,
+    "test": "i-kt-bao-quan prerequisite i-kt-canh-tac"
+   },
+   {
+    "pass": true,
+    "test": "ii-kt-san-luong-go-da prerequisite i-kt-khai-khoang-vang"
+   },
+   {
+    "pass": true,
+    "test": "ii-kt-chuyen-mon prerequisite i-kt-ky-thuat-xay"
+   },
+   {
+    "pass": true,
+    "test": "ii-kt-hang-cho-xay prerequisite i-kt-ky-thuat-xay"
+   },
+   {
+    "pass": true,
+    "test": "ii-r-slot-ap-2 prerequisite i-r-dinh-duong"
+   },
+   {
+    "pass": true,
+    "test": "ii-r-pha-he prerequisite i-r-phan-tich-gen"
+   },
+   {
+    "pass": true,
+    "test": "ii-cd-khang prerequisite i-cd-phong-thu"
+   },
+   {
+    "pass": true,
+    "test": "ii-cd-thap-canh prerequisite i-cd-phong-thu"
+   },
+   {
+    "pass": true,
+    "test": "ii-kp-toc-do-hanh-trinh prerequisite i-kp-tham-do"
+   },
+   {
+    "pass": true,
+    "test": "ii-kp-di-tich-2 prerequisite i-kp-tham-do"
+   },
+   {
+    "pass": true,
+    "test": "iii-kt-tinh-the prerequisite ii-kt-san-luong-go-da"
+   },
+   {
+    "pass": true,
+    "test": "iii-kt-slot-2 prerequisite ii-kt-hang-cho-xay"
+   },
+   {
+    "pass": true,
+    "test": "iii-kt-khai-thac prerequisite ii-kt-chuyen-mon"
+   },
+   {
+    "pass": true,
+    "test": "iii-kt-bao-ve prerequisite i-kt-bao-quan"
+   },
+   {
+    "pass": true,
+    "test": "iii-r-tiem-nang prerequisite ii-r-pha-he"
+   },
+   {
+    "pass": true,
+    "test": "iii-r-hang-cho prerequisite ii-r-slot-ap-2"
+   },
+   {
+    "pass": true,
+    "test": "iii-r-cham-soc prerequisite i-r-dinh-duong"
+   },
+   {
+    "pass": true,
+    "test": "iii-cd-ho-ve prerequisite ii-cd-khang"
+   },
+   {
+    "pass": true,
+    "test": "iii-cd-thap-ho-ve prerequisite ii-cd-thap-canh"
+   },
+   {
+    "pass": true,
+    "test": "iii-cd-gia-co prerequisite i-cd-phong-thu"
+   },
+   {
+    "pass": true,
+    "test": "iii-kp-van-chuyen prerequisite i-kp-suc-tai"
+   },
+   {
+    "pass": true,
+    "test": "iii-kp-van-chuyen prerequisite ii-kp-toc-do-hanh-trinh"
+   },
+   {
+    "pass": true,
+    "test": "iii-kp-di-tich-3 prerequisite ii-kp-di-tich-2"
+   },
+   {
+    "pass": true,
+    "test": "iv-kt-hieu-suat prerequisite iii-kt-khai-thac"
+   },
+   {
+    "pass": true,
+    "test": "iv-kt-dem prerequisite iii-kt-bao-ve"
+   },
+   {
+    "pass": true,
+    "test": "iv-r-du-bao prerequisite iii-r-tiem-nang"
+   },
+   {
+    "pass": true,
+    "test": "iv-r-slot-ap-3 prerequisite ii-r-slot-ap-2"
+   },
+   {
+    "pass": true,
+    "test": "iv-cd-xuyen-khang prerequisite iii-cd-ho-ve"
+   },
+   {
+    "pass": true,
+    "test": "iv-cd-tram-ho-tro prerequisite iii-cd-thap-ho-ve"
+   },
+   {
+    "pass": true,
+    "test": "iv-kp-suc-tai prerequisite iii-kp-van-chuyen"
+   },
+   {
+    "pass": true,
+    "test": "iv-kp-di-tich-4 prerequisite iii-kp-di-tich-3"
+   },
+   {
+    "pass": true,
+    "test": "v-kt-san-xuat prerequisite iv-kt-hieu-suat"
+   },
+   {
+    "pass": true,
+    "test": "v-kt-bao-ve-tinh-the prerequisite iii-kt-bao-ve"
+   },
+   {
+    "pass": true,
+    "test": "v-r-di-truyen prerequisite iv-r-du-bao"
+   },
+   {
+    "pass": true,
+    "test": "v-r-hang-cho prerequisite iii-r-hang-cho"
+   },
+   {
+    "pass": true,
+    "test": "v-cd-khang-hieu-ung prerequisite iv-cd-xuyen-khang"
+   },
+   {
+    "pass": true,
+    "test": "v-cd-boss prerequisite iv-cd-tram-ho-tro"
+   },
+   {
+    "pass": true,
+    "test": "v-kp-tham-hiem prerequisite iv-kp-di-tich-4"
+   },
+   {
+    "pass": true,
+    "test": "v-kp-van-chuyen prerequisite iv-kp-suc-tai"
+   },
+   {
+    "pass": true,
+    "test": "research DAG acyclic"
+   },
+   {
+    "pass": true,
+    "test": "all item sources listed"
+   },
+   {
+    "pass": true,
+    "test": "all evolution references"
+   },
+   {
+    "pass": true,
+    "test": "all founder innate skills enabled P1"
+   },
+   {
+    "pass": true,
+    "test": "pve item references"
+   },
+   {
+    "pass": true,
+    "test": "reward sources refer to actual items"
+   },
+   {
+    "pass": true,
+    "test": "expected EX and materials counts"
+   },
+   {
+    "pass": true,
+    "test": "original research tutorial exists"
+   }
+  ],
+  "hq_scheduler_sensitivity": [
+   {
+    "visits_per_day": 2,
+    "completed": true,
+    "days": 254,
+    "milestones": [
+     {
+      "hq": 1,
+      "day": 0
+     },
+     {
+      "hq": 2,
+      "day": 0.51
+     },
+     {
+      "hq": 3,
+      "day": 1.01
+     },
+     {
+      "hq": 4,
+      "day": 1.51
+     },
+     {
+      "hq": 5,
+      "day": 2.02
+     },
+     {
+      "hq": 6,
+      "day": 2.54
+     },
+     {
+      "hq": 7,
+      "day": 3.08
+     },
+     {
+      "hq": 8,
+      "day": 4.17
+     },
+     {
+      "hq": 9,
+      "day": 5.25
+     },
+     {
+      "hq": 10,
+      "day": 6.83
+     },
+     {
+      "hq": 11,
+      "day": 9.5
+     },
+     {
+      "hq": 12,
+      "day": 12.5
+     },
+     {
+      "hq": 13,
+      "day": 17.5
+     },
+     {
+      "hq": 14,
+      "day": 26.5
+     },
+     {
+      "hq": 15,
+      "day": 35
+     },
+     {
+      "hq": 16,
+      "day": 46
+     },
+     {
+      "hq": 17,
+      "day": 56
+     },
+     {
+      "hq": 18,
+      "day": 69.5
+     },
+     {
+      "hq": 19,
+      "day": 94
+     },
+     {
+      "hq": 20,
+      "day": 110
+     },
+     {
+      "hq": 21,
+      "day": 129.5
+     },
+     {
+      "hq": 22,
+      "day": 153.5
+     },
+     {
+      "hq": 23,
+      "day": 177.5
+     },
+     {
+      "hq": 24,
+      "day": 205.5
+     },
+     {
+      "hq": 25,
+      "day": 254
+     }
+    ],
+    "resources": {
+     "gold": 14095046,
+     "food": 500,
+     "wood": 8243648,
+     "stone": 2565729,
+     "crystal": 343727
+    },
+    "hq_wait_hours_at_visits": 1308,
+    "build_hours": 7818
+   },
+   {
+    "visits_per_day": 3,
+    "completed": true,
+    "days": 249,
+    "milestones": [
+     {
+      "hq": 1,
+      "day": 0
+     },
+     {
+      "hq": 2,
+      "day": 0.34
+     },
+     {
+      "hq": 3,
+      "day": 0.68
+     },
+     {
+      "hq": 4,
+      "day": 1.01
+     },
+     {
+      "hq": 5,
+      "day": 1.35
+     },
+     {
+      "hq": 6,
+      "day": 1.71
+     },
+     {
+      "hq": 7,
+      "day": 2.08
+     },
+     {
+      "hq": 8,
+      "day": 3.17
+     },
+     {
+      "hq": 9,
+      "day": 4.25
+     },
+     {
+      "hq": 10,
+      "day": 5.33
+     },
+     {
+      "hq": 11,
+      "day": 7.33
+     },
+     {
+      "hq": 12,
+      "day": 10.33
+     },
+     {
+      "hq": 13,
+      "day": 15.33
+     },
+     {
+      "hq": 14,
+      "day": 22
+     },
+     {
+      "hq": 15,
+      "day": 30.33
+     },
+     {
+      "hq": 16,
+      "day": 41.33
+     },
+     {
+      "hq": 17,
+      "day": 51
+     },
+     {
+      "hq": 18,
+      "day": 62
+     },
+     {
+      "hq": 19,
+      "day": 88.33
+     },
+     {
+      "hq": 20,
+      "day": 104.33
+     },
+     {
+      "hq": 21,
+      "day": 124
+     },
+     {
+      "hq": 22,
+      "day": 147.33
+     },
+     {
+      "hq": 23,
+      "day": 173.33
+     },
+     {
+      "hq": 24,
+      "day": 201.33
+     },
+     {
+      "hq": 25,
+      "day": 249
+     }
+    ],
+    "resources": {
+     "gold": 14459103,
+     "food": 500,
+     "wood": 8270943,
+     "stone": 2590785,
+     "crystal": 344783
+    },
+    "hq_wait_hours_at_visits": 1184,
+    "build_hours": 7818
+   },
+   {
+    "visits_per_day": 4,
+    "completed": true,
+    "days": 248.25,
+    "milestones": [
+     {
+      "hq": 1,
+      "day": 0
+     },
+     {
+      "hq": 2,
+      "day": 0.26
+     },
+     {
+      "hq": 3,
+      "day": 0.51
+     },
+     {
+      "hq": 4,
+      "day": 0.76
+     },
+     {
+      "hq": 5,
+      "day": 1.02
+     },
+     {
+      "hq": 6,
+      "day": 1.29
+     },
+     {
+      "hq": 7,
+      "day": 1.83
+     },
+     {
+      "hq": 8,
+      "day": 2.67
+     },
+     {
+      "hq": 9,
+      "day": 3.5
+     },
+     {
+      "hq": 10,
+      "day": 4.33
+     },
+     {
+      "hq": 11,
+      "day": 7.25
+     },
+     {
+      "hq": 12,
+      "day": 9.75
+     },
+     {
+      "hq": 13,
+      "day": 13.75
+     },
+     {
+      "hq": 14,
+      "day": 21.75
+     },
+     {
+      "hq": 15,
+      "day": 30.75
+     },
+     {
+      "hq": 16,
+      "day": 40.75
+     },
+     {
+      "hq": 17,
+      "day": 50.5
+     },
+     {
+      "hq": 18,
+      "day": 61.25
+     },
+     {
+      "hq": 19,
+      "day": 88
+     },
+     {
+      "hq": 20,
+      "day": 104
+     },
+     {
+      "hq": 21,
+      "day": 123.5
+     },
+     {
+      "hq": 22,
+      "day": 147
+     },
+     {
+      "hq": 23,
+      "day": 173
+     },
+     {
+      "hq": 24,
+      "day": 201
+     },
+     {
+      "hq": 25,
+      "day": 248.25
+     }
+    ],
+    "resources": {
+     "gold": 14489079,
+     "food": 500,
+     "wood": 8253310,
+     "stone": 2578148,
+     "crystal": 345231
+    },
+    "hq_wait_hours_at_visits": 1128,
+    "build_hours": 7818
+   }
+  ]
  }
 }

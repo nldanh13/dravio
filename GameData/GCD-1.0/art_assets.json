@@ -3901,6 +3901,396 @@
     80
    ],
    "status": "spec_only"
+  },
+  {
+   "id": "ART_211",
+   "owner_id": "EVO_181",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_001",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_212",
+   "owner_id": "EVO_182",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_002",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_213",
+   "owner_id": "EVO_183",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_003",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_214",
+   "owner_id": "EVO_184",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_004",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_215",
+   "owner_id": "EVO_185",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_005",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_216",
+   "owner_id": "EVO_186",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_006",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_217",
+   "owner_id": "EVO_187",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_007",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_218",
+   "owner_id": "EVO_188",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_008",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_219",
+   "owner_id": "EVO_189",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_009",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_220",
+   "owner_id": "EVO_190",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_010",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_221",
+   "owner_id": "EVO_191",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_011",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_222",
+   "owner_id": "EVO_192",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_012",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_223",
+   "owner_id": "EVO_193",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_013",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_224",
+   "owner_id": "EVO_194",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_014",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_225",
+   "owner_id": "EVO_195",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_015",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_226",
+   "owner_id": "EVO_196",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_016",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_227",
+   "owner_id": "EVO_197",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_017",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_228",
+   "owner_id": "EVO_198",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_018",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_229",
+   "owner_id": "EVO_199",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_019",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_230",
+   "owner_id": "EVO_200",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_020",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_231",
+   "owner_id": "EVO_201",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_021",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_232",
+   "owner_id": "EVO_202",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_022",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_233",
+   "owner_id": "EVO_203",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_023",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_234",
+   "owner_id": "EVO_204",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_024",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_235",
+   "owner_id": "EVO_205",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_025",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_236",
+   "owner_id": "EVO_206",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_026",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_237",
+   "owner_id": "EVO_207",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_027",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_238",
+   "owner_id": "EVO_208",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_028",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_239",
+   "owner_id": "EVO_209",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_029",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
+  },
+  {
+   "id": "ART_240",
+   "owner_id": "EVO_210",
+   "kind": "evolution_variant",
+   "base_asset_id": "ART_030",
+   "reuse_rig": true,
+   "lod_triangle_targets": [
+    4500,
+    1800,
+    450
+   ],
+   "status": "spec_only"
   }
  ]
 }
