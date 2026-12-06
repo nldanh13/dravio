@@ -21,6 +21,7 @@
 | [AN09 Nghiên cứu và phương án đã chốt](AN09-Research-Decisions.md) | Người làm game xử lý animation thế nào (GDC, Unity, Android, game cùng thể loại) và 15 quyết định chốt kèm nguồn |
 | [AN10 Hợp đồng khung xương và ngoại hình](AN10-Skeleton-Contract-Appearance.md) | Đặc tả để lập trình làm ngay: bảng xương từng rig (tên, cha, kênh, LOD, đường dẫn Unity, hash), tỷ lệ loài, mô-đun tiến hóa, shader bề mặt, quy trình Blender, code Unity đổi hình thái, kiểm tra tự động, checklist |
 | [AN11 Bộ clip mở rộng](AN11-Extended-Clips.md) | 20 clip cho viễn chinh/bản đồ, phòng thủ, thả về tự nhiên, lên cấp/kỹ năng/trang bị, chạm/gọi/kéo, hồ sơ/codex, ngày đêm: keyframe đầy đủ, hệ số biên độ/nhịp theo họ, thông số chuyển động gốc, quy tắc kích hoạt |
+| [AN12 Clip đời sống và xã hội](AN12-Life-Social-Clips.md) | 29 clip: sinh sản và trứng, tiến hóa, rồng với rồng, tính cách, đói/kiệt sức/hồi phục, nước và sóng, thủ lĩnh với rồng, cảnh ngắn; bảng tham số tính cách, dòng thời gian lai và tiến hóa, camera cảnh tân thủ và mở khóa loài |
 | [AN05 Pipeline, hiệu năng và QA](AN05-Pipeline-Performance-QA.md) | Quy ước đặt tên, sinh clip bằng Blender, import Unity, ngân sách, hạ chất lượng theo nhiệt, kiểm thử và gate duyệt |
 
 **Dữ liệu máy đọc:** [animation_specs.json](../../../GameData/GCD-1.0/animation_specs.json), kiểm chéo bằng `node GameData/GCD-1.0/validate-animation.mjs` (rig khớp `families.json`, marker trúng `basic_attacks.json`/`skills.json`, thời lượng khớp `audio_vfx.json`, xương trong giới hạn D21).
