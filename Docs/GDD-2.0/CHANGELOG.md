@@ -1,5 +1,13 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Bổ sung các phần ngoài gameplay (đề xuất)
+- 00-Product: tóm tắt một trang, người chơi mục tiêu và đối thủ, bảng thuật ngữ.
+- 02-World-Art-Audio: cốt truyện và thế giới (6 dòng cổ, NPC, giọng văn), art bible.
+- 03-Tech: KPI và analytics, chống gian lận và chế tài.
+- 04-Business-LiveOps: nguyên tắc kiếm tiền, LiveOps, kế hoạch phát hành, pháp lý và tuân thủ (Nghị định 147/2024, Luật 91/2025, Google Play), hỗ trợ và cộng đồng, bản địa hóa.
+- 05-Production: kế hoạch sản xuất, bảng rủi ro, kế hoạch playtest.
+- Tất cả ở trạng thái đề xuất, không đổi luật gameplay đã chốt; pháp lý cần luật sư xác nhận.
+
 ## 2026-12-06 — Consistency 1.3
 - Đồng bộ GDD/GCD/GSD/GBD theo yêu cầu giải quyết 15 điểm đã xác định: xúc tác tăng trưởng, điều kiện E2/E3/EX, 52 công nghệ, hàng chờ, feature gates, phần thưởng và UI.
 - Chi tiết và giới hạn: [Consistency Audit](../GCD-1.0/CONSISTENCY-1.3.md). Đây là thiết kế baseline, không triển khai Unity/Supabase hay production.

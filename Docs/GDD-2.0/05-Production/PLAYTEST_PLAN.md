@@ -1,0 +1,40 @@
+# Kế hoạch playtest
+
+**Trạng thái:** đề xuất, cần duyệt. Mục tiêu: kiểm chứng giả thuyết trong [người chơi mục tiêu](../00-Product/AUDIENCE_COMPETITORS.md), cân bằng D24 và KPI trong [KPI và analytics](../03-Tech/KPI_ANALYTICS.md). Số liệu cân bằng hiện là baseline, chưa đo người thật.
+
+## 1. Các vòng
+| Vòng | Khi nào | Người chơi | Hình thức | Câu hỏi chính |
+|---|---|---|---|---|
+| PT0 Giấy | Tiền sản xuất | 5–8 người | Mô phỏng HTML (Simulations/Dravio-UI-Lab.html), phỏng vấn | Người chơi hiểu gen, lai, tiến hóa ra sao? |
+| PT1 Tân thủ | Cuối P1 sớm | 8–12 người chưa biết game | Ngồi cạnh quan sát, ghi màn hình, nói to suy nghĩ | Có kẹt ở bước nào? 90 giây tới trứng nở có đạt? |
+| PT2 Vòng lõi | P1 xong | 20–30 người, chơi tại nhà 7 ngày | Bản thử kín + khảo sát ngày 1, 3, 7 | Phiên có 5–10 phút? Quay lại mấy lần/ngày? Muốn làm gì tiếp? |
+| PT3 Alpha | Alpha | 100–300 người | Thử kín Google Play, telemetry đầy đủ | KPI gate alpha → beta |
+| PT4 Kinh tế dài | Beta | 1.000+ người, 4–8 tuần | Telemetry, khảo sát giữa game | Tài nguyên dư, thời gian chờ, cảm giác tiến bộ ở nhà chính 8–15 |
+| PT5 Máy yếu | Song song mọi vòng | 3 hạng máy D21 | Lab đo M-01–M-22 | Ngân sách hiệu năng |
+
+## 2. Kịch bản PT1 (tân thủ, 45 phút mỗi người)
+1. Không giải thích gì; đưa máy đã cài game.
+2. Quan sát 10 phút đầu: ghi thời gian từng bước TUT, chỗ dừng lại lâu hơn 10 giây, chỗ chạm sai.
+3. Để chơi tiếp tới 35 phút (Hành trình đầu tiên).
+4. Phỏng vấn 10 phút (dưới đây).
+
+**Câu hỏi phỏng vấn**
+- Game này nói về gì? (kiểm tra người chơi hiểu ý tưởng)
+- Con rồng đầu tiên của bạn khác gì con khác?
+- Lúc nào bạn thấy vui nhất? Lúc nào thấy khó hiểu?
+- Bạn có muốn mở lại game tối nay không? Vì sao?
+- Nếu được đổi một thứ, bạn đổi gì?
+
+## 3. Khảo sát PT2 (thang 1–5 và câu mở)
+- Tôi hiểu vì sao con rồng của mình mạnh hoặc yếu.
+- Tôi muốn lai thêm thế hệ mới để xem kết quả.
+- Thời gian chờ là hợp lý.
+- Mỗi lần mở game tôi có việc gì đó để làm.
+- Tôi thấy game công bằng với người không trả tiền.
+- Điều gì làm bạn muốn dừng chơi?
+
+## 4. Ghi nhận và xử lý
+- Mỗi vòng có báo cáo 1 trang: 3 vấn đề lớn nhất, bằng chứng (clip, số liệu), đề xuất thay đổi, mã GDD bị ảnh hưởng.
+- Thay đổi luật đã chốt phải ghi vào CHANGELOG và DESIGN_DECISIONS; không âm thầm sửa số.
+- Tuyển người chơi: Discord, nhóm game Việt Nam, bạn bè ngoài ngành. Không dùng người trong đội cho PT1.
+- Đồng ý tham gia: giải thích ghi màn hình và dữ liệu thu thập; người dưới 18 tuổi cần phụ huynh đồng ý.
