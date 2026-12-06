@@ -34,7 +34,7 @@ GCD1.9 thay quote 1.8 khi mô phỏng cùng bộ thử nghiệm, không nhân ha
 | Nhịp chơi | 5–10 phút, 2–4 phiên/ngày; HQ25 khoảng 180 ngày trở lên, sàn cứng; research ≤48h | DIR03/05 |
 | Phase | P0+P1 cộng PvE đơn giản; nghiên cứu, map, market, raid, xã hội, skin tắt | DIR04, CA06 |
 | Nguyên tố | 1 chủ đạo + tối đa 2 phụ; E2 giữ primary/secondary cá thể | DIR06, CA04 |
-| Tiền thật | Không bán bản đầu; F2P; chi phí beta theo quyền đã duyệt | DIR07/08 |
+| Tiền thật | Thiết kế IAP cosmetic trước P0; alpha/beta F2P, soft launch chỉ sau gate riêng; paid diamond tắt | DIR07/08, BUS 1.0 |
 | Food | 1 tài nguyên; ITM_087 xúc tác growth 30 phút, cap 25% xúc tác/50% tổng, không no/EXP | CA01 |
 | Đảo | HQ chỉ mở trần diện tích; mở đất bằng job/chi phí/claim, EXP_001 khởi tạo hoàn tất | CA02 |
 | Huyết thống | E3: LINEAGE_E3, tổ tiên E2 trong 2 thế hệ lúc tạo trứng hoặc GEN_ANCIENT | CA03/10 |
@@ -51,7 +51,7 @@ GCD1.9 thay quote 1.8 khi mô phỏng cùng bộ thử nghiệm, không nhân ha
 | Journey | Học viện và nghiên cứu miễn phí hoãn đến P2, không dời thưởng thợ 3 | DIR04, tutorial_steps |
 | Kho/chợ | ngưỡng bảo vệ không trần số dư; không đổi trực tiếp sáu tài nguyên; P2P phí 5% seller khi P3 mở | D11.36–50, D17 |
 | Camera | rồng 3D, camera 2.5D cố định; không xuất toàn bộ rồng thành sprite 2D | UX10, CHANGELOG |
-| Chat | thiết kế P3, không mở P1; lưu 24 tháng, UI 30 ngày (thế giới 7); giữ tuổi/vùng/moderation | CH01–CH06, CHANGELOG |
+| Chat/xã hội | P0–P2 không chat/tương tác liên UID; P3 structured trước, chat tự do backlog; giữ retention 24 tháng khi triển khai | DIR.SOC, BUS 1.0 |
 | Locale | vi/en nền, locale mới sau LQA; không đổi region | D21.41, L10N |
 
 Không tuyên bố đã audit từng dòng 1.150 quyết định. Ngoài bảng, dùng domain ở §4; nếu luật/chi tiết/JSON mâu thuẫn chưa được giải quyết thì block, không tự quyết. Nguồn truy vết: [DIR](GDD-2.0/00-Product/DIR-2026-12-06-Direction.md), [Consistency 1.3](GCD-1.0/CONSISTENCY-1.3.md), [IMP](GDD-2.0/01-Gameplay/IMP-2026-12-05-Improvements.md), [CHANGELOG](GDD-2.0/CHANGELOG.md).
@@ -108,6 +108,11 @@ DIR09–12: tiêu đề vòng 2 nói người dùng duyệt theo đề xuất nh
 
 ## 7. Đồng bộ phạm vi UI/animation/chat/map
 
-- UI: 70 mã UX (50 P1) + 11 chat = 81 mã, 41 GSD + 40 UX extension; 30 wireframe JSON là tập con, 79 ảnh UX và 23 ảnh chat. 47 mã lỗi và 54 endpoint chat đăng ký trong GSD, P3 tắt; tất cả payload chat có `payload_review_required`, không code từ request_fields rỗng.
+- UI: 70 mã UX (50 P1) + 11 chat = 81 mã, 41 GSD + 40 UX extension; 30 wireframe JSON là tập con, 79 ảnh UX và 23 ảnh chat. 47 mã lỗi và 54 endpoint chat đăng ký trong GSD, P3+ backlog tắt; tất cả payload chat có `payload_review_required`, không code từ request_fields rỗng.
 - Animation: 10 rig, 25 định nghĩa clip cơ sở, 78 brief dẫn xuất theo họ, 49 clip keyframe mở rộng; không nhân chồng hay coi là asset hoàn thành.
 - Bản đồ P2 mở HQ3, không cần BLD_015 (HQ5); `mission_rules.entry_hq=3`, `require_bench_building=false`, `enabled=false`. Số ô theo HQ; không suy diễn buff/slot cho công trình. Kiểm gate server/deep link; P2 vẫn tắt.
+
+
+## 8. Phạm vi kinh doanh và xã hội đã cập nhật
+
+[BUS 1.0](GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md) là đặc tả cho DIR.07 và DIR.SOC: cosmetic-first trước P0; không IAP live trước soft launch và phê duyệt riêng, không paid diamond đợt đầu. P0–P2 notice/Hộp thư server, NPC/PvE cá nhân; P2 node stock theo UID, không PvP/market/alliance/friends/visit/chat hay tranh stock liên UID. Catalog mission/world giữ nguyên đang tắt, cần triển khai và kiểm chứng isolation khi mở P2; không đọc luật tranh stock chung thành luật P2. 08-Chat là backlog P3+, không dựng hạ tầng/lưu log chat trước gate. Giữ nghĩa vụ VN/retention tương lai; chưa xác nhận pháp lý. Manifest có business_social_policy, không đổi 12 module hoặc catalog pin.

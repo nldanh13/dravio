@@ -25,13 +25,13 @@ Khi Claude làm, giới hạn tốc độ không còn là số giờ viết code
 | Mốc | Phạm vi (D24) | Ước tính | Gate | Đầu ra |
 |---|---|---|---|---|
 | Tiền sản xuất | Pipeline asset bằng script, Rồng Mộc mẫu, cảnh đảo mẫu trên máy yếu | 2–4 tuần | Duy Anh duyệt phong cách; cảnh mẫu đạt ngân sách D21 trên máy hạng thấp | [Art bible](../02-World-Art-Audio/ART_BIBLE.md) chốt, prototype |
-| P0 | Nền máy chủ: UID/session, RLS, idempotency, ledger, scheduler, config version, test harness | 3–6 tuần | 2 UID cách ly, retry không nhân đôi, timestamp offline đúng | Backend chạy staging |
+| P0 | Nền máy chủ: UID/session, RLS, idempotency, ledger, scheduler, config version, test harness; contract IAP/entitlement, mock provider, không chat schema | 3–6 tuần | 2 UID cách ly, retry không nhân đôi, timestamp offline đúng | Backend chạy staging |
 | P1 | Tân thủ, đảo 32→64, nhà/thợ/kho/thu hoạch, sở hữu và sinh học rồng, lai/ấp/tiến hóa, kỹ năng | 2–4 tháng | Vòng lõi hoàn chỉnh, không mất tài sản, đo máy thấp | Bản alpha |
 | PvE bản đầu | 20 màn PvE đơn giản, engine trận một lần gọi (DIR.01); Tháp Thử thách DIR.12 tắt | 3–5 tuần, song song cuối P1 | Trận dưới 500 ms CPU, retry không nhân thưởng | Có trong alpha |
-| Alpha → beta | Sửa lỗi, cân bằng, KPI tân thủ | 1–2 tháng | [KPI gate](../03-Tech/KPI_ANALYTICS.md) | Bản beta |
-| Soft launch | Bản ra mắt ở nước thử | 2–3 tháng (thời gian đo người chơi, không rút ngắn được) | KPI soft launch | Quyết định ra mắt toàn cầu |
-| P2 | Học viện, bản đồ, PvE đầy đủ, nhiệm vụ | 2–3 tháng, sau ra mắt | Gate P2 trong D24 | Cập nhật lớn 1 |
-| P3 | Phòng thủ, liên minh, giao thương, kiểm duyệt | 2–3 tháng | Gate P3; giấy phép G1 nếu phục vụ Việt Nam | Cập nhật lớn 2 |
+| Alpha → beta | Sửa lỗi, cân bằng, KPI tân thủ; sandbox billing, không tiền thật | 1–2 tháng | [KPI gate](../03-Tech/KPI_ANALYTICS.md) | Bản beta |
+| Soft launch | Bản ra mắt ở nước thử; IAP cosmetic chỉ sau gate | 2–3 tháng (thời gian đo người chơi, không rút ngắn được) | KPI soft launch | Quyết định ra mắt toàn cầu |
+| P2 | Học viện, bản đồ cá nhân/NPC, PvE đầy đủ, nhiệm vụ; không liên UID/chat | 2–3 tháng, sau ra mắt | Gate P2 trong D24 | Cập nhật lớn 1 |
+| P3 | Phòng thủ, liên minh, giao thương cấu trúc (từng gate); chat tự do backlog riêng | 2–3 tháng | Gate P3; giấy phép G1 nếu phục vụ Việt Nam | Cập nhật lớn 2 |
 
 **Tổng tới soft launch (ước tính):** khoảng 7–12 tháng. Phần cố định là thời gian đo người chơi thật (D7, D30) và thủ tục (Google Play, pháp lý).
 
@@ -53,6 +53,8 @@ Khi Claude làm, giới hạn tốc độ không còn là số giờ viết code
 **Đề xuất cắt cho bản đầu:** 30 loài gốc đầy đủ; biến thể tiến hóa chỉ làm nhánh đầu (E1) cho mỗi loài, nhánh sau ra theo cập nhật. Dữ liệu 210 hình thái trong GCD giữ nguyên, chỉ khóa bằng cờ.
 
 **Nguồn đếm:** [CURRENT](../../CURRENT.md) và các catalog/hình thực trong repo; số liệu là backlog thiết kế, không phải asset đã sản xuất. Không lấy tích số clip × mọi rig.
+
+**Gate trước P0:** [BUS 1.0](../04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md) chọn mô hình IAP, thiết kế wallet/receipt/refund, không dựng chat infrastructure. Tổng thời lượng phía trên chưa tính chat tự do; phải có dự toán nhân sự và pháp lý riêng trước khi mở.
 
 ## 4. Chi phí
 Không có chi phí nhân sự hay thuê ngoài. Chỉ còn chi phí dịch vụ và thủ tục:

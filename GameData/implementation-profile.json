@@ -689,5 +689,34 @@
     "experimental_access": "explicit research only; no runtime catalog resolution",
     "gated_design_access": "separate future design; no active lookup",
     "contract_access": "implementation design only; not runtime configuration"
+  },
+  "business_social_policy": {
+    "version": "BUS-1.0",
+    "design_model": "deterministic_cosmetics_first",
+    "design_before": "P0",
+    "live_iap_enabled": false,
+    "earliest_live_iap": "soft_launch_after_explicit_approval",
+    "paid_diamond_enabled": false,
+    "paid_random_enabled": false,
+    "paid_power_enabled": false,
+    "phase_scope": {
+      "P0": "server_notices_only",
+      "P1": "server_notices_and_solo_pve",
+      "P2": "solo_pve_npc_map_per_uid_stock",
+      "P3": "structured_social_candidate_separate_gate",
+      "P3plus": "free_text_chat_candidate_separate_gate"
+    },
+    "chat_enabled": false,
+    "free_text_enabled": false,
+    "friends_enabled": false,
+    "group_enabled": false,
+    "dm_enabled": false,
+    "world_chat_enabled": false,
+    "cross_uid_interaction_through_p2": false,
+    "chat_infrastructure_through_p2": false,
+    "vn_release_approved": false,
+    "future_chat_retention_months": 24,
+    "future_vn_data_location_policy": "preserve_existing_design_subject_to_legal_review",
+    "source": "Docs/GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md"
   }
 }

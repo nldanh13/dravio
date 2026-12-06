@@ -10,7 +10,7 @@
 | DIR.04 | Bản phát hành đầu | A + PvE | P0 + P1, thêm PvE đơn giản |
 | DIR.05 | Thời gian lên nhà chính 25 | C | 6 tháng trở lên |
 | DIR.06 | Số nguyên tố mỗi rồng | A | Tối đa 3: 1 chủ đạo, 2 phụ |
-| DIR.07 | Kiếm tiền | C | Quyết định sau |
+| DIR.07 | Kiếm tiền | Cập nhật | Thiết kế IAP mỹ phẩm trước P0; alpha/beta F2P; soft launch có gate riêng |
 | DIR.08 | Chi phí máy chủ | B | Cho phép Supabase Pro khoảng 25 USD/tháng từ beta |
 | DIR.09 | Thợ rảnh cuối game (vòng 2) | Đề xuất | Mỗi cấp công trình 2 bậc; thời gian bậc gắn 8% thời gian nâng nhà chính |
 | DIR.10 | Tài nguyên dư cuối game (vòng 2) | Đề xuất | Giá nhà chính từ cấp 11 gắn với thu nhập cửa sổ |
@@ -73,9 +73,13 @@ Không đổi D13/D14: thắng cướp tối đa 10% phần vượt ngưỡng b�
 - Đột biến/tiến hóa chỉ thêm phụ khi còn chỗ; khi đã đủ 3, phải thay một phụ (người chơi chọn trong preview).
 - Thay D09.05 (cũ: 1 chủ đạo + 5 phụ), D09.21, D09.37 và các chỗ "tối đa 6".
 
-## DIR.07 — Kiếm tiền quyết định sau
-- Bản đầu không bán gì bằng tiền thật. Giá kim cương trong tài liệu (thợ 4–5, sách kỹ năng, Tinh hoa) là chỗ giữ giá trị, chưa phải chính sách.
-- Giữ ràng buộc F2P: mọi thứ bán bằng kim cương phải có đường kiếm bằng chơi (IMP nguyên tắc 4).
+## DIR.07 — Thiết kế kiếm tiền trước P0, kích hoạt sau gate
+- Cập nhật theo yêu cầu người dùng 2026-12-06: cosmetic-first, IAP mỹ phẩm xác định trước; thiết kế entitlement/ledger/verify/refund trước P0. Alpha và beta không tiền thật. Soft launch chỉ được mở IAP mỹ phẩm khi có duyệt SKU/giá, pháp lý, billing, bảo vệ tuổi và kiểm thử; hiện tắt.
+- Giữ F2P ≥180 ngày, không bán sức mạnh/paid random/trứng hoặc diamond trả tiền ở đợt IAP đầu. GCD1.10 vẫn tắt; không đổi giá và phase gate. Xem [BUS 1.0](../04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md).
+
+## DIR.SOC — Xã hội tinh gọn đến hết P2
+- P0–P2 chỉ thông báo server/Hộp thư, NPC/PvE và bản đồ cá nhân khi P2 mở; không chat tự do/tin nhanh giữa UID, bạn bè, nhóm, DM, tranh stock, PvP, liên minh, giao thương hay thăm đảo người khác. P2 node instance theo UID; cần kiểm thử trước mở.
+- Giữ thiết kế 08-Chat làm backlog P3+: ưu tiên tương tác cấu trúc trước, chat tự do gate riêng. Không dựng schema/log/Realtime chat trong P0–P2. Giữ yêu cầu lưu chat 24 tháng và dữ liệu vn tại Việt Nam cho phạm vi tương lai khi áp dụng; không bỏ nghĩa vụ pháp lý khác. VN launch cần xác nhận pháp lý riêng. [BUS 1.0](../04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md).
 
 ## DIR.08 — Supabase Pro từ beta
 - Dev và alpha: Supabase miễn phí.

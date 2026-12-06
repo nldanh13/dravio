@@ -1,5 +1,9 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — IAP sớm và xã hội tinh gọn (BUS 1.0)
+- Theo yêu cầu người dùng: cập nhật DIR.07, chọn cosmetic-first trước P0; alpha/beta không tiền thật, soft launch gate riêng. DIR.SOC giữ P0–P2 solo/NPC, notice server, không chat hoặc liên UID. P2 node instance theo UID; 08-Chat giữ backlog P3+, không xóa quyết định retention 24 tháng và dữ liệu vn khi áp dụng.
+- [BUS 1.0](04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md) có contract, ví dụ giá chưa duyệt, mô hình chi phí, gate và test; manifest khóa IAP/chat. Không đổi catalog giá, không bật P2/P3/P4, chưa production/pháp lý/runtime.
+
 ## 2026-12-06 — Clip animation đời sống và xã hội (đề xuất)
 - [AN12](07-Animation/AN12-Life-Social-Clips.md): 29 clip mới với keyframe từng xương cho 8 nhóm: sinh sản và trứng, khoảnh khắc tiến hóa, rồng với rồng, tính cách, nhu cầu (đói, kiệt sức, hồi phục), nước và sóng, thủ lĩnh với rồng, cảnh ngắn.
 - Bảng tham số tính cách theo 2 locus Năng động, Hòa đồng (biến thể đứng rảnh, tốc độ, khoảng chờ, bán kính cá nhân); dòng thời gian cảnh lai và tiến hóa; camera cảnh tân thủ trứng nở, mở khóa loài, khoe hình sau tiến hóa.
