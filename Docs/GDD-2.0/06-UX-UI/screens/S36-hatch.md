@@ -8,7 +8,7 @@
 | Thời gian ấp | 30 phút × hệ số độ hiếm (1/2/4/8/16/24/32) × hệ số cỡ (1/1,5/2), chặn 30 phút–24 giờ; trứng tân thủ 7 giây |
 | Ô ấp | 1 ban đầu; +1 nghiên cứu "Slot ấp thứ hai" (Rồng II); +1 "Slot ấp thứ ba" (Rồng IV). **Chốt: tối đa 3 ô** theo `egg_storage_rules.json` (`max_hatch_slots: 3`). D07-Detail §6.2 còn dòng "Tổ rồng cấp 15 và 25" (tổng 5); UI không vẽ ô 4–5. Cần sửa D07-Detail §6.2 cho khớp |
 | Kho trứng | 6 → 26 |
-| Đàn đầy | Không ấp/nhận được; trứng chờ trong kho |
+| Active đầy | Vẫn ấp/nhận nếu owned còn chỗ; claim vào khu bảo tồn |
 | Thông tin trứng trước khi nở | Loài (trứng hoang/PvE) hoặc "?" (trứng lai), độ hiếm, cỡ, thời gian |
 
 ## 2. Bố cục
@@ -20,7 +20,7 @@ Thanh trên: ← · "Ấp trứng" · "Đàn 12/20 · Kho trứng 4/8" · ×. H�
 | Trống | Viền đứt "+ Ô trống" | Chọn ô này làm đích |
 | Đang ấp | Trứng, vòng tiến độ, "12:40"; trứng rung nhẹ 5 giây cuối | Thẻ chi tiết + **Tăng tốc** (vật phẩm, nếu loại tăng tốc áp cho ấp) |
 | Xong | Trứng nứt sáng, nút **Nhận rồng** | `UI_hatch_claim` |
-| Xong nhưng đàn đầy | Nút khóa "Đàn đầy" | Thẻ "Nâng Tổ rồng để thêm chỗ" |
+| Xong nhưng active đầy | Nhận rồng | Rồng vào bảo tồn; honor owned reservation |
 | Khóa | Ổ khóa + nguồn mở ("Nghiên cứu Rồng II") | Toast |
 
 ## 4. Luồng ấp
@@ -43,9 +43,12 @@ Nút: **Đặt tên** (hộp nhập, gợi ý tên ngẫu nhiên) · **Về đ�
 `empty` (kho trống: "Chưa có trứng. Trứng kiếm từ PvE lần đầu thắng và lai tạo." + Tới PvE) · `active` · `ready` · `cap_full`.
 
 ## 7. Câu chữ
-`ui.hatch.caps` "Đàn {a}/{b} · Kho trứng {c}/{d}" · `ui.hatch.start` "Ấp" · `ui.hatch.claim` "Nhận rồng" · `ui.hatch.cap_full` "Đàn đã đầy ({a}/{b}). Nâng Tổ rồng để thêm chỗ." · `ui.reveal.new_codex` "Mới trong Codex".
+`ui.hatch.caps` "Sở hữu {a}/{b} · Hoạt động {active}/{active_cap} · Kho trứng {c}/{d}" · `ui.hatch.start` "Ấp" · `ui.hatch.claim` "Nhận rồng" · `ui.hatch.cap_full` "Sức chứa sở hữu đã đầy ({a}/{b}). Trứng vẫn an toàn." · `ui.reveal.new_codex` "Mới trong Codex".
 
 ## 8. Chấp nhận
 1. Ấp trứng từ Việc cần làm ≤ 3 chạm.
-2. Đàn đầy: nút Ấp khóa với câu lý do và đường tới Tổ rồng; trứng không mất.
+2. Active đầy vẫn ấp và nhận bảo tồn; chỉ owned + pending hatch reservations đầy mới khóa Ấp, không khóa claim đã reserve. Trứng không mất, không gợi ý thả.
 3. Hoạt cảnh nở bỏ qua được và không quá 3 giây.
+
+
+ROSTER_V1: preview hiển thị đích dự kiến, server quyết định active/preserved khi claim; nếu cap giảm vẫn honor reservation. [Đặc tả](../../01-Gameplay/D05-Dragon-Roster-Preservation.md).

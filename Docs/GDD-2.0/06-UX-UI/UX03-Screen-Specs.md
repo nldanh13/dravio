@@ -159,10 +159,10 @@ Ba tab: **Hồ sơ** (tên, mẫu, cấp và XP, danh hiệu đang đeo, số r�
 
 ## 11. `dragon_list` — Đàn rồng
 
-**Mục đích:** tìm nhanh một rồng trong tối đa 40 con. Wireframe W05.
+**Mục đích:** tìm trong tới 1.000 owned, tối đa 40 active; phân trang ≤50. Wireframe W05.
 
 - Lưới thẻ 3 hàng, cuộn ngang, danh sách ảo hóa (D21.44). Thẻ 160 × 200 dp: chân dung, tên, cấp, biểu tượng nguyên tố (hình + màu), huy hiệu trạng thái (đói / bận / đang tiến hóa).
-- Thanh trên: sắp xếp (Cấp, Độ hiếm, Mới nhất, Đói trước) · lọc nguyên tố · lọc giai đoạn tuổi · ô tìm tên. Hiện "{n}/{cap} rồng".
+- Thanh trên: sắp xếp (Cấp, Độ hiếm, Mới nhất, Đói trước) · lọc nguyên tố · lọc giai đoạn tuổi · ô tìm tên. Hiện owned/owned_cap và active/active_cap riêng.
 - Nút chính: **Cho ăn tất cả** (cùng thao tác `UI_island_feed_all`).
 - Chạm thẻ → `dragon_profile`.
 
@@ -258,7 +258,7 @@ Ba tab: **Hồ sơ** (tên, mẫu, cấp và XP, danh hiệu đang đeo, số r�
 ~~~
 
 - Ô ấp: 1 mặc định, tối đa 3 (mở qua nghiên cứu). Ô chạy hiện vòng tiến độ và giờ xong; ô xong rung nhẹ và có nút **Nhận rồng**.
-- Kho trứng 6–26 ô; trứng không hết hạn. Đàn đầy: nút Ấp khóa với lý do "Đàn đã đầy (20/20). Nâng Tổ rồng để thêm chỗ." (D21.19).
+- Kho trứng 6–26 ô; trứng không hết hạn. Active full vẫn ấp, claim preserved. Owned + hatch reservation full: khóa Ấp, giữ trứng; HQ mở owned cap, không phải Tổ rồng.
 - **`hatch_reveal`**: trứng nứt (≤ 3 giây, có nút Bỏ qua), rồng hiện với tên, độ hiếm, nguyên tố; nút **Đặt tên** và **Về đảo**. Không hiện chỉ số ẩn.
 
 **Trạng thái:** `empty` · `active` · `ready` · `cap_full`.
@@ -270,7 +270,7 @@ Ba tab: **Hồ sơ** (tên, mẫu, cấp và XP, danh hiệu đang đeo, số r�
 | `UI_hatch_select` | Chọn trứng | L | — | `hatch` | — | — |
 | `UI_hatch_preview` | Xem trước | P | `egg.hatch_preview` | `hatch` | — | — |
 | `UI_hatch_start` | Ấp | M | `egg.hatch_start` | `hatch` | — | `NOT_OWNED`, `HATCH_SLOT_FULL`, `DRAGON_CAP_FULL`, `PREVIEW_EXPIRED` |
-| `UI_hatch_claim` | Nhận rồng | M | `egg.hatch_claim` | `dragon_profile` | — | `NOT_OWNED`, `NOT_READY`, `DRAGON_CAP_FULL`, `ALREADY_CLAIMED` |
+| `UI_hatch_claim` | Nhận rồng | M | `egg.hatch_claim` | `dragon_profile` | — | `NOT_OWNED`, `NOT_READY`, `ALREADY_CLAIMED` |
 
 ## 16. `breed` — Lai tạo
 
@@ -586,3 +586,12 @@ Công thức theo trạm (Nhà chính: trang bị; Tổ rồng: Tinh hoa), tức
 |---|---|---|---|---|---|---|
 | `UI_events_detail` | Chi tiết | L | — | `events` | — | — |
 | `UI_events_claim` | Nhận mốc | M | `event.claim` | `events` | Có | `FEATURE_LOCKED`, `NOT_READY`, `ALREADY_CLAIMED` |
+
+
+## ROSTER_V1 — bổ sung thao tác hồ sơ
+
+| Action | Endpoint | Điều kiện |
+|---|---|---|
+| `UI_dragon_profile_roster_move` | `dragon.roster_move` | owner, idle, cap, đại diện, cooldown, không job/battle; swap nguyên tử |
+
+`dragon.roster_page` đọc theo cursor ≤50; preserved chỉ đọc, không feed/progress/job. Chi tiết [ROSTER_V1](../01-Gameplay/D05-Dragon-Roster-Preservation.md).

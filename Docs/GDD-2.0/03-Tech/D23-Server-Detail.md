@@ -155,7 +155,7 @@ Mỗi endpoint là một Edge Function (hoặc một function gom theo domain), 
 |---|---|
 | Phiên | `session.bootstrap`, `session.takeover`, `session.delta` |
 | Công trình | `building.create`, `building.upgrade`, `building.collect`, `building.collect_all`, `building.cancel_job` |
-| Rồng | `dragon.feed`, `dragon.feed_all`, `dragon.release` |
+| Rồng | `dragon.feed`, `dragon.feed_all`, `dragon.release`, `dragon.roster_move`, `dragon.roster_page` (query) |
 | Trứng, lai | `egg.hatch_preview`, `egg.hatch_start`, `egg.hatch_claim`, `breed.preview`, `breed.start` |
 | Tiến hóa | `evolution.preview`, `evolution.start`, `evolution.claim` |
 | Kỹ năng | `skill.learn`, `skill.equip`, `skill.upgrade_preview`, `skill.upgrade` |
@@ -230,3 +230,8 @@ Chỉ bật khi phát hành tại Việt Nam ([pháp lý](../04-Business-LiveOps
 7. Hồ sơ `vn`: chưa xác thực không chơi được; tài khoản dưới 18 bị chặn ở phút 60; job vẫn chạy.
 8. Xóa tài khoản: sau 7 ngày không còn dữ liệu cá nhân; giao dịch mua (nếu có) chỉ còn bản ẩn danh.
 9. Battle: fault injection A/B, stale lease, fence, reward UTC, reentry và pool instrumentation theo BATTLE_TX_V1; test thật ở local/staging trước release.
+
+
+## ROSTER_V1 — schema và gate bổ sung
+
+[Đặc tả](../01-Gameplay/D05-Dragon-Roster-Preservation.md). Schema dragons bổ sung roster_mode, preserved_at, last_roster_move_at, last_evaluated_at; pending hatch reservation theo UID/job unique, all grants/claims/move/release serialized under UID lock. Không cập nhật genome/parent/ID. Bootstrap chỉ active+counts, stored page ≤50. Feed/all/jobs/battle/gear/skill/lai/evolve validate active mode, move kiểm reservation và representative. Không tạo migration từ phác thảo cũ trước review; 1.000 owned là test target, chưa DB/storage benchmark.

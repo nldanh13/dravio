@@ -27,7 +27,7 @@
 
 | Mã | Nguồn | Hiển thị | Cập nhật khi | Rỗng / lỗi |
 |---|---|---|---|---|
-| `dlist.count` | `S:bootstrap.dragon_count`; trần `C:hq_levels_release[hq].dragon_cap` | "Đàn rồng · {n}/{cap}", thêm "· Đầy" | Biên nhận nở/thả | — |
+| `dlist.count` | `S:bootstrap.owned_count/owned_cap; active_count/active_cap; pending_hatch_count` (owned theo progression_rules, active theo release hq_levels.dragon_cap) | Hai count riêng, không gợi ý thả | Receipt hatch/move/release | — |
 | `dlist.sort`, `dlist.filter` | `L:dragon_list.sort`, `L:dragon_list.filter` | Lưu giữa các lần mở | — | — |
 | `dlist.card` | `DragonCardVM` từ §1 | Chân dung, tên (`nickname` hoặc `C:dragons.name_vi`), "Cấp {n}", chip nguyên tố, viền theo `rarity`, huy hiệu | Delta; trang kế khi cuộn gần cuối (`session.delta` có `cursor`) | Đàn trống: C-25 "Chưa có rồng" + nút **Ấp trứng** |
 | `dlist.feed_all` | `D:Σ food cần` cho rồng đói | "Cho ăn tất cả · 🍖 {n}" | Số dư đổi | Ẩn khi 0 rồng cần |
@@ -95,11 +95,11 @@
 
 | Mã | Nguồn | Hiển thị | Rỗng / lỗi |
 |---|---|---|---|
-| `hatch.caps` | Đàn `dragon_count/cap`; kho trứng `count(eggs.state = stored)` / `D:egg_slots` = `C:egg_storage_rules.base_slots + floor(nest_level/2) × slots_per_two_nest_levels + specialization_add`, chặn `max_slots` | "Đàn {a}/{b} · Kho trứng {c}/{d}" | Đầy: vàng + "Đầy" |
+| `hatch.caps` | `S:owned_count/owned_cap`, `active_count/active_cap`, `pending_hatch_count`, egg slots theo egg_storage_rules | Sở hữu · Hoạt động · Kho trứng | Chỉ owned + reservation đầy khóa start |
 | `hatch.slot[1..3]` | Số ô = `base_hatch_slots` + nghiên cứu đã xong trong `research_extra_slots`, tối đa `max_hatch_slots` (3); job `incubate` | `JobSlotVM` | Ô chưa mở: khóa + "Mở bằng nghiên cứu" |
 | `hatch.egg[n]` | `S:eggs` (`species_id`, `rarity` [ĐX], `reserved_for_job_id` [ĐX]); hoa văn `C:dragons.egg_pattern` | Thẻ trứng; mờ "Giữ chỗ cho lai" | "Chưa có trứng" + nguồn (nhiệm vụ, lai) |
 | `hatch.preview` | Trước gọi: `D:hatch_seconds` (H02 §4.6); sau: `P:egg.hatch_preview` | Họ/loài có thể ra, độ hiếm, thời gian | Đang tải |
-| `hatch.start` | → `UI_hatch_start` (`egg_id`, `slot`) | — | Khóa: đàn đầy (`no_hatch_when_dragon_cap_full`), không ô trống |
+| `hatch.start` | → `UI_hatch_start` (`egg_id`, `slot`) | — | Khóa: owned + reservation đầy (`no_hatch_when_owned_cap_full`), không ô ấp trống; active full không khóa |
 | `reveal.card` | `R:hatch.claim.result.dragon` + `codex_first` [ĐX] | Tên loài, độ hiếm bằng **chữ**, nguyên tố, "Mới" | — |
 
 ## 8. `breed` (K5)
@@ -123,3 +123,6 @@
 | `evolve.meta` | `P:evolution.preview`: `seconds`, `cost`, `success_percent`, pity; "Giữ nguyên" từ `preserve_*` | Chữ | Đang tải |
 | `evolve.confirm` | → `UI_evolve_confirm`; job `evolve` chạy → thanh; xong → `UI_evolve_claim` | — | Khóa với lý do đầu tiên chưa đạt |
 | `evolve.fail` | `R:result.success = false`, `R:result.pity` (chỉ EX) | "Lần này chưa thành. Bảo hộ {k}/6" | — |
+
+
+ROSTER_V1: roster page ≤50, chỉ active trong bootstrap, preserved không rig. Claim honor reservation; `dragon.roster_move` server authoritative. Không đọc dragon_cap làm owned cap.

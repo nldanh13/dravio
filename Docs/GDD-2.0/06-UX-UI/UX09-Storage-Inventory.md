@@ -57,7 +57,8 @@ Nằm trong màn `hatch` (UX03 §15, wireframe W09).
 | Ô kho trứng | 6 ban đầu, +1 mỗi 2 cấp Tổ rồng, tối đa 26; chuyên môn Tổ rồng +4/+8 | `egg_storage_rules.json` |
 | Ô ấp | 1, thêm 2 bằng nghiên cứu, tối đa 3 | như trên |
 | Hạn trứng | Không hết hạn | như trên |
-| Đàn đầy | Không ấp được; nút khóa có lý do | `no_hatch_when_dragon_cap_full` |
+| Active đầy | Vẫn ấp; claim preserved nếu không có active slot | `active_cap_full_blocks_hatch=false` |
+| Owned đầy | Chặn start mới, giữ trứng; honor reserved claim | `no_hatch_when_owned_cap_full` |
 | Kho trứng đầy | Không bắt đầu lai được; trứng kiếm thêm vào **hộp thư chờ** | `no_breed_when_egg_storage_full`, `overflow_earned_egg_to_pending_entitlement` |
 | Đang lai | Giữ chỗ 1 ô kho trứng từ lúc bắt đầu | `reserve_egg_slot_on_breed_start` |
 
@@ -123,3 +124,6 @@ Mỗi tab có câu trống riêng: "Chưa có cuộn kỹ năng. Kiếm từ PvE
 ## 6. Hộp thư như kho chờ
 
 Phần thưởng không vào được (kho trứng đầy, trang bị vượt giới hạn) đi vào **Hộp thư** tab Phần thưởng, không mất. Thư loại này có nhãn "Chờ chỗ trống" và nút **Nhận** khóa với lý do cho tới khi có chỗ. Thư đang chờ chỗ **không hết hạn**; hạn 30 ngày đếm từ lúc có chỗ ([S51](screens/S51-mail.md)). Thư có hạn hiện "Còn {n} ngày"; báo trước 3 ngày bằng chấm trên nút Hộp thư.
+
+
+Khu bảo tồn ROSTER_V1: owned 12–1.000, active 4–40; không thêm kho vật phẩm/công trình, không phí. Tách trứng khỏi rồng đã nở. Thả tự nguyện, không dùng làm đường bắt buộc để ấp.

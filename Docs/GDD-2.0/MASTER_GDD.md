@@ -109,7 +109,7 @@ Luật từng nước được thiết kế **riêng thành mô-đun tuân thủ
 ## 7b. Cải tiến 2026-12-05 (người dùng duyệt)
 Mục tiêu: logic, tối ưu, không gây khó chịu. Tóm tắt trong từng đặc tả (đánh dấu "Cải tiến 2026-12-05"); **đặc tả chi tiết (luồng, bảng số đề xuất, UI, ngoại lệ, kiểm thử) ở [IMP-2026-12-05-Improvements.md](01-Gameplay/IMP-2026-12-05-Improvements.md)**.
 - F2P công bằng: thợ thứ ba mở bằng chuỗi nhiệm vụ đầu (D04.14); 3 slot bố cục thêm mở miễn phí theo nhà chính (D14.35 giải quyết D03.25); lượt tiến hóa thêm có nguồn F2P định kỳ và giới hạn mua mỗi rồng (D08.43–44); sách kỹ năng có nguồn F2P ngày/tuần, shop giới hạn mỗi ngày (D10.23).
-- Lỗ hổng: thả rồng về tự nhiên, giữ codex/phả hệ (D05.18); trần cứng số rồng theo nhà chính, đảo đầy thì trứng chờ kho (D05.20); nông trại/mỏ vàng thứ hai (D11.25); chuỗi gợi ý "Hành trình đầu tiên" (D02.18).
+- Lỗ hổng: thả rồng về tự nhiên, giữ codex/phả hệ (D05.18); ROSTER_V1: trần hoạt động 4–40, sở hữu 12–1.000, khu bảo tồn; active đầy vẫn ấp nếu còn owned slot (D05.20); nông trại/mỏ vàng thứ hai (D11.25); chuỗi gợi ý "Hành trình đầu tiên" (D02.18).
 - Giảm độ nặng: máy chủ chỉ lưu no/năng lượng/sức khỏe, tâm trạng do Unity suy ra (D06.01–02); ký ức nguyên tố 50% khi mất (D09.17); nhắc liên kết nhẹ và chọn bản giữ khi trùng dữ liệu (D01.02).
 
 ## 7a. D11 — Quy tắc kinh tế ưu tiên (50/50)
@@ -124,7 +124,7 @@ Một Học viện, 5 thời đại theo nhà chính, 4 nhánh (kinh tế, rồn
 D12.48–50 và D13–D24 đã có đặc tả theo ủy quyền; giữ nguyên 47 lựa chọn nghiên cứu mới nhất trên main. Các domain dùng chung account/session, condition/effect, ledger/reservation, job/event, ownership/reward và version config. Trước hết triển khai nền dữ liệu và bất biến, sau đó cơ chế đơn lẻ, rồi kết nối các hệ thống; không làm toàn bộ feature song song.
 
 - D14.35 giải quyết D03.25: slot 3–5 mở bằng tiến trình miễn phí; active layout đủ công trình, draft có thể cất tạm. Raid chỉ snapshot, không phá nhà thật hoặc giảm ngưỡng bảo vệ.
-- D13–15 tách rồng đi xa/đang làm việc, một đội combat tối đa 5 và tối đa 5 chuyến khai thác; rồng đi xa vẫn tính cap. Di chuyển theo hình thái, có phương tiện NPC khi vượt biển; nguyên tố không buff phi chiến đấu.
+- D13–15 tách rồng đi xa/đang làm việc, một đội combat tối đa 5 và tối đa 5 chuyến khai thác; rồng đi xa vẫn tính active cap và owned count. Di chuyển theo hình thái, có phương tiện NPC khi vượt biển; nguyên tố không buff phi chiến đấu.
 - D16–17 xã hội/giao thương không bắt buộc lõi; trade tài nguyên là transfer thực, không chuyển đổi với hệ thống. Hợp đồng lai giữ sở hữu bố mẹ, cả hai xác nhận, một trứng; tắt được theo vùng.
 - D18–22 skin/mỹ phẩm chỉ visual, gear không hiện 3D, UI tối giản, không dự báo kinh tế/gợi ý skill/tech tự động; âm thanh không quyết định gameplay. Thông báo nghiên cứu hoàn thành opt-in riêng D12.24, không đổi giới hạn thông báo kinh tế D11.49.
 - D23–24: kiến trúc logic, API, schema, baseline số, backlog theo phụ thuộc, kiểm thử, release gates. Giữ Supabase Seoul; gói miễn phí đến alpha, Pro khoảng 25 USD/tháng từ beta (DIR.08); không phát hành tự động. PvP/market/realtime giữ tắt đến khi có kiểm thử bảo mật, tải, công bằng và pháp lý phù hợp.

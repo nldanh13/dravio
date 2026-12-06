@@ -103,6 +103,6 @@ Panel Kho (BLD_008, BLD_011): bảng ngưỡng bảo vệ = `D:protected(resourc
 |---|---|---|---|
 | `leader.portrait`, `leader.name` | `S:account.leader_model`, `leader_name` | — | — |
 | `leader.xp` | `S:account.leader_level`, `leader_exp`; `C:leader_xp_levels` | "Cấp {n}", thanh | — |
-| `leader.stats` | Số rồng `S:bootstrap.dragon_count`; NC `hq_level`; Codex `D:owned/total` [ĐX]; ngày chơi [ĐX] | Lưới 2×2 | Thiếu dữ liệu: "—" |
+| `leader.stats` | Tổng sở hữu `S:bootstrap.owned_count`; đàn hoạt động `active_count`; NC `hq_level`; Codex `D:owned/total` [ĐX]; ngày chơi [ĐX] | Lưới 2×2 | Thiếu dữ liệu: "—" |
 | `leader.titles.grid` | `C:title_defs` × `S:titles_owned` [ĐX]; đang đeo `accounts.equipped_title_id` [ĐX] | Đã mở / bóng; điều kiện từ `C:achievements[source_id].description_vi` | — |
 | `leader.history.row` | `S:ledger_entries` lọc lý do lớn (raid, refund, purchase), 30 ngày, trang 50 | Dòng: lý do, số, giờ | "Chưa có sự kiện lớn" |
