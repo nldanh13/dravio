@@ -1,11 +1,13 @@
 # Changelog — GDD 2.0
 
-## 2026-12-06 — Thiết kế khung chat (đề xuất)
-- Thư mục mới [08-Chat](08-Chat/README.md): kênh Liên minh (gõ chữ, tin nhắn nhanh) và Hoạt động (thẻ hệ thống) ở P3; không chat thế giới, tin riêng, thoại, hình, liên kết trong alpha. Quyền theo tuổi và hồ sơ `vn` (dưới 16 chỉ tin nhắn nhanh).
-- Giao diện: panel trái 440 dp từ nút Trò chuyện trên đảo, tab Trò chuyện trong Liên minh, tab Trò chuyện trong Cài đặt, menu tin, báo cáo, cấm chat; bàn phím màn ngang; 12 wireframe CW01–CW12.
-- Kiểm duyệt: chuẩn hóa và lọc vi/en, chặn cứng số điện thoại, liên kết, mạo danh; giới hạn tốc độ; báo cáo kèm ngữ cảnh, tự ẩn tạm; thang hình phạt; quyền quản trị liên minh; đối chiếu NĐ 147/2024, NĐ 53/2022, Luật 91/2025.
-- Backend: schema `game.chat_*`, endpoint `chat.*`, Broadcast kênh riêng tư với hai bản (std/strict) và epoch kênh, mã lỗi `CHAT_*`, việc định kỳ, ước lượng dung lượng theo giới hạn Realtime.
-- Câu hỏi mở Q1–Q5, trong đó Q2 (lưu chat người chơi `vn` 24 tháng tại Việt Nam) có thể đổi D23.38. Chưa sửa `error_catalog.json`, `ui_screens.json`.
+## 2026-12-06 — Thiết kế khung chat và bạn bè (đề xuất)
+- **Quyết định người dùng:** làm đầy đủ chat thế giới, liên minh, nhóm, tin riêng, hệ thống và quản lý bạn bè. Thay D15.44 và phần "không chat toàn cầu alpha" của D16.13; giữ các giới hạn khác (không thoại, hình, file).
+- Thư mục mới [08-Chat](08-Chat/README.md): 6 kênh trong bảng chat 4 tab; phòng thế giới 100 người theo khu vực và ngôn ngữ; nhóm 3–20 người; tin riêng chỉ giữa bạn bè; kênh Hệ thống chỉ đọc (phần thưởng vẫn ở Hộp thư). Phase P3a (bạn bè, hệ thống, liên minh, riêng, nhóm) và P3b (thế giới).
+- [CH06](08-Chat/CH06-Friends.md): kết bạn qua mã người chơi và ngữ cảnh, trần 100, lời mời, quyền riêng tư, nhóm, schema và endpoint.
+- Quyền theo tuổi và hồ sơ `vn`: dưới 18 lọc chặt, mặc định chỉ nhận lời mời từ cùng liên minh; `vn` dưới 16 không có thế giới, tin riêng, nhóm.
+- Kiểm duyệt: lọc vi/en, chặn cứng thông tin cá nhân và liên kết, giới hạn tốc độ theo người và theo phòng, báo cáo kèm ngữ cảnh, thang hình phạt; đối chiếu NĐ 147/2024, NĐ 53/2022, Luật 91/2025.
+- Backend: schema `game.chat_*`, `friend*`, `chat_groups`; Broadcast kênh riêng tư (hai bản std/strict, epoch kênh, hộp thư đến cá nhân); mã lỗi `CHAT_*`, `FRIEND_*`, `GROUP_*`; ước lượng dung lượng Realtime.
+- 23 wireframe CW01–CW23. Câu hỏi mở Q2 (lưu dữ liệu `vn` 24 tháng tại Việt Nam) có thể đổi D23.38. Chưa sửa `error_catalog.json`, `ui_screens.json`.
 
 ## 2026-12-06 — Thiết kế animation (đề xuất)
 - Thư mục mới [07-Animation](07-Animation/README.md): 6 rig rồng + 3 rig địch (đã chốt) với cây xương theo LOD và socket; 10 clip lõi + 3 clip mở rộng có marker sự kiện; state machine đảo, trận phát lại, ấp nở, tiến hóa; thủ lĩnh, thợ xây và tương tác giữa rồng (AN06); ánh xạ nhật ký trận 10 bước/giây sang clip ở 1×/2×/4×; VFX theo mẫu hình dạng × nguyên tố; ngân sách theo hạng máy và nhiệt; pipeline Blender Python và gate sản xuất A0–A4.

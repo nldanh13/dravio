@@ -1,81 +1,124 @@
 # CH01 — Phạm vi, kênh và mở khóa
 
-**Thuộc [khung chat](README.md).** Chat có gì, mở khi nào, ai được đọc và gửi.
+**Thuộc [khung chat](README.md).** Chat có những kênh nào, mở khi nào, ai được đọc và gửi.
+
+**Quyết định người dùng 2026-12-06:** làm đầy đủ chat thế giới, chat liên minh, chat nhóm, tin riêng, chat hệ thống và quản lý bạn bè. Quyết định này **thay** D15.44 ("không chat toàn thế giới trên map alpha") và phần "không… chat toàn cầu alpha" của D16.13. Các giới hạn khác của D16.13 vẫn giữ: không thoại, không hình, không file.
 
 ---
 
-## 1. Kênh trong alpha (P3)
+## 1. Sáu kênh
 
-| Kênh | Mã kênh | Ai đọc | Ai gửi | Loại nội dung | Nguồn |
+| Kênh | Mã kênh | Ai đọc | Ai gửi | Nội dung | Giữ |
 |---|---|---|---|---|---|
-| **Liên minh** | `alliance:<alliance_id>` | Thành viên hiện tại | Thành viên đủ điều kiện §3 | Chữ (≤ 200 ký tự), tin nhắn nhanh, dòng hệ thống nhẹ (vào/rời, đổi vai trò) | D16.13, D16.41 |
-| **Hoạt động** | `alliance_feed:<alliance_id>` | Thành viên hiện tại | Chỉ máy chủ | Thẻ có nút: yêu cầu trợ giúp, boss, mốc dự án, thông báo của Trưởng | D16.15, D16.40, D16.41 |
+| **Thế giới** | `world:<region>:<lang>:<room>` | Người trong phòng | Đủ điều kiện §3 | Chữ ≤ 120 ký tự, tin nhắn nhanh, thẻ tuyển thành viên liên minh | 7 ngày, mỗi phòng chỉ tải 200 tin gần nhất |
+| **Liên minh** | `alliance:<alliance_id>` | Thành viên | Thành viên đủ điều kiện | Chữ ≤ 200, tin nhắn nhanh, dòng hệ thống nhẹ | 30 ngày |
+| **Hoạt động liên minh** | `alliance_feed:<alliance_id>` | Thành viên | Chỉ máy chủ | Thẻ có nút: trợ giúp, boss, dự án, thông báo của Trưởng | 30 ngày |
+| **Nhóm** | `group:<group_id>` | Thành viên nhóm (3–20) | Thành viên nhóm | Chữ ≤ 200, tin nhắn nhanh, dòng hệ thống nhẹ | 30 ngày |
+| **Tin riêng** | `dm:<uid_nhỏ>:<uid_lớn>` | Hai người | Hai người, **phải là bạn bè** | Chữ ≤ 200, tin nhắn nhanh | 30 ngày |
+| **Hệ thống** | `system:<region>` và `system_user:<uid>` | Mọi người trong khu vực / riêng một người | Chỉ máy chủ và đội vận hành | Thông báo, tin cá nhân, tin vui | 30 ngày; thông báo ghim tới khi hết hạn |
 
-- **CH.01** Hai kênh nằm chung một bảng (`chat_panel`), hai tab. Kênh Liên minh là nơi người nói; Hoạt động là nơi game nói. Tách ra để yêu cầu trợ giúp không bị chữ trôi mất và chữ không bị thẻ hệ thống lấn.
-- **CH.02** Thông báo vận hành (bảo trì, sự kiện) **không** vào chat; giữ ở `mailbox` và banner như [UX06](../06-UX-UI/UX06-States-Feedback-Copy.md).
-- **CH.03** Một tin chỉ thuộc một kênh. Rời liên minh thì mất quyền đọc kênh cũ ngay (kể cả lịch sử); gia nhập liên minh mới thì thấy **50 tin gần nhất** của kênh đó, không thấy xa hơn (tránh đào lịch sử của người lạ).
+Cộng thêm **quản lý bạn bè** ([CH06](CH06-Friends.md)), là nền của tin riêng và nhóm.
 
-## 2. Kênh không có trong alpha
+- **CH.01** Bảng chat có 4 tab: **Thế giới · Liên minh · Tin nhắn · Hệ thống**. Liên minh có hai mục con *Trò chuyện* và *Hoạt động*. Tin nhắn là danh sách hội thoại gồm cả tin riêng và nhóm, xếp theo tin mới nhất.
+- **CH.02** Hệ thống và Hộp thư chia việc như sau: **phần thưởng luôn ở Hộp thư** (`mailbox`). Kênh Hệ thống chỉ báo tin và dẫn tới Hộp thư khi có quà. Bảo trì sắp tới vẫn có banner theo UX06.
+- **CH.03** Một tin chỉ thuộc một kênh. Rời liên minh hoặc nhóm thì mất quyền đọc kênh đó ngay. Người mới vào liên minh hoặc nhóm chỉ thấy **50 tin gần nhất** trước lúc vào.
 
-| Kênh | Quyết định | Lý do | Điều kiện để xem xét lại |
-|---|---|---|---|
-| Thế giới / khu vực | Không có | D15.44, D16.13 | Q5: đo tải chat liên minh ở alpha; đội kiểm duyệt xử lý báo cáo trong 24 giờ ổn định 4 tuần; tỷ lệ tin bị báo cáo < 0,5%; có lọc ngôn ngữ thứ hai |
-| Tin riêng | Không có | Rủi ro dụ dỗ trẻ em, lừa đảo, mua bán ngoài game (D17.27); không có trong GDD | Q1: nếu mở thì P4, chỉ trong cùng liên minh, cả hai đều ≥ 18 hoặc hồ sơ `global` ≥ 16, chặn liên kết như kênh liên minh |
-| Thương lượng giao thương | Không bao giờ | D17.27: không chat để thỏa thuận ngoài game; giao thương dùng phiếu có cấu trúc của D17 | — |
-| Thoại, hình, file, sticker tải lên | Không có | D16.13, D22.36, D22.37 | — |
-| Liên kết | Chặn cứng | Lừa đảo, mạo danh nhân viên (ToS mục 5) | — |
-| Emoji Unicode tự do | Không có ở alpha | Font TMP cần sprite riêng, mỗi emoji là một kiểu né bộ lọc | **CH.04** Thay bằng 8 biểu cảm game vẽ sẵn (sprite atlas 1 tấm) chèn qua nút 💬; emoji gõ từ bàn phím bị lược bỏ khi gửi và báo cho người gửi |
+## 2. Mỗi kênh dùng để làm gì
+
+| Kênh | Việc chính | Không dùng cho |
+|---|---|---|
+| Thế giới | Hỏi đáp, làm quen, tìm liên minh (thẻ tuyển), tìm bạn | Mua bán, thương lượng giao thương (D17.27), quảng cáo |
+| Liên minh | Phối hợp boss, trợ giúp, dự án | — |
+| Nhóm | Nhóm bạn nhỏ, nhóm đi cùng giữa các liên minh | Thay thế liên minh (nhóm không có buff, kho, dự án) |
+| Tin riêng | Bạn bè nói chuyện một-một | Liên lạc với người lạ |
+| Hệ thống | Thông báo vận hành, tin cá nhân (kết bạn, kết quả báo cáo, hình phạt), tin vui của bạn bè | Quảng cáo bán hàng, đếm ngược gây áp lực (UX06 §6.4) |
+
+### 2.1 Thẻ tuyển thành viên (trong kênh Thế giới)
+- Chỉ Trưởng/Phó liên minh đang ở chế độ Mở hoặc Duyệt đơn (D16.05) đăng được, từ `alliance` › Tổng quan › "Đăng tuyển".
+- Thẻ có cấu trúc: tên, tag, số thành viên, điều kiện, ngôn ngữ, chế độ. Không có chữ tự do ngoài mô tả liên minh đã qua lọc (D16.11).
+- Mỗi liên minh 1 thẻ / 6 giờ / phòng. Chạm "Xem" mở hồ sơ liên minh với nút Xin vào.
+
+### 2.2 Tin vui (trong kênh Hệ thống)
+- Do máy chủ tạo khi bạn bè đạt mốc: tiến hóa lên E3+, nở rồng độ hiếm Sử thi trở lên, mốc thành tựu.
+- Chỉ gửi cho **bạn bè** của người đó, và chỉ khi người đó bật "Chia sẻ tin vui" (mặc định **tắt**). Không phát toàn server, không nhắc tới mua bán, không có nút "Bạn cũng thử đi" (tránh tạo áp lực, N6/D21.32).
 
 ## 3. Điều kiện mở
 
-Nút Trò chuyện **ẩn** (không hiện nút khóa, D21.31) cho tới khi đủ mọi điều kiện:
+Nút Trò chuyện trên đảo **hiện** khi tài khoản đã liên kết (D16.01) và cờ `chat.enabled` bật cho khu vực. Mỗi tab có điều kiện riêng. Tab chưa đủ điều kiện vẫn hiện nhưng chỉ có câu giải thích ngắn và đường đi tới (vì là tab của một màn đã mở, không phải nút chết trên HUD, D21.31).
 
-1. Cờ `chat.alliance` bật cho khu vực của tài khoản (§6).
-2. Tài khoản đã liên kết và nhà chính ≥ 5 (điều kiện liên minh, D16.01).
-3. Đang là thành viên một liên minh.
-4. Không bị tắt chat bởi chính người chơi (Cài đặt › Trò chuyện › Bật trò chuyện).
+| Tab / việc | Điều kiện | Câu khi chưa đủ |
+|---|---|---|
+| Đọc Thế giới | Nhà chính ≥ 3 | "Kênh Thế giới mở ở Nhà chính 3." |
+| Gửi Thế giới | Nhà chính ≥ 6, tài khoản ≥ 3 ngày tuổi, đã đồng ý quy tắc | "Bạn gửi được ở kênh Thế giới từ Nhà chính 6." |
+| Liên minh | Là thành viên liên minh (D16.01: nhà chính ≥ 5) | "Tham gia liên minh để trò chuyện." + nút Tìm liên minh |
+| Tin nhắn | Có ít nhất một bạn bè hoặc một nhóm | "Kết bạn để nhắn riêng." + nút Thêm bạn |
+| Hệ thống | Luôn có | — |
+| Bạn bè | Đã liên kết | — |
 
-Khi đủ điều kiện, **lần đầu mở** hiện `chat_rules` (W: [CW09](wireframes/README.md)). Chưa bấm "Đã hiểu" thì đọc được nhưng chưa gửi được. Máy chủ lưu `rules_ack_version`; đổi quy tắc thì hỏi lại.
+Lần đầu mở bảng chat hiện `chat_rules` (CW09). Chưa đồng ý thì đọc được, chưa gửi được. Máy chủ lưu `rules_ack_version`.
+
+### 3.1 Vì sao kênh Thế giới khó gửi hơn
+Kênh Thế giới là nơi người lạ gặp nhau, nên là nơi spam, lừa đảo và dụ dỗ dễ xảy ra nhất. Ngưỡng nhà chính 6 và 3 ngày tuổi làm tài khoản rác tốn công; chế độ chậm 10 giây giữ kênh đọc được.
+
+### 3.2 Phòng thế giới
+- Phòng chia theo `region_profile` (không trộn `vn` và `global`, CH.07) và ngôn ngữ (vi, en).
+- **Mỗi phòng tối đa 100 người đang nghe**. Vào kênh thì máy chủ xếp vào phòng còn chỗ có nhiều người nhất (để phòng không vắng). Người chơi đổi phòng được từ nút chọn phòng (CW13), thấy số người từng phòng.
+- Số 100 xuất phát từ giới hạn tin Realtime ([CH04 §10](CH04-Backend.md#10-dung-lượng-và-chi-phí)), chỉnh sau alpha.
+- Mỗi phòng tối đa **40 tin / phút** tổng; vượt thì tin bị từ chối `CHAT_ROOM_BUSY` ("Phòng đang đông, thử lại sau ít giây").
 
 ## 4. Theo tuổi và hồ sơ khu vực
 
-`age_band` lấy từ hồ sơ tài khoản (D01-Detail: `player_profiles.age_band`). Google Play chọn đối tượng 13+, nên không có tài khoản dưới 13.
+`age_band` lấy từ `player_profiles.age_band` (D01-Detail). Google Play chọn đối tượng 13+, nên không có tài khoản dưới 13.
 
 | Khả năng | `global` ≥ 18 | `global` 13–17 | `vn` ≥ 18 | `vn` 16–17 | `vn` < 16 |
 |---|---|---|---|---|---|
-| Đọc kênh Liên minh, Hoạt động | Có | Có | Có | Có | Có |
-| Tin nhắn nhanh | Có | Có | Có | Có | Có |
-| Gõ tự do | Có | Có | Có | Có | **Không**, trừ khi phụ huynh bật (Q4) |
-| Tắt được lọc từ thô tục | Có (mặc định bật) | Không | Có (mặc định bật) | Không | Không |
-| Nhận bản đã che từ máy chủ ([CH04 §4.1](CH04-Backend.md#41-payload-realtime)) | Chỉ khi bật lọc | Luôn | Chỉ khi bật lọc | Luôn | Luôn |
-| Đẩy thông báo khi được @ | Tùy chọn, mặc định tắt | Tùy chọn, mặc định tắt | Tùy chọn, mặc định tắt | Tùy chọn, mặc định tắt | Không |
-| Làm Trưởng/Phó có quyền ẩn tin, cấm chat | Có | Có | Có | Có | Không (quyền quản trị chat bị ẩn) |
+| Thế giới: đọc | Có | Có | Có | Có | **Không** (tab ẩn) |
+| Thế giới: gửi | Có | Có, lọc chặt | Có | Có, lọc chặt | Không |
+| Liên minh: gõ tự do | Có | Có | Có | Có | **Không**, chỉ tin nhắn nhanh (Q4: phụ huynh bật được) |
+| Nhóm | Có | Chỉ nhóm mà mọi thành viên là bạn bè của bạn | Có | Như 13–17 | **Không** |
+| Tin riêng | Bạn bè | Bạn bè | Bạn bè | Bạn bè | **Không** |
+| Kết bạn: ai được gửi lời mời tới bạn | Theo cài đặt, mặc định Mọi người | Mặc định Cùng liên minh; chọn được Mọi người | Theo cài đặt | Như 13–17 | Chỉ Cùng liên minh, khóa |
+| Xuất hiện trong gợi ý kết bạn | Mặc định bật | Tắt, khóa | Mặc định bật | Tắt, khóa | Tắt, khóa |
+| Tắt được lọc từ thô tục | Có | Không | Có | Không | Không |
+| Thông báo đẩy chat | Tùy chọn | Tùy chọn | Tùy chọn | Tùy chọn | Không |
+| Quyền quản trị chat (Trưởng/Phó, chủ nhóm) | Có | Có | Có | Có | Không |
 
-- **CH.05** Giới hạn giờ chơi dưới 18 tuổi ở `vn`: khi máy chủ trả `PLAYTIME_LIMIT`, `chat.send` cũng bị từ chối như mọi mutation; người chơi bị đăng xuất mềm theo [W56](../06-UX-UI/wireframes/README.md). Thời gian mở bảng chat **có tính** vào giờ chơi (chat là foreground).
-- **CH.06** Người chơi `vn` < 16 thấy câu "Gõ tự do: phụ huynh chưa bật" thay cho ô nhập (CW07). Không có nút "xin phép" trong game; phụ huynh đổi trong luồng xác nhận phụ huynh ([W60](../06-UX-UI/wireframes/README.md)).
+- **Lọc chặt** = máy chủ chỉ gửi bản đã che ([CH04 §4.1](CH04-Backend.md#41-payload-realtime)) và ở kênh Thế giới chặn luôn nhóm từ `soft` thay vì chỉ che.
+- **CH.05** Giới hạn giờ chơi dưới 18 tuổi ở `vn`: khi máy chủ trả `PLAYTIME_LIMIT`, mọi endpoint chat ghi cũng bị từ chối; thời gian mở bảng chat tính vào giờ chơi.
+- **CH.06** `vn` < 16 thấy câu "Gõ tự do: phụ huynh chưa bật" thay cho ô nhập ở Liên minh (CW07). Phụ huynh đổi trong luồng xác nhận phụ huynh (W60).
+- **CH.08** Tin riêng chỉ giữa **bạn bè hai chiều**. Không có "tin nhắn chờ" từ người lạ. Muốn nói chuyện với người lạ thì gửi lời mời kết bạn trước; người nhận quyết định.
 
 ## 5. Khu vực và dữ liệu
 
-- **CH.07** Liên minh gắn **một** `region_profile` khi tạo; chỉ người cùng hồ sơ được gia nhập (Q3). Hệ quả: toàn bộ tin trong một kênh thuộc một khu vực, nên tin của người chơi `vn` nằm trọn ở CSDL đặt tại Việt Nam nếu luật yêu cầu ([CH04 §9](CH04-Backend.md#9-hồ-sơ-vn-và-nơi-đặt-dữ-liệu)). Cùng tinh thần D17.29 (chợ không lách vùng).
-- Ngôn ngữ liên minh (D16.11) chỉ để hiển thị và lọc khi tìm liên minh; không đổi bộ lọc. Bộ lọc luôn chạy cả tiếng Việt và tiếng Anh.
+- **CH.07** Mọi quan hệ xã hội (liên minh, bạn bè, nhóm, phòng thế giới) chỉ trong cùng `region_profile`. Hệ quả: dữ liệu chat và quan hệ của người chơi `vn` nằm trọn ở CSDL Việt Nam nếu luật yêu cầu (Q2, [CH04 §9](CH04-Backend.md#9-hồ-sơ-vn-và-nơi-đặt-dữ-liệu)). Cùng tinh thần D17.29.
+- Bộ lọc luôn chạy cả tiếng Việt và tiếng Anh, kể cả ở phòng tiếng Anh.
 
 ## 6. Cờ tính năng
 
 Theo `ops.feature_flags` (D23-Detail §2), phạm vi `global`, `region:vn`, `uid:<uuid>`.
 
-| Cờ | Mặc định | Tác dụng khi tắt |
-|---|---|---|
-| `chat.alliance` | Tắt tới khi đạt gate [CH05 §5](CH05-Perf-A11y-QA.md#5-gate-bật-cờ) | Ẩn nút, tab Trò chuyện; mục Hoạt động vẫn có trong tab Trợ giúp của `alliance` |
-| `chat.free_text` | Bật (khi `chat.alliance` bật) | Cả khu vực chỉ dùng tin nhắn nhanh; dùng khi sự cố kiểm duyệt (công tắc khẩn cấp) |
-| `chat.push_mention` | Tắt ở alpha | Không gửi thông báo đẩy khi được @ |
-| `chat.slow_mode` | Tắt | Bật thì giãn cách gửi tối thiểu thành 10 giây cho mọi kênh (chống bão spam) |
+| Cờ | Tác dụng khi tắt |
+|---|---|
+| `chat.enabled` | Ẩn toàn bộ nút và bảng chat; bạn bè vẫn dùng được |
+| `chat.world` | Ẩn tab Thế giới |
+| `chat.alliance` | Ẩn mục Trò chuyện của Liên minh; Hoạt động vẫn có trong `alliance` |
+| `chat.group` | Không tạo nhóm mới; nhóm cũ chỉ đọc |
+| `chat.dm` | Tin riêng chỉ đọc |
+| `social.friends` | Ẩn bạn bè; tắt kéo theo tin riêng và nhóm chỉ đọc |
+| `chat.free_text` | Mọi kênh chỉ còn tin nhắn nhanh (công tắc khẩn cấp) |
+| `chat.slow_mode` | Bật thì mọi kênh giãn cách tối thiểu 10 giây, kênh Thế giới 30 giây |
+| `chat.push` | Không gửi thông báo đẩy chat |
+| `chat.good_news` | Không tạo tin vui |
 
-Tắt cờ **không xóa** tin; bật lại thì lịch sử còn nguyên trong hạn lưu.
+Tắt cờ **không xóa** dữ liệu.
 
 ## 7. Phase
 
 | Phase | Có gì |
 |---|---|
-| P0–P2 | Không có chat. Không có nút. Hồ sơ phát hành G2 (LEGAL §1.1) |
-| P3 | Kênh Liên minh + Hoạt động, tin nhắn nhanh, báo cáo, chặn, cấm chat, quản trị liên minh. Cần giấy phép G1 ở Việt Nam trước khi bật cờ `region:vn` |
-| P4 | Ghim nhiều tin, dịch tự động (cân nhắc), kênh rộng hơn và tin riêng nếu Q1, Q5 được duyệt |
+| P0–P2 | Không có chat, không có bạn bè. Hồ sơ phát hành G2 (LEGAL §1.1) |
+| P3a | Bạn bè, Hệ thống, Liên minh, Tin riêng, Nhóm. Cần giấy phép G1 trước khi bật `region:vn` |
+| P3b | Thế giới và thẻ tuyển, bật khi đạt gate riêng ([CH05 §5](CH05-Perf-A11y-QA.md#5-gate-bật-cờ)) |
+| P4 | Ghim nhiều tin, dịch tự động (cân nhắc), thăm đảo bạn bè (cần thiết kế gameplay riêng) |
+
+P3a và P3b tách ra vì kênh Thế giới cần đội kiểm duyệt và dung lượng lớn hơn hẳn; nếu cả hai sẵn sàng cùng lúc thì bật cùng lúc.

@@ -14,7 +14,7 @@
 | 4. Chặn cứng | `chat.send` | Thông tin cá nhân, liên kết, từ cấm nặng: **không lưu, không phát**, báo lại người gửi |
 | 5. Che | `chat.send` | Từ thô tục nhẹ: lưu bản gốc, đánh dấu vị trí che; người xem có lọc thấy `***` |
 | 6. Báo cáo của người chơi | `chat.report` | Những gì bộ lọc bỏ sót (§4) |
-| 7. Quản trị liên minh | `chat.mod_*` | Ẩn tin, cấm chat trong liên minh (§6) |
+| 7. Quản trị liên minh, chủ nhóm | `chat.mod_*`, `group.*` | Ẩn tin, cấm chat trong liên minh, loại khỏi nhóm (§6) |
 | 8. Đội kiểm duyệt | Bảng điều khiển ops | Cảnh báo, cấm chat toàn game, đổi tên, khóa tài khoản (§5) |
 
 ## 2. Bộ lọc
@@ -56,7 +56,7 @@ Người gửi thấy "⚠ Không gửi: có số điện thoại hoặc liên k
 - Tối đa 3 `@tên` mỗi tin. `@liênminh` (gọi tất cả) chỉ Trưởng/Phó, 3 lần/ngày.
 - Chữ in hoa > 70% và dài > 20 ký tự: tự hạ về chữ thường trước khi lưu.
 
-**CH.20** Bộ lọc là danh sách + biểu thức, chạy trong Edge Function, < 5 ms mỗi tin. Không gọi dịch vụ AI kiểm duyệt bên ngoài ở alpha vì gửi nội dung người chơi ra nước ngoài đụng chạm dữ liệu khu vực (§8) và chi phí. Xem lại ở P4.
+**CH.20** Bộ lọc là danh sách + biểu thức, chạy trong Edge Function, < 5 ms mỗi tin. Không gọi dịch vụ AI kiểm duyệt bên ngoài ở P3, vì gửi nội dung người chơi ra nước ngoài đụng chạm dữ liệu khu vực (§8) và tốn chi phí. Kênh Thế giới là ứng viên đầu tiên nếu P4 thêm lớp phân loại tự động; khi đó chỉ dùng nhà cung cấp đặt trong khu vực dữ liệu cho phép.
 
 ## 3. Giới hạn tốc độ
 
@@ -73,6 +73,20 @@ Kiểm ở `chat.send` bằng chỉ mục `(sender_uid, created_at)` trên bản
 | Vượt cửa sổ ngắn 3 lần trong 10 phút | — | Tự cấm chat 10 phút, lý do "spam (tự động)" |
 | Báo cáo | ≤ 10 báo cáo / giờ / người báo | `CHAT_REPORT_LIMIT` |
 | Chặn | ≤ 200 người trong danh sách | `CHAT_BLOCK_LIMIT` |
+
+Theo kênh (áp **thêm** vào các luật chung ở trên):
+
+| Kênh | Luật | Giá trị |
+|---|---|---|
+| Thế giới | Khoảng cách tối thiểu | 10 giây (30 giây khi `chat.slow_mode`) |
+| Thế giới | Mỗi người | ≤ 30 tin / 10 phút; ≤ 200 tin / ngày |
+| Thế giới | Mỗi phòng | ≤ 40 tin / phút tổng → `CHAT_ROOM_BUSY` |
+| Thế giới | Đổi phòng | ≤ 5 lần / 10 phút (chống né chế độ chậm) |
+| Thế giới | Thẻ tuyển | 1 thẻ / liên minh / phòng / 6 giờ |
+| Liên minh, Nhóm | Như bảng chung | — |
+| Tin riêng | Khoảng cách tối thiểu | 1 giây |
+| Tin riêng | Mở hội thoại mới | ≤ 20 người khác nhau / ngày (chống nhắn rải) |
+| Bạn bè | Lời mời | ≤ 30 / ngày, ≤ 20 đang chờ (CH06 F.03) |
 
 Client giữ cùng bảng số (từ cấu hình) để khóa nút Gửi trước, tránh gọi thừa; máy chủ vẫn là nơi quyết định.
 
@@ -127,6 +141,18 @@ Thang theo SUPPORT_COMMUNITY §4, ghi `game.chat_sanctions`, mọi lần ghi có
 - Lạm quyền quản trị: thành viên báo cáo bằng lý do "Khác" trên dòng hệ thống "X đã bị cấm chat" → đội kiểm duyệt xem nhật ký liên minh.
 - **CH.22** Tài khoản `vn` dưới 16 tuổi không có quyền quản trị chat dù giữ vai trò Trưởng/Phó (các quyền khác của D16.06 giữ nguyên).
 
+### 6.1 Quản trị nhóm
+Chủ nhóm và Quản trị: ẩn tin trong nhóm, loại thành viên (không có cấm chat có thời hạn; nhóm nhỏ thì loại là đủ). Mỗi thao tác hiện dòng hệ thống trong nhóm ("Minh Khoa đã loại Tuấn"). Không có nhật ký riêng.
+
+### 6.2 Kênh Thế giới
+- Không có quản trị là người chơi. Chỉ đội kiểm duyệt và máy chủ.
+- **Tự ẩn tạm** ở Thế giới với ngưỡng 3 báo cáo trong 15 phút (thay vì 1 giờ), cùng điều kiện người báo như §4.
+- Tài khoản bị tự cấm chat ≥ 2 lần trong 7 ngày thì mất quyền gửi ở Thế giới 7 ngày (vẫn chat liên minh, nhóm, bạn bè).
+- Bảng điều khiển có chế độ "xem phòng" (đọc trực tiếp một phòng) cho ca trực trong giờ cao điểm 19:00–23:00 giờ Việt Nam ở tuần đầu bật.
+
+### 6.3 Tin riêng và nhóm: quyền riêng tư
+Đội kiểm duyệt **không** đọc tự do tin riêng và tin nhóm. Chỉ xem được đoạn nằm trong ảnh chụp ngữ cảnh của một báo cáo (21 tin quanh tin bị báo cáo). Điều này ghi vào Chính sách riêng tư. Yêu cầu của cơ quan có thẩm quyền đi qua quy trình pháp lý, không qua bảng điều khiển.
+
 ## 7. Chặn
 
 - Một chiều, không báo cho người bị chặn. Có hiệu lực ở mọi kênh, qua mọi liên minh, cho tới khi bỏ chặn.
@@ -138,7 +164,10 @@ Thang theo SUPPORT_COMMUNITY §4, ghi `game.chat_sanctions`, mọi lần ghi có
 
 | Dữ liệu | Giữ bao lâu | Ai xem | Nguồn |
 |---|---|---|---|
-| Tin trong kênh (người chơi thấy) | 30 ngày, sau đó xóa theo partition | Thành viên hiện tại (tối đa 50 tin trước khi họ vào) | D23.38 |
+| Tin liên minh, nhóm, riêng, hệ thống | 30 ngày, sau đó xóa theo partition | Thành viên hiện tại (tối đa 50 tin trước khi họ vào); tin riêng: hai người | D23.38 |
+| Tin kênh Thế giới | 7 ngày | Người trong phòng (chỉ 200 tin cuối) | CH01 §1 |
+| Quan hệ bạn bè, nhóm, quyền riêng tư | Tới khi xóa quan hệ hoặc xóa tài khoản | Người liên quan | CH06 |
+| Lời mời kết bạn đã xử lý | 30 ngày | Hệ thống (chống gửi lại) | CH06 F.06 |
 | Ảnh chụp ngữ cảnh báo cáo | Tới khi đóng báo cáo + 30 ngày | Đội kiểm duyệt | D23.38 |
 | Hình phạt | Suốt vòng đời tài khoản (cần cho thang bậc) | Người bị phạt, đội kiểm duyệt | SUPPORT_COMMUNITY |
 | Lần bị lọc chặn cứng (`chat_filter_hits`) | 14 ngày, không có nội dung | Hệ thống | D23.38 "log thô 14 ngày" |
@@ -146,7 +175,7 @@ Thang theo SUPPORT_COMMUNITY §4, ghi `game.chat_sanctions`, mọi lần ghi có
 | Bản lưu trữ pháp lý `vn` | **Q2**: có thể 24 tháng | Chỉ đội pháp lý khi có yêu cầu hợp lệ | Nghị định 53/2022 |
 
 - **Phân tích:** không gửi nội dung tin vào analytics (KPI_ANALYTICS §2). Chỉ gửi sự kiện đếm ([CH05 §3](CH05-Perf-A11y-QA.md#3-analytics)).
-- **Xuất dữ liệu** (`account.export`, Luật 91/2025): gồm tin **của chính người đó** còn trong hạn, danh sách chặn, lịch sử hình phạt. Không gồm tin người khác.
+- **Xuất dữ liệu** (`account.export`, Luật 91/2025): gồm tin **của chính người đó** còn trong hạn, danh sách bạn bè (tên hiển thị), nhóm đang tham gia, danh sách chặn, cài đặt quyền riêng tư, lịch sử hình phạt. Không gồm tin người khác.
 - **Xóa tài khoản:** thân các tin của người đó đổi thành rỗng, tên hiển thị "Người chơi đã rời"; trừ tin đang nằm trong báo cáo mở hoặc lưu trữ pháp lý (giữ tới hết nghĩa vụ rồi xóa). Ghi chú trong [PRIVACY_POLICY_DRAFT](../04-Business-LiveOps/PRIVACY_POLICY_DRAFT.md) đã có dòng "Chat (khi có tính năng)"; cần cập nhật câu chữ theo bảng trên khi duyệt.
 - **Q2 — Nghị định 53/2022.** Doanh nghiệp trong nước (Dravio cần pháp nhân Việt Nam để có G1, LEGAL §1.2) thuộc diện phải lưu tại Việt Nam dữ liệu do người dùng tạo ra và dữ liệu quan hệ (nhóm, người tương tác), thời hạn tối thiểu 24 tháng ([GV Lawyers](https://gvlawyers.com.vn/wp-content/uploads/2022/11/VN_Legal-alert-for-Decree-53-on-Cybersecurity.pdf), [PLO](https://plo.vn/3-loai-du-lieu-nguoi-dung-internet-phai-duoc-luu-tru-tai-viet-nam-post694901.html)). Nếu luật sư xác nhận áp dụng cho tin chat trong game, thiết kế đã sẵn: bảng `game.chat_archive_vn` ở `production-vn`, ghi song song khi gửi, chỉ đọc bằng vai trò pháp lý, người chơi không thấy, xóa sau hạn. Khi đó D23.38 và chính sách riêng tư phải ghi hai thời hạn.
 

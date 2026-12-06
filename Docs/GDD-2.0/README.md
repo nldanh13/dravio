@@ -13,7 +13,7 @@
 |[05-Production](05-Production/README.md)|Kế hoạch sản xuất, rủi ro, playtest|
 |[06-UX-UI](06-UX-UI/README.md)|Khung UX/UI: kiến trúc thông tin, 48 màn, luồng, hệ thống thiết kế, trạng thái và lỗi, wireframe|
 |[07-Animation](07-Animation/README.md)|Thiết kế animation: 9 rig, bộ clip, state machine, đồng bộ trận 10 bước/giây, VFX, ngân sách và pipeline sinh bằng code|
-|[08-Chat](08-Chat/README.md)|Khung chat: kênh liên minh và Hoạt động, giao diện và 12 wireframe, kiểm duyệt và bảo vệ trẻ em, backend Supabase Realtime|
+|[08-Chat](08-Chat/README.md)|Khung chat và bạn bè: kênh thế giới, liên minh, nhóm, tin riêng, hệ thống; quản lý bạn bè; 23 wireframe; kiểm duyệt và bảo vệ trẻ em; backend Supabase Realtime|
 
 Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới đọc trước [Tóm tắt một trang](00-Product/ONE_PAGER.md). Mã nhóm D01–D24 giữ nguyên khi đổi thư mục.
 

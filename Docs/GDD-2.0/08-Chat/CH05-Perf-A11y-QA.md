@@ -18,6 +18,8 @@
 | Cấp phát bộ nhớ mỗi tin | ≤ 2 KB sau khởi động, 0 GC spike thấy được | Pool dòng (D21.44), parse JSON không tạo object trung gian |
 | Số dòng UI tồn tại | Số dòng nhìn thấy + 4 | Danh sách ảo hóa, chiều cao dòng đo trước và đệm |
 | Tin giữ trong bộ nhớ | 200 mỗi kênh | Cuộn lên quá thì bỏ phần dưới, tải lại khi cần |
+| Topic Realtime cùng lúc | ≤ 3 (inbox, tab đang mở, tab vừa rời 30 giây) | CH04 §5.1 |
+| Danh sách bạn bè 100 người | Tải ≤ 8 KB, dựng ≤ 100 ms | Ảo hóa, ảnh avatar từ atlas mẫu thủ lĩnh, không tải ảnh người dùng |
 | Pin/mạng khi panel đóng | Không có WebSocket chat | CH.33 |
 | Font | Dùng font chính và font dự phòng D21.46; sprite atlas biểu cảm 1 tấm ≤ 256 KB | Không thêm font emoji |
 
@@ -40,8 +42,10 @@ Theo [KPI_ANALYTICS](../03-Tech/KPI_ANALYTICS.md): **không gửi nội dung tin
 
 | Sự kiện | Thuộc tính |
 |---|---|
-| `chat_panel_open` | `source` (hud, mention_card, alliance, push), `unread_bucket` (0, 1–9, 10–49, 50+) |
-| `chat_send` | `kind` (text, quick), `len_bucket` (1–20, 21–80, 81–200), `has_reply`, `mentions_n`, `latency_ms` |
+| `chat_panel_open` | `source` (hud, mention_card, alliance, social, push), `tab`, `unread_bucket` (0, 1–9, 10–49, 50+) |
+| `chat_tab_view` | `tab` (world, alliance, inbox, system), `seconds_bucket` |
+| `chat_world_room_switch` | — |
+| `chat_send` | `channel_type` (world, alliance, group, dm), `kind` (text, quick), `len_bucket` (1–20, 21–80, 81–200), `has_reply`, `mentions_n`, `latency_ms` |
 | `chat_send_rejected` | `code` (mã lỗi), `category` nếu là `CHAT_BLOCKED_CONTENT` |
 | `chat_report` | `reason`, `with_block` |
 | `chat_block` / `chat_unblock` | — |
@@ -75,6 +79,15 @@ Chỉ số theo dõi trên dashboard: tỷ lệ người trong liên minh gửi 
 | T17 | Rời liên minh trong lúc panel mở | Panel đóng; client cũ không nhận thêm tin (epoch tăng) |
 | T18 | Hai thiết bị cùng tài khoản | Thiết bị cũ bị `session.takeover` (D23) đóng kênh |
 | T19 | Tin nhanh với người chơi đổi ngôn ngữ | Người nhận thấy câu theo ngôn ngữ của mình |
+| T21 | Nhà chính 5 mở tab Thế giới | Đọc được; thanh nhập khóa với câu "từ Nhà chính 6" |
+| T22 | Phòng 100 người, người thứ 101 vào | Tự xếp phòng khác hoặc mở phòng mới |
+| T23 | 41 tin trong một phút ở một phòng | Tin 41 `CHAT_ROOM_BUSY` |
+| T24 | Tin riêng tới người không phải bạn qua API | `CHAT_DM_NOT_ALLOWED` |
+| T25 | Hủy kết bạn khi đang mở hội thoại riêng | Thanh nhập đổi sang "không còn là bạn bè", hội thoại chỉ đọc |
+| T26 | Tin nhóm 20 người | Mọi người nhận qua `inbox`, `unread_count` đúng, máy chủ ≤ 250 ms |
+| T27 | Người bị chặn ở trong cùng nhóm gửi tin | Người chặn không thấy, không tăng chưa đọc |
+| T28 | Tin Hệ thống "Vào nhóm" khi nhóm đã đầy | `GROUP_FULL`, thẻ đổi sang "Nhóm đã đầy" |
+| T29 | Đăng thông báo vận hành chưa có người duyệt | Không đăng |
 | T20 | Bàn phím ngang trên 3 máy có bàn phím khác nhau (Gboard, Samsung, SwiftKey) | Thanh nhập không bị bàn phím che; fallback đúng khi không đọc được vùng |
 
 ### 4.2 Tuổi và khu vực
@@ -86,6 +99,9 @@ Chỉ số theo dõi trên dashboard: tỷ lệ người trong liên minh gửi 
 | T33 | `vn` < 18 chạm 60 phút trong lúc gõ | `PLAYTIME_LIMIT`, đăng xuất mềm |
 | T34 | Người `global` xin vào liên minh `vn` | Bị từ chối theo CH.07 |
 | T35 | `vn` < 16 là Trưởng | Không có mục quản trị chat trong menu |
+| T36 | `vn` < 16 | Tab Thế giới ẩn; không có nhóm, tin riêng; vẫn có bạn bè cùng liên minh |
+| T37 | 15 tuổi `global` gửi từ thô tục nhẹ ở Thế giới | Bị chặn cứng (không chỉ che) |
+| T38 | Người dưới 18 cố vào `inbox` của người khác | RLS từ chối |
 
 ### 4.3 Bảo mật và tải
 | # | Ca | Kỳ vọng |
@@ -100,7 +116,7 @@ Chỉ số theo dõi trên dashboard: tỷ lệ người trong liên minh gửi 
 
 ## 5. Gate bật cờ
 
-Bật `chat.alliance` cho một khu vực khi đủ:
+**P3a** (bạn bè, Hệ thống, Liên minh, Tin riêng, Nhóm) bật cho một khu vực khi đủ:
 
 1. Liên minh (D16) đã bật ổn định ở khu vực đó (D16.50).
 2. Pass T01–T46 trên staging; T44 đạt ngưỡng.
@@ -109,6 +125,13 @@ Bật `chat.alliance` cho một khu vực khi đủ:
 5. Chính sách riêng tư và Điều khoản đã cập nhật mục chat; quy tắc trò chuyện được duyệt.
 6. Riêng `region:vn`: có giấy phép G1; luật sư đã trả lời Q2, Q4; nếu Q2 yêu cầu, dịch vụ chat `vn` đặt tại Việt Nam đã chạy (CH04 §9).
 7. Công tắc khẩn cấp (`chat.free_text`, `chat.slow_mode`) đã thử trên staging.
+
+**P3b** (kênh Thế giới) bật thêm khi:
+
+1. P3a chạy ổn định 4 tuần: báo cáo P1 xử lý trong 24 giờ ≥ 95%; tỷ lệ tin bị báo cáo < 0,5%.
+2. Tải thử kênh Thế giới: 5 phòng × 100 người nghe × 40 tin/phút trong 30 phút trên staging gói Pro; tin giao/giây ≤ 60% giới hạn gói.
+3. Có ca trực xem phòng giờ cao điểm tuần đầu (CH03 §6.2).
+4. Gói Supabase và giới hạn Realtime đủ cho dự báo người chơi đồng thời ([CH04 §10](CH04-Backend.md#10-dung-lượng-và-chi-phí)).
 
 ## 6. Checklist duyệt khi dựng (thêm vào UX07)
 
