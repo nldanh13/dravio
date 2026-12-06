@@ -45,10 +45,11 @@ Quy tắc: keyframe ở 30 fps; mọi marker làm tròn về bội số 0,1 s; c
 | Thiết lập | Giá trị |
 |---|---|
 | Animation Type | Generic (không Humanoid) |
-| Optimize Game Objects | Bật, chỉ lộ các socket `sk_*` |
-| Anim Compression | Optimal; sai số xoay 0,5°, vị trí 0,5%, scale tắt |
+| Optimize Game Objects | Bật cho rồng và quái, chỉ lộ socket `sk_*`; tắt cho `HUM` (AN09 AN-D05) |
+| Anim Compression | Optimal; sai số xoay 0,5°, vị trí 0,5%, scale tắt; `walk`/`carry` xoay 0,2° để chống trượt chân (AN09 AN-D07) |
 | Root motion | Tắt |
 | Skin Weights | 2 xương (máy thấp), 4 (trung/cao) |
+| Mesh | 1 Skinned Mesh Renderer, tối đa 2 material mỗi nhân vật (AN09 AN-D11) |
 | GPU Skinning | Bật (Vulkan/GLES3) |
 | Import preset | Một preset cho mọi file `rig_*`, `*@*` |
 
@@ -57,7 +58,7 @@ Quy tắc: keyframe ở 30 fps; mọi marker làm tròn về bội số 0,1 s; c
 |---|---|---|---|---|
 | CPU animation mỗi khung | ≤ 5 ms trong 33,3 ms | ≤ 5 ms | ≤ 4 ms ở 60 FPS | D21-Detail §7.2 |
 | Rồng animate đầy đủ tần số | ≤ 10 gần camera | ≤ 15 | ≤ 20 | D21-Detail §7.3 (máy thấp) |
-| Rồng xa | 15 Hz, xa hơn 10 Hz | 15 Hz | 30 Hz | D21-Detail §7.3 |
+| Rồng xa | 15 Hz, xa hơn 10 Hz **chỉ bật nếu đo vượt 5 ms** | 15 Hz | 30 Hz | D21-Detail §7.3, AN09 AN-D04 |
 | Ngoài khung nhìn | Dừng hẳn | Dừng | Dừng | D21-Detail §7.3 |
 | Xương LOD0 / 1 / 2 | ≤ 40 / 20 / 10 | | | D21-Detail §7.3 |
 | Lớp procedural | Tắt (trừ nhìn cho rồng được chọn) | ≤ 10 rồng gần | ≤ 10 rồng gần | AN03 §4 |
@@ -65,14 +66,16 @@ Quy tắc: keyframe ở 30 fps; mọi marker làm tròn về bội số 0,1 s; c
 | Cấp phát mỗi khung | 0 byte | | | D21-Detail §7.2 |
 | Hạt VFX trên màn | ≤ 300 | ≤ 600 | ≤ 1.000 | Đề xuất |
 
-**Phân tầng theo khoảng cách camera (cảnh 40 rồng):** dùng chung ngưỡng LOD mesh. LOD0 = animate đầy đủ (≤ 10 con gần nhất), LOD1 = 15 Hz, LOD2 = 10 Hz. Bộ xếp hạng chạy 2 lần/giây, không mỗi khung.
+**Phân tầng theo khoảng cách camera (cảnh 40 rồng):** dùng chung ngưỡng LOD mesh. LOD0 = animate đầy đủ (≤ 10 con gần nhất); LOD1 = 15 Hz, LOD2 = 10 Hz **chỉ khi đã bật giảm tần số** theo AN09 AN-D04, mặc định mọi rồng trong khung nhìn đều animate đầy đủ. Bộ xếp hạng chạy 2 lần/giây, không mỗi khung.
 
 **Hạ chất lượng theo nhiệt (ADPF, D21-Detail §7.2):**
-| Headroom | Hành động animation |
+| Headroom | Hành động (thứ tự theo AN09 AN-D09: độ phân giải trước, animation sau cùng) |
 |---|---|
-| > 0,85 | Tắt VFX phụ và lớp procedural; LOD1 xuống 10 Hz |
-| > 0,95 | Thêm: số rồng đầy đủ tần số còn 5; LOD2 xuống 5 Hz |
-| Về < 0,75 trong 30 s | Khôi phục từng bước, mỗi bước cách 10 s |
+| > 0,85 | Hạ độ phân giải render một bậc (−10 %); sau 10 s nếu chưa giảm: tắt VFX phụ và lớp procedural |
+| > 0,95 | Hạ thêm độ phân giải (tối thiểu 60 %); sau đó mới giảm tần số rồng xa: LOD1 10 Hz, LOD2 5 Hz, rồng đầy đủ tần số còn 5 |
+| Về < 0,75 trong 30 s | Khôi phục từng bước theo thứ tự ngược, mỗi bước cách 10 s, chuyển dần qua vài khung |
+
+Cài đặt có công tắc **Tự điều chỉnh hiệu năng** (mặc định bật); tắt thì chỉ dùng chất lượng người chơi chọn (ADPF best practices).
 
 **Đo:** thêm vào sự kiện `perf_frame_batch` các trường `anim_ms_p95`, `anim_full_rate_count`, `vfx_particles_p95` (khi chốt sẽ cập nhật `perf_budgets.json`). Cảnh đo: tài khoản `acct.heaviest_island` 40 rồng, kịch bản camera 120 s.
 
@@ -99,7 +102,7 @@ Quy tắc: keyframe ở 30 fps; mọi marker làm tròn về bội số 0,1 s; c
 |---|---|---|
 | A0 | Thư viện `motion.py`, rig `QWL`, 10 clip lõi cho Rồng Mộc (tiền sản xuất, PRODUCTION_PLAN §2) | Duy Anh duyệt cảm giác; cảnh mẫu đạt ngân sách trên máy thấp |
 | A1 | 5 rig rồng còn lại + 10 clip lõi | Silhouette và tiếp đất đúng cả 6 họ |
-| A2 | Clip mở rộng (nếu AN.Q2 chọn), state machine đảo, lớp procedural, rig `HUM` + thủ lĩnh + thợ xây, tương tác cặp (AN06) | Đảo 40 rồng 30 phút đạt D21 |
+| A2 | Clip mở rộng (AN.Q2 đã chốt), state machine đảo, lớp procedural, rig `HUM` + thủ lĩnh + thợ xây, tương tác cặp (AN06) | Đảo 40 rồng 30 phút đạt D21 |
 | A3 | 3 rig địch (AN.Q1 đã chốt), clip chiến đấu, telegraph boss, VFX theo mẫu | Phát lại 20 màn PvE đúng tick ở 1×/2×/4× |
 | A4 | Chuỗi ấp nở, tiến hóa, lớn lên | Tân thủ: trứng nở trong ≤ 90 s từ lúc mở app (D02-Detail) |
 

@@ -18,15 +18,17 @@
 | [AN06 Thủ lĩnh, thợ và tương tác](AN06-Characters-Interactions.md) | Rig người dùng chung, clip thủ lĩnh và thợ xây, cưỡi rồng, giao lưu thủ lĩnh–rồng, rồng với rồng, lai tạo, NPC |
 | [AN07 Keyframe rồng](AN07-Dragon-Keyframes.md) | Dòng thời gian từng khung, góc xương, easing cho 13 clip rồng và khác biệt của 6 họ |
 | [AN08 Keyframe người, quái, boss](AN08-Human-Enemy-Keyframes.md) | Keyframe 11 clip người, 3 rig quái, hệ số quái trên rig rồng, tư thế telegraph từng boss |
+| [AN09 Nghiên cứu và phương án đã chốt](AN09-Research-Decisions.md) | Người làm game xử lý animation thế nào (GDC, Unity, Android, game cùng thể loại) và 15 quyết định chốt kèm nguồn |
 | [AN05 Pipeline, hiệu năng và QA](AN05-Pipeline-Performance-QA.md) | Quy ước đặt tên, sinh clip bằng Blender, import Unity, ngân sách, hạ chất lượng theo nhiệt, kiểm thử và gate duyệt |
 
 **Dữ liệu máy đọc:** [animation_specs.json](../../../GameData/GCD-1.0/animation_specs.json), kiểm chéo bằng `node GameData/GCD-1.0/validate-animation.mjs` (rig khớp `families.json`, marker trúng `basic_attacks.json`/`skills.json`, thời lượng khớp `audio_vfx.json`, xương trong giới hạn D21).
 
 **Liên quan:** [Art bible](../02-World-Art-Audio/ART_BIBLE.md) · [D22 Âm thanh](../02-World-Art-Audio/D22-Audio.md) · [D21 hiệu năng](../03-Tech/D21-Interface-Detail.md) · [D13 Chiến đấu](../01-Gameplay/D13-Combat.md) · [DIR.01](../00-Product/DIR-2026-12-06-Direction.md) · [Kế hoạch sản xuất](../05-Production/PRODUCTION_PLAN.md) · UX05 Design System (motion token UI, thư mục `06-UX-UI`, PR #48).
 
-## Cần Duy Anh chốt
+## Các câu đã chốt
+Toàn bộ phương án kỹ thuật (kiểu rig, Animator, giảm tần số, nén, hitstop, hạ chất lượng khi nóng…) chốt ở [AN09](AN09-Research-Decisions.md) kèm nguồn nghiên cứu.
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
 | AN.Q1 | Thêm 3 rig địch (côn trùng nhiều chân, golem, linh thể) hay chỉ dùng lại rig rồng | **Đã chốt 2026-12-06: thêm 3 rig** (Duy Anh chọn) |
-| AN.Q2 | Làm 3 clip mở rộng (vui, mệt, chiến thắng) trong P1 hay để sau | Làm trong P1: tổng thêm khoảng 1 MB, giúp đảo "sống" theo D06 |
-| AN.Q3 | Dực long bay, Hải long bơi trên đảo | Bản đầu chỉ đi bộ; bay/bơi là clip bổ sung sau P1, cần vùng nước và đường bay trong D03 |
+| AN.Q2 | Làm 3 clip mở rộng (vui, mệt, chiến thắng) trong P1 hay để sau | **Đã chốt: làm trong P1** ([AN09](AN09-Research-Decisions.md)) |
+| AN.Q3 | Dực long bay, Hải long bơi trên đảo | **Đã chốt: bản đầu chỉ đi bộ; bay/bơi sau P1** ([AN09](AN09-Research-Decisions.md)) |

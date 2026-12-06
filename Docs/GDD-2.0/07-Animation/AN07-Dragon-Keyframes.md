@@ -163,7 +163,7 @@ Hai chân luân phiên: trái tiếp đất 0 %, phải 50 %.
 |---:|---:|---|---|---|
 | 0→12 | 0→0,4 | **Chuẩn bị (windup)** | Lùi người và nạp lực, ngược hướng đòn | `in` |
 | 12→15 | 0,4→0,5 | **Ra đòn (commit)** | Lao tới hết tầm trong 3 khung | `out` |
-| 15 | 0,5 | **`ev_contact`** | Giữ tư thế đánh 2 khung (hit-stop thị giác) | `step` |
+| 15 | 0,5 | **`ev_contact`** | Giữ tư thế đánh 2 khung (hitstop thị giác; ở 2× còn 1 khung, 4× bỏ; chí mạng 3 khung, AN09 AN-D08) | `step` |
 | 17→27 | 0,57→0,9 | Hồi | Kéo về, vượt nhẹ | `back` |
 | 27→30 | 0,9→1,0 | Về P0 | Sau đó crossfade 0,2 s sang `idle` | `inout` |
 

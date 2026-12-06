@@ -594,7 +594,8 @@
     "offscreen": "stop",
     "skin_weights": 2,
     "procedural_layers": false,
-    "max_particles": 300
+    "max_particles": 300,
+    "far_rate_reduction": "only_if_measured_anim_ms_gt_5"
    },
    "mid": {
     "full_rate_max": 15,
@@ -677,10 +678,7 @@
     "attacker"
    ]
   },
-  "open_questions": [
-   "AN.Q2 extension clips happy/tired/victory",
-   "AN.Q3 fly/swim on island"
-  ],
+  "open_questions": [],
   "rideable_rigs": [
    "QWG",
    "HQD",
@@ -728,6 +726,34 @@
   "keyframe_docs": [
    "Docs/GDD-2.0/07-Animation/AN07-Dragon-Keyframes.md",
    "Docs/GDD-2.0/07-Animation/AN08-Human-Enemy-Keyframes.md"
+  ],
+  "decisions": {
+   "AN.Q1": "enemy_rigs_ARP_GLM_SPR",
+   "AN.Q2": "extension_clips_in_P1",
+   "AN.Q3": "walk_only_fly_swim_after_P1",
+   "AN-D01": "generic_rig_all",
+   "AN-D02": "no_runtime_ik_physics_P1",
+   "AN-D03": "animator_controller_per_rig_plus_override",
+   "AN-D04": "normal_update_cull_completely; manual_reduced_rate_only_if_anim_ms_gt_5",
+   "AN-D05": "optimize_game_objects_dragon_enemy_on_hum_off",
+   "AN-D06": "no_gpu_animation_instancing_P1",
+   "AN-D07": "optimal_rot0.5_pos0.5pct_locomotion_rot0.2",
+   "AN-D08": "hitstop_in_clip",
+   "AN-D09": "thermal_order_resolution_vfx_animation",
+   "AN-D10": "replay_hud_from_log",
+   "AN-D11": "one_skinned_mesh_max2_materials",
+   "AN-D12": "blender_python_generated_keyframes"
+  },
+  "hitstop_frames_by_speed": {
+   "1": 2,
+   "2": 1,
+   "4": 0,
+   "crit_1x": 3
+  },
+  "thermal_order": [
+   "render_scale",
+   "vfx_secondary_and_procedural",
+   "far_animation_rate"
   ]
  }
 }

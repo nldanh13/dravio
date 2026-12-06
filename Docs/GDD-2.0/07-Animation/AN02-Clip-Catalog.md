@@ -1,6 +1,6 @@
 # AN02 — Bộ clip
 
-**Trạng thái:** đề xuất. 10 clip lõi theo ART_BIBLE §6 và `art_assets.json`; 3 clip mở rộng chờ AN.Q2. Mọi clip **tại chỗ** (in-place, không root motion): code di chuyển `root`, clip chỉ lo dáng. Mọi mốc thời gian là bội số 0,1 giây để trùng bước 10 Hz của trận (D13.48), trừ marker bước chân. Keyframe chi tiết: [AN07](AN07-Dragon-Keyframes.md) (rồng), [AN08](AN08-Human-Enemy-Keyframes.md) (người, quái, boss).
+**Trạng thái:** đề xuất. 10 clip lõi theo ART_BIBLE §6 và `art_assets.json`; 3 clip mở rộng làm trong P1 (AN.Q2 đã chốt). Mọi clip **tại chỗ** (in-place, không root motion): code di chuyển `root`, clip chỉ lo dáng. Mọi mốc thời gian là bội số 0,1 giây để trùng bước 10 Hz của trận (D13.48), trừ marker bước chân. Keyframe chi tiết: [AN07](AN07-Dragon-Keyframes.md) (rồng), [AN08](AN08-Human-Enemy-Keyframes.md) (người, quái, boss).
 
 ## 1. Clip lõi của rồng (mỗi rig một bộ, dùng chung cả họ)
 | Clip | Lặp | Dài (s) | Marker sự kiện | Mô tả chuyển động | Ràng buộc từ GDD |
@@ -16,7 +16,7 @@
 | `defeat` | Không, giữ khung cuối | 1,2 | `ev_down` 0,8 | Lảo đảo rồi nằm gục, kiệt sức | Rồng không chết (D06); không máu, không gãy |
 | `hatch` | Không | 2,0 | `ev_break` 0,4, `ev_reveal` 1,0 | Vỏ nứt, rồng con chui ra, lắc đầu, ngẩng lên | Khớp cue `hatch` 2 s (`audio_vfx.json` AV_001) |
 
-## 2. Clip mở rộng (AN.Q2, đề xuất làm trong P1)
+## 2. Clip mở rộng (AN.Q2 đã chốt: làm trong P1)
 | Clip | Lặp | Dài (s) | Khi nào phát | Lý do |
 |---|---|---:|---|---|
 | `happy` | Không | 1,5 | Vừa ăn no, vừa nở, chơi với rồng khác | Tâm trạng chỉ là hình ảnh (D06 §3), cần một clip để thể hiện |
