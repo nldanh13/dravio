@@ -1,5 +1,12 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Thiết kế khung chat (đề xuất)
+- Thư mục mới [08-Chat](08-Chat/README.md): kênh Liên minh (gõ chữ, tin nhắn nhanh) và Hoạt động (thẻ hệ thống) ở P3; không chat thế giới, tin riêng, thoại, hình, liên kết trong alpha. Quyền theo tuổi và hồ sơ `vn` (dưới 16 chỉ tin nhắn nhanh).
+- Giao diện: panel trái 440 dp từ nút Trò chuyện trên đảo, tab Trò chuyện trong Liên minh, tab Trò chuyện trong Cài đặt, menu tin, báo cáo, cấm chat; bàn phím màn ngang; 12 wireframe CW01–CW12.
+- Kiểm duyệt: chuẩn hóa và lọc vi/en, chặn cứng số điện thoại, liên kết, mạo danh; giới hạn tốc độ; báo cáo kèm ngữ cảnh, tự ẩn tạm; thang hình phạt; quyền quản trị liên minh; đối chiếu NĐ 147/2024, NĐ 53/2022, Luật 91/2025.
+- Backend: schema `game.chat_*`, endpoint `chat.*`, Broadcast kênh riêng tư với hai bản (std/strict) và epoch kênh, mã lỗi `CHAT_*`, việc định kỳ, ước lượng dung lượng theo giới hạn Realtime.
+- Câu hỏi mở Q1–Q5, trong đó Q2 (lưu chat người chơi `vn` 24 tháng tại Việt Nam) có thể đổi D23.38. Chưa sửa `error_catalog.json`, `ui_screens.json`.
+
 ## 2026-12-06 — Thiết kế animation (đề xuất)
 - Thư mục mới [07-Animation](07-Animation/README.md): 6 rig rồng + 3 rig địch (đã chốt) với cây xương theo LOD và socket; 10 clip lõi + 3 clip mở rộng có marker sự kiện; state machine đảo, trận phát lại, ấp nở, tiến hóa; thủ lĩnh, thợ xây và tương tác giữa rồng (AN06); ánh xạ nhật ký trận 10 bước/giây sang clip ở 1×/2×/4×; VFX theo mẫu hình dạng × nguyên tố; ngân sách theo hạng máy và nhiệt; pipeline Blender Python và gate sản xuất A0–A4.
 - `GameData/GCD-1.0/animation_specs.json` và `validate-animation.mjs`: kiểm marker khớp windup + commit của 6 đòn thường, 25 địch, 39 kỹ năng chủ động; rig khớp `families.json`; xương trong giới hạn D21.
