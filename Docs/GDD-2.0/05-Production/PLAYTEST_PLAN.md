@@ -8,7 +8,7 @@
 | PT0 Giấy | Tiền sản xuất | 5–8 người | Mô phỏng HTML (Simulations/Dravio-UI-Lab.html), phỏng vấn | Người chơi hiểu gen, lai, tiến hóa ra sao? |
 | PT1 Tân thủ | Cuối P1 sớm | 8–12 người chưa biết game | Ngồi cạnh quan sát, ghi màn hình, nói to suy nghĩ | Có kẹt ở bước nào? 90 giây tới trứng nở có đạt? |
 | PT2 Vòng lõi | P1 xong | 20–30 người, chơi tại nhà 7 ngày | Bản thử kín + khảo sát ngày 1, 3, 7 | Phiên có 5–10 phút? Quay lại mấy lần/ngày? Muốn làm gì tiếp? |
-| PT3 Alpha | Alpha | 100–300 người | Thử kín Google Play, telemetry đầy đủ | KPI gate alpha → beta |
+| PT3 Alpha khám phá | Alpha | 30–50 người đúng nhóm mục tiêu, chia lứa nhỏ | Thử kín, phỏng vấn và telemetry theo scope đã duyệt | Phát hiện lỗi chặn, hiểu FTUE và vòng lõi. Mở rộng cohort trước khi đánh giá gate KPI Alpha → Beta. |
 | PT4 Kinh tế dài | Beta | 1.000+ người, 4–8 tuần | Telemetry, khảo sát giữa game | Tài nguyên dư, thời gian chờ, cảm giác tiến bộ ở nhà chính 8–15 |
 | PT5 Máy yếu | Song song mọi vòng | 3 hạng máy D21 | Lab đo M-01–M-22 | Ngân sách hiệu năng |
 
@@ -36,8 +36,12 @@
 ## 4. Ghi nhận và xử lý
 - Mỗi vòng có báo cáo 1 trang: 3 vấn đề lớn nhất, bằng chứng (clip, số liệu), đề xuất thay đổi, mã GDD bị ảnh hưởng.
 - Thay đổi luật đã chốt phải ghi vào CHANGELOG và DESIGN_DECISIONS; không âm thầm sửa số.
-- Tuyển người chơi: Discord, nhóm game Việt Nam, bạn bè ngoài ngành. Không dùng người trong đội cho PT1.
+- PT1 tuyển người chưa chơi Dravio và ngoài đội. PT3 ưu tiên cộng đồng sưu tầm/chiến thuật xây căn cứ phù hợp với thị trường thử. [Kế hoạch tuyển](../04-Business-LiveOps/LAUNCH_PLAN.md)
 - Đồng ý tham gia: giải thích ghi màn hình và dữ liệu thu thập; người dưới 18 tuổi cần phụ huynh đồng ý.
 
 ## PT1-PD — quá tải nhận thức
 Áp dụng [DRAGON_DISCLOSURE_V1](../06-UX-UI/DRAGON-DISCLOSURE-P1.md). 8–12 novice, ≥5 experienced, blind task; đo first_feed, phân biệt tuổi/cấp, setup PvE khi đủ điều kiện, tìm chi tiết ≤30s. Target từng nhiệm vụ ≥80%, ghi tử số/mẫu và lỗi. D1/D7 theo cohort, không tuyên bố hiệu quả trước đo. 12 ca PD01–12 chưa chạy, cần thiết bị thấp và vi/en, 200% text.
+
+## Prototype P1 — đề xuất
+
+Thử cảnh PvE mẫu sau lần cho ăn đầu và phần trình diễn tiến hóa trên một nhánh Rồng Mộc. Ghi thời điểm, tỷ lệ xem/bỏ qua, điều người chơi nhớ được và khả năng nhận biết khác biệt ở góc đảo. Thử preview lai bằng hai nhiệm vụ dành cho người mới và người có kinh nghiệm. Báo tử số/mẫu và tình huống thất bại. [Kịch bản và tiêu chí](../00-Product/P1-EXPERIENCE-REVIEW.md)
