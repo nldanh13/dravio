@@ -1,0 +1,162 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
+ "data": {
+  "device_tiers": [
+   {
+    "id": "low",
+    "name_vi": "Thấp",
+    "reference": "RAM 3 GB, GPU lớp Adreno 610 / Mali-G52, Android 10",
+    "target_fps": 30,
+    "render_scale": 0.75,
+    "shadows": "off",
+    "default_quality": "low"
+   },
+   {
+    "id": "mid",
+    "name_vi": "Trung",
+    "reference": "RAM 4–6 GB, GPU lớp Adreno 640 / Mali-G76",
+    "target_fps": 30,
+    "optional_fps": 60,
+    "render_scale": 1.0,
+    "shadows": "simple",
+    "default_quality": "medium"
+   },
+   {
+    "id": "high",
+    "name_vi": "Cao",
+    "reference": "RAM ≥ 8 GB",
+    "target_fps": 60,
+    "render_scale": 1.0,
+    "shadows": "full",
+    "default_quality": "high"
+   }
+  ],
+  "network_profiles": [
+   {
+    "id": "net.4g_good",
+    "name_vi": "4G tốt",
+    "netem": "delay 50ms 10ms rate 25mbit",
+    "rate_kbit": 25000,
+    "delay_ms": 50,
+    "jitter_ms": 10,
+    "loss_percent": 0
+   },
+   {
+    "id": "net.3g_poor",
+    "name_vi": "3G kém",
+    "netem": "rate 780kbit + delay 300ms 100ms loss 2%",
+    "rate_kbit": 780,
+    "delay_ms": 300,
+    "jitter_ms": 100,
+    "loss_percent": 2
+   },
+   {
+    "id": "net.very_poor",
+    "name_vi": "Rất kém",
+    "netem": "rate 250kbit + delay 800ms 200ms loss 5%",
+    "rate_kbit": 250,
+    "delay_ms": 800,
+    "jitter_ms": 200,
+    "loss_percent": 5
+   }
+  ],
+  "lab_preparation": {
+   "build": "release IL2CPP, telemetry on, no development build",
+   "graphics_api": "Vulkan if supported; GLES results flagged estimate",
+   "device": "reboot, idle 120 s, auto-update off, background apps cleared",
+   "network": "airplane mode + lab Wi-Fi shaped by netem",
+   "display": {
+    "brightness_percent": 50,
+    "auto_brightness": false,
+    "battery_saver": false
+   },
+   "battery": {
+    "min_percent": 80,
+    "max_percent": 100,
+    "charging": false
+   },
+   "ambient_c": {
+    "target": 25,
+    "tolerance": 3
+   },
+   "camera_script_s": 120,
+   "camera_script": [
+    "pan 30 s",
+    "pinch zoom 30 s",
+    "focus 10 dragons 30 s",
+    "open/close 5 panels 30 s"
+   ],
+   "accounts": [
+    "acct.heaviest_island: HQ25, 64x64, 40 dragons, max buildings",
+    "acct.early_game: after first journey"
+   ]
+  },
+  "telemetry_events": [
+   {
+    "event": "perf_frame_batch",
+    "interval_s": 10,
+    "fields": [
+     "frames",
+     "p50_ms",
+     "p95_ms",
+     "p99_ms",
+     "over_34ms",
+     "over_50ms",
+     "tier",
+     "quality",
+     "thermal_headroom"
+    ]
+   },
+   {
+    "event": "startup",
+    "fields": [
+     "process_start",
+     "first_frame",
+     "island_interactive",
+     "is_first_after_login"
+    ]
+   },
+   {
+    "event": "request",
+    "fields": [
+     "endpoint",
+     "request_id",
+     "bytes_up",
+     "bytes_down",
+     "duration_ms",
+     "network_type",
+     "result",
+     "retries"
+    ]
+   },
+   {
+    "event": "tap_summary",
+    "per": "session",
+    "fields": [
+     "screen",
+     "element",
+     "locked"
+    ]
+   },
+   {
+    "event": "memory_sample",
+    "interval_s": 30,
+    "fields": [
+     "unity_reserved_mb",
+     "mono_heap_mb",
+     "session_peak_mb"
+    ]
+   },
+   {
+    "event": "thermal",
+    "interval_s": 10,
+    "fields": [
+     "headroom",
+     "status"
+    ]
+   }
+  ]
+ }
+}

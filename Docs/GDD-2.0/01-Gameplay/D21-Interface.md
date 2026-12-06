@@ -1,6 +1,6 @@
 # D21 — Giao diện và trải nghiệm
 
-**Đặc tả bottom-up 2026-12-05 | 50 quyết định được ủy quyền.** Giữ 547 quyết định trước đó trên main. Số liệu mới là baseline thử nghiệm D24; chưa triển khai, chưa kiểm thử runtime. **Thông số chi tiết (vùng chạm, chữ, tương phản, thời gian phản hồi, hiệu năng):** [D21-Interface-Detail.md](D21-Interface-Detail.md).
+**Đặc tả bottom-up 2026-12-05 | 50 quyết định được ủy quyền.** Giữ 547 quyết định trước đó trên main. Số liệu mới là baseline thử nghiệm D24; chưa triển khai, chưa kiểm thử runtime. **Thông số chi tiết (vùng chạm, chữ, tương phản, thời gian phản hồi, hiệu năng):** [D21-Interface-Detail.md](D21-Interface-Detail.md). **Cách đo:** [D21-Interface-Measurement.md](D21-Interface-Measurement.md).
 
 ## Luồng, phụ thuộc và ngoại lệ
 

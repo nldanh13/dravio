@@ -2,7 +2,7 @@
 
 Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`. GDD và các DIR đã chốt ưu tiên tuyệt đối. Đây là bản đề xuất có số liệu, **không phải cấu hình production hoặc cân bằng đã xác nhận**. Không sửa GDD, Unity, schema Supabase. P2–P4 tắt khi phát hành P1; DIR.09–12 là đề xuất cần xác nhận riêng. Mọi ID nội dung ổn định, tên tiếng Việt không dùng làm khóa; JSON có đơn vị trong tên trường, giá số nguyên, server quyết định thưởng.
 
-## 30 nhóm
+## 33 nhóm
 
 | ID | Nhóm | Catalog | Số bản ghi |
 |---|---|---|---|
@@ -36,6 +36,9 @@ Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`.
 | C28 | Asset 3D | [art_assets](../../GameData/GCD-1.0/art_assets.json) | 312 |
 | C29 | Animation VFX SFX | [audio_vfx](../../GameData/GCD-1.0/audio_vfx.json) | 24 |
 | C30 | Cân bằng | [validation](../../GameData/GCD-1.0/validation.json), [progression_rules](../../GameData/GCD-1.0/progression_rules.json) | config / config |
+| C31 | Thông số UX/UI | [ux_specs](../../GameData/GCD-1.0/ux_specs.json) | 47 thông số / 8 ngân sách chạm |
+| C32 | Ngân sách hiệu năng | [perf_budgets](../../GameData/GCD-1.0/perf_budgets.json) | 3 hạng máy / 3 hồ sơ mạng / 6 sự kiện telemetry |
+| C33 | Phép đo | [measurements](../../GameData/GCD-1.0/measurements.json) | 31 (M-01–M-22, M-30–M-38) |
 
 ## Đọc trước khi triển khai
 
@@ -45,6 +48,13 @@ Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`.
 - Trứng là thực thể riêng, không phải tiền tệ hay vật phẩm stack; không tự tạo rồng khi hết chỗ. Nhận trứng từ quest/PvE phải atomic, có kho chờ.
 - Thống kê rồng từ D05 vai trò, độ hiếm cá thể độc lập loài; không thêm nguyên tố mới. Kỹ năng không khóa nguyên tố, không đổi khi tiến hóa. Không chết; cấp/tuổi độc lập. Không tạo tài sản 3D thực trong đợt này.
 - Dữ liệu kỹ năng dùng nhóm hiệu ứng, không mặc định đây là các skill đã cân bằng. Các khóa nguồn tổng quát phải được chi tiết hóa trước khi import. Không suy diễn dữ liệu thiếu thành giá trị mặc định server.
+
+## Thông số UX/UI và hiệu năng (C31–C33)
+
+- Dạng máy đọc của [D21 chi tiết](../GDD-2.0/01-Gameplay/D21-Interface-Detail.md) và [D21 đo lường](../GDD-2.0/01-Gameplay/D21-Interface-Measurement.md); nếu lệch, tài liệu GDD thắng và JSON phải sửa theo.
+- Mỗi thông số có `source_type` (platform / research / proposal), `source_url` khi có nguồn ngoài, `gdd_ref` và `measurement_id` trỏ tới phép đo trong measurements.json.
+- Kiểm tra chéo: `node GameData/GCD-1.0/validate-ux.mjs` (ID không trùng, mọi phép đo đều được dùng, số hợp lệ, nguồn ngoài có link).
+- CI và test tự động đọc trực tiếp các ngưỡng trong `limit`, không chép số vào code.
 
 ## Cập nhật vòng 2
 

@@ -1,0 +1,509 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
+ "data": [
+  {
+   "id": "M-01",
+   "name_vi": "Kích thước vùng chạm",
+   "stage": "lab",
+   "definition_vi": "Cạnh nhỏ hơn của vùng nhận chạm, dp = px × 160 / Screen.dpi",
+   "unit": "dp",
+   "tools": [
+    "Unity Test Framework",
+    "RectTransform.GetWorldCorners"
+   ],
+   "procedure_vi": "Duyệt mọi Selectable và collider chọn ở mọi màn, máy màn nhỏ nhất, 16:9 và 21:9",
+   "min_runs": 1,
+   "aggregate": "min",
+   "frequency": "every_ui_merge",
+   "source_url": "https://support.google.com/accessibility/android/answer/7101858?hl=en"
+  },
+  {
+   "id": "M-02",
+   "name_vi": "Khoảng cách vùng chạm",
+   "stage": "lab",
+   "definition_vi": "Khoảng cách nhỏ nhất giữa mép hai vùng nhận chạm",
+   "unit": "dp",
+   "tools": [
+    "Unity Test Framework"
+   ],
+   "procedure_vi": "Như M-01",
+   "min_runs": 1,
+   "aggregate": "min",
+   "frequency": "every_ui_merge",
+   "source_url": "https://support.google.com/accessibility/android/answer/7101858?hl=en"
+  },
+  {
+   "id": "M-03",
+   "name_vi": "Cỡ chữ",
+   "stage": "lab",
+   "definition_vi": "Chiều cao em ở mức phóng 100%; 1 sp = 1 dp",
+   "unit": "dp",
+   "tools": [
+    "Unity Test Framework",
+    "TMP_Text.fontSize"
+   ],
+   "procedure_vi": "Duyệt mọi TMP_Text đang hiển thị",
+   "min_runs": 1,
+   "aggregate": "min",
+   "frequency": "every_ui_merge",
+   "source_url": null
+  },
+  {
+   "id": "M-04",
+   "name_vi": "Phóng chữ không mất nội dung",
+   "stage": "lab",
+   "definition_vi": "Không chữ tràn/cắt/chồng ở 100–200%",
+   "unit": "count_errors",
+   "tools": [
+    "Unity Test Framework",
+    "TMP_Text.isTextOverflowing"
+   ],
+   "procedure_vi": "Chuỗi giả dài nhất +30%, gồm ỗ ặ ữ ẫ",
+   "min_runs": 1,
+   "aggregate": "count",
+   "frequency": "every_ui_merge",
+   "source_url": "https://devdocs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-101-text-display.md"
+  },
+  {
+   "id": "M-05",
+   "name_vi": "Tương phản",
+   "stage": "lab",
+   "definition_vi": "(L1 + 0,05) / (L2 + 0,05), L theo WCAG",
+   "unit": "ratio",
+   "tools": [
+    "Screenshot có chữ/ẩn chữ",
+    "script WCAG"
+   ],
+   "procedure_vi": "Mọi màn, chế độ thường và tương phản cao, 3 thời điểm ngày đêm",
+   "min_runs": 1,
+   "aggregate": "min",
+   "frequency": "every_ui_merge",
+   "source_url": "https://www.w3.org/WAI/WCAG22/Techniques/general/G18.html"
+  },
+  {
+   "id": "M-06",
+   "name_vi": "Phản hồi chạm đầu-cuối",
+   "stage": "lab",
+   "definition_vi": "Ngón chạm kính tới khung đầu hiện trạng thái nhấn",
+   "unit": "ms",
+   "tools": [
+    "Camera ≥ 240 fps"
+   ],
+   "procedure_vi": "30 chạm mỗi nút, 5 nút, mỗi hạng máy",
+   "min_runs": 30,
+   "aggregate": "median_p90",
+   "frequency": "before_release",
+   "source_url": "https://www.dxomark.com/the-importance-of-touch-to-display-response-time-in-gaming"
+  },
+  {
+   "id": "M-07",
+   "name_vi": "Phần trễ do game",
+   "stage": "lab",
+   "definition_vi": "Khung nhận input tới khung vẽ trạng thái nhấn",
+   "unit": "frames",
+   "tools": [
+    "Telemetry Time.frameCount"
+   ],
+   "procedure_vi": "Mọi lần chạm trong test tự động",
+   "min_runs": 100,
+   "aggregate": "max",
+   "frequency": "every_ui_merge",
+   "source_url": null
+  },
+  {
+   "id": "M-08",
+   "name_vi": "Thao tác ghi tới receipt",
+   "stage": "lab",
+   "definition_vi": "Client gửi request tới nhận receipt, đồng hồ đơn điệu",
+   "unit": "ms",
+   "tools": [
+    "Telemetry request"
+   ],
+   "procedure_vi": "100 lần mỗi endpoint ghi chính, mỗi hồ sơ mạng",
+   "min_runs": 100,
+   "aggregate": "p95",
+   "frequency": "each_milestone",
+   "source_url": null
+  },
+  {
+   "id": "M-09",
+   "name_vi": "Trận PvE tới phát lại",
+   "stage": "lab",
+   "definition_vi": "Bấm Đánh tới khung đầu của phát lại; CPU server battle/resolve",
+   "unit": "ms",
+   "tools": [
+    "Telemetry client",
+    "log server"
+   ],
+   "procedure_vi": "50 trận mỗi hồ sơ mạng, gồm 10 trận dài nhất",
+   "min_runs": 50,
+   "aggregate": "p95",
+   "frequency": "each_milestone",
+   "source_url": null
+  },
+  {
+   "id": "M-10",
+   "name_vi": "Thời gian khung hình",
+   "stage": "lab",
+   "definition_vi": "Khoảng giữa hai lần trình chiếu khung; kèm CPU/GPU",
+   "unit": "ms",
+   "tools": [
+    "Unity FrameTimingManager",
+    "Android Performance Tuner"
+   ],
+   "procedure_vi": "Kịch bản camera chuẩn 120 s × 3, bỏ 60 s đầu",
+   "min_runs": 3,
+   "aggregate": "p95_and_percent_over",
+   "frequency": "each_milestone",
+   "source_url": "https://docs.unity.com/en-us/engine/6000.5/manual/analysis/graphics-performance-profiling/profile-rendering/frame-timing-manager/manager.md"
+  },
+  {
+   "id": "M-11",
+   "name_vi": "Cấp phát mỗi khung",
+   "stage": "lab",
+   "definition_vi": "Byte managed cấp phát trong một khung",
+   "unit": "bytes",
+   "tools": [
+    "ProfilerRecorder: GC Allocated In Frame"
+   ],
+   "procedure_vi": "Đoạn pan/zoom của kịch bản chuẩn",
+   "min_runs": 1,
+   "aggregate": "percent_zero_frames",
+   "frequency": "every_ui_merge",
+   "source_url": null
+  },
+  {
+   "id": "M-12",
+   "name_vi": "Draw call, SetPass, tam giác",
+   "stage": "lab",
+   "definition_vi": "Giá trị lớn nhất trên kịch bản chuẩn",
+   "unit": "count",
+   "tools": [
+    "ProfilerRecorder",
+    "Frame Debugger"
+   ],
+   "procedure_vi": "Kịch bản camera chuẩn",
+   "min_runs": 1,
+   "aggregate": "max",
+   "frequency": "each_milestone",
+   "source_url": null
+  },
+  {
+   "id": "M-13",
+   "name_vi": "Khởi động lạnh",
+   "stage": "lab",
+   "definition_vi": "TTID: TotalTime của am start -W",
+   "unit": "ms",
+   "tools": [
+    "adb shell am force-stop",
+    "adb shell am start-activity -W",
+    "logcat Displayed"
+   ],
+   "procedure_vi": "10 lần mỗi máy, cách nhau 30 s",
+   "min_runs": 10,
+   "aggregate": "median_and_max",
+   "frequency": "each_milestone",
+   "source_url": "https://developer.android.com/topic/performance/launch-time"
+  },
+  {
+   "id": "M-14",
+   "name_vi": "Vào đảo tương tác",
+   "stage": "lab",
+   "definition_vi": "Process start tới island_interactive; kèm reportFullyDrawn",
+   "unit": "s",
+   "tools": [
+    "Telemetry startup",
+    "reportFullyDrawn"
+   ],
+   "procedure_vi": "10 lần mỗi máy, 4G tốt, lần đầu và lần sau",
+   "min_runs": 10,
+   "aggregate": "median",
+   "frequency": "each_milestone",
+   "source_url": "https://developer.android.com/topic/performance/launch-time"
+  },
+  {
+   "id": "M-15",
+   "name_vi": "Khởi động ấm và nóng",
+   "stage": "lab",
+   "definition_vi": "Như M-13, không force-stop",
+   "unit": "ms",
+   "tools": [
+    "adb shell am start-activity -W"
+   ],
+   "procedure_vi": "10 lần mỗi loại",
+   "min_runs": 10,
+   "aggregate": "median",
+   "frequency": "each_milestone",
+   "source_url": "https://developer.android.com/google/play/vitals/launch-time"
+  },
+  {
+   "id": "M-16",
+   "name_vi": "Bộ nhớ tối đa",
+   "stage": "lab",
+   "definition_vi": "Đỉnh mem.rss.anon + mem.swap",
+   "unit": "MB",
+   "tools": [
+    "Perfetto memory:Memory",
+    "dumpsys meminfo",
+    "ApplicationExitInfo"
+   ],
+   "procedure_vi": "Kịch bản chuẩn + mọi màn toàn màn hình + 10 trận PvE",
+   "min_runs": 3,
+   "aggregate": "max",
+   "frequency": "each_milestone",
+   "source_url": "https://developer.android.com/games/optimize/memory-monitoring"
+  },
+  {
+   "id": "M-17",
+   "name_vi": "Nhiệt",
+   "stage": "lab",
+   "definition_vi": "getThermalHeadroom(0) mỗi 10 s; getCurrentThermalStatus",
+   "unit": "headroom",
+   "tools": [
+    "PowerManager Thermal API"
+   ],
+   "procedure_vi": "Phiên 30 phút: 10 pan/zoom, 10 PvE, 10 quản lý",
+   "min_runs": 3,
+   "aggregate": "max_and_p95",
+   "frequency": "each_milestone",
+   "source_url": "https://developer.android.com/games/optimize/adpf/thermal"
+  },
+  {
+   "id": "M-18",
+   "name_vi": "Pin",
+   "stage": "lab",
+   "definition_vi": "Phần trăm pin giảm trong phiên 30 phút của M-17",
+   "unit": "percent",
+   "tools": [
+    "BatteryManager.BATTERY_PROPERTY_CAPACITY",
+    "Android Studio Power Profiler (Pixel 6+)"
+   ],
+   "procedure_vi": "3 phiên mỗi máy",
+   "min_runs": 3,
+   "aggregate": "median",
+   "frequency": "each_milestone",
+   "source_url": "https://developer.android.com/studio/profile/power-profiler"
+  },
+  {
+   "id": "M-19",
+   "name_vi": "Dung lượng dữ liệu",
+   "stage": "lab_and_live",
+   "definition_vi": "Byte sau nén của phản hồi mỗi endpoint",
+   "unit": "KB",
+   "tools": [
+    "Log server"
+   ],
+   "procedure_vi": "7 ngày",
+   "min_runs": 1,
+   "aggregate": "p95",
+   "frequency": "weekly",
+   "source_url": null
+  },
+  {
+   "id": "M-20",
+   "name_vi": "Mất mạng và kết nối lại",
+   "stage": "lab",
+   "definition_vi": "Banner, lịch thử lại, thời gian đồng bộ, không mất/trùng thao tác",
+   "unit": "ms",
+   "tools": [
+    "adb shell svc wifi disable/enable"
+   ],
+   "procedure_vi": "Tắt 60 s rồi bật",
+   "min_runs": 5,
+   "aggregate": "max",
+   "frequency": "each_milestone",
+   "source_url": "https://www.forasoft.com/blog/article/stimulate-slow-internet-connection-android"
+  },
+  {
+   "id": "M-21",
+   "name_vi": "Số chạm thao tác lõi",
+   "stage": "lab",
+   "definition_vi": "Số chạm tối thiểu và số request ghi",
+   "unit": "taps",
+   "tools": [
+    "Test UI tự động"
+   ],
+   "procedure_vi": "Đường đi ngắn nhất từ màn đảo",
+   "min_runs": 1,
+   "aggregate": "max",
+   "frequency": "every_ui_merge",
+   "source_url": null
+  },
+  {
+   "id": "M-22",
+   "name_vi": "Chạm đôi không gửi trùng",
+   "stage": "lab",
+   "definition_vi": "Hai chạm cách 30 ms vào mọi nút ghi",
+   "unit": "count_duplicates",
+   "tools": [
+    "Test UI tự động",
+    "command_receipts"
+   ],
+   "procedure_vi": "Mạng 3G kém",
+   "min_runs": 1,
+   "aggregate": "count",
+   "frequency": "every_ui_merge",
+   "source_url": null
+  },
+  {
+   "id": "M-30",
+   "name_vi": "Crash người dùng nhận thấy",
+   "stage": "live",
+   "definition_vi": "Định nghĩa Google Play, 28 ngày",
+   "unit": "percent",
+   "tools": [
+    "Play Console vitals"
+   ],
+   "procedure_vi": "Theo dõi",
+   "min_runs": 0,
+   "aggregate": "value",
+   "frequency": "weekly",
+   "source_url": "https://developer.android.com/games/optimize/vitals"
+  },
+  {
+   "id": "M-31",
+   "name_vi": "ANR người dùng nhận thấy",
+   "stage": "live",
+   "definition_vi": "Định nghĩa Google Play, 28 ngày",
+   "unit": "percent",
+   "tools": [
+    "Play Console vitals"
+   ],
+   "procedure_vi": "Theo dõi",
+   "min_runs": 0,
+   "aggregate": "value",
+   "frequency": "weekly",
+   "source_url": "https://developer.android.com/games/optimize/vitals"
+  },
+  {
+   "id": "M-32",
+   "name_vi": "Phiên chậm",
+   "stage": "live",
+   "definition_vi": "Phiên có > 25% khung chậm (50 ms và 34 ms)",
+   "unit": "percent",
+   "tools": [
+    "Play Console vitals"
+   ],
+   "procedure_vi": "Theo dõi",
+   "min_runs": 0,
+   "aggregate": "value",
+   "frequency": "weekly",
+   "source_url": "https://developer.android.com/google/play/vitals/slow-session",
+   "pass": {
+    "over_34ms_sessions_max_percent": 5
+   }
+  },
+  {
+   "id": "M-33",
+   "name_vi": "Khởi động quá chậm",
+   "stage": "live",
+   "definition_vi": "Lạnh ≥ 5 s, ấm ≥ 2 s, nóng ≥ 1,5 s",
+   "unit": "percent",
+   "tools": [
+    "Play Console vitals"
+   ],
+   "procedure_vi": "Theo dõi",
+   "min_runs": 0,
+   "aggregate": "value",
+   "frequency": "weekly",
+   "source_url": "https://developer.android.com/google/play/vitals/launch-time",
+   "pass": {
+    "each_type_max_percent": 1
+   }
+  },
+  {
+   "id": "M-34",
+   "name_vi": "Hoàn thành Hành trình đầu tiên",
+   "stage": "live",
+   "definition_vi": "Hoàn thành bước 10 trong 24 giờ / bắt đầu bước 1",
+   "unit": "percent",
+   "tools": [
+    "Telemetry phễu"
+   ],
+   "procedure_vi": "Tối thiểu 1.000 phiên",
+   "min_runs": 1000,
+   "aggregate": "ratio",
+   "frequency": "weekly",
+   "source_url": null,
+   "pass": {
+    "min_percent": 60
+   }
+  },
+  {
+   "id": "M-35",
+   "name_vi": "Tới thao tác có ích đầu tiên",
+   "stage": "live",
+   "definition_vi": "island_interactive tới receipt ghi đầu tiên",
+   "unit": "s",
+   "tools": [
+    "Telemetry"
+   ],
+   "procedure_vi": "Tối thiểu 1.000 phiên",
+   "min_runs": 1000,
+   "aggregate": "median",
+   "frequency": "weekly",
+   "source_url": null,
+   "pass": {
+    "median_max_s": 10
+   }
+  },
+  {
+   "id": "M-36",
+   "name_vi": "Độ dài phiên",
+   "stage": "live",
+   "definition_vi": "island_interactive tới ra nền > 60 s",
+   "unit": "min",
+   "tools": [
+    "Telemetry"
+   ],
+   "procedure_vi": "Tối thiểu 1.000 phiên",
+   "min_runs": 1000,
+   "aggregate": "median",
+   "frequency": "weekly",
+   "source_url": null,
+   "pass": {
+    "median_min_min": 5,
+    "median_max_min": 10
+   }
+  },
+  {
+   "id": "M-37",
+   "name_vi": "Số chạm mỗi phiên",
+   "stage": "live",
+   "definition_vi": "Số input chạm trong phiên",
+   "unit": "taps",
+   "tools": [
+    "Telemetry"
+   ],
+   "procedure_vi": "Tối thiểu 1.000 phiên",
+   "min_runs": 1000,
+   "aggregate": "median",
+   "frequency": "weekly",
+   "source_url": null,
+   "pass": {
+    "median_max_taps": 60
+   }
+  },
+  {
+   "id": "M-38",
+   "name_vi": "Chạm nút bị khóa",
+   "stage": "live",
+   "definition_vi": "Chạm nút khóa / tổng chạm",
+   "unit": "percent",
+   "tools": [
+    "Telemetry"
+   ],
+   "procedure_vi": "Tối thiểu 1.000 phiên",
+   "min_runs": 1000,
+   "aggregate": "ratio",
+   "frequency": "weekly",
+   "source_url": null,
+   "pass": {
+    "max_percent": 3,
+    "per_button_review_above_percent": 10
+   }
+  }
+ ]
+}
