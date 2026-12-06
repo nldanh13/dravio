@@ -51,15 +51,15 @@ Socket là transform con không có skin weight, giữ lại khi bật `Optimize
 | `sk_saddle` | `chest`/`spine_02` | Chỉ rig cưỡi được (QWG, HQD, SRP, AQD): chỗ ngồi thủ lĩnh khi mang mỹ phẩm cưỡi (AN06 §2.2) |
 
 ## 4. Tỷ lệ theo tuổi
-`stage_scale` = 0,35 / 0,65 / 1 / 1 (`families.json`) áp đều lên `root`. Để rồng con trông "con" mà không cần rig riêng, áp **offset tĩnh** lúc spawn (không phải curve trong clip):
+`stage_scale` = 0,35 / 0,65 / 1 / 1 (`families.json`) áp đều lên `root`. Để rồng con trông "con" mà không cần rig riêng, dùng BlendShape theo tuổi trên mesh ở mỗi LOD. Các giá trị đầu/chân dưới đây là tỷ lệ hình học mong muốn:
 
-| Giai đoạn | Scale `head` | Scale chân | Nhịp idle | Ghi chú |
+| Giai đoạn | Tỷ lệ đầu | Tỷ lệ chân | Nhịp idle | Ghi chú |
 |---|---:|---:|---:|---|
 | Sơ sinh | 1,30 | 0,90 | 1,15× | Đầu to, bước ngắn, nhanh nhẹn |
 | Thiếu niên | 1,12 | 0,95 | 1,05× | |
 | Trưởng thành, đỉnh | 1,00 | 1,00 | 1,00× | |
 
-**Ràng buộc:** không clip nào có curve scale. Animator Unity chỉ ghi các thuộc tính mà clip có curve, nên offset scale ở trên được giữ nguyên.
+**Ràng buộc:** không clip nào có curve scale. Giữ scale xương trong chuỗi ở mức đơn vị. Scale đồng đều ở root biểu diễn kích thước toàn thân. Kiểm tra hình dáng, điểm đặt chân và socket ở mọi tuổi.
 
 ## 5. Mô-đun loài và tiến hóa
 - Sừng, gai, mào, vây, giáp là **mesh rời gắn cứng** vào xương có sẵn (`head`, `chest`, `spine_02`, `tail_xx`) hoặc là một phần mesh skin chung. Không thêm xương mới cho mô-đun (D08.12 `reuse_bone_count`, `not_add_limbs`).

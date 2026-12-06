@@ -16,13 +16,15 @@
 
 | Cảnh | Chiếu | Góc nghiêng | Hướng | Zoom | Xoay | Ghi chú |
 |---|---|---|---|---|---|---|
-| **Đảo** (L1) | Phối cảnh FOV hẹp 20° (gần trực giao, vẫn có chiều sâu nhẹ) | 50° so với mặt đất | Cố định, lưới đảo thành hình thoi (xoay 45°) | 3 mức liên tục: xa (cả đảo), vừa (mặc định), gần (1 công trình 5×5 chiếm ~40% màn) | Không | Ở mức xa, rồng vẫn có vùng chạm ≥ 48 dp (D21-Detail) |
+| **Đảo** (L1) | Phối cảnh FOV hẹp 20° (gần trực giao, vẫn có chiều sâu nhẹ) | 50° so với mặt đất | Cố định, lưới đảo thành hình thoi (xoay 45°) | 3 mức liên tục: xa (cả đảo), vừa (mặc định), gần (1 công trình 5×5 chiếm ~40% màn) | Không | Toàn đảo ưu tiên công trình và zoom vào vùng chạm. Ở mức vừa/gần, rồng có mục tiêu chạm ≥ 48 dp. |
 | **Trận PvE / đột kích** | Phối cảnh FOV 25° | 40° | Ngang, hai đội trái–phải | Cố định, không tự zoom (AN04 §5) | Không | Đủ 5 vs 5 trong khung |
 | **Hồ sơ rồng, tiến hóa, nở** | Phối cảnh FOV 30° | 15° (gần ngang để thấy rõ dáng) | Rồng quay mặt 30° về phía camera | Cố định | Người chơi kéo để xoay mô hình (không xoay camera) | Render texture 30 FPS (AN04 §6) |
 | **Thăm đảo** (S87) | Như đảo | Như đảo | Như đảo | Như đảo | Không | — |
 | **Bản đồ thế giới** | Không 3D: ảnh 2.5D vẽ sẵn theo chunk (D15.05, [thiết kế bản đồ](screens/S72-world-map-design.md#10-hiệu-năng)) | — | — | 3 mức | Không | — |
 
 Giá trị góc và FOV là điểm xuất phát để thử trên máy thật, chỉnh trong `ux_specs.json` khi chốt.
+
+Ở mức toàn đảo, bỏ layer chọn rồng khỏi raycast chạm, kể cả impostor. Giữ va chạm gameplay độc lập. HUD và công trình nhận chạm trước nền. Nếu nhiều nhà quá sát để chọn chính xác, zoom vào cụm. Khi pinch kết thúc, bỏ sự kiện tap của cùng cử chỉ. Dùng hai ngưỡng vào/ra chế độ tổng quan để tránh đổi mục tiêu liên tục ở ranh giới. Danh sách đàn vẫn cho phép chọn cá thể.
 
 ## 3. Ánh sáng và bóng
 - Một nguồn sáng hướng cố định từ trên–trái, hợp với góc camera; ngày đêm 120 phút chỉ đổi màu và cường độ (ART_BIBLE §4).
@@ -39,11 +41,11 @@ Giá trị góc và FOV là điểm xuất phát để thử trên máy thật, 
 
 | Dùng ở | Cách tạo | Lý do |
 |---|---|---|
-| Chân dung trong danh sách rồng, thẻ đội hình, Codex | **Chụp trên máy** lần đầu rồng xuất hiện (render texture 256 px, góc hồ sơ), lưu đệm theo `dragon_id` + `phenotype_version` | Mỗi cá thể có màu gen riêng nên không xuất trước được |
+| Chân dung trong danh sách rồng, thẻ đội hình, Codex | Hiện ảnh loài ngay, xếp hàng chụp chân dung 256×256 trên thiết bị theo §6 | Mỗi cá thể có màu gen riêng nên không xuất trước được |
 | Bóng loài "???" và loài chưa sở hữu trong Codex | Xuất sẵn theo loài/hình thái, màu gốc | Không phụ thuộc gen |
 | Biểu tượng điểm trên bản đồ thế giới | Vẽ hoặc xuất sẵn | D15.05 |
 | Rồng rất xa / đám đông sự kiện | Ảnh billboard xuất sẵn (AN09) | Chỉ khi cần |
-| Ảnh đảo trên thẻ đảo (S88) | Máy chủ chụp khi bố cục đổi | S87 §1.2 |
+| Ảnh đảo trên thẻ đảo (S88) | Hiển thị hình minh họa dùng chung theo skin. Bố cục thực chỉ tải khi mở S87 qua quyền thăm đảo. | S87 §1.2 |
 
 ## 6. Chống giật
 
@@ -64,6 +66,8 @@ Giật trên điện thoại đến từ vài nguồn cụ thể. Bảng dưới
 - Ánh sáng cảnh đảo nướng sẵn (lightmap), chỉ rồng và công trình đang đổi nhận ánh sáng động.
 - Khung nhìn có giới hạn biết trước, nên số rồng và công trình trên màn có thể chặn cứng.
 
+Chân dung dùng một camera và RenderTexture tái sử dụng. Ưu tiên thẻ đang thấy, gộp yêu cầu trùng, tối đa một lượt chụp mỗi frame và một readback đang chạy. Dùng AsyncGPUReadback khi thiết bị hỗ trợ, giữ RT tới callback. Khi thiếu hỗ trợ hoặc đọc lỗi, dùng ảnh loài đã xuất. Không gọi ReadPixels đồng bộ lúc mở/cuộn danh sách. Lưu ảnh vào cache đĩa có hạn mức LRU theo tài khoản, cá thể, phiên bản ngoại hình và asset; chỉ giữ texture cho thẻ đang thấy. Kiểm tra khóa khi callback về để tránh gán nhầm thẻ đã tái sử dụng.
+
 ### 6.1 Rồng ở xa đổi sang ảnh (impostor)
 - Ở mức zoom xa của đảo, rồng ngoài 10 con gần tâm màn hình đổi sang **ảnh 2D xuất sẵn theo 4 hướng chéo**, nhuộm theo màu gen chính lúc chạy (một tham số tint). Hoa văn và sừng riêng không hiện ở cự ly này.
 - Ảnh dùng chung theo loài × hình thái × giai đoạn tuổi: 240 mô hình × 3 tuổi × 4 hướng × 1 tư thế đứng + 1 tư thế đi 2 khung ≈ 8.640 ảnh 128 px trong atlas nén, tải theo loài có trên đảo.
@@ -72,7 +76,7 @@ Giật trên điện thoại đến từ vài nguồn cụ thể. Bảng dưới
 - Máy hạng cao có thể tắt impostor (cài đặt Hiển thị › Chất lượng Cao).
 
 ## 7. Chấp nhận
-1. Ở mọi mức zoom đảo, chạm trúng rồng và công trình với vùng ≥ 48 dp.
+1. Trên màn ngang cao 360 và 412 dp, thử đảo 64×64 với 40 rồng đi ngang nông trại. Ở zoom xa, chạm nông trại chọn đúng nhà; chạm nền zoom vào vùng đó. Chỉ mức vừa/gần cho chọn từng rồng với vùng ≥ 48 dp.
 2. Nhận ra đủ 6 họ rồng bằng bóng đen ở zoom xa nhất và góc 50°.
 3. Không có nút hay cử chỉ xoay camera ở đảo và trận.
 4. Chân dung chụp trên máy khớp màu với mô hình 3D của cùng cá thể.
