@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0.0",
  "status": "baseline_proposal",
- "source_gdd_commit": "7e3bd426f2507032a70ffdb39cd5e7cc8881804e",
+ "source_gdd_commit": "0859d3915ee004c0ca3fc0d65af57ad36092a289",
  "data": {
   "passed": true,
   "errors": [],
@@ -2905,6 +2905,47 @@
         "in_target": true
        }
       ]
+     }
+    ]
+   },
+   "independent_regression": {
+    "passed": true,
+    "checks": [
+     {
+      "name": "unique skills and five-level data",
+      "pass": true
+     },
+     {
+      "name": "skill effect specs match",
+      "pass": true
+     },
+     {
+      "name": "enemy references and usage",
+      "pass": true
+     },
+     {
+      "name": "all item source/sink records",
+      "pass": true
+     },
+     {
+      "name": "all recipe input edges match",
+      "pass": true
+     },
+     {
+      "name": "P2 sources not assigned to P1 item issuance",
+      "pass": true
+     },
+     {
+      "name": "unique entitlement keys",
+      "pass": true
+     },
+     {
+      "name": "tutorial steps typed",
+      "pass": true
+     },
+     {
+      "name": "phenotypes defined",
+      "pass": true
      }
     ]
    }
