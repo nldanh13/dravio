@@ -12,7 +12,7 @@
 |[04-Business-LiveOps](04-Business-LiveOps/README.md)|Kiếm tiền, LiveOps, phát hành, pháp lý, hỗ trợ|
 |[05-Production](05-Production/README.md)|Kế hoạch sản xuất, rủi ro, playtest|
 
-Mỗi README thư mục liệt kê tài liệu đã có và tài liệu còn thiếu. Mã nhóm D01–D24 giữ nguyên khi đổi thư mục.
+Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới đọc trước [Tóm tắt một trang](00-Product/ONE_PAGER.md). Mã nhóm D01–D24 giữ nguyên khi đổi thư mục.
 
 ## Đọc theo thứ tự
 - [MASTER_GDD.md](MASTER_GDD.md): tầm nhìn, vòng lặp, giao diện, liên kết các hệ thống và tiêu chuẩn kỹ thuật.

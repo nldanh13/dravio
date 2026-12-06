@@ -1,9 +1,9 @@
 # 05 — Sản xuất
 
-Roadmap P0–P4 và release gates hiện nằm trong [D24 Cân bằng](../01-Gameplay/D24-Balance.md).
+Roadmap P0–P4 và release gates gốc: [D24 Cân bằng](../01-Gameplay/D24-Balance.md).
 
 | Tài liệu | Trạng thái |
 |---|---|
-| Kế hoạch sản xuất (nhân lực, lịch, chi phí art/audio) | Chưa có |
-| Bảng rủi ro tổng hợp | Chưa có |
-| Kế hoạch playtest | Chưa có |
+| [Kế hoạch sản xuất](PRODUCTION_PLAN.md) (mốc, khối lượng asset, mẫu ngân sách, quy trình) | Đề xuất, cần duyệt; thời lượng dựa trên giả định đội nhỏ |
+| [Bảng rủi ro](RISK_REGISTER.md) | Đề xuất, cập nhật mỗi tháng |
+| [Kế hoạch playtest](PLAYTEST_PLAN.md) | Đề xuất, cần duyệt |

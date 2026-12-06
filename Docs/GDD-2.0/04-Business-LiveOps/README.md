@@ -4,9 +4,9 @@ Bản đầu không bán bằng tiền thật ([DIR.07](../00-Product/DIR-2026-1
 
 | Tài liệu | Trạng thái |
 |---|---|
-| Khung nguyên tắc kiếm tiền | Chưa có |
-| LiveOps: lịch nội dung, sự kiện, công cụ vận hành | Một phần: D20 mùa/sự kiện |
-| Kế hoạch phát hành: soft launch, cửa hàng | Chưa có |
-| Pháp lý Google Play: độ tuổi, Data safety, quyền riêng tư, xóa tài khoản | Một phần: D23.36–37 |
-| Hỗ trợ người chơi và cộng đồng | Chưa có |
-| Bản địa hóa | Một phần: D21.41 |
+| [Nguyên tắc kiếm tiền](MONETIZATION_PRINCIPLES.md) (luật nền, chưa chọn mô hình) | Đề xuất, cần duyệt |
+| [LiveOps](LIVEOPS.md) (nhịp, loại sự kiện, lịch 6 tháng, công cụ) | Đề xuất, cần duyệt |
+| [Kế hoạch phát hành](LAUNCH_PLAN.md) (giai đoạn, cộng đồng, cửa hàng) | Đề xuất, cần duyệt |
+| [Pháp lý và tuân thủ](LEGAL_COMPLIANCE.md) (Việt Nam, Google Play, chính sách, điều khoản) | Đề xuất, cần luật sư xác nhận |
+| [Hỗ trợ người chơi và cộng đồng](SUPPORT_COMMUNITY.md) | Đề xuất, cần duyệt |
+| [Bản địa hóa](LOCALIZATION.md) | Đề xuất, cần duyệt |

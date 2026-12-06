@@ -1,0 +1,87 @@
+# Pháp lý và tuân thủ
+
+**Trạng thái:** đề xuất, cần luật sư xác nhận trước khi nộp hồ sơ hoặc phát hành. Thông tin lấy từ các trang tổng hợp luật và tài liệu chính thức của Google, truy cập 2026-12-06. Bổ sung cho mô-đun tuân thủ theo khu vực ([MASTER §6a](../MASTER_GDD.md)) và D23.36–37.
+
+## 1. Việt Nam — Nghị định 147/2024/NĐ-CP
+
+### 1.1 Phân loại
+| Loại | Định nghĩa | Thủ tục | Dravio |
+|---|---|---|---|
+| G1 | Nhiều người chơi tương tác với nhau qua máy chủ | Giấy phép G1 và quyết định phát hành từng game | Khi bật PvP, liên minh, giao thương, chat (P3) |
+| G2 | Người chơi chỉ tương tác với máy chủ | Giấy chứng nhận và thông báo phát hành | Có thể là bản đầu P0 + P1 + PvE (cần xác nhận) |
+
+Nguồn: [LuatVietnam](https://luatvietnam.vn/linh-vuc-khac/kinh-doanh-tro-choi-dien-tu-tren-mang-883-100134-article.html).
+
+### 1.2 Điều kiện G1 ảnh hưởng thiết kế
+Nguồn: [Điều 39](https://thuviennhadat.vn/phap-luat/de-duoc-cap-giay-phep-tro-choi-dien-tu-g1-can-dap-ung-dieu-kien-gi-605366.html).
+
+| Điều kiện | Ảnh hưởng | Thay đổi đề xuất |
+|---|---|---|
+| Doanh nghiệp Việt Nam có ngành nghề trò chơi, có tên miền | Pháp nhân | Lập công ty trước khi phát hành tại Việt Nam |
+| Lưu tại Việt Nam họ tên, ngày sinh, số điện thoại Việt Nam của người chơi; xác thực bằng số điện thoại Việt Nam | Xung đột với đăng nhập khách (D01) và Supabase Seoul (DIR.08) | Hồ sơ `vn`: bắt buộc xác thực số điện thoại trước khi chơi (TUT_001 đã có); tách bảng định danh người chơi Việt Nam sang máy chủ/CSDL đặt tại Việt Nam, bảng gameplay chỉ giữ UID |
+| Dưới 16 tuổi do cha mẹ đăng ký | Luồng tân thủ | Thêm bước phụ huynh xác nhận (TUT_001 đã ghi) |
+| Dưới 18 tuổi tối đa 60 phút/game và 180 phút/ngày | Giới hạn phiên | Máy chủ đếm thời gian online theo ngày (giờ Việt Nam); hết giờ thì đăng xuất mềm, tiến trình nền vẫn chạy |
+| Hiển thị xếp hạng tuổi liên tục và cảnh báo sức khỏe khi quá 180 phút | UI | Thêm nhãn tuổi cố định ở HUD và quảng cáo; cảnh báo định kỳ |
+| Quản lý nội dung chat, diễn đàn | D16 chat | Lọc, báo cáo, đội kiểm duyệt ([hỗ trợ](SUPPORT_COMMUNITY.md)) |
+| Thanh toán qua tổ chức được cấp phép, người chơi tra cứu được | Khi bán (DIR.07) | Lịch sử mua trong game |
+| An ninh, sao lưu, dự phòng | D23 | Bổ sung kế hoạch sao lưu và khôi phục |
+
+### 1.3 Xếp hạng tuổi Việt Nam
+Tự phân loại 00+, 12+, 16+, 18+ và ghi trong hồ sơ. Với giọng văn và phong cách đề xuất ([cốt truyện](../02-World-Art-Audio/LORE.md)), Dravio nhắm **12+**: chiến đấu kiểu hoạt hình, không máu, tiếng va chạm nhẹ.
+
+### 1.4 Theo dõi
+- Dự thảo sửa Nghị định 147 (13/07/2026) bỏ giấy phép kép nhưng giữ yêu cầu doanh nghiệp trong nước; tài liệu vận động của CCIA cho biết dự thảo còn yêu cầu máy chủ G1 đặt tại Việt Nam ([CCIA](https://ccianet.org/wp-content/uploads/securepdfs/2026/07/2026-07-30-Vietnams-Online-Services-Reforms-Leave-Gaming-Barriers-Unresolved.pdf)). Cần đối chiếu văn bản gốc.
+- Vốn nước ngoài trong ngành giới hạn 49%.
+
+### 1.5 Dữ liệu cá nhân
+Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, hiệu lực 01/01/2026 ([VnEconomy](https://vneconomy.vn/nhung-diem-moi-trong-luat-bao-ve-du-lieu-ca-nhan-tu-112026.htm)):
+- Báo cáo sự cố lộ dữ liệu trong 72 giờ.
+- Đáp ứng yêu cầu xem, sửa, xóa dữ liệu.
+- Mức phạt có thể tới 5% doanh thu năm trước.
+
+## 2. Google Play
+| Yêu cầu | Việc cần làm | Nguồn |
+|---|---|---|
+| Xóa tài khoản | Lối xóa trong app **và** trang web xóa riêng; xóa cả dữ liệu ở bên cung cấp dịch vụ | [Google](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) |
+| Data safety | Khai mọi dữ liệu thu thập, kể cả SDK; kèm link xóa | Như trên |
+| Target API | Android 16 (API 36) cho app mới/cập nhật từ 31/08/2026 | [Android](https://developer.android.com/google/play/requirements/target-sdk) |
+| Thử kín cho tài khoản cá nhân | 12 người × 14 ngày liên tục | [Google](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) |
+| Xếp hạng IARC | Điền bảng câu hỏi trong Play Console | Play Console |
+| Chính sách gia đình | Tránh bằng cách chọn đối tượng 13+ | Play Console |
+
+## 3. Tài liệu pháp lý cần viết
+### 3.1 Chính sách quyền riêng tư (đề cương)
+1. Ai là bên kiểm soát dữ liệu, liên hệ.
+2. Dữ liệu thu thập: định danh tài khoản (UID, email/token liên kết), dữ liệu gameplay, dữ liệu thiết bị và hiệu năng (D21 §9), dữ liệu hồ sơ `vn` (họ tên, ngày sinh, số điện thoại).
+3. Mục đích: vận hành game, chống gian lận, cải thiện game, tuân thủ luật.
+4. Lưu ở đâu: Supabase (khu vực), dữ liệu người chơi Việt Nam tại Việt Nam.
+5. Thời gian lưu: theo D23.38 (receipt 30 ngày, chat 30 ngày, log thô 14 ngày; ledger theo yêu cầu kiểm toán).
+6. Chia sẻ với bên thứ ba: nhà cung cấp hạ tầng, analytics, crash; không bán dữ liệu.
+7. Quyền của người chơi: xem, sửa, xóa, rút đồng ý; cách thực hiện.
+8. Trẻ em: độ tuổi tối thiểu, đồng ý của phụ huynh.
+9. Thay đổi chính sách và ngày hiệu lực.
+
+### 3.2 Điều khoản sử dụng (đề cương)
+1. Chấp nhận điều khoản, độ tuổi.
+2. Tài khoản: một người một tài khoản chính, bảo mật, liên kết.
+3. Tài sản ảo: người chơi có quyền sử dụng, không sở hữu; không có giá trị tiền mặt; không mua bán ngoài game.
+4. Hành vi bị cấm: gian lận, bot, khai thác lỗi, mua bán tài khoản, quấy rối ([chống gian lận](../03-Tech/ANTI_CHEAT.md)).
+5. Xử lý vi phạm và khiếu nại.
+6. Mua hàng và hoàn tiền (khi có).
+7. Thay đổi, ngừng dịch vụ (báo trước tối thiểu 30 ngày).
+8. Giới hạn trách nhiệm, luật áp dụng, giải quyết tranh chấp.
+
+## 4. Doanh nghiệp và thuế
+- Lập công ty TNHH (đề xuất) có ngành nghề phần mềm và trò chơi điện tử trên mạng.
+- Cần kế toán cho thuế giá trị gia tăng, thuế thu nhập doanh nghiệp, và khoản thuế Google khấu trừ/kê khai thay. Chưa nghiên cứu sâu; hỏi kế toán.
+- Hợp đồng chuyển giao quyền tác giả với mọi freelancer; sổ giấy phép asset và font.
+- Nhãn hiệu "Dravio": nộp ở nhóm 9 và 41; xử lý khoảng 12–18 tháng, hiệu lực 10 năm ([Luật Việt An](https://luatvietan.vn/thoi-han-xu-ly-don-dang-ky-nhan-hieu.html)).
+
+## 5. Danh sách việc
+- [ ] Chọn thị trường đầu tiên ([kế hoạch phát hành](LAUNCH_PLAN.md)).
+- [ ] Hỏi luật sư: bản đầu là G1 hay G2; yêu cầu máy chủ trong nước.
+- [ ] Nộp đơn nhãn hiệu.
+- [ ] Viết chính sách quyền riêng tư và điều khoản theo đề cương.
+- [ ] Thêm lối xóa tài khoản trong app và trang web xóa (D01, D23).
+- [ ] Thiết kế tách dữ liệu định danh hồ sơ `vn` (D23).
+- [ ] Thêm giới hạn giờ chơi dưới 18 và nhãn tuổi vào hồ sơ `vn` (D21, D23).

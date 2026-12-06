@@ -2,8 +2,8 @@
 
 | Tài liệu | Trạng thái |
 |---|---|
+| [Cốt truyện và thế giới](LORE.md) (bối cảnh, 6 dòng cổ, NPC, giọng văn, đặt tên) | Đề xuất, cần duyệt |
+| [Art bible](ART_BIBLE.md) (hình khối theo họ, màu nguyên tố, UI, ngân sách asset) | Đề xuất, cần duyệt bằng concept art |
 | [D22 Âm thanh](D22-Audio.md) | Hoàn thành theo ủy quyền |
-| Cốt truyện và thế giới (bối cảnh, NPC, 6 dòng cổ, giọng văn, đặt tên) | Chưa có |
-| Art bible (bảng màu, hình khối, rồng theo nguyên tố, phong cách UI) | Chưa có |
 
-Định hướng hình ảnh hiện có: [MASTER_GDD.md §5](../MASTER_GDD.md). Thông số asset máy đọc: [art_assets.json](../../../GameData/GCD-1.0/art_assets.json), [audio_vfx.json](../../../GameData/GCD-1.0/audio_vfx.json).
+Thông số asset máy đọc: [art_assets.json](../../../GameData/GCD-1.0/art_assets.json), [audio_vfx.json](../../../GameData/GCD-1.0/audio_vfx.json).
