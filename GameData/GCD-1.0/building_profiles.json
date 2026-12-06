@@ -1,0 +1,1201 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+ "data": [
+  {
+   "id": "BLD_001",
+   "role_vi": "Trung tâm đảo",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     5,
+     5
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed"
+   ],
+   "interaction": {
+    "primary": "inspect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading"
+    ]
+   },
+   "audio_key": "building/BLD_001/action",
+   "feature": "P1",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_002",
+   "role_vi": "Điểm nghỉ thợ",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     2,
+     2
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed"
+   ],
+   "interaction": {
+    "primary": "inspect",
+    "secondary": [
+     "details",
+     "move"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading"
+    ]
+   },
+   "audio_key": "building/BLD_002/action",
+   "feature": "P1",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_003",
+   "role_vi": "Ấp và quản lý trứng",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed"
+   ],
+   "interaction": {
+    "primary": "hatch",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading"
+    ]
+   },
+   "audio_key": "building/BLD_003/action",
+   "feature": "P1",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_004",
+   "role_vi": "Trồng thức ăn",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed",
+    "production",
+    "collect",
+    "buffer_full"
+   ],
+   "interaction": {
+    "primary": "collect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading",
+     "producing",
+     "buffer_full"
+    ]
+   },
+   "audio_key": "building/BLD_004/action",
+   "feature": "P1",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_005",
+   "role_vi": "Xẻ gỗ",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed",
+    "production",
+    "collect",
+    "buffer_full"
+   ],
+   "interaction": {
+    "primary": "collect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading",
+     "producing",
+     "buffer_full"
+    ]
+   },
+   "audio_key": "building/BLD_005/action",
+   "feature": "P1",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_006",
+   "role_vi": "Khai đá",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed",
+    "production",
+    "collect",
+    "buffer_full"
+   ],
+   "interaction": {
+    "primary": "collect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading",
+     "producing",
+     "buffer_full"
+    ]
+   },
+   "audio_key": "building/BLD_006/action",
+   "feature": "P1",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_007",
+   "role_vi": "Đào vàng",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed",
+    "production",
+    "collect",
+    "buffer_full"
+   ],
+   "interaction": {
+    "primary": "collect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading",
+     "producing",
+     "buffer_full"
+    ]
+   },
+   "audio_key": "building/BLD_007/action",
+   "feature": "P1",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_008",
+   "role_vi": "Bảo vệ tài nguyên",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed"
+   ],
+   "interaction": {
+    "primary": "inspect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading"
+    ]
+   },
+   "audio_key": "building/BLD_008/action",
+   "feature": "P1",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_009",
+   "role_vi": "Nghiên cứu",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed"
+   ],
+   "interaction": {
+    "primary": "inspect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading"
+    ]
+   },
+   "audio_key": "building/BLD_009/action",
+   "feature": "P2",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_010",
+   "role_vi": "Khai tinh thể",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed",
+    "production",
+    "collect",
+    "buffer_full"
+   ],
+   "interaction": {
+    "primary": "collect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading",
+     "producing",
+     "buffer_full"
+    ]
+   },
+   "audio_key": "building/BLD_010/action",
+   "feature": "P1",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_011",
+   "role_vi": "Bảo vệ tinh thể",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     2,
+     2
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed"
+   ],
+   "interaction": {
+    "primary": "inspect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading"
+    ]
+   },
+   "audio_key": "building/BLD_011/action",
+   "feature": "P1",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_012",
+   "role_vi": "Canh gác",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     2,
+     2
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed"
+   ],
+   "interaction": {
+    "primary": "inspect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading"
+    ]
+   },
+   "audio_key": "building/BLD_012/action",
+   "feature": "P3",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_013",
+   "role_vi": "Phòng thủ hộ vệ",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed"
+   ],
+   "interaction": {
+    "primary": "inspect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading"
+    ]
+   },
+   "audio_key": "building/BLD_013/action",
+   "feature": "P3",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_014",
+   "role_vi": "Hỗ trợ phòng thủ",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed"
+   ],
+   "interaction": {
+    "primary": "inspect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading"
+    ]
+   },
+   "audio_key": "building/BLD_014/action",
+   "feature": "P3",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_015",
+   "role_vi": "Xuất phát đoàn",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed"
+   ],
+   "interaction": {
+    "primary": "inspect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading"
+    ]
+   },
+   "audio_key": "building/BLD_015/action",
+   "feature": "P2",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_016",
+   "role_vi": "Giao thương",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed"
+   ],
+   "interaction": {
+    "primary": "inspect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading"
+    ]
+   },
+   "audio_key": "building/BLD_016/action",
+   "feature": "P3",
+   "source": "GDD footprint + authored art/interaction proposal"
+  },
+  {
+   "id": "BLD_017",
+   "role_vi": "Quản lý liên minh",
+   "front_side": "south",
+   "placement": {
+    "footprint": [
+     3,
+     3
+    ],
+    "rotation_deg": [
+     0,
+     90,
+     180,
+     270
+    ],
+    "must_fit_free_grid": true,
+    "water_cells_allowed": false,
+    "road_required": false
+   },
+   "visual_milestones": [
+    {
+     "level": 1,
+     "stage": 1,
+     "visual_change": "khung gỗ đơn giản"
+    },
+    {
+     "level": 5,
+     "stage": 2,
+     "visual_change": "gia cố đá"
+    },
+    {
+     "level": 10,
+     "stage": 3,
+     "visual_change": "mái và viền kim loại"
+    },
+    {
+     "level": 18,
+     "stage": 4,
+     "visual_change": "trang trí tinh thể"
+    },
+    {
+     "level": 25,
+     "stage": 5,
+     "visual_change": "hình thái hoàn thiện"
+    }
+   ],
+   "animations": [
+    "idle",
+    "construction",
+    "upgrade",
+    "completed"
+   ],
+   "interaction": {
+    "primary": "inspect",
+    "secondary": [
+     "details",
+     "move",
+     "upgrade"
+    ],
+    "locked_reason_required": true,
+    "building_state": [
+     "idle",
+     "under_construction",
+     "upgrading"
+    ]
+   },
+   "audio_key": "building/BLD_017/action",
+   "feature": "P3",
+   "source": "GDD footprint + authored art/interaction proposal"
+  }
+ ]
+}

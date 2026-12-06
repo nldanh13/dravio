@@ -1,0 +1,265 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+ "data": [
+  {
+   "id": "NOT_OWNED",
+   "message_vi": "Không tìm thấy nội dung thuộc tài khoản.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "ITEM_MISSING",
+   "message_vi": "Không đủ vật phẩm.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "BUSY",
+   "message_vi": "Đang có công việc khác.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "DRAGON_BUSY",
+   "message_vi": "Rồng đang bận.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "INSUFFICIENT_FOOD",
+   "message_vi": "Không đủ thức ăn khả dụng.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "INSUFFICIENT",
+   "message_vi": "Không đủ tài nguyên.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "INVALID_QUANTITY",
+   "message_vi": "Số lượng không hợp lệ.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "PREVIEW_EXPIRED",
+   "message_vi": "Thông tin đã thay đổi, hãy xem lại.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_preview"
+  },
+  {
+   "id": "DRAGON_CAP_FULL",
+   "message_vi": "Đàn rồng đã đầy.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "HATCH_SLOT_FULL",
+   "message_vi": "Không còn ô ấp.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "NOT_READY",
+   "message_vi": "Chưa đủ điều kiện.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "ALREADY_CLAIMED",
+   "message_vi": "Đã nhận phần thưởng.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "PAIR_INVALID",
+   "message_vi": "Cặp bố mẹ không hợp lệ.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "AGE_LOCKED",
+   "message_vi": "Rồng chưa trưởng thành.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "KINSHIP_BLOCKED",
+   "message_vi": "Cặp này có quan hệ huyết thống gần.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "BIOLOGY_LOW",
+   "message_vi": "Rồng cần nghỉ ngơi hoặc chăm sóc.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "EGG_CAP_FULL",
+   "message_vi": "Kho trứng đã đầy.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "REQ_MISSING",
+   "message_vi": "Chưa đạt điều kiện.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "NO_EVOLUTION_ATTEMPT",
+   "message_vi": "Không còn lượt tiến hóa.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "FEATURE_LOCKED",
+   "message_vi": "Tính năng chưa mở.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "HQ_LOCKED",
+   "message_vi": "Cần nâng cấp nhà chính.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "CELL_OCCUPIED",
+   "message_vi": "Vị trí không hợp lệ hoặc đã có vật thể.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "NO_BUILDER",
+   "message_vi": "Không có thợ rảnh.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "LEVEL_INVALID",
+   "message_vi": "Cấp đích không hợp lệ.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "NOT_PRODUCER",
+   "message_vi": "Công trình không sản xuất tài nguyên.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "JOB_FINISHED",
+   "message_vi": "Công việc đã hoàn tất.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "ALREADY_LEARNED",
+   "message_vi": "Rồng đã học kỹ năng này.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "SKILL_CAP",
+   "message_vi": "Đã đạt giới hạn học.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "SKILL_NOT_LEARNED",
+   "message_vi": "Rồng chưa học kỹ năng.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "SLOT_CAP",
+   "message_vi": "Không đủ ô kỹ năng.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "DUPLICATE_SKILL",
+   "message_vi": "Kỹ năng bị trùng.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "TARGET_INVALID",
+   "message_vi": "Không thể sử dụng với mục tiêu này.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "STAGE_LOCKED",
+   "message_vi": "Màn chưa mở.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "LINEUP_INVALID",
+   "message_vi": "Đội hình không hợp lệ.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "DRAGON_INELIGIBLE",
+   "message_vi": "Có rồng chưa đủ điều kiện tham chiến.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "TACTICS_INVALID",
+   "message_vi": "Chiến thuật không hợp lệ.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "VERSION_MISMATCH",
+   "message_vi": "Dữ liệu đã cập nhật; hãy đồng bộ lại.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "SLOT_BUSY",
+   "message_vi": "Ô đang hoạt động.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "QUEUE_FULL",
+   "message_vi": "Hàng chờ đã đầy.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "PREREQ_MISSING",
+   "message_vi": "Thiếu công nghệ tiên quyết.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "SESSION_REPLACED",
+   "message_vi": "Tài khoản đang được sử dụng ở thiết bị khác.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "return_login"
+  },
+  {
+   "id": "OFFLINE",
+   "message_vi": "Mất kết nối. Thử lại khi có mạng.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "retry_same_request"
+  },
+  {
+   "id": "REQUEST_CONFLICT",
+   "message_vi": "Yêu cầu trùng mã nhưng khác nội dung.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  }
+ ]
+}

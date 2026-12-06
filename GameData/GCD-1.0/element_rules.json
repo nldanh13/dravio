@@ -1,0 +1,105 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+ "data": {
+  "source": "D09-Detail,DIR.06",
+  "max_elements": 3,
+  "neutral_damage_fraction": 0.6,
+  "element_damage_fraction": 0.4,
+  "primary_component_min_fraction": 0.5,
+  "max_secondary_active_per_hit": 1,
+  "affinity_budget": [
+   120,
+   140,
+   160,
+   180,
+   200,
+   220,
+   240
+  ],
+  "mastery_level_max": 10,
+  "mastery_exp_to_level": [
+   100,
+   400,
+   900,
+   1600,
+   2500,
+   3600,
+   4900,
+   6400,
+   8100,
+   10000
+  ],
+  "mastery_bonus_percent": [
+   0,
+   2,
+   4,
+   6,
+   8,
+   10,
+   12,
+   14,
+   16,
+   18,
+   20
+  ],
+  "primary_resist_pct": 15,
+  "secondary_resist_pct": 10,
+  "resist_cap_pct": 60,
+  "penetration_cap_pct": 20,
+  "team_synergy_pct": {
+   "2": 3,
+   "3": 5,
+   "4": 6,
+   "5": 6
+  },
+  "reactions": [
+   {
+    "id": "REA_001",
+    "element": "lightning",
+    "target_status": "STS_005",
+    "effect": "element_component_multiplier",
+    "value": 1.3
+   },
+   {
+    "id": "REA_002",
+    "element": "ice",
+    "target_status": "STS_005",
+    "effect": "freeze",
+    "duration_seconds": 1,
+    "consume_status": true
+   },
+   {
+    "id": "REA_003",
+    "element": "wind",
+    "target_status": "STS_001",
+    "effect": "spread_burn",
+    "max_targets": 1
+   },
+   {
+    "id": "REA_004",
+    "element": "water",
+    "target_status": "STS_003",
+    "effect": "extend_status",
+    "seconds": 2
+   },
+   {
+    "id": "REA_005",
+    "element": "light",
+    "target_status": "STS_009",
+    "effect": "element_component_multiplier",
+    "value": 1.2,
+    "consume_status": true
+   },
+   {
+    "id": "REA_006",
+    "element": "dark",
+    "target_status": "STS_008",
+    "effect": "element_component_multiplier",
+    "value": 1.2,
+    "consume_status": true
+   }
+  ]
+ }
+}

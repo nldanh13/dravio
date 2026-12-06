@@ -18,8 +18,8 @@ Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`.
 | C10 | Từng cấp | [hq_levels](../../GameData/GCD-1.0/hq_levels.json), [building_levels](../../GameData/GCD-1.0/building_levels.json) | 25 / 376 |
 | C11 | Chuyên môn | [specializations](../../GameData/GCD-1.0/specializations.json) | 16 |
 | C12 | Tài nguyên | [resources](../../GameData/GCD-1.0/resources.json) | 6 |
-| C13 | Vật phẩm | [items](../../GameData/GCD-1.0/items.json) | 87 |
-| C14 | Trang bị | [equipment](../../GameData/GCD-1.0/equipment.json) | 40 |
+| C13 | Vật phẩm | [items](../../GameData/GCD-1.0/items.json) | 88 |
+| C14 | Trang bị | [equipment](../../GameData/GCD-1.0/equipment.json) | 49 |
 | C15 | Chế tạo | [recipes](../../GameData/GCD-1.0/recipes.json) | 41 |
 | C16 | Nghiên cứu | [research](../../GameData/GCD-1.0/research.json) | 49 |
 | C17 | Hiệu ứng chiến đấu | [statuses](../../GameData/GCD-1.0/statuses.json), [combat_rules](../../GameData/GCD-1.0/combat_rules.json) | 9 / config |
@@ -28,17 +28,17 @@ Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`.
 | C20 | PvE | [pve_stages](../../GameData/GCD-1.0/pve_stages.json) | 20 |
 | C21 | Địa điểm | [world_locations](../../GameData/GCD-1.0/world_locations.json) | 20 |
 | C22 | Tân thủ | [tutorial_steps](../../GameData/GCD-1.0/tutorial_steps.json) | 21 |
-| C23 | Nhiệm vụ | [quests](../../GameData/GCD-1.0/quests.json), [reward_tables](../../GameData/GCD-1.0/reward_tables.json) | 100 / 16 |
+| C23 | Nhiệm vụ | [quests](../../GameData/GCD-1.0/quests.json), [reward_tables](../../GameData/GCD-1.0/reward_tables.json) | 100 / 17 |
 | C24 | Thành tựu | [achievements](../../GameData/GCD-1.0/achievements.json) | 50 |
-| C25 | Phần thưởng | [reward_tables](../../GameData/GCD-1.0/reward_tables.json), [pve_stages](../../GameData/GCD-1.0/pve_stages.json) | 16 / 20 |
+| C25 | Phần thưởng | [reward_tables](../../GameData/GCD-1.0/reward_tables.json), [pve_stages](../../GameData/GCD-1.0/pve_stages.json) | 17 / 20 |
 | C26 | Trang trí | [decorations](../../GameData/GCD-1.0/decorations.json) | 30 |
 | C27 | Giao diện | [ui_screens](../../GameData/GCD-1.0/ui_screens.json) | 13 |
 | C28 | Asset 3D | [art_assets](../../GameData/GCD-1.0/art_assets.json) | 312 |
 | C29 | Animation VFX SFX | [audio_vfx](../../GameData/GCD-1.0/audio_vfx.json) | 24 |
 | C30 | Cân bằng | [validation](../../GameData/GCD-1.0/validation.json), [progression_rules](../../GameData/GCD-1.0/progression_rules.json) | config / config |
-| C31 | Thông số UX/UI | [ux_specs](../../GameData/GCD-1.0/ux_specs.json) | 47 thông số / 8 ngân sách chạm |
-| C32 | Ngân sách hiệu năng | [perf_budgets](../../GameData/GCD-1.0/perf_budgets.json) | 3 hạng máy / 3 hồ sơ mạng / 6 sự kiện telemetry |
-| C33 | Phép đo | [measurements](../../GameData/GCD-1.0/measurements.json) | 31 (M-01–M-22, M-30–M-38) |
+| C31 | Thông số UX/UI | [ux_specs](../../GameData/GCD-1.0/ux_specs.json) | config |
+| C32 | Ngân sách hiệu năng | [perf_budgets](../../GameData/GCD-1.0/perf_budgets.json) | config |
+| C33 | Phép đo | [measurements](../../GameData/GCD-1.0/measurements.json) | config |
 
 ## Đọc trước khi triển khai
 
@@ -64,3 +64,7 @@ Ngày 2026-12-06. Nguồn GDD commit `7e3bd426f2507032a70ffdb39cd5e7cc8881804e`.
 ## Vòng bổ sung độ đầy đủ 1.1
 
 Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong GameData. Thông số mới vẫn là baseline, không dùng production.
+
+## Vòng 1.2
+
+[DETAIL-1.2](DETAIL-1.2.md) — thêm hồ sơ rồng, hình thái, item, gear, công trình, XP, effect spec; [GSD](../GSD-1.0/README.md) và [GBD](../GBD-1.0/README.md) là đặc tả/kiểm chứng ứng viên, không cấu hình production.

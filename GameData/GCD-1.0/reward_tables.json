@@ -471,6 +471,23 @@
    ],
    "claim_once_per_milestone": true,
    "proposal": true
+  },
+  {
+   "id": "WEEKLY_ENHANCE",
+   "feature": "P1",
+   "reset": "UTC Monday",
+   "trigger": "daily_complete",
+   "threshold": 3,
+   "reward": {
+    "items": [
+     {
+      "id": "ITM_088",
+      "qty": 8
+     }
+    ]
+   },
+   "claim_once_per_reset": true,
+   "proposal": true
   }
  ]
 }

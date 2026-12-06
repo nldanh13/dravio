@@ -8,7 +8,7 @@
    "name_vi": "Nanh Gỗ I",
    "slot": "attack",
    "rarity": "Common",
-   "min_dragon_level": 1,
+   "min_dragon_level": 5,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -18,9 +18,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 3,
+   "base_value": 8,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -45,18 +44,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_002",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 0,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_002",
    "name_vi": "Giáp Đá I",
    "slot": "defense",
    "rarity": "Common",
-   "min_dragon_level": 1,
+   "min_dragon_level": 15,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -66,9 +191,8 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 3,
+   "base_value": 6,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -93,18 +217,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_003",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 0,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_003",
    "name_vi": "Bùa Đồng I",
    "slot": "support",
    "rarity": "Common",
-   "min_dragon_level": 1,
+   "min_dragon_level": 25,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -113,10 +363,9 @@
     "FAM_005",
     "FAM_006"
    ],
-   "stat": "hp",
-   "base_value": 20,
+   "stat": "speed",
+   "base_value": 1,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -141,18 +390,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_004",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 0,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_004",
    "name_vi": "Nanh Bạc I",
    "slot": "attack",
    "rarity": "Common",
-   "min_dragon_level": 1,
+   "min_dragon_level": 5,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -162,9 +537,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 3,
+   "base_value": 8,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -189,18 +563,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_005",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 0,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_005",
    "name_vi": "Giáp Tinh thể I",
    "slot": "defense",
    "rarity": "Common",
-   "min_dragon_level": 1,
+   "min_dragon_level": 15,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -210,9 +710,8 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 3,
+   "base_value": 6,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -237,18 +736,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_006",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 0,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_006",
    "name_vi": "Bùa Cổ I",
    "slot": "support",
    "rarity": "Common",
-   "min_dragon_level": 1,
+   "min_dragon_level": 25,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -257,10 +882,9 @@
     "FAM_005",
     "FAM_006"
    ],
-   "stat": "hp",
-   "base_value": 20,
+   "stat": "speed",
+   "base_value": 1,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -285,18 +909,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_007",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 0,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_007",
    "name_vi": "Nanh Mây I",
    "slot": "attack",
    "rarity": "Common",
-   "min_dragon_level": 1,
+   "min_dragon_level": 5,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -306,9 +1056,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 3,
+   "base_value": 8,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -333,18 +1082,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_008",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 0,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_008",
    "name_vi": "Giáp Sóng I",
    "slot": "defense",
    "rarity": "Common",
-   "min_dragon_level": 1,
+   "min_dragon_level": 15,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -354,9 +1229,8 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 3,
+   "base_value": 6,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -381,18 +1255,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_009",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 0,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_009",
    "name_vi": "Bùa Lá I",
    "slot": "support",
    "rarity": "Common",
-   "min_dragon_level": 1,
+   "min_dragon_level": 25,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -401,10 +1401,9 @@
     "FAM_005",
     "FAM_006"
    ],
-   "stat": "hp",
-   "base_value": 20,
+   "stat": "speed",
+   "base_value": 1,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -429,18 +1428,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_010",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 0,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_010",
    "name_vi": "Nanh Sương I",
    "slot": "attack",
    "rarity": "Common",
-   "min_dragon_level": 1,
+   "min_dragon_level": 5,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -450,9 +1575,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 3,
+   "base_value": 8,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -477,18 +1601,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P1",
    "recipe_id": "REC_011",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 0,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_011",
    "name_vi": "Giáp Gỗ II",
    "slot": "defense",
    "rarity": "Uncommon",
-   "min_dragon_level": 10,
+   "min_dragon_level": 15,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -498,9 +1748,8 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 5,
+   "base_value": 9,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -525,18 +1774,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_012",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_012",
    "name_vi": "Bùa Đá II",
    "slot": "support",
    "rarity": "Uncommon",
-   "min_dragon_level": 10,
+   "min_dragon_level": 25,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -545,10 +1920,9 @@
     "FAM_005",
     "FAM_006"
    ],
-   "stat": "hp",
-   "base_value": 30,
+   "stat": "speed",
+   "base_value": 1,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -573,11 +1947,137 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_013",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_013",
@@ -594,9 +2094,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 5,
+   "base_value": 11,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -621,18 +2120,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_014",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_014",
    "name_vi": "Giáp Bạc II",
    "slot": "defense",
    "rarity": "Uncommon",
-   "min_dragon_level": 10,
+   "min_dragon_level": 15,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -642,9 +2267,8 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 5,
+   "base_value": 9,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -669,18 +2293,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_015",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_015",
    "name_vi": "Bùa Tinh thể II",
    "slot": "support",
    "rarity": "Uncommon",
-   "min_dragon_level": 10,
+   "min_dragon_level": 25,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -689,10 +2439,9 @@
     "FAM_005",
     "FAM_006"
    ],
-   "stat": "hp",
-   "base_value": 30,
+   "stat": "speed",
+   "base_value": 1,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -717,11 +2466,137 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_016",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_016",
@@ -738,9 +2613,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 5,
+   "base_value": 11,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -765,18 +2639,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_017",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_017",
    "name_vi": "Giáp Mây II",
    "slot": "defense",
    "rarity": "Uncommon",
-   "min_dragon_level": 10,
+   "min_dragon_level": 15,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -786,9 +2786,8 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 5,
+   "base_value": 9,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -813,18 +2812,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_018",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_018",
    "name_vi": "Bùa Sóng II",
    "slot": "support",
    "rarity": "Uncommon",
-   "min_dragon_level": 10,
+   "min_dragon_level": 25,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -833,10 +2958,9 @@
     "FAM_005",
     "FAM_006"
    ],
-   "stat": "hp",
-   "base_value": 30,
+   "stat": "speed",
+   "base_value": 1,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -861,11 +2985,137 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_019",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_019",
@@ -882,9 +3132,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 5,
+   "base_value": 11,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -909,18 +3158,144 @@
     2,
     3
    ],
-   "socket_count": 1,
+   "socket_count": 0,
    "feature": "P2",
    "recipe_id": "REC_020",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_020",
    "name_vi": "Giáp Sương II",
    "slot": "defense",
    "rarity": "Uncommon",
-   "min_dragon_level": 10,
+   "min_dragon_level": 15,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -930,9 +3305,181 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 5,
+   "base_value": 9,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 0,
+   "feature": "P2",
+   "recipe_id": "REC_021",
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
+  },
+  {
+   "id": "GEA_021",
+   "name_vi": "Bùa Gỗ III",
+   "slot": "support",
+   "rarity": "Rare",
+   "min_dragon_level": 25,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "speed",
+   "base_value": 2,
+   "max_enhance": 10,
    "enhance_success_percent": [
     100,
     100,
@@ -959,57 +3506,135 @@
    ],
    "socket_count": 1,
    "feature": "P2",
-   "recipe_id": "REC_021",
-   "visible_on_3d": false,
-   "unique_instance": true
-  },
-  {
-   "id": "GEA_021",
-   "name_vi": "Bùa Gỗ III",
-   "slot": "support",
-   "rarity": "Rare",
-   "min_dragon_level": 20,
-   "compatible_family_ids": [
-    "FAM_001",
-    "FAM_002",
-    "FAM_003",
-    "FAM_004",
-    "FAM_005",
-    "FAM_006"
-   ],
-   "stat": "hp",
-   "base_value": 40,
-   "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
-   "enhance_success_percent": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    90,
-    80,
-    70,
-    60,
-    50
-   ],
-   "max_failures": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3
-   ],
-   "socket_count": 2,
-   "feature": "P2",
    "recipe_id": "REC_022",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_022",
@@ -1026,9 +3651,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 7,
+   "base_value": 15,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1053,11 +3677,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_023",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_023",
@@ -1074,9 +3824,8 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 7,
+   "base_value": 12,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1101,18 +3850,144 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_024",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_024",
    "name_vi": "Bùa Bạc III",
    "slot": "support",
    "rarity": "Rare",
-   "min_dragon_level": 20,
+   "min_dragon_level": 25,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -1121,10 +3996,9 @@
     "FAM_005",
     "FAM_006"
    ],
-   "stat": "hp",
-   "base_value": 40,
+   "stat": "speed",
+   "base_value": 2,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1149,11 +4023,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_025",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_025",
@@ -1170,9 +4170,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 7,
+   "base_value": 15,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1197,11 +4196,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_026",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_026",
@@ -1218,9 +4343,8 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 7,
+   "base_value": 12,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1245,18 +4369,144 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_027",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_027",
    "name_vi": "Bùa Mây III",
    "slot": "support",
    "rarity": "Rare",
-   "min_dragon_level": 20,
+   "min_dragon_level": 25,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -1265,10 +4515,9 @@
     "FAM_005",
     "FAM_006"
    ],
-   "stat": "hp",
-   "base_value": 40,
+   "stat": "speed",
+   "base_value": 2,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1293,11 +4542,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_028",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_028",
@@ -1314,9 +4689,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 7,
+   "base_value": 15,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1341,11 +4715,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_029",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_029",
@@ -1362,9 +4862,8 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 7,
+   "base_value": 12,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1389,18 +4888,144 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_030",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_030",
    "name_vi": "Bùa Sương III",
    "slot": "support",
    "rarity": "Rare",
-   "min_dragon_level": 20,
+   "min_dragon_level": 25,
    "compatible_family_ids": [
     "FAM_001",
     "FAM_002",
@@ -1409,10 +5034,9 @@
     "FAM_005",
     "FAM_006"
    ],
-   "stat": "hp",
-   "base_value": 40,
+   "stat": "speed",
+   "base_value": 2,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1437,11 +5061,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_031",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 1,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_031",
@@ -1458,9 +5208,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 9,
+   "base_value": 20,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1485,11 +5234,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_032",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_032",
@@ -1506,9 +5381,8 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 9,
+   "base_value": 16,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1533,11 +5407,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_033",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_033",
@@ -1553,10 +5553,9 @@
     "FAM_005",
     "FAM_006"
    ],
-   "stat": "hp",
-   "base_value": 50,
+   "stat": "speed",
+   "base_value": 2,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1581,11 +5580,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_034",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_034",
@@ -1602,9 +5727,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 9,
+   "base_value": 20,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1629,11 +5753,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_035",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_035",
@@ -1650,9 +5900,8 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 9,
+   "base_value": 16,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1677,11 +5926,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_036",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_036",
@@ -1697,10 +6072,9 @@
     "FAM_005",
     "FAM_006"
    ],
-   "stat": "hp",
-   "base_value": 50,
+   "stat": "speed",
+   "base_value": 2,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1725,11 +6099,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_037",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_037",
@@ -1746,9 +6246,8 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 9,
+   "base_value": 20,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1773,11 +6272,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_038",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_038",
@@ -1794,9 +6419,8 @@
     "FAM_006"
    ],
    "stat": "def",
-   "base_value": 9,
+   "base_value": 16,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1821,11 +6445,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_039",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_039",
@@ -1841,10 +6591,9 @@
     "FAM_005",
     "FAM_006"
    ],
-   "stat": "hp",
-   "base_value": 50,
+   "stat": "speed",
+   "base_value": 2,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
    "enhance_success_percent": [
     100,
     100,
@@ -1869,11 +6618,137 @@
     2,
     3
    ],
-   "socket_count": 2,
+   "socket_count": 1,
    "feature": "P2",
    "recipe_id": "REC_040",
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
   },
   {
    "id": "GEA_040",
@@ -1890,9 +6765,181 @@
     "FAM_006"
    ],
    "stat": "atk",
-   "base_value": 9,
+   "base_value": 20,
    "max_enhance": 10,
-   "enhance_multiplier_per_level": 0.08,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 1,
+   "feature": "P2",
+   "recipe_id": "REC_041",
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05-Detail atk and slot; defense/support/substat values proposal",
+   "durability": null
+  },
+  {
+   "id": "GEA_041",
+   "name_vi": "Nanh Cổ đại",
+   "slot": "attack",
+   "rarity": "Legendary",
+   "min_dragon_level": 40,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "atk",
+   "base_value": 26,
+   "max_enhance": 10,
    "enhance_success_percent": [
     100,
     100,
@@ -1919,9 +6966,1528 @@
    ],
    "socket_count": 2,
    "feature": "P2",
-   "recipe_id": "REC_041",
+   "recipe_id": null,
    "visible_on_3d": false,
-   "unique_instance": true
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_042",
+   "name_vi": "Giáp Cổ đại",
+   "slot": "defense",
+   "rarity": "Legendary",
+   "min_dragon_level": 40,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "def",
+   "base_value": 21,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 2,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_043",
+   "name_vi": "Bùa Cổ đại",
+   "slot": "support",
+   "rarity": "Legendary",
+   "min_dragon_level": 40,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "speed",
+   "base_value": 3,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 2,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 2,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_044",
+   "name_vi": "Nanh Thần thoại",
+   "slot": "attack",
+   "rarity": "Mythic",
+   "min_dragon_level": 45,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "atk",
+   "base_value": 33,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 2,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 3,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_045",
+   "name_vi": "Giáp Thần thoại",
+   "slot": "defense",
+   "rarity": "Mythic",
+   "min_dragon_level": 45,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "def",
+   "base_value": 27,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 2,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 3,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_046",
+   "name_vi": "Bùa Thần thoại",
+   "slot": "support",
+   "rarity": "Mythic",
+   "min_dragon_level": 45,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "speed",
+   "base_value": 4,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 2,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 3,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_047",
+   "name_vi": "Nanh Nguyên thủy",
+   "slot": "attack",
+   "rarity": "Primordial",
+   "min_dragon_level": 50,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "atk",
+   "base_value": 41,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 3,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 3,
+   "substat_options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_048",
+   "name_vi": "Giáp Nguyên thủy",
+   "slot": "defense",
+   "rarity": "Primordial",
+   "min_dragon_level": 50,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "def",
+   "base_value": 34,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 3,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 3,
+   "substat_options": [
+    "hp_pct",
+    "def_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
+  },
+  {
+   "id": "GEA_049",
+   "name_vi": "Bùa Nguyên thủy",
+   "slot": "support",
+   "rarity": "Primordial",
+   "min_dragon_level": 50,
+   "compatible_family_ids": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "stat": "speed",
+   "base_value": 5,
+   "max_enhance": 10,
+   "enhance_success_percent": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "max_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "socket_count": 3,
+   "feature": "P2",
+   "recipe_id": null,
+   "visible_on_3d": false,
+   "unique_instance": true,
+   "substat_count": 3,
+   "substat_options": [
+    "speed_pct",
+    "production_pct"
+   ],
+   "substat_value_options_percent": [
+    2,
+    3,
+    4
+   ],
+   "enhance_step_pct": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "enhance_costs": [
+    {
+     "target": 1,
+     "gold_base": 200,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 2,
+     "gold_base": 400,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 3,
+     "gold_base": 600,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 4,
+     "gold_base": 800,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 5,
+     "gold_base": 1000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "target": 6,
+     "gold_base": 1500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "target": 7,
+     "gold_base": 2000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "target": 8,
+     "gold_base": 2500,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 4
+      }
+     ]
+    },
+    {
+     "target": 9,
+     "gold_base": 3000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 5
+      }
+     ]
+    },
+    {
+     "target": 10,
+     "gold_base": 4000,
+     "items": [
+      {
+       "id": "ITM_088",
+       "qty": 6
+      }
+     ]
+    }
+   ],
+   "source": "D05 main attack and rarity progression; defense/support and unlock levels proposed",
+   "durability": null,
+   "acquisition": "rarity_upgrade_only"
   }
  ]
 }

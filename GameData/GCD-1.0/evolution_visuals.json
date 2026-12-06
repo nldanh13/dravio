@@ -1,0 +1,5047 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+ "data": [
+  {
+   "id": "EVO_001",
+   "species_id": "DRG_001",
+   "asset_id": "ART_031",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Mầm cây sống trên đất ẩm",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy dạng lá",
+    "tăng nét góc cạnh của sừng lá non",
+    "vân dọc đuôi chồi"
+   ],
+   "palette": {
+    "base": "#6B9E52",
+    "accent": "#ABC76E"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_002",
+   "species_id": "DRG_001",
+   "asset_id": "ART_032",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Mầm cây sống trên đất ẩm",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy dạng lá",
+    "tăng nét góc cạnh của sừng lá non",
+    "vân dọc đuôi chồi"
+   ],
+   "palette": {
+    "base": "#6B9E52",
+    "accent": "#ABC76E"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_003",
+   "species_id": "DRG_001",
+   "asset_id": "ART_033",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Mầm cây sống trên đất ẩm",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy dạng lá",
+    "tăng nét góc cạnh của sừng lá non",
+    "vân dọc đuôi chồi"
+   ],
+   "palette": {
+    "base": "#6B9E52",
+    "accent": "#ABC76E"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_004",
+   "species_id": "DRG_001",
+   "asset_id": "ART_034",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Mầm cây sống trên đất ẩm",
+   "changes": [
+    "viền mềm cấp 1 trên vảy dạng lá",
+    "họa tiết vòng quanh sừng lá non",
+    "đốm sáng trên đuôi chồi"
+   ],
+   "palette": {
+    "base": "#6B9E52",
+    "accent": "#ABC76E"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_005",
+   "species_id": "DRG_001",
+   "asset_id": "ART_035",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Mầm cây sống trên đất ẩm",
+   "changes": [
+    "viền mềm cấp 2 trên vảy dạng lá",
+    "họa tiết vòng quanh sừng lá non",
+    "đốm sáng trên đuôi chồi"
+   ],
+   "palette": {
+    "base": "#6B9E52",
+    "accent": "#ABC76E"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_006",
+   "species_id": "DRG_001",
+   "asset_id": "ART_036",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Mầm cây sống trên đất ẩm",
+   "changes": [
+    "viền mềm cấp 3 trên vảy dạng lá",
+    "họa tiết vòng quanh sừng lá non",
+    "đốm sáng trên đuôi chồi"
+   ],
+   "palette": {
+    "base": "#6B9E52",
+    "accent": "#ABC76E"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_007",
+   "species_id": "DRG_002",
+   "asset_id": "ART_037",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Ẩn trong thảm rêu ven đá",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy sần",
+    "tăng nét góc cạnh của sừng phủ rêu",
+    "vân dọc đuôi chổi rêu"
+   ],
+   "palette": {
+    "base": "#4B7444",
+    "accent": "#B7C990"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_008",
+   "species_id": "DRG_002",
+   "asset_id": "ART_038",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Ẩn trong thảm rêu ven đá",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy sần",
+    "tăng nét góc cạnh của sừng phủ rêu",
+    "vân dọc đuôi chổi rêu"
+   ],
+   "palette": {
+    "base": "#4B7444",
+    "accent": "#B7C990"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_009",
+   "species_id": "DRG_002",
+   "asset_id": "ART_039",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Ẩn trong thảm rêu ven đá",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy sần",
+    "tăng nét góc cạnh của sừng phủ rêu",
+    "vân dọc đuôi chổi rêu"
+   ],
+   "palette": {
+    "base": "#4B7444",
+    "accent": "#B7C990"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_010",
+   "species_id": "DRG_002",
+   "asset_id": "ART_040",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Ẩn trong thảm rêu ven đá",
+   "changes": [
+    "viền mềm cấp 1 trên vảy sần",
+    "họa tiết vòng quanh sừng phủ rêu",
+    "đốm sáng trên đuôi chổi rêu"
+   ],
+   "palette": {
+    "base": "#4B7444",
+    "accent": "#B7C990"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_011",
+   "species_id": "DRG_002",
+   "asset_id": "ART_041",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Ẩn trong thảm rêu ven đá",
+   "changes": [
+    "viền mềm cấp 2 trên vảy sần",
+    "họa tiết vòng quanh sừng phủ rêu",
+    "đốm sáng trên đuôi chổi rêu"
+   ],
+   "palette": {
+    "base": "#4B7444",
+    "accent": "#B7C990"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_012",
+   "species_id": "DRG_002",
+   "asset_id": "ART_042",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Ẩn trong thảm rêu ven đá",
+   "changes": [
+    "viền mềm cấp 3 trên vảy sần",
+    "họa tiết vòng quanh sừng phủ rêu",
+    "đốm sáng trên đuôi chổi rêu"
+   ],
+   "palette": {
+    "base": "#4B7444",
+    "accent": "#B7C990"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_013",
+   "species_id": "DRG_003",
+   "asset_id": "ART_043",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Sống bên tán dương xỉ",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy phiến dài",
+    "tăng nét góc cạnh của sừng cuộn xoắn",
+    "vân dọc đuôi lá kép"
+   ],
+   "palette": {
+    "base": "#3C8B65",
+    "accent": "#9ED6AE"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_014",
+   "species_id": "DRG_003",
+   "asset_id": "ART_044",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Sống bên tán dương xỉ",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy phiến dài",
+    "tăng nét góc cạnh của sừng cuộn xoắn",
+    "vân dọc đuôi lá kép"
+   ],
+   "palette": {
+    "base": "#3C8B65",
+    "accent": "#9ED6AE"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_015",
+   "species_id": "DRG_003",
+   "asset_id": "ART_045",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Sống bên tán dương xỉ",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy phiến dài",
+    "tăng nét góc cạnh của sừng cuộn xoắn",
+    "vân dọc đuôi lá kép"
+   ],
+   "palette": {
+    "base": "#3C8B65",
+    "accent": "#9ED6AE"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_016",
+   "species_id": "DRG_003",
+   "asset_id": "ART_046",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Sống bên tán dương xỉ",
+   "changes": [
+    "viền mềm cấp 1 trên vảy phiến dài",
+    "họa tiết vòng quanh sừng cuộn xoắn",
+    "đốm sáng trên đuôi lá kép"
+   ],
+   "palette": {
+    "base": "#3C8B65",
+    "accent": "#9ED6AE"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_017",
+   "species_id": "DRG_003",
+   "asset_id": "ART_047",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Sống bên tán dương xỉ",
+   "changes": [
+    "viền mềm cấp 2 trên vảy phiến dài",
+    "họa tiết vòng quanh sừng cuộn xoắn",
+    "đốm sáng trên đuôi lá kép"
+   ],
+   "palette": {
+    "base": "#3C8B65",
+    "accent": "#9ED6AE"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_018",
+   "species_id": "DRG_003",
+   "asset_id": "ART_048",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Sống bên tán dương xỉ",
+   "changes": [
+    "viền mềm cấp 3 trên vảy phiến dài",
+    "họa tiết vòng quanh sừng cuộn xoắn",
+    "đốm sáng trên đuôi lá kép"
+   ],
+   "palette": {
+    "base": "#3C8B65",
+    "accent": "#9ED6AE"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_019",
+   "species_id": "DRG_004",
+   "asset_id": "ART_049",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Nấp dưới tán nấm lớn",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy đốm tròn",
+    "tăng nét góc cạnh của mào nấm",
+    "vân dọc đuôi mập"
+   ],
+   "palette": {
+    "base": "#856B9E",
+    "accent": "#E3B6CC"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_020",
+   "species_id": "DRG_004",
+   "asset_id": "ART_050",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Nấp dưới tán nấm lớn",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy đốm tròn",
+    "tăng nét góc cạnh của mào nấm",
+    "vân dọc đuôi mập"
+   ],
+   "palette": {
+    "base": "#856B9E",
+    "accent": "#E3B6CC"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_021",
+   "species_id": "DRG_004",
+   "asset_id": "ART_051",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Nấp dưới tán nấm lớn",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy đốm tròn",
+    "tăng nét góc cạnh của mào nấm",
+    "vân dọc đuôi mập"
+   ],
+   "palette": {
+    "base": "#856B9E",
+    "accent": "#E3B6CC"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_022",
+   "species_id": "DRG_004",
+   "asset_id": "ART_052",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Nấp dưới tán nấm lớn",
+   "changes": [
+    "viền mềm cấp 1 trên vảy đốm tròn",
+    "họa tiết vòng quanh mào nấm",
+    "đốm sáng trên đuôi mập"
+   ],
+   "palette": {
+    "base": "#856B9E",
+    "accent": "#E3B6CC"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_023",
+   "species_id": "DRG_004",
+   "asset_id": "ART_053",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Nấp dưới tán nấm lớn",
+   "changes": [
+    "viền mềm cấp 2 trên vảy đốm tròn",
+    "họa tiết vòng quanh mào nấm",
+    "đốm sáng trên đuôi mập"
+   ],
+   "palette": {
+    "base": "#856B9E",
+    "accent": "#E3B6CC"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_024",
+   "species_id": "DRG_004",
+   "asset_id": "ART_054",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Nấp dưới tán nấm lớn",
+   "changes": [
+    "viền mềm cấp 3 trên vảy đốm tròn",
+    "họa tiết vòng quanh mào nấm",
+    "đốm sáng trên đuôi mập"
+   ],
+   "palette": {
+    "base": "#856B9E",
+    "accent": "#E3B6CC"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_025",
+   "species_id": "DRG_005",
+   "asset_id": "ART_055",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Canh giữ thân cây cổ",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy vỏ cây",
+    "tăng nét góc cạnh của sừng nhánh gỗ",
+    "vân dọc đuôi rễ"
+   ],
+   "palette": {
+    "base": "#6D6040",
+    "accent": "#7EA65C"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_026",
+   "species_id": "DRG_005",
+   "asset_id": "ART_056",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Canh giữ thân cây cổ",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy vỏ cây",
+    "tăng nét góc cạnh của sừng nhánh gỗ",
+    "vân dọc đuôi rễ"
+   ],
+   "palette": {
+    "base": "#6D6040",
+    "accent": "#7EA65C"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_027",
+   "species_id": "DRG_005",
+   "asset_id": "ART_057",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Canh giữ thân cây cổ",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy vỏ cây",
+    "tăng nét góc cạnh của sừng nhánh gỗ",
+    "vân dọc đuôi rễ"
+   ],
+   "palette": {
+    "base": "#6D6040",
+    "accent": "#7EA65C"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_028",
+   "species_id": "DRG_005",
+   "asset_id": "ART_058",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Canh giữ thân cây cổ",
+   "changes": [
+    "viền mềm cấp 1 trên vảy vỏ cây",
+    "họa tiết vòng quanh sừng nhánh gỗ",
+    "đốm sáng trên đuôi rễ"
+   ],
+   "palette": {
+    "base": "#6D6040",
+    "accent": "#7EA65C"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_029",
+   "species_id": "DRG_005",
+   "asset_id": "ART_059",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Canh giữ thân cây cổ",
+   "changes": [
+    "viền mềm cấp 2 trên vảy vỏ cây",
+    "họa tiết vòng quanh sừng nhánh gỗ",
+    "đốm sáng trên đuôi rễ"
+   ],
+   "palette": {
+    "base": "#6D6040",
+    "accent": "#7EA65C"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_030",
+   "species_id": "DRG_005",
+   "asset_id": "ART_060",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Canh giữ thân cây cổ",
+   "changes": [
+    "viền mềm cấp 3 trên vảy vỏ cây",
+    "họa tiết vòng quanh sừng nhánh gỗ",
+    "đốm sáng trên đuôi rễ"
+   ],
+   "palette": {
+    "base": "#6D6040",
+    "accent": "#7EA65C"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_031",
+   "species_id": "DRG_006",
+   "asset_id": "ART_061",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Sinh ra tại vùng đá ấm",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy đỏ viền đen",
+    "tăng nét góc cạnh của sừng cong về sau",
+    "vân dọc đuôi chóp lửa"
+   ],
+   "palette": {
+    "base": "#C84E38",
+    "accent": "#F8B060"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_032",
+   "species_id": "DRG_006",
+   "asset_id": "ART_062",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Sinh ra tại vùng đá ấm",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy đỏ viền đen",
+    "tăng nét góc cạnh của sừng cong về sau",
+    "vân dọc đuôi chóp lửa"
+   ],
+   "palette": {
+    "base": "#C84E38",
+    "accent": "#F8B060"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_033",
+   "species_id": "DRG_006",
+   "asset_id": "ART_063",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Sinh ra tại vùng đá ấm",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy đỏ viền đen",
+    "tăng nét góc cạnh của sừng cong về sau",
+    "vân dọc đuôi chóp lửa"
+   ],
+   "palette": {
+    "base": "#C84E38",
+    "accent": "#F8B060"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_034",
+   "species_id": "DRG_006",
+   "asset_id": "ART_064",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Sinh ra tại vùng đá ấm",
+   "changes": [
+    "viền mềm cấp 1 trên vảy đỏ viền đen",
+    "họa tiết vòng quanh sừng cong về sau",
+    "đốm sáng trên đuôi chóp lửa"
+   ],
+   "palette": {
+    "base": "#C84E38",
+    "accent": "#F8B060"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_035",
+   "species_id": "DRG_006",
+   "asset_id": "ART_065",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Sinh ra tại vùng đá ấm",
+   "changes": [
+    "viền mềm cấp 2 trên vảy đỏ viền đen",
+    "họa tiết vòng quanh sừng cong về sau",
+    "đốm sáng trên đuôi chóp lửa"
+   ],
+   "palette": {
+    "base": "#C84E38",
+    "accent": "#F8B060"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_036",
+   "species_id": "DRG_006",
+   "asset_id": "ART_066",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Sinh ra tại vùng đá ấm",
+   "changes": [
+    "viền mềm cấp 3 trên vảy đỏ viền đen",
+    "họa tiết vòng quanh sừng cong về sau",
+    "đốm sáng trên đuôi chóp lửa"
+   ],
+   "palette": {
+    "base": "#C84E38",
+    "accent": "#F8B060"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_037",
+   "species_id": "DRG_007",
+   "asset_id": "ART_067",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Lượn gần mây thấp",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy mờ xanh",
+    "tăng nét góc cạnh của sừng tròn",
+    "vân dọc đuôi tua"
+   ],
+   "palette": {
+    "base": "#B6CADF",
+    "accent": "#F3F0DF"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_038",
+   "species_id": "DRG_007",
+   "asset_id": "ART_068",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Lượn gần mây thấp",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy mờ xanh",
+    "tăng nét góc cạnh của sừng tròn",
+    "vân dọc đuôi tua"
+   ],
+   "palette": {
+    "base": "#B6CADF",
+    "accent": "#F3F0DF"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_039",
+   "species_id": "DRG_007",
+   "asset_id": "ART_069",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Lượn gần mây thấp",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy mờ xanh",
+    "tăng nét góc cạnh của sừng tròn",
+    "vân dọc đuôi tua"
+   ],
+   "palette": {
+    "base": "#B6CADF",
+    "accent": "#F3F0DF"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_040",
+   "species_id": "DRG_007",
+   "asset_id": "ART_070",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Lượn gần mây thấp",
+   "changes": [
+    "viền mềm cấp 1 trên vảy mờ xanh",
+    "họa tiết vòng quanh sừng tròn",
+    "đốm sáng trên đuôi tua"
+   ],
+   "palette": {
+    "base": "#B6CADF",
+    "accent": "#F3F0DF"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_041",
+   "species_id": "DRG_007",
+   "asset_id": "ART_071",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Lượn gần mây thấp",
+   "changes": [
+    "viền mềm cấp 2 trên vảy mờ xanh",
+    "họa tiết vòng quanh sừng tròn",
+    "đốm sáng trên đuôi tua"
+   ],
+   "palette": {
+    "base": "#B6CADF",
+    "accent": "#F3F0DF"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_042",
+   "species_id": "DRG_007",
+   "asset_id": "ART_072",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Lượn gần mây thấp",
+   "changes": [
+    "viền mềm cấp 3 trên vảy mờ xanh",
+    "họa tiết vòng quanh sừng tròn",
+    "đốm sáng trên đuôi tua"
+   ],
+   "palette": {
+    "base": "#B6CADF",
+    "accent": "#F3F0DF"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_043",
+   "species_id": "DRG_008",
+   "asset_id": "ART_073",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Thích vùng gió mạnh",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy góc cạnh",
+    "tăng nét góc cạnh của sừng chạc sét",
+    "vân dọc đuôi hình tia"
+   ],
+   "palette": {
+    "base": "#4F649C",
+    "accent": "#F0D04B"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_044",
+   "species_id": "DRG_008",
+   "asset_id": "ART_074",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Thích vùng gió mạnh",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy góc cạnh",
+    "tăng nét góc cạnh của sừng chạc sét",
+    "vân dọc đuôi hình tia"
+   ],
+   "palette": {
+    "base": "#4F649C",
+    "accent": "#F0D04B"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_045",
+   "species_id": "DRG_008",
+   "asset_id": "ART_075",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Thích vùng gió mạnh",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy góc cạnh",
+    "tăng nét góc cạnh của sừng chạc sét",
+    "vân dọc đuôi hình tia"
+   ],
+   "palette": {
+    "base": "#4F649C",
+    "accent": "#F0D04B"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_046",
+   "species_id": "DRG_008",
+   "asset_id": "ART_076",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Thích vùng gió mạnh",
+   "changes": [
+    "viền mềm cấp 1 trên vảy góc cạnh",
+    "họa tiết vòng quanh sừng chạc sét",
+    "đốm sáng trên đuôi hình tia"
+   ],
+   "palette": {
+    "base": "#4F649C",
+    "accent": "#F0D04B"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_047",
+   "species_id": "DRG_008",
+   "asset_id": "ART_077",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Thích vùng gió mạnh",
+   "changes": [
+    "viền mềm cấp 2 trên vảy góc cạnh",
+    "họa tiết vòng quanh sừng chạc sét",
+    "đốm sáng trên đuôi hình tia"
+   ],
+   "palette": {
+    "base": "#4F649C",
+    "accent": "#F0D04B"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_048",
+   "species_id": "DRG_008",
+   "asset_id": "ART_078",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Thích vùng gió mạnh",
+   "changes": [
+    "viền mềm cấp 3 trên vảy góc cạnh",
+    "họa tiết vòng quanh sừng chạc sét",
+    "đốm sáng trên đuôi hình tia"
+   ],
+   "palette": {
+    "base": "#4F649C",
+    "accent": "#F0D04B"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_049",
+   "species_id": "DRG_009",
+   "asset_id": "ART_079",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Xuất hiện lúc bình minh",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy ánh hồng",
+    "tăng nét góc cạnh của sừng hướng lên",
+    "vân dọc đuôi quạt"
+   ],
+   "palette": {
+    "base": "#D8A46D",
+    "accent": "#F7D6AD"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_050",
+   "species_id": "DRG_009",
+   "asset_id": "ART_080",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Xuất hiện lúc bình minh",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy ánh hồng",
+    "tăng nét góc cạnh của sừng hướng lên",
+    "vân dọc đuôi quạt"
+   ],
+   "palette": {
+    "base": "#D8A46D",
+    "accent": "#F7D6AD"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_051",
+   "species_id": "DRG_009",
+   "asset_id": "ART_081",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Xuất hiện lúc bình minh",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy ánh hồng",
+    "tăng nét góc cạnh của sừng hướng lên",
+    "vân dọc đuôi quạt"
+   ],
+   "palette": {
+    "base": "#D8A46D",
+    "accent": "#F7D6AD"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_052",
+   "species_id": "DRG_009",
+   "asset_id": "ART_082",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Xuất hiện lúc bình minh",
+   "changes": [
+    "viền mềm cấp 1 trên vảy ánh hồng",
+    "họa tiết vòng quanh sừng hướng lên",
+    "đốm sáng trên đuôi quạt"
+   ],
+   "palette": {
+    "base": "#D8A46D",
+    "accent": "#F7D6AD"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_053",
+   "species_id": "DRG_009",
+   "asset_id": "ART_083",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Xuất hiện lúc bình minh",
+   "changes": [
+    "viền mềm cấp 2 trên vảy ánh hồng",
+    "họa tiết vòng quanh sừng hướng lên",
+    "đốm sáng trên đuôi quạt"
+   ],
+   "palette": {
+    "base": "#D8A46D",
+    "accent": "#F7D6AD"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_054",
+   "species_id": "DRG_009",
+   "asset_id": "ART_084",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Xuất hiện lúc bình minh",
+   "changes": [
+    "viền mềm cấp 3 trên vảy ánh hồng",
+    "họa tiết vòng quanh sừng hướng lên",
+    "đốm sáng trên đuôi quạt"
+   ],
+   "palette": {
+    "base": "#D8A46D",
+    "accent": "#F7D6AD"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_055",
+   "species_id": "DRG_010",
+   "asset_id": "ART_085",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Ẩn trong bóng chiều",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy tím sẫm",
+    "tăng nét góc cạnh của sừng quặp",
+    "vân dọc đuôi chẻ"
+   ],
+   "palette": {
+    "base": "#514668",
+    "accent": "#B58CB5"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_056",
+   "species_id": "DRG_010",
+   "asset_id": "ART_086",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Ẩn trong bóng chiều",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy tím sẫm",
+    "tăng nét góc cạnh của sừng quặp",
+    "vân dọc đuôi chẻ"
+   ],
+   "palette": {
+    "base": "#514668",
+    "accent": "#B58CB5"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_057",
+   "species_id": "DRG_010",
+   "asset_id": "ART_087",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Ẩn trong bóng chiều",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy tím sẫm",
+    "tăng nét góc cạnh của sừng quặp",
+    "vân dọc đuôi chẻ"
+   ],
+   "palette": {
+    "base": "#514668",
+    "accent": "#B58CB5"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_058",
+   "species_id": "DRG_010",
+   "asset_id": "ART_088",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Ẩn trong bóng chiều",
+   "changes": [
+    "viền mềm cấp 1 trên vảy tím sẫm",
+    "họa tiết vòng quanh sừng quặp",
+    "đốm sáng trên đuôi chẻ"
+   ],
+   "palette": {
+    "base": "#514668",
+    "accent": "#B58CB5"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_059",
+   "species_id": "DRG_010",
+   "asset_id": "ART_089",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Ẩn trong bóng chiều",
+   "changes": [
+    "viền mềm cấp 2 trên vảy tím sẫm",
+    "họa tiết vòng quanh sừng quặp",
+    "đốm sáng trên đuôi chẻ"
+   ],
+   "palette": {
+    "base": "#514668",
+    "accent": "#B58CB5"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_060",
+   "species_id": "DRG_010",
+   "asset_id": "ART_090",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Ẩn trong bóng chiều",
+   "changes": [
+    "viền mềm cấp 3 trên vảy tím sẫm",
+    "họa tiết vòng quanh sừng quặp",
+    "đốm sáng trên đuôi chẻ"
+   ],
+   "palette": {
+    "base": "#514668",
+    "accent": "#B58CB5"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_061",
+   "species_id": "DRG_011",
+   "asset_id": "ART_091",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Nằm giữa phiến đá",
+   "changes": [
+    "gờ nhọn cấp 1 trên giáp phiến đá",
+    "tăng nét góc cạnh của sừng khối",
+    "vân dọc đuôi chùy"
+   ],
+   "palette": {
+    "base": "#817C73",
+    "accent": "#C8BCA4"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_062",
+   "species_id": "DRG_011",
+   "asset_id": "ART_092",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Nằm giữa phiến đá",
+   "changes": [
+    "gờ nhọn cấp 2 trên giáp phiến đá",
+    "tăng nét góc cạnh của sừng khối",
+    "vân dọc đuôi chùy"
+   ],
+   "palette": {
+    "base": "#817C73",
+    "accent": "#C8BCA4"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_063",
+   "species_id": "DRG_011",
+   "asset_id": "ART_093",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Nằm giữa phiến đá",
+   "changes": [
+    "gờ nhọn cấp 3 trên giáp phiến đá",
+    "tăng nét góc cạnh của sừng khối",
+    "vân dọc đuôi chùy"
+   ],
+   "palette": {
+    "base": "#817C73",
+    "accent": "#C8BCA4"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_064",
+   "species_id": "DRG_011",
+   "asset_id": "ART_094",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Nằm giữa phiến đá",
+   "changes": [
+    "viền mềm cấp 1 trên giáp phiến đá",
+    "họa tiết vòng quanh sừng khối",
+    "đốm sáng trên đuôi chùy"
+   ],
+   "palette": {
+    "base": "#817C73",
+    "accent": "#C8BCA4"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_065",
+   "species_id": "DRG_011",
+   "asset_id": "ART_095",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Nằm giữa phiến đá",
+   "changes": [
+    "viền mềm cấp 2 trên giáp phiến đá",
+    "họa tiết vòng quanh sừng khối",
+    "đốm sáng trên đuôi chùy"
+   ],
+   "palette": {
+    "base": "#817C73",
+    "accent": "#C8BCA4"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_066",
+   "species_id": "DRG_011",
+   "asset_id": "ART_096",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Nằm giữa phiến đá",
+   "changes": [
+    "viền mềm cấp 3 trên giáp phiến đá",
+    "họa tiết vòng quanh sừng khối",
+    "đốm sáng trên đuôi chùy"
+   ],
+   "palette": {
+    "base": "#817C73",
+    "accent": "#C8BCA4"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_067",
+   "species_id": "DRG_012",
+   "asset_id": "ART_097",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Tìm vệt quặng sáng",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy quặng",
+    "tăng nét góc cạnh của sừng tinh thể",
+    "vân dọc đuôi khối đa diện"
+   ],
+   "palette": {
+    "base": "#74675A",
+    "accent": "#9EBCA0"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_068",
+   "species_id": "DRG_012",
+   "asset_id": "ART_098",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Tìm vệt quặng sáng",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy quặng",
+    "tăng nét góc cạnh của sừng tinh thể",
+    "vân dọc đuôi khối đa diện"
+   ],
+   "palette": {
+    "base": "#74675A",
+    "accent": "#9EBCA0"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_069",
+   "species_id": "DRG_012",
+   "asset_id": "ART_099",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Tìm vệt quặng sáng",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy quặng",
+    "tăng nét góc cạnh của sừng tinh thể",
+    "vân dọc đuôi khối đa diện"
+   ],
+   "palette": {
+    "base": "#74675A",
+    "accent": "#9EBCA0"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_070",
+   "species_id": "DRG_012",
+   "asset_id": "ART_100",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Tìm vệt quặng sáng",
+   "changes": [
+    "viền mềm cấp 1 trên vảy quặng",
+    "họa tiết vòng quanh sừng tinh thể",
+    "đốm sáng trên đuôi khối đa diện"
+   ],
+   "palette": {
+    "base": "#74675A",
+    "accent": "#9EBCA0"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_071",
+   "species_id": "DRG_012",
+   "asset_id": "ART_101",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Tìm vệt quặng sáng",
+   "changes": [
+    "viền mềm cấp 2 trên vảy quặng",
+    "họa tiết vòng quanh sừng tinh thể",
+    "đốm sáng trên đuôi khối đa diện"
+   ],
+   "palette": {
+    "base": "#74675A",
+    "accent": "#9EBCA0"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_072",
+   "species_id": "DRG_012",
+   "asset_id": "ART_102",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Tìm vệt quặng sáng",
+   "changes": [
+    "viền mềm cấp 3 trên vảy quặng",
+    "họa tiết vòng quanh sừng tinh thể",
+    "đốm sáng trên đuôi khối đa diện"
+   ],
+   "palette": {
+    "base": "#74675A",
+    "accent": "#9EBCA0"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_073",
+   "species_id": "DRG_013",
+   "asset_id": "ART_103",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Quen vùng đá núi lửa",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy rãnh đỏ",
+    "tăng nét góc cạnh của sừng nham",
+    "vân dọc đuôi khối nứt"
+   ],
+   "palette": {
+    "base": "#453B3B",
+    "accent": "#E26838"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_074",
+   "species_id": "DRG_013",
+   "asset_id": "ART_104",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Quen vùng đá núi lửa",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy rãnh đỏ",
+    "tăng nét góc cạnh của sừng nham",
+    "vân dọc đuôi khối nứt"
+   ],
+   "palette": {
+    "base": "#453B3B",
+    "accent": "#E26838"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_075",
+   "species_id": "DRG_013",
+   "asset_id": "ART_105",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Quen vùng đá núi lửa",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy rãnh đỏ",
+    "tăng nét góc cạnh của sừng nham",
+    "vân dọc đuôi khối nứt"
+   ],
+   "palette": {
+    "base": "#453B3B",
+    "accent": "#E26838"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_076",
+   "species_id": "DRG_013",
+   "asset_id": "ART_106",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Quen vùng đá núi lửa",
+   "changes": [
+    "viền mềm cấp 1 trên vảy rãnh đỏ",
+    "họa tiết vòng quanh sừng nham",
+    "đốm sáng trên đuôi khối nứt"
+   ],
+   "palette": {
+    "base": "#453B3B",
+    "accent": "#E26838"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_077",
+   "species_id": "DRG_013",
+   "asset_id": "ART_107",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Quen vùng đá núi lửa",
+   "changes": [
+    "viền mềm cấp 2 trên vảy rãnh đỏ",
+    "họa tiết vòng quanh sừng nham",
+    "đốm sáng trên đuôi khối nứt"
+   ],
+   "palette": {
+    "base": "#453B3B",
+    "accent": "#E26838"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_078",
+   "species_id": "DRG_013",
+   "asset_id": "ART_108",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Quen vùng đá núi lửa",
+   "changes": [
+    "viền mềm cấp 3 trên vảy rãnh đỏ",
+    "họa tiết vòng quanh sừng nham",
+    "đốm sáng trên đuôi khối nứt"
+   ],
+   "palette": {
+    "base": "#453B3B",
+    "accent": "#E26838"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_079",
+   "species_id": "DRG_014",
+   "asset_id": "ART_109",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Thích vùng nền cát",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy tầng cát",
+    "tăng nét góc cạnh của sừng bản rộng",
+    "vân dọc đuôi dẹt"
+   ],
+   "palette": {
+    "base": "#C8A374",
+    "accent": "#E4CEAA"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_080",
+   "species_id": "DRG_014",
+   "asset_id": "ART_110",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Thích vùng nền cát",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy tầng cát",
+    "tăng nét góc cạnh của sừng bản rộng",
+    "vân dọc đuôi dẹt"
+   ],
+   "palette": {
+    "base": "#C8A374",
+    "accent": "#E4CEAA"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_081",
+   "species_id": "DRG_014",
+   "asset_id": "ART_111",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Thích vùng nền cát",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy tầng cát",
+    "tăng nét góc cạnh của sừng bản rộng",
+    "vân dọc đuôi dẹt"
+   ],
+   "palette": {
+    "base": "#C8A374",
+    "accent": "#E4CEAA"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_082",
+   "species_id": "DRG_014",
+   "asset_id": "ART_112",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Thích vùng nền cát",
+   "changes": [
+    "viền mềm cấp 1 trên vảy tầng cát",
+    "họa tiết vòng quanh sừng bản rộng",
+    "đốm sáng trên đuôi dẹt"
+   ],
+   "palette": {
+    "base": "#C8A374",
+    "accent": "#E4CEAA"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_083",
+   "species_id": "DRG_014",
+   "asset_id": "ART_113",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Thích vùng nền cát",
+   "changes": [
+    "viền mềm cấp 2 trên vảy tầng cát",
+    "họa tiết vòng quanh sừng bản rộng",
+    "đốm sáng trên đuôi dẹt"
+   ],
+   "palette": {
+    "base": "#C8A374",
+    "accent": "#E4CEAA"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_084",
+   "species_id": "DRG_014",
+   "asset_id": "ART_114",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Thích vùng nền cát",
+   "changes": [
+    "viền mềm cấp 3 trên vảy tầng cát",
+    "họa tiết vòng quanh sừng bản rộng",
+    "đốm sáng trên đuôi dẹt"
+   ],
+   "palette": {
+    "base": "#C8A374",
+    "accent": "#E4CEAA"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_085",
+   "species_id": "DRG_015",
+   "asset_id": "ART_115",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Có giáp như băng đá",
+   "changes": [
+    "gờ nhọn cấp 1 trên giáp xanh trong",
+    "tăng nét góc cạnh của sừng băng lăng trụ",
+    "vân dọc đuôi chùy băng"
+   ],
+   "palette": {
+    "base": "#7EA9C4",
+    "accent": "#E2EFF7"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_086",
+   "species_id": "DRG_015",
+   "asset_id": "ART_116",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Có giáp như băng đá",
+   "changes": [
+    "gờ nhọn cấp 2 trên giáp xanh trong",
+    "tăng nét góc cạnh của sừng băng lăng trụ",
+    "vân dọc đuôi chùy băng"
+   ],
+   "palette": {
+    "base": "#7EA9C4",
+    "accent": "#E2EFF7"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_087",
+   "species_id": "DRG_015",
+   "asset_id": "ART_117",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Có giáp như băng đá",
+   "changes": [
+    "gờ nhọn cấp 3 trên giáp xanh trong",
+    "tăng nét góc cạnh của sừng băng lăng trụ",
+    "vân dọc đuôi chùy băng"
+   ],
+   "palette": {
+    "base": "#7EA9C4",
+    "accent": "#E2EFF7"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_088",
+   "species_id": "DRG_015",
+   "asset_id": "ART_118",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Có giáp như băng đá",
+   "changes": [
+    "viền mềm cấp 1 trên giáp xanh trong",
+    "họa tiết vòng quanh sừng băng lăng trụ",
+    "đốm sáng trên đuôi chùy băng"
+   ],
+   "palette": {
+    "base": "#7EA9C4",
+    "accent": "#E2EFF7"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_089",
+   "species_id": "DRG_015",
+   "asset_id": "ART_119",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Có giáp như băng đá",
+   "changes": [
+    "viền mềm cấp 2 trên giáp xanh trong",
+    "họa tiết vòng quanh sừng băng lăng trụ",
+    "đốm sáng trên đuôi chùy băng"
+   ],
+   "palette": {
+    "base": "#7EA9C4",
+    "accent": "#E2EFF7"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_090",
+   "species_id": "DRG_015",
+   "asset_id": "ART_120",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Có giáp như băng đá",
+   "changes": [
+    "viền mềm cấp 3 trên giáp xanh trong",
+    "họa tiết vòng quanh sừng băng lăng trụ",
+    "đốm sáng trên đuôi chùy băng"
+   ],
+   "palette": {
+    "base": "#7EA9C4",
+    "accent": "#E2EFF7"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_091",
+   "species_id": "DRG_016",
+   "asset_id": "ART_121",
+   "base_rig": "serpentine",
+   "design_motif": "Lượn gần dòng nước",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy giọt nước",
+    "tăng nét góc cạnh của mào mềm",
+    "vân dọc đuôi lượn"
+   ],
+   "palette": {
+    "base": "#3B91A2",
+    "accent": "#A6D4CB"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_092",
+   "species_id": "DRG_016",
+   "asset_id": "ART_122",
+   "base_rig": "serpentine",
+   "design_motif": "Lượn gần dòng nước",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy giọt nước",
+    "tăng nét góc cạnh của mào mềm",
+    "vân dọc đuôi lượn"
+   ],
+   "palette": {
+    "base": "#3B91A2",
+    "accent": "#A6D4CB"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_093",
+   "species_id": "DRG_016",
+   "asset_id": "ART_123",
+   "base_rig": "serpentine",
+   "design_motif": "Lượn gần dòng nước",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy giọt nước",
+    "tăng nét góc cạnh của mào mềm",
+    "vân dọc đuôi lượn"
+   ],
+   "palette": {
+    "base": "#3B91A2",
+    "accent": "#A6D4CB"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_094",
+   "species_id": "DRG_016",
+   "asset_id": "ART_124",
+   "base_rig": "serpentine",
+   "design_motif": "Lượn gần dòng nước",
+   "changes": [
+    "viền mềm cấp 1 trên vảy giọt nước",
+    "họa tiết vòng quanh mào mềm",
+    "đốm sáng trên đuôi lượn"
+   ],
+   "palette": {
+    "base": "#3B91A2",
+    "accent": "#A6D4CB"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_095",
+   "species_id": "DRG_016",
+   "asset_id": "ART_125",
+   "base_rig": "serpentine",
+   "design_motif": "Lượn gần dòng nước",
+   "changes": [
+    "viền mềm cấp 2 trên vảy giọt nước",
+    "họa tiết vòng quanh mào mềm",
+    "đốm sáng trên đuôi lượn"
+   ],
+   "palette": {
+    "base": "#3B91A2",
+    "accent": "#A6D4CB"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_096",
+   "species_id": "DRG_016",
+   "asset_id": "ART_126",
+   "base_rig": "serpentine",
+   "design_motif": "Lượn gần dòng nước",
+   "changes": [
+    "viền mềm cấp 3 trên vảy giọt nước",
+    "họa tiết vòng quanh mào mềm",
+    "đốm sáng trên đuôi lượn"
+   ],
+   "palette": {
+    "base": "#3B91A2",
+    "accent": "#A6D4CB"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_097",
+   "species_id": "DRG_017",
+   "asset_id": "ART_127",
+   "base_rig": "serpentine",
+   "design_motif": "Uốn lượn qua luồng gió",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy vòng",
+    "tăng nét góc cạnh của mào xoắn",
+    "vân dọc đuôi cuộn"
+   ],
+   "palette": {
+    "base": "#739C98",
+    "accent": "#C2DEDC"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_098",
+   "species_id": "DRG_017",
+   "asset_id": "ART_128",
+   "base_rig": "serpentine",
+   "design_motif": "Uốn lượn qua luồng gió",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy vòng",
+    "tăng nét góc cạnh của mào xoắn",
+    "vân dọc đuôi cuộn"
+   ],
+   "palette": {
+    "base": "#739C98",
+    "accent": "#C2DEDC"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_099",
+   "species_id": "DRG_017",
+   "asset_id": "ART_129",
+   "base_rig": "serpentine",
+   "design_motif": "Uốn lượn qua luồng gió",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy vòng",
+    "tăng nét góc cạnh của mào xoắn",
+    "vân dọc đuôi cuộn"
+   ],
+   "palette": {
+    "base": "#739C98",
+    "accent": "#C2DEDC"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_100",
+   "species_id": "DRG_017",
+   "asset_id": "ART_130",
+   "base_rig": "serpentine",
+   "design_motif": "Uốn lượn qua luồng gió",
+   "changes": [
+    "viền mềm cấp 1 trên vảy vòng",
+    "họa tiết vòng quanh mào xoắn",
+    "đốm sáng trên đuôi cuộn"
+   ],
+   "palette": {
+    "base": "#739C98",
+    "accent": "#C2DEDC"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_101",
+   "species_id": "DRG_017",
+   "asset_id": "ART_131",
+   "base_rig": "serpentine",
+   "design_motif": "Uốn lượn qua luồng gió",
+   "changes": [
+    "viền mềm cấp 2 trên vảy vòng",
+    "họa tiết vòng quanh mào xoắn",
+    "đốm sáng trên đuôi cuộn"
+   ],
+   "palette": {
+    "base": "#739C98",
+    "accent": "#C2DEDC"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_102",
+   "species_id": "DRG_017",
+   "asset_id": "ART_132",
+   "base_rig": "serpentine",
+   "design_motif": "Uốn lượn qua luồng gió",
+   "changes": [
+    "viền mềm cấp 3 trên vảy vòng",
+    "họa tiết vòng quanh mào xoắn",
+    "đốm sáng trên đuôi cuộn"
+   ],
+   "palette": {
+    "base": "#739C98",
+    "accent": "#C2DEDC"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_103",
+   "species_id": "DRG_018",
+   "asset_id": "ART_133",
+   "base_rig": "serpentine",
+   "design_motif": "Vảy gợi bầu trời sao",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy chấm nhỏ",
+    "tăng nét góc cạnh của mào đốm sáng",
+    "vân dọc đuôi dải"
+   ],
+   "palette": {
+    "base": "#524F89",
+    "accent": "#B4A5E2"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_104",
+   "species_id": "DRG_018",
+   "asset_id": "ART_134",
+   "base_rig": "serpentine",
+   "design_motif": "Vảy gợi bầu trời sao",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy chấm nhỏ",
+    "tăng nét góc cạnh của mào đốm sáng",
+    "vân dọc đuôi dải"
+   ],
+   "palette": {
+    "base": "#524F89",
+    "accent": "#B4A5E2"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_105",
+   "species_id": "DRG_018",
+   "asset_id": "ART_135",
+   "base_rig": "serpentine",
+   "design_motif": "Vảy gợi bầu trời sao",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy chấm nhỏ",
+    "tăng nét góc cạnh của mào đốm sáng",
+    "vân dọc đuôi dải"
+   ],
+   "palette": {
+    "base": "#524F89",
+    "accent": "#B4A5E2"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_106",
+   "species_id": "DRG_018",
+   "asset_id": "ART_136",
+   "base_rig": "serpentine",
+   "design_motif": "Vảy gợi bầu trời sao",
+   "changes": [
+    "viền mềm cấp 1 trên vảy chấm nhỏ",
+    "họa tiết vòng quanh mào đốm sáng",
+    "đốm sáng trên đuôi dải"
+   ],
+   "palette": {
+    "base": "#524F89",
+    "accent": "#B4A5E2"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_107",
+   "species_id": "DRG_018",
+   "asset_id": "ART_137",
+   "base_rig": "serpentine",
+   "design_motif": "Vảy gợi bầu trời sao",
+   "changes": [
+    "viền mềm cấp 2 trên vảy chấm nhỏ",
+    "họa tiết vòng quanh mào đốm sáng",
+    "đốm sáng trên đuôi dải"
+   ],
+   "palette": {
+    "base": "#524F89",
+    "accent": "#B4A5E2"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_108",
+   "species_id": "DRG_018",
+   "asset_id": "ART_138",
+   "base_rig": "serpentine",
+   "design_motif": "Vảy gợi bầu trời sao",
+   "changes": [
+    "viền mềm cấp 3 trên vảy chấm nhỏ",
+    "họa tiết vòng quanh mào đốm sáng",
+    "đốm sáng trên đuôi dải"
+   ],
+   "palette": {
+    "base": "#524F89",
+    "accent": "#B4A5E2"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_109",
+   "species_id": "DRG_019",
+   "asset_id": "ART_139",
+   "base_rig": "serpentine",
+   "design_motif": "Thích ánh trăng",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy bạc",
+    "tăng nét góc cạnh của mào bán nguyệt",
+    "vân dọc đuôi lưỡi liềm"
+   ],
+   "palette": {
+    "base": "#A4A9C0",
+    "accent": "#F1E8D0"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_110",
+   "species_id": "DRG_019",
+   "asset_id": "ART_140",
+   "base_rig": "serpentine",
+   "design_motif": "Thích ánh trăng",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy bạc",
+    "tăng nét góc cạnh của mào bán nguyệt",
+    "vân dọc đuôi lưỡi liềm"
+   ],
+   "palette": {
+    "base": "#A4A9C0",
+    "accent": "#F1E8D0"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_111",
+   "species_id": "DRG_019",
+   "asset_id": "ART_141",
+   "base_rig": "serpentine",
+   "design_motif": "Thích ánh trăng",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy bạc",
+    "tăng nét góc cạnh của mào bán nguyệt",
+    "vân dọc đuôi lưỡi liềm"
+   ],
+   "palette": {
+    "base": "#A4A9C0",
+    "accent": "#F1E8D0"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_112",
+   "species_id": "DRG_019",
+   "asset_id": "ART_142",
+   "base_rig": "serpentine",
+   "design_motif": "Thích ánh trăng",
+   "changes": [
+    "viền mềm cấp 1 trên vảy bạc",
+    "họa tiết vòng quanh mào bán nguyệt",
+    "đốm sáng trên đuôi lưỡi liềm"
+   ],
+   "palette": {
+    "base": "#A4A9C0",
+    "accent": "#F1E8D0"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_113",
+   "species_id": "DRG_019",
+   "asset_id": "ART_143",
+   "base_rig": "serpentine",
+   "design_motif": "Thích ánh trăng",
+   "changes": [
+    "viền mềm cấp 2 trên vảy bạc",
+    "họa tiết vòng quanh mào bán nguyệt",
+    "đốm sáng trên đuôi lưỡi liềm"
+   ],
+   "palette": {
+    "base": "#A4A9C0",
+    "accent": "#F1E8D0"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_114",
+   "species_id": "DRG_019",
+   "asset_id": "ART_144",
+   "base_rig": "serpentine",
+   "design_motif": "Thích ánh trăng",
+   "changes": [
+    "viền mềm cấp 3 trên vảy bạc",
+    "họa tiết vòng quanh mào bán nguyệt",
+    "đốm sáng trên đuôi lưỡi liềm"
+   ],
+   "palette": {
+    "base": "#A4A9C0",
+    "accent": "#F1E8D0"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_115",
+   "species_id": "DRG_020",
+   "asset_id": "ART_145",
+   "base_rig": "serpentine",
+   "design_motif": "Ẩn trong khe đá tối",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy đen tím",
+    "tăng nét góc cạnh của mào nhọn",
+    "vân dọc đuôi mũi nhọn"
+   ],
+   "palette": {
+    "base": "#393444",
+    "accent": "#9E688F"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_116",
+   "species_id": "DRG_020",
+   "asset_id": "ART_146",
+   "base_rig": "serpentine",
+   "design_motif": "Ẩn trong khe đá tối",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy đen tím",
+    "tăng nét góc cạnh của mào nhọn",
+    "vân dọc đuôi mũi nhọn"
+   ],
+   "palette": {
+    "base": "#393444",
+    "accent": "#9E688F"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_117",
+   "species_id": "DRG_020",
+   "asset_id": "ART_147",
+   "base_rig": "serpentine",
+   "design_motif": "Ẩn trong khe đá tối",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy đen tím",
+    "tăng nét góc cạnh của mào nhọn",
+    "vân dọc đuôi mũi nhọn"
+   ],
+   "palette": {
+    "base": "#393444",
+    "accent": "#9E688F"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_118",
+   "species_id": "DRG_020",
+   "asset_id": "ART_148",
+   "base_rig": "serpentine",
+   "design_motif": "Ẩn trong khe đá tối",
+   "changes": [
+    "viền mềm cấp 1 trên vảy đen tím",
+    "họa tiết vòng quanh mào nhọn",
+    "đốm sáng trên đuôi mũi nhọn"
+   ],
+   "palette": {
+    "base": "#393444",
+    "accent": "#9E688F"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_119",
+   "species_id": "DRG_020",
+   "asset_id": "ART_149",
+   "base_rig": "serpentine",
+   "design_motif": "Ẩn trong khe đá tối",
+   "changes": [
+    "viền mềm cấp 2 trên vảy đen tím",
+    "họa tiết vòng quanh mào nhọn",
+    "đốm sáng trên đuôi mũi nhọn"
+   ],
+   "palette": {
+    "base": "#393444",
+    "accent": "#9E688F"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_120",
+   "species_id": "DRG_020",
+   "asset_id": "ART_150",
+   "base_rig": "serpentine",
+   "design_motif": "Ẩn trong khe đá tối",
+   "changes": [
+    "viền mềm cấp 3 trên vảy đen tím",
+    "họa tiết vòng quanh mào nhọn",
+    "đốm sáng trên đuôi mũi nhọn"
+   ],
+   "palette": {
+    "base": "#393444",
+    "accent": "#9E688F"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_121",
+   "species_id": "DRG_021",
+   "asset_id": "ART_151",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhảy trên bãi cỏ",
+   "changes": [
+    "gờ nhọn cấp 1 trên lông xanh ngọc",
+    "tăng nét góc cạnh của mào lông cong",
+    "vân dọc đuôi lông dài"
+   ],
+   "palette": {
+    "base": "#78AF9B",
+    "accent": "#D8E4C5"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_122",
+   "species_id": "DRG_021",
+   "asset_id": "ART_152",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhảy trên bãi cỏ",
+   "changes": [
+    "gờ nhọn cấp 2 trên lông xanh ngọc",
+    "tăng nét góc cạnh của mào lông cong",
+    "vân dọc đuôi lông dài"
+   ],
+   "palette": {
+    "base": "#78AF9B",
+    "accent": "#D8E4C5"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_123",
+   "species_id": "DRG_021",
+   "asset_id": "ART_153",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhảy trên bãi cỏ",
+   "changes": [
+    "gờ nhọn cấp 3 trên lông xanh ngọc",
+    "tăng nét góc cạnh của mào lông cong",
+    "vân dọc đuôi lông dài"
+   ],
+   "palette": {
+    "base": "#78AF9B",
+    "accent": "#D8E4C5"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_124",
+   "species_id": "DRG_021",
+   "asset_id": "ART_154",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhảy trên bãi cỏ",
+   "changes": [
+    "viền mềm cấp 1 trên lông xanh ngọc",
+    "họa tiết vòng quanh mào lông cong",
+    "đốm sáng trên đuôi lông dài"
+   ],
+   "palette": {
+    "base": "#78AF9B",
+    "accent": "#D8E4C5"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_125",
+   "species_id": "DRG_021",
+   "asset_id": "ART_155",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhảy trên bãi cỏ",
+   "changes": [
+    "viền mềm cấp 2 trên lông xanh ngọc",
+    "họa tiết vòng quanh mào lông cong",
+    "đốm sáng trên đuôi lông dài"
+   ],
+   "palette": {
+    "base": "#78AF9B",
+    "accent": "#D8E4C5"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_126",
+   "species_id": "DRG_021",
+   "asset_id": "ART_156",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhảy trên bãi cỏ",
+   "changes": [
+    "viền mềm cấp 3 trên lông xanh ngọc",
+    "họa tiết vòng quanh mào lông cong",
+    "đốm sáng trên đuôi lông dài"
+   ],
+   "palette": {
+    "base": "#78AF9B",
+    "accent": "#D8E4C5"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_127",
+   "species_id": "DRG_022",
+   "asset_id": "ART_157",
+   "base_rig": "feathered_biped",
+   "design_motif": "Lông giống tuyết",
+   "changes": [
+    "gờ nhọn cấp 1 trên lông viền lam",
+    "tăng nét góc cạnh của mào lông trắng",
+    "vân dọc đuôi bông"
+   ],
+   "palette": {
+    "base": "#E3EAF0",
+    "accent": "#91B4D3"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_128",
+   "species_id": "DRG_022",
+   "asset_id": "ART_158",
+   "base_rig": "feathered_biped",
+   "design_motif": "Lông giống tuyết",
+   "changes": [
+    "gờ nhọn cấp 2 trên lông viền lam",
+    "tăng nét góc cạnh của mào lông trắng",
+    "vân dọc đuôi bông"
+   ],
+   "palette": {
+    "base": "#E3EAF0",
+    "accent": "#91B4D3"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_129",
+   "species_id": "DRG_022",
+   "asset_id": "ART_159",
+   "base_rig": "feathered_biped",
+   "design_motif": "Lông giống tuyết",
+   "changes": [
+    "gờ nhọn cấp 3 trên lông viền lam",
+    "tăng nét góc cạnh của mào lông trắng",
+    "vân dọc đuôi bông"
+   ],
+   "palette": {
+    "base": "#E3EAF0",
+    "accent": "#91B4D3"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_130",
+   "species_id": "DRG_022",
+   "asset_id": "ART_160",
+   "base_rig": "feathered_biped",
+   "design_motif": "Lông giống tuyết",
+   "changes": [
+    "viền mềm cấp 1 trên lông viền lam",
+    "họa tiết vòng quanh mào lông trắng",
+    "đốm sáng trên đuôi bông"
+   ],
+   "palette": {
+    "base": "#E3EAF0",
+    "accent": "#91B4D3"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_131",
+   "species_id": "DRG_022",
+   "asset_id": "ART_161",
+   "base_rig": "feathered_biped",
+   "design_motif": "Lông giống tuyết",
+   "changes": [
+    "viền mềm cấp 2 trên lông viền lam",
+    "họa tiết vòng quanh mào lông trắng",
+    "đốm sáng trên đuôi bông"
+   ],
+   "palette": {
+    "base": "#E3EAF0",
+    "accent": "#91B4D3"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_132",
+   "species_id": "DRG_022",
+   "asset_id": "ART_162",
+   "base_rig": "feathered_biped",
+   "design_motif": "Lông giống tuyết",
+   "changes": [
+    "viền mềm cấp 3 trên lông viền lam",
+    "họa tiết vòng quanh mào lông trắng",
+    "đốm sáng trên đuôi bông"
+   ],
+   "palette": {
+    "base": "#E3EAF0",
+    "accent": "#91B4D3"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_133",
+   "species_id": "DRG_023",
+   "asset_id": "ART_163",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhanh nhẹn trên nền trống",
+   "changes": [
+    "gờ nhọn cấp 1 trên lông vệt sét",
+    "tăng nét góc cạnh của mào vàng dựng",
+    "vân dọc đuôi chẻ lông"
+   ],
+   "palette": {
+    "base": "#D8BE5C",
+    "accent": "#666B99"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_134",
+   "species_id": "DRG_023",
+   "asset_id": "ART_164",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhanh nhẹn trên nền trống",
+   "changes": [
+    "gờ nhọn cấp 2 trên lông vệt sét",
+    "tăng nét góc cạnh của mào vàng dựng",
+    "vân dọc đuôi chẻ lông"
+   ],
+   "palette": {
+    "base": "#D8BE5C",
+    "accent": "#666B99"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_135",
+   "species_id": "DRG_023",
+   "asset_id": "ART_165",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhanh nhẹn trên nền trống",
+   "changes": [
+    "gờ nhọn cấp 3 trên lông vệt sét",
+    "tăng nét góc cạnh của mào vàng dựng",
+    "vân dọc đuôi chẻ lông"
+   ],
+   "palette": {
+    "base": "#D8BE5C",
+    "accent": "#666B99"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_136",
+   "species_id": "DRG_023",
+   "asset_id": "ART_166",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhanh nhẹn trên nền trống",
+   "changes": [
+    "viền mềm cấp 1 trên lông vệt sét",
+    "họa tiết vòng quanh mào vàng dựng",
+    "đốm sáng trên đuôi chẻ lông"
+   ],
+   "palette": {
+    "base": "#D8BE5C",
+    "accent": "#666B99"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_137",
+   "species_id": "DRG_023",
+   "asset_id": "ART_167",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhanh nhẹn trên nền trống",
+   "changes": [
+    "viền mềm cấp 2 trên lông vệt sét",
+    "họa tiết vòng quanh mào vàng dựng",
+    "đốm sáng trên đuôi chẻ lông"
+   ],
+   "palette": {
+    "base": "#D8BE5C",
+    "accent": "#666B99"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_138",
+   "species_id": "DRG_023",
+   "asset_id": "ART_168",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhanh nhẹn trên nền trống",
+   "changes": [
+    "viền mềm cấp 3 trên lông vệt sét",
+    "họa tiết vòng quanh mào vàng dựng",
+    "đốm sáng trên đuôi chẻ lông"
+   ],
+   "palette": {
+    "base": "#D8BE5C",
+    "accent": "#666B99"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_139",
+   "species_id": "DRG_024",
+   "asset_id": "ART_169",
+   "base_rig": "feathered_biped",
+   "design_motif": "Thích nắng ấm",
+   "changes": [
+    "gờ nhọn cấp 1 trên lông vàng sáng",
+    "tăng nét góc cạnh của mào tia tròn",
+    "vân dọc đuôi quạt"
+   ],
+   "palette": {
+    "base": "#DBA445",
+    "accent": "#F6DE8D"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_140",
+   "species_id": "DRG_024",
+   "asset_id": "ART_170",
+   "base_rig": "feathered_biped",
+   "design_motif": "Thích nắng ấm",
+   "changes": [
+    "gờ nhọn cấp 2 trên lông vàng sáng",
+    "tăng nét góc cạnh của mào tia tròn",
+    "vân dọc đuôi quạt"
+   ],
+   "palette": {
+    "base": "#DBA445",
+    "accent": "#F6DE8D"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_141",
+   "species_id": "DRG_024",
+   "asset_id": "ART_171",
+   "base_rig": "feathered_biped",
+   "design_motif": "Thích nắng ấm",
+   "changes": [
+    "gờ nhọn cấp 3 trên lông vàng sáng",
+    "tăng nét góc cạnh của mào tia tròn",
+    "vân dọc đuôi quạt"
+   ],
+   "palette": {
+    "base": "#DBA445",
+    "accent": "#F6DE8D"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_142",
+   "species_id": "DRG_024",
+   "asset_id": "ART_172",
+   "base_rig": "feathered_biped",
+   "design_motif": "Thích nắng ấm",
+   "changes": [
+    "viền mềm cấp 1 trên lông vàng sáng",
+    "họa tiết vòng quanh mào tia tròn",
+    "đốm sáng trên đuôi quạt"
+   ],
+   "palette": {
+    "base": "#DBA445",
+    "accent": "#F6DE8D"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_143",
+   "species_id": "DRG_024",
+   "asset_id": "ART_173",
+   "base_rig": "feathered_biped",
+   "design_motif": "Thích nắng ấm",
+   "changes": [
+    "viền mềm cấp 2 trên lông vàng sáng",
+    "họa tiết vòng quanh mào tia tròn",
+    "đốm sáng trên đuôi quạt"
+   ],
+   "palette": {
+    "base": "#DBA445",
+    "accent": "#F6DE8D"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_144",
+   "species_id": "DRG_024",
+   "asset_id": "ART_174",
+   "base_rig": "feathered_biped",
+   "design_motif": "Thích nắng ấm",
+   "changes": [
+    "viền mềm cấp 3 trên lông vàng sáng",
+    "họa tiết vòng quanh mào tia tròn",
+    "đốm sáng trên đuôi quạt"
+   ],
+   "palette": {
+    "base": "#DBA445",
+    "accent": "#F6DE8D"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_145",
+   "species_id": "DRG_025",
+   "asset_id": "ART_175",
+   "base_rig": "feathered_biped",
+   "design_motif": "Ẩn giữa làn sương",
+   "changes": [
+    "gờ nhọn cấp 1 trên lông mờ tím",
+    "tăng nét góc cạnh của mào lông xám",
+    "vân dọc đuôi mềm"
+   ],
+   "palette": {
+    "base": "#A6AFBD",
+    "accent": "#DCE4EA"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_146",
+   "species_id": "DRG_025",
+   "asset_id": "ART_176",
+   "base_rig": "feathered_biped",
+   "design_motif": "Ẩn giữa làn sương",
+   "changes": [
+    "gờ nhọn cấp 2 trên lông mờ tím",
+    "tăng nét góc cạnh của mào lông xám",
+    "vân dọc đuôi mềm"
+   ],
+   "palette": {
+    "base": "#A6AFBD",
+    "accent": "#DCE4EA"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_147",
+   "species_id": "DRG_025",
+   "asset_id": "ART_177",
+   "base_rig": "feathered_biped",
+   "design_motif": "Ẩn giữa làn sương",
+   "changes": [
+    "gờ nhọn cấp 3 trên lông mờ tím",
+    "tăng nét góc cạnh của mào lông xám",
+    "vân dọc đuôi mềm"
+   ],
+   "palette": {
+    "base": "#A6AFBD",
+    "accent": "#DCE4EA"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_148",
+   "species_id": "DRG_025",
+   "asset_id": "ART_178",
+   "base_rig": "feathered_biped",
+   "design_motif": "Ẩn giữa làn sương",
+   "changes": [
+    "viền mềm cấp 1 trên lông mờ tím",
+    "họa tiết vòng quanh mào lông xám",
+    "đốm sáng trên đuôi mềm"
+   ],
+   "palette": {
+    "base": "#A6AFBD",
+    "accent": "#DCE4EA"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_149",
+   "species_id": "DRG_025",
+   "asset_id": "ART_179",
+   "base_rig": "feathered_biped",
+   "design_motif": "Ẩn giữa làn sương",
+   "changes": [
+    "viền mềm cấp 2 trên lông mờ tím",
+    "họa tiết vòng quanh mào lông xám",
+    "đốm sáng trên đuôi mềm"
+   ],
+   "palette": {
+    "base": "#A6AFBD",
+    "accent": "#DCE4EA"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_150",
+   "species_id": "DRG_025",
+   "asset_id": "ART_180",
+   "base_rig": "feathered_biped",
+   "design_motif": "Ẩn giữa làn sương",
+   "changes": [
+    "viền mềm cấp 3 trên lông mờ tím",
+    "họa tiết vòng quanh mào lông xám",
+    "đốm sáng trên đuôi mềm"
+   ],
+   "palette": {
+    "base": "#A6AFBD",
+    "accent": "#DCE4EA"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_151",
+   "species_id": "DRG_026",
+   "asset_id": "ART_181",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Bơi dọc bờ đảo",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy xanh bóng",
+    "tăng nét góc cạnh của sừng vây",
+    "vân dọc đuôi chèo"
+   ],
+   "palette": {
+    "base": "#4779A9",
+    "accent": "#89D3E2"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_152",
+   "species_id": "DRG_026",
+   "asset_id": "ART_182",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Bơi dọc bờ đảo",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy xanh bóng",
+    "tăng nét góc cạnh của sừng vây",
+    "vân dọc đuôi chèo"
+   ],
+   "palette": {
+    "base": "#4779A9",
+    "accent": "#89D3E2"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_153",
+   "species_id": "DRG_026",
+   "asset_id": "ART_183",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Bơi dọc bờ đảo",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy xanh bóng",
+    "tăng nét góc cạnh của sừng vây",
+    "vân dọc đuôi chèo"
+   ],
+   "palette": {
+    "base": "#4779A9",
+    "accent": "#89D3E2"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_154",
+   "species_id": "DRG_026",
+   "asset_id": "ART_184",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Bơi dọc bờ đảo",
+   "changes": [
+    "viền mềm cấp 1 trên vảy xanh bóng",
+    "họa tiết vòng quanh sừng vây",
+    "đốm sáng trên đuôi chèo"
+   ],
+   "palette": {
+    "base": "#4779A9",
+    "accent": "#89D3E2"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_155",
+   "species_id": "DRG_026",
+   "asset_id": "ART_185",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Bơi dọc bờ đảo",
+   "changes": [
+    "viền mềm cấp 2 trên vảy xanh bóng",
+    "họa tiết vòng quanh sừng vây",
+    "đốm sáng trên đuôi chèo"
+   ],
+   "palette": {
+    "base": "#4779A9",
+    "accent": "#89D3E2"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_156",
+   "species_id": "DRG_026",
+   "asset_id": "ART_186",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Bơi dọc bờ đảo",
+   "changes": [
+    "viền mềm cấp 3 trên vảy xanh bóng",
+    "họa tiết vòng quanh sừng vây",
+    "đốm sáng trên đuôi chèo"
+   ],
+   "palette": {
+    "base": "#4779A9",
+    "accent": "#89D3E2"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_157",
+   "species_id": "DRG_027",
+   "asset_id": "ART_187",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Quen vùng san hô",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy hồng xanh",
+    "tăng nét góc cạnh của sừng phân nhánh san hô",
+    "vân dọc đuôi vây tròn"
+   ],
+   "palette": {
+    "base": "#CE887D",
+    "accent": "#69B9AB"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_158",
+   "species_id": "DRG_027",
+   "asset_id": "ART_188",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Quen vùng san hô",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy hồng xanh",
+    "tăng nét góc cạnh của sừng phân nhánh san hô",
+    "vân dọc đuôi vây tròn"
+   ],
+   "palette": {
+    "base": "#CE887D",
+    "accent": "#69B9AB"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_159",
+   "species_id": "DRG_027",
+   "asset_id": "ART_189",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Quen vùng san hô",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy hồng xanh",
+    "tăng nét góc cạnh của sừng phân nhánh san hô",
+    "vân dọc đuôi vây tròn"
+   ],
+   "palette": {
+    "base": "#CE887D",
+    "accent": "#69B9AB"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_160",
+   "species_id": "DRG_027",
+   "asset_id": "ART_190",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Quen vùng san hô",
+   "changes": [
+    "viền mềm cấp 1 trên vảy hồng xanh",
+    "họa tiết vòng quanh sừng phân nhánh san hô",
+    "đốm sáng trên đuôi vây tròn"
+   ],
+   "palette": {
+    "base": "#CE887D",
+    "accent": "#69B9AB"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_161",
+   "species_id": "DRG_027",
+   "asset_id": "ART_191",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Quen vùng san hô",
+   "changes": [
+    "viền mềm cấp 2 trên vảy hồng xanh",
+    "họa tiết vòng quanh sừng phân nhánh san hô",
+    "đốm sáng trên đuôi vây tròn"
+   ],
+   "palette": {
+    "base": "#CE887D",
+    "accent": "#69B9AB"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_162",
+   "species_id": "DRG_027",
+   "asset_id": "ART_192",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Quen vùng san hô",
+   "changes": [
+    "viền mềm cấp 3 trên vảy hồng xanh",
+    "họa tiết vòng quanh sừng phân nhánh san hô",
+    "đốm sáng trên đuôi vây tròn"
+   ],
+   "palette": {
+    "base": "#CE887D",
+    "accent": "#69B9AB"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_163",
+   "species_id": "DRG_028",
+   "asset_id": "ART_193",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Lượn dọc sóng",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy xanh trắng",
+    "tăng nét góc cạnh của mào lượn sóng",
+    "vân dọc đuôi vây đôi"
+   ],
+   "palette": {
+    "base": "#367E9B",
+    "accent": "#D0E9E9"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_164",
+   "species_id": "DRG_028",
+   "asset_id": "ART_194",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Lượn dọc sóng",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy xanh trắng",
+    "tăng nét góc cạnh của mào lượn sóng",
+    "vân dọc đuôi vây đôi"
+   ],
+   "palette": {
+    "base": "#367E9B",
+    "accent": "#D0E9E9"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_165",
+   "species_id": "DRG_028",
+   "asset_id": "ART_195",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Lượn dọc sóng",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy xanh trắng",
+    "tăng nét góc cạnh của mào lượn sóng",
+    "vân dọc đuôi vây đôi"
+   ],
+   "palette": {
+    "base": "#367E9B",
+    "accent": "#D0E9E9"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_166",
+   "species_id": "DRG_028",
+   "asset_id": "ART_196",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Lượn dọc sóng",
+   "changes": [
+    "viền mềm cấp 1 trên vảy xanh trắng",
+    "họa tiết vòng quanh mào lượn sóng",
+    "đốm sáng trên đuôi vây đôi"
+   ],
+   "palette": {
+    "base": "#367E9B",
+    "accent": "#D0E9E9"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_167",
+   "species_id": "DRG_028",
+   "asset_id": "ART_197",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Lượn dọc sóng",
+   "changes": [
+    "viền mềm cấp 2 trên vảy xanh trắng",
+    "họa tiết vòng quanh mào lượn sóng",
+    "đốm sáng trên đuôi vây đôi"
+   ],
+   "palette": {
+    "base": "#367E9B",
+    "accent": "#D0E9E9"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_168",
+   "species_id": "DRG_028",
+   "asset_id": "ART_198",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Lượn dọc sóng",
+   "changes": [
+    "viền mềm cấp 3 trên vảy xanh trắng",
+    "họa tiết vòng quanh mào lượn sóng",
+    "đốm sáng trên đuôi vây đôi"
+   ],
+   "palette": {
+    "base": "#367E9B",
+    "accent": "#D0E9E9"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_169",
+   "species_id": "DRG_029",
+   "asset_id": "ART_199",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Có vây như băng",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy xanh nhạt",
+    "tăng nét góc cạnh của sừng băng bẹt",
+    "vân dọc đuôi vây nhọn"
+   ],
+   "palette": {
+    "base": "#80AFC7",
+    "accent": "#E3F2F4"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_170",
+   "species_id": "DRG_029",
+   "asset_id": "ART_200",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Có vây như băng",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy xanh nhạt",
+    "tăng nét góc cạnh của sừng băng bẹt",
+    "vân dọc đuôi vây nhọn"
+   ],
+   "palette": {
+    "base": "#80AFC7",
+    "accent": "#E3F2F4"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_171",
+   "species_id": "DRG_029",
+   "asset_id": "ART_201",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Có vây như băng",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy xanh nhạt",
+    "tăng nét góc cạnh của sừng băng bẹt",
+    "vân dọc đuôi vây nhọn"
+   ],
+   "palette": {
+    "base": "#80AFC7",
+    "accent": "#E3F2F4"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_172",
+   "species_id": "DRG_029",
+   "asset_id": "ART_202",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Có vây như băng",
+   "changes": [
+    "viền mềm cấp 1 trên vảy xanh nhạt",
+    "họa tiết vòng quanh sừng băng bẹt",
+    "đốm sáng trên đuôi vây nhọn"
+   ],
+   "palette": {
+    "base": "#80AFC7",
+    "accent": "#E3F2F4"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_173",
+   "species_id": "DRG_029",
+   "asset_id": "ART_203",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Có vây như băng",
+   "changes": [
+    "viền mềm cấp 2 trên vảy xanh nhạt",
+    "họa tiết vòng quanh sừng băng bẹt",
+    "đốm sáng trên đuôi vây nhọn"
+   ],
+   "palette": {
+    "base": "#80AFC7",
+    "accent": "#E3F2F4"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_174",
+   "species_id": "DRG_029",
+   "asset_id": "ART_204",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Có vây như băng",
+   "changes": [
+    "viền mềm cấp 3 trên vảy xanh nhạt",
+    "họa tiết vòng quanh sừng băng bẹt",
+    "đốm sáng trên đuôi vây nhọn"
+   ],
+   "palette": {
+    "base": "#80AFC7",
+    "accent": "#E3F2F4"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_175",
+   "species_id": "DRG_030",
+   "asset_id": "ART_205",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Vảy gợi vùng biển sâu",
+   "changes": [
+    "gờ nhọn cấp 1 trên vảy tím đen",
+    "tăng nét góc cạnh của sừng ngắn hướng sau",
+    "vân dọc đuôi vây hẹp"
+   ],
+   "palette": {
+    "base": "#37465E",
+    "accent": "#77B5C3"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_176",
+   "species_id": "DRG_030",
+   "asset_id": "ART_206",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Vảy gợi vùng biển sâu",
+   "changes": [
+    "gờ nhọn cấp 2 trên vảy tím đen",
+    "tăng nét góc cạnh của sừng ngắn hướng sau",
+    "vân dọc đuôi vây hẹp"
+   ],
+   "palette": {
+    "base": "#37465E",
+    "accent": "#77B5C3"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_177",
+   "species_id": "DRG_030",
+   "asset_id": "ART_207",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Vảy gợi vùng biển sâu",
+   "changes": [
+    "gờ nhọn cấp 3 trên vảy tím đen",
+    "tăng nét góc cạnh của sừng ngắn hướng sau",
+    "vân dọc đuôi vây hẹp"
+   ],
+   "palette": {
+    "base": "#37465E",
+    "accent": "#77B5C3"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_178",
+   "species_id": "DRG_030",
+   "asset_id": "ART_208",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Vảy gợi vùng biển sâu",
+   "changes": [
+    "viền mềm cấp 1 trên vảy tím đen",
+    "họa tiết vòng quanh sừng ngắn hướng sau",
+    "đốm sáng trên đuôi vây hẹp"
+   ],
+   "palette": {
+    "base": "#37465E",
+    "accent": "#77B5C3"
+   },
+   "emission_strength": 0.1,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_179",
+   "species_id": "DRG_030",
+   "asset_id": "ART_209",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Vảy gợi vùng biển sâu",
+   "changes": [
+    "viền mềm cấp 2 trên vảy tím đen",
+    "họa tiết vòng quanh sừng ngắn hướng sau",
+    "đốm sáng trên đuôi vây hẹp"
+   ],
+   "palette": {
+    "base": "#37465E",
+    "accent": "#77B5C3"
+   },
+   "emission_strength": 0.2,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_180",
+   "species_id": "DRG_030",
+   "asset_id": "ART_210",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Vảy gợi vùng biển sâu",
+   "changes": [
+    "viền mềm cấp 3 trên vảy tím đen",
+    "họa tiết vòng quanh sừng ngắn hướng sau",
+    "đốm sáng trên đuôi vây hẹp"
+   ],
+   "palette": {
+    "base": "#37465E",
+    "accent": "#77B5C3"
+   },
+   "emission_strength": 0.35,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 1,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_181",
+   "species_id": "DRG_001",
+   "asset_id": "ART_211",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Mầm cây sống trên đất ẩm",
+   "changes": [
+    "vân cổ sáng trên vảy dạng lá",
+    "viền sừng lá non màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#6B9E52",
+    "accent": "#ABC76E"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_182",
+   "species_id": "DRG_002",
+   "asset_id": "ART_212",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Ẩn trong thảm rêu ven đá",
+   "changes": [
+    "vân cổ sáng trên vảy sần",
+    "viền sừng phủ rêu màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#4B7444",
+    "accent": "#B7C990"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_183",
+   "species_id": "DRG_003",
+   "asset_id": "ART_213",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Sống bên tán dương xỉ",
+   "changes": [
+    "vân cổ sáng trên vảy phiến dài",
+    "viền sừng cuộn xoắn màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#3C8B65",
+    "accent": "#9ED6AE"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_184",
+   "species_id": "DRG_004",
+   "asset_id": "ART_214",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Nấp dưới tán nấm lớn",
+   "changes": [
+    "vân cổ sáng trên vảy đốm tròn",
+    "viền mào nấm màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#856B9E",
+    "accent": "#E3B6CC"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_185",
+   "species_id": "DRG_005",
+   "asset_id": "ART_215",
+   "base_rig": "quadruped_wingless",
+   "design_motif": "Canh giữ thân cây cổ",
+   "changes": [
+    "vân cổ sáng trên vảy vỏ cây",
+    "viền sừng nhánh gỗ màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#6D6040",
+    "accent": "#7EA65C"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_186",
+   "species_id": "DRG_006",
+   "asset_id": "ART_216",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Sinh ra tại vùng đá ấm",
+   "changes": [
+    "vân cổ sáng trên vảy đỏ viền đen",
+    "viền sừng cong về sau màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#C84E38",
+    "accent": "#F8B060"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_187",
+   "species_id": "DRG_007",
+   "asset_id": "ART_217",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Lượn gần mây thấp",
+   "changes": [
+    "vân cổ sáng trên vảy mờ xanh",
+    "viền sừng tròn màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#B6CADF",
+    "accent": "#F3F0DF"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_188",
+   "species_id": "DRG_008",
+   "asset_id": "ART_218",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Thích vùng gió mạnh",
+   "changes": [
+    "vân cổ sáng trên vảy góc cạnh",
+    "viền sừng chạc sét màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#4F649C",
+    "accent": "#F0D04B"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_189",
+   "species_id": "DRG_009",
+   "asset_id": "ART_219",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Xuất hiện lúc bình minh",
+   "changes": [
+    "vân cổ sáng trên vảy ánh hồng",
+    "viền sừng hướng lên màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#D8A46D",
+    "accent": "#F7D6AD"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_190",
+   "species_id": "DRG_010",
+   "asset_id": "ART_220",
+   "base_rig": "quadruped_winged",
+   "design_motif": "Ẩn trong bóng chiều",
+   "changes": [
+    "vân cổ sáng trên vảy tím sẫm",
+    "viền sừng quặp màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#514668",
+    "accent": "#B58CB5"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_191",
+   "species_id": "DRG_011",
+   "asset_id": "ART_221",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Nằm giữa phiến đá",
+   "changes": [
+    "vân cổ sáng trên giáp phiến đá",
+    "viền sừng khối màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#817C73",
+    "accent": "#C8BCA4"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_192",
+   "species_id": "DRG_012",
+   "asset_id": "ART_222",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Tìm vệt quặng sáng",
+   "changes": [
+    "vân cổ sáng trên vảy quặng",
+    "viền sừng tinh thể màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#74675A",
+    "accent": "#9EBCA0"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_193",
+   "species_id": "DRG_013",
+   "asset_id": "ART_223",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Quen vùng đá núi lửa",
+   "changes": [
+    "vân cổ sáng trên vảy rãnh đỏ",
+    "viền sừng nham màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#453B3B",
+    "accent": "#E26838"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_194",
+   "species_id": "DRG_014",
+   "asset_id": "ART_224",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Thích vùng nền cát",
+   "changes": [
+    "vân cổ sáng trên vảy tầng cát",
+    "viền sừng bản rộng màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#C8A374",
+    "accent": "#E4CEAA"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_195",
+   "species_id": "DRG_015",
+   "asset_id": "ART_225",
+   "base_rig": "heavy_quadruped",
+   "design_motif": "Có giáp như băng đá",
+   "changes": [
+    "vân cổ sáng trên giáp xanh trong",
+    "viền sừng băng lăng trụ màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#7EA9C4",
+    "accent": "#E2EFF7"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_196",
+   "species_id": "DRG_016",
+   "asset_id": "ART_226",
+   "base_rig": "serpentine",
+   "design_motif": "Lượn gần dòng nước",
+   "changes": [
+    "vân cổ sáng trên vảy giọt nước",
+    "viền mào mềm màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#3B91A2",
+    "accent": "#A6D4CB"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_197",
+   "species_id": "DRG_017",
+   "asset_id": "ART_227",
+   "base_rig": "serpentine",
+   "design_motif": "Uốn lượn qua luồng gió",
+   "changes": [
+    "vân cổ sáng trên vảy vòng",
+    "viền mào xoắn màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#739C98",
+    "accent": "#C2DEDC"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_198",
+   "species_id": "DRG_018",
+   "asset_id": "ART_228",
+   "base_rig": "serpentine",
+   "design_motif": "Vảy gợi bầu trời sao",
+   "changes": [
+    "vân cổ sáng trên vảy chấm nhỏ",
+    "viền mào đốm sáng màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#524F89",
+    "accent": "#B4A5E2"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_199",
+   "species_id": "DRG_019",
+   "asset_id": "ART_229",
+   "base_rig": "serpentine",
+   "design_motif": "Thích ánh trăng",
+   "changes": [
+    "vân cổ sáng trên vảy bạc",
+    "viền mào bán nguyệt màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#A4A9C0",
+    "accent": "#F1E8D0"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_200",
+   "species_id": "DRG_020",
+   "asset_id": "ART_230",
+   "base_rig": "serpentine",
+   "design_motif": "Ẩn trong khe đá tối",
+   "changes": [
+    "vân cổ sáng trên vảy đen tím",
+    "viền mào nhọn màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#393444",
+    "accent": "#9E688F"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_201",
+   "species_id": "DRG_021",
+   "asset_id": "ART_231",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhảy trên bãi cỏ",
+   "changes": [
+    "vân cổ sáng trên lông xanh ngọc",
+    "viền mào lông cong màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#78AF9B",
+    "accent": "#D8E4C5"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_202",
+   "species_id": "DRG_022",
+   "asset_id": "ART_232",
+   "base_rig": "feathered_biped",
+   "design_motif": "Lông giống tuyết",
+   "changes": [
+    "vân cổ sáng trên lông viền lam",
+    "viền mào lông trắng màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#E3EAF0",
+    "accent": "#91B4D3"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_203",
+   "species_id": "DRG_023",
+   "asset_id": "ART_233",
+   "base_rig": "feathered_biped",
+   "design_motif": "Nhanh nhẹn trên nền trống",
+   "changes": [
+    "vân cổ sáng trên lông vệt sét",
+    "viền mào vàng dựng màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#D8BE5C",
+    "accent": "#666B99"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_204",
+   "species_id": "DRG_024",
+   "asset_id": "ART_234",
+   "base_rig": "feathered_biped",
+   "design_motif": "Thích nắng ấm",
+   "changes": [
+    "vân cổ sáng trên lông vàng sáng",
+    "viền mào tia tròn màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#DBA445",
+    "accent": "#F6DE8D"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_205",
+   "species_id": "DRG_025",
+   "asset_id": "ART_235",
+   "base_rig": "feathered_biped",
+   "design_motif": "Ẩn giữa làn sương",
+   "changes": [
+    "vân cổ sáng trên lông mờ tím",
+    "viền mào lông xám màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#A6AFBD",
+    "accent": "#DCE4EA"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_206",
+   "species_id": "DRG_026",
+   "asset_id": "ART_236",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Bơi dọc bờ đảo",
+   "changes": [
+    "vân cổ sáng trên vảy xanh bóng",
+    "viền sừng vây màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#4779A9",
+    "accent": "#89D3E2"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_207",
+   "species_id": "DRG_027",
+   "asset_id": "ART_237",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Quen vùng san hô",
+   "changes": [
+    "vân cổ sáng trên vảy hồng xanh",
+    "viền sừng phân nhánh san hô màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#CE887D",
+    "accent": "#69B9AB"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_208",
+   "species_id": "DRG_028",
+   "asset_id": "ART_238",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Lượn dọc sóng",
+   "changes": [
+    "vân cổ sáng trên vảy xanh trắng",
+    "viền mào lượn sóng màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#367E9B",
+    "accent": "#D0E9E9"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_209",
+   "species_id": "DRG_029",
+   "asset_id": "ART_239",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Có vây như băng",
+   "changes": [
+    "vân cổ sáng trên vảy xanh nhạt",
+    "viền sừng băng bẹt màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#80AFC7",
+    "accent": "#E3F2F4"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  },
+  {
+   "id": "EVO_210",
+   "species_id": "DRG_030",
+   "asset_id": "ART_240",
+   "base_rig": "aquatic_quadruped",
+   "design_motif": "Vảy gợi vùng biển sâu",
+   "changes": [
+    "vân cổ sáng trên vảy tím đen",
+    "viền sừng ngắn hướng sau màu ngọc",
+    "hào quang nhỏ theo nhịp thở"
+   ],
+   "palette": {
+    "base": "#37465E",
+    "accent": "#77B5C3"
+   },
+   "emission_strength": 0.55,
+   "reuse_bone_count": true,
+   "body_scale_multiplier": 1,
+   "hitbox_multiplier": 1,
+   "preserve_species_anatomy": true,
+   "not_add_limbs": true,
+   "vfx_duration_seconds": 2,
+   "approval": "concept_spec_only; unique art review outstanding"
+  }
+ ]
+}

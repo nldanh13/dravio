@@ -1,0 +1,167 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+ "data": [
+  {
+   "id": "T01",
+   "endpoint": "egg.hatch_claim",
+   "given": "ready egg, one space",
+   "when": "two parallel claims",
+   "then": "one dragon, one receipt; second no new asset",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T02",
+   "endpoint": "breed.start",
+   "given": "valid parents",
+   "when": "same request retry",
+   "then": "one job, one reserved egg slot",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T03",
+   "endpoint": "breed.start",
+   "given": "common ancestor within 2 generations",
+   "when": "submit",
+   "then": "KINSHIP_BLOCKED, zero debit",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T04",
+   "endpoint": "evolution.start",
+   "given": "dragon in production",
+   "when": "submit",
+   "then": "BUSY, no debit",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T05",
+   "endpoint": "skill.upgrade",
+   "given": "Lv4 skill, 5 books",
+   "when": "fail three valid attempts then fourth",
+   "then": "fourth succeeds, pity persisted",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T06",
+   "endpoint": "building.collect",
+   "given": "full buffer",
+   "when": "two parallel calls",
+   "then": "one harvested balance; buffer drained once",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T07",
+   "endpoint": "battle.resolve",
+   "given": "valid team",
+   "when": "disconnect after commit and retry",
+   "then": "same result/reward/replay",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T08",
+   "endpoint": "battle.resolve",
+   "given": "juvenile/healthy + invalid sixth dragon",
+   "when": "submit",
+   "then": "LINEUP_INVALID; no asset mutation",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T09",
+   "endpoint": "quest.claim",
+   "given": "completed daily milestone",
+   "when": "claim before and after UTC reset",
+   "then": "exactly one entitlement per original period",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T10",
+   "endpoint": "item.use",
+   "given": "speedup and evolution job",
+   "when": "submit",
+   "then": "TARGET_INVALID; item remains",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T11",
+   "endpoint": "building.cancel_job",
+   "given": "started job",
+   "when": "cancel confirmed",
+   "then": "half refund rounded per rule, exactly once",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T12",
+   "endpoint": "session",
+   "given": "device A then device B",
+   "when": "A submits old epoch",
+   "then": "SESSION_REPLACED, zero mutation",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T13",
+   "endpoint": "gear.equip",
+   "given": "same gear targeted by two dragons",
+   "when": "parallel equip",
+   "then": "at most one owner/equipped dragon",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T14",
+   "endpoint": "egg.hatch_start",
+   "given": "dragon cap full",
+   "when": "submit",
+   "then": "DRAGON_CAP_FULL; egg remains",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T15",
+   "endpoint": "feature_flags",
+   "given": "P2 disabled",
+   "when": "start research",
+   "then": "FEATURE_LOCKED; no debit",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T16",
+   "endpoint": "account_isolation",
+   "given": "UID A, UID B asset",
+   "when": "A sends B ID",
+   "then": "NOT_OWNED; no leakage",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T17",
+   "endpoint": "daily",
+   "given": "all 5 tasks",
+   "when": "complete 3 and retry claim",
+   "then": "one book, no double claim",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T18",
+   "endpoint": "evolution",
+   "given": "regular branch eligible",
+   "when": "complete job",
+   "then": "size and learned skills unchanged",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T19",
+   "endpoint": "biology",
+   "given": "hunger zero, offline 30 days",
+   "when": "resolve timestamps",
+   "then": "health >=30, dragon alive",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T20",
+   "endpoint": "layout",
+   "given": "same cell occupied",
+   "when": "try build",
+   "then": "CELL_OCCUPIED, zero debit",
+   "execution_status": "specified_not_run"
+  }
+ ]
+}

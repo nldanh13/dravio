@@ -20,7 +20,16 @@
    ],
    "feature": "P1",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_island_hud_resources",
+    "UI_island_dragon",
+    "UI_island_building",
+    "UI_island_quest",
+    "UI_island_pve",
+    "UI_island_harvest_all",
+    "UI_island_feed_all"
+   ]
   },
   {
    "id": "dragon_profile",
@@ -40,7 +49,14 @@
    ],
    "feature": "P1",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_dragon_profile_feed",
+    "UI_dragon_profile_skills",
+    "UI_dragon_profile_genetics",
+    "UI_dragon_profile_evolution",
+    "UI_dragon_profile_gear"
+   ]
   },
   {
    "id": "hatch",
@@ -59,7 +75,13 @@
    ],
    "feature": "P1",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_hatch_select",
+    "UI_hatch_preview",
+    "UI_hatch_start",
+    "UI_hatch_claim"
+   ]
   },
   {
    "id": "breed",
@@ -77,7 +99,12 @@
    ],
    "feature": "P1",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_breed_select_parents",
+    "UI_breed_preview",
+    "UI_breed_confirm"
+   ]
   },
   {
    "id": "evolve",
@@ -97,7 +124,13 @@
    ],
    "feature": "P1",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_evolve_branch",
+    "UI_evolve_preview",
+    "UI_evolve_confirm",
+    "UI_evolve_claim"
+   ]
   },
   {
    "id": "building",
@@ -116,7 +149,13 @@
    ],
    "feature": "P1",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_building_build",
+    "UI_building_upgrade",
+    "UI_building_collect",
+    "UI_building_cancel"
+   ]
   },
   {
    "id": "skills",
@@ -135,7 +174,13 @@
    ],
    "feature": "P1",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_skills_learn",
+    "UI_skills_equip",
+    "UI_skills_upgrade",
+    "UI_skills_preview"
+   ]
   },
   {
    "id": "bag",
@@ -152,7 +197,12 @@
    ],
    "feature": "P1",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_bag_filter",
+    "UI_bag_inspect",
+    "UI_bag_use"
+   ]
   },
   {
    "id": "pve",
@@ -174,7 +224,15 @@
    ],
    "feature": "P1",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_pve_stage",
+    "UI_pve_lineup",
+    "UI_pve_tactics",
+    "UI_pve_resolve",
+    "UI_pve_replay",
+    "UI_pve_skip"
+   ]
   },
   {
    "id": "quest",
@@ -191,7 +249,11 @@
    ],
    "feature": "P1",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_quest_track",
+    "UI_quest_claim"
+   ]
   },
   {
    "id": "settings",
@@ -207,7 +269,12 @@
    ],
    "feature": "P1",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_settings_audio",
+    "UI_settings_language",
+    "UI_settings_account"
+   ]
   },
   {
    "id": "codex",
@@ -223,7 +290,12 @@
    ],
    "feature": "P1",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_codex_species",
+    "UI_codex_forms",
+    "UI_codex_filter"
+   ]
   },
   {
    "id": "research",
@@ -241,7 +313,12 @@
    ],
    "feature": "P2",
    "error_message_rule": "show reason + next valid action",
-   "safe_retry": "same request_id for same mutation"
+   "safe_retry": "same request_id for same mutation",
+   "action_spec_ids": [
+    "UI_research_tree",
+    "UI_research_start",
+    "UI_research_queue"
+   ]
   }
  ]
 }

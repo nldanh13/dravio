@@ -71,7 +71,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_001"
+   "basic_attack_id": "ATK_001",
+   "profile_id": "DRG_001"
   },
   {
    "id": "DRG_002",
@@ -101,8 +102,8 @@
    "innate_skill_id": "SKL_002",
    "adult_length_m": 1.8,
    "colors": [
-    "#6B9E52",
-    "#ABC76E"
+    "#4B7444",
+    "#B7C990"
    ],
    "marking": "đốm",
    "horn_shape": "cong",
@@ -142,7 +143,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_001"
+   "basic_attack_id": "ATK_001",
+   "profile_id": "DRG_002"
   },
   {
    "id": "DRG_003",
@@ -172,8 +174,8 @@
    "innate_skill_id": "SKL_006",
    "adult_length_m": 1.8,
    "colors": [
-    "#6B9E52",
-    "#ABC76E"
+    "#3C8B65",
+    "#9ED6AE"
    ],
    "marking": "sọc",
    "horn_shape": "chẻ",
@@ -212,7 +214,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_001"
+   "basic_attack_id": "ATK_001",
+   "profile_id": "DRG_003"
   },
   {
    "id": "DRG_004",
@@ -242,8 +245,8 @@
    "innate_skill_id": "SKL_001",
    "adult_length_m": 1.8,
    "colors": [
-    "#6B9E52",
-    "#ABC76E"
+    "#856B9E",
+    "#E3B6CC"
    ],
    "marking": "viền",
    "horn_shape": "mào",
@@ -282,7 +285,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_001"
+   "basic_attack_id": "ATK_001",
+   "profile_id": "DRG_004"
   },
   {
    "id": "DRG_005",
@@ -312,8 +316,8 @@
    "innate_skill_id": "SKL_002",
    "adult_length_m": 1.8,
    "colors": [
-    "#6B9E52",
-    "#ABC76E"
+    "#6D6040",
+    "#7EA65C"
    ],
    "marking": "vân",
    "horn_shape": "sừng đôi",
@@ -352,7 +356,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_001"
+   "basic_attack_id": "ATK_001",
+   "profile_id": "DRG_005"
   },
   {
    "id": "DRG_006",
@@ -382,8 +387,8 @@
    "innate_skill_id": "SKL_002",
    "adult_length_m": 3.2,
    "colors": [
-    "#D76042",
-    "#F6B86E"
+    "#C84E38",
+    "#F8B060"
    ],
    "marking": "trơn",
    "horn_shape": "ngắn",
@@ -423,7 +428,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_002"
+   "basic_attack_id": "ATK_002",
+   "profile_id": "DRG_006"
   },
   {
    "id": "DRG_007",
@@ -453,8 +459,8 @@
    "innate_skill_id": "SKL_006",
    "adult_length_m": 3.2,
    "colors": [
-    "#D76042",
-    "#F6B86E"
+    "#B6CADF",
+    "#F3F0DF"
    ],
    "marking": "đốm",
    "horn_shape": "cong",
@@ -493,7 +499,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_002"
+   "basic_attack_id": "ATK_002",
+   "profile_id": "DRG_007"
   },
   {
    "id": "DRG_008",
@@ -523,8 +530,8 @@
    "innate_skill_id": "SKL_001",
    "adult_length_m": 3.2,
    "colors": [
-    "#D76042",
-    "#F6B86E"
+    "#4F649C",
+    "#F0D04B"
    ],
    "marking": "sọc",
    "horn_shape": "chẻ",
@@ -563,7 +570,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_002"
+   "basic_attack_id": "ATK_002",
+   "profile_id": "DRG_008"
   },
   {
    "id": "DRG_009",
@@ -593,8 +601,8 @@
    "innate_skill_id": "SKL_002",
    "adult_length_m": 3.2,
    "colors": [
-    "#D76042",
-    "#F6B86E"
+    "#D8A46D",
+    "#F7D6AD"
    ],
    "marking": "viền",
    "horn_shape": "mào",
@@ -633,7 +641,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_002"
+   "basic_attack_id": "ATK_002",
+   "profile_id": "DRG_009"
   },
   {
    "id": "DRG_010",
@@ -663,8 +672,8 @@
    "innate_skill_id": "SKL_004",
    "adult_length_m": 3.2,
    "colors": [
-    "#D76042",
-    "#F6B86E"
+    "#514668",
+    "#B58CB5"
    ],
    "marking": "vân",
    "horn_shape": "sừng đôi",
@@ -703,7 +712,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_002"
+   "basic_attack_id": "ATK_002",
+   "profile_id": "DRG_010"
   },
   {
    "id": "DRG_011",
@@ -733,8 +743,8 @@
    "innate_skill_id": "SKL_006",
    "adult_length_m": 5.5,
    "colors": [
-    "#9E8068",
-    "#DBB78C"
+    "#817C73",
+    "#C8BCA4"
    ],
    "marking": "trơn",
    "horn_shape": "ngắn",
@@ -773,7 +783,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_003"
+   "basic_attack_id": "ATK_003",
+   "profile_id": "DRG_011"
   },
   {
    "id": "DRG_012",
@@ -803,8 +814,8 @@
    "innate_skill_id": "SKL_001",
    "adult_length_m": 5.5,
    "colors": [
-    "#9E8068",
-    "#DBB78C"
+    "#74675A",
+    "#9EBCA0"
    ],
    "marking": "đốm",
    "horn_shape": "cong",
@@ -843,7 +854,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_003"
+   "basic_attack_id": "ATK_003",
+   "profile_id": "DRG_012"
   },
   {
    "id": "DRG_013",
@@ -873,8 +885,8 @@
    "innate_skill_id": "SKL_002",
    "adult_length_m": 5.5,
    "colors": [
-    "#9E8068",
-    "#DBB78C"
+    "#453B3B",
+    "#E26838"
    ],
    "marking": "sọc",
    "horn_shape": "chẻ",
@@ -913,7 +925,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_003"
+   "basic_attack_id": "ATK_003",
+   "profile_id": "DRG_013"
   },
   {
    "id": "DRG_014",
@@ -943,8 +956,8 @@
    "innate_skill_id": "SKL_004",
    "adult_length_m": 5.5,
    "colors": [
-    "#9E8068",
-    "#DBB78C"
+    "#C8A374",
+    "#E4CEAA"
    ],
    "marking": "viền",
    "horn_shape": "mào",
@@ -983,7 +996,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_003"
+   "basic_attack_id": "ATK_003",
+   "profile_id": "DRG_014"
   },
   {
    "id": "DRG_015",
@@ -1013,8 +1027,8 @@
    "innate_skill_id": "SKL_002",
    "adult_length_m": 5.5,
    "colors": [
-    "#9E8068",
-    "#DBB78C"
+    "#7EA9C4",
+    "#E2EFF7"
    ],
    "marking": "vân",
    "horn_shape": "sừng đôi",
@@ -1054,7 +1068,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_003"
+   "basic_attack_id": "ATK_003",
+   "profile_id": "DRG_015"
   },
   {
    "id": "DRG_016",
@@ -1084,8 +1099,8 @@
    "innate_skill_id": "SKL_001",
    "adult_length_m": 4.2,
    "colors": [
-    "#498A9A",
-    "#9AC7D0"
+    "#3B91A2",
+    "#A6D4CB"
    ],
    "marking": "trơn",
    "horn_shape": "ngắn",
@@ -1124,7 +1139,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_004"
+   "basic_attack_id": "ATK_004",
+   "profile_id": "DRG_016"
   },
   {
    "id": "DRG_017",
@@ -1154,8 +1170,8 @@
    "innate_skill_id": "SKL_002",
    "adult_length_m": 4.2,
    "colors": [
-    "#498A9A",
-    "#9AC7D0"
+    "#739C98",
+    "#C2DEDC"
    ],
    "marking": "đốm",
    "horn_shape": "cong",
@@ -1194,7 +1210,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_004"
+   "basic_attack_id": "ATK_004",
+   "profile_id": "DRG_017"
   },
   {
    "id": "DRG_018",
@@ -1224,8 +1241,8 @@
    "innate_skill_id": "SKL_004",
    "adult_length_m": 4.2,
    "colors": [
-    "#498A9A",
-    "#9AC7D0"
+    "#524F89",
+    "#B4A5E2"
    ],
    "marking": "sọc",
    "horn_shape": "chẻ",
@@ -1264,7 +1281,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_004"
+   "basic_attack_id": "ATK_004",
+   "profile_id": "DRG_018"
   },
   {
    "id": "DRG_019",
@@ -1294,8 +1312,8 @@
    "innate_skill_id": "SKL_002",
    "adult_length_m": 4.2,
    "colors": [
-    "#498A9A",
-    "#9AC7D0"
+    "#A4A9C0",
+    "#F1E8D0"
    ],
    "marking": "viền",
    "horn_shape": "mào",
@@ -1335,7 +1353,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_004"
+   "basic_attack_id": "ATK_004",
+   "profile_id": "DRG_019"
   },
   {
    "id": "DRG_020",
@@ -1365,8 +1384,8 @@
    "innate_skill_id": "SKL_006",
    "adult_length_m": 4.2,
    "colors": [
-    "#498A9A",
-    "#9AC7D0"
+    "#393444",
+    "#9E688F"
    ],
    "marking": "vân",
    "horn_shape": "sừng đôi",
@@ -1405,7 +1424,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_004"
+   "basic_attack_id": "ATK_004",
+   "profile_id": "DRG_020"
   },
   {
    "id": "DRG_021",
@@ -1435,8 +1455,8 @@
    "innate_skill_id": "SKL_002",
    "adult_length_m": 2.1,
    "colors": [
-    "#D8E5F1",
-    "#769BCB"
+    "#78AF9B",
+    "#D8E4C5"
    ],
    "marking": "trơn",
    "horn_shape": "ngắn",
@@ -1475,7 +1495,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_005"
+   "basic_attack_id": "ATK_005",
+   "profile_id": "DRG_021"
   },
   {
    "id": "DRG_022",
@@ -1505,8 +1526,8 @@
    "innate_skill_id": "SKL_004",
    "adult_length_m": 2.1,
    "colors": [
-    "#D8E5F1",
-    "#769BCB"
+    "#E3EAF0",
+    "#91B4D3"
    ],
    "marking": "đốm",
    "horn_shape": "cong",
@@ -1545,7 +1566,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_005"
+   "basic_attack_id": "ATK_005",
+   "profile_id": "DRG_022"
   },
   {
    "id": "DRG_023",
@@ -1575,8 +1597,8 @@
    "innate_skill_id": "SKL_002",
    "adult_length_m": 2.1,
    "colors": [
-    "#D8E5F1",
-    "#769BCB"
+    "#D8BE5C",
+    "#666B99"
    ],
    "marking": "sọc",
    "horn_shape": "chẻ",
@@ -1616,7 +1638,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_005"
+   "basic_attack_id": "ATK_005",
+   "profile_id": "DRG_023"
   },
   {
    "id": "DRG_024",
@@ -1646,8 +1669,8 @@
    "innate_skill_id": "SKL_006",
    "adult_length_m": 2.1,
    "colors": [
-    "#D8E5F1",
-    "#769BCB"
+    "#DBA445",
+    "#F6DE8D"
    ],
    "marking": "viền",
    "horn_shape": "mào",
@@ -1686,7 +1709,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_005"
+   "basic_attack_id": "ATK_005",
+   "profile_id": "DRG_024"
   },
   {
    "id": "DRG_025",
@@ -1716,8 +1740,8 @@
    "innate_skill_id": "SKL_001",
    "adult_length_m": 2.1,
    "colors": [
-    "#D8E5F1",
-    "#769BCB"
+    "#A6AFBD",
+    "#DCE4EA"
    ],
    "marking": "vân",
    "horn_shape": "sừng đôi",
@@ -1756,7 +1780,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_005"
+   "basic_attack_id": "ATK_005",
+   "profile_id": "DRG_025"
   },
   {
    "id": "DRG_026",
@@ -1786,8 +1811,8 @@
    "innate_skill_id": "SKL_004",
    "adult_length_m": 3.5,
    "colors": [
-    "#5677A1",
-    "#77CCD1"
+    "#4779A9",
+    "#89D3E2"
    ],
    "marking": "trơn",
    "horn_shape": "ngắn",
@@ -1826,7 +1851,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_006"
+   "basic_attack_id": "ATK_006",
+   "profile_id": "DRG_026"
   },
   {
    "id": "DRG_027",
@@ -1856,8 +1882,8 @@
    "innate_skill_id": "SKL_002",
    "adult_length_m": 3.5,
    "colors": [
-    "#5677A1",
-    "#77CCD1"
+    "#CE887D",
+    "#69B9AB"
    ],
    "marking": "đốm",
    "horn_shape": "cong",
@@ -1897,7 +1923,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_006"
+   "basic_attack_id": "ATK_006",
+   "profile_id": "DRG_027"
   },
   {
    "id": "DRG_028",
@@ -1927,8 +1954,8 @@
    "innate_skill_id": "SKL_006",
    "adult_length_m": 3.5,
    "colors": [
-    "#5677A1",
-    "#77CCD1"
+    "#367E9B",
+    "#D0E9E9"
    ],
    "marking": "sọc",
    "horn_shape": "chẻ",
@@ -1967,7 +1994,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_006"
+   "basic_attack_id": "ATK_006",
+   "profile_id": "DRG_028"
   },
   {
    "id": "DRG_029",
@@ -1997,8 +2025,8 @@
    "innate_skill_id": "SKL_001",
    "adult_length_m": 3.5,
    "colors": [
-    "#5677A1",
-    "#77CCD1"
+    "#80AFC7",
+    "#E3F2F4"
    ],
    "marking": "viền",
    "horn_shape": "mào",
@@ -2037,7 +2065,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_006"
+   "basic_attack_id": "ATK_006",
+   "profile_id": "DRG_029"
   },
   {
    "id": "DRG_030",
@@ -2067,8 +2096,8 @@
    "innate_skill_id": "SKL_002",
    "adult_length_m": 3.5,
    "colors": [
-    "#5677A1",
-    "#77CCD1"
+    "#37465E",
+    "#77B5C3"
    ],
    "marking": "vân",
    "horn_shape": "sừng đôi",
@@ -2107,7 +2136,8 @@
     "health": 100,
     "age_seconds": 0
    },
-   "basic_attack_id": "ATK_006"
+   "basic_attack_id": "ATK_006",
+   "profile_id": "DRG_030"
   }
  ]
 }

@@ -1283,6 +1283,24 @@
     "max_growth_reduction_fraction": 0.5,
     "cannot_skip_stage": true
    }
+  },
+  {
+   "id": "ITM_088",
+   "name_vi": "Đá cường hóa",
+   "kind": "enhance_material",
+   "value": 1,
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "WEEKLY_ENHANCE",
+    "PVE_004:repeat_win",
+    "PVE_008:repeat_win",
+    "PVE_012:repeat_win",
+    "PVE_016:repeat_win",
+    "PVE_020:repeat_win"
+   ]
   }
  ]
 }

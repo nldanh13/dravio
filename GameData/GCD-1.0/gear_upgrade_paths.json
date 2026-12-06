@@ -1,0 +1,812 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "b6dbe7053de6d963131905d9217130e0dc3e865e",
+ "data": [
+  {
+   "id": "GEA_001_UP",
+   "source_definition_id": "GEA_001",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Common",
+   "eligible_output_ids": [
+    "GEA_013",
+    "GEA_016",
+    "GEA_019"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P1"
+  },
+  {
+   "id": "GEA_002_UP",
+   "source_definition_id": "GEA_002",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Common",
+   "eligible_output_ids": [
+    "GEA_011",
+    "GEA_014",
+    "GEA_017",
+    "GEA_020"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P1"
+  },
+  {
+   "id": "GEA_003_UP",
+   "source_definition_id": "GEA_003",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Common",
+   "eligible_output_ids": [
+    "GEA_012",
+    "GEA_015",
+    "GEA_018"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P1"
+  },
+  {
+   "id": "GEA_004_UP",
+   "source_definition_id": "GEA_004",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Common",
+   "eligible_output_ids": [
+    "GEA_013",
+    "GEA_016",
+    "GEA_019"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P1"
+  },
+  {
+   "id": "GEA_005_UP",
+   "source_definition_id": "GEA_005",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Common",
+   "eligible_output_ids": [
+    "GEA_011",
+    "GEA_014",
+    "GEA_017",
+    "GEA_020"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P1"
+  },
+  {
+   "id": "GEA_006_UP",
+   "source_definition_id": "GEA_006",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Common",
+   "eligible_output_ids": [
+    "GEA_012",
+    "GEA_015",
+    "GEA_018"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P1"
+  },
+  {
+   "id": "GEA_007_UP",
+   "source_definition_id": "GEA_007",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Common",
+   "eligible_output_ids": [
+    "GEA_013",
+    "GEA_016",
+    "GEA_019"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P1"
+  },
+  {
+   "id": "GEA_008_UP",
+   "source_definition_id": "GEA_008",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Common",
+   "eligible_output_ids": [
+    "GEA_011",
+    "GEA_014",
+    "GEA_017",
+    "GEA_020"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P1"
+  },
+  {
+   "id": "GEA_009_UP",
+   "source_definition_id": "GEA_009",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Common",
+   "eligible_output_ids": [
+    "GEA_012",
+    "GEA_015",
+    "GEA_018"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P1"
+  },
+  {
+   "id": "GEA_010_UP",
+   "source_definition_id": "GEA_010",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Common",
+   "eligible_output_ids": [
+    "GEA_013",
+    "GEA_016",
+    "GEA_019"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P1"
+  },
+  {
+   "id": "GEA_011_UP",
+   "source_definition_id": "GEA_011",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Uncommon",
+   "eligible_output_ids": [
+    "GEA_023",
+    "GEA_026",
+    "GEA_029"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_012_UP",
+   "source_definition_id": "GEA_012",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Uncommon",
+   "eligible_output_ids": [
+    "GEA_021",
+    "GEA_024",
+    "GEA_027",
+    "GEA_030"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_013_UP",
+   "source_definition_id": "GEA_013",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Uncommon",
+   "eligible_output_ids": [
+    "GEA_022",
+    "GEA_025",
+    "GEA_028"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_014_UP",
+   "source_definition_id": "GEA_014",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Uncommon",
+   "eligible_output_ids": [
+    "GEA_023",
+    "GEA_026",
+    "GEA_029"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_015_UP",
+   "source_definition_id": "GEA_015",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Uncommon",
+   "eligible_output_ids": [
+    "GEA_021",
+    "GEA_024",
+    "GEA_027",
+    "GEA_030"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_016_UP",
+   "source_definition_id": "GEA_016",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Uncommon",
+   "eligible_output_ids": [
+    "GEA_022",
+    "GEA_025",
+    "GEA_028"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_017_UP",
+   "source_definition_id": "GEA_017",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Uncommon",
+   "eligible_output_ids": [
+    "GEA_023",
+    "GEA_026",
+    "GEA_029"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_018_UP",
+   "source_definition_id": "GEA_018",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Uncommon",
+   "eligible_output_ids": [
+    "GEA_021",
+    "GEA_024",
+    "GEA_027",
+    "GEA_030"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_019_UP",
+   "source_definition_id": "GEA_019",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Uncommon",
+   "eligible_output_ids": [
+    "GEA_022",
+    "GEA_025",
+    "GEA_028"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_020_UP",
+   "source_definition_id": "GEA_020",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Uncommon",
+   "eligible_output_ids": [
+    "GEA_023",
+    "GEA_026",
+    "GEA_029"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_021_UP",
+   "source_definition_id": "GEA_021",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Rare",
+   "eligible_output_ids": [
+    "GEA_033",
+    "GEA_036",
+    "GEA_039"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_022_UP",
+   "source_definition_id": "GEA_022",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Rare",
+   "eligible_output_ids": [
+    "GEA_031",
+    "GEA_034",
+    "GEA_037",
+    "GEA_040"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_023_UP",
+   "source_definition_id": "GEA_023",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Rare",
+   "eligible_output_ids": [
+    "GEA_032",
+    "GEA_035",
+    "GEA_038"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_024_UP",
+   "source_definition_id": "GEA_024",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Rare",
+   "eligible_output_ids": [
+    "GEA_033",
+    "GEA_036",
+    "GEA_039"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_025_UP",
+   "source_definition_id": "GEA_025",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Rare",
+   "eligible_output_ids": [
+    "GEA_031",
+    "GEA_034",
+    "GEA_037",
+    "GEA_040"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_026_UP",
+   "source_definition_id": "GEA_026",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Rare",
+   "eligible_output_ids": [
+    "GEA_032",
+    "GEA_035",
+    "GEA_038"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_027_UP",
+   "source_definition_id": "GEA_027",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Rare",
+   "eligible_output_ids": [
+    "GEA_033",
+    "GEA_036",
+    "GEA_039"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_028_UP",
+   "source_definition_id": "GEA_028",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Rare",
+   "eligible_output_ids": [
+    "GEA_031",
+    "GEA_034",
+    "GEA_037",
+    "GEA_040"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_029_UP",
+   "source_definition_id": "GEA_029",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Rare",
+   "eligible_output_ids": [
+    "GEA_032",
+    "GEA_035",
+    "GEA_038"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_030_UP",
+   "source_definition_id": "GEA_030",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Rare",
+   "eligible_output_ids": [
+    "GEA_033",
+    "GEA_036",
+    "GEA_039"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_031_UP",
+   "source_definition_id": "GEA_031",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Epic",
+   "eligible_output_ids": [
+    "GEA_041"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_032_UP",
+   "source_definition_id": "GEA_032",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Epic",
+   "eligible_output_ids": [
+    "GEA_042"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_033_UP",
+   "source_definition_id": "GEA_033",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Epic",
+   "eligible_output_ids": [
+    "GEA_043"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_034_UP",
+   "source_definition_id": "GEA_034",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Epic",
+   "eligible_output_ids": [
+    "GEA_041"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_035_UP",
+   "source_definition_id": "GEA_035",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Epic",
+   "eligible_output_ids": [
+    "GEA_042"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_036_UP",
+   "source_definition_id": "GEA_036",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Epic",
+   "eligible_output_ids": [
+    "GEA_043"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_037_UP",
+   "source_definition_id": "GEA_037",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Epic",
+   "eligible_output_ids": [
+    "GEA_041"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_038_UP",
+   "source_definition_id": "GEA_038",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Epic",
+   "eligible_output_ids": [
+    "GEA_042"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_039_UP",
+   "source_definition_id": "GEA_039",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Epic",
+   "eligible_output_ids": [
+    "GEA_043"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_040_UP",
+   "source_definition_id": "GEA_040",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Epic",
+   "eligible_output_ids": [
+    "GEA_041"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_041_UP",
+   "source_definition_id": "GEA_041",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Legendary",
+   "eligible_output_ids": [
+    "GEA_044"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_042_UP",
+   "source_definition_id": "GEA_042",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Legendary",
+   "eligible_output_ids": [
+    "GEA_045"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_043_UP",
+   "source_definition_id": "GEA_043",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Legendary",
+   "eligible_output_ids": [
+    "GEA_046"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_044_UP",
+   "source_definition_id": "GEA_044",
+   "required_input_count": 3,
+   "required_slot": "attack",
+   "required_rarity": "Mythic",
+   "eligible_output_ids": [
+    "GEA_047"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_045_UP",
+   "source_definition_id": "GEA_045",
+   "required_input_count": 3,
+   "required_slot": "defense",
+   "required_rarity": "Mythic",
+   "eligible_output_ids": [
+    "GEA_048"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  },
+  {
+   "id": "GEA_046_UP",
+   "source_definition_id": "GEA_046",
+   "required_input_count": 3,
+   "required_slot": "support",
+   "required_rarity": "Mythic",
+   "eligible_output_ids": [
+    "GEA_049"
+   ],
+   "output_choice_policy": "player selects before commit",
+   "primary_instance_retained": true,
+   "preserve_max_enhance": true,
+   "return_socketed_gems": true,
+   "consumed_other_instances": 2,
+   "feature": "P2"
+  }
+ ]
+}
