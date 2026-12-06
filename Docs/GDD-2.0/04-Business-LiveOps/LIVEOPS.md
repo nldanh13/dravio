@@ -5,7 +5,7 @@
 ## 1. Nhịp
 | Nhịp | Nội dung | Công sức |
 |---|---|---|
-| Hằng ngày | Nhiệm vụ ngày (5 chọn 3), lượt Tháp Thử thách | Tự động |
+| Hằng ngày | Nhiệm vụ ngày (5 chọn 3), lượt Tháp Thử thách (khi bật; DIR.12 đang ở profile thử nghiệm `experiment_round2`) | Tự động |
 | Hằng tuần | Mốc tuần (5 mốc), xoay vòng một quy tắc nhỏ ở Tháp (ví dụ tăng sát thương một nguyên tố) | Cấu hình |
 | Mỗi 2 tuần | Một sự kiện nhỏ 3–5 ngày | Cấu hình + vài asset |
 | Mỗi 4 tuần | Mùa mới (khi bật PvP), sự kiện lớn 7–10 ngày | Asset + cân bằng |

@@ -72,3 +72,7 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ## Consistency 1.3 — tài liệu hiện hành
 
 [CONSISTENCY-1.3](CONSISTENCY-1.3.md) thay thế các ghi chú mâu thuẫn cũ của DETAIL-1.2/COMPLETENESS-1.1. 52 công nghệ, 14 màn, 61 thao tác, 50 mã lỗi, 33 ca chấp nhận chưa chạy. Hai profile dữ liệu đã có bảng riêng nhưng đều fail closed đối với production; không import production.
+
+## Kiểm tra tự động
+
+`node GameData/check-all.mjs` kiểm tra mọi file JSON (envelope, ID trùng, tham chiếu loài/vật phẩm/kỹ năng/địch/họ/nguyên tố/trạng thái, trigger theo [D20 chi tiết](../GDD-2.0/01-Gameplay/D20-Progression-Detail.md) §2) rồi chạy các `validate-*.mjs`. CI chạy lệnh này và kiểm tra liên kết Markdown trên mọi PR (`.github/workflows/gamedata.yml`).

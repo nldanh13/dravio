@@ -9,8 +9,8 @@
 | Câu một dòng | Đánh thức trứng cổ trên đảo hoang, nuôi và lai tạo những con rồng có gen, phả hệ và nhánh tiến hóa riêng, rồi dựng lại vương quốc rồng trên quần đảo. |
 | Người chơi mục tiêu | 18–35 tuổi, thích sưu tầm và xây dựng dài hạn, chơi 5–10 phút, 2–4 lần mỗi ngày ([chi tiết](AUDIENCE_COMPETITORS.md)) |
 | Điểm khác biệt | Mỗi con rồng là một cá thể có gen, tuổi, phả hệ; lai nhiều thế hệ có chiến lược; rồng không bao giờ chết; mọi rồng có mặt đều tồn tại trong 3D trên đảo |
-| Bản phát hành đầu | P0 + P1 + chuỗi 20 màn PvE quanh đảo; không bán bằng tiền thật (DIR.04, DIR.07) |
-| Nhịp dài hạn | Nhà chính 25 sau khoảng 180 ngày chơi F2P (DIR.05) |
+| Bản phát hành đầu | P0 + P1 + chuỗi 20 màn PvE quanh đảo; không bán bằng tiền thật (DIR.04, DIR.07). DIR.09–12 (bậc công trình, giá nhà chính cuối, trần kim cương, Tháp) đang ở profile thử nghiệm, chưa bật |
+| Nhịp dài hạn | Nhà chính 25 sau khoảng 180 ngày chơi F2P (DIR.05); scheduler profile `release_candidate` cho 185,75–189,5 ngày ([GBD](../../GBD-1.0/PROFILE-COMPARISON-1.3.md)) |
 
 ## Sáu trụ cột
 1. Xây đảo tự do trong lưới mở dần 32 → 64 ô.

@@ -52,6 +52,8 @@ Truyện kể qua thoại ngắn, ghi chép di tích và codex, không cắt c�
 - Xưng hô với người chơi: "Thủ lĩnh".
 
 ## 7. Quy tắc đặt tên
+Tên tiếng Anh và một dòng lore cho từng loài đã có trong `dragon_profiles.json` (`name_en`, `lore_vi`); các quy tắc dưới đây áp cho tên mới.
+
 - Tên loài rồng: "Rồng" + danh từ thiên nhiên Việt (Rồng Rêu, Rồng Sóng), như `dragons.json` hiện có.
 - Tên hình thái tiến hóa: tên loài + một tính từ hoặc danh hiệu (ví dụ "Rồng Rêu Cổ Thụ"); tối đa 4 từ để vừa UI.
 - Tên tiếng Anh: dịch nghĩa, không phiên âm (Moss Dragon). Lưu trong bảng bản địa hóa, không làm khóa.

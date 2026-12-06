@@ -1,0 +1,33 @@
+name: GameData và tài liệu
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kiểm tra GameData (envelope, ID, tham chiếu, trigger, validate-*.mjs)
+        run: node GameData/check-all.mjs
+      - name: Kiểm tra liên kết tương đối trong Markdown
+        run: |
+          python3 - <<'PY'
+          import re, os, glob, sys, urllib.parse
+          bad = []
+          for f in glob.glob('**/*.md', recursive=True):
+              t = open(f, encoding='utf8').read()
+              for m in re.findall(r'\]\(([^)\s]+)\)', t):
+                  if m.startswith(('http', '#', 'mailto')):
+                      continue
+                  p = urllib.parse.unquote(m.split('#')[0])
+                  if p and not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(f), p))):
+                      bad.append(f'{f}: {m}')
+          print('\n'.join(bad) or 'Không có liên kết hỏng')
+          sys.exit(1 if bad else 0)
+          PY
