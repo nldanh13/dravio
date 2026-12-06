@@ -38,3 +38,11 @@ Bảng dưới là nhận định chung về thể loại để định vị, kh
 - Người chơi Việt Nam và quốc tế có cùng mức quan tâm tới lai tạo nhiều thế hệ không?
 - Độ phức tạp của gen có làm người chơi mới bỏ cuộc không (đo ở phễu tân thủ M-34)?
 - Phiên 5–10 phút có đủ để thấy tiến bộ mỗi lần mở game không?
+
+## Giả thuyết định vị cho P1
+
+**Nuôi một dòng rồng của riêng mình và dựng một hòn đảo để chúng lớn lên.** Ưu tiên người thích sưu tầm và gắn bó với từng cá thể. Chiều sâu chiến thuật phục vụ nhóm muốn chọn cặp lai, bố trí đảo và thử đội hình. Ảnh cửa hàng đầu tiên và 15 phút mở màn cần cho người chơi thấy một con rồng cụ thể, một hành động chăm sóc có phản hồi và một mục tiêu họ muốn quay lại hoàn thành.
+
+Mốc HQ25 khoảng 180 ngày là mục tiêu dài hạn. Mỗi phiên ngắn cần có thành quả người chơi nhìn thấy trên đảo hoặc trong bộ sưu tập dù nhà chính đang nâng. P1 giới thiệu tài nguyên khi lần đầu cần dùng. Cây nghiên cứu thuộc P2 và PvP thuộc P3, theo gate hiện hành. Trước khi mở PvP, thử riêng phản ứng khi phần dư có thể bị cướp; thông điệp cửa hàng và hướng dẫn phải mô tả chính xác phần được bảo vệ. Nếu nhóm sưu tầm coi mất tài nguyên là lý do ngừng chơi, giữ quyết định mở PvP chờ review thiết kế.
+
+Trong PT1 hỏi người chơi kể lại game bằng lời của họ và chỉ ra con rồng họ muốn chăm tiếp. Trong PT2 theo dõi lý do quay lại sau bảy ngày, thời điểm chờ HQ chặn mục tiêu cá nhân và tỷ lệ tự chọn PvE. Báo kết quả riêng cho người sưu tầm và người thích tối ưu để quyết định lời hứa sản phẩm và nhịp tiến trình.
