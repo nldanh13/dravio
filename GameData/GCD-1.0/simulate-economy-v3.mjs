@@ -38,6 +38,7 @@ function budget(d,visits,policy,options={}){
    if(options.candidate && hq>=18 && day%7===0 && uptake>0){
     const ref=options.reference[hq-1],offer=ref.offers.find(o=>o.id==='ECO_FEST_GOLD');
     const want=Math.floor((180000+(offer?.cost.gold??0))*uptake),reserve=ref.production.gold.daily*3+(d.hq_levels_release[hq-1].next_upgrade?.cost.gold??0);
+    // Aggregate budget sensitivity, not an actual fractional purchase or offer grant.
     const spend=Math.min(want,Math.max(0,money.gold-reserve));
     if(spend>0)debit({gold:spend},"candidate_optional_sink"); if(spend<want)voluntarySkipped++;
    }
@@ -53,8 +54,8 @@ function budget(d,visits,policy,options={}){
  return {visits_per_day:visits,policy,days,hq,hq25_day:hq25===null?null:+hq25.toFixed(2),assumed_first_clears:stage,assumed_roster_size:activeDragons,care_demand:careDemand,care_shortfall_visits:shortfalls,xp_food_budget:feed,breeding_budget_paid:breed,evolution_budget_paid:evo,craft_budget_paid:craft,resources:money,spent,earned,milestones,voluntary_skipped:voluntarySkipped};
 }
 
-const rows=[];
-for(const days of [30,90,180,365,730])for(const visits of [2,3,4])for(const policy of ['active','casual'])for(const scenario of [{uptake:0,dailyBonus:false},...([.1,.25,.5,1].map(u=>({uptake:u,dailyBonus:false}))),{uptake:.5,dailyBonus:true}]){
+const rows=[],smoke=process.argv.includes('--smoke');
+for(const days of smoke?[30,365]:[30,90,180,365,730])for(const visits of smoke?[2]:[2,3,4])for(const policy of ['active','casual'])for(const scenario of [{uptake:0,dailyBonus:false},...([.1,.25,.5,1].map(u=>({uptake:u,dailyBonus:false}))),{uptake:.5,dailyBonus:true}]){
  const result=budget(D,visits,policy,{days,candidate:scenario.uptake>0,uptake:scenario.uptake,dailyBonus:scenario.dailyBonus,reference,daily,disableEvolution:true,stageLimit:3});
  const total=(x,k)=>Object.values(x).reduce((s,v)=>s+(v[k]??0),0);
  for(const [k,initial] of Object.entries({gold:1500,food:650,wood:1000,stone:600,crystal:0,diamond:50}))assert.equal(result.resources[k],initial+total(result.earned,k)-total(result.spent,k));

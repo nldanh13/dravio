@@ -7,7 +7,7 @@
 | R01 | Phạm vi quá lớn (24 nhóm, 210 hình thái, 312 asset) | Sản xuất | Cao | Cao | Cắt bản đầu theo DIR.04; biến thể tiến hóa ra dần; ước tính lại sau 4 tuần P0 | Sprint trễ 2 lần liên tiếp | [Sản xuất](PRODUCTION_PLAN.md) |
 | R02 | Luật Việt Nam buộc lưu dữ liệu trong nước, xung đột Supabase Seoul | Pháp lý | Cao nếu ra mắt VN | Cao | Ra mắt quốc tế trước; thiết kế tách dữ liệu định danh hồ sơ `vn` sớm | Luật sư xác nhận yêu cầu máy chủ | [Pháp lý](../04-Business-LiveOps/LEGAL_COMPLIANCE.md) |
 | R03 | Game bị gỡ khỏi Google Play tại Việt Nam vì không phép | Pháp lý | Cao nếu không xin phép | Cao | Chặn quốc gia Việt Nam trong Play Console tới khi có phép | — | Pháp lý |
-| R04 | Nhịp 180 ngày tới nhà chính 25 làm người chơi giữa game chán | Thiết kế | Trung bình | Cao | Đủ sink và nội dung LiveOps; Tháp Thử thách; đo D30 | D30 dưới 3% | DIR.05, [LiveOps](../04-Business-LiveOps/LIVEOPS.md) |
+| R04 | Nhịp 180 ngày tới nhà chính 25 làm người chơi giữa game chán | Thiết kế | Trung bình | Cao | Kiểm chứng sink và nội dung P1; Tháp Thử thách đang tắt; đo D7/D30 | D30 dưới 3% | DIR.05, [LiveOps](../04-Business-LiveOps/LIVEOPS.md) |
 | R05 | Gen và lai tạo quá phức tạp với người mới | Thiết kế | Trung bình | Cao | Ẩn độ sâu tới khi người chơi cần; dự báo lai trực quan; đo phễu tân thủ | M-34 dưới 60% | [Playtest](PLAYTEST_PLAN.md) |
 | R06 | Engine trận vượt ngân sách CPU Edge Function | Kỹ thuật | Trung bình | Cao | Đo trong P0; tối ưu engine/log, không đổi 10 Hz khi chưa duyệt | Trận 5v5 vượt 500 ms | DIR.01 |
 | R07 | Máy yếu không chịu được mọi rồng trong 3D | Kỹ thuật | Trung bình | Cao | LOD, culling, chia rig; cảnh mẫu trên máy hạng thấp ở tiền sản xuất | FPS dưới ngân sách D21 | D21, MASTER §5 |

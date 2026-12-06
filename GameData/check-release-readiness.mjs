@@ -12,6 +12,6 @@ const blockers=['art_player_device_evidence','cosmetic_validation','reachable_fu
 for(const s of stages.filter(s=>s.wins===0))blockers.push({id:'prototype_zero_wins:'+s.stage,status:'observed'});
 const approved=assets.filter(x=>x.production_status==='approved').length;
 if(!approved)blockers.push({id:'no_approved_assets',status:'observed'});
-if(!manifest.content_release_policy.flags.E1)blockers.push({id:'e1_disabled',status:'observed'});
+if(!manifest.content_release_policy.flags.evolution_e1)blockers.push({id:'e1_disabled',status:'observed'});
 console.log(JSON.stringify({status:'BLOCKED',report_only:!process.argv.includes('--require-alpha'),production_allowed:manifest.deployment_allowed,approved_assets:approved,content_flags:manifest.content_release_policy.flags,api_counts:api.counts,stages,budget:budget.map(x=>({visits:x.visits_per_day,policy:x.policy,hq25_day:x.hq25_day,gold:x.resources.gold})),blockers,limits:'No evidence registry approved yet. This report never grants Alpha or production; legacy models are stress tests, not actual players.'},null,2));
 if(process.argv.includes('--require-alpha'))process.exitCode=1;
