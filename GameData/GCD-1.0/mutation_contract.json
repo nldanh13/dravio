@@ -1,0 +1,33 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+ "data": {
+  "version": "draft-1",
+  "envelope": {
+   "request_id": "UUID per mutation",
+   "session_epoch": "server-issued integer",
+   "config_version": "server version",
+   "expected_revision": "optional for stale-sensitive preview",
+   "payload": "typed endpoint fields"
+  },
+  "receipt": {
+   "request_id": "same UUID",
+   "status": "committed/rejected",
+   "server_time": "UTC timestamp",
+   "revision": "monotone account revision",
+   "result": "endpoint result",
+   "ledger_ids": "committed asset changes"
+  },
+  "rules": [
+   "Authenticate server UID, never accept owner_id from client",
+   "Same UID/request_id and identical payload returns original receipt",
+   "Same request_id with changed payload rejects REQUEST_CONFLICT",
+   "Check ownership, feature, conditions and reservation in transaction",
+   "Consume resources/items and write result/ledger atomically",
+   "Reconnect queries original result; client cannot mint reward",
+   "Never expose hidden genome or RNG secret"
+  ],
+  "not_implementation": true
+ }
+}

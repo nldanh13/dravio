@@ -1,0 +1,14 @@
+# GBD 1.0 — cân bằng và cổng kiểm chứng
+
+Không dùng số lượng JSON làm chỉ số hoàn thiện. Dữ liệu có ba tầng: luật GDD đã chốt, baseline đề xuất, bằng chứng đo. Các bảng XP được materialize từ công thức GDD: [dragon XP](../../GameData/GCD-1.0/dragon_xp_levels.json), [leader XP](../../GameData/GCD-1.0/leader_xp_levels.json).
+
+| Gate | Bằng chứng cần có | Trạng thái |
+|---|---|---|
+| ID, tham chiếu, dạng dữ liệu | kiểm tra static được ghi kết quả | Một phần PASS |
+| Di truyền | seed, nhiều thế hệ, compatibility, cận huyết, mutation, phân phối | 30k mẫu đơn giản PASS; còn lại chưa chạy |
+| Kinh tế | mô phỏng 365 ngày, đầy đủ source/sink, không deadlock, 2–4 phiên/ngày | HQ scheduler đã chạy, full economy chưa |
+| Chiến đấu | 10Hz, seed, đủ hitbox/status/AI, 20 màn, win rate/duration, log CPU | Chưa chạy |
+| Tương tác | 20 ca GSD trên Unity/server, retry, RLS 2 UID | Chưa chạy |
+| Hành vi người chơi | alpha/beta thực, retention, feedback, accessibility | Chưa đo |
+
+Không chỉnh hệ số chỉ để ép số liệu đạt mục tiêu. Báo cả thử nghiệm fail và assumption. Không đưa JSON production khi chưa đủ cổng.

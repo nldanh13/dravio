@@ -1,0 +1,2347 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+ "data": [
+  {
+   "id": "SKL_001",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.15
+   ],
+   "stack_rule": "instant",
+   "target_selection": "cone_3_tiles",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_001/cast",
+   "audio_key": "skill/SKL_001/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_002",
+   "unit": "percent",
+   "level_values": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_002/cast",
+   "audio_key": "skill/SKL_002/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_003",
+   "unit": "seconds",
+   "level_values": [
+    2,
+    2.25,
+    2.5,
+    2.75,
+    3
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "radius_2_tiles",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_003/cast",
+   "audio_key": "skill/SKL_003/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_004",
+   "unit": "max_hp_percent",
+   "level_values": [
+    12,
+    13.5,
+    15,
+    16.5,
+    18
+   ],
+   "stack_rule": "instant",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_004/cast",
+   "audio_key": "skill/SKL_004/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_005",
+   "unit": "incoming_damage_percent",
+   "level_values": [
+    20,
+    22,
+    24,
+    27,
+    30
+   ],
+   "stack_rule": "no_reflect_chain",
+   "target_selection": "attacker",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_005/cast",
+   "audio_key": "skill/SKL_005/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_006",
+   "unit": "percent",
+   "level_values": [
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_006/cast",
+   "audio_key": "skill/SKL_006/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_007",
+   "unit": "percent",
+   "level_values": [
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_007/cast",
+   "audio_key": "skill/SKL_007/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_008",
+   "unit": "percent",
+   "level_values": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_008/cast",
+   "audio_key": "skill/SKL_008/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_009",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_009/cast",
+   "audio_key": "skill/SKL_009/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_010",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.65,
+    1.81,
+    1.98,
+    2.15,
+    2.31
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_010/cast",
+   "audio_key": "skill/SKL_010/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_011",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.7,
+    1.87,
+    2.04,
+    2.21,
+    2.38
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_011/cast",
+   "audio_key": "skill/SKL_011/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_012",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_012/cast",
+   "audio_key": "skill/SKL_012/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_013",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.65,
+    1.81,
+    1.98,
+    2.15,
+    2.31
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_013/cast",
+   "audio_key": "skill/SKL_013/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_014",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.7,
+    1.87,
+    2.04,
+    2.21,
+    2.38
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_014/cast",
+   "audio_key": "skill/SKL_014/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_015",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_015/cast",
+   "audio_key": "skill/SKL_015/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_016",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.65,
+    1.81,
+    1.98,
+    2.15,
+    2.31
+   ],
+   "stack_rule": "instant",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_016/cast",
+   "audio_key": "skill/SKL_016/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_017",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.4,
+    1.56,
+    1.7,
+    1.83,
+    1.99
+   ],
+   "stack_rule": "instant",
+   "target_selection": "radius_2_tiles",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_017/cast",
+   "audio_key": "skill/SKL_017/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_018",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.46,
+    1.62,
+    1.75,
+    1.91,
+    2.04
+   ],
+   "stack_rule": "instant",
+   "target_selection": "radius_2_tiles",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_018/cast",
+   "audio_key": "skill/SKL_018/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_019",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.51,
+    1.64,
+    1.8,
+    1.96,
+    2.09
+   ],
+   "stack_rule": "instant",
+   "target_selection": "radius_2_tiles",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_019/cast",
+   "audio_key": "skill/SKL_019/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_020",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.4,
+    1.56,
+    1.7,
+    1.83,
+    1.99
+   ],
+   "stack_rule": "instant",
+   "target_selection": "radius_2_tiles",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_020/cast",
+   "audio_key": "skill/SKL_020/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_021",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.46,
+    1.62,
+    1.75,
+    1.91,
+    2.04
+   ],
+   "stack_rule": "instant",
+   "target_selection": "radius_2_tiles",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_021/cast",
+   "audio_key": "skill/SKL_021/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_022",
+   "unit": "atk_multiplier",
+   "level_values": [
+    1.51,
+    1.64,
+    1.8,
+    1.96,
+    2.09
+   ],
+   "stack_rule": "instant",
+   "target_selection": "radius_2_tiles",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_022/cast",
+   "audio_key": "skill/SKL_022/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_023",
+   "unit": "max_hp_percent",
+   "level_values": [
+    15.52,
+    17.07,
+    18.62,
+    20.18,
+    21.73
+   ],
+   "stack_rule": "cap_25_percent_max_hp",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_023/cast",
+   "audio_key": "skill/SKL_023/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_024",
+   "unit": "max_hp_percent",
+   "level_values": [
+    16,
+    17.6,
+    19.2,
+    20.8,
+    22.4
+   ],
+   "stack_rule": "cap_25_percent_max_hp",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_024/cast",
+   "audio_key": "skill/SKL_024/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_025",
+   "unit": "max_hp_percent",
+   "level_values": [
+    16.48,
+    18.13,
+    19.78,
+    21.42,
+    23.07
+   ],
+   "stack_rule": "cap_25_percent_max_hp",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_025/cast",
+   "audio_key": "skill/SKL_025/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_026",
+   "unit": "max_hp_percent",
+   "level_values": [
+    15.52,
+    17.07,
+    18.62,
+    20.18,
+    21.73
+   ],
+   "stack_rule": "cap_25_percent_max_hp",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_026/cast",
+   "audio_key": "skill/SKL_026/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_027",
+   "unit": "max_hp_percent",
+   "level_values": [
+    16,
+    17.6,
+    19.2,
+    20.8,
+    22.4
+   ],
+   "stack_rule": "cap_25_percent_max_hp",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_027/cast",
+   "audio_key": "skill/SKL_027/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_028",
+   "unit": "max_hp_percent",
+   "level_values": [
+    16.48,
+    18.13,
+    19.78,
+    21.42,
+    23.07
+   ],
+   "stack_rule": "cap_25_percent_max_hp",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_028/cast",
+   "audio_key": "skill/SKL_028/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_029",
+   "unit": "max_hp_percent",
+   "level_values": [
+    11.64,
+    12.8,
+    13.97,
+    15.13,
+    16.3
+   ],
+   "stack_rule": "instant",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_029/cast",
+   "audio_key": "skill/SKL_029/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_030",
+   "unit": "max_hp_percent",
+   "level_values": [
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
+   ],
+   "stack_rule": "instant",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_030/cast",
+   "audio_key": "skill/SKL_030/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_031",
+   "unit": "max_hp_percent",
+   "level_values": [
+    12.36,
+    13.6,
+    14.83,
+    16.07,
+    17.3
+   ],
+   "stack_rule": "instant",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_031/cast",
+   "audio_key": "skill/SKL_031/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_032",
+   "unit": "max_hp_percent",
+   "level_values": [
+    11.64,
+    12.8,
+    13.97,
+    15.13,
+    16.3
+   ],
+   "stack_rule": "instant",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_032/cast",
+   "audio_key": "skill/SKL_032/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_033",
+   "unit": "max_hp_percent",
+   "level_values": [
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
+   ],
+   "stack_rule": "instant",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_033/cast",
+   "audio_key": "skill/SKL_033/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_034",
+   "unit": "max_hp_percent",
+   "level_values": [
+    12.36,
+    13.6,
+    14.83,
+    16.07,
+    17.3
+   ],
+   "stack_rule": "instant",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_034/cast",
+   "audio_key": "skill/SKL_034/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_035",
+   "unit": "percent",
+   "level_values": [
+    5.82,
+    6.4,
+    6.98,
+    7.57,
+    8.15
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_035/cast",
+   "audio_key": "skill/SKL_035/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_036",
+   "unit": "percentage_points",
+   "level_values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_036/cast",
+   "audio_key": "skill/SKL_036/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_037",
+   "unit": "percentage_points",
+   "level_values": [
+    6.18,
+    6.8,
+    7.42,
+    8.03,
+    8.65
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_037/cast",
+   "audio_key": "skill/SKL_037/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_038",
+   "unit": "percent",
+   "level_values": [
+    5.82,
+    6.4,
+    6.98,
+    7.57,
+    8.15
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_038/cast",
+   "audio_key": "skill/SKL_038/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_039",
+   "unit": "percent",
+   "level_values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_039/cast",
+   "audio_key": "skill/SKL_039/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_040",
+   "unit": "percent",
+   "level_values": [
+    6.18,
+    6.8,
+    7.42,
+    8.03,
+    8.65
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_040/cast",
+   "audio_key": "skill/SKL_040/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_041",
+   "unit": "percent",
+   "level_values": [
+    5.82,
+    6.4,
+    6.98,
+    7.57,
+    8.15
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_041/cast",
+   "audio_key": "skill/SKL_041/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_042",
+   "unit": "percent",
+   "level_values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_042/cast",
+   "audio_key": "skill/SKL_042/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_043",
+   "unit": "percent",
+   "level_values": [
+    4.85,
+    5.33,
+    5.82,
+    6.3,
+    6.79
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_043/cast",
+   "audio_key": "skill/SKL_043/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_044",
+   "unit": "percent",
+   "level_values": [
+    5,
+    5.5,
+    6,
+    6.5,
+    7
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_044/cast",
+   "audio_key": "skill/SKL_044/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_045",
+   "unit": "percent",
+   "level_values": [
+    5.15,
+    5.67,
+    6.18,
+    6.7,
+    7.21
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_045/cast",
+   "audio_key": "skill/SKL_045/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_046",
+   "unit": "percent",
+   "level_values": [
+    4.85,
+    5.33,
+    5.82,
+    6.3,
+    6.79
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_046/cast",
+   "audio_key": "skill/SKL_046/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_047",
+   "unit": "percent",
+   "level_values": [
+    5,
+    5.5,
+    6,
+    6.5,
+    7
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_047/cast",
+   "audio_key": "skill/SKL_047/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_048",
+   "unit": "percent",
+   "level_values": [
+    5.15,
+    5.67,
+    6.18,
+    6.7,
+    7.21
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_048/cast",
+   "audio_key": "skill/SKL_048/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_049",
+   "unit": "percent",
+   "level_values": [
+    4.85,
+    5.33,
+    5.82,
+    6.3,
+    6.79
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_049/cast",
+   "audio_key": "skill/SKL_049/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_050",
+   "unit": "percent",
+   "level_values": [
+    5,
+    5.5,
+    6,
+    6.5,
+    7
+   ],
+   "stack_rule": "sum_then_global_cap",
+   "target_selection": "self",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0,
+   "visual_key": "skill/SKL_050/cast",
+   "audio_key": "skill/SKL_050/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_051",
+   "unit": "seconds",
+   "level_values": [
+    1.94,
+    2.13,
+    2.33,
+    2.52,
+    2.72
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_051/cast",
+   "audio_key": "skill/SKL_051/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_052",
+   "unit": "seconds",
+   "level_values": [
+    2,
+    2.2,
+    2.4,
+    2.6,
+    2.8
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_052/cast",
+   "audio_key": "skill/SKL_052/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_053",
+   "unit": "seconds",
+   "level_values": [
+    2.06,
+    2.27,
+    2.47,
+    2.68,
+    2.88
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_053/cast",
+   "audio_key": "skill/SKL_053/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_054",
+   "unit": "seconds",
+   "level_values": [
+    1.94,
+    2.13,
+    2.33,
+    2.52,
+    2.72
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_054/cast",
+   "audio_key": "skill/SKL_054/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_055",
+   "unit": "seconds",
+   "level_values": [
+    2,
+    2.2,
+    2.4,
+    2.6,
+    2.8
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_055/cast",
+   "audio_key": "skill/SKL_055/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_056",
+   "unit": "seconds",
+   "level_values": [
+    2.06,
+    2.27,
+    2.47,
+    2.68,
+    2.88
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "enemy_priority",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_056/cast",
+   "audio_key": "skill/SKL_056/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_057",
+   "unit": "percent",
+   "level_values": [
+    9.7,
+    10.67,
+    11.64,
+    12.61,
+    13.58
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_057/cast",
+   "audio_key": "skill/SKL_057/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_058",
+   "unit": "percent",
+   "level_values": [
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_058/cast",
+   "audio_key": "skill/SKL_058/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_059",
+   "unit": "percent",
+   "level_values": [
+    10.3,
+    11.33,
+    12.36,
+    13.39,
+    14.42
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_059/cast",
+   "audio_key": "skill/SKL_059/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  },
+  {
+   "id": "SKL_060",
+   "unit": "percent",
+   "level_values": [
+    9.7,
+    10.67,
+    11.64,
+    12.61,
+    13.58
+   ],
+   "stack_rule": "refresh_strongest",
+   "target_selection": "lowest_hp_ally",
+   "when_no_target": "do_not_cast",
+   "interrupt_cooldown_fraction": 0.5,
+   "visual_key": "skill/SKL_060/cast",
+   "audio_key": "skill/SKL_060/sfx",
+   "pity": {
+    "level_2_to_5_books": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "first_success_pct": [
+     100,
+     80,
+     60,
+     40
+    ],
+    "increment_pp": 20,
+    "fail_cap": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "provisional_no_combat_balance"
+  }
+ ]
+}
