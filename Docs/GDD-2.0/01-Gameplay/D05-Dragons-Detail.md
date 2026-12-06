@@ -122,13 +122,23 @@ Hỗ trợ xây có trần +30% (D24.07). Hỗ trợ sản xuất +50% cộng v�
 
 ---
 
-## 6. Sức chứa đàn (D05.18–20; IMP §6)
+## 6. Sức chứa đàn (ROSTER_V1)
 
-| Nhà chính | 1 | 3 | 5 | 8 | 10 | 13 | 15 | 18 | 20 | 23 | 25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Trần rồng | 4 | 6 | 10 | 13 | 16 | 20 | 23 | 28 | 31 | 35 | 40 |
+| HQ | Hoạt động | Tổng sở hữu | Bảo tồn khi đàn hoạt động đầy |
+|---:|---:|---:|---:|
+| 1 | 4 | 12 | 8 |
+| 3 | 6 | 24 | 18 |
+| 5 | 10 | 50 | 40 |
+| 8 | 13 | 80 | 67 |
+| 10 | 16 | 120 | 104 |
+| 13 | 20 | 180 | 160 |
+| 15 | 23 | 250 | 227 |
+| 18 | 28 | 400 | 372 |
+| 20 | 31 | 550 | 519 |
+| 23 | 35 | 750 | 715 |
+| 25 | 40 | 1000 | 960 |
 
-Tính cả rồng đi xa; trứng chưa nở không tính. Kho trứng ở [D07 chi tiết](D07-Genetics-Detail.md).
+Active tính cả rồng đi xa; owned gồm active + preserved; trứng riêng, pending hatch reserve owned slot. Không dùng trần 40 làm trần sở hữu. Bảo tồn không tạo food/XP/recovery/production. Chi tiết [ROSTER_V1](D05-Dragon-Roster-Preservation.md).
 
 ## 7. Thả rồng về tự nhiên (D05.18 cải tiến)
 

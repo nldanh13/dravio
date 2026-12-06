@@ -121,3 +121,8 @@ DIR09–12: tiêu đề vòng 2 nói người dùng duyệt theo đề xuất nh
 ## 9. Hợp đồng transaction chiến đấu
 
 [BATTLE_TX_V1](GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md) + mutation_contract là quy tắc hiện hành khi code PvE: hai transaction ngắn, không DB I/O/connection/row lock trong CPU, snapshot/seed/version pin, reservation bền vững, recovery lease/fence và terminal reward/receipt nguyên tử. Không reroll, abort không tính thua. P1 tối đa một active battle/UID, 15s lease/120s deadline/3 compute attempts là target cần benchmark; reset reward UTC theo finalize. P3 PvP/boss cần settlement riêng. Không đổi 10 Hz, cap thưởng hay giá; chưa migration/runtime/load test.
+
+
+## 10. Sức chứa rồng (ROSTER_V1)
+
+[ROSTER_V1](GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md) thay cap sở hữu cũ. `hq_levels.dragon_cap` qua release alias chỉ active 4–40; owned riêng 12–1.000 từ `progression_rules.dragon_roster_policy.ownership_cap_by_hq`. Preserved không scene/food/XP/recovery/work, freeze biology; move/swap idle thủ công 300s, không reset trạng thái. Hatch reserve owned, claim active nếu còn chỗ nếu không preserved; cap giảm honor reservation; không ép thả. Giữ mọi cap lao động/đội và bảng giá, không mở module hoặc production. 1.000 là target capacity chưa benchmark; không vô hạn.

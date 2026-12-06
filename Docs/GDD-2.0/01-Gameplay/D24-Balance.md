@@ -39,7 +39,7 @@ Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức 
 ### Tiêu chí release
 - P0/P1 defect = 0 (mất tài sản, double claim, lộ thông tin, crash/core loop fail, exploit); test ownership/transaction/clock/retry/race phải pass.
 - Đo tải server 1/10/50/100 user, 5/20 trận, p95 theo D23/BATTLE_TX_V1; kiểm không connection checkout trong CPU, A/B p95 ≤50ms target, stale fence/recovery và double reward; beta đo trên gói Pro; không tuyên bố hạ tầng đủ nếu chưa đo quota, latency, CPU, bandwidth.
-- Device thấp/trung/cao: island cap, camera pan, 40 rồng với LOD, 5-rồng battle, 30 phút thermal/battery, memory peak, reconnect.
+- Device thấp/trung/cao: island cap, camera pan, 40 rồng active với LOD + 1.000 owned, page ≤50 và không scene preserved, 5-rồng battle, 30 phút thermal/battery, memory peak, reconnect.
 - Playtest F2P: giờ đầu, 1 ngày, 7 ngày và giai đoạn cuối; kiểm tra ngân sách thức ăn, time-to-next, số lần blocked, không bắt trả tiền.
 - Monetization và region feature chỉ bật sau review chính sách/pháp lý; không phát sinh chi phí hoặc release tự động.
 - Những giá trị số mới là baseline do trợ lý chọn theo ủy quyền. Phải cân chỉnh bằng mô phỏng và playtest, không phải giá trị live đã chứng minh. 
@@ -50,8 +50,8 @@ Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức 
 |D24.01|Ủy quyền|Baseline cân bằng là cấu hình thử nghiệm chung, không phải kết quả live; thay đổi theo phiên bản, không định giá cá nhân.|
 |D24.02|Tùy chỉnh|Mục tiêu trải nghiệm: phiên 5–10 phút, 2–4 lần mỗi ngày; giờ đầu hiểu đảo/rồng/thu hoạch/xây; không bắt online liên tục. Định hướng 2026-12-06 (DIR.03), thay Ủy quyền.|
 |D24.03|Ủy quyền|Nhà chính cap 25, mở rộng 32/40/48/56/64 ở 1/5/10/18/25; không đổi mốc đã chốt.|
-|D24.04|Ủy quyền|Thời đại theo D12.11/.49; trần rồng baseline IMP 4/6/10/13/16/20/23/28/31/35/40 tại nhà chính 1/3/5/8/10/13/15/18/20/23/25.|
-|D24.05|Ủy quyền|Nếu cap mới thấp hơn sở hữu hiện tại, giữ cá thể, chỉ chặn nở thêm; ấp phải reserve capacity đến hoàn thành.|
+|D24.04|Tùy chỉnh ROSTER_V1|Active cap 4/6/10/13/16/20/23/28/31/35/40 tại HQ1/3/5/8/10/13/15/18/20/23/25. Owned cap 12/24/50/80/120/180/250/400/550/750/1000. Mở miễn phí; progression_rules là nguồn owned.|
+|D24.05|Tùy chỉnh ROSTER_V1|Giữ cá thể khi cap giảm, honor hatch reservation đã có. Active full vẫn ấp nếu owned còn chỗ, claim preserved; owned full giữ trứng. Không ép thả.|
 |D24.06|Ủy quyền|Thợ 2 sẵn, 3 qua quest hoặc nhà chính 4, 4–5 giá 250/750 kim cương baseline; nguồn F2P đủ tích dần.|
 |D24.07|Ủy quyền|Thợ bổ sung hiệu suất biên 100/65/45/30/20% so thợ đầu; rồng hỗ trợ cộng theo năng lực có cap 30% baseline.|
 |D24.08|Ủy quyền|Sản xuất cơ sở theo bảng D24 bên dưới; rate final = base × (1 + tổng bonus hợp lệ có cap), không nhân lại modifier.|

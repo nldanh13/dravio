@@ -31,7 +31,7 @@ Bố mẹ trưởng thành, đủ sức khỏe, năng lượng, dinh dưỡng, h
 
 Không đồng nhất thời gian sinh sản, ấp và trưởng thành. Thời gian/chi phí hiển thị trước xác nhận; không tiết lộ chính xác gen ẩn chỉ qua thời lượng. Thời điểm khóa genome, giữ chỗ trứng khi bắt đầu, chính sách hủy và mức tài nguyên chưa duyệt chi tiết. Đề xuất giao dịch nguyên tử, chống gọi lặp tạo nhiều trứng.
 
-**Cải tiến 2026-12-05:** lai không giới hạn trọn đời (D07.27) được cân bằng bằng trần rồng trên đảo (D05.20) và chức năng thả rồng về tự nhiên (D05.18). Đảo đầy không chặn sinh sản; trứng chờ trong kho. Rồng đã thả vẫn giữ vị trí trong phả hệ.
+**ROSTER_V1:** lai không giới hạn trọn đời, bố mẹ phải active, giữ chi phí/cooldown/egg slot. Active full không chặn lai hoặc ấp; reserve owned slot rồi nở vào active nếu còn chỗ hoặc preserved. Owned full chỉ chặn hatch mới, trứng giữ an toàn. Thả tự nguyện, phả hệ giữ mọi thế hệ. [Chi tiết](D05-Dragon-Roster-Preservation.md).
 
 ## 5. Phả hệ và huyết thống (D07.29–33)
 Phả hệ lưu mọi thế hệ qua ID bố mẹ, tải nhánh khi cần, tách nguồn gốc khỏi sở hữu hiện tại. Huyết thống có thể ảnh hưởng lai, sưu tầm, tiềm năng hiếm, đột biến và nhánh đặc biệt nhưng không buff cộng dồn vô hạn. Có dòng cổ thiết kế sẵn và dòng do người chơi phát triển/đặt tên theo tiêu chí ổn định/ghi nhận thành tựu. Tiêu chí số thế hệ, quyền tên và công nhận dòng chưa chốt.

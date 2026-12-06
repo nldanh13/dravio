@@ -163,28 +163,25 @@ Luôn nhỏ hơn chi phí lai, nên lai rồi thả không bao giờ có lời. 
 
 ---
 
-## 6. Trần rồng trên đảo (D05.20)
+## 6. Trần rồng trên đảo (đã thay bằng ROSTER_V1)
 
-**Mục tiêu:** giữ được D05.19 (mọi rồng có mặt đều hiện 3D) trên máy yếu, và tạo mục tiêu nâng nhà chính.
+Bảng cũ giữ nghĩa active roster, không phải owned cap. [ROSTER_V1](D05-Dragon-Roster-Preservation.md) thay toàn bộ luật sở hữu/ấp/thả ở mục này. Sức chứa miễn phí theo HQ:
 
-**Luật**
-- Trần tính **mọi rồng sở hữu**, kể cả đang đi xa, để không lách bằng viễn chinh.
-- Trứng chưa nở **không** tính vào trần.
-- Đảo đầy: **vẫn lai được**, trứng mới vào kho trứng (không hư, D07.49). Chỉ **không bắt đầu ấp**.
-- Nâng nhà chính không bao giờ làm giảm trần. Cấu hình phiên bản mới làm giảm trần thì giữ nguyên rồng đang có (chỉ chặn ấp thêm).
+| HQ | Hoạt động | Tổng sở hữu | Bảo tồn khi đàn hoạt động đầy |
+|---:|---:|---:|---:|
+| 1 | 4 | 12 | 8 |
+| 3 | 6 | 24 | 18 |
+| 5 | 10 | 50 | 40 |
+| 8 | 13 | 80 | 67 |
+| 10 | 16 | 120 | 104 |
+| 13 | 20 | 180 | 160 |
+| 15 | 23 | 250 | 227 |
+| 18 | 28 | 400 | 372 |
+| 20 | 31 | 550 | 519 |
+| 23 | 35 | 750 | 715 |
+| 25 | 40 | 1000 | 960 |
 
-**Bảng trần đề xuất** (chốt sau khi đo FPS trên máy Android tầm thấp)
-| Nhà chính | 1 | 3 | 5 | 8 | 10 | 13 | 15 | 18 | 20 | 23 | 25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Trần rồng | 4 | 6 | 10 | 13 | 16 | 20 | 23 | 28 | 31 | 35 | 40 |
-
-Ngân sách hiệu năng tham khảo: 40 rồng với LOD 3 mức, chỉ khoảng 8–12 con ở LOD0 cùng lúc trong khung hình.
-
-**Giao diện**
-- Thanh trên màn ấp: `Rồng 15/16`. Khi đầy, nút ấp đổi thành "Đảo đầy" kèm hai gợi ý: "Nâng nhà chính lên cấp 13 (+4 chỗ)" và "Thả bớt rồng".
-- Không có pop-up tự bật khi đầy; chỉ một chấm đỏ nhỏ trên biểu tượng tổ rồng.
-
-**Kiểm thử:** đảo đầy vẫn lai và có trứng; không ấp được, kèm lý do; rồng đi viễn chinh vẫn tính; thả một rồng thì ấp tiếp được ngay.
+Active full không chặn ấp, giữ trứng khi owned full; không ép thả. LOD 40 active và test thiết bị giữ nguyên. Các mô phỏng cũ dùng cap active.
 
 ---
 

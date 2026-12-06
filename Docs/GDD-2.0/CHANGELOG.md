@@ -1,5 +1,9 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — ROSTER_V1: tách sở hữu và active
+- Active 4–40 giữ nguyên, owned riêng 12→1.000 theo HQ, bảo tồn miễn phí không tick/scene/thưởng. Hatch reserve owned; active full claim preserved. Giữ gen/phả hệ/ID, không ép thả. [Đặc tả](01-Gameplay/D05-Dragon-Roster-Preservation.md).
+- Update JSON/manifest/UI contract và test; cap/cooldown/biology preservation là thiết kế chưa runtime/benchmark, không đổi giá, phase hoặc production.
+
 ## 2026-12-06 — BATTLE_TX_V1: hai transaction, CPU ngoài DB
 - Theo yêu cầu người dùng, thay transaction dài của DIR.01/D23 bằng prepare commit, simulate thuần ngoài DB, finalize commit. Reservation bền vững, immutable snapshot/seed, lease/fence, terminal receipt, recovery/abort, reward UTC và test gate. [Hợp đồng](03-Tech/D23-Battle-Transaction-Contract.md).
 - Đồng bộ D13/D23, CURRENT, GSD/UI, manifest, 2 mã lỗi và CI model test; không đổi gameplay/tick/giá hoặc mở phase. Chưa migration, Edge Function, runtime/load test.

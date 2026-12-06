@@ -74,9 +74,12 @@ Chạy local/staging không phát sinh chi phí: 100 users với thu hoạch, bi
 |D23.42|Ủy quyền|Theo dõi p50/p95/p99 latency, DB CPU/connection/storage/egress, lỗi, conflict, scheduler lag, FPS và crash; chỉ aggregate không telemetry nhạy cảm.|
 |D23.43|Ủy quyền|Ngân sách alpha đo 1/10/50/100 concurrent users và 5/20 battle đồng thời; đây là mục tiêu test, không cam kết capacity.|
 |D23.44|Ủy quyền|Mục tiêu p95 mutation ≤400ms server-side, bootstrap ≤2s trên mạng test, error rate <1%, job due lag ≤60s; đo trước tuyên bố.|
-|D23.45|Ủy quyền|Unity quality tier low/medium/high, mục tiêu low 30 FPS và cap 40 rồng cuối game, LOD/culling/pool; D24 đo máy thật.|
+|D23.45|Tùy chỉnh ROSTER_V1|Unity quality low/medium/high, low 30 FPS, cap active 40 cuối game; owned cap riêng tới 1.000, preserved không entity 3D. Bootstrap active+counts, page ≤50, đo máy thật/DB. Không giới hạn sở hữu theo thiết bị.|
 |D23.46|Ủy quyền|Không tự bật Cloud Build trả phí, project Singapore hoặc deploy production; APK test manual chỉ khi có yêu cầu và gate.|
 |D23.47|Ủy quyền|Mọi thay đổi DB cần migration review, RLS/security advisors, test staging/local; xác minh phiên bản docs Supabase trước implementation.|
 |D23.48|Ủy quyền|Test security: owner isolation, replay, stale session, token leak, price tamper, claim race, RNG, region bypass, recovery/restore.|
 |D23.49|Ủy quyền|Release gate: no blocker P0/P1, no double asset, load budget thực đo dưới quota đã kiểm tra, monitoring/rollback sẵn; nếu không thì thu hẹp rollout.|
 |D23.50|Ủy quyền|Tài liệu D23 là thiết kế logic, chưa đối chiếu schema/Unity hiện hành, chưa thay Supabase, chưa đo tải hoặc chứng nhận pháp lý.|
+
+
+ROSTER_V1: [đặc tả](../01-Gameplay/D05-Dragon-Roster-Preservation.md), server UID lock khi reserve owned slot/hatch/claim/move/swap/release; kiểm battle reservation, không tick/stream toàn bộ preserved. Không triển khai schema trước migration review.
