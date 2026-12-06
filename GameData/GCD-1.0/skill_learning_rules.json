@@ -59,6 +59,11 @@
    "no_random": true
   },
   "no_automatic_equip": true,
-  "no_inherit_skill_level_or_pity": true
+  "no_inherit_skill_level_or_pity": true,
+  "upgrade_success_percent": 100,
+  "manual_slot_presets": [
+   "combat",
+   "work"
+  ]
  }
 }

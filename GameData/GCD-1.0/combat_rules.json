@@ -26,18 +26,6 @@
    3,
    5
   ],
-  "skill_upgrade_first_success_percent": [
-   100,
-   80,
-   60,
-   40
-  ],
-  "skill_upgrade_max_failures": [
-   0,
-   1,
-   2,
-   3
-  ],
   "max_skill_known": 8,
   "max_skill_equipped": 5,
   "source": "DIR.01,D24,D10; interval proposed",

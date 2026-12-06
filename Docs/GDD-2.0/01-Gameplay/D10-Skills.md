@@ -10,25 +10,16 @@ Ba nguồn chính: bẩm sinh theo loài/gen/huyết thống; học được qua
 ## 2. Học và nâng cấp (08–24,42)
 Học tức thời, 100% nếu đủ điều kiện và xác nhận. Chi phí tùy kỹ năng (miễn phí/tài nguyên/vật phẩm), không công trình học riêng, không timer hoặc tự trang bị. Server xác thực và trừ chi phí/cấp sở hữu một lần; không đủ điều kiện không trừ.
 
-**Mọi kỹ năng tối đa Lv5, không độ hiếm, không EXP kỹ năng.** Chỉ nâng bằng một loại vật phẩm tăng cấp chung (tên “Sách tăng cấp kỹ năng” là đề xuất). Số vật phẩm tăng theo cấp đích; ví dụ 1/2/4/8 chỉ minh họa. Không yêu cầu cấp rồng/tuổi/tiến hóa/nghiên cứu/EXP hoặc thêm tài nguyên để nâng khi đã sở hữu, dưới Lv5, đủ vật phẩm. Tất cả kỹ năng sở hữu đều có khả năng đạt Lv5; tiềm năng ảnh hưởng xác suất, không trần.
+Sách trong túi tích lũy tới giá cố định 1/2/3/5 cho Lv2/3/4/5. Thanh tiến độ hiển thị số sách đang có trên giá cấp đích. Khi đủ, xác nhận trừ sách và tăng đúng một cấp trong cùng giao dịch, thành công 100%. Retry dùng lại request_id. Thiếu sách hoặc cấp đích đã đổi thì trả lại trạng thái hiện hành. Không lưu pity kỹ năng. Kỹ năng tối đa Lv5.
 
-Nâng tức thời, xác suất theo cấp đích, tiềm năng/gen/huyết thống/bảo hộ, không rarity. Thất bại tiêu toàn bộ vật phẩm của lần thử, giữ nguyên skill và cấp, tăng bảo hộ theo cá thể+skill+cấp đích; tháo skill/đăng xuất không reset. Thành công tăng đúng một cấp, reset bảo hộ cho lần nâng đã thành công. Bảo đảm xác suất 100% sau số lần thất bại hữu hạn; tỷ lệ nền/bước tăng/ngưỡng chưa chốt. Không thêm vật phẩm bảo hộ. Không timer/queue/tăng tốc.
-~~~mermaid
-flowchart TD
- A[Chọn skill sở hữu dưới Lv5] --> B[Hiện giá, xác suất, bảo hộ]
- B --> C[Xác nhận và server kiểm tra]
- C --> D[Tiêu vật phẩm và RNG một lần]
- D -->|Thành công| E[Tăng cấp, reset bảo hộ]
- D -->|Thất bại| F[Giữ cấp, tăng bảo hộ]
-~~~
 Mỗi skill có bảng 5 cấp, cải thiện chỉ số/hiệu quả đang có (sát thương, thời gian, cooldown, phạm vi, sản lượng nếu phù hợp). Không mở chức năng mới, nhánh, kiểu kích hoạt khác hay bonus đặc biệt Lv5. Vật phẩm từ nhiệm vụ, thành tựu, PvE/boss, khám phá, chế tạo, shop/sự kiện; phải có đường F2P, giá/nguồn cụ thể chưa chốt. Kỹ năng truyền cho con bắt đầu Lv1, không cấp hoặc pity bố mẹ. Huấn luyện có thể phục vụ học/thức tỉnh chứ không nâng cấp.
 
-**Cải tiến 2026-12-05 (D10.23):** sách tăng cấp kỹ năng có **nguồn F2P bảo đảm hằng ngày** (nhiệm vụ ngày) **và hằng tuần** (rương tuần), đủ để người chơi đều đặn nâng một kỹ năng mục tiêu lên Lv5 trong khoảng thời gian chốt ở D24. Shop chỉ bán **số lượt có giới hạn mỗi ngày**, không gói số lượng lớn. Kết hợp bảo hộ hữu hạn D10.17, người chơi không bao giờ "đập mãi không lên".
+**Cải tiến 2026-12-05 (D10.23):** sách tăng cấp kỹ năng có **nguồn F2P bảo đảm hằng ngày** (nhiệm vụ ngày) **và hằng tuần** (rương tuần), đủ để người chơi đều đặn nâng một kỹ năng mục tiêu lên Lv5 trong khoảng thời gian chốt ở D24. Shop chỉ bán **số lượt có giới hạn mỗi ngày**, không gói số lượng lớn. Tổng giá từ Lv1 tới Lv5 là 11 sách.
 
 Chi tiết: [Cải tiến 2026-12-05 §4](IMP-2026-12-05-Improvements.md).
 
 ## 3. Bảo toàn và trang bị (25–30)
-Tiến hóa/chuyển hình thái/hoàn nguyên giữ ID, cấp, bảo hộ, trần 5. Nếu hình thái khiến thực thi không tương thích, tạm khóa dùng, không xóa/đổi skill hay tự nâng; hiệu ứng/hình ảnh thích ứng nếu hợp lệ. Không điều kiện nguyên tố. Người chơi tự trang bị/tháo/đổi, miễn phí, chỉ tại vương quốc, không giữa trận hoặc trên viễn chinh; trên đảo đang làm nhiệm vụ vẫn đổi được (đề xuất áp hiệu quả về sau, không hồi tố). Một bộ duy nhất cho tất cả ngữ cảnh; mọi ô chung cho chủ động/thụ động/điều kiện/chiến đấu/lao động, không preset hoặc auto swap. Chỉ skill phù hợp hoạt động mới có hiệu quả, không dùng passive chưa trang bị, không cộng trùng đa chức năng. Không reset cooldown khi tháo. Ô trống được phép; đòn đánh cơ bản không tốn ô là đề xuất. Không AI gợi ý trang bị.
+Tiến hóa/chuyển hình thái/hoàn nguyên giữ ID, cấp, trần 5. Nếu hình thái khiến thực thi không tương thích, tạm khóa dùng, không xóa/đổi skill hay tự nâng; hiệu ứng/hình ảnh thích ứng nếu hợp lệ. Không điều kiện nguyên tố. Người chơi tự trang bị/tháo/đổi, miễn phí, chỉ tại vương quốc, không giữa trận hoặc trên viễn chinh; trên đảo đang làm nhiệm vụ vẫn đổi được (đề xuất áp hiệu quả về sau, không hồi tố). Người chơi có thể lưu hai mẫu ô Chiến đấu và Lao động cho từng rồng, áp dụng thủ công một chạm trên đảo. Chỉ một bộ có hiệu lực. Kiểm tra quyền sở hữu, ô đã mở, kỹ năng tương thích và trạng thái khóa trước khi thay toàn bộ ô trong một giao dịch. Giữ cooldown và snapshot công việc/trận đã bắt đầu. Dữ liệu cũ giữ bộ hiện hành, tạo mẫu khi người chơi lưu. Chỉ skill phù hợp hoạt động mới có hiệu quả, không dùng passive chưa trang bị, không cộng trùng đa chức năng. Không reset cooldown khi tháo. Ô trống được phép; đòn đánh cơ bản không tốn ô là đề xuất. Không AI gợi ý trang bị.
 
 ## 4. Kích hoạt và tương tác (31–40)
 Không thanh mana/năng lượng/điểm/vật phẩm kích hoạt kỹ năng. Năng lượng sinh học của công việc/chiến đấu vẫn theo D06. Cooldown theo cấu hình nền, cấp, chỉ số/gear/hiệu ứng hợp lệ và giới hạn; passive liên tục không cần cooldown, trigger có thể có cooldown nội bộ. Mốc bắt đầu cooldown tùy pha kích hoạt/kết thúc/hiệu ứng hết; gián đoạn theo loại, pha, nguyên nhân, kháng; giữ hiệu ứng đã áp, dừng thực thi còn lại khi mất khả năng. Không reset lợi dụng.
@@ -38,13 +29,13 @@ Cho phép thực thi đồng thời khi loại/pha/hình thái/tương thích/ư
 Ngân sách sức mạnh nội bộ theo chức năng/cấp/cường độ/phạm vi/số mục tiêu/cooldown/thời gian/điều kiện/hiệp đồng/rủi ro; không rarity, không tài nguyên người chơi quản lý. Đề xuất tính trước khi cấu hình, không tính lại ngân sách mỗi lần cast. Trần tổng hợp theo chỉ số, cộng dồn, tần suất, hiệp đồng và ngân sách cá thể, không thêm điểm trang bị riêng (đề xuất). Một skill ID/chỉ số nền qua PvE/PvP/boss/phòng thủ/liên minh/công việc, modifier ngữ cảnh tùy cấu hình; không bản sở hữu/cấp riêng mỗi chế độ. Không nguyên tố quyết định skill.
 
 ## 6. UI và kiến trúc đơn giản (46–50)
-Hồ sơ rồng và giao diện kỹ năng chung: tìm/lọc/so sánh thông tin, điều kiện học, giá, xác suất và bảo hộ nâng, ô trang bị. Không đề xuất tự tối ưu, lịch sử kỹ năng riêng, thông báo riêng hoặc công trình riêng; kết quả thao tác trực tiếp vẫn hiển thị. D10.50 A chọn kiến trúc đơn giản, không kiến trúc đa tầng phức tạp: cấu hình và logic từng skill, tái dùng xử lý hiệu ứng/sát thương/hồi phục/khiên/cooldown chung; server xác thực giao dịch/kết quả, Unity trình bày. Đề xuất tối giản dữ liệu skill_definitions, skill_level_configs, skill_eligibility_rules, skill_upgrade_rules, dragon_skills, dragon_skill_slots, skill_context_modifiers; không schema đã duyệt. Không microservice mỗi skill hoặc AI, không DB mỗi hit/frame.
+Hồ sơ rồng và giao diện kỹ năng chung: tìm/lọc/so sánh thông tin, điều kiện học, giá và tiến độ sách, ô trang bị. Không đề xuất tự tối ưu, lịch sử kỹ năng riêng, thông báo riêng hoặc công trình riêng; kết quả thao tác trực tiếp vẫn hiển thị. D10.50 A chọn kiến trúc đơn giản, không kiến trúc đa tầng phức tạp: cấu hình và logic từng skill, tái dùng xử lý hiệu ứng/sát thương/hồi phục/khiên/cooldown chung; server xác thực giao dịch/kết quả, Unity trình bày. Đề xuất tối giản dữ liệu skill_definitions, skill_level_configs, skill_eligibility_rules, skill_upgrade_rules, dragon_skills, dragon_skill_slots, skill_context_modifiers; không schema đã duyệt. Không microservice mỗi skill hoặc AI, không DB mỗi hit/frame.
 
 ## 7. Kiểm thử đề xuất
 - Học hợp lệ 100%, không tự trang bị; không học sai điều kiện; retry không trừ hai lần.
-- Nâng chỉ vật phẩm, không EXP; fail mất vật phẩm giữ cấp, pity tăng, cuối cùng chắc chắn thành công; Lv5 không nâng nữa.
+- Nâng chỉ vật phẩm, không EXP; đủ sách tăng cấp đúng một lần, thiếu sách giữ nguyên; Lv5 không nâng nữa.
 - Không rarity/nhánh mới/bonus chức năng Lv5; tất cả skill đạt Lv5 được.
-- Con Lv1, tiến hóa giữ ID/cấp/pity, mất nguyên tố không mất skill, hình thái không tương thích chỉ khóa dùng.
+- Con Lv1, tiến hóa giữ ID/cấp, mất nguyên tố không mất skill, hình thái không tương thích chỉ khóa dùng.
 - Một loadout, ô chung, đổi miễn phí ở đảo, không đổi viễn chinh, passive tháo không còn hiệu lực, cooldown không reset.
 - Không tiêu mana; gián đoạn/cộng dồn/linked trigger đúng giới hạn, không chain vô hạn.
 - Không tự gợi ý/đổi, không lịch sử/thông báo riêng; UI phản hồi thao tác. Chưa kiểm thử Unity/backend.
@@ -66,21 +57,21 @@ Hồ sơ rồng và giao diện kỹ năng chung: tìm/lọc/so sánh thông tin
 |D10.12|F|Chỉ nâng cấp bằng vật phẩm tăng cấp kỹ năng; không EXP kỹ năng, không tăng cấp qua sử dụng/huấn luyện.|
 |D10.13|A|Một loại vật phẩm tăng cấp dùng chung mọi kỹ năng.|
 |D10.14|B|Số vật phẩm yêu cầu tăng theo cấp đích; số cụ thể chưa chốt.|
-|D10.15|E|Xác suất nâng theo cấp/tiềm năng/gen/huyết thống/bảo hộ; không rarity.|
-|D10.16|D|Thất bại tiêu hết vật phẩm, không mất/giảm cấp kỹ năng; tích lũy bảo hộ cho rồng+skill+cấp đích, reset khi thành công.|
-|D10.17|E|Bảo hộ theo cấp đích/xác suất nền/lần thất bại; đảm bảo 100% sau số lần hữu hạn.|
-|D10.18|A|Mọi kỹ năng sở hữu đều có thể đạt Lv5; tiềm năng ảnh hưởng xác suất, không trần.|
+|D10.15|E|Đủ sách thì nâng chắc chắn.|
+|D10.16|D|Trừ đúng giá cấp đích trong cùng giao dịch tăng cấp.|
+|D10.17|E|Đủ giá cố định là đạt cấp đích, không theo dõi lượt hụt.|
+|D10.18|A|Mọi kỹ năng đã học đều có thể đạt Lv5.|
 |D10.19|A|Chỉ cần sở hữu, dưới Lv5 và đủ vật phẩm; không thêm cấp/tuổi/nghiên cứu/EXP/tài nguyên.|
-|D10.20|A|Nâng tức thời; server RNG, tiêu vật phẩm và cập nhật cấp/bảo hộ nguyên tử; không queue/timer/công trình.|
+|D10.20|A|Máy chủ xác nhận cấp đích và trừ sách nguyên tử, chống lặp.|
 |D10.21|E|Bảng phát triển riêng từng kỹ năng qua 5 cấp, tăng hiệu quả hiện có.|
 |D10.22|A|Chỉ cải thiện hiệu quả hiện có, không thêm chức năng/nhánh/hiệu ứng Lv5 mới; giữ ID và kiểu kích hoạt.|
 |D10.23|Tùy chỉnh|Vật phẩm tăng cấp kỹ năng từ nhiệm vụ/thành tựu/PvE/boss/khám phá/chế tạo/shop/sự kiện; có nguồn F2P bảo đảm hằng ngày và hằng tuần; shop giới hạn lượt mua mỗi ngày. Cập nhật Cải tiến 2026-12-05, thay E.|
 |D10.24|A|Kỹ năng di truyền bắt đầu Lv1, không thừa hưởng cấp/bảo hộ bố mẹ.|
-|D10.25|E|Tiến hóa/chuyển/hoàn nguyên giữ ID/cấp/bảo hộ; hình ảnh thích ứng, tạm khóa dùng nếu hình thái không tương thích.|
+|D10.25|E|Tiến hóa/chuyển/hoàn nguyên giữ ID/cấp; hình ảnh thích ứng, tạm khóa dùng nếu hình thái không tương thích.|
 |D10.26|A|Chỉ trang bị/tháo/đổi thủ công, không tự gợi ý hoặc tự trang bị.|
 |D10.27|C|Chỉ đổi kỹ năng tại vương quốc, không đổi trong viễn chinh kể cả giữa trận; nhiệm vụ trên đảo được phép.|
 |D10.28|A|Trang bị/tháo/đổi miễn phí.|
-|D10.29|A|Một bộ kỹ năng trang bị cho mọi ngữ cảnh, không preset/tự đổi bộ.|
+|D10.29|A|Một bộ đang dùng, hai mẫu có thể lưu và áp dụng thủ công trên đảo.|
 |D10.30|A|Mọi ô dùng chung cho chủ động/thụ động/điều kiện/chiến đấu/công việc; mỗi skill một ô.|
 |D10.31|A|Không năng lượng/mana/điểm/vật phẩm khi kích hoạt; năng lượng sinh học cho nhiệm vụ vẫn D06.|
 |D10.32|E|Cooldown theo nền/cấp/chỉ số/gear/hiệu ứng hợp lệ, có trần tối thiểu; passive liên tục không cooldown, trigger có thể có nội bộ.|

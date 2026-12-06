@@ -245,3 +245,7 @@
 - Thêm MASTER_GDD, sổ truy vết, phụ lục mô phỏng. Các mockup là tái dựng minh họa; chưa đầy đủ toàn bộ mô phỏng cũ.
 - Tôn trọng lựa chọn sửa D08.11 D và D08.13 A; D08.17 A ưu tiên khi rà soát các nội dung kỹ năng cũ.
 - Chỉ thay tài liệu, không đổi gameplay, schema, backend, build hoặc deploy.
+
+## Cập nhật P1
+
+D10 dùng chi phí sách cố định và hai mẫu ô thủ công. D23 nhận phần schema H02, xử lý thao tác đảo theo mục và tách định danh phục vụ xóa tài khoản. LiveOps ưu tiên lịch tự động. [Luật hiện hành](../CURRENT.md)

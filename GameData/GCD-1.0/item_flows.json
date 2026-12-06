@@ -376,7 +376,7 @@
      "sink_id": "skill.upgrade",
      "feature": "P1",
      "action": "skill.upgrade",
-     "qty": "1/2/3/5 per attempt"
+     "qty": "1/2/3/5 per target level"
     }
    ],
    "source_status": "defined",
