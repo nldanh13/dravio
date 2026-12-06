@@ -1264,6 +1264,25 @@
    "sources": [
     "FAMILY_RELIC_6"
    ]
+  },
+  {
+   "id": "ITM_087",
+   "name_vi": "Sữa rồng",
+   "kind": "growth_speedup",
+   "value": 1800,
+   "unit": "seconds",
+   "stackable": true,
+   "bound_to_account": true,
+   "feature": "P1",
+   "sellable": false,
+   "sources": [
+    "WEEKLY_MATERIALS"
+   ],
+   "consumption": {
+    "target": "growing_dragon",
+    "max_growth_reduction_fraction": 0.5,
+    "cannot_skip_stage": true
+   }
   }
  ]
 }

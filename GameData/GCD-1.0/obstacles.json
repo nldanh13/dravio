@@ -1,0 +1,152 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
+ "data": [
+  {
+   "id": "OBS_001",
+   "name_vi": "Bụi rậm",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 50
+   },
+   "seconds": 30,
+   "reward": {
+    "food": 80
+   },
+   "initial_count": 5,
+   "era_cost_reward_multipliers": [
+    1,
+    2,
+    4.5,
+    17,
+    53
+   ],
+   "respawn_window_seconds": [
+    43200,
+    172800
+   ],
+   "spawn_on_free_unreserved_cells_only": true,
+   "source": "D03-Detail"
+  },
+  {
+   "id": "OBS_002",
+   "name_vi": "Cây đổ",
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 50
+   },
+   "seconds": 30,
+   "reward": {
+    "wood": 100
+   },
+   "initial_count": 6,
+   "era_cost_reward_multipliers": [
+    1,
+    2,
+    4.5,
+    17,
+    53
+   ],
+   "respawn_window_seconds": [
+    43200,
+    172800
+   ],
+   "spawn_on_free_unreserved_cells_only": true,
+   "source": "D03-Detail"
+  },
+  {
+   "id": "OBS_003",
+   "name_vi": "Cây cổ thụ",
+   "footprint": [
+    2,
+    2
+   ],
+   "cost": {
+    "gold": 150
+   },
+   "seconds": 120,
+   "reward": {
+    "wood": 350
+   },
+   "initial_count": 0,
+   "era_cost_reward_multipliers": [
+    1,
+    2,
+    4.5,
+    17,
+    53
+   ],
+   "respawn_window_seconds": [
+    43200,
+    172800
+   ],
+   "spawn_on_free_unreserved_cells_only": true,
+   "source": "D03-Detail"
+  },
+  {
+   "id": "OBS_004",
+   "name_vi": "Đá lớn",
+   "footprint": [
+    2,
+    2
+   ],
+   "cost": {
+    "gold": 150
+   },
+   "seconds": 120,
+   "reward": {
+    "stone": 280
+   },
+   "initial_count": 3,
+   "era_cost_reward_multipliers": [
+    1,
+    2,
+    4.5,
+    17,
+    53
+   ],
+   "respawn_window_seconds": [
+    43200,
+    172800
+   ],
+   "spawn_on_free_unreserved_cells_only": true,
+   "source": "D03-Detail"
+  },
+  {
+   "id": "OBS_005",
+   "name_vi": "Tảng đá khổng lồ",
+   "footprint": [
+    3,
+    3
+   ],
+   "cost": {
+    "gold": 400
+   },
+   "seconds": 300,
+   "reward": {
+    "stone": 800
+   },
+   "initial_count": 0,
+   "era_cost_reward_multipliers": [
+    1,
+    2,
+    4.5,
+    17,
+    53
+   ],
+   "respawn_window_seconds": [
+    43200,
+    172800
+   ],
+   "spawn_on_free_unreserved_cells_only": true,
+   "source": "D03-Detail"
+  }
+ ]
+}

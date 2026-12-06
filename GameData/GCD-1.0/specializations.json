@@ -15,7 +15,16 @@
    "unlock_era": [
     2,
     4
-   ]
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
   },
   {
    "id": "BLD_004_buffer",
@@ -29,7 +38,16 @@
    "unlock_era": [
     2,
     4
-   ]
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
   },
   {
    "id": "BLD_005_output",
@@ -43,7 +61,16 @@
    "unlock_era": [
     2,
     4
-   ]
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
   },
   {
    "id": "BLD_005_buffer",
@@ -57,7 +84,16 @@
    "unlock_era": [
     2,
     4
-   ]
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
   },
   {
    "id": "BLD_006_output",
@@ -71,7 +107,16 @@
    "unlock_era": [
     2,
     4
-   ]
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
   },
   {
    "id": "BLD_006_buffer",
@@ -85,7 +130,16 @@
    "unlock_era": [
     2,
     4
-   ]
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
   },
   {
    "id": "BLD_007_output",
@@ -99,7 +153,16 @@
    "unlock_era": [
     2,
     4
-   ]
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
   },
   {
    "id": "BLD_007_buffer",
@@ -113,7 +176,16 @@
    "unlock_era": [
     2,
     4
-   ]
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
   },
   {
    "id": "BLD_010_output",
@@ -127,7 +199,16 @@
    "unlock_era": [
     2,
     4
-   ]
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
   },
   {
    "id": "BLD_010_buffer",
@@ -141,7 +222,154 @@
    "unlock_era": [
     2,
     4
-   ]
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
+  },
+  {
+   "id": "BLD_008_priority",
+   "building_id": "BLD_008",
+   "name_vi": "Ưu tiên",
+   "effect": "chosen_resource_protection_pct",
+   "values": [
+    20,
+    35
+   ],
+   "unlock_era": [
+    2,
+    4
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
+  },
+  {
+   "id": "BLD_008_balanced",
+   "building_id": "BLD_008",
+   "name_vi": "Cân bằng",
+   "effect": "all_basic_protection_pct",
+   "values": [
+    8,
+    12
+   ],
+   "unlock_era": [
+    2,
+    4
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
+  },
+  {
+   "id": "BLD_003_hatch",
+   "building_id": "BLD_003",
+   "name_vi": "Ấp nhanh",
+   "effect": "hatch_speed_pct",
+   "values": [
+    10,
+    20
+   ],
+   "unlock_era": [
+    2,
+    4
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
+  },
+  {
+   "id": "BLD_003_egg_storage",
+   "building_id": "BLD_003",
+   "name_vi": "Kho trứng",
+   "effect": "egg_storage_add",
+   "values": [
+    4,
+    8
+   ],
+   "unlock_era": [
+    2,
+    4
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
+  },
+  {
+   "id": "BLD_009_speed",
+   "building_id": "BLD_009",
+   "name_vi": "Nghiên cứu nhanh",
+   "effect": "research_duration_reduction_pct",
+   "values": [
+    5,
+    10
+   ],
+   "unlock_era": [
+    2,
+    4
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
+  },
+  {
+   "id": "BLD_009_free_finish",
+   "building_id": "BLD_009",
+   "name_vi": "Hoàn thành sớm",
+   "effect": "research_free_finish_minutes",
+   "values": [
+    5,
+    10
+   ],
+   "unlock_era": [
+    2,
+    4
+   ],
+   "feature": "P2",
+   "switch_cost_fraction": 0.2,
+   "switch_seconds_by_era": {
+    "2": 7200,
+    "3": 7200,
+    "4": 21600,
+    "5": 21600
+   },
+   "old_effect_until_finish": true
   }
  ]
 }

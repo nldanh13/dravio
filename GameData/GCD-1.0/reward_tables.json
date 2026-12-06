@@ -9,16 +9,44 @@
    "reset": "UTC day",
    "tasks": [
     {
+     "id": "DLY_01",
      "trigger": "collect_any",
-     "threshold": 3
+     "threshold": 3,
+     "reward": {
+      "gold": 20
+     }
     },
     {
+     "id": "DLY_02",
      "trigger": "feed_food",
-     "threshold": 100
+     "threshold": 100,
+     "reward": {
+      "gold": 20
+     }
     },
     {
+     "id": "DLY_03",
      "trigger": "build_steps_or_pve_win",
-     "threshold": 1
+     "threshold": 1,
+     "reward": {
+      "gold": 20
+     }
+    },
+    {
+     "id": "DLY_04",
+     "trigger": "collect_food",
+     "threshold": 200,
+     "reward": {
+      "gold": 20
+     }
+    },
+    {
+     "id": "DLY_05",
+     "trigger": "visit_dragon_profile",
+     "threshold": 1,
+     "reward": {
+      "gold": 20
+     }
     }
    ],
    "claim_all": {
@@ -30,7 +58,12 @@
     ],
     "gold": 100
    },
-   "claim_once_per_reset": true
+   "claim_once_per_reset": true,
+   "required_completed": 3,
+   "reward_per_task_claim_once": true,
+   "incomplete_tasks_expire": true,
+   "completed_unclaimed_to_inbox": true,
+   "feature_gate": "only_unlocked_actions"
   },
   {
    "id": "WEEKLY",
@@ -46,7 +79,60 @@
      }
     ]
    },
-   "claim_once_per_reset": true
+   "claim_once_per_reset": true,
+   "milestones": [
+    {
+     "trigger": "daily_complete",
+     "threshold": 1,
+     "reward": {
+      "items": [
+       {
+        "id": "ITM_003",
+        "qty": 1
+       }
+      ]
+     }
+    },
+    {
+     "trigger": "collect_any",
+     "threshold": 15,
+     "reward": {
+      "gold": 200
+     }
+    },
+    {
+     "trigger": "feed_food",
+     "threshold": 500,
+     "reward": {
+      "items": [
+       {
+        "id": "ITM_006",
+        "qty": 1
+       }
+      ]
+     }
+    },
+    {
+     "trigger": "build_steps_or_pve_win",
+     "threshold": 5,
+     "reward": {
+      "diamond": 10
+     }
+    },
+    {
+     "trigger": "daily_complete",
+     "threshold": 5,
+     "reward": {
+      "items": [
+       {
+        "id": "ITM_001",
+        "qty": 5
+       }
+      ]
+     }
+    }
+   ],
+   "claim_once_per_milestone": true
   },
   {
    "id": "TOWER",
@@ -113,6 +199,10 @@
      {
       "id": "ITM_019",
       "qty": 3
+     },
+     {
+      "id": "ITM_087",
+      "qty": 2
      }
     ]
    },
@@ -336,6 +426,51 @@
     ]
    },
    "claim_once_per_tier": true
+  },
+  {
+   "id": "HQ_MILESTONES",
+   "feature": "P1",
+   "trigger": "hq_level",
+   "milestones": [
+    {
+     "threshold": 3,
+     "reward": {
+      "diamond": 20
+     }
+    },
+    {
+     "threshold": 5,
+     "reward": {
+      "diamond": 30
+     }
+    },
+    {
+     "threshold": 10,
+     "reward": {
+      "diamond": 50
+     }
+    },
+    {
+     "threshold": 15,
+     "reward": {
+      "diamond": 75
+     }
+    },
+    {
+     "threshold": 18,
+     "reward": {
+      "diamond": 100
+     }
+    },
+    {
+     "threshold": 25,
+     "reward": {
+      "diamond": 150
+     }
+    }
+   ],
+   "claim_once_per_milestone": true,
+   "proposal": true
   }
  ]
 }

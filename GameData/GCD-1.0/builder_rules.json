@@ -1,0 +1,127 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
+ "data": {
+  "unlock": [
+   {
+    "id": 1,
+    "hq": 1,
+    "cost": {}
+   },
+   {
+    "id": 2,
+    "hq": 1,
+    "cost": {}
+   },
+   {
+    "id": 3,
+    "hq": 4,
+    "or_complete_first_journey": true,
+    "cost": {}
+   },
+   {
+    "id": 4,
+    "cost": {
+     "diamond": 250
+    }
+   },
+   {
+    "id": 5,
+    "cost": {
+     "diamond": 750
+    },
+    "previous_builder": 4
+   }
+  ],
+  "marginal_speeds": [
+   1,
+   0.65,
+   0.45,
+   0.3,
+   0.2
+  ],
+  "combined_speeds": [
+   1,
+   1.65,
+   2.1,
+   2.4,
+   2.6
+  ],
+  "dragon_support_cap": 0.3,
+  "max_dragons_per_job": 1,
+  "dragon_energy_hour": 6,
+  "free_finish_thresholds_seconds": [
+   {
+    "hq_min": 1,
+    "hq_max": 4,
+    "seconds": 300
+   },
+   {
+    "hq_min": 5,
+    "hq_max": 9,
+    "seconds": 600
+   },
+   {
+    "hq_min": 10,
+    "hq_max": 17,
+    "seconds": 900
+   },
+   {
+    "hq_min": 18,
+    "hq_max": 24,
+    "seconds": 1200
+   },
+   {
+    "hq_min": 25,
+    "hq_max": 25,
+    "seconds": 1800
+   }
+  ],
+  "diamond_finish_price_points": [
+   [
+    60,
+    1
+   ],
+   [
+    900,
+    8
+   ],
+   [
+    3600,
+    20
+   ],
+   [
+    10800,
+    45
+   ],
+   [
+    28800,
+    90
+   ],
+   [
+    86400,
+    200
+   ],
+   [
+    172800,
+    340
+   ]
+  ],
+  "diamond_finish_max_seconds_proposal": 172800,
+  "queue_base_slots": 2,
+  "queue_max_slots": 5,
+  "cancel_started_refund_fraction": 0.5,
+  "cancel_unstarted_refund_fraction": 1,
+  "queue_reservation_fraction": 1,
+  "speedup_item_ids": [
+   "ITM_002",
+   "ITM_003",
+   "ITM_004",
+   "ITM_005"
+  ],
+  "evolution_speedup": false,
+  "source": "D04-Detail,DIR.11 proposal",
+  "notes": "interpolation between price points still needs decision"
+ }
+}

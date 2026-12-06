@@ -1,0 +1,82 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "a3f75ddc3a06df094d1e345263a10f375bae8757",
+ "data": [
+  {
+   "id": "ROAD_001",
+   "name_vi": "Đất nện",
+   "era": 1,
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 10
+   },
+   "seconds": 0,
+   "combat_bonus": 0,
+   "source": "D03-Detail; instant placement proposed"
+  },
+  {
+   "id": "ROAD_002",
+   "name_vi": "Sỏi",
+   "era": 2,
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 25
+   },
+   "seconds": 0,
+   "combat_bonus": 0,
+   "source": "D03-Detail; instant placement proposed"
+  },
+  {
+   "id": "ROAD_003",
+   "name_vi": "Đá lát",
+   "era": 3,
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 60
+   },
+   "seconds": 0,
+   "combat_bonus": 0,
+   "source": "D03-Detail; instant placement proposed"
+  },
+  {
+   "id": "ROAD_004",
+   "name_vi": "Gạch",
+   "era": 4,
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 200
+   },
+   "seconds": 0,
+   "combat_bonus": 0,
+   "source": "D03-Detail; instant placement proposed"
+  },
+  {
+   "id": "ROAD_005",
+   "name_vi": "Đá cẩm thạch",
+   "era": 5,
+   "footprint": [
+    1,
+    1
+   ],
+   "cost": {
+    "gold": 600
+   },
+   "seconds": 0,
+   "combat_bonus": 0,
+   "source": "D03-Detail; instant placement proposed"
+  }
+ ]
+}
