@@ -12,7 +12,7 @@ Học, trang bị, nâng cấp kỹ năng của một rồng; so sánh khách qu
 | Đã học tối đa | 8, tính cả bẩm sinh | "Đã học 6/8" |
 | Ô dùng chung | Chủ động, thụ động, kích hoạt; chiến đấu và công việc | Thẻ ghi loại |
 | Đổi kỹ năng | Miễn phí, chỉ khi rồng ở đảo | Khi rồng đi xa/trong trận: khóa "Rồng không ở đảo" |
-| Nâng Lv2/3/4/5 | 1/2/3/5 sách mỗi lần; 100/80/60/40%; +20 điểm mỗi lần trượt | Dòng xác suất và bảo hộ |
+| Nâng Lv2/3/4/5 | 1/2/3/5 sách | Số hiện có / giá |
 
 ## 3. Bố cục
 Thanh trên: ← · "Kỹ năng · {tên rồng}" · "📕 {n} sách" · ×. Trái (≈ 330 dp): hàng 5 ô trang bị (96 dp, ô khóa có ổ khóa), dưới là lưới kỹ năng đã học (80 dp, tối đa 8) + ô "📕 Học" viền đứt. Phải (≈ 360 dp): thẻ chi tiết kỹ năng đang chọn. Dưới phải: nút phụ (Trang bị/Tháo) và nút chính (Nâng cấp).
@@ -23,7 +23,7 @@ Thanh trên: ← · "Kỹ năng · {tên rồng}" · "📕 {n} sách" · ×. Tr�
 | Đầu | Biểu tượng 64, tên, "Cấp 3/5", chip loại (Chủ động/Thụ động/Kích hoạt), chip ngữ cảnh (Chiến đấu/Công việc) |
 | Hiệu ứng | Mô tả một câu + bảng nhỏ: hệ số, hồi chiêu, phạm vi (ví dụ "nón 3 ô") |
 | Cấp kế | Cột "Hiện tại" và "Cấp 4" — số tăng tô lục ▲ |
-| Nâng | "📕 3 sách · 60% · bảo hộ sau 2 lần chưa thành"; nếu đang có lần trượt: "Lần này 80% (đã trượt 1)" |
+| Nâng | Hiện số sách đang có, giá cố định và cấp sau khi nâng. |
 | Nguồn | "Bẩm sinh" / "Học từ cuộn" / "Giảng dạy" |
 
 ## 5. Tương tác
@@ -42,7 +42,7 @@ Thanh trên: ← · "Kỹ năng · {tên rồng}" · "📕 {n} sách" · ×. Tr�
 Kết quả nâng: thành công → biểu tượng sáng, cấp tăng, âm "thành công"; trượt → "Chưa thành. Lần sau {x}%." (không hoạt ảnh buồn), số sách đã dùng trừ đúng.
 
 ## 6. Trạng thái
-`locked` (rồng không ở đảo; ô chưa mở) · `ready` · `insufficient` (thiếu sách: nút "Thiếu {n} sách" → C-16 nguồn sách) · `pity` (đang có lần trượt: hiện tỷ lệ tăng) · đang chờ server.
+`locked` (rồng không ở đảo; ô chưa mở) · `ready` · `insufficient` (thiếu sách: nút "Thiếu {n} sách" → C-16 nguồn sách) · đang chờ server.
 
 ## 7. Câu chữ
 | Khóa | Tiếng Việt |
@@ -50,7 +50,7 @@ Kết quả nâng: thành công → biểu tượng sáng, cấp tăng, âm "th�
 | `ui.skills.slot_locked` | Mở ở cấp {n} |
 | `ui.skills.known` | Đã học {n}/8 |
 | `ui.skills.learn` | Học |
-| `ui.skills.upgrade_info` | {n} sách · {p}% · bảo hộ sau {k} lần chưa thành |
+| `ui.skills.upgrade_info` | {owned}/{required} sách |
 | `ui.skills.fail` | Chưa thành. Lần sau {p}%. |
 | `ui.skills.away` | Rồng không ở đảo |
 
@@ -62,4 +62,6 @@ Kết quả nâng: thành công → biểu tượng sáng, cấp tăng, âm "th�
 ## 9. Chấp nhận
 1. Không có nút hay nhãn nào gợi ý "nên dùng kỹ năng nào".
 2. Học kỹ năng không làm thay đổi ô trang bị.
-3. Tỷ lệ hiển thị đúng công thức bảo hộ sau mỗi lần trượt.
+3. Đủ sách tăng đúng một cấp. Retry nhận cùng receipt.
+
+Người chơi có thể lưu hai mẫu ô Chiến đấu và Lao động cho từng rồng, áp dụng thủ công một chạm trên đảo. Chỉ một bộ có hiệu lực. Kiểm tra quyền sở hữu, ô đã mở, kỹ năng tương thích và trạng thái khóa trước khi thay toàn bộ ô trong một giao dịch. Giữ cooldown và snapshot công việc/trận đã bắt đầu. Dữ liệu cũ giữ bộ hiện hành, tạo mẫu khi người chơi lưu.

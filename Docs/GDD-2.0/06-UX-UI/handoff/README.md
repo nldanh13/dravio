@@ -34,6 +34,6 @@ Mỗi dòng: **Mã phần tử** (UX08) · **Nguồn** · **Hiển thị** (đ�
 ## Quy tắc vàng
 
 1. Thành phần chỉ đọc **view-model**; không gọi mạng, không tự cộng trừ số dư.
-2. Mọi lệnh ghi đi qua `CommandBus` với `request_id` mới; nút về trạng thái chờ tới khi có biên nhận ([H08 §6](H08-Cross-Cutting.md#6-luồng-chờ-và-biên-nhận)).
+2. Mọi lệnh ghi qua CommandBus. Lai, tiến hóa, đánh trận và mua hàng chờ biên nhận trước khi xác nhận kết quả. Khi vẽ đường, gom các ô trong một nét và hiển thị lớp xem trước ngay. Với dọn, ăn và thu hoạch, chỉ đánh dấu mục tiêu đang chờ, cho phép tiếp tục chọn mục tiêu độc lập. Máy chủ tuần tự hóa chi phí trên cùng tài khoản, kiểm tra từng mục và trả kết quả theo ID mục. Retry cùng payload và request_id trả cùng kết quả. Client đối soát từng mục, bỏ xem trước bị từ chối, chỉ cập nhật kho/thưởng từ biên nhận. Sau reconnect đọc lại trạng thái và biên nhận trước khi gửi lại.
 3. Nút khóa luôn có lý do; tính năng tắt thì **ẩn** nút, không để nút chết (D21.31).
 4. Mỗi node lá mang `ux_id` = mã UX08 để kiểm thử tự động bám được ([H08 §10](H08-Cross-Cutting.md#10-mã-kiểm-thử-và-tiêu-chí-nghiệm-thu)).

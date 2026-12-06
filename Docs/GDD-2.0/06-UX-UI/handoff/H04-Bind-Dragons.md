@@ -10,7 +10,7 @@
 | `nickname`, `size`, `evolution_attempts_used/max`, `evo_pity` | `S:dragons` [ĐX] | |
 | `satiety`, `energy`, `health`, `settled_at` | `S:bio_state` | Chiếu tới `now` bằng H02 §4.3 |
 | `task` (`kind`, `building_id`, `end_at`) | `S:dragon_tasks` | |
-| `skills[]` (`skill_id`, `level`, `pity`, `equipped_slot`) | `S:skill_state` | |
+| `skills[]` (`skill_id`, `level`, `equipped_slot`) | `S:skill_state` | |
 | `gear[]` | `GearStore` lọc `equipped_dragon_id` [ĐX] | |
 | `known_genes[]` | Phản hồi `dragon.get` (đã lọc phía máy chủ) | Tải khi mở hồ sơ |
 | Tên loài, họ, vai trò, cỡ, mô hình | `C:dragons[species_id]`, `C:families`, `C:evolutions[form_id]`, `C:art_assets` | |
@@ -75,7 +75,7 @@
 | `skills.slot[1..5]`, `skills.known[1..8]` | `skills[]` | Biểu tượng, cấp, ✓ khi đang trang bị | — |
 | `skills.learn_slot` | `count(skills) < 8`; sách học trong túi `C:skills.learn_scroll_id` | "📕 Học" | Khóa khi đủ 8 |
 | `skills.detail` | `C:skills[id]`: `name_vi`, `kind`, `values_by_level[level]`, `cooldown_seconds_by_level[level]`, cấp kế | Hiện tại → cấp kế | Cấp tối đa (`max_level`) |
-| `skills.upgrade_info` | `P:skill.upgrade_preview`: sách cần, tỷ lệ, pity; phí vàng `C:skill_training_fee` **chỉ khi** `enabled = true` | Chữ | Đang tải: C-26 |
+| `skills.upgrade_info` | `P:skill.upgrade_preview`: sách đang có và giá cố định; phí vàng `C:skill_training_fee` **chỉ khi** `enabled = true` | Chữ | Đang tải: C-26 |
 | `skills.equip`/`unequip` | → `UI_skills_equip` với **danh sách slot đầy đủ mới** | — | Khóa khi đủ 5 |
 | `skills.upgrade` | → `UI_skills_upgrade` với `preview_id` | "Nâng cấp · 📕 {n} · {p}%" | Khóa: cấp tối đa, thiếu sách |
 

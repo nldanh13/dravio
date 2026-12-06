@@ -1154,3 +1154,7 @@
 |D24.48|Ủy quyền|Không phát hành beta/PvP/market nếu fail security, economy, performance hoặc chính sách vùng; fail gate giữ module tắt.|
 |D24.49|Ủy quyền|Điều chỉnh số liệu sau playtest, giữ quyền sở hữu/job active; dùng changelog và version, không âm thầm nerf tài khoản riêng.|
 |D24.50|Ủy quyền|Hoàn thành phạm vi quyết định GDD không đồng nghĩa Unity đã code/test; danh mục nội dung chi tiết, art/audio và balance live tiếp tục qua backlog.|
+
+## Cập nhật P1
+
+D10 dùng chi phí sách cố định và hai mẫu ô thủ công. D23 nhận phần schema H02, xử lý thao tác đảo theo mục và tách định danh phục vụ xóa tài khoản. LiveOps ưu tiên lịch tự động. [Luật hiện hành](../CURRENT.md)

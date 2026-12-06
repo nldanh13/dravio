@@ -105,7 +105,7 @@ ActionVM         { label_key, enabled, disabled_reason_key, pending, ux_id, endp
 
 ## 6. Dữ liệu máy chủ còn thiếu cho UI (đề xuất thêm vào D23)
 
-Schema D23 §2 chưa có các bảng sau, nhưng màn hình cần. Tên là đề xuất.
+Bảng này là phần mở rộng của [D23](../../03-Tech/D23-Server-Detail.md) cho migration P1. Cột phục vụ phase sau chỉ được sử dụng khi phase tương ứng mở.
 
 | Bảng / cột đề xuất | Trường | Dùng ở |
 |---|---|---|

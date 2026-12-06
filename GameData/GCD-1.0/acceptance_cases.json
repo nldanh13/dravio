@@ -39,8 +39,8 @@
       "id": "T05",
       "endpoint": "skill.upgrade",
       "given": "Lv4 skill, 5 books",
-      "when": "fail three valid attempts then fourth",
-      "then": "fourth succeeds, pity persisted",
+      "when": "submit target Lv5 twice with the same request_id",
+      "then": "one level granted, five books debited once, same receipt",
       "execution_status": "specified_not_run"
     },
     {

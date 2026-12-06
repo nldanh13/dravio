@@ -108,7 +108,7 @@ create table game.dragon_tasks (
   dragon_id uuid primary key, kind text not null, ref_id text not null, until_at timestamptz
 );                                                    -- một nhiệm vụ mỗi rồng (D23.20)
 create table game.skill_state (
-  dragon_id uuid not null, skill_id text not null, level smallint not null, pity int not null default 0,
+  dragon_id uuid not null, skill_id text not null, level smallint not null,
   equipped_slot smallint, primary key (dragon_id, skill_id)
 );
 create table game.eggs (
@@ -235,3 +235,11 @@ Chỉ bật khi phát hành tại Việt Nam ([pháp lý](../04-Business-LiveOps
 ## ROSTER_V1 — schema và gate bổ sung
 
 [Đặc tả](../01-Gameplay/D05-Dragon-Roster-Preservation.md). Schema dragons bổ sung roster_mode, preserved_at, last_roster_move_at, last_evaluated_at; pending hatch reservation theo UID/job unique, all grants/claims/move/release serialized under UID lock. Không cập nhật genome/parent/ID. Bootstrap chỉ active+counts, stored page ≤50. Feed/all/jobs/battle/gear/skill/lai/evolve validate active mode, move kiểm reservation và representative. Không tạo migration từ phác thảo cũ trước review; 1.000 owned là test target, chưa DB/storage benchmark.
+
+## Hợp đồng dữ liệu P1 cho giao diện
+
+[Dữ liệu UI trong H02 §6](../06-UX-UI/handoff/H02-Data-Model.md) là phần mở rộng của schema trên. Migration P1 phải bao phủ cả 11 dòng và ba trường tổng hợp bootstrap. Dùng khóa duy nhất (uid,x,y) cho đường, (uid,quest_id,period_key) cho nhiệm vụ và quyền truy cập theo chủ sở hữu cho mọi bản ghi. Kiểm thử bootstrap trên tài khoản mới/cũ, cạnh tranh claim và truy cập chéo tài khoản.
+
+Người chơi có thể lưu hai mẫu ô Chiến đấu và Lao động cho từng rồng, áp dụng thủ công một chạm trên đảo. Chỉ một bộ có hiệu lực. Kiểm tra quyền sở hữu, ô đã mở, kỹ năng tương thích và trạng thái khóa trước khi thay toàn bộ ô trong một giao dịch. Giữ cooldown và snapshot công việc/trận đã bắt đầu. Dữ liệu cũ giữ bộ hiện hành, tạo mẫu khi người chơi lưu.
+
+Thiết kế FK và vòng đời dữ liệu theo [quy trình xóa tài khoản](../04-Business-LiveOps/LEGAL_COMPLIANCE.md).

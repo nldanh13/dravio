@@ -36,7 +36,7 @@
     {
       "path": "GameData/GCD-1.0/acceptance_cases.json",
       "role": "evidence",
-      "git_blob_sha": "7b4e0313789ebe1c6963bf7b9454f1e7b4ac98f2"
+      "git_blob_sha": "e57423dbfbe9ef280b0070bfc6e66809cbbf97fb"
     },
     {
       "path": "GameData/GCD-1.0/achievements.json",
@@ -136,7 +136,7 @@
     {
       "path": "GameData/GCD-1.0/combat_rules.json",
       "role": "baseline",
-      "git_blob_sha": "c88901b820ee05f2d709711947e5e16aa191f067"
+      "git_blob_sha": "5394318fbd4831a4368abe62d12c939568278cd7"
     },
     {
       "path": "GameData/GCD-1.0/consistency_checks.json",
@@ -306,7 +306,7 @@
     {
       "path": "GameData/GCD-1.0/item_flows.json",
       "role": "baseline",
-      "git_blob_sha": "b6ab6bdad094091f8f66611e42b5143ef00c3070"
+      "git_blob_sha": "731367deadd73dc9501917058a86fe3c3319029c"
     },
     {
       "path": "GameData/GCD-1.0/items.json",
@@ -461,7 +461,7 @@
     {
       "path": "GameData/GCD-1.0/skill_learning_rules.json",
       "role": "baseline",
-      "git_blob_sha": "e50de463323b30688bec3ef00fd43fcc915f7aaf"
+      "git_blob_sha": "a4a0a55d47d292e49c68436999c9413538c2e013"
     },
     {
       "path": "GameData/GCD-1.0/skill_target_rules.json",

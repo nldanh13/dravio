@@ -42,7 +42,7 @@ GCD1.9 thay quote 1.8 khi mô phỏng cùng bộ thử nghiệm, không nhân ha
 | Nghiên cứu | 52 node/110 cấp, tách gỗ/đá, P2 tắt, không bán slot | CA07, D12 |
 | Queue | 2 cơ bản + 3 node II/IV/V, max5; P2 tắt thì 2 | CA08 |
 | Sách F2P | 5 mốc tuần, không reward tổng trùng; claim theo UID/tuần/mốc | CA09 |
-| Skill | học tối đa 8, slot 2/3/4/5 ở Lv1/10/25/40, một loadout | CA12 |
+| Skill | học tối đa 8, slot 2/3/4/5 ở Lv1/10/25/40, một bộ đang dùng, hai mẫu lưu | CA12 |
 | Mastery | cap min(10,6+số lần tiến hóa thành công); thắng/thua 10/4; memory max(cũ,floor(EXP/2)) | CA13 |
 | Primordial | EX refinement cùng form, một lần thành công HQ25 Lv50, LINEAGE_PRIMORDIAL, 5 lượt thành công từ E0; không tăng rarity/stat lặp | CA15; chưa playtest |
 | Thợ | thợ 3 qua Journey hoặc HQ4 | IMP §1, D24 |
@@ -134,3 +134,7 @@ DIR09–12: tiêu đề vòng 2 nói người dùng duyệt theo đề xuất nh
 
 ## 12. DRAGON_DISCLOSURE_V1 — giảm quá tải nhận thức
 [Đặc tả](GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md), `ux_specs.dragon_disclosure_policy`: 7 trục giữ nguyên, mode đơn giản mặc định 3 nhóm, chi tiết 5 tab sau tutorial_done; mốc hành động chỉ trigger tip, không đổi unlock. 1 concept/context, 2 tip/phiên, không thêm tutorial bắt buộc, auto equip/spend, screen hay server mutation. Không giấu giá/odds/điều kiện/hậu quả và gen ẩn không gửi client. Giữ tutorial rewards/timer, ROSTER_V1, SHOWCASE_V1, phase gates. Các target cần playtest; chưa runtime.
+
+## Cập nhật P1 — kỹ năng, thao tác đảo và vận hành
+
+Sách trong túi tích lũy tới giá cố định 1/2/3/5 cho Lv2/3/4/5. Thanh tiến độ hiển thị số sách đang có trên giá cấp đích. Khi đủ, xác nhận trừ sách và tăng đúng một cấp trong cùng giao dịch, thành công 100%. Retry dùng lại request_id. Thiếu sách hoặc cấp đích đã đổi thì trả lại trạng thái hiện hành. Không lưu pity kỹ năng. Người chơi có thể lưu hai mẫu ô Chiến đấu và Lao động cho từng rồng, áp dụng thủ công một chạm trên đảo. Chỉ một bộ có hiệu lực. Kiểm tra quyền sở hữu, ô đã mở, kỹ năng tương thích và trạng thái khóa trước khi thay toàn bộ ô trong một giao dịch. Giữ cooldown và snapshot công việc/trận đã bắt đầu. Dữ liệu cũ giữ bộ hiện hành, tạo mẫu khi người chơi lưu. Quy tắc này thay toàn bộ mô tả nâng kỹ năng bằng xác suất và cấm lưu mẫu trong tài liệu cũ. Bảo hộ của trang bị và tiến hóa thuộc luật riêng. D23 áp dụng phần schema bổ sung H02 §6 và quy trình xóa tài khoản trong LEGAL_COMPLIANCE. H08 quy định phản hồi theo mục tiêu trên đảo. LIVEOPS sử dụng lịch tự động 3–6 tháng đầu.

@@ -90,3 +90,11 @@ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, hiệu lực 01/01/2026 ([
 ## 6. Gate tối giản xã hội và IAP
 
 Theo [BUS 1.0](MONETIZATION-SOCIAL-ROADMAP.md), P0–P2 không chat hoặc tương tác liên UID; không tạo dữ liệu chat. Giữ đầy đủ nghĩa vụ định danh, tuổi, dữ liệu gameplay, lưu giữ và xóa theo luật áp dụng; không khẳng định G2 hay miễn lưu trữ trong nước. Chưa được phép phát hành VN cho tới xác nhận phân loại, hồ sơ, hạ tầng và quyền dữ liệu. Khi mở IAP phải xác nhận thanh toán, thuế, refund, lịch sử mua và bảo vệ trẻ em. P3 structured và chat tự do có gate riêng; 24 tháng là quyết định thiết kế tương lai, không tự nhận đó là nghĩa vụ cho mọi nội dung chat. Các thông tin pháp lý cũ cần rà soát văn bản hợp nhất và luật sư trước sử dụng.
+
+## Xóa tài khoản và toàn vẹn dữ liệu
+
+Trong ứng dụng và trang web hỗ trợ, cung cấp đường yêu cầu xóa, xác minh chủ tài khoản và thông báo phạm vi, thời hạn xử lý cùng ngoại lệ lưu giữ. Lưu liên kết nhà cung cấp đăng nhập, email và token trong miền định danh riêng. Ledger dùng khóa chủ thể nội bộ; cạnh phả hệ dùng ID cá thể và ID cha mẹ. Tránh FK cascade từ tài khoản đăng nhập xuống ledger hoặc tổ tiên dùng chung.
+
+Xử lý yêu cầu theo job có thể chạy lại. Khóa ghi mới, thu hồi phiên, xử lý giao dịch đang chờ, xóa liên kết định danh, tên tự đặt, push token và dữ liệu cá nhân ở các hệ thống liên quan. Giữ cạnh tổ tiên tối thiểu cần thiết, gỡ chủ sở hữu và dữ liệu nhận diện. Đối soát tổng ledger trước/sau. UID thay bằng mã nội bộ vẫn là dữ liệu giả danh nếu có thể liên kết lại. Với bản ghi còn nhận diện được, chỉ giữ phần có căn cứ, mục đích và hạn lưu đã duyệt, hạn chế truy cập rồi xóa khi đến hạn. Đánh giá cả log, analytics, nhà xử lý và bản sao lưu; khi restore phải áp lại yêu cầu xóa trước khi mở dịch vụ.
+
+Kiểm thử xóa hai lần, lỗi giữa các bước, giao dịch đồng thời và trường hợp con của tài khoản khác còn tham chiếu tổ tiên. Xác minh tài khoản cũ mất quyền truy cập, phả hệ còn truy được trong quyền cho phép và số dư tổng hợp vẫn đối soát được. Đối chiếu [chính sách Google Play](https://support.google.com/googleplay/android-developer/answer/10144311) và [Luật 91/2025/QH15](https://vanban.chinhphu.vn/?pageid=27160&docid=214590) khi duyệt chính sách lưu giữ cho từng thị trường.

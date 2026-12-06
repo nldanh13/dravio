@@ -126,3 +126,7 @@ Mở lại app có lệnh trong PendingStore → gửi lại cùng request_id đ
   6. **Mất mạng**: nút ghi khóa, dữ liệu vẫn đọc được.
 - Ca nghiệp vụ dùng chung với máy chủ ở `GameData/GCD-1.0/acceptance_cases.json`; ca UI tham chiếu mã ca đó khi trùng luồng.
 - Kiểm tra đếm chạm theo [UX04](../UX04-User-Flows.md) bằng bộ ghi chạm trên bản dev.
+
+## Thao tác liên tiếp trên đảo
+
+Mọi lệnh ghi qua CommandBus. Lai, tiến hóa, đánh trận và mua hàng chờ biên nhận trước khi xác nhận kết quả. Khi vẽ đường, gom các ô trong một nét và hiển thị lớp xem trước ngay. Với dọn, ăn và thu hoạch, chỉ đánh dấu mục tiêu đang chờ, cho phép tiếp tục chọn mục tiêu độc lập. Máy chủ tuần tự hóa chi phí trên cùng tài khoản, kiểm tra từng mục và trả kết quả theo ID mục. Retry cùng payload và request_id trả cùng kết quả. Client đối soát từng mục, bỏ xem trước bị từ chối, chỉ cập nhật kho/thưởng từ biên nhận. Sau reconnect đọc lại trạng thái và biên nhận trước khi gửi lại.
