@@ -22,7 +22,7 @@ Panel phải 480 dp, cùng chỗ với panel điểm S72 (một lúc chỉ một
 
 | Mã | Loại | Nội dung | Cỡ | Trạng thái | Khi chạm |
 |---|---|---|---|---|---|
-| `mapisland.preview` | ảnh | Ảnh chụp đảo từ trên cao (render sẵn ở máy chủ khi bố cục đổi, ≤ 60 KB) | 480 × 200 | Chưa có ảnh: hình đảo chung theo skin | — |
+| `mapisland.preview` | ảnh | Hình minh họa cục bộ theo skin. Chỉ lấy bố cục khi mở S87 và có quyền thăm | 480 × 200 | Chưa có ảnh: hình đảo chung theo skin | — |
 | `mapisland.owner` | C-04 + chữ | Avatar, tên, cấp, thẻ hội | 48 | — | `player_card` |
 | `mapisland.meta` | chữ | "Nhà chính {n} · Cảnh quan: {tên skin}" · "Vùng {tên vùng}" | 16 sp | — | — |
 | `mapisland.relation` | chip | "Bạn bè" / "Cùng hội · {vai trò}" | 40 | — | — |
@@ -44,7 +44,7 @@ Panel phải 480 dp, cùng chỗ với panel điểm S72 (một lúc chỉ một
 | Không thấy | Tài nguyên, đệm sản xuất, việc đang chạy, rồng, hộ vệ, bố cục phòng thủ khác bố cục đang dùng, chuyên môn công trình |
 | Rồng | Không có rồng trên đảo khi thăm (D01-Detail §9: không lộ rồng chi tiết; cũng giảm tải). Cảnh có chim, mây và thợ xây NPC chạy vòng cho đảo không trống |
 | Skin | Dùng skin chủ đảo; máy yếu dùng bản dự phòng (D18.38), có chữ nhỏ "Đang xem bản nhẹ" |
-| Dữ liệu | Ảnh chụp bố cục tại thời điểm mở; không cập nhật trực tiếp |
+| Dữ liệu | Snapshot dữ liệu bố cục tại thời điểm mở; không cập nhật trực tiếp |
 | Thời gian | Không giới hạn; rời khi bấm ← hoặc ×. Mất mạng giữa chừng: vẫn xem được bản đã tải |
 
 ### 2.2 Bố cục (W76)

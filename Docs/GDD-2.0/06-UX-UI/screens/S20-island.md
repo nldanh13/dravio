@@ -186,3 +186,5 @@ Giảm chuyển động: biểu tượng không bay, số chỉ đổi; không �
 ## SHOWCASE_V1 — Chụp đảo (P1)
 
 Menu phụ có mục Chụp đảo sau tutorial và export gate. Render composition riêng chỉ từ scene own đã load, 1280×720, ẩn HUD/PII/tên custom; preview → Chia sẻ (native sheet) hoặc Hủy. Không đổi camera/job, không upload, không reward; UI_island_showcase local. Chi tiết và gate: [SHOWCASE_V1](../SHOWCASE-P1.md). W01/W19 là hình cũ, không thêm screen ID; cần cập nhật thiết kế visual trước ship.
+
+Ở zoom toàn đảo, áp dụng thứ tự chạm HUD → công trình → nền để zoom theo [UX10 §2](../UX10-Camera-2.5D.md). Chọn cá thể trên đảo bắt đầu ở mức vừa/gần.

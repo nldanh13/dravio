@@ -14,7 +14,7 @@
 |---|---|---|---|---|
 | **1. Khung xương** | Tên, cây, thứ tự, hướng trục nghỉ của xương | `rigs[].bones` (hợp đồng) | Không ai lúc chạy; đổi chỉ khi nâng phiên bản hợp đồng (§10.5) | Là thứ clip bám vào |
 | **1b. Tỷ lệ xương** | Chiều dài xương theo nhóm (cổ, đuôi, chân, thân, cánh) | Hồ sơ tỷ lệ của loài (§3) | Theo loài, cố định suốt đời con rồng | Không cần sửa clip; có bộ bù độ cao `pelvis` (§3.3) |
-| **1c. Độ lệch theo tuổi** | Scale tĩnh của `head` và xương chân | `stage_offsets` (AN01 §4) | Khi đổi giai đoạn tuổi | Không có curve scale nên clip không ghi đè |
+| **1c. Độ lệch theo tuổi** | BlendShape đầu/chân theo tỷ lệ đích | `stage_offsets` (AN01 §4) | Khi đổi giai đoạn tuổi | Không có curve scale nên clip không ghi đè |
 | **2. Hình khối** | Mesh thân loài + mô-đun (sừng, mào, gai lưng, chóp đuôi, giáp, viền cánh, râu) | Công thức hình thái (§4, §5) | Loài, tiến hóa | Mô-đun skin vào xương có sẵn, không thêm xương |
 | **3. Bề mặt** | Màu nền/nhấn, hoa văn, độ phủ, độ nhám vảy, màu mắt, phát sáng | `species_phenotypes.json`, gen, `evolution_visuals.json` | Gen, tiến hóa | Không liên quan |
 
@@ -23,7 +23,7 @@
 |---|---|---|---|
 | Đổi màu, hoa văn do gen | 3 | Đặt tham số vật liệu (§6) | Không |
 | Tiến hóa E1→E4: gai, sừng, mào, giáp lớn dần, hoa văn phủ nhiều hơn | 2 + 3 | Dựng mesh hình thái mới từ mô-đun, đổi mesh lúc chạy (§5, §7) | Không |
-| Lớn lên sơ sinh → thiếu niên → trưởng thành | 1c | Tween scale `root` + offset `head`/chân (§7.4) | Không |
+| Lớn lên sơ sinh → thiếu niên → trưởng thành | 1c | Tween scale `root` + BlendShape đầu/chân (§7.4) | Không |
 | Thêm loài mới cùng họ | 1b + 2 + 3 | Hồ sơ tỷ lệ + mesh thân + công thức (§10.1) | Không |
 | Loài cần dáng riêng (ví dụ đi khập khiễng) | — | Sinh biến thể clip `_v2` từ script, gắn qua Override Controller | Thêm clip, không sửa clip cũ |
 | Thêm họ rồng mới (rig mới) | 1 | Hợp đồng mới + bộ clip mới | Bộ clip mới cho họ đó |
@@ -34,7 +34,7 @@
 |---|---|---|
 | R1 | Tên xương đúng như bảng §2.3, phân biệt hoa thường, không dấu cách | Clip Generic tìm xương theo đường dẫn chuỗi |
 | R2 | Cây cha–con đúng như bảng; đối tượng armature trong Blender tên `Armature` | Đường dẫn = chuỗi tên từ `Armature` xuống |
-| R3 | Thứ tự xương khi xuất đúng cột "#" | Mọi mesh hình thái có cùng mảng `bones` nên đổi mesh không phải dựng lại mảng (§7.2) |
+| R3 | Thứ tự xương khi xuất đúng cột "#" | Thứ tự này phục vụ xuất asset. Khi nhập, ghi đường dẫn theo đúng palette thực tế của từng mesh/LOD (§7.2). |
 | R4 | **Hướng trục nghỉ (rest rotation) của mỗi xương giống hệt nhau** ở mọi loài và hình thái trong họ. Chỉ chiều dài (vị trí cục bộ dọc trục +Y của xương cha) được khác | Clip lưu xoay **tuyệt đối** cục bộ; hướng nghỉ khác là tư thế lệch |
 | R5 | Trục cục bộ theo Blender: +Y dọc xương về phía con, +X sang trái của con vật khi bind, +Z hướng lên lưng. Xoay X = gật, Y = nghiêng, Z = quay (AN07 §0) | Để số trong AN07/AN08 có nghĩa như nhau ở mọi loài |
 | R6 | Clip có curve xoay cho mọi xương trừ `root`; curve vị trí **chỉ** cho xương ở cột "Kênh = xoay + vị trí"; **không** curve scale | Vị trí phụ thuộc chiều dài xương; scale ghi đè offset tuổi |
@@ -518,7 +518,7 @@ Mỗi hình thái gốc (`DRG_xxx`) và tiến hóa (`EVO_xxx`) có một công 
 Công thức không có trường nào về xương ngoài `rig` và `contract_hash`: đó là chủ ý.
 
 ## 6. Bề mặt (shader)
-Một shader dùng chung cho mọi rồng, tham số đặt qua `MaterialPropertyBlock` cho từng cá thể (không tạo vật liệu mới, giữ batching).
+Dùng shader và shared material chung. Trên đường render dùng MaterialPropertyBlock, đặt màu, chỉ số hoa văn và emission theo cá thể. MPB không tương thích SRP Batcher; với SRP, chọn đường truyền dữ liệu phù hợp sau khi đo CPU render thread, draw calls và SetPass trên máy đích. Không gọi renderer.material để nhuộm từng con, không sinh tổ hợp multi_compile theo nguyên tố × hoa văn. Dùng tham số số và atlas/mask để chọn kiểu hiển thị.
 
 | Tham số shader | Nguồn | Ví dụ |
 |---|---|---|
@@ -539,7 +539,7 @@ Mỗi loài một prefab `Dragon_<DRG>`:
 Dragon_DRG_001
 ├─ Armature (từ form_DRG_001.fbx, xương đúng hợp đồng)
 │  └─ root/pelvis/... + các socket sk_*
-├─ Body_LOD0 / Body_LOD1 / Body_LOD2   (SkinnedMeshRenderer, cùng mảng bones)
+├─ Body_LOD0 / Body_LOD1 / Body_LOD2   (SkinnedMeshRenderer, cùng skeleton, palette riêng)
 ├─ LODGroup
 ├─ Animator                (controller AC_QWL hoặc AOC_DRG_001; Avatar Generic của rig; Culling = CullCompletely)
 ├─ PositionChannelCompensator (§3.3)
@@ -553,6 +553,7 @@ public sealed class DragonAppearance : MonoBehaviour
 {
     public SkinnedMeshRenderer[] lods;          // LOD0, LOD1, LOD2
     public Transform[] sockets;                 // sk_* theo thứ tự cố định
+    public RigBindingCache bindingCache; // hợp đồng helper mô tả dưới đây
     MaterialPropertyBlock _mpb;
     static readonly int BaseColor = Shader.PropertyToID("_BaseColor"),
         AccentColor = Shader.PropertyToID("_AccentColor"), PatternIndex = Shader.PropertyToID("_PatternIndex"),
@@ -563,8 +564,13 @@ public sealed class DragonAppearance : MonoBehaviour
     {
         if (form.contractHash != RigContracts.Hash(form.rig))
             throw new System.InvalidOperationException($"Sai hợp đồng {form.formId}");
-        for (int i = 0; i < lods.Length; i++)
-            lods[i].sharedMesh = meshes[i];      // bones[] KHÔNG đổi: thứ tự đã khớp hợp đồng (R3)
+        // ResolveAll trả palette đã kiểm tra cho toàn bộ LOD trước khi đổi renderer.
+        var bindings = bindingCache.ResolveAll(form, meshes, lods);
+        for (int i = 0; i < lods.Length; i++) {
+            lods[i].bones = bindings[i].Bones;
+            lods[i].rootBone = bindings[i].Root;
+            lods[i].sharedMesh = meshes[i];
+        }
         ApplySurface(form.surface);
         ApplySocketOffsets(form.socketOffsets);
         // KHÔNG gọi Animator.Rebind(), KHÔNG đổi controller: clip đang chạy tiếp tục.
@@ -586,7 +592,7 @@ public sealed class DragonAppearance : MonoBehaviour
     // ApplySocketOffsets: đặt localPosition của từng sk_* = mặc định của loài + offset công thức.
 }
 ```
-Vì sao không phải dựng lại mảng `bones`: `SkinnedMeshRenderer` nối mesh với xương bằng **chỉ số** trong mảng `bones`. Mọi mesh hình thái được xuất với cùng thứ tự xương (R3), nên chỉ số 7 luôn là `head` ở mọi mesh. Mesh mới cũng phải có `bindposes` cùng độ dài 25 (QWL); script nhập kiểm tra điều này (§9.2).
+Mỗi mesh/LOD giữ thứ tự bindpose riêng sau import. ResolveAll dùng bảng đường dẫn §9.2 và chỉ tái sử dụng palette khi mesh và skeleton instance khớp.
 
 ### 7.3 Đồng bộ với chuỗi tiến hóa (AN03 §3.2)
 | Thời điểm | Code |
@@ -597,7 +603,7 @@ Vì sao không phải dựng lại mảng `bones`: `SkinnedMeshRenderer` nối m
 | Giải phóng | Mesh hình thái cũ trả về Addressables nếu không rồng nào khác dùng |
 
 ### 7.4 Lớn lên
-Đổi giai đoạn tuổi không đổi mesh: tween trong 0,6 s `root.localScale` (0,35 → 0,65 → 1), `head.localScale` (1,30 → 1,12 → 1,00), scale các xương `leg_*_upper` hoặc `leg_*_thigh` (0,90 → 0,95 → 1,00) và `PositionChannelCompensator.stageLegScale`. Hợp lệ vì clip không có curve scale (R6).
+Tween scale đồng đều toàn thân ở root và trọng số BlendShape của từng LOD trong 0,6 s. Các trường head_scale/leg_scale là tỷ lệ hình học đích để dựng shape. Giữ localScale của xương đầu và chân giữa chuỗi ở (1,1,1); head có thể có jaw hoặc socket con. Đo bước chân và hiệu chỉnh pelvis theo mesh đã biến dạng.
 
 ### 7.5 Bộ nhớ
 Chỉ hình thái đang có trên đảo được nạp. 40 rồng thường dùng ≤ 25 hình thái khác nhau; mỗi hình thái 3 mesh ≈ 6.750 tam giác ≈ 0,3–0,4 MB, tổng ≤ 10 MB, trong ngân sách mesh 80 MB của D21.
@@ -628,7 +634,7 @@ Chỉ hình thái đang có trên đảo được nạp. 40 rồng thường dù
 
 ### 9.2 Khi nhập vào Unity (`AssetPostprocessor` `DravioRigImporter`)
 - Đọc `dravio_rig`, `dravio_contract` từ thuộc tính người dùng của FBX (`OnPostprocessGameObjectWithUserProperties`); sai hash thì `LogError` và không tạo asset.
-- Kiểm tra `SkinnedMeshRenderer.bones` theo đúng tên và thứ tự hợp đồng; `sharedMesh.bindposes.Length` = số xương.
+- Với mỗi FBX/LOD, lưu đường dẫn rig tương đối theo thứ tự bones thực tế sau import, cùng rootBone, bindposes và phiên bản rig. Mỗi chỉ số weight phải trỏ vào palette hợp lệ và số bindposes phải bằng độ dài palette của mesh đó. ResolveAll ánh xạ từng đường dẫn vào Transform của đúng instance lúc khởi tạo/pool. Cache theo instance, mesh/LOD và phiên bản rig; hủy khi skeleton đổi. Kiểm tra ma trận bind trong cùng hệ tọa độ ở tư thế nghỉ với sai số nhập đã duyệt. Sai đường dẫn, trùng đường dẫn hoặc khác bind pose thì giữ toàn bộ form cũ và báo asset cần rebind/re-export theo đúng tỷ lệ loài. Remap chỉ số không sửa được bind pose sai.
 - Với clip: `AnimationUtility.GetCurveBindings` chỉ được chứa đường dẫn có trong hợp đồng, kênh `m_LocalRotation` cho mọi xương, `m_LocalPosition` chỉ cho xương được phép, không `m_LocalScale`.
 - Áp preset AN05 §3 (Generic, nén Optimal, ngưỡng theo AN09 AN-D07).
 
