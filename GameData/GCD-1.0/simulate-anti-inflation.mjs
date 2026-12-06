@@ -1,7 +1,8 @@
 // GCD 1.7. Fixed-HQ sensitivity model; not a live economy or progression forecast.
 import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 const get=k=>JSON.parse(readFileSync(new URL(k+'.json',import.meta.url),'utf8')).data;
-function validate(c,buildings,levels,hqs){
+export function validate(c,buildings,levels,hqs){
  const ok=(b,m)=>{if(!b)throw Error(m);},rs=["gold","food","wood","stone","crystal"];
  ok(!c.enabled&&!c.offers.enabled&&c.offers.manual_confirm&&!c.offers.auto_spend,"flags");
  ok(c.hq_reference.length===25&&c.market.fee_percent===5&&!c.market.change_existing_rules,"catalog");
@@ -13,7 +14,7 @@ function validate(c,buildings,levels,hqs){
  ok(c.target_bands[0].hq_min===1&&c.target_bands.at(-1).hq_max===25&&c.target_bands.every((b,i)=>b.min_percent<=b.max_percent&&(!i||b.hq_min===c.target_bands[i-1].hq_max+1)),"target ranges");
  ok(c.simulation.seeds_per_case>=1000&&c.simulation.days.at(-1)>=730,"sample sizes");
 }
-function simulate(c){
+export function simulate(c){
  const rs=["gold","food","wood","stone","crystal"],s=c.simulation, out=[];
  function rng(seed){let x=seed>>>0||1;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};}
  const quant=(a,p)=>a.sort((a,b)=>a-b)[Math.floor((a.length-1)*p)];
@@ -38,5 +39,8 @@ function simulate(c){
  }
  return out;
 }
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
 const c=get('anti_inflation_rules');validate(c,get('buildings'),get('building_levels_release'),get('hq_levels_release'));
 const result=simulate(c);console.log(JSON.stringify({cases:result.length,trajectories:result.length*c.simulation.seeds_per_case,result},null,2));
+
+}
