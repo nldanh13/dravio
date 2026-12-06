@@ -8,7 +8,7 @@
 
 ## 1. Sáu kênh
 
-| Kênh | Mã kênh | Ai đọc | Ai gửi | Nội dung | Giữ |
+| Kênh | Mã kênh | Ai đọc | Ai gửi | Nội dung | Người chơi thấy (lưu trữ: 24 tháng) |
 |---|---|---|---|---|---|
 | **Thế giới** | `world:<region>:<lang>:<room>` | Người trong phòng | Đủ điều kiện §3 | Chữ ≤ 120 ký tự, tin nhắn nhanh, thẻ tuyển thành viên liên minh | 7 ngày, mỗi phòng chỉ tải 200 tin gần nhất |
 | **Liên minh** | `alliance:<alliance_id>` | Thành viên | Thành viên đủ điều kiện | Chữ ≤ 200, tin nhắn nhanh, dòng hệ thống nhẹ | 30 ngày |
@@ -90,7 +90,7 @@ Kênh Thế giới là nơi người lạ gặp nhau, nên là nơi spam, lừa 
 
 ## 5. Khu vực và dữ liệu
 
-- **CH.07** Mọi quan hệ xã hội (liên minh, bạn bè, nhóm, phòng thế giới) chỉ trong cùng `region_profile`. Hệ quả: dữ liệu chat và quan hệ của người chơi `vn` nằm trọn ở CSDL Việt Nam nếu luật yêu cầu (Q2, [CH04 §9](CH04-Backend.md#9-hồ-sơ-vn-và-nơi-đặt-dữ-liệu)). Cùng tinh thần D17.29.
+- **CH.07** Mọi quan hệ xã hội (liên minh, bạn bè, nhóm, phòng thế giới) chỉ trong cùng `region_profile`. Hệ quả: dữ liệu chat, quan hệ và lưu trữ 24 tháng của người chơi `vn` nằm trọn ở CSDL Việt Nam ( [CH04 §9](CH04-Backend.md#9-hồ-sơ-vn-và-nơi-đặt-dữ-liệu)). Cùng tinh thần D17.29.
 - Bộ lọc luôn chạy cả tiếng Việt và tiếng Anh, kể cả ở phòng tiếng Anh.
 
 ## 6. Cờ tính năng

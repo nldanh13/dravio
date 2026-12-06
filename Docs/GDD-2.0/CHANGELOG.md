@@ -7,7 +7,8 @@
 - Quyền theo tuổi và hồ sơ `vn`: dưới 18 lọc chặt, mặc định chỉ nhận lời mời từ cùng liên minh; `vn` dưới 16 không có thế giới, tin riêng, nhóm.
 - Kiểm duyệt: lọc vi/en, chặn cứng thông tin cá nhân và liên kết, giới hạn tốc độ theo người và theo phòng, báo cáo kèm ngữ cảnh, thang hình phạt; đối chiếu NĐ 147/2024, NĐ 53/2022, Luật 91/2025.
 - Backend: schema `game.chat_*`, `friend*`, `chat_groups`; Broadcast kênh riêng tư (hai bản std/strict, epoch kênh, hộp thư đến cá nhân); mã lỗi `CHAT_*`, `FRIEND_*`, `GROUP_*`; ước lượng dung lượng Realtime.
-- 23 wireframe CW01–CW23. Câu hỏi mở Q2 (lưu dữ liệu `vn` 24 tháng tại Việt Nam) có thể đổi D23.38. Chưa sửa `error_catalog.json`, `ui_screens.json`.
+- **Quyết định người dùng: lưu chat 24 tháng** (Q2). Người chơi vẫn thấy 30 ngày (Thế giới 7 ngày); lưu trữ `archive.*` chỉ vai trò pháp lý đọc, có nhật ký truy cập; dữ liệu người chơi `vn` đặt tại Việt Nam. Sửa D23.38, chính sách riêng tư §6, LEGAL §3.1.
+- 23 wireframe CW01–CW23. Chưa sửa `error_catalog.json`, `ui_screens.json`.
 
 ## 2026-12-06 — Thiết kế animation (đề xuất)
 - Thư mục mới [07-Animation](07-Animation/README.md): 6 rig rồng + 3 rig địch (đã chốt) với cây xương theo LOD và socket; 10 clip lõi + 3 clip mở rộng có marker sự kiện; state machine đảo, trận phát lại, ấp nở, tiến hóa; thủ lĩnh, thợ xây và tương tác giữa rồng (AN06); ánh xạ nhật ký trận 10 bước/giây sang clip ở 1×/2×/4×; VFX theo mẫu hình dạng × nguyên tố; ngân sách theo hạng máy và nhiệt; pipeline Blender Python và gate sản xuất A0–A4.

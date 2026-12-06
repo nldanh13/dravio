@@ -49,7 +49,7 @@ Chạy trên bản so khớp đã bỏ khoảng trắng và dấu chấm:
 | Liên kết, tên miền | `https?://`, `www.`, `\w+\.(com|vn|net|me|gg|io|xyz|app|link)\b`, `bit.ly`… |
 | Tài khoản ngoài game | "zalo", "fb", "facebook", "tele", "telegram", "discord", "tiktok", "ig" đi cùng chuỗi số hoặc @tên |
 
-Người gửi thấy "⚠ Không gửi: có số điện thoại hoặc liên kết". **Không** ghi bản gốc vào bảng tin; chỉ ghi một dòng thống kê `chat_filter_hits(uid, category, at)` để phát hiện người cố lách (≥ 5 lần/ngày → tự cấm chat 1 giờ, §5).
+Người gửi thấy "⚠ Không gửi: có số điện thoại hoặc liên kết". **Không** ghi bản gốc vào bảng tin người chơi thấy; bản gốc chỉ vào lưu trữ 24 tháng (CH.23) với sự kiện `blocked`. Ghi thêm một dòng thống kê `chat_filter_hits(uid, category, at)` để phát hiện người cố lách (≥ 5 lần/ngày → tự cấm chat 1 giờ, §5).
 
 ### 2.4 Giới hạn
 - Dài ≤ 200 ký tự (đếm grapheme), ≤ 3 dòng hiển thị trên panel 440 dp ở cỡ chữ 100%.
@@ -172,12 +172,16 @@ Chủ nhóm và Quản trị: ẩn tin trong nhóm, loại thành viên (không 
 | Hình phạt | Suốt vòng đời tài khoản (cần cho thang bậc) | Người bị phạt, đội kiểm duyệt | SUPPORT_COMMUNITY |
 | Lần bị lọc chặn cứng (`chat_filter_hits`) | 14 ngày, không có nội dung | Hệ thống | D23.38 "log thô 14 ngày" |
 | Nhật ký liên minh | 30 ngày | Trưởng, Phó | CH03 §6 |
-| Bản lưu trữ pháp lý `vn` | **Q2**: có thể 24 tháng | Chỉ đội pháp lý khi có yêu cầu hợp lệ | Nghị định 53/2022 |
+| **Lưu trữ chat** (mọi kênh, gồm cả tin đã ẩn, đã xóa trong 2 phút và tin bị chặn cứng) | **24 tháng** kể từ khi gửi | Chỉ vai trò pháp lý, khi có yêu cầu hợp lệ; người chơi không thấy | Người dùng chốt 2026-12-06 (Q2), NĐ 53/2022 |
+| Quan hệ bạn bè, nhóm đã kết thúc | 24 tháng kể từ khi kết thúc, trong lưu trữ | Chỉ vai trò pháp lý | NĐ 53/2022 (dữ liệu quan hệ) |
 
 - **Phân tích:** không gửi nội dung tin vào analytics (KPI_ANALYTICS §2). Chỉ gửi sự kiện đếm ([CH05 §3](CH05-Perf-A11y-QA.md#3-analytics)).
 - **Xuất dữ liệu** (`account.export`, Luật 91/2025): gồm tin **của chính người đó** còn trong hạn, danh sách bạn bè (tên hiển thị), nhóm đang tham gia, danh sách chặn, cài đặt quyền riêng tư, lịch sử hình phạt. Không gồm tin người khác.
-- **Xóa tài khoản:** thân các tin của người đó đổi thành rỗng, tên hiển thị "Người chơi đã rời"; trừ tin đang nằm trong báo cáo mở hoặc lưu trữ pháp lý (giữ tới hết nghĩa vụ rồi xóa). Ghi chú trong [PRIVACY_POLICY_DRAFT](../04-Business-LiveOps/PRIVACY_POLICY_DRAFT.md) đã có dòng "Chat (khi có tính năng)"; cần cập nhật câu chữ theo bảng trên khi duyệt.
-- **Q2 — Nghị định 53/2022.** Doanh nghiệp trong nước (Dravio cần pháp nhân Việt Nam để có G1, LEGAL §1.2) thuộc diện phải lưu tại Việt Nam dữ liệu do người dùng tạo ra và dữ liệu quan hệ (nhóm, người tương tác), thời hạn tối thiểu 24 tháng ([GV Lawyers](https://gvlawyers.com.vn/wp-content/uploads/2022/11/VN_Legal-alert-for-Decree-53-on-Cybersecurity.pdf), [PLO](https://plo.vn/3-loai-du-lieu-nguoi-dung-internet-phai-duoc-luu-tru-tai-viet-nam-post694901.html)). Nếu luật sư xác nhận áp dụng cho tin chat trong game, thiết kế đã sẵn: bảng `game.chat_archive_vn` ở `production-vn`, ghi song song khi gửi, chỉ đọc bằng vai trò pháp lý, người chơi không thấy, xóa sau hạn. Khi đó D23.38 và chính sách riêng tư phải ghi hai thời hạn.
+- **Xóa tài khoản:** trong game, thân các tin của người đó đổi thành rỗng và tên hiển thị "Người chơi đã rời" ngay. Bản trong **lưu trữ 24 tháng vẫn giữ tới hết hạn** rồi mới xóa, vì đây là nghĩa vụ lưu trữ; tin trong báo cáo mở cũng giữ tới khi đóng. Điều này ghi rõ trong [PRIVACY_POLICY_DRAFT](../04-Business-LiveOps/PRIVACY_POLICY_DRAFT.md) §6.
+- **Q2 đã chốt (người dùng, 2026-12-06): lưu chat 24 tháng.** Căn cứ: doanh nghiệp trong nước (Dravio cần pháp nhân Việt Nam để có G1, LEGAL §1.2) thuộc diện phải lưu tại Việt Nam dữ liệu do người dùng tạo ra và dữ liệu quan hệ (nhóm, người tương tác), tối thiểu 24 tháng ([GV Lawyers](https://gvlawyers.com.vn/wp-content/uploads/2022/11/VN_Legal-alert-for-Decree-53-on-Cybersecurity.pdf), [PLO](https://plo.vn/3-loai-du-lieu-nguoi-dung-internet-phai-duoc-luu-tru-tai-viet-nam-post694901.html)).
+  - **CH.23 Hai lớp.** *Lớp hiển thị* giữ như cũ: người chơi thấy 30 ngày (Thế giới 7 ngày), để danh sách nhẹ và đỡ lộ chuyện cũ. *Lớp lưu trữ* giữ **mọi** tin 24 tháng, chỉ vai trò pháp lý đọc được (CH04 §2.6).
+  - **CH.24 Một luật cho mọi khu vực.** Áp 24 tháng cho cả `global` để chỉ có một đường dữ liệu và một câu trong chính sách riêng tư. Khác biệt duy nhất: lưu trữ của người chơi `vn` đặt tại Việt Nam (CH04 §9); của `global` ở Seoul.
+  - Luật sư vẫn cần xác nhận câu chữ chính sách riêng tư và quy trình trả lời yêu cầu của cơ quan có thẩm quyền; thời hạn thì đã chốt.
 
 ## 9. Đối chiếu pháp lý
 
@@ -187,7 +191,7 @@ Chủ nhóm và Quản trị: ẩn tin trong nhóm, loại thành viên (không 
 | Biện pháp quản lý nội dung, thông tin tài khoản | Điều 39(1)(i) | Lọc tên, hình phạt, audit |
 | Dưới 16 tuổi do cha mẹ đăng ký và giám sát nội dung | Điều 39(1)(đ) | CH01 §4: chỉ tin nhắn nhanh mặc định; phụ huynh bật gõ tự do (Q4) |
 | Dưới 18 tuổi tối đa 60 phút/game/ngày | Điều 39(1)(e) | CH.05: chat tính vào giờ chơi, bị chặn khi `PLAYTIME_LIMIT` |
-| Lưu dữ liệu người dùng tại Việt Nam | NĐ 53/2022 | §8 Q2, CH04 §9 |
+| Lưu dữ liệu người dùng tại Việt Nam, tối thiểu 24 tháng | NĐ 53/2022 | §8 (CH.23, CH.24), CH04 §2.6, §9 |
 | Xem, sửa, xóa dữ liệu; báo sự cố 72 giờ | Luật 91/2025 | §8; sự cố lộ tin chat theo quy trình D23 |
 | Cấm quấy rối, lừa đảo, mạo danh nhân viên | ToS dự thảo mục 4–5 | §2.2 nhóm `scam`, `staff` |
 | Không thỏa thuận tiền ngoài game | D17.27 | §2.2 `scam`, §2.3 |

@@ -184,6 +184,35 @@ Thêm vào `game.alliances` (D16/D23): `chat_epoch int not null default 0`, `reg
 
 Ngưỡng giới hạn tốc độ, câu tin nhắn nhanh, đường dây hỗ trợ theo khu vực nằm trong `ops.config_versions.payload.chat`.
 
+### 2.6 Lưu trữ 24 tháng (CH.23)
+```sql
+create schema archive;                          -- không cấp quyền cho anon/authenticated
+create table archive.chat_messages (
+  id bigint not null, channel_key text not null, channel_type text not null,
+  sender_uid uuid, kind text not null, body text, payload jsonb, reply_to bigint,
+  region_profile text not null, created_at timestamptz not null,
+  event text not null check (event in ('sent','blocked','hidden','deleted','edited_meta')),
+  event_at timestamptz not null default now(), detail jsonb,   -- lý do chặn/ẩn, người ẩn
+  primary key (created_at, id, event)
+) partition by range (created_at);
+create index on archive.chat_messages (sender_uid, created_at);
+create index on archive.chat_messages (channel_key, created_at);
+
+create table archive.social_edges (            -- bạn bè, nhóm, liên minh đã kết thúc
+  kind text not null, uid_a uuid not null, uid_b_or_group text not null,
+  started_at timestamptz, ended_at timestamptz not null, reason text
+);
+
+create table archive.access_log (               -- mọi lần đọc lưu trữ
+  id bigint generated always as identity primary key,
+  actor uuid not null, legal_ref text not null, query jsonb not null, rows int, at timestamptz default now()
+);
+```
+- **Ghi:** `chat.send` ghi `sent` trong cùng transaction với `game.chat_messages` (bước 9). Tin bị chặn cứng ghi `blocked` kèm `detail.category` (không ghi vào `game`, người chơi không thấy). Ẩn, xóa trong 2 phút ghi thêm một hàng sự kiện, **không** xóa hàng `sent`.
+- **Đọc:** chỉ vai trò `legal_officer` qua hàm `archive.legal_search(uid hoặc channel, từ, đến, legal_ref)`; bắt buộc số văn bản yêu cầu; mỗi lần gọi ghi `archive.access_log` và `ops.audit_events`. Hai người: một người tìm, một người duyệt xuất file.
+- **Lưu chỗ:** partition tháng nằm trong Postgres 3 tháng, sau đó xuất ra tệp nén (Parquet hoặc JSONL gzip) vào bucket Storage riêng tư cùng khu vực, có checksum, rồi `DROP` partition. Tìm trong tệp cũ bằng công cụ nội bộ nạp tạm vào bảng tạm.
+- **Xóa:** việc định kỳ `archive.purge` xóa tệp và partition có `created_at` quá 24 tháng; quan hệ đã kết thúc quá 24 tháng. Xóa tài khoản **không** xóa sớm lưu trữ (CH03 §8).
+
 ### 2.5 Đọc lịch sử và RLS
 ```sql
 -- Client không đọc bảng game.*. Đọc qua hàm security definer, kiểm quyền và chặn ở máy chủ.
@@ -268,7 +297,7 @@ Tin máy chủ **không** có endpoint gửi công khai: endpoint D16 (gia nhậ
 6. `kind=text`: kiểm `chat.free_text` và tuổi (`vn` < 16 cần `free_text_guardian_ok`, chỉ ở liên minh) → `CHAT_FREE_TEXT_RESTRICTED`. `kind=quick`: `quick_id` phải có trong cấu hình.
 7. Giới hạn tốc độ theo người và theo kênh (CH03 §3) → `CHAT_RATE_LIMIT { retry_after_ms }`, `CHAT_DUPLICATE`, `CHAT_ROOM_BUSY`; ghi strike, đủ 3 trong 10 phút thì tự cấm 10 phút.
 8. Chuẩn hóa, lọc (CH03 §2). Chặn cứng → ghi `chat_filter_hits`, trả `CHAT_BLOCKED_CONTENT { category }`, không ghi tin. Kênh Thế giới với người gửi dưới 18: nhóm `soft` cũng chặn cứng. Che → `mask_spans`. Xác thực `mentions` (liên minh, nhóm; Thế giới và riêng không có) và bỏ người đã chặn người gửi.
-9. Transaction: insert `chat_messages`, `command_receipts`; riêng/nhóm: cập nhật `chat_conversations` của mọi người nhận (bỏ người đã chặn người gửi); nếu Q2 bật, insert `chat_archive_vn`.
+9. Transaction: insert `chat_messages`, `command_receipts`; riêng/nhóm: cập nhật `chat_conversations` của mọi người nhận (bỏ người đã chặn người gửi); insert `archive.chat_messages` (`sent`).
 10. Sau commit: phát Realtime theo §1.1. Lỗi phát không làm hỏng tin (đã lưu); ghi metric.
 11. Có `mentions`, tin riêng, hoặc tin nhóm: ghi `chat_notify_outbox(uid, message_id, reason)` cho thẻ nhắc trên đảo và thông báo đẩy (§6).
 12. Trả `{message_id, created_at, body_shown, mask_spans}`.
@@ -379,12 +408,13 @@ Thêm vào `error_catalog.json` khi duyệt. Tất cả `no_side_effect_on_rejec
 | `social.readonly_gc` | Hằng ngày | Ẩn hội thoại chỉ đọc quá 7 ngày (đã hủy bạn, nhóm giải tán) |
 | `chat.purge_hits` | Hằng ngày | Xóa `chat_filter_hits`, `chat_rate_strikes` > 14 ngày |
 | `chat.report_sla` | Mỗi giờ | Cảnh báo kênh vận hành khi báo cáo P1 mở > 20 giờ, P0 mở > 1 giờ |
-| `chat.archive_vn_purge` | Hằng ngày (nếu Q2 bật) | Xóa lưu trữ pháp lý quá hạn |
+| `archive.export_month` | Ngày 5 hằng tháng | Xuất partition lưu trữ cũ hơn 3 tháng ra tệp nén trong Storage, kiểm checksum, rồi `DROP` |
+| `archive.purge` | Hằng ngày | Xóa lưu trữ quá 24 tháng (CH04 §2.6) |
 
 ## 9. Hồ sơ `vn` và nơi đặt dữ liệu
 
 - Mọi quan hệ xã hội chỉ trong cùng `region_profile` (CH.07), nên mọi tin và quan hệ của người chơi `vn` thuộc một khu vực.
-- Supabase hiện không có vùng đặt tại Việt Nam. D23-Detail §1 đã có môi trường `production-vn` "CSDL đặt tại Việt Nam". Nếu luật sư xác nhận chat và quan hệ bạn bè ("dữ liệu về mối quan hệ của người dùng" theo NĐ 53/2022) phải ở Việt Nam (Q2), toàn bộ phần chat và bạn bè của người chơi `vn` chạy trên **bộ Supabase tự host** (Postgres + Realtime + Edge Runtime, mã nguồn mở) đặt ở trung tâm dữ liệu Việt Nam, **cùng schema và cùng Edge Function** như trên. `session.bootstrap` trả `social_endpoint` và `social_realtime_url` theo hồ sơ; client không tự chọn.
+- Supabase hiện không có vùng đặt tại Việt Nam. D23-Detail §1 đã có môi trường `production-vn` "CSDL đặt tại Việt Nam". Vì đã chốt lưu chat 24 tháng theo NĐ 53/2022 (Q2), và chat cùng quan hệ bạn bè là "dữ liệu do người dùng tạo ra" và "dữ liệu về mối quan hệ của người dùng", toàn bộ phần chat, bạn bè và lưu trữ của người chơi `vn` chạy trên **bộ Supabase tự host** (Postgres + Realtime + Edge Runtime, mã nguồn mở) đặt ở trung tâm dữ liệu Việt Nam, **cùng schema và cùng Edge Function** như trên. `session.bootstrap` trả `social_endpoint` và `social_realtime_url` theo hồ sơ; client không tự chọn.
 - Gameplay liên minh (thành viên, trợ giúp) vẫn ở CSDL chính; dịch vụ chat `vn` nhận bản rút gọn `memberships` (alliance_id, uid, role, age_band, joined_at) và hồ sơ công khai (tên, cấp, avatar) qua outbox một chiều, trễ ≤ 5 giây.
 - Hồ sơ `global` dùng thẳng project `production` (Seoul, DIR.08).
 
@@ -414,7 +444,8 @@ Giới hạn Realtime theo gói (trang Limits, 2026-12):
 - Free (200 kết nối) chỉ đủ alpha nhỏ; **beta cần Pro**, và vượt khoảng 1.500 người đồng thời thì phải xin nâng giới hạn hoặc giảm phòng xuống 60 người.
 - Ngưỡng cảnh báo vận hành: 60% giới hạn gói ở bất kỳ chỉ số nào → bật `chat.slow_mode` cho Thế giới trước, rồi xin nâng giới hạn.
 - Phương án dự phòng nếu Thế giới quá đắt: gộp tin theo lô 1 giây bằng một worker luôn chạy (mỗi người nghe nhận 1 gói/giây thay vì 1 gói/tin). Không cần ở P3b với trần 40 tin/phút.
-- Lưu trữ: ~200 byte/tin, ~1 tin/giây toàn hệ thống × 30 ngày ≈ 520 MB kể cả chỉ mục; nằm trong gói Pro.
+- Lớp hiển thị: ~200 byte/tin, ~1 tin/giây toàn hệ thống × 30 ngày ≈ 520 MB kể cả chỉ mục.
+- Lưu trữ 24 tháng: ~63 triệu tin. Trong Postgres chỉ giữ 3 tháng (~1,6 GB kể cả chỉ mục); phần còn lại nén ~5:1 trong Storage, ~3 GB cho 21 tháng. Cả hai nằm thoải mái trong gói Pro; chi phí chính là dung lượng đĩa Postgres, không phải Storage.
 - `realtime.messages` tự xóa sau 3 ngày; partition ngày của nó chỉ tạo khi có client kết nối trong ngày, nên lỗi `realtime.send` lúc chưa ai kết nối được bỏ qua (§4 bước 10).
 
 ## 11. Bảo mật

@@ -123,7 +123,8 @@ Chỉ số theo dõi trên dashboard: tỷ lệ người trong liên minh gửi 
 3. Danh sách từ vi/en ≥ phiên bản 1 đã qua người đọc lại; bộ kiểm thử lọc gồm ≥ 300 câu dương tính và ≥ 300 câu bình thường, tỷ lệ chặn nhầm câu bình thường < 1%.
 4. Bảng điều khiển kiểm duyệt dùng được và có ít nhất một người trực đọc hàng đợi mỗi ngày.
 5. Chính sách riêng tư và Điều khoản đã cập nhật mục chat; quy tắc trò chuyện được duyệt.
-6. Riêng `region:vn`: có giấy phép G1; luật sư đã trả lời Q2, Q4; nếu Q2 yêu cầu, dịch vụ chat `vn` đặt tại Việt Nam đã chạy (CH04 §9).
+6. Riêng `region:vn`: có giấy phép G1; luật sư đã trả lời Q4 và duyệt câu chữ lưu trữ 24 tháng; dịch vụ chat và lưu trữ `vn` đặt tại Việt Nam đã chạy (CH04 §9).
+8. Lưu trữ 24 tháng: ghi đủ cả tin bị chặn, ẩn, xóa; thử xuất một tháng ra Storage và tìm lại được; `legal_search` từ chối khi thiếu số văn bản.
 7. Công tắc khẩn cấp (`chat.free_text`, `chat.slow_mode`) đã thử trên staging.
 
 **P3b** (kênh Thế giới) bật thêm khi:

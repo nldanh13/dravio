@@ -67,7 +67,7 @@ Chạy local/staging không phát sinh chi phí: 100 users với thu hoạch, bi
 |D23.35|Ủy quyền|Region profiles server-controlled, feature flags theo vùng/tài khoản/phiên bản; fallback PvE, giữ entitlement đã kiếm.|
 |D23.36|Ủy quyền|Privacy tối thiểu dữ liệu: email/token auth riêng, không lưu IP/device identifier dư thừa; log redaction, quyền admin audit.|
 |D23.37|Ủy quyền|Export/delete account và consent theo policy vùng; trước xóa revoke session, chặn mutation; xử lý retention/billing theo nghĩa vụ xác nhận.|
-|D23.38|Ủy quyền|Đề xuất retention: command receipt 30 ngày tối thiểu theo retry window, report 30 ngày, chat 30 ngày, raw log 14 ngày; ledger/entitlement theo audit cần thiết.|
+|D23.38|Ủy quyền · sửa 2026-12-06|Đề xuất retention: command receipt 30 ngày tối thiểu theo retry window, report 30 ngày, chat hiển thị 30 ngày và **lưu trữ 24 tháng** (người dùng chốt, [08-Chat](../08-Chat/CH03-Safety-Moderation.md)), raw log 14 ngày; ledger/entitlement theo audit cần thiết.|
 |D23.39|Ủy quyền|Không xóa receipt còn cần chống double claim: durable unique transaction/reward IDs giữ suốt vòng đời tài khoản hoặc tombstone phù hợp.|
 |D23.40|Ủy quyền|Backup/export định kỳ trong khả năng plan, restore rehearsal trước mở beta; không giả định free plan có PITR hoặc SLA.|
 |D23.41|Ủy quyền|Rate limit theo account/IP ở mức tối thiểu cần thiết, exponential backoff+jitter, pagination cap và circuit breaker.|

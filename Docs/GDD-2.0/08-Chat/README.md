@@ -36,12 +36,11 @@
 
 | Mã | Câu hỏi | Đề xuất của bộ này |
 |---|---|---|
-| Q2 | Tin chat và quan hệ bạn bè của người chơi `vn` phải lưu tại Việt Nam và giữ tối thiểu 24 tháng (NĐ 53/2022) hay chỉ 30 ngày (D23.38)? | Cần luật sư. Thiết kế sẵn: người chơi xem 30 ngày (Thế giới 7 ngày); bản lưu trữ pháp lý tách riêng; dịch vụ chat `vn` tự host tại Việt Nam nếu cần ([CH03 §8](CH03-Safety-Moderation.md#8-lưu-trữ-dữ-liệu-cá-nhân-và-khu-vực), [CH04 §9](CH04-Backend.md#9-hồ-sơ-vn-và-nơi-đặt-dữ-liệu)) |
 | Q3 | Có trộn người chơi `vn` và `global` trong liên minh, bạn bè, nhóm, phòng thế giới không? | Không trộn (CH.07). Cần đối chiếu D16 |
 | Q4 | Người dưới 16 ở `vn` có được gõ tự do trong liên minh nếu phụ huynh cho phép? | Mặc định chỉ tin nhắn nhanh; phụ huynh bật được trong bước xác nhận. Cần luật sư |
 | Q6 | Trần bạn bè 100, nhóm 20, phòng thế giới 100 có đúng cỡ? | Giữ làm baseline, xem lại sau alpha theo tải và hành vi |
 
-Q1 (tin riêng) và Q5 (kênh thế giới) của bản 1.0 đã được người dùng chốt: làm cả hai.
+Đã chốt: Q1 (tin riêng) và Q5 (kênh thế giới) làm cả hai; **Q2 lưu chat 24 tháng** cho mọi khu vực, người chơi vẫn chỉ thấy 30 ngày (Thế giới 7 ngày), lưu trữ của người chơi `vn` đặt tại Việt Nam ([CH03 §8](CH03-Safety-Moderation.md#8-lưu-trữ-dữ-liệu-cá-nhân-và-khu-vực), [CH04 §2.6](CH04-Backend.md#26-lưu-trữ-24-tháng-ch23)).
 
 ## Mã mới bộ này thêm
 
