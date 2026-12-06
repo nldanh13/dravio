@@ -1,29 +1,136 @@
 # Wireframe tĩnh
 
-**Thuộc [khung UX/UI](../README.md).** Khung độ trung thực thấp, vẽ trên lưới 1920 × 1080 (21:9 cho W19) với tỷ lệ **1 dp = 2,5 px**, nên nút 64 dp, chữ 16 sp và panel 45% trong hình có đúng cỡ thật trên máy 1080p ~400 dpi. Màu theo token [UX05](../UX05-Design-System.md). Hình rồng, công trình và biểu tượng chỉ là chỗ giữ; art thật theo [ART_BIBLE](../../02-World-Art-Audio/ART_BIBLE.md).
+**Thuộc [khung UX/UI](../README.md).** 68 khung độ trung thực thấp, phủ **cả 48 màn và hộp thoại** của bản phát hành đầu, **mọi tab** của hồ sơ rồng, công trình, nhiệm vụ và cài đặt, các kho và hộp thoại dùng chung. Vẽ trên lưới 1920 × 1080 (W19 là 21:9) với tỷ lệ **1 dp = 2,5 px**, nên nút 64 dp, chữ 16 sp và panel 45% trong hình có đúng cỡ thật trên máy 1080p ~400 dpi. Màu theo token [UX05](../UX05-Design-System.md). Hình rồng, công trình và biểu tượng chỉ là chỗ giữ; art thật theo [ART_BIBLE](../../02-World-Art-Audio/ART_BIBLE.md). Từng phần tử trong hình có mã và mô tả ở [UX08](../UX08-Element-Inventory.md).
 
 Nguồn: [wireframes.html](wireframes.html) (mở bằng trình duyệt; mỗi màn là một `<section>`). Sửa HTML rồi chụp lại PNG.
 
-| Mã | Màn | Hình | Điểm cần xem |
-|---|---|---|---|
-| W01 | `island` 16:9 | ![W01](W01.png) | 1 avatar · 2 tài nguyên · 3 menu phụ · 4 thanh thợ · 5 nút chính vùng ngón cái · 6 bong bóng thu hoạch |
-| W02 | `todo` | ![W02](W02.png) | Hai việc ưu tiên có nút chính ngay trên dòng |
-| W03 | `building` | ![W03](W03.png) | Thiếu tài nguyên: chữ + biểu tượng, nút khóa vẫn chạm được |
-| W04 | `placement` | ![W04](W04.png) | Hợp lệ/không hợp lệ có chữ lý do |
-| W05 | `dragon_list` | ![W05](W05.png) | Huy hiệu trạng thái, viền độ hiếm, chip nguyên tố có hình |
-| W06 | `dragon_profile` | ![W06](W06.png) | 5 tab dọc, chỉ số sinh học có lý do |
-| W07 | `skills` | ![W07](W07.png) | So sánh khách quan, tỷ lệ và bảo hộ |
-| W08 | `gear_view` | ![W08](W08.png) | 3 ô, ô khóa nói cấp mở, 3 bộ |
-| W09 | `hatch` | ![W09](W09.png) | Ô ấp, kho trứng, sức chứa đàn trên thanh trên |
-| W10 | `breed` | ![W10](W10.png) | Xác suất "không đảm bảo", ứng viên mờ có lý do |
-| W11 | `evolve` | ![W11](W11.png) | Cây nhánh, yêu cầu ✓/✕, lượt còn, thứ được giữ |
-| W12 | `pve` | ![W12](W12.png) | Lượt thưởng lặp còn lại |
-| W13 | `pve_prep` | ![W13](W13.png) | Khắc chế bằng chữ + biểu tượng |
-| W14 | `battle_replay` | ![W14](W14.png) | Không nút lệnh; 1×/2×/4× và Bỏ qua |
-| W15 | `quest` | ![W15](W15.png) | Nhận / Đi tới, Nhận tất cả |
-| W16 | `pve_result` | ![W16](W16.png) | Thắng bằng chữ, không chỉ màu |
-| W17 | `confirm_cost` + mất mạng | ![W17](W17.png) | Số dư sau khi trừ; nút "Chờ mạng" |
-| W18 | `settings` | ![W18](W18.png) | Tab trợ năng |
-| W19 | `island` 21:9 có tai thỏ | ![W19](W19.png) | HUD nằm trong safe area, cảnh tràn ra ngoài |
+**Phát hiện khi vẽ:** 7 tab hồ sơ rồng và 8 tab cài đặt không vừa chiều cao màn ngang (~410 dp). Hồ sơ rồng gom còn 5 tab; Cài đặt và Túi dùng cột tab **cuộn được**, tab đang chọn luôn nằm trong khung.
 
-Các màn còn lại (hệ thống, tài khoản, hộp thư, túi, codex) có bố cục mô tả bằng chữ trong [UX03](../UX03-Screen-Specs.md); vẽ thêm khi duyệt xong bộ này.
+
+## Đảo
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W01 | `island` 16:9 | ![W01](W01.png) |
+| W19 | `island` 21:9 có tai thỏ | ![W19](W19.png) |
+| W02 | `todo` | ![W02](W02.png) |
+| W63 | `welcome_back` | ![W63](W63.png) |
+| W64 | `resource_ledger` | ![W64](W64.png) |
+| W03 | `building` · Thông tin (thiếu tài nguyên) | ![W03](W03.png) |
+| W20 | `building` · Nâng cấp | ![W20](W20.png) |
+| W21 | `building` · Chuyên môn | ![W21](W21.png) |
+
+## Kho
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W65 | Kho cơ bản (P1) | ![W65](W65.png) |
+
+## Đảo
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W22 | `build_catalog` | ![W22](W22.png) |
+| W04 | `placement` | ![W04](W04.png) |
+| W23 | `leader_profile` | ![W23](W23.png) |
+
+## Rồng
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W05 | `dragon_list` | ![W05](W05.png) |
+| W24 | `dragon_list` · tấm lọc | ![W24](W24.png) |
+| W25 | `dragon_panel` | ![W25](W25.png) |
+| W06 | `dragon_profile` · Tổng quan | ![W06](W06.png) |
+| W26 | `dragon_profile` · Gen · Nguyên tố | ![W26](W26.png) |
+| W27 | `dragon_profile` · Kỹ năng | ![W27](W27.png) |
+| W28 | `dragon_profile` · Trang bị | ![W28](W28.png) |
+| W29 | `dragon_profile` · Tiến hóa | ![W29](W29.png) |
+| W30 | `genetics_view` (phả hệ) | ![W30](W30.png) |
+| W07 | `skills` | ![W07](W07.png) |
+| W31 | `skills` · hộp học | ![W31](W31.png) |
+| W08 | `gear_view` | ![W08](W08.png) |
+| W32 | `gear_view` · hộp cường hóa | ![W32](W32.png) |
+| W09 | `hatch` (kho trứng, ô ấp) | ![W09](W09.png) |
+| W33 | `hatch_reveal` | ![W33](W33.png) |
+| W10 | `breed` | ![W10](W10.png) |
+| W11 | `evolve` | ![W11](W11.png) |
+
+## Chiến đấu
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W12 | `pve` | ![W12](W12.png) |
+| W13 | `pve_prep` | ![W13](W13.png) |
+| W14 | `battle_replay` | ![W14](W14.png) |
+| W16 | `pve_result` · thắng | ![W16](W16.png) |
+| W34 | `pve_result` · thua | ![W34](W34.png) |
+
+## Tiến trình
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W15 | `quest` · Chính | ![W15](W15.png) |
+| W35 | `quest` · Ngày (thanh điểm, rương mốc) | ![W35](W35.png) |
+| W36 | `progress` | ![W36](W36.png) |
+
+## Kho
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W37 | `mailbox` | ![W37](W37.png) |
+| W38 | `bag` | ![W38](W38.png) |
+| W39 | `bag` · hộp sử dụng | ![W39](W39.png) |
+
+## Tiến trình
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W40 | `codex` | ![W40](W40.png) |
+
+## Cài đặt
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W41 | `settings` · Âm thanh | ![W41](W41.png) |
+| W49 | `settings` · Hiển thị | ![W49](W49.png) |
+| W18 | `settings` · Trợ năng | ![W18](W18.png) |
+| W42 | `settings` · Thông báo | ![W42](W42.png) |
+| W44 | `account_view` (tab Tài khoản) | ![W44](W44.png) |
+| W43 | `settings` · Hỗ trợ | ![W43](W43.png) |
+| W51 | `settings` · Pháp lý | ![W51](W51.png) |
+| W45 | `account_link` · xung đột | ![W45](W45.png) |
+| W46 | `account_delete` | ![W46](W46.png) |
+| W47 | `link_reminder` | ![W47](W47.png) |
+
+## Hệ thống
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W52 | `boot` | ![W52](W52.png) |
+| W53 | `force_update` | ![W53](W53.png) |
+| W54 | `maintenance` | ![W54](W54.png) |
+| W55 | `session_replaced` | ![W55](W55.png) |
+| W56 | `playtime_limit` | ![W56](W56.png) |
+| W57 | `offline_full` | ![W57](W57.png) |
+| W58 | `region_gate` | ![W58](W58.png) |
+| W59 | `vn_phone_verify` | ![W59](W59.png) |
+| W60 | `guardian_consent` | ![W60](W60.png) |
+| W61 | `leader_create` | ![W61](W61.png) |
+| W62 | `tutorial` | ![W62](W62.png) |
+
+## Hộp thoại
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W17 | `confirm_cost` + banner mất mạng | ![W17](W17.png) |
+| W66 | `confirm_irreversible` | ![W66](W66.png) |
+| W67 | `reward_popup` | ![W67](W67.png) |
+| W68 | `exit_confirm` | ![W68](W68.png) |
+| W69 | Thẻ thiếu tài nguyên (C-16) | ![W69](W69.png) |
+
+## Phase sau
+
+| Mã | Màn | Hình |
+|---|---|---|
+| W48 | `research` (P2) | ![W48](W48.png) |

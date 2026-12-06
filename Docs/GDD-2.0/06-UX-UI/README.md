@@ -13,7 +13,9 @@
 | 5 | [UX05 — Hệ thống thiết kế](UX05-Design-System.md) | Token màu, chữ, khoảng cách, chuyển động và thư viện thành phần |
 | 6 | [UX06 — Trạng thái, phản hồi và câu chữ](UX06-States-Feedback-Copy.md) | Chờ server, lỗi, mất mạng, thông báo, cách viết chữ |
 | 7 | [UX07 — Trợ năng và kiểm thử UX](UX07-Accessibility-QA.md) | Checklist duyệt từng màn trước khi merge |
-| — | [Wireframe tĩnh](wireframes/README.md) | Hình khung 1920 × 1080 của các màn chính |
+| 8 | [UX08 — Bảng phần tử từng màn và tab](UX08-Element-Inventory.md) | Mọi nút, tab, ô, danh sách của từng màn: nhãn, cỡ, vị trí, trạng thái, khi chạm |
+| 9 | [UX09 — Các kho](UX09-Storage-Inventory.md) | Kho tài nguyên, kho trứng, túi đồ, trang bị, đàn rồng, hộp thư chờ |
+| — | [Wireframe tĩnh](wireframes/README.md) | 68 hình khung 1920 × 1080: cả 48 màn, mọi tab, các kho và hộp thoại |
 
 ## Nguồn đúng khi lệch nhau
 
