@@ -1028,15 +1028,18 @@
         "VERSION_MISMATCH",
         "SESSION_REPLACED",
         "OFFLINE",
-        "REQUEST_CONFLICT"
+        "REQUEST_CONFLICT",
+        "BATTLE_BUSY",
+        "BATTLE_ABORTED"
       ],
       "confirmation_required": false,
-      "pending_behavior": "disable action; show progress; retry with same request_id",
-      "result": "refresh authoritative state or navigate",
+      "pending_behavior": "pending is nonterminal; disable duplicate/new battle action; retry same request_id after server retry_after_ms; never grant from replay or submit new ID after timeout",
+      "result": "committed: server receipt + replay; rejected: safe failure/recovery; pending: wait/retry original request",
       "offline_enabled": false,
       "request_id_required": true,
       "feature": "P1",
-      "source": "GSD proposal; server implementation not present"
+      "source": "GSD proposal; server implementation not present",
+      "transaction_contract": "BATTLE_TX_V1"
     },
     {
       "id": "UI_pve_replay",

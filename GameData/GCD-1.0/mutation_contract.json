@@ -1,33 +1,180 @@
 {
- "schema_version": "1.0.0",
- "status": "baseline_proposal",
- "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
- "data": {
-  "version": "draft-1",
-  "envelope": {
-   "request_id": "UUID per mutation",
-   "session_epoch": "server-issued integer",
-   "config_version": "server version",
-   "expected_revision": "optional for stale-sensitive preview",
-   "payload": "typed endpoint fields"
-  },
-  "receipt": {
-   "request_id": "same UUID",
-   "status": "committed/rejected",
-   "server_time": "UTC timestamp",
-   "revision": "monotone account revision",
-   "result": "endpoint result",
-   "ledger_ids": "committed asset changes"
-  },
-  "rules": [
-   "Authenticate server UID, never accept owner_id from client",
-   "Same UID/request_id and identical payload returns original receipt",
-   "Same request_id with changed payload rejects REQUEST_CONFLICT",
-   "Check ownership, feature, conditions and reservation in transaction",
-   "Consume resources/items and write result/ledger atomically",
-   "Reconnect queries original result; client cannot mint reward",
-   "Never expose hidden genome or RNG secret"
-  ],
-  "not_implementation": true
- }
+  "schema_version": "1.0.0",
+  "status": "baseline_proposal",
+  "source_gdd_commit": "7e18e3b855c87bc40b1e547857067b0eb18d835e",
+  "data": {
+    "version": "draft-1",
+    "envelope": {
+      "request_id": "UUID per mutation",
+      "session_epoch": "server-issued integer",
+      "config_version": "server version",
+      "expected_revision": "optional for stale-sensitive preview",
+      "payload": "typed endpoint fields"
+    },
+    "receipt": {
+      "request_id": "same UUID",
+      "status": "committed/rejected; battle.resolve may return nonterminal pending with retry_after_ms",
+      "server_time": "UTC timestamp",
+      "revision": "monotone account revision",
+      "result": "endpoint result",
+      "ledger_ids": "committed asset changes"
+    },
+    "rules": [
+      "Authenticate server UID, never accept owner_id from client",
+      "Same UID/request_id and identical payload returns original receipt",
+      "Same request_id with changed payload rejects REQUEST_CONFLICT",
+      "Check ownership, feature, conditions and reservation in transaction",
+      "Consume resources/items and write result/ledger atomically",
+      "Reconnect queries original result; client cannot mint reward",
+      "Never expose hidden genome or RNG secret",
+      "battle.resolve exception: prepare and finalize are separate short transactions; simulate with no DB connection/transaction/row lock",
+      "A pending battle retry returns pending or safely claims the same immutable snapshot/seed under a new fencing attempt; only terminal receipt is final",
+      "Check idempotency inside each transaction under unique constraints; do not trust a preflight receipt lookup"
+    ],
+    "not_implementation": true,
+    "battle_transaction_contract": {
+      "id": "BATTLE_TX_V1",
+      "status": "implementation_design_not_deployed",
+      "source": "Docs/GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md",
+      "public_endpoint": "battle.resolve",
+      "initial_scope": "P1_solo_pve",
+      "phases": [
+        {
+          "id": "prepare",
+          "transaction": true,
+          "commit_before_simulation": true
+        },
+        {
+          "id": "simulate",
+          "transaction": false,
+          "db_connection_held": false,
+          "db_io": false,
+          "tick_hz": 10,
+          "max_ticks": 1800,
+          "cpu_target_ms": 500,
+          "max_replay_bytes": 65536
+        },
+        {
+          "id": "finalize",
+          "transaction": true,
+          "atomic_reward": true
+        }
+      ],
+      "limits": {
+        "max_active_battles_per_uid": 1,
+        "lease_seconds": 15,
+        "absolute_deadline_seconds": 120,
+        "max_simulation_attempts": 3,
+        "recovery_scan_seconds": 60,
+        "recovery_batch_max": 20,
+        "pending_poll_after_ms": 1000,
+        "lock_timeout_ms": 100,
+        "statement_timeout_ms": 500,
+        "transaction_target_p95_ms": 50,
+        "thresholds_status": "initial_test_targets_not_measured"
+      },
+      "identity": {
+        "unique_request": [
+          "uid",
+          "request_id"
+        ],
+        "hash_fields": [
+          "endpoint",
+          "canonical_gameplay_payload",
+          "submitted_config_version"
+        ],
+        "exclude_transport_fields": [
+          "jwt",
+          "session_epoch",
+          "retry_count"
+        ],
+        "server_generated": [
+          "battle_id",
+          "seed",
+          "snapshot",
+          "engine_version",
+          "config_version"
+        ],
+        "immutable_after_prepare": true,
+        "receipt_retention_days_min": 30,
+        "durable_tombstone": true
+      },
+      "states": {
+        "prepared": [
+          "running",
+          "aborted"
+        ],
+        "running": [
+          "running",
+          "committed",
+          "aborted"
+        ],
+        "committed": [],
+        "aborted": []
+      },
+      "fencing": {
+        "monotone_attempt": true,
+        "lease_db_clock": true,
+        "expired_worker_rejected": true,
+        "finalize_checks": [
+          "uid",
+          "battle_id",
+          "attempt",
+          "lease_until",
+          "deadline_at",
+          "snapshot_hash",
+          "engine_version",
+          "config_version",
+          "reservation_owner",
+          "account_eligible"
+        ],
+        "new_worker_same_snapshot_seed": true
+      },
+      "reservation": {
+        "persistent_not_row_lock": true,
+        "unique_active_per_dragon": true,
+        "owner": "battle_id",
+        "blocks_conflicting_dragon_mutations": true,
+        "cleanup_only_if_owner_matches": true,
+        "never_release_by_ttl_alone": true,
+        "no_account_lock_during_simulation": true
+      },
+      "settlement": {
+        "pve_reward_window": "finalize_server_utc_commit_day",
+        "repeat_cap_source": "pve_stages.repeat_reward_cap_account_per_day",
+        "first_win_unique": "uid+stage_id",
+        "reward_unique": "battle_id+reward_kind+target_id",
+        "no_charge_or_reward_on_abort": true,
+        "first_win_and_repeat_mutually_exclusive": true,
+        "ledger_and_outbox_same_transaction": true,
+        "unrelated_state_changes_do_not_invalidate_snapshot": true,
+        "receipt_delta_current_revision": true
+      },
+      "response": {
+        "pending": "pending (nonterminal; no reward/result)",
+        "terminal": [
+          "committed",
+          "rejected"
+        ],
+        "retry_same_request_id": true,
+        "errors": [
+          "BATTLE_BUSY",
+          "BATTLE_ABORTED"
+        ],
+        "no_client_cancel": true
+      },
+      "recovery": {
+        "same_seed_on_takeover": true,
+        "cron_or_lazy_claim": "bounded short transaction; simulate after release",
+        "terminal_abort_on_exhausted_or_deadline": true,
+        "abort_no_gameplay_loss": true,
+        "normal_flag_off": "deny new; finish admitted",
+        "emergency_stop": "abort and release atomically",
+        "session_takeover": "accepted job continues; current session only reads/retries",
+        "account_locked_deleting": "abort before reward",
+        "future_modes": "P3 PvP/boss need separate settlement and concurrency contract"
+      },
+      "runtime_tests_status": "specified_not_run"
+    }
+  }
 }
