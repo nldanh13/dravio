@@ -59,3 +59,6 @@ Ví dụ: A bán 1.000 gỗ giá 2 vàng/đơn vị, B mua 500 gỗ; B trả 1.0
 |D17.48|Ủy quyền|Test race 2 buyer, loot khi listing, expiry, rounding fee, retry, cap, vùng, tự mua và contract hai bên xác nhận.|
 |D17.49|Ủy quyền|Beta mở market tài nguyên cơ bản trước, tinh thể/lai sau kiểm tra chống lạm dụng; không bật tiền thật.|
 |D17.50|Ủy quyền|Mọi giới hạn/biên giá là cấu hình D24; pháp lý từng vùng phải được xác nhận trước rollout.|
+
+## MARKET_LIQUIDITY_V1 / BREEDING_MARKET_V1 (ứng viên)
+[Đặc tả](../00-Product/SYSTEM-REVIEW-V2.md): HQ10 chuyên môn hóa tự nguyện, buy order giữ chỗ, thử thanh khoản, bảng tìm đối tác lai chỉ dữ liệu đã khám phá. P3 tắt; luật hiện hành không đổi.

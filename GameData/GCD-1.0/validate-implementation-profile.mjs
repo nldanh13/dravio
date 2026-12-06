@@ -59,3 +59,7 @@ const sv=manifest.schema_v2_policy,cr=manifest.content_release_policy;
 ok(sv?.id==='GAMEDATA_SCHEMA_V2'&&sv.runtime_enabled===false&&sv.legacy_physical_ids_preserved&&sv.research_mapped===47&&sv.research_blocked===5&&sv.hybrid_candidate_count===12&&!sv.hybrid_enabled&&!sv.error_lqa_approved&&[sv.source,sv.adapter,sv.schema].every(p=>existsSync(resolve(root,p))),'schema v2 lock');
 ok(cr?.id==='EVOLUTION_RELEASE_GATE_V1'&&cr.runtime_enabled===false&&cr.required_asset_status==='approved'&&cr.initial_art_candidate_count===90&&cr.deferred_evolution_count===150&&Object.keys(cr.flags).length===6&&Object.values(cr.flags).every(v=>v===false),'evolution content lock');
 deny('hybrid_species_candidates');console.log('PASS schema V2 and evolution release locks');
+
+const sys=manifest.system_review_policy;
+ok(sys?.id==='SYSTEM_REVIEW_V2'&&sys.runtime_enabled===false&&sys.all_gameplay_candidates_disabled&&sys.approved_assets===0&&sys.initial_spec_candidates===125&&[sys.source,sys.catalog,sys.simulation,sys.asset_plan].every(p=>existsSync(resolve(root,p))),'system review locks');
+deny('system_review_v2');console.log('PASS system review candidate scope');

@@ -59,3 +59,6 @@ Luồng: gallery → preview trên layout read-only → kiểm tra quyền/asset
 |D18.48|Ủy quyền|Alpha giữ skin mặc định và tối đa một skin miễn phí để chứng minh pipeline; chưa bán skin.|
 |D18.49|Ủy quyền|Mọi chủ đề mới phải vượt gate nghệ thuật/hiệu năng, không thêm asset nếu không có giá trị thẩm mỹ rõ.|
 |D18.50|Ủy quyền|Không yêu cầu online stream mọi vật thể skin mỗi frame; server chỉ sync ID và quyền, Unity tự render.|
+
+## ASSET_CDN_V1 (ứng viên)
+R2/custom CDN static content, SHA256 version, 12MB ordinary, 20MB exception, cache256MB, 2 concurrent downloads, no personal data. Supabase owns entitlements. No bucket or spend approval. [SYSTEM_REVIEW_V2](../00-Product/SYSTEM-REVIEW-V2.md).

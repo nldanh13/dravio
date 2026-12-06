@@ -342,3 +342,6 @@ Chưa kiểm thử trên Unity hay backend. Tài liệu này chỉ là thiết k
 
 ## RESEARCH_SCHEMA_V2
 [Đặc tả](../00-Product/GAMEDATA-SCHEMA-V2.md): 52 canonical TEC IDs, giữ legacy key và references; 47 mapped design-only, 5 effect ambiguous bị block. Cumulative level, cap theo luật domain, không parse effect_vi. P2 vẫn tắt, không đổi giá/cấp/time. Chưa cutover storage hoặc apply runtime.
+
+## ACADEMY_CORE_P1 (ứng viên)
+27 nodes /53 levels, prerequisite closure, HQ3 BLD_009, preserve HQ4 free third builder fallback. [SYSTEM_REVIEW_V2](../00-Product/SYSTEM-REVIEW-V2.md). P2 hiện hành chưa đổi; cần scope promotion, hatch cap reconciliation và integrated economy test.

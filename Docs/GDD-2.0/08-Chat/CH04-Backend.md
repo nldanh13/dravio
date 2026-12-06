@@ -456,3 +456,6 @@ Giới hạn Realtime theo gói (trang Limits, 2026-12):
 - Nhật ký Edge Function **không** ghi thân tin (chỉ `message_id`, độ dài, kết quả lọc).
 - `chat_can_listen` có kiểm thử đơn vị cho từng tiền tố topic; kiểm thử RLS ở [CH05 §4.3](CH05-Perf-A11y-QA.md#43-bảo-mật-và-tải).
 - Không lộ sự tồn tại của tài khoản: mã người chơi sai, chặn, khác khu vực đều trả cùng một lỗi (`FRIEND_CODE_NOT_FOUND`, `CHAT_DM_NOT_ALLOWED`).
+
+## CHAT_QUOTA_V2 / CHAT_SYNC_V2 (ứng viên)
+[Đặc tả](../00-Product/SYSTEM-REVIEW-V2.md): quota count delivery, notification batching, durable history, per-channel commit cursor, reconnect subscribe/backfill/page50/dedup/reauthorize/purge, periodic reconciliation. P3+ only, no chat infrastructure through P2; no load test.

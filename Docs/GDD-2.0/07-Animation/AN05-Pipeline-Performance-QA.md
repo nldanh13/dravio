@@ -107,3 +107,6 @@ Cài đặt có công tắc **Tự điều chỉnh hiệu năng** (mặc định
 | A4 | Chuỗi ấp nở, tiến hóa, lớn lên | Tân thủ: trứng nở trong ≤ 90 s từ lúc mở app (D02-Detail) |
 
 Mỗi bước là một PR nhỏ theo PRODUCTION_PLAN §5.
+
+## ASSET_PIPELINE_V2
+Asset metadata by owner/phase and evolution subflag; 13 base dragon clips plus family/phase filtered extended references. Shared rig clips, no duplicated animation per evolution. Offline spec/approved-only manifest, no bundle produced. [SYSTEM_REVIEW_V2](../00-Product/SYSTEM-REVIEW-V2.md).

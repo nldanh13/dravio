@@ -87,3 +87,6 @@ Simulator đa thế hệ và ma trận combat offline, CI regression; chưa runt
 
 ## Release gate asset theo tier
 [GAMEDATA_SCHEMA_V2](../00-Product/GAMEDATA-SCHEMA-V2.md): 30 base + 60 E1 (2 nhánh/loài) = 90 hình thái ứng viên bản đầu; 150 E2/E3/EX hoãn. 312 spec_only không phải asset đã làm. Tất cả content subflag false, không tự mở vì feature P1. Cần audit progression và review asset thực tế trước production.
+
+## ASSET_PIPELINE_V2
+312 spec rows có feature, release_wave, dependency, production_status; 125 initial candidates nếu E1 được duyệt, 65 nếu flag off, approved 0. 13 base dragon clips + extended rig/phase references. [SYSTEM_REVIEW_V2](../00-Product/SYSTEM-REVIEW-V2.md).
