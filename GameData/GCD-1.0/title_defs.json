@@ -34,6 +34,102 @@
    "permanent": true,
    "stat_effect": 0,
    "feature": "P3"
+  },
+  {
+   "id": "TTITLE_PART_001",
+   "name_vi": "Kỳ thủ Mầm Xanh",
+   "source_id": "TOUR_001",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_CHAMP_001",
+   "name_vi": "Quán quân Mầm Xanh",
+   "source_id": "TOUR_001",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_PART_002",
+   "name_vi": "Kỳ thủ Triều Lam",
+   "source_id": "TOUR_002",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_CHAMP_002",
+   "name_vi": "Quán quân Triều Lam",
+   "source_id": "TOUR_002",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_PART_003",
+   "name_vi": "Kỳ thủ Lôi Phong",
+   "source_id": "TOUR_003",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_CHAMP_003",
+   "name_vi": "Quán quân Lôi Phong",
+   "source_id": "TOUR_003",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_PART_004",
+   "name_vi": "Kỳ thủ Thạch Giáp",
+   "source_id": "TOUR_004",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_CHAMP_004",
+   "name_vi": "Quán quân Thạch Giáp",
+   "source_id": "TOUR_004",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_PART_005",
+   "name_vi": "Kỳ thủ Tinh Vân",
+   "source_id": "TOUR_005",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_CHAMP_005",
+   "name_vi": "Quán quân Tinh Vân",
+   "source_id": "TOUR_005",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_PART_006",
+   "name_vi": "Kỳ thủ Long Vương",
+   "source_id": "TOUR_006",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
+  },
+  {
+   "id": "TTITLE_CHAMP_006",
+   "name_vi": "Quán quân Long Vương",
+   "source_id": "TOUR_006",
+   "permanent": true,
+   "stat_effect": 0,
+   "feature": "P3"
   }
  ]
 }

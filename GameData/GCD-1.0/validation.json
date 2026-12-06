@@ -69,7 +69,11 @@
    "animation_clip_specs": 78,
    "sound_cue_specs": 24,
    "wireframes": 30,
-   "title_defs": 4
+   "title_defs": 16,
+   "tournament_seasons": 6,
+   "treatment_price_examples": 60,
+   "landmark_projects": 4,
+   "landmark_levels": 40
   },
   "hq_base_timer_days": 180.91666666666666,
   "economy_sensitivity": [
@@ -6082,6 +6086,46 @@
      }
     ]
    }
+  },
+  "season_economy_1_6": {
+   "checks": [
+    {
+     "name": "six 28-day tournament definitions",
+     "pass": true
+    },
+    {
+     "name": "phases contiguous exactly 28 days",
+     "pass": true
+    },
+    {
+     "name": "tournament title IDs unique and valid",
+     "pass": true
+    },
+    {
+     "name": "60 treatment price examples",
+     "pass": true
+    },
+    {
+     "name": "free recovery preserved and no HP coupling",
+     "pass": true
+    },
+    {
+     "name": "40 finite positive cost landmark levels",
+     "pass": true
+    },
+    {
+     "name": "optional modules all off",
+     "pass": true
+    },
+    {
+     "name": "tournament mints no resources",
+     "pass": true
+    }
+   ],
+   "limitations": [
+    "New modules not approved production. Exertion is a separate experiment, no direct HP damage. Tournament bracket, treatment and fees require backend implementation and player testing.",
+    "Optional prestige spend is not guaranteed; economic balance cannot rely on cosmetics alone."
+   ]
   }
  }
 }

@@ -1,0 +1,61 @@
+{
+ "schema_version": "1.0.0",
+ "status": "baseline_proposal",
+ "source_gdd_commit": "12dbb9607e2a82be3d5feb678306e1eb46e99c60",
+ "data": {
+  "id": "CARE_TREATMENT_V1",
+  "feature": "P1",
+  "enabled": false,
+  "proposal": true,
+  "hq_min": 3,
+  "requires": "owned dragon idle on island; no evolution freeze; no expedition; health<100; hunger>=50",
+  "stat": "biological_health",
+  "natural_recovery_unchanged": {
+   "hp_points_per_hour": 5,
+   "min_hunger": 50,
+   "free": true
+  },
+  "no_new_building": true,
+  "no_disease": true,
+  "no_combat_hp_link": true,
+  "no_death": true,
+  "amount_max_per_treatment": 30,
+  "amount_min": 1,
+  "cooldown_seconds": 14400,
+  "max_treatments_per_dragon_utc_day": 2,
+  "manual_confirmation": true,
+  "no_auto_purchase": true,
+  "no_diamond": true,
+  "era_multiplier": [
+   1,
+   2,
+   4,
+   8,
+   16
+  ],
+  "size_multiplier": {
+   "small": 1,
+   "medium": 1.5,
+   "large": 2
+  },
+  "gold_per_point_formula": "ceil((2+floor(dragon_level/5))*era_multiplier*size_multiplier)",
+  "food_per_point_formula": "ceil((1+floor(dragon_level/10))*size_multiplier)",
+  "charge_formula": "actual restored points * per-point prices",
+  "result": "instant biological health restoration; no XP, no energy or hunger refill",
+  "preview": "resolve natural recovery first; quote actual missing points, cost and version; reject stale quote, no debit if zero",
+  "allow_protected_balance_manual": true,
+  "reserved_balance_never_spent": true,
+  "receipt_key": "uid:request_id",
+  "combat_exertion_experiment": {
+   "enabled": false,
+   "separate_flag": "battle_exertion_trial",
+   "eligibility": "only completed reward-eligible active PvE or attacker expedition; exclude practice, tournament, passive defense, tutorial and system error",
+   "health_loss_formula": "min(4,ceil(simulated_seconds/45))",
+   "daily_cap_per_dragon": 12,
+   "health_floor": 40,
+   "no_HP_or_win_loss_dependency": true,
+   "never_on_retry": true,
+   "notes": "Optional experiment only, not part of base biology. Free natural rest remains, no new injury meter."
+  }
+ }
+}
