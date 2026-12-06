@@ -54,3 +54,8 @@ ok(qg.genetics.model_only&&qg.genetics.rarity_pairs===49&&qg.genetics.max_genera
 ok(qg.combat.model_only&&qg.combat.profiles===7&&qg.combat.final_stage_seeds===100&&!qg.combat.boss_balance_changed&&!qg.combat.readiness_enabled&&existsSync(resolve(root,qg.combat.script)),'combat design lock');
 ok(!qg.lore.pvp_mechanics_changed&&!qg.lore.official_names_changed&&!qg.playtest.human_tests_run&&qg.playtest.pt1.en===6&&qg.playtest.pt2.en===15&&qg.audio.licensed_asset_first&&!qg.audio.purchase_approved&&!qg.audio.assets_acquired,'lore/playtest/audio lock');
 console.log('PASS QUALITY_GATE_V2 design-only scope');
+
+const sv=manifest.schema_v2_policy,cr=manifest.content_release_policy;
+ok(sv?.id==='GAMEDATA_SCHEMA_V2'&&sv.runtime_enabled===false&&sv.legacy_physical_ids_preserved&&sv.research_mapped===47&&sv.research_blocked===5&&sv.hybrid_candidate_count===12&&!sv.hybrid_enabled&&!sv.error_lqa_approved&&[sv.source,sv.adapter,sv.schema].every(p=>existsSync(resolve(root,p))),'schema v2 lock');
+ok(cr?.id==='EVOLUTION_RELEASE_GATE_V1'&&cr.runtime_enabled===false&&cr.required_asset_status==='approved'&&cr.initial_art_candidate_count===90&&cr.deferred_evolution_count===150&&Object.keys(cr.flags).length===6&&Object.values(cr.flags).every(v=>v===false),'evolution content lock');
+deny('hybrid_species_candidates');console.log('PASS schema V2 and evolution release locks');

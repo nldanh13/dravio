@@ -118,3 +118,6 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 ## Lịch sử baseline GCD 1.0 (PR #38)
 
 [Đối chiếu và hòa giải PR #38](PR38-RECONCILIATION.md) — bảo tồn snapshot gốc trong lịch sử, không khôi phục catalog lỗi thời.
+
+## Chuẩn dữ liệu V2
+[Đặc tả](../GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md): canonical_id/legacy_id, branch_key, effects, duration_seconds, primary_element, message_key. Legacy aliases; không parse tên/mô tả; schema-v2.mjs offline; hybrid experiment gated.

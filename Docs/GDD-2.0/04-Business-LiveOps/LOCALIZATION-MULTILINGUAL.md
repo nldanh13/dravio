@@ -188,3 +188,6 @@ Tạo manifest và danh mục key thực tế từ GCD/GSD/UX; chuẩn hóa vi-V
 
 ## LORE_IDENTITY_V1
 Tên loài en có thể là coined nature-inspired name + subtitle dễ hiểu; giữ catalog ID/key bất biến, tên hiện tại là fallback. LQA với nhóm en trước rollout, kiểm trùng nhãn hiệu/game và cách phát âm; chưa đổi tên chính thức. Xem [LORE](../02-World-Art-Audio/LORE.md).
+
+## ERROR_L10N_V1 / research keys
+112 error codes có `message_key`, vi/en draft, parameter_keys và alias kiểm tra; canonical `research.TEC_###.name`/description, giữ legacy IDs. Không coi draft là LQA approved hay dịch toàn game. [Đặc tả](../00-Product/GAMEDATA-SCHEMA-V2.md).

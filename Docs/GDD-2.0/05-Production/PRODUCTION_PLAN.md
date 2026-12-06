@@ -84,3 +84,6 @@ Không có chi phí nhân sự hay thuê ngoài. Chỉ còn chi phí dịch vụ
 
 ## QUALITY_GATE_V2 — chất lượng trước sản xuất
 Simulator đa thế hệ và ma trận combat offline, CI regression; chưa runtime. Playtest vi/en từ PT0. Audio licensed asset-first: phạm vi alpha D22.48; ngân sách tham khảo 0–120 USD, chưa duyệt mua. Lưu license, attribution, receipt/version, không commit source pack trái license. [QUALITY_GATE_V2](../00-Product/QUALITY-GATE-V2.md).
+
+## Release gate asset theo tier
+[GAMEDATA_SCHEMA_V2](../00-Product/GAMEDATA-SCHEMA-V2.md): 30 base + 60 E1 (2 nhánh/loài) = 90 hình thái ứng viên bản đầu; 150 E2/E3/EX hoãn. 312 spec_only không phải asset đã làm. Tất cả content subflag false, không tự mở vì feature P1. Cần audit progression và review asset thực tế trước production.

@@ -130,3 +130,6 @@ Mở lại app có lệnh trong PendingStore → gửi lại cùng request_id đ
 ## Thao tác liên tiếp trên đảo
 
 Mọi lệnh ghi qua CommandBus. Lai, tiến hóa, đánh trận và mua hàng chờ biên nhận trước khi xác nhận kết quả. Khi vẽ đường, gom các ô trong một nét và hiển thị lớp xem trước ngay. Với dọn, ăn và thu hoạch, chỉ đánh dấu mục tiêu đang chờ, cho phép tiếp tục chọn mục tiêu độc lập. Máy chủ tuần tự hóa chi phí trên cùng tài khoản, kiểm tra từng mục và trả kết quả theo ID mục. Retry cùng payload và request_id trả cùng kết quả. Client đối soát từng mục, bỏ xem trước bị từ chối, chỉ cập nhật kho/thưởng từ biên nhận. Sau reconnect đọc lại trạng thái và biên nhận trước khi gửi lại.
+
+## ERROR_L10N_V1
+Tra error_catalog theo id → message_key `error.<CODE>` → vi/en theo locale, `K:err.*` chỉ alias UX; không parse message_vi. 112 bản dịch draft cần LQA, placeholder đồng nhất (legacy giờ → hours có kiểm conflict). Server trả code/params, client render text an toàn; giữ recovery và no_side_effect_on_rejection. [Đặc tả](../../00-Product/GAMEDATA-SCHEMA-V2.md).
