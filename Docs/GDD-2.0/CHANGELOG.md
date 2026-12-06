@@ -1,5 +1,9 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Thông số UX/UI và hiệu suất (D21 chi tiết)
+- Thêm [01-Gameplay/D21-Interface-Detail.md](01-Gameplay/D21-Interface-Detail.md): bố cục HUD theo vùng ngón cái, nút "Việc cần làm", vùng chạm 48/64 dp, chữ và font tiếng Việt, tương phản 4,5:1/3:1/7:1, thời gian phản hồi 0,1/1/10 giây, số chạm thao tác lõi, hạng thiết bị, ngân sách khung hình/RAM/khởi động/mạng, ngưỡng Android vitals, trợ năng, ma trận kiểm thử. Mỗi số ghi nguồn [Nền tảng]/[Nghiên cứu]/[Đề xuất].
+- Đổi D21.28 theo DIR.01 (màn phát lại, không lệnh trong trận) và D21.40 (48 dp + 8 dp, nút chính 64 dp).
+
 ## 2026-12-06 — Vòng 2: xử lý hệ quả nhịp 6 tháng
 - DIR.09: mỗi cấp công trình (từ cấp 2) gồm 2 bậc, giá mỗi bậc 55% cấp cũ, thời gian `max(cũ, 8% thời gian nâng nhà chính)`; thợ bận khoảng 70–80% mỗi cửa sổ.
 - DIR.10: giá nhà chính từ cấp 11 gắn với thu nhập cửa sổ (`α = 0,55` từ cấp 14); phần dư cuối game giảm từ khoảng 5× xuống khoảng 1× ngưỡng bảo vệ trước nghiên cứu. Mở rộng đảo giữ công thức cũ.
