@@ -2,6 +2,8 @@
 
 **Tài liệu bổ trợ cho [D21-Interface.md](D21-Interface.md) | 2026-12-06.** Cụ thể hóa D21.01–50 và D24.45 thành con số đo được, theo [Định hướng 2026-12-06](DIR-2026-12-06-Direction.md) (phiên 5–10 phút, chiến đấu tính trọn một lần gọi, bản đầu P0 + P1 + PvE). Mỗi thông số ghi nguồn: **[Nền tảng]** là ngưỡng do Google/Apple/Unity/Microsoft công bố; **[Nghiên cứu]** là số từ nghiên cứu đã công bố; **[Đề xuất]** là số do tài liệu này chọn, phải đo lại trên máy thật trước khi khóa.
 
+**Cách đo từng thông số (mã M-xx, công cụ, cỡ mẫu, ngưỡng đạt):** [D21-Interface-Measurement.md](D21-Interface-Measurement.md).
+
 > **Đọc nhanh**
 > - Nút chạm tối thiểu 48 dp, cách nhau 8 dp; nút chính 64 dp, đặt gần hai góc dưới.
 > - Chữ thân tối thiểu 16 sp, cho phóng tới 200%; tương phản chữ ≥ 4,5:1.
@@ -89,7 +91,7 @@ Ba ngưỡng của Nielsen: **0,1 giây** cảm giác tức thời, **1 giây** 
 
 | Thông số | Giá trị | Nguồn |
 |---|---|---|
-| Phản hồi hình ảnh khi chạm (nút lún, đổi màu) | ≤ 100 ms, ngay khung hình kế tiếp, không chờ server | [Nghiên cứu: NN/g 0,1 s] |
+| Phản hồi hình ảnh khi chạm (nút lún, đổi màu) | Từ ngón tay tới màn hình: trung vị ≤ 100 ms (M-06); phần của game ≤ 1 khung, không chờ server (M-07) | [Nghiên cứu: NN/g 0,1 s] |
 | Mở panel ngữ cảnh | Bắt đầu animation ≤ 100 ms; animation 150–250 ms | [Đề xuất] |
 | Chuyển màn toàn màn hình | ≤ 300 ms animation; dữ liệu đã cache hiện ngay | [Đề xuất] |
 | Thao tác ghi thường (thu hoạch, cho ăn, xây) p95 tới receipt | ≤ 500 ms qua mạng 4G | [Đề xuất] |
@@ -140,8 +142,9 @@ Hạng được đặt tự động lần đầu chạy bằng benchmark 10 giâ
 | Cấp phát bộ nhớ mỗi khung lúc ổn định | 0 byte (không GC trong lúc pan/zoom) | [Đề xuất] |
 | Tần số màn hình | Khớp với FPS mục tiêu bằng frame pacing (Swappy, `optimizedFramePacing` trong Unity); màn 90/120 Hz không chạy cao hơn mục tiêu | [Nền tảng: Android power](https://developer.android.com/games/optimize/power?hl=en) |
 | UI toàn màn hình (hồ sơ rồng, Học viện, kho) | Tắt camera 3D phía sau, giới hạn 30 FPS | [Nền tảng: Unity UI tips](https://unity.com/how-to/unity-ui-optimization-tips) |
-| Nhiệt | Theo dõi Thermal API / Adaptive Performance; khi cảnh báo nhiệt thì hạ độ phân giải render, tắt hiệu ứng phụ, giảm tần số animation rồng xa | [Nền tảng: Android ADPF](https://developer.android.com/games/engines/unity/unity-adpf) |
-| Pin | Phiên 30 phút trên máy thấp tiêu ≤ 10% pin; nhiệt độ vỏ máy không kích hoạt hạ xung sau 30 phút | D24 release gate, [Đề xuất] |
+| Nhiệt | Đọc `getThermalHeadroom` mỗi 10 giây; > 0,85 tắt hiệu ứng phụ; > 0,95 hạ độ phân giải render và tần số animation rồng xa | [Nền tảng: Android ADPF](https://developer.android.com/games/engines/unity/unity-adpf) |
+| Pin | Phiên 30 phút chuẩn trên máy thấp tiêu ≤ 10% pin, trung vị 3 lần (M-18) | D24 release gate, [Đề xuất] |
+| Nhiệt sau 30 phút | `getThermalHeadroom` không lần nào ≥ 1,0, p95 ≤ 0,85; khung hình phút 25–30 vẫn đạt (M-17) | [Nền tảng: Android Thermal API](https://developer.android.com/games/optimize/adpf/thermal), [Đề xuất] |
 
 ### 7.3 Cảnh đảo và 40 rồng (D05.19, D05.20)
 | Thông số | Máy thấp | Nguồn |
@@ -165,7 +168,7 @@ Theo [hướng dẫn tối ưu UI của Unity](https://unity.com/how-to/unity-ui
 ### 7.5 Bộ nhớ, tải và dung lượng
 | Thông số | Giá trị | Nguồn |
 |---|---|---|
-| RAM tiến trình tối đa máy thấp | ≤ 700 MB | D24.45 |
+| RAM tiến trình tối đa máy thấp | Đỉnh RSS ẩn danh + swap ≤ 700 MB (M-16) | D24.45, [Nền tảng: Android](https://developer.android.com/games/optimize/memory-monitoring) |
 | Phân bổ gợi ý | Texture 250 MB, mesh 80 MB, animation 40 MB, âm thanh 30 MB, UI + font 60 MB, heap managed 120 MB, còn lại dự phòng | [Đề xuất] |
 | Atlas UI | Theo màn, tối đa 2048 × 2048, nén ASTC; ảnh khung dùng 9-slice | [Nền tảng: Unity](https://blog.unity.com/fr/games/mobile-ui-design-best-practices-part-2) |
 | Khởi động lạnh, Google coi là quá chậm | ≥ 5 giây tới khung hình đầu (ấm ≥ 2 giây, nóng ≥ 1,5 giây) | [Nền tảng: Android vitals](https://developer.android.com/google/play/vitals/launch-time) |

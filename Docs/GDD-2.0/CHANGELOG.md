@@ -1,5 +1,9 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Phương pháp đo UX/UI và hiệu suất
+- Thêm [01-Gameplay/D21-Interface-Measurement.md](01-Gameplay/D21-Interface-Measurement.md): 22 phép đo lab (M-01–M-22) và 9 chỉ số sau phát hành (M-30–M-38), mỗi mục có định nghĩa, công cụ (Unity FrameTimingManager/ProfilerRecorder, adb am start -W, Perfetto, Thermal API, BatteryManager, tc netem, camera 240 fps), cỡ mẫu, điều kiện máy và ngưỡng đạt; lớp telemetry đo; ma trận thiết bị và lịch đo.
+- D21-Interface-Detail: phản hồi chạm, nhiệt, pin, RAM viết lại thành ngưỡng đo được, dẫn tới mã M-xx.
+
 ## 2026-12-06 — Thông số UX/UI và hiệu suất (D21 chi tiết)
 - Thêm [01-Gameplay/D21-Interface-Detail.md](01-Gameplay/D21-Interface-Detail.md): bố cục HUD theo vùng ngón cái, nút "Việc cần làm", vùng chạm 48/64 dp, chữ và font tiếng Việt, tương phản 4,5:1/3:1/7:1, thời gian phản hồi 0,1/1/10 giây, số chạm thao tác lõi, hạng thiết bị, ngân sách khung hình/RAM/khởi động/mạng, ngưỡng Android vitals, trợ năng, ma trận kiểm thử. Mỗi số ghi nguồn [Nền tảng]/[Nghiên cứu]/[Đề xuất].
 - Đổi D21.28 theo DIR.01 (màn phát lại, không lệnh trong trận) và D21.40 (48 dp + 8 dp, nút chính 64 dp).
