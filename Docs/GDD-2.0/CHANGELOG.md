@@ -1,5 +1,10 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Khung UX/UI: đặc tả sâu từng màn
+- Thư mục mới [06-UX-UI/screens](06-UX-UI/screens/README.md): 26 file phủ cả 48 màn của bản đầu. Mỗi file có bố cục kèm kích thước, luật hiển thị lấy từ D-spec và GameData, mọi trạng thái, tương tác và thao tác server, khóa câu chữ `ui.*`, chuyển động, trường hợp biên và tiêu chí chấp nhận.
+- Danh sách 31 thao tác `UI_*` mới cần thêm vào `screen_actions.json` (dọn chướng ngại, mở rộng đảo, đường, gán thợ và rồng, hoàn thành miễn phí/kim cương, nghỉ/đánh thức/thả rồng, giảng dạy kỹ năng, phân rã, hủy/đổi nhánh/hoàn nguyên tiến hóa, hộp thư, codex, danh hiệu, xóa tài khoản…).
+- Ghi 4 điểm chưa thống nhất phát hiện khi viết (số ô ấp tối đa, nhãn làm mới nhiệm vụ, nút `welcome_back`, hạn thư chờ chỗ trống).
+
 ## 2026-12-06 — Thiết kế animation (đề xuất)
 - Thư mục mới [07-Animation](07-Animation/README.md): 6 rig rồng + 3 rig địch (đã chốt) với cây xương theo LOD và socket; 10 clip lõi + 3 clip mở rộng có marker sự kiện; state machine đảo, trận phát lại, ấp nở, tiến hóa; thủ lĩnh, thợ xây và tương tác giữa rồng (AN06); ánh xạ nhật ký trận 10 bước/giây sang clip ở 1×/2×/4×; VFX theo mẫu hình dạng × nguyên tố; ngân sách theo hạng máy và nhiệt; pipeline Blender Python và gate sản xuất A0–A4.
 - `GameData/GCD-1.0/animation_specs.json` và `validate-animation.mjs`: kiểm marker khớp windup + commit của 6 đòn thường, 25 địch, 39 kỹ năng chủ động; rig khớp `families.json`; xương trong giới hạn D21.

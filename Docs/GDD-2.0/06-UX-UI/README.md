@@ -15,6 +15,7 @@
 | 7 | [UX07 — Trợ năng và kiểm thử UX](UX07-Accessibility-QA.md) | Checklist duyệt từng màn trước khi merge |
 | 8 | [UX08 — Bảng phần tử từng màn và tab](UX08-Element-Inventory.md) | Mọi nút, tab, ô, danh sách của từng màn: nhãn, cỡ, vị trí, trạng thái, khi chạm |
 | 9 | [UX09 — Các kho](UX09-Storage-Inventory.md) | Kho tài nguyên, kho trứng, túi đồ, trang bị, đàn rồng, hộp thư chờ |
+| 10 | [Đặc tả sâu từng màn](screens/README.md) | Mỗi màn một file: bố cục có kích thước, mọi trạng thái, câu chữ, chuyển động, trường hợp biên, tiêu chí chấp nhận; 31 thao tác mới cần thêm |
 | — | [Wireframe tĩnh](wireframes/README.md) | 68 hình khung 1920 × 1080: cả 48 màn, mọi tab, các kho và hộp thoại |
 
 ## Nguồn đúng khi lệch nhau
