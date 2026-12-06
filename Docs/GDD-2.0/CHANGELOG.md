@@ -1,5 +1,13 @@
 # Changelog — GDD 2.0
 
+## 2026-12-06 — Bàn giao lập trình UI
+- Thư mục mới [06-UX-UI/handoff](06-UX-UI/handoff/README.md), 9 file cho lập trình viên dựng UI:
+  - H01: 6 lớp hiển thị, 7 mẫu khung (HUD, panel dưới, danh sách + chi tiết, hồ sơ, màn thao tác, hộp thoại, màn hệ thống), cây node chuẩn và mẫu khung của từng màn.
+  - H02: 6 nguồn dữ liệu (máy chủ, catalog, xem trước, biên nhận, suy ra, cục bộ), 17 kho client theo schema D23, vòng đời bootstrap/delta/biên nhận, công thức hiển thị (đệm sản xuất, đếm ngược, sinh học, ngưỡng bảo vệ, ô kho trứng), view-model, và 11 bảng/cột máy chủ còn thiếu cho UI (đề xuất).
+  - H03–H06: bảng gắn dữ liệu cho từng mã phần tử UX08 của mọi màn P1: nguồn, cách hiển thị, khi nào cập nhật, khi rỗng hoặc lỗi.
+  - H07: cờ tính năng và nguồn dữ liệu của 13 màn P2–P4 và 5 mô-đun tùy chọn.
+  - H08: định dạng số và giờ, khóa bản địa hóa, khóa asset, analytics phía client, xử lý lỗi, luồng chờ và biên nhận, mất mạng, cờ tính năng, phân trang, mã kiểm thử `ux_id` và ca kiểm thử tối thiểu mỗi màn.
+
 ## 2026-12-06 — Khung UX/UI 1.1: rà soát theo GCD 1.5–1.6, bổ sung và chốt
 - Rà toàn bộ màn và luồng so với `ui_screens.json` (30 màn), `screen_actions.json` (103 thao tác) và `season_economy_actions.json`. Bổ sung 2 màn P1 còn thiếu: [Hành trình đảo](06-UX-UI/screens/S27-story.md) và [Chế tạo](06-UX-UI/screens/S28-craft.md), kèm wireframe W70, W71.
 - Đặc tả sâu 10 màn P2–P4 có trong GSD (Học viện, Quần đảo và viễn chinh, Phòng thủ, Đột kích, Liên minh, Chợ và hợp đồng lai, Cảnh quan, Sự kiện) và các module GCD 1.6: giải đấu mùa, đại công trình, trị thương, phí luyện kỹ năng, khắc lưu niệm (đều đang tắt).
