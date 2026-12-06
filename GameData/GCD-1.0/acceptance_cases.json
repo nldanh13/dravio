@@ -162,6 +162,110 @@
    "when": "try build",
    "then": "CELL_OCCUPIED, zero debit",
    "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T21",
+   "endpoint": "island.expand",
+   "given": "HQ reaches 5; expansion not completed",
+   "when": "read island grid",
+   "then": "32x32 remains until paid expansion claim",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T22",
+   "endpoint": "weekly.claim",
+   "given": "week milestone 5 complete",
+   "when": "claim same milestone twice or legacy route",
+   "then": "one 5-book credit; no legacy aggregate route",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T23",
+   "endpoint": "gear.rarity_upgrade",
+   "given": "P2 false; common gear input",
+   "when": "attempt upgrade to Uncommon",
+   "then": "FEATURE_LOCKED; all inputs preserved",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T24",
+   "endpoint": "evolution.start",
+   "given": "offspring species wood but inherited fire primary",
+   "when": "eligible E2 preview and start",
+   "then": "not rejected solely for primary; retain elements",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T25",
+   "endpoint": "evolution.start",
+   "given": "E3 has qualifying E2 ancestor",
+   "when": "verify historical lineage snapshot",
+   "then": "LINEAGE_E3 true; no inherited stage",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T26",
+   "endpoint": "evolution.refine",
+   "given": "Legendary E3 with ancient gene and qualifying ancestor",
+   "when": "EX to Mythic, then refine at HQ25/L50",
+   "then": "Primordial with five successful lifetime actions; same visual; no extra form stat bonus",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T27",
+   "endpoint": "evolution.refine",
+   "given": "already refined Primordial dragon",
+   "when": "retry or new request",
+   "then": "same original receipt on retry; new request rejected, no extra rarity or stats",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T28",
+   "endpoint": "dragon.growth_speedup",
+   "given": "growing dragon near age threshold",
+   "when": "apply catalyst",
+   "then": "reduction <=1800 seconds and per-stage caps; no hunger/XP change; no charge if no effect",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T29",
+   "endpoint": "element.mastery",
+   "given": "element removed with 2000 EXP, prior memory 1200",
+   "when": "restore element",
+   "then": "memory 1200 retained and restored within current cap",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T30",
+   "endpoint": "skill.equip",
+   "given": "dragon levels 1,10,25,40",
+   "when": "try equip 3,4,5,6 respectively",
+   "then": "each excess slot rejected",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T31",
+   "endpoint": "research.queue",
+   "given": "P2 enabled; queue technologies II IV V complete",
+   "when": "compute capacity",
+   "then": "5 slots; P1 without research remains 2",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T32",
+   "endpoint": "gear.unsocket",
+   "given": "P2 enabled; owned gem on gear",
+   "when": "unsocket twice",
+   "then": "gem returned once, no loss or duplication",
+   "execution_status": "specified_not_run"
+  },
+  {
+   "id": "T33",
+   "endpoint": "config.load",
+   "given": "release candidate; no approved alternative HQ/build data",
+   "when": "attempt deployment",
+   "then": "fail closed; do not silently select experimental profile",
+   "execution_status": "specified_not_run"
   }
  ]
 }

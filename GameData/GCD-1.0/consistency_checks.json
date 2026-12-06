@@ -56,6 +56,22 @@
    {
     "name": "Legendary -> Mythic -> Primordial possible within six attempts",
     "pass": true
+   },
+   {
+    "name": "Gear screen 10 actions with scoped feature flags",
+    "pass": true
+   },
+   {
+    "name": "All UI error references resolved",
+    "pass": true
+   },
+   {
+    "name": "All UI action references resolved",
+    "pass": true
+   },
+   {
+    "name": "Regression cases unique and specified not run",
+    "pass": true
    }
   ],
   "scope": "Static checks, not live implementation",

@@ -260,6 +260,48 @@
    "message_vi": "Yêu cầu trùng mã nhưng khác nội dung.",
    "no_side_effect_on_rejection": true,
    "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "GEAR_INCOMPATIBLE",
+   "message_vi": "Trang bị không tương thích với rồng hoặc ô.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "GEAR_ALREADY_EQUIPPED",
+   "message_vi": "Trang bị đang được rồng khác sử dụng.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "GEAR_NOT_EQUIPPED",
+   "message_vi": "Ô này chưa có trang bị.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "SOCKET_CAP",
+   "message_vi": "Không đủ ô khảm hợp lệ.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "SOCKET_OCCUPIED",
+   "message_vi": "Ô khảm đã có ngọc.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "SOCKET_EMPTY",
+   "message_vi": "Ô khảm chưa có ngọc.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
+  },
+  {
+   "id": "GEAR_RECIPE_INVALID",
+   "message_vi": "Ba trang bị hoặc đầu ra nâng độ hiếm không hợp lệ.",
+   "no_side_effect_on_rejection": true,
+   "recovery": "refresh_state_show_requirement"
   }
  ]
 }
