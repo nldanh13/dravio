@@ -18,6 +18,8 @@
 Tỷ lệ theo giai đoạn tuổi: 35% / 65% / 100% / 100% (`families.json`). Tiến hóa đổi chi tiết (sừng, giáp, hoa văn, màu) nhưng giữ nguyên khung xương và kích thước (D08.13).
 
 ## 3. Màu theo nguyên tố
+Hồ sơ giải phẫu, màu, hành vi và âm thanh của từng loài: `GameData/GCD-1.0/dragon_profiles.json` (GCD 1.2). Art bible đặt nguyên tắc chung; hồ sơ loài là chi tiết.
+
 Màu nguyên tố chủ đạo chiếm khoảng 60% thân; nguyên tố phụ chỉ hiện ở hoa văn, mắt, VFX. Mỗi màu phải phân biệt được với người mù màu đỏ–lục: kèm biểu tượng hình học riêng cho từng nguyên tố (D21 trợ năng).
 
 | Nguyên tố | Màu chủ (đề xuất) | Màu phụ | Biểu tượng |
@@ -32,7 +34,7 @@ Màu nguyên tố chủ đạo chiếm khoảng 60% thân; nguyên tố phụ ch
 | Quang | Vàng kem #FFE08A | Trắng ấm #FFF6DC | Vầng sáng |
 | Ám | Tím than #3B2F5C | Hồng tím #B05FA8 | Trăng khuyết |
 
-Mã màu là điểm xuất phát; chốt lại sau khi kiểm tra tương phản trên nền đảo ban ngày và ban đêm.
+Mã màu là điểm xuất phát; chốt lại sau khi kiểm tra tương phản trên nền đảo ban ngày và ban đêm. **Màu từng loài** (base, accent) đã có trong `dragon_profiles.json` và thắng bảng này; bảng nguyên tố chỉ dùng cho biểu tượng, VFX, UI và hoa văn nguyên tố phụ.
 
 ## 4. Đảo và môi trường
 - Nền cỏ ấm, nước biển trong, đá tròn cạnh. Ánh sáng chu kỳ ngày đêm 120 phút; đêm là xanh lam dịu, không tối đen.

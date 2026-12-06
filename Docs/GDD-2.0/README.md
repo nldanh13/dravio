@@ -11,8 +11,31 @@
 |[03-Tech](03-Tech/README.md)|D21 Giao diện và hiệu năng, D23 Máy chủ, analytics, chống gian lận|
 |[04-Business-LiveOps](04-Business-LiveOps/README.md)|Kiếm tiền, LiveOps, phát hành, pháp lý, hỗ trợ|
 |[05-Production](05-Production/README.md)|Kế hoạch sản xuất, rủi ro, playtest|
+|[06-UX-UI](06-UX-UI/README.md)|Khung UX/UI: kiến trúc thông tin, 48 màn, luồng, hệ thống thiết kế, trạng thái và lỗi, wireframe|
 
 Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới đọc trước [Tóm tắt một trang](00-Product/ONE_PAGER.md). Mã nhóm D01–D24 giữ nguyên khi đổi thư mục.
+
+## Thứ tự ưu tiên và nguồn đúng
+Khi hai tài liệu nói khác nhau, tài liệu đứng trên thắng:
+
+1. [Định hướng sản phẩm DIR](00-Product/DIR-2026-12-06-Direction.md) (người dùng chốt).
+2. [Consistency Audit 1.3](../GCD-1.0/CONSISTENCY-1.3.md) và các quyết định người dùng duyệt sau đó (ghi trong CHANGELOG).
+3. [Cải tiến 2026-12-05](01-Gameplay/IMP-2026-12-05-Improvements.md).
+4. Đặc tả nhóm `Dxx-*.md` (bảng truy vết quyết định).
+5. Đặc tả chi tiết `Dxx-*-Detail.md` và dữ liệu GameData (GCD). Dữ liệu JSON là bản máy đọc của đặc tả; lệch thì sửa JSON theo đặc tả trừ khi Consistency Audit đã chốt khác.
+6. Tài liệu đề xuất trong 00, 02, 04, 05 (chưa duyệt).
+7. [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md), [CHECKPOINT](CHECKPOINT_2026-12-04.md): chỉ dùng truy vết lịch sử.
+
+| Chủ đề | Nguồn đúng |
+|---|---|
+| Số liệu cân bằng (giá, thời gian, sản lượng) | [NUMBERS_BASELINE](Appendix/NUMBERS_BASELINE.md) và `GameData/GCD-1.0/*` theo profile `release_candidate`; profile `experiment_round2` (DIR.09–12) chưa dùng cho phát hành |
+| Hồ sơ từng loài rồng (tên tiếng Anh, giải phẫu, màu, hành vi) | `GameData/GCD-1.0/dragon_profiles.json` |
+| Thông số UX và hiệu năng | [D21 chi tiết](03-Tech/D21-Interface-Detail.md), `ux_specs.json`, `perf_budgets.json` |
+| Hợp đồng thao tác, mã lỗi | [GSD](../GSD-1.0/README.md): `screen_actions.json`, `error_catalog.json`, `mutation_contract.json` |
+| Engine trận | [D13 chi tiết](01-Gameplay/D13-Combat-Detail.md), `combat_rules.json` |
+| Schema, endpoint, hồ sơ khu vực | [D23 chi tiết](03-Tech/D23-Server-Detail.md) |
+| Nhiệm vụ, thành tựu, codex | [D20 chi tiết](01-Gameplay/D20-Progression-Detail.md), `quests.json`, `achievements.json`, `reward_tables.json` |
+| Bằng chứng cân bằng và gate | [GBD](../GBD-1.0/README.md) |
 
 ## Đọc theo thứ tự
 - [MASTER_GDD.md](MASTER_GDD.md): tầm nhìn, vòng lặp, giao diện, liên kết các hệ thống và tiêu chuẩn kỹ thuật.
@@ -39,17 +62,17 @@ Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới
 |D10|[Kỹ năng](01-Gameplay/D10-Skills.md) · [chi tiết](01-Gameplay/D10-Skills-Detail.md)|50|Hoàn thành lựa chọn|
 |D11|[Kinh tế](01-Gameplay/D11-Economy.md) · [chi tiết](01-Gameplay/D11-Economy-Detail.md)|50|Hoàn thành lựa chọn|
 |D12|[Nghiên cứu](01-Gameplay/D12-Research.md) · [chi tiết](01-Gameplay/D12-Research-Detail.md)|50|Hoàn thành (47 có sẵn + 3 ủy quyền)|
-|D13|[Chiến đấu](01-Gameplay/D13-Combat.md)|50|Hoàn thành theo ủy quyền|
+|D13|[Chiến đấu](01-Gameplay/D13-Combat.md) · [chi tiết](01-Gameplay/D13-Combat-Detail.md)|50|Hoàn thành theo ủy quyền|
 |D14|[Phòng thủ](01-Gameplay/D14-Defense.md)|50|Hoàn thành theo ủy quyền|
 |D15|[Bản đồ](01-Gameplay/D15-WorldMap.md)|50|Hoàn thành theo ủy quyền|
 |D16|[Liên minh](01-Gameplay/D16-Alliance.md)|50|Hoàn thành theo ủy quyền|
 |D17|[Giao thương](01-Gameplay/D17-Trade.md)|50|Hoàn thành theo ủy quyền|
 |D18|[Island Skin](01-Gameplay/D18-IslandSkin.md)|50|Hoàn thành theo ủy quyền|
 |D19|[Vật phẩm](01-Gameplay/D19-Items.md)|50|Hoàn thành theo ủy quyền|
-|D20|[Tiến trình](01-Gameplay/D20-Progression.md)|50|Hoàn thành theo ủy quyền|
+|D20|[Tiến trình](01-Gameplay/D20-Progression.md) · [chi tiết](01-Gameplay/D20-Progression-Detail.md)|50|Hoàn thành theo ủy quyền|
 |D21|[Giao diện](03-Tech/D21-Interface.md) · [chi tiết](03-Tech/D21-Interface-Detail.md) · [cách đo](03-Tech/D21-Interface-Measurement.md)|50|Hoàn thành theo ủy quyền|
 |D22|[Âm thanh](02-World-Art-Audio/D22-Audio.md)|50|Hoàn thành theo ủy quyền|
-|D23|[Máy chủ](03-Tech/D23-Server.md)|50|Hoàn thành theo ủy quyền|
+|D23|[Máy chủ](03-Tech/D23-Server.md) · [chi tiết](03-Tech/D23-Server-Detail.md)|50|Hoàn thành theo ủy quyền|
 |D24|[Cân bằng](01-Gameplay/D24-Balance.md)|50|Hoàn thành theo ủy quyền|
 
 ## Quy ước trạng thái

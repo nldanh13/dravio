@@ -77,3 +77,7 @@ Xem [COMPLETENESS-1.1.md](COMPLETENESS-1.1.md) và các catalog mới trong Game
 
 - [Danh mục tiếng Việt](Catalog/README.md): rồng, kỹ năng, vật phẩm/gear/công thức, công trình/cấp, PvE, nhiệm vụ/thành tựu.
 - [Báo cáo chiều sâu](CONTENT-DEPTH-1.4.md): 20 kiểm tra thiết kế và 9 kiểm tra độc lập trên catalog; không tuyên bố production. Số bảng thưởng hiện tại: 20.
+
+## Kiểm tra tự động
+
+`node GameData/check-all.mjs` kiểm tra mọi file JSON (envelope, ID trùng, tham chiếu loài/vật phẩm/kỹ năng/địch/họ/nguyên tố/trạng thái, trigger theo [D20 chi tiết](../GDD-2.0/01-Gameplay/D20-Progression-Detail.md) §2) rồi chạy các `validate-*.mjs`. CI chạy lệnh này và kiểm tra liên kết Markdown trên mọi PR (`.github/workflows/gamedata.yml`).
