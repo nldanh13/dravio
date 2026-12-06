@@ -128,3 +128,8 @@ Máy chủ quản lý trạng thái sinh học chính thức, mốc thời gian,
 |D06.48|C|Chu kỳ ngày đêm 120 phút, 12 chu kỳ/ngày thực.|
 |D06.49|A|Đồng bộ ngày đêm toàn cầu theo giờ máy chủ, thiết bị tính hình ảnh.|
 |D06.50|E|Máy chủ timestamp/sự kiện có thẩm quyền; Unity xử lý chuyển động/animation/ánh sáng, không mô phỏng server từng frame.|
+
+
+## ROSTER_V1 — sinh học khu bảo tồn
+
+Rồng active giữ toàn bộ D06. Preserved settle tại lúc cất, đóng băng tuổi/no/năng lượng/sức khỏe; không auto feed/XP/catalyst/recovery/việc/lai/tiến hóa. Khi active lại set last_evaluated_at=now, không catch-up thời gian cất, không reset cooldown tuyệt đối. Không chết, không phí bảo tồn. [Đặc tả](D05-Dragon-Roster-Preservation.md).

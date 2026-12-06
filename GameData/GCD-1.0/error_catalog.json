@@ -53,9 +53,9 @@
     },
     {
       "id": "DRAGON_CAP_FULL",
-      "message_vi": "Đàn rồng đã đầy.",
+      "message_vi": "Khu bảo tồn đã đạt tổng sức chứa rồng. Trứng vẫn được giữ an toàn.",
       "no_side_effect_on_rejection": true,
-      "recovery": "refresh_state_show_requirement"
+      "recovery": "show_owned_capacity_and_hq_unlock; never prompt forced_release"
     },
     {
       "id": "HATCH_SLOT_FULL",
@@ -844,6 +844,38 @@
       "feature": "P1",
       "source": "Docs/GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md",
       "notes": "BATTLE_BUSY is transient, not a terminal receipt for an admitted battle; BATTLE_ABORTED is terminal without battle reward/debit."
+    },
+    {
+      "id": "ACTIVE_ROSTER_FULL",
+      "message_vi": "Đàn hoạt động đã đầy. Chọn một rồng rảnh để đổi chỗ.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement",
+      "feature": "P1",
+      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md"
+    },
+    {
+      "id": "DRAGON_PRESERVED",
+      "message_vi": "Rồng đang ở khu bảo tồn. Đưa ra đảo trước khi thực hiện.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement",
+      "feature": "P1",
+      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md"
+    },
+    {
+      "id": "ROSTER_MOVE_BLOCKED",
+      "message_vi": "Chưa thể chuyển rồng này. Kiểm tra rồng đại diện, nhiệm vụ và đàn hoạt động.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement",
+      "feature": "P1",
+      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md"
+    },
+    {
+      "id": "ROSTER_MOVE_COOLDOWN",
+      "message_vi": "Rồng vừa chuyển khu. Hãy đợi hết thời gian chờ.",
+      "no_side_effect_on_rejection": true,
+      "recovery": "refresh_state_show_requirement",
+      "feature": "P1",
+      "source": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md"
     }
   ]
 }

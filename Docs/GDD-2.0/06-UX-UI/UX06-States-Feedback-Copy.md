@@ -61,7 +61,7 @@ Cột "Câu hiện" lấy nguyên từ `error_catalog.json`. Cột "Việc kế 
 | `INSUFFICIENT` | Không đủ tài nguyên. | C-16: thiếu bao nhiêu, nguồn kiếm | `breed`, `building`, `evolve`, `gear_view`, `research` | `refresh_state_show_requirement` |
 | `INVALID_QUANTITY` | Số lượng không hợp lệ. | Đặt lại bộ chọn số về giá trị hợp lệ | `bag`, `dragon_profile`, `island` | `refresh_state_show_requirement` |
 | `PREVIEW_EXPIRED` | Thông tin đã thay đổi, hãy xem lại. | Tự tải lại xem trước tại chỗ, giữ lựa chọn | `bag`, `breed`, `building`, `evolve`, `gear_view`, `hatch` | `refresh_preview` |
-| `DRAGON_CAP_FULL` | Đàn rồng đã đầy. | "Nâng Tổ rồng để thêm chỗ" → công trình | `hatch` | `refresh_state_show_requirement` |
+| `DRAGON_CAP_FULL` | Sức chứa sở hữu đã đầy. Trứng vẫn an toàn. | Xem mốc HQ/giới hạn kỹ thuật, không gợi ý thả | `hatch` | `show_owned_capacity_and_hq_unlock` |
 | `HATCH_SLOT_FULL` | Không còn ô ấp. | Hiện ô ấp sớm xong nhất | `hatch` | `refresh_state_show_requirement` |
 | `NOT_READY` | Chưa đủ điều kiện. | Hiện điều kiện còn thiếu hoặc giờ xong | `evolve`, `hatch`, `quest` | `refresh_state_show_requirement` |
 | `ALREADY_CLAIMED` | Đã nhận phần thưởng. | Làm mới; bỏ dòng khỏi danh sách (không báo lỗi to) | `evolve`, `hatch`, `quest` | `refresh_state_show_requirement` |
@@ -192,3 +192,6 @@ Thân thiện, ngắn, trực tiếp; nói "bạn"; rồng có tính cách nhưn
 
 ### 6.4 Từ cấm
 "Mua ngay", "Ưu đãi có hạn", "Sắp hết", "Bạn sẽ mất…", "Đừng bỏ lỡ" và mọi câu tạo áp lực giờ hoặc sợ mất (N6, D21.32).
+
+
+ROSTER_V1: `ACTIVE_ROSTER_FULL` → chọn swap rồng idle; `DRAGON_PRESERVED` → đưa ra đảo trước thao tác; `ROSTER_MOVE_BLOCKED` → giải thích đại diện/active cuối/job; `ROSTER_MOVE_COOLDOWN` → thời gian còn lại. Không đổi số dư/scene trước receipt.

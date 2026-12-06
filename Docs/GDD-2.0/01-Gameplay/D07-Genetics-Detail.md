@@ -172,7 +172,7 @@ Trứng tân thủ: 7 giây, ngoại lệ duy nhất (D02.05, D20.09). Giảm th
 | Mỗi 2 cấp tổ rồng | +1 (cấp 25: +12) |
 | Chuyên môn tổ "Kho trứng" | +4 (cấp 2: +8) |
 | **Tối đa** | **26** |
-Trứng không hư, không tốn phí giữ (D07.49). Kho đầy thì không bắt đầu lai mới, kèm thông báo. Đảo đầy rồng (D05.20) thì trứng chờ trong kho, không ấp.
+Trứng không hư, không tốn phí giữ (D07.49). Kho đầy thì không bắt đầu lai mới, kèm thông báo. Active roster đầy vẫn ấp nếu owned_count + pending hatch reservations < owned cap; claim vào preserved nếu không có active slot. Owned full chặn hatch mới, không mất trứng; honor reservation đã có nếu cap giảm. [ROSTER_V1](D05-Dragon-Roster-Preservation.md).
 
 ---
 
@@ -213,4 +213,4 @@ Phân tích không đổi bộ gen. Dự báo trước khi lai chỉ dùng thôn
 - Lai bố mẹ với con, anh chị em, ông bà với cháu, anh chị em họ chung ông bà bị từ chối.
 - Thời gian lai và ấp luôn trong 30 phút–24 giờ (trừ trứng tân thủ); hồi phục bố mẹ trong 6–24 giờ.
 - Gửi lại lệnh lai cùng `request_id` không tạo trứng thứ hai.
-- Kho trứng đầy: chặn lai mới; đảo đầy rồng: trứng vẫn vào kho.
+- Kho trứng đầy: chặn lai mới; active đầy: trứng vẫn vào kho và được ấp nếu owned còn chỗ; claim preserved. Owned đầy: giữ trứng, không ép thả.

@@ -81,6 +81,9 @@ Không đổi D13/D14: thắng cướp tối đa 10% phần vượt ngưỡng b�
 - P0–P2 chỉ thông báo server/Hộp thư, NPC/PvE và bản đồ cá nhân khi P2 mở; không chat tự do/tin nhanh giữa UID, bạn bè, nhóm, DM, tranh stock, PvP, liên minh, giao thương hay thăm đảo người khác. P2 node instance theo UID; cần kiểm thử trước mở.
 - Giữ thiết kế 08-Chat làm backlog P3+: ưu tiên tương tác cấu trúc trước, chat tự do gate riêng. Không dựng schema/log/Realtime chat trong P0–P2. Giữ yêu cầu lưu chat 24 tháng và dữ liệu vn tại Việt Nam cho phạm vi tương lai khi áp dụng; không bỏ nghĩa vụ pháp lý khác. VN launch cần xác nhận pháp lý riêng. [BUS 1.0](../04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md).
 
+## DIR.ROSTER — Tách sở hữu khỏi đàn hoạt động
+- Trần 4–40 cũ chỉ là active roster (bao gồm rồng đi xa); mọi cá thể có mặt trên đảo vẫn 3D. Tổng sở hữu mở miễn phí theo HQ, ứng viên 12→1.000, khu bảo tồn 2D không sản xuất/sinh học thụ động. Active full không chặn ấp; reserve owned slot, claim vào bảo tồn nếu hết active. Không bắt thả, không bán slot. [ROSTER_V1](../01-Gameplay/D05-Dragon-Roster-Preservation.md) thay phần cap cũ D05/D07/D23/D24/IMP. Chưa runtime/playtest.
+
 ## DIR.08 — Supabase Pro từ beta
 - Dev và alpha: Supabase miễn phí.
 - Từ beta: được phép nâng project Seoul lên **gói Pro (khoảng 25 USD/tháng)**, bật giới hạn chi tiêu (spend cap) để không phát sinh vượt mức. Chi phí ngoài gói Pro vẫn phải duyệt riêng.

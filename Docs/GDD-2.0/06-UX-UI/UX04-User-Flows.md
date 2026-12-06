@@ -102,7 +102,7 @@ Xây mới: 4 chạm (Xây → thẻ → kéo/đặt → Đặt). Nâng cấp: 2
 flowchart LR
   A[Việc cần làm: Ô ấp trống] --> B[hatch] --> C[chọn trứng → preview] --> D[Ấp] --> E[ô chạy, giờ xong]
   E -->|xong| F[Việc cần làm: Nhận] --> G[Nhận rồng] --> H[hatch_reveal] --> I[Đặt tên / Về đảo]
-  D -->|DRAGON_CAP_FULL| X[Nút khóa + lý do + "Nâng Tổ rồng"]
+  D -->|DRAGON_CAP_FULL| X[Sở hữu đầy; giữ trứng, xem mốc HQ tiếp]
 ~~~
 
 `PREVIEW_EXPIRED`: tự gọi lại preview, hiện "Thông tin đã thay đổi, hãy xem lại" ngay trên thẻ, giữ nguyên lựa chọn.
@@ -260,3 +260,6 @@ Mua: Chợ → chọn tin → số lượng (xem trước tự tải) → Mua �
 
 Banner đầu phiên → chạm → `events` → Nhận mốc (2). Hết hạn: 7 ngày nhận nốt, sau đó tự vào hộp thư; không có mất mát.
 
+
+
+ROSTER_V1: active full không chặn hatch, claim vào preserved; chỉ owned cap chặn admission mới. Swap rồng active idle với preserved bằng một mutation, không tự thả.

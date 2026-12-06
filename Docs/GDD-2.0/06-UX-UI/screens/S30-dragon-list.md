@@ -1,12 +1,12 @@
 # S30 · `dragon_list` — Đàn rồng (đặc tả sâu)
 
-**Thuộc [khung UX/UI](../README.md).** Phần tử: [UX08 C1](../UX08-Element-Inventory.md#c1-dragon_list--w05-w24). Hình: [W05](../wireframes/W05.png), [W24](../wireframes/W24.png). Luật: D05 (trần đàn 4 → 40 theo nhà chính), D06, D21.44.
+**Thuộc [khung UX/UI](../README.md).** Phần tử: [UX08 C1](../UX08-Element-Inventory.md#c1-dragon_list--w05-w24). Hình: [W05](../wireframes/W05.png), [W24](../wireframes/W24.png). Luật: D05, ROSTER_V1 (active 4→40; owned 12→1.000), D06, D21.44.
 
 ## 1. Mục đích
-Tìm nhanh một rồng trong tối đa 40 con, thấy ngay con nào cần chăm, và cho cả đàn ăn bằng một chạm.
+Tìm trong bộ sưu tập tới 1.000 cá thể qua phân trang ≤50; xem đàn active tối đa 40, bảo tồn và yêu thích. Cho ăn chỉ active.
 
 ## 2. Bố cục
-Màn toàn phần. Thanh trên: ← · "Đàn rồng · 12/20" · Sắp xếp ▾ · Lọc · 🔍 · ×. Nội dung: lưới thẻ 160 × 200 dp, **3 hàng, cuộn ngang** (ảo hóa: chỉ tạo thẻ thấy được + 1 cột mỗi bên, D21.44). Nút chính DP: **Cho ăn tất cả**.
+Màn toàn phần. Thanh trên: ← · "Sở hữu 120/180 · Hoạt động 20/20" · Sắp xếp ▾ · Lọc · 🔍 · ×. Nội dung: lưới thẻ 160 × 200 dp, **3 hàng, cuộn ngang** (ảo hóa: chỉ tạo thẻ thấy được + 1 cột mỗi bên, D21.44). Nút chính DP: **Cho ăn tất cả**.
 
 ## 3. Thẻ rồng
 | Phần | Nội dung | Luật hiển thị |
@@ -29,23 +29,28 @@ Màn toàn phần. Thanh trên: ← · "Đàn rồng · 12/20" · Sắp xếp �
 
 Lọc (tấm dưới, W24): nguyên tố (9 chip, chọn nhiều) · giai đoạn tuổi (Non, Thiếu niên, Trưởng thành) · trạng thái (Rảnh, Bận, Đói, Mệt, Đang tiến hóa) · vai trò (nếu có trong hồ sơ loài). Nút "Xóa lọc", "Áp dụng ({n})". Bộ lọc lưu trong phiên, không lưu qua lần mở game.
 
-Tìm: ô nhập ở thanh trên, lọc theo tên ngay khi gõ (không dấu vẫn khớp có dấu).
+Tìm: server query theo tên, debounce và cursor ổn định; không tải toàn bộ hồ sơ. Tab Tất cả / Hoạt động / Bảo tồn / Yêu thích. Lọc tại server theo mode.
 
 ## 5. Trạng thái
 | Trạng thái | Hiện |
 |---|---|
 | Bình thường | Lưới |
 | Lọc không ra gì | "Không có rồng nào khớp" + "Xóa lọc" |
-| Đàn đầy | "12/12 · Đầy" tô vàng ở thanh trên |
+| Active đầy | "Hoạt động 40/40 · Đổi chỗ" — không chặn ấp |
 | Chưa có rồng (không xảy ra sau tân thủ) | — |
 
 ## 6. Cho ăn tất cả
-Nút hiện tổng thức ăn sẽ dùng ("🍖 220"), tính ở client theo D06-Detail §2.2 (1–3 thức ăn mỗi điểm no theo tuổi), đích no 75, giữ 20% dự trữ. Ẩn khi không rồng nào dưới 75. Gửi `UI_island_feed_all`; receipt cập nhật mọi thẻ cùng lúc.
+Nút chỉ tính rồng active đủ điều kiện; không quét preserved. Nút hiện tổng thức ăn sẽ dùng ("🍖 220"), tính ở client theo D06-Detail §2.2 (1–3 thức ăn mỗi điểm no theo tuổi), đích no 75, giữ 20% dự trữ. Ẩn khi không rồng nào dưới 75. Gửi `UI_island_feed_all`; receipt cập nhật mọi thẻ cùng lúc.
 
 ## 7. Câu chữ
-`ui.dlist.title` "Đàn rồng · {n}/{cap}" · `ui.dlist.full` "Đầy" · `ui.dlist.empty_filter` "Không có rồng nào khớp" · huy hiệu: "Ngủ", "Đói", "Mệt", "Tiến hóa", "Bận", "Đi xa".
+`ui.dlist.title` "Sở hữu {owned}/{owned_cap} · Hoạt động {active}/{active_cap}" · `ui.dlist.full` "Đầy" · `ui.dlist.empty_filter` "Không có rồng nào khớp" · huy hiệu: "Ngủ", "Đói", "Mệt", "Tiến hóa", "Bận", "Đi xa".
 
 ## 8. Chấp nhận
-1. 40 rồng cuộn mượt 30 FPS trên máy hạng thấp, không cấp phát bộ nhớ mỗi khung khi cuộn.
+1. 1.000 owned, page ≤50, cuộn mượt 30 FPS trên máy hạng thấp; không tạo 1.000 rig, không cấp phát mỗi khung.
 2. Mỗi thẻ có tối đa một huy hiệu, theo đúng thứ tự ưu tiên.
 3. Chạm thẻ mở hồ sơ rồng; ‹ › trong hồ sơ đi theo đúng thứ tự đang sắp xếp/lọc.
+
+
+## 9. Khu bảo tồn (ROSTER_V1)
+
+Thẻ preserved có chip Bảo tồn, không hiện cảnh báo đói/mệt hay nút feed. Mở hồ sơ chỉ đọc; Đưa ra đảo nếu có suất, hoặc chọn một active idle hợp lệ để swap nguyên tử. Chuyển vào bảo tồn chỉ idle, không đại diện/active cuối/battle reservation; 300s cooldown sau move. Gửi `UI_dragon_profile_roster_move`, không tự sửa count/scene. Favorite là cờ bảo vệ dự kiến, chưa runtime. Wireframe W05/W24 cũ chỉ minh họa; cần LQA lại. [Đặc tả](../../01-Gameplay/D05-Dragon-Roster-Preservation.md).

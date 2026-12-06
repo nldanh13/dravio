@@ -170,9 +170,9 @@
 |D05.15|E|Một nhiệm vụ chủ động mỗi lúc, hiệu ứng thụ động đủ điều kiện.|
 |D05.16|E|Hành vi tự chủ khi rảnh theo sinh học/tính cách/môi trường/xã hội.|
 |D05.17|E|Có thể từ chối/tạm dừng nhiệm vụ theo điều kiện; D06.16 giới hạn tính cách chỉ tác động hành vi.|
-|D05.18|Tùy chỉnh|Giới hạn sở hữu theo nơi ở/tiến trình, phân biệt sở hữu/hoạt động/hiển thị; có chức năng thả rồng về tự nhiên. Cập nhật Cải tiến 2026-12-05.|
+|D05.18|Tùy chỉnh ROSTER_V1|Tách owned và active; bảo tồn miễn phí, thả tự nguyện.|
 |D05.19|F tùy chỉnh|Tất cả rồng đang ở đảo được hiện 3D, không giảm số theo thiết bị; rồng đi xa không hiện; dùng LOD/culling.|
-|D05.20|Tùy chỉnh|Sức chứa đảo là trần cứng theo cấp nhà chính (và nơi ở/loài/kích thước trong trần đó); đảo đầy thì trứng chờ trong kho. Cập nhật Cải tiến 2026-12-05, thay E.|
+|D05.20|Tùy chỉnh ROSTER_V1|Active 4–40; owned 12–1.000; active đầy vẫn ấp vào preserved, owned đầy giữ trứng.|
 |D05.21|E|Kích thước theo loài/gen/tuổi; lớn không đồng nghĩa mạnh; D08.13 loại bỏ thay đổi kích thước do tiến hóa.|
 |D05.22|E|Phân biệt kích thước sinh học và tỷ lệ hiển thị theo bối cảnh, không đổi lợi thế gameplay.|
 |D05.23|E|3D stylized nhất quán, non dễ thương, trưởng thành mạnh mẽ, tiến hóa ấn tượng.|
@@ -674,7 +674,7 @@
 |D15.18|Ủy quyền|Đoàn khai thác tối đa 3 rồng baseline, mở theo tier/tech và tải; không làm đội chiến đấu thứ hai.|
 |D15.19|Ủy quyền|Một nhiệm vụ thám sát đồng thời, một rồng; chỉ mở thông tin, không loot/đánh; không yêu cầu thủ lĩnh.|
 |D15.20|Ủy quyền|Một đoàn vận chuyển dịch vụ liên minh/giao thương khi vùng cho phép, tối đa 3 rồng; không tạo đội chiến đấu.|
-|D15.21|Ủy quyền|Mọi rồng đi xa được ẩn khỏi scene đảo, tính vào cap sở hữu; khóa nhiệm vụ nhất quán D05.15.|
+|D15.21|Ủy quyền|Mọi rồng đi xa được ẩn khỏi scene đảo, tính vào active cap và owned count; khóa nhiệm vụ nhất quán D05.15.|
 |D15.22|Ủy quyền|State chuyến: preparing, outbound, arrived, working/encounter, returning, completed/cancelled; chỉ chuyển trạng thái hợp lệ.|
 |D15.23|Ủy quyền|Chuyến khai thác bắt đầu khi đến điểm; điểm thường cấp quyền người đến trước nguyên tử; nếu hết quyền tự về hoặc chọn đích khác thủ công.|
 |D15.24|Ủy quyền|Điểm cộng đồng/liên minh cấp lượng theo giao dịch nguyên tử, không âm stock; không tranh bằng PvP mặc định.|
@@ -790,7 +790,7 @@
 |D17.34|Ủy quyền|Cả hai xác nhận cùng revision/chi phí/điều kiện, hệ thống khóa hai rồng nguyên tử trước job.|
 |D17.35|Ủy quyền|Hợp đồng chờ xác nhận 24h, một bên rút được trước khi start; không giữ rồng vĩnh viễn khi bên kia vắng.|
 |D17.36|Ủy quyền|Khi bắt đầu, thanh toán phí và chi phí lai theo snapshot, thành công hợp lệ 100% ra một trứng, RNG chỉ đặc điểm.|
-|D17.37|Ủy quyền|Chủ trứng hết chỗ đảo vẫn nhận trứng vào kho D07/D05; không nở vượt cap, không mất trứng.|
+|D17.37|Ủy quyền|Chủ trứng active đầy vẫn nhận trứng và ấp nếu owned còn chỗ; honor reservation, không mất trứng.|
 |D17.38|Ủy quyền|Cả hai xem kết quả được phép theo D07, không lộ gen chưa khám phá hoặc thông tin riêng chủ kia.|
 |D17.39|Ủy quyền|Job lai lỗi hệ thống hoàn chi phí và mở khóa đúng hai rồng; không tạo trứng hai lần, không reroll khi đã commit.|
 |D17.40|Ủy quyền|Không bán xác suất/đột biến bảo đảm bằng tiền, không chọn kết quả chính xác, không chuyển quyền sở hữu rồng.|
@@ -1098,7 +1098,7 @@
 |D23.42|Ủy quyền|Theo dõi p50/p95/p99 latency, DB CPU/connection/storage/egress, lỗi, conflict, scheduler lag, FPS và crash; chỉ aggregate không telemetry nhạy cảm.|
 |D23.43|Ủy quyền|Ngân sách alpha đo 1/10/50/100 concurrent users và 5/20 battle đồng thời; đây là mục tiêu test, không cam kết capacity.|
 |D23.44|Ủy quyền|Mục tiêu p95 mutation ≤400ms server-side, bootstrap ≤2s trên mạng test, error rate <1%, job due lag ≤60s; đo trước tuyên bố.|
-|D23.45|Ủy quyền|Unity quality tier low/medium/high, mục tiêu low 30 FPS và cap 40 rồng cuối game, LOD/culling/pool; D24 đo máy thật.|
+|D23.45|Tùy chỉnh ROSTER_V1|40 active là trần 3D, 1.000 owned là target storage; page ≤50, đo máy/DB.|
 |D23.46|Ủy quyền|Không tự bật Cloud Build trả phí, project Singapore hoặc deploy production; APK test manual chỉ khi có yêu cầu và gate.|
 |D23.47|Ủy quyền|Mọi thay đổi DB cần migration review, RLS/security advisors, test staging/local; xác minh phiên bản docs Supabase trước implementation.|
 |D23.48|Ủy quyền|Test security: owner isolation, replay, stale session, token leak, price tamper, claim race, RNG, region bypass, recovery/restore.|
@@ -1107,8 +1107,8 @@
 |D24.01|Ủy quyền|Baseline cân bằng là cấu hình thử nghiệm chung, không phải kết quả live; thay đổi theo phiên bản, không định giá cá nhân.|
 |D24.02|Tùy chỉnh|Mục tiêu trải nghiệm: phiên 5–10 phút, 2–4 lần mỗi ngày; giờ đầu hiểu đảo/rồng/thu hoạch/xây; không bắt online liên tục. Định hướng 2026-12-06 (DIR.03), thay Ủy quyền.|
 |D24.03|Ủy quyền|Nhà chính cap 25, mở rộng 32/40/48/56/64 ở 1/5/10/18/25; không đổi mốc đã chốt.|
-|D24.04|Ủy quyền|Thời đại theo D12.11/.49; trần rồng baseline IMP 4/6/10/13/16/20/23/28/31/35/40 tại nhà chính 1/3/5/8/10/13/15/18/20/23/25.|
-|D24.05|Ủy quyền|Nếu cap mới thấp hơn sở hữu hiện tại, giữ cá thể, chỉ chặn nở thêm; ấp phải reserve capacity đến hoàn thành.|
+|D24.04|Tùy chỉnh ROSTER_V1|Active cap 4–40 như IMP; owned 12–1.000 theo progression_rules.|
+|D24.05|Tùy chỉnh ROSTER_V1|Giữ sở hữu khi cap giảm, honor hatch reservation; không ép thả.|
 |D24.06|Ủy quyền|Thợ 2 sẵn, 3 qua quest hoặc nhà chính 4, 4–5 giá 250/750 kim cương baseline; nguồn F2P đủ tích dần.|
 |D24.07|Ủy quyền|Thợ bổ sung hiệu suất biên 100/65/45/30/20% so thợ đầu; rồng hỗ trợ cộng theo năng lực có cap 30% baseline.|
 |D24.08|Ủy quyền|Sản xuất cơ sở theo bảng D24 bên dưới; rate final = base × (1 + tổng bonus hợp lệ có cap), không nhân lại modifier.|
