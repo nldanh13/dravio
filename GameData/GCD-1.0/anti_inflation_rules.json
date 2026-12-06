@@ -1,0 +1,1359 @@
+{
+  "schema_version": "1.0.0",
+  "status": "baseline_proposal",
+  "source_gdd_commit": "37d2fbfeb3cdb2aa039d1dba5144ea6b65dd0aba",
+  "data": {
+    "id": "ECO_ANTI_INFLATION_V1",
+    "feature": "P4",
+    "enabled": false,
+    "profile": "release_candidate",
+    "resources": [
+      "gold",
+      "food",
+      "wood",
+      "stone",
+      "crystal",
+      "diamond"
+    ],
+    "target_bands": [
+      {
+        "hq_min": 1,
+        "hq_max": 5,
+        "min_percent": 50,
+        "max_percent": 65
+      },
+      {
+        "hq_min": 6,
+        "hq_max": 10,
+        "min_percent": 65,
+        "max_percent": 80
+      },
+      {
+        "hq_min": 11,
+        "hq_max": 17,
+        "min_percent": 75,
+        "max_percent": 90
+      },
+      {
+        "hq_min": 18,
+        "hq_max": 24,
+        "min_percent": 85,
+        "max_percent": 95
+      },
+      {
+        "hq_min": 25,
+        "hq_max": 25,
+        "min_percent": 90,
+        "max_percent": 100
+      }
+    ],
+    "reference": "Fully leveled producers, no bonus, before capacity losses; fixed per HQ/catalog version, never based on wallet; not actual earnings",
+    "offers": {
+      "enabled": false,
+      "min_hq": 18,
+      "period_seconds": 604800,
+      "max_per_type_per_period": 1,
+      "max_active_per_type": 1,
+      "max_types": 5,
+      "period": "UTC Monday 00:00",
+      "duration_seconds": 604800,
+      "reward": "temporary visual island presentation only; 7 days from commit, no item destruction, stat, XP, leaderboard, resale, tradable asset or resource rewards",
+      "manual_confirm": true,
+      "auto_spend": false,
+      "entry_fee": false,
+      "no_duplicate_charge": true,
+      "reserve_days": 3,
+      "round_up_unit": 100,
+      "types": [
+        {
+          "id": "ECO_FEST_GOLD",
+          "name_vi": "Lễ hội ánh vàng",
+          "resource": "gold",
+          "days": 5
+        },
+        {
+          "id": "ECO_FEST_FOOD",
+          "name_vi": "Yến tiệc rồng",
+          "resource": "food",
+          "days": 4
+        },
+        {
+          "id": "ECO_FEST_WOOD",
+          "name_vi": "Vườn treo mùa vụ",
+          "resource": "wood",
+          "days": 4
+        },
+        {
+          "id": "ECO_FEST_STONE",
+          "name_vi": "Triển lãm tượng đá",
+          "resource": "stone",
+          "days": 4
+        },
+        {
+          "id": "ECO_FEST_CRYSTAL",
+          "name_vi": "Đêm ánh tinh thể",
+          "resource": "crystal",
+          "days": 3
+        }
+      ]
+    },
+    "hq_reference": [
+      {
+        "hq": 1,
+        "production": {
+          "gold": {
+            "rate_per_hour": 120,
+            "capacity": 960,
+            "daily": 2880
+          },
+          "food": {
+            "rate_per_hour": 180,
+            "capacity": 1440,
+            "daily": 4320
+          },
+          "wood": {
+            "rate_per_hour": 100,
+            "capacity": 800,
+            "daily": 2400
+          },
+          "stone": {
+            "rate_per_hour": 80,
+            "capacity": 640,
+            "daily": 1920
+          },
+          "crystal": {
+            "rate_per_hour": 0,
+            "capacity": 0,
+            "daily": 0
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 400,
+          "wood": 320,
+          "stone": 0,
+          "crystal": 0
+        },
+        "offers": []
+      },
+      {
+        "hq": 2,
+        "production": {
+          "gold": {
+            "rate_per_hour": 141,
+            "capacity": 1184,
+            "daily": 3384
+          },
+          "food": {
+            "rate_per_hour": 212,
+            "capacity": 1780,
+            "daily": 5088
+          },
+          "wood": {
+            "rate_per_hour": 118,
+            "capacity": 991,
+            "daily": 2832
+          },
+          "stone": {
+            "rate_per_hour": 94,
+            "capacity": 789,
+            "daily": 2256
+          },
+          "crystal": {
+            "rate_per_hour": 0,
+            "capacity": 0,
+            "daily": 0
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 528,
+          "wood": 422,
+          "stone": 317,
+          "crystal": 0
+        },
+        "offers": []
+      },
+      {
+        "hq": 3,
+        "production": {
+          "gold": {
+            "rate_per_hour": 167,
+            "capacity": 1469,
+            "daily": 4008
+          },
+          "food": {
+            "rate_per_hour": 250,
+            "capacity": 2200,
+            "daily": 6000
+          },
+          "wood": {
+            "rate_per_hour": 139,
+            "capacity": 1223,
+            "daily": 3336
+          },
+          "stone": {
+            "rate_per_hour": 111,
+            "capacity": 976,
+            "daily": 2664
+          },
+          "crystal": {
+            "rate_per_hour": 0,
+            "capacity": 0,
+            "daily": 0
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 697,
+          "wood": 558,
+          "stone": 418,
+          "crystal": 0
+        },
+        "offers": []
+      },
+      {
+        "hq": 4,
+        "production": {
+          "gold": {
+            "rate_per_hour": 197,
+            "capacity": 1812,
+            "daily": 4728
+          },
+          "food": {
+            "rate_per_hour": 295,
+            "capacity": 2714,
+            "daily": 7080
+          },
+          "wood": {
+            "rate_per_hour": 164,
+            "capacity": 1508,
+            "daily": 3936
+          },
+          "stone": {
+            "rate_per_hour": 131,
+            "capacity": 1205,
+            "daily": 3144
+          },
+          "crystal": {
+            "rate_per_hour": 0,
+            "capacity": 0,
+            "daily": 0
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 920,
+          "wood": 736,
+          "stone": 552,
+          "crystal": 0
+        },
+        "offers": []
+      },
+      {
+        "hq": 5,
+        "production": {
+          "gold": {
+            "rate_per_hour": 232,
+            "capacity": 2227,
+            "daily": 5568
+          },
+          "food": {
+            "rate_per_hour": 348,
+            "capacity": 3340,
+            "daily": 8352
+          },
+          "wood": {
+            "rate_per_hour": 193,
+            "capacity": 1852,
+            "daily": 4632
+          },
+          "stone": {
+            "rate_per_hour": 155,
+            "capacity": 1488,
+            "daily": 3720
+          },
+          "crystal": {
+            "rate_per_hour": 0,
+            "capacity": 0,
+            "daily": 0
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 1210,
+          "wood": 972,
+          "stone": 729,
+          "crystal": 0
+        },
+        "offers": []
+      },
+      {
+        "hq": 6,
+        "production": {
+          "gold": {
+            "rate_per_hour": 274,
+            "capacity": 2740,
+            "daily": 6576
+          },
+          "food": {
+            "rate_per_hour": 411,
+            "capacity": 4110,
+            "daily": 9864
+          },
+          "wood": {
+            "rate_per_hour": 228,
+            "capacity": 2280,
+            "daily": 5472
+          },
+          "stone": {
+            "rate_per_hour": 183,
+            "capacity": 1830,
+            "daily": 4392
+          },
+          "crystal": {
+            "rate_per_hour": 0,
+            "capacity": 0,
+            "daily": 0
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 1600,
+          "wood": 1280,
+          "stone": 962,
+          "crystal": 0
+        },
+        "offers": []
+      },
+      {
+        "hq": 7,
+        "production": {
+          "gold": {
+            "rate_per_hour": 323,
+            "capacity": 3359,
+            "daily": 7752
+          },
+          "food": {
+            "rate_per_hour": 485,
+            "capacity": 5044,
+            "daily": 11640
+          },
+          "wood": {
+            "rate_per_hour": 269,
+            "capacity": 2797,
+            "daily": 6456
+          },
+          "stone": {
+            "rate_per_hour": 215,
+            "capacity": 2236,
+            "daily": 5160
+          },
+          "crystal": {
+            "rate_per_hour": 0,
+            "capacity": 0,
+            "daily": 0
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 2120,
+          "wood": 1690,
+          "stone": 1270,
+          "crystal": 0
+        },
+        "offers": []
+      },
+      {
+        "hq": 8,
+        "production": {
+          "gold": {
+            "rate_per_hour": 382,
+            "capacity": 4125,
+            "daily": 9168
+          },
+          "food": {
+            "rate_per_hour": 573,
+            "capacity": 6188,
+            "daily": 13752
+          },
+          "wood": {
+            "rate_per_hour": 318,
+            "capacity": 3434,
+            "daily": 7632
+          },
+          "stone": {
+            "rate_per_hour": 254,
+            "capacity": 2743,
+            "daily": 6096
+          },
+          "crystal": {
+            "rate_per_hour": 0,
+            "capacity": 0,
+            "daily": 0
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 2790,
+          "wood": 2230,
+          "stone": 1680,
+          "crystal": 0
+        },
+        "offers": []
+      },
+      {
+        "hq": 9,
+        "production": {
+          "gold": {
+            "rate_per_hour": 451,
+            "capacity": 5051,
+            "daily": 10824
+          },
+          "food": {
+            "rate_per_hour": 676,
+            "capacity": 7571,
+            "daily": 16224
+          },
+          "wood": {
+            "rate_per_hour": 375,
+            "capacity": 4200,
+            "daily": 9000
+          },
+          "stone": {
+            "rate_per_hour": 300,
+            "capacity": 3360,
+            "daily": 7200
+          },
+          "crystal": {
+            "rate_per_hour": 0,
+            "capacity": 0,
+            "daily": 0
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 3690,
+          "wood": 2950,
+          "stone": 2210,
+          "crystal": 0
+        },
+        "offers": []
+      },
+      {
+        "hq": 10,
+        "production": {
+          "gold": {
+            "rate_per_hour": 532,
+            "capacity": 6171,
+            "daily": 12768
+          },
+          "food": {
+            "rate_per_hour": 1596,
+            "capacity": 18512,
+            "daily": 38304
+          },
+          "wood": {
+            "rate_per_hour": 443,
+            "capacity": 5138,
+            "daily": 10632
+          },
+          "stone": {
+            "rate_per_hour": 354,
+            "capacity": 4106,
+            "daily": 8496
+          },
+          "crystal": {
+            "rate_per_hour": 22,
+            "capacity": 255,
+            "daily": 528
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 4870,
+          "wood": 3890,
+          "stone": 2920,
+          "crystal": 97
+        },
+        "offers": []
+      },
+      {
+        "hq": 11,
+        "production": {
+          "gold": {
+            "rate_per_hour": 628,
+            "capacity": 7536,
+            "daily": 15072
+          },
+          "food": {
+            "rate_per_hour": 1884,
+            "capacity": 22608,
+            "daily": 45216
+          },
+          "wood": {
+            "rate_per_hour": 523,
+            "capacity": 6276,
+            "daily": 12552
+          },
+          "stone": {
+            "rate_per_hour": 418,
+            "capacity": 5016,
+            "daily": 10032
+          },
+          "crystal": {
+            "rate_per_hour": 26,
+            "capacity": 312,
+            "daily": 624
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 6420,
+          "wood": 5140,
+          "stone": 3850,
+          "crystal": 128
+        },
+        "offers": []
+      },
+      {
+        "hq": 12,
+        "production": {
+          "gold": {
+            "rate_per_hour": 741,
+            "capacity": 9188,
+            "daily": 17784
+          },
+          "food": {
+            "rate_per_hour": 2222,
+            "capacity": 27552,
+            "daily": 53328
+          },
+          "wood": {
+            "rate_per_hour": 617,
+            "capacity": 7650,
+            "daily": 14808
+          },
+          "stone": {
+            "rate_per_hour": 494,
+            "capacity": 6125,
+            "daily": 11856
+          },
+          "crystal": {
+            "rate_per_hour": 30,
+            "capacity": 372,
+            "daily": 720
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 8480,
+          "wood": 6780,
+          "stone": 5090,
+          "crystal": 170
+        },
+        "offers": []
+      },
+      {
+        "hq": 13,
+        "production": {
+          "gold": {
+            "rate_per_hour": 874,
+            "capacity": 11187,
+            "daily": 20976
+          },
+          "food": {
+            "rate_per_hour": 2622,
+            "capacity": 33560,
+            "daily": 62928
+          },
+          "wood": {
+            "rate_per_hour": 728,
+            "capacity": 9318,
+            "daily": 17472
+          },
+          "stone": {
+            "rate_per_hour": 583,
+            "capacity": 7462,
+            "daily": 13992
+          },
+          "crystal": {
+            "rate_per_hour": 36,
+            "capacity": 460,
+            "daily": 864
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 11200,
+          "wood": 8950,
+          "stone": 6720,
+          "crystal": 224
+        },
+        "offers": []
+      },
+      {
+        "hq": 14,
+        "production": {
+          "gold": {
+            "rate_per_hour": 1031,
+            "capacity": 13609,
+            "daily": 24744
+          },
+          "food": {
+            "rate_per_hour": 3094,
+            "capacity": 40840,
+            "daily": 74256
+          },
+          "wood": {
+            "rate_per_hour": 859,
+            "capacity": 11338,
+            "daily": 20616
+          },
+          "stone": {
+            "rate_per_hour": 687,
+            "capacity": 9068,
+            "daily": 16488
+          },
+          "crystal": {
+            "rate_per_hour": 42,
+            "capacity": 554,
+            "daily": 1008
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 14800,
+          "wood": 11800,
+          "stone": 8860,
+          "crystal": 295
+        },
+        "offers": []
+      },
+      {
+        "hq": 15,
+        "production": {
+          "gold": {
+            "rate_per_hour": 1217,
+            "capacity": 16551,
+            "daily": 29208
+          },
+          "food": {
+            "rate_per_hour": 3652,
+            "capacity": 49666,
+            "daily": 87648
+          },
+          "wood": {
+            "rate_per_hour": 1014,
+            "capacity": 13790,
+            "daily": 24336
+          },
+          "stone": {
+            "rate_per_hour": 811,
+            "capacity": 11029,
+            "daily": 19464
+          },
+          "crystal": {
+            "rate_per_hour": 50,
+            "capacity": 680,
+            "daily": 1200
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 19500,
+          "wood": 15600,
+          "stone": 11700,
+          "crystal": 390
+        },
+        "offers": []
+      },
+      {
+        "hq": 16,
+        "production": {
+          "gold": {
+            "rate_per_hour": 1436,
+            "capacity": 20104,
+            "daily": 34464
+          },
+          "food": {
+            "rate_per_hour": 4310,
+            "capacity": 60340,
+            "daily": 103440
+          },
+          "wood": {
+            "rate_per_hour": 1197,
+            "capacity": 16758,
+            "daily": 28728
+          },
+          "stone": {
+            "rate_per_hour": 957,
+            "capacity": 13398,
+            "daily": 22968
+          },
+          "crystal": {
+            "rate_per_hour": 59,
+            "capacity": 826,
+            "daily": 1416
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 25700,
+          "wood": 20600,
+          "stone": 15400,
+          "crystal": 515
+        },
+        "offers": []
+      },
+      {
+        "hq": 17,
+        "production": {
+          "gold": {
+            "rate_per_hour": 1695,
+            "capacity": 24408,
+            "daily": 40680
+          },
+          "food": {
+            "rate_per_hour": 5086,
+            "capacity": 73238,
+            "daily": 122064
+          },
+          "wood": {
+            "rate_per_hour": 1412,
+            "capacity": 20332,
+            "daily": 33888
+          },
+          "stone": {
+            "rate_per_hour": 1130,
+            "capacity": 16272,
+            "daily": 27120
+          },
+          "crystal": {
+            "rate_per_hour": 70,
+            "capacity": 1008,
+            "daily": 1680
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 34000,
+          "wood": 27200,
+          "stone": 20400,
+          "crystal": 680
+        },
+        "offers": []
+      },
+      {
+        "hq": 18,
+        "production": {
+          "gold": {
+            "rate_per_hour": 4000,
+            "capacity": 59200,
+            "daily": 96000
+          },
+          "food": {
+            "rate_per_hour": 6002,
+            "capacity": 88828,
+            "daily": 144048
+          },
+          "wood": {
+            "rate_per_hour": 1667,
+            "capacity": 24671,
+            "daily": 40008
+          },
+          "stone": {
+            "rate_per_hour": 1333,
+            "capacity": 19728,
+            "daily": 31992
+          },
+          "crystal": {
+            "rate_per_hour": 83,
+            "capacity": 1228,
+            "daily": 1992
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 44900,
+          "wood": 35900,
+          "stone": 26900,
+          "crystal": 897
+        },
+        "offers": [
+          {
+            "id": "ECO_FEST_GOLD",
+            "cost": {
+              "gold": 480000
+            }
+          },
+          {
+            "id": "ECO_FEST_FOOD",
+            "cost": {
+              "food": 576200
+            }
+          },
+          {
+            "id": "ECO_FEST_WOOD",
+            "cost": {
+              "wood": 160100
+            }
+          },
+          {
+            "id": "ECO_FEST_STONE",
+            "cost": {
+              "stone": 128000
+            }
+          },
+          {
+            "id": "ECO_FEST_CRYSTAL",
+            "cost": {
+              "crystal": 6000
+            }
+          }
+        ]
+      },
+      {
+        "hq": 19,
+        "production": {
+          "gold": {
+            "rate_per_hour": 4720,
+            "capacity": 71744,
+            "daily": 113280
+          },
+          "food": {
+            "rate_per_hour": 7082,
+            "capacity": 107646,
+            "daily": 169968
+          },
+          "wood": {
+            "rate_per_hour": 1967,
+            "capacity": 29898,
+            "daily": 47208
+          },
+          "stone": {
+            "rate_per_hour": 1573,
+            "capacity": 23909,
+            "daily": 37752
+          },
+          "crystal": {
+            "rate_per_hour": 98,
+            "capacity": 1489,
+            "daily": 2352
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 59200,
+          "wood": 47400,
+          "stone": 35500,
+          "crystal": 1180
+        },
+        "offers": [
+          {
+            "id": "ECO_FEST_GOLD",
+            "cost": {
+              "gold": 566400
+            }
+          },
+          {
+            "id": "ECO_FEST_FOOD",
+            "cost": {
+              "food": 679900
+            }
+          },
+          {
+            "id": "ECO_FEST_WOOD",
+            "cost": {
+              "wood": 188900
+            }
+          },
+          {
+            "id": "ECO_FEST_STONE",
+            "cost": {
+              "stone": 151100
+            }
+          },
+          {
+            "id": "ECO_FEST_CRYSTAL",
+            "cost": {
+              "crystal": 7100
+            }
+          }
+        ]
+      },
+      {
+        "hq": 20,
+        "production": {
+          "gold": {
+            "rate_per_hour": 5570,
+            "capacity": 86892,
+            "daily": 133680
+          },
+          "food": {
+            "rate_per_hour": 8356,
+            "capacity": 130352,
+            "daily": 200544
+          },
+          "wood": {
+            "rate_per_hour": 2321,
+            "capacity": 36207,
+            "daily": 55704
+          },
+          "stone": {
+            "rate_per_hour": 1857,
+            "capacity": 28969,
+            "daily": 44568
+          },
+          "crystal": {
+            "rate_per_hour": 116,
+            "capacity": 1809,
+            "daily": 2784
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 78200,
+          "wood": 62500,
+          "stone": 46900,
+          "crystal": 1560
+        },
+        "offers": [
+          {
+            "id": "ECO_FEST_GOLD",
+            "cost": {
+              "gold": 668400
+            }
+          },
+          {
+            "id": "ECO_FEST_FOOD",
+            "cost": {
+              "food": 802200
+            }
+          },
+          {
+            "id": "ECO_FEST_WOOD",
+            "cost": {
+              "wood": 222900
+            }
+          },
+          {
+            "id": "ECO_FEST_STONE",
+            "cost": {
+              "stone": 178300
+            }
+          },
+          {
+            "id": "ECO_FEST_CRYSTAL",
+            "cost": {
+              "crystal": 8400
+            }
+          }
+        ]
+      },
+      {
+        "hq": 21,
+        "production": {
+          "gold": {
+            "rate_per_hour": 6574,
+            "capacity": 105184,
+            "daily": 157776
+          },
+          "food": {
+            "rate_per_hour": 9860,
+            "capacity": 157760,
+            "daily": 236640
+          },
+          "wood": {
+            "rate_per_hour": 2739,
+            "capacity": 43824,
+            "daily": 65736
+          },
+          "stone": {
+            "rate_per_hour": 2191,
+            "capacity": 35056,
+            "daily": 52584
+          },
+          "crystal": {
+            "rate_per_hour": 136,
+            "capacity": 2176,
+            "daily": 3264
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 103000,
+          "wood": 82500,
+          "stone": 61900,
+          "crystal": 2060
+        },
+        "offers": [
+          {
+            "id": "ECO_FEST_GOLD",
+            "cost": {
+              "gold": 788900
+            }
+          },
+          {
+            "id": "ECO_FEST_FOOD",
+            "cost": {
+              "food": 946600
+            }
+          },
+          {
+            "id": "ECO_FEST_WOOD",
+            "cost": {
+              "wood": 263000
+            }
+          },
+          {
+            "id": "ECO_FEST_STONE",
+            "cost": {
+              "stone": 210400
+            }
+          },
+          {
+            "id": "ECO_FEST_CRYSTAL",
+            "cost": {
+              "crystal": 9800
+            }
+          }
+        ]
+      },
+      {
+        "hq": 22,
+        "production": {
+          "gold": {
+            "rate_per_hour": 7756,
+            "capacity": 127198,
+            "daily": 186144
+          },
+          "food": {
+            "rate_per_hour": 11636,
+            "capacity": 190830,
+            "daily": 279264
+          },
+          "wood": {
+            "rate_per_hour": 3232,
+            "capacity": 53004,
+            "daily": 77568
+          },
+          "stone": {
+            "rate_per_hour": 2585,
+            "capacity": 42393,
+            "daily": 62040
+          },
+          "crystal": {
+            "rate_per_hour": 161,
+            "capacity": 2640,
+            "daily": 3864
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 136000,
+          "wood": 109000,
+          "stone": 81700,
+          "crystal": 2720
+        },
+        "offers": [
+          {
+            "id": "ECO_FEST_GOLD",
+            "cost": {
+              "gold": 930800
+            }
+          },
+          {
+            "id": "ECO_FEST_FOOD",
+            "cost": {
+              "food": 1117100
+            }
+          },
+          {
+            "id": "ECO_FEST_WOOD",
+            "cost": {
+              "wood": 310300
+            }
+          },
+          {
+            "id": "ECO_FEST_STONE",
+            "cost": {
+              "stone": 248200
+            }
+          },
+          {
+            "id": "ECO_FEST_CRYSTAL",
+            "cost": {
+              "crystal": 11600
+            }
+          }
+        ]
+      },
+      {
+        "hq": 23,
+        "production": {
+          "gold": {
+            "rate_per_hour": 9154,
+            "capacity": 153786,
+            "daily": 219696
+          },
+          "food": {
+            "rate_per_hour": 13730,
+            "capacity": 230664,
+            "daily": 329520
+          },
+          "wood": {
+            "rate_per_hour": 3814,
+            "capacity": 64075,
+            "daily": 91536
+          },
+          "stone": {
+            "rate_per_hour": 3051,
+            "capacity": 51256,
+            "daily": 73224
+          },
+          "crystal": {
+            "rate_per_hour": 190,
+            "capacity": 3192,
+            "daily": 4560
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 180000,
+          "wood": 144000,
+          "stone": 108000,
+          "crystal": 3600
+        },
+        "offers": [
+          {
+            "id": "ECO_FEST_GOLD",
+            "cost": {
+              "gold": 1098500
+            }
+          },
+          {
+            "id": "ECO_FEST_FOOD",
+            "cost": {
+              "food": 1318100
+            }
+          },
+          {
+            "id": "ECO_FEST_WOOD",
+            "cost": {
+              "wood": 366200
+            }
+          },
+          {
+            "id": "ECO_FEST_STONE",
+            "cost": {
+              "stone": 292900
+            }
+          },
+          {
+            "id": "ECO_FEST_CRYSTAL",
+            "cost": {
+              "crystal": 13700
+            }
+          }
+        ]
+      },
+      {
+        "hq": 24,
+        "production": {
+          "gold": {
+            "rate_per_hour": 10800,
+            "capacity": 185760,
+            "daily": 259200
+          },
+          "food": {
+            "rate_per_hour": 16202,
+            "capacity": 278674,
+            "daily": 388848
+          },
+          "wood": {
+            "rate_per_hour": 4500,
+            "capacity": 77400,
+            "daily": 108000
+          },
+          "stone": {
+            "rate_per_hour": 3600,
+            "capacity": 61920,
+            "daily": 86400
+          },
+          "crystal": {
+            "rate_per_hour": 225,
+            "capacity": 3870,
+            "daily": 5400
+          }
+        },
+        "next_upgrade_cost": {
+          "gold": 237000,
+          "wood": 190000,
+          "stone": 142000,
+          "crystal": 4750
+        },
+        "offers": [
+          {
+            "id": "ECO_FEST_GOLD",
+            "cost": {
+              "gold": 1296000
+            }
+          },
+          {
+            "id": "ECO_FEST_FOOD",
+            "cost": {
+              "food": 1555400
+            }
+          },
+          {
+            "id": "ECO_FEST_WOOD",
+            "cost": {
+              "wood": 432000
+            }
+          },
+          {
+            "id": "ECO_FEST_STONE",
+            "cost": {
+              "stone": 345600
+            }
+          },
+          {
+            "id": "ECO_FEST_CRYSTAL",
+            "cost": {
+              "crystal": 16200
+            }
+          }
+        ]
+      },
+      {
+        "hq": 25,
+        "production": {
+          "gold": {
+            "rate_per_hour": 12746,
+            "capacity": 224328,
+            "daily": 305904
+          },
+          "food": {
+            "rate_per_hour": 19118,
+            "capacity": 336476,
+            "daily": 458832
+          },
+          "wood": {
+            "rate_per_hour": 5310,
+            "capacity": 93456,
+            "daily": 127440
+          },
+          "stone": {
+            "rate_per_hour": 4248,
+            "capacity": 74764,
+            "daily": 101952
+          },
+          "crystal": {
+            "rate_per_hour": 265,
+            "capacity": 4664,
+            "daily": 6360
+          }
+        },
+        "next_upgrade_cost": {},
+        "offers": [
+          {
+            "id": "ECO_FEST_GOLD",
+            "cost": {
+              "gold": 1529600
+            }
+          },
+          {
+            "id": "ECO_FEST_FOOD",
+            "cost": {
+              "food": 1835400
+            }
+          },
+          {
+            "id": "ECO_FEST_WOOD",
+            "cost": {
+              "wood": 509800
+            }
+          },
+          {
+            "id": "ECO_FEST_STONE",
+            "cost": {
+              "stone": 407900
+            }
+          },
+          {
+            "id": "ECO_FEST_CRYSTAL",
+            "cost": {
+              "crystal": 19100
+            }
+          }
+        ]
+      }
+    ],
+    "market": {
+      "fee_percent": 5,
+      "change_existing_rules": false
+    },
+    "production": {
+      "existing_total_bonus_cap_percent": 100,
+      "change_existing_rules": false
+    },
+    "monitor": {
+      "window_days": 28,
+      "review_every_days": 28,
+      "min_active_accounts": 100,
+      "min_basket_trades_per_item": 30,
+      "cpi_warning_percent": 5,
+      "cpi_critical_percent": 10,
+      "stock_income_warning_days": 30,
+      "stock_income_critical_days": 60,
+      "max_price_or_reward_change_percent_per_version": 10,
+      "shadow_mode": true,
+      "no_auto_tuning": true
+    },
+    "simulation": {
+      "seeds_per_case": 1000,
+      "days": [
+        30,
+        90,
+        180,
+        365,
+        730
+      ],
+      "hq": [
+        5,
+        10,
+        18,
+        24,
+        25
+      ],
+      "cohorts": [
+        {
+          "id": "casual",
+          "visits": 1,
+          "adoption": 0.25,
+          "core": 0.35
+        },
+        {
+          "id": "regular",
+          "visits": 2,
+          "adoption": 0.55,
+          "core": 0.45
+        },
+        {
+          "id": "active",
+          "visits": 4,
+          "adoption": 0.8,
+          "core": 0.55
+        },
+        {
+          "id": "hoarder",
+          "visits": 2,
+          "adoption": 0,
+          "core": 0.1
+        },
+        {
+          "id": "optimizer",
+          "visits": 4,
+          "adoption": 0.95,
+          "core": 0.65
+        }
+      ],
+      "shocks": [
+        {
+          "id": "base",
+          "bonus": 0,
+          "extra_mint": 0
+        },
+        {
+          "id": "production_cap",
+          "bonus": 1,
+          "extra_mint": 0
+        },
+        {
+          "id": "reward_shock",
+          "bonus": 0,
+          "extra_mint": 0.5
+        }
+      ],
+      "note": "Core sink fraction, adoption and extra mint are synthetic sensitivity inputs, not measured behavior or enforced percentages. At HQ25 no construction; core assumed other spending. No real trade, price, biology, progression, research, items or rewards."
+    }
+  }
+}
