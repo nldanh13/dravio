@@ -94,7 +94,7 @@ Không đổi D13/D14: thắng cướp tối đa 10% phần vượt ngưỡng b�
 
 ---
 
-# Vòng 2 (2026-12-06): người dùng duyệt "làm theo đề xuất"
+# Vòng 2 (2026-12-06): đề xuất thử nghiệm, KHÔNG áp dụng P1
 
 Sinh ra từ nhịp 6 tháng (DIR.05). Kiểm tra bằng [bảng gốc §9](../Appendix/NUMBERS_BASELINE.md).
 
@@ -124,6 +124,6 @@ Sinh ra từ nhịp 6 tháng (DIR.05). Kiểm tra bằng [bảng gốc §9](../A
 - Không bảng xếp hạng ở bản đầu; không ảnh hưởng PvP.
 - Kiểm thử: không nhận thưởng lần đầu hai lần cho cùng tầng; trần 5 trận/ngày đúng theo giờ máy chủ; retry không cộng thưởng.
 
-## Phân tách cấu hình Consistency 1.3
+## Phân tách cấu hình Consistency 1.3 — quyết định P1 freeze
 
-DIR.09–12 vẫn là giả thuyết cân bằng; chỉ bật trong `experiment_round2`, không bật trong `release_candidate`. Hai bảng HQ/công trình riêng đã được tạo từ công thức D24: `hq_levels_release.json`, `building_levels_release.json` cho release_candidate; catalog cũ cho experiment_round2. Cả hai là baseline, chưa được phép import/deploy. Xem [so sánh](../../GBD-1.0/PROFILE-COMPARISON-1.3.md). Không thay đổi DIR.01–08. [Audit](../../GCD-1.0/CONSISTENCY-1.3.md).
+DIR.09–12 vẫn là giả thuyết cân bằng; chỉ bật trong `experiment_round2`, không bật trong `release_candidate`. Hai bảng HQ/công trình riêng đã được tạo từ công thức D24: `hq_levels_release.json`, `building_levels_release.json` cho release_candidate; catalog cũ cho experiment_round2. Chỉ release_candidate là baseline lập trình/test qua resolver; experiment_round2 là thử nghiệm, không import runtime. P1 freeze giữ DIR09–12 false, không promote. Xem [so sánh](../../GBD-1.0/PROFILE-COMPARISON-1.3.md). Không thay đổi DIR.01–08. [Audit](../../GCD-1.0/CONSISTENCY-1.3.md).
