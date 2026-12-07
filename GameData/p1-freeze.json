@@ -311,7 +311,7 @@
     },
     {
       "path": "GameData/design/p1-wire-v4.schema.json",
-      "git_blob_sha": "edb6ceedd1937cb51af60a24ea12b722e826eb49"
+      "git_blob_sha": "065c1dd08794d97cee6f11929300dfeff859dd37"
     },
     {
       "path": "GameData/implementation-profile.json",
