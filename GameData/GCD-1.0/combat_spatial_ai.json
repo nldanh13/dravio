@@ -1,0 +1,232 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "combat_spatial_ai",
+  "status": "candidate_design_only",
+  "production_allowed": false,
+  "enabled": false,
+  "source": "User supplied combat_spatial_ai.json; separate experiment only, never overlay release battlefield",
+  "data": {
+    "simulation_determinism": {
+      "tick_hz": 10,
+      "tick_dt_seconds": 0.1,
+      "max_ticks": 1800,
+      "coordinate_precision": "fixed_point_millitiles_integer",
+      "tie_break_order": [
+        "team_order_player_then_enemy",
+        "formation_slot_asc",
+        "entity_id_lexicographic"
+      ],
+      "rng_policy": "seeded_prng_from_prepare_transaction_never_math_random"
+    },
+    "arena_layout": {
+      "unit_scale": "1 tile = 1.0 meter in Unity",
+      "width_tiles": 16,
+      "height_tiles": 10,
+      "playable_bounds": {
+        "x_min": 1,
+        "x_max": 15,
+        "y_min": 1,
+        "y_max": 9
+      },
+      "player_spawn_slots": [
+        {
+          "slot": 0,
+          "role_hint": "frontline_top",
+          "x": 4.5,
+          "y": 6.5
+        },
+        {
+          "slot": 1,
+          "role_hint": "frontline_bottom",
+          "x": 4.5,
+          "y": 3.5
+        },
+        {
+          "slot": 2,
+          "role_hint": "backline_top",
+          "x": 2.5,
+          "y": 7.5
+        },
+        {
+          "slot": 3,
+          "role_hint": "backline_mid",
+          "x": 2.5,
+          "y": 5
+        },
+        {
+          "slot": 4,
+          "role_hint": "backline_bottom",
+          "x": 2.5,
+          "y": 2.5
+        }
+      ],
+      "enemy_spawn_slots": [
+        {
+          "slot": 0,
+          "role_hint": "frontline_top",
+          "x": 11.5,
+          "y": 6.5
+        },
+        {
+          "slot": 1,
+          "role_hint": "frontline_bottom",
+          "x": 11.5,
+          "y": 3.5
+        },
+        {
+          "slot": 2,
+          "role_hint": "backline_top",
+          "x": 13.5,
+          "y": 7.5
+        },
+        {
+          "slot": 3,
+          "role_hint": "backline_mid",
+          "x": 13.5,
+          "y": 5
+        },
+        {
+          "slot": 4,
+          "role_hint": "backline_bottom",
+          "x": 13.5,
+          "y": 2.5
+        }
+      ],
+      "boss_anchor": {
+        "x": 12.5,
+        "y": 5,
+        "footprint_radius_m": 1.4,
+        "min_melee_standoff_m": 1.8
+      }
+    },
+    "family_locomotion": [
+      {
+        "family_id": "FAM_001",
+        "name_vi": "Lâm long",
+        "rig": "quadruped_wingless",
+        "adult_length_m": 1.8,
+        "locomotion_mode": "ground_quadruped",
+        "battle_move_speed_tiles_per_sec": 2.6,
+        "island_wander_speed_tiles_per_sec": 1.4,
+        "navigation_radius_m": 0.55,
+        "separation_radius_m": 0.75,
+        "preferred_range_tiles": 1.5
+      },
+      {
+        "family_id": "FAM_002",
+        "name_vi": "Dực long",
+        "rig": "quadruped_winged",
+        "adult_length_m": 3.2,
+        "locomotion_mode": "flying_winged",
+        "battle_move_speed_tiles_per_sec": 3.1,
+        "island_wander_speed_tiles_per_sec": 1.8,
+        "navigation_radius_m": 0.65,
+        "separation_radius_m": 0.9,
+        "preferred_range_tiles": 3.5
+      },
+      {
+        "family_id": "FAM_003",
+        "name_vi": "Thạch long",
+        "rig": "heavy_quadruped",
+        "adult_length_m": 5.5,
+        "locomotion_mode": "heavy_ground",
+        "battle_move_speed_tiles_per_sec": 1.9,
+        "island_wander_speed_tiles_per_sec": 1,
+        "navigation_radius_m": 0.85,
+        "separation_radius_m": 1.1,
+        "preferred_range_tiles": 1.5
+      },
+      {
+        "family_id": "FAM_004",
+        "name_vi": "Xà long",
+        "rig": "serpentine",
+        "adult_length_m": 4.2,
+        "locomotion_mode": "slither_serpent",
+        "battle_move_speed_tiles_per_sec": 2.7,
+        "island_wander_speed_tiles_per_sec": 1.5,
+        "navigation_radius_m": 0.6,
+        "separation_radius_m": 0.85,
+        "preferred_range_tiles": 2.5
+      },
+      {
+        "family_id": "FAM_005",
+        "name_vi": "Vũ long",
+        "rig": "feathered_biped",
+        "adult_length_m": 2.1,
+        "locomotion_mode": "agile_feathered",
+        "battle_move_speed_tiles_per_sec": 3.2,
+        "island_wander_speed_tiles_per_sec": 1.9,
+        "navigation_radius_m": 0.55,
+        "separation_radius_m": 0.75,
+        "preferred_range_tiles": 3
+      },
+      {
+        "family_id": "FAM_006",
+        "name_vi": "Hải long",
+        "rig": "aquatic_quadruped",
+        "adult_length_m": 3.5,
+        "locomotion_mode": "aquatic_hover",
+        "battle_move_speed_tiles_per_sec": 2.5,
+        "island_wander_speed_tiles_per_sec": 1.3,
+        "navigation_radius_m": 0.7,
+        "separation_radius_m": 0.95,
+        "preferred_range_tiles": 3
+      }
+    ],
+    "movement_and_collision": {
+      "separation_push_strength": 0.35,
+      "max_separation_step_per_tick_tiles": 0.15,
+      "ally_pass_through": true,
+      "enemy_body_blocking": true,
+      "flying_ignores_ground_body_block": false,
+      "clamp_to_playable_bounds": true
+    },
+    "ai_decision_priority": {
+      "evaluation_cadence": "every_tick_when_not_casting_and_not_hard_cc",
+      "active_skill_priority_order": [
+        {
+          "priority": 1,
+          "category": "emergency_heal",
+          "condition": "any_valid_ally_hp_pct <= 45"
+        },
+        {
+          "priority": 2,
+          "category": "emergency_shield",
+          "condition": "self_or_frontline_ally_hp_pct <= 55"
+        },
+        {
+          "priority": 3,
+          "category": "control_or_slow",
+          "condition": "valid_enemy_in_range_without_same_cc"
+        },
+        {
+          "priority": 4,
+          "category": "aoe_damage",
+          "condition": "valid_targets_in_geometry >= 2"
+        },
+        {
+          "priority": 5,
+          "category": "team_or_self_buff",
+          "condition": "buff_not_currently_active"
+        },
+        {
+          "priority": 6,
+          "category": "single_target_damage",
+          "condition": "valid_target_in_range"
+        },
+        {
+          "priority": 7,
+          "category": "slot_order_fallback",
+          "condition": "equipped_slot_1_to_5_ascending"
+        }
+      ],
+      "when_no_skill_ready": "execute_basic_attack_if_in_range_else_move_toward_primary_target",
+      "target_reacquisition": {
+        "recheck_on_target_death": true,
+        "recheck_when_target_leaves_range_by_tiles": 1.5,
+        "taunt_or_frontline_bias": "nearest_alive_enemy_unless_skill_specifies_override"
+      }
+    },
+    "promotion_guard": "P1 stage battlefield (12x8 etc), exact skill geometry/range, lineup 0..4, tactics skill_order and enemy profiles remain authoritative. No visual flight advantage. Candidate requires full engine, collision/formation tests, 100+100 held-out seeds, recheck calibrated 004/008/016/020 before promotion."
+  }
+}
