@@ -1,0 +1,1987 @@
+{
+  "schema_version": "1.0.0",
+  "status": "draft_native_lqa_required",
+  "scope": "four_core_catalogs_only",
+  "source_blob_shas": {
+    "dragons": "443a24465e53d2d612a407de917da53938d76d0c",
+    "skills": "271c5e0db3900822d1a1e7869cd34d02d1320452",
+    "quests": "58eec9a563ea83cae33e9d49e9d33802f36bbda5",
+    "items": "1b1e1bf4da3fe17b18b953ac46d1c9a23a356c63"
+  },
+  "keys": {
+    "dragons": {
+      "DRG_001": {
+        "name_key": "dragons.DRG_001.name",
+        "species_combat_niche_key": "dragons.DRG_001.species_combat_niche"
+      },
+      "DRG_002": {
+        "name_key": "dragons.DRG_002.name",
+        "species_combat_niche_key": "dragons.DRG_002.species_combat_niche"
+      },
+      "DRG_003": {
+        "name_key": "dragons.DRG_003.name",
+        "species_combat_niche_key": "dragons.DRG_003.species_combat_niche"
+      },
+      "DRG_004": {
+        "name_key": "dragons.DRG_004.name",
+        "species_combat_niche_key": "dragons.DRG_004.species_combat_niche"
+      },
+      "DRG_005": {
+        "name_key": "dragons.DRG_005.name",
+        "species_combat_niche_key": "dragons.DRG_005.species_combat_niche"
+      },
+      "DRG_006": {
+        "name_key": "dragons.DRG_006.name",
+        "species_combat_niche_key": "dragons.DRG_006.species_combat_niche"
+      },
+      "DRG_007": {
+        "name_key": "dragons.DRG_007.name",
+        "species_combat_niche_key": "dragons.DRG_007.species_combat_niche"
+      },
+      "DRG_008": {
+        "name_key": "dragons.DRG_008.name",
+        "species_combat_niche_key": "dragons.DRG_008.species_combat_niche"
+      },
+      "DRG_009": {
+        "name_key": "dragons.DRG_009.name",
+        "species_combat_niche_key": "dragons.DRG_009.species_combat_niche"
+      },
+      "DRG_010": {
+        "name_key": "dragons.DRG_010.name",
+        "species_combat_niche_key": "dragons.DRG_010.species_combat_niche"
+      },
+      "DRG_011": {
+        "name_key": "dragons.DRG_011.name",
+        "species_combat_niche_key": "dragons.DRG_011.species_combat_niche"
+      },
+      "DRG_012": {
+        "name_key": "dragons.DRG_012.name",
+        "species_combat_niche_key": "dragons.DRG_012.species_combat_niche"
+      },
+      "DRG_013": {
+        "name_key": "dragons.DRG_013.name",
+        "species_combat_niche_key": "dragons.DRG_013.species_combat_niche"
+      },
+      "DRG_014": {
+        "name_key": "dragons.DRG_014.name",
+        "species_combat_niche_key": "dragons.DRG_014.species_combat_niche"
+      },
+      "DRG_015": {
+        "name_key": "dragons.DRG_015.name",
+        "species_combat_niche_key": "dragons.DRG_015.species_combat_niche"
+      },
+      "DRG_016": {
+        "name_key": "dragons.DRG_016.name",
+        "species_combat_niche_key": "dragons.DRG_016.species_combat_niche"
+      },
+      "DRG_017": {
+        "name_key": "dragons.DRG_017.name",
+        "species_combat_niche_key": "dragons.DRG_017.species_combat_niche"
+      },
+      "DRG_018": {
+        "name_key": "dragons.DRG_018.name",
+        "species_combat_niche_key": "dragons.DRG_018.species_combat_niche"
+      },
+      "DRG_019": {
+        "name_key": "dragons.DRG_019.name",
+        "species_combat_niche_key": "dragons.DRG_019.species_combat_niche"
+      },
+      "DRG_020": {
+        "name_key": "dragons.DRG_020.name",
+        "species_combat_niche_key": "dragons.DRG_020.species_combat_niche"
+      },
+      "DRG_021": {
+        "name_key": "dragons.DRG_021.name",
+        "species_combat_niche_key": "dragons.DRG_021.species_combat_niche"
+      },
+      "DRG_022": {
+        "name_key": "dragons.DRG_022.name",
+        "species_combat_niche_key": "dragons.DRG_022.species_combat_niche"
+      },
+      "DRG_023": {
+        "name_key": "dragons.DRG_023.name",
+        "species_combat_niche_key": "dragons.DRG_023.species_combat_niche"
+      },
+      "DRG_024": {
+        "name_key": "dragons.DRG_024.name",
+        "species_combat_niche_key": "dragons.DRG_024.species_combat_niche"
+      },
+      "DRG_025": {
+        "name_key": "dragons.DRG_025.name",
+        "species_combat_niche_key": "dragons.DRG_025.species_combat_niche"
+      },
+      "DRG_026": {
+        "name_key": "dragons.DRG_026.name",
+        "species_combat_niche_key": "dragons.DRG_026.species_combat_niche"
+      },
+      "DRG_027": {
+        "name_key": "dragons.DRG_027.name",
+        "species_combat_niche_key": "dragons.DRG_027.species_combat_niche"
+      },
+      "DRG_028": {
+        "name_key": "dragons.DRG_028.name",
+        "species_combat_niche_key": "dragons.DRG_028.species_combat_niche"
+      },
+      "DRG_029": {
+        "name_key": "dragons.DRG_029.name",
+        "species_combat_niche_key": "dragons.DRG_029.species_combat_niche"
+      },
+      "DRG_030": {
+        "name_key": "dragons.DRG_030.name",
+        "species_combat_niche_key": "dragons.DRG_030.species_combat_niche"
+      }
+    },
+    "skills": {
+      "SKL_001": {
+        "name_key": "skills.SKL_001.name",
+        "description_key": "skills.SKL_001.description"
+      },
+      "SKL_002": {
+        "name_key": "skills.SKL_002.name",
+        "description_key": "skills.SKL_002.description"
+      },
+      "SKL_003": {
+        "name_key": "skills.SKL_003.name",
+        "description_key": "skills.SKL_003.description"
+      },
+      "SKL_004": {
+        "name_key": "skills.SKL_004.name",
+        "description_key": "skills.SKL_004.description"
+      },
+      "SKL_005": {
+        "name_key": "skills.SKL_005.name",
+        "description_key": "skills.SKL_005.description"
+      },
+      "SKL_006": {
+        "name_key": "skills.SKL_006.name",
+        "description_key": "skills.SKL_006.description"
+      },
+      "SKL_007": {
+        "name_key": "skills.SKL_007.name",
+        "description_key": "skills.SKL_007.description"
+      },
+      "SKL_008": {
+        "name_key": "skills.SKL_008.name",
+        "description_key": "skills.SKL_008.description"
+      },
+      "SKL_009": {
+        "name_key": "skills.SKL_009.name",
+        "description_key": "skills.SKL_009.description"
+      },
+      "SKL_010": {
+        "name_key": "skills.SKL_010.name",
+        "description_key": "skills.SKL_010.description"
+      },
+      "SKL_011": {
+        "name_key": "skills.SKL_011.name",
+        "description_key": "skills.SKL_011.description"
+      },
+      "SKL_012": {
+        "name_key": "skills.SKL_012.name",
+        "description_key": "skills.SKL_012.description"
+      },
+      "SKL_013": {
+        "name_key": "skills.SKL_013.name",
+        "description_key": "skills.SKL_013.description"
+      },
+      "SKL_014": {
+        "name_key": "skills.SKL_014.name",
+        "description_key": "skills.SKL_014.description"
+      },
+      "SKL_015": {
+        "name_key": "skills.SKL_015.name",
+        "description_key": "skills.SKL_015.description"
+      },
+      "SKL_016": {
+        "name_key": "skills.SKL_016.name",
+        "description_key": "skills.SKL_016.description"
+      },
+      "SKL_017": {
+        "name_key": "skills.SKL_017.name",
+        "description_key": "skills.SKL_017.description"
+      },
+      "SKL_018": {
+        "name_key": "skills.SKL_018.name",
+        "description_key": "skills.SKL_018.description"
+      },
+      "SKL_019": {
+        "name_key": "skills.SKL_019.name",
+        "description_key": "skills.SKL_019.description"
+      },
+      "SKL_020": {
+        "name_key": "skills.SKL_020.name",
+        "description_key": "skills.SKL_020.description"
+      },
+      "SKL_021": {
+        "name_key": "skills.SKL_021.name",
+        "description_key": "skills.SKL_021.description"
+      },
+      "SKL_022": {
+        "name_key": "skills.SKL_022.name",
+        "description_key": "skills.SKL_022.description"
+      },
+      "SKL_023": {
+        "name_key": "skills.SKL_023.name",
+        "description_key": "skills.SKL_023.description"
+      },
+      "SKL_024": {
+        "name_key": "skills.SKL_024.name",
+        "description_key": "skills.SKL_024.description"
+      },
+      "SKL_025": {
+        "name_key": "skills.SKL_025.name",
+        "description_key": "skills.SKL_025.description"
+      },
+      "SKL_026": {
+        "name_key": "skills.SKL_026.name",
+        "description_key": "skills.SKL_026.description"
+      },
+      "SKL_027": {
+        "name_key": "skills.SKL_027.name",
+        "description_key": "skills.SKL_027.description"
+      },
+      "SKL_028": {
+        "name_key": "skills.SKL_028.name",
+        "description_key": "skills.SKL_028.description"
+      },
+      "SKL_029": {
+        "name_key": "skills.SKL_029.name",
+        "description_key": "skills.SKL_029.description"
+      },
+      "SKL_030": {
+        "name_key": "skills.SKL_030.name",
+        "description_key": "skills.SKL_030.description"
+      },
+      "SKL_031": {
+        "name_key": "skills.SKL_031.name",
+        "description_key": "skills.SKL_031.description"
+      },
+      "SKL_032": {
+        "name_key": "skills.SKL_032.name",
+        "description_key": "skills.SKL_032.description"
+      },
+      "SKL_033": {
+        "name_key": "skills.SKL_033.name",
+        "description_key": "skills.SKL_033.description"
+      },
+      "SKL_034": {
+        "name_key": "skills.SKL_034.name",
+        "description_key": "skills.SKL_034.description"
+      },
+      "SKL_035": {
+        "name_key": "skills.SKL_035.name",
+        "description_key": "skills.SKL_035.description"
+      },
+      "SKL_036": {
+        "name_key": "skills.SKL_036.name",
+        "description_key": "skills.SKL_036.description"
+      },
+      "SKL_037": {
+        "name_key": "skills.SKL_037.name",
+        "description_key": "skills.SKL_037.description"
+      },
+      "SKL_038": {
+        "name_key": "skills.SKL_038.name",
+        "description_key": "skills.SKL_038.description"
+      },
+      "SKL_039": {
+        "name_key": "skills.SKL_039.name",
+        "description_key": "skills.SKL_039.description"
+      },
+      "SKL_040": {
+        "name_key": "skills.SKL_040.name",
+        "description_key": "skills.SKL_040.description"
+      },
+      "SKL_041": {
+        "name_key": "skills.SKL_041.name",
+        "description_key": "skills.SKL_041.description"
+      },
+      "SKL_042": {
+        "name_key": "skills.SKL_042.name",
+        "description_key": "skills.SKL_042.description"
+      },
+      "SKL_043": {
+        "name_key": "skills.SKL_043.name",
+        "description_key": "skills.SKL_043.description"
+      },
+      "SKL_044": {
+        "name_key": "skills.SKL_044.name",
+        "description_key": "skills.SKL_044.description"
+      },
+      "SKL_045": {
+        "name_key": "skills.SKL_045.name",
+        "description_key": "skills.SKL_045.description"
+      },
+      "SKL_046": {
+        "name_key": "skills.SKL_046.name",
+        "description_key": "skills.SKL_046.description"
+      },
+      "SKL_047": {
+        "name_key": "skills.SKL_047.name",
+        "description_key": "skills.SKL_047.description"
+      },
+      "SKL_048": {
+        "name_key": "skills.SKL_048.name",
+        "description_key": "skills.SKL_048.description"
+      },
+      "SKL_049": {
+        "name_key": "skills.SKL_049.name",
+        "description_key": "skills.SKL_049.description"
+      },
+      "SKL_050": {
+        "name_key": "skills.SKL_050.name",
+        "description_key": "skills.SKL_050.description"
+      },
+      "SKL_051": {
+        "name_key": "skills.SKL_051.name",
+        "description_key": "skills.SKL_051.description"
+      },
+      "SKL_052": {
+        "name_key": "skills.SKL_052.name",
+        "description_key": "skills.SKL_052.description"
+      },
+      "SKL_053": {
+        "name_key": "skills.SKL_053.name",
+        "description_key": "skills.SKL_053.description"
+      },
+      "SKL_054": {
+        "name_key": "skills.SKL_054.name",
+        "description_key": "skills.SKL_054.description"
+      },
+      "SKL_055": {
+        "name_key": "skills.SKL_055.name",
+        "description_key": "skills.SKL_055.description"
+      },
+      "SKL_056": {
+        "name_key": "skills.SKL_056.name",
+        "description_key": "skills.SKL_056.description"
+      },
+      "SKL_057": {
+        "name_key": "skills.SKL_057.name",
+        "description_key": "skills.SKL_057.description"
+      },
+      "SKL_058": {
+        "name_key": "skills.SKL_058.name",
+        "description_key": "skills.SKL_058.description"
+      },
+      "SKL_059": {
+        "name_key": "skills.SKL_059.name",
+        "description_key": "skills.SKL_059.description"
+      },
+      "SKL_060": {
+        "name_key": "skills.SKL_060.name",
+        "description_key": "skills.SKL_060.description"
+      }
+    },
+    "quests": {
+      "QST_001": {
+        "name_key": "quests.QST_001.name",
+        "description_key": "quests.QST_001.description"
+      },
+      "QST_002": {
+        "name_key": "quests.QST_002.name",
+        "description_key": "quests.QST_002.description"
+      },
+      "QST_003": {
+        "name_key": "quests.QST_003.name",
+        "description_key": "quests.QST_003.description"
+      },
+      "QST_004": {
+        "name_key": "quests.QST_004.name",
+        "description_key": "quests.QST_004.description"
+      },
+      "QST_005": {
+        "name_key": "quests.QST_005.name",
+        "description_key": "quests.QST_005.description"
+      },
+      "QST_006": {
+        "name_key": "quests.QST_006.name",
+        "description_key": "quests.QST_006.description"
+      },
+      "QST_007": {
+        "name_key": "quests.QST_007.name",
+        "description_key": "quests.QST_007.description"
+      },
+      "QST_008": {
+        "name_key": "quests.QST_008.name",
+        "description_key": "quests.QST_008.description"
+      },
+      "QST_009": {
+        "name_key": "quests.QST_009.name",
+        "description_key": "quests.QST_009.description"
+      },
+      "QST_010": {
+        "name_key": "quests.QST_010.name",
+        "description_key": "quests.QST_010.description"
+      },
+      "QST_011": {
+        "name_key": "quests.QST_011.name",
+        "description_key": "quests.QST_011.description"
+      },
+      "QST_012": {
+        "name_key": "quests.QST_012.name",
+        "description_key": "quests.QST_012.description"
+      },
+      "QST_013": {
+        "name_key": "quests.QST_013.name",
+        "description_key": "quests.QST_013.description"
+      },
+      "QST_014": {
+        "name_key": "quests.QST_014.name",
+        "description_key": "quests.QST_014.description"
+      },
+      "QST_015": {
+        "name_key": "quests.QST_015.name",
+        "description_key": "quests.QST_015.description"
+      },
+      "QST_016": {
+        "name_key": "quests.QST_016.name",
+        "description_key": "quests.QST_016.description"
+      },
+      "QST_017": {
+        "name_key": "quests.QST_017.name",
+        "description_key": "quests.QST_017.description"
+      },
+      "QST_018": {
+        "name_key": "quests.QST_018.name",
+        "description_key": "quests.QST_018.description"
+      },
+      "QST_019": {
+        "name_key": "quests.QST_019.name",
+        "description_key": "quests.QST_019.description"
+      },
+      "QST_020": {
+        "name_key": "quests.QST_020.name",
+        "description_key": "quests.QST_020.description"
+      },
+      "QST_021": {
+        "name_key": "quests.QST_021.name",
+        "description_key": "quests.QST_021.description"
+      },
+      "QST_022": {
+        "name_key": "quests.QST_022.name",
+        "description_key": "quests.QST_022.description"
+      },
+      "QST_023": {
+        "name_key": "quests.QST_023.name",
+        "description_key": "quests.QST_023.description"
+      },
+      "QST_024": {
+        "name_key": "quests.QST_024.name",
+        "description_key": "quests.QST_024.description"
+      },
+      "QST_025": {
+        "name_key": "quests.QST_025.name",
+        "description_key": "quests.QST_025.description"
+      },
+      "QST_026": {
+        "name_key": "quests.QST_026.name",
+        "description_key": "quests.QST_026.description"
+      },
+      "QST_027": {
+        "name_key": "quests.QST_027.name",
+        "description_key": "quests.QST_027.description"
+      },
+      "QST_028": {
+        "name_key": "quests.QST_028.name",
+        "description_key": "quests.QST_028.description"
+      },
+      "QST_029": {
+        "name_key": "quests.QST_029.name",
+        "description_key": "quests.QST_029.description"
+      },
+      "QST_030": {
+        "name_key": "quests.QST_030.name",
+        "description_key": "quests.QST_030.description"
+      },
+      "QST_031": {
+        "name_key": "quests.QST_031.name",
+        "description_key": "quests.QST_031.description"
+      },
+      "QST_032": {
+        "name_key": "quests.QST_032.name",
+        "description_key": "quests.QST_032.description"
+      },
+      "QST_033": {
+        "name_key": "quests.QST_033.name",
+        "description_key": "quests.QST_033.description"
+      },
+      "QST_034": {
+        "name_key": "quests.QST_034.name",
+        "description_key": "quests.QST_034.description"
+      },
+      "QST_035": {
+        "name_key": "quests.QST_035.name",
+        "description_key": "quests.QST_035.description"
+      },
+      "QST_036": {
+        "name_key": "quests.QST_036.name",
+        "description_key": "quests.QST_036.description"
+      },
+      "QST_037": {
+        "name_key": "quests.QST_037.name",
+        "description_key": "quests.QST_037.description"
+      },
+      "QST_038": {
+        "name_key": "quests.QST_038.name",
+        "description_key": "quests.QST_038.description"
+      },
+      "QST_039": {
+        "name_key": "quests.QST_039.name",
+        "description_key": "quests.QST_039.description"
+      },
+      "QST_040": {
+        "name_key": "quests.QST_040.name",
+        "description_key": "quests.QST_040.description"
+      },
+      "QST_041": {
+        "name_key": "quests.QST_041.name",
+        "description_key": "quests.QST_041.description"
+      },
+      "QST_042": {
+        "name_key": "quests.QST_042.name",
+        "description_key": "quests.QST_042.description"
+      },
+      "QST_043": {
+        "name_key": "quests.QST_043.name",
+        "description_key": "quests.QST_043.description"
+      },
+      "QST_044": {
+        "name_key": "quests.QST_044.name",
+        "description_key": "quests.QST_044.description"
+      },
+      "QST_045": {
+        "name_key": "quests.QST_045.name",
+        "description_key": "quests.QST_045.description"
+      },
+      "QST_046": {
+        "name_key": "quests.QST_046.name",
+        "description_key": "quests.QST_046.description"
+      },
+      "QST_047": {
+        "name_key": "quests.QST_047.name",
+        "description_key": "quests.QST_047.description"
+      },
+      "QST_048": {
+        "name_key": "quests.QST_048.name",
+        "description_key": "quests.QST_048.description"
+      },
+      "QST_049": {
+        "name_key": "quests.QST_049.name",
+        "description_key": "quests.QST_049.description"
+      },
+      "QST_050": {
+        "name_key": "quests.QST_050.name",
+        "description_key": "quests.QST_050.description"
+      },
+      "QST_051": {
+        "name_key": "quests.QST_051.name",
+        "description_key": "quests.QST_051.description"
+      },
+      "QST_052": {
+        "name_key": "quests.QST_052.name",
+        "description_key": "quests.QST_052.description"
+      },
+      "QST_053": {
+        "name_key": "quests.QST_053.name",
+        "description_key": "quests.QST_053.description"
+      },
+      "QST_054": {
+        "name_key": "quests.QST_054.name",
+        "description_key": "quests.QST_054.description"
+      },
+      "QST_055": {
+        "name_key": "quests.QST_055.name",
+        "description_key": "quests.QST_055.description"
+      },
+      "QST_056": {
+        "name_key": "quests.QST_056.name",
+        "description_key": "quests.QST_056.description"
+      },
+      "QST_057": {
+        "name_key": "quests.QST_057.name",
+        "description_key": "quests.QST_057.description"
+      },
+      "QST_058": {
+        "name_key": "quests.QST_058.name",
+        "description_key": "quests.QST_058.description"
+      },
+      "QST_059": {
+        "name_key": "quests.QST_059.name",
+        "description_key": "quests.QST_059.description"
+      },
+      "QST_060": {
+        "name_key": "quests.QST_060.name",
+        "description_key": "quests.QST_060.description"
+      },
+      "QST_061": {
+        "name_key": "quests.QST_061.name",
+        "description_key": "quests.QST_061.description"
+      },
+      "QST_062": {
+        "name_key": "quests.QST_062.name",
+        "description_key": "quests.QST_062.description"
+      },
+      "QST_063": {
+        "name_key": "quests.QST_063.name",
+        "description_key": "quests.QST_063.description"
+      },
+      "QST_064": {
+        "name_key": "quests.QST_064.name",
+        "description_key": "quests.QST_064.description"
+      },
+      "QST_065": {
+        "name_key": "quests.QST_065.name",
+        "description_key": "quests.QST_065.description"
+      },
+      "QST_066": {
+        "name_key": "quests.QST_066.name",
+        "description_key": "quests.QST_066.description"
+      },
+      "QST_067": {
+        "name_key": "quests.QST_067.name",
+        "description_key": "quests.QST_067.description"
+      },
+      "QST_068": {
+        "name_key": "quests.QST_068.name",
+        "description_key": "quests.QST_068.description"
+      },
+      "QST_069": {
+        "name_key": "quests.QST_069.name",
+        "description_key": "quests.QST_069.description"
+      },
+      "QST_070": {
+        "name_key": "quests.QST_070.name",
+        "description_key": "quests.QST_070.description"
+      },
+      "QST_071": {
+        "name_key": "quests.QST_071.name",
+        "description_key": "quests.QST_071.description"
+      },
+      "QST_072": {
+        "name_key": "quests.QST_072.name",
+        "description_key": "quests.QST_072.description"
+      },
+      "QST_073": {
+        "name_key": "quests.QST_073.name",
+        "description_key": "quests.QST_073.description"
+      },
+      "QST_074": {
+        "name_key": "quests.QST_074.name",
+        "description_key": "quests.QST_074.description"
+      },
+      "QST_075": {
+        "name_key": "quests.QST_075.name",
+        "description_key": "quests.QST_075.description"
+      },
+      "QST_076": {
+        "name_key": "quests.QST_076.name",
+        "description_key": "quests.QST_076.description"
+      },
+      "QST_077": {
+        "name_key": "quests.QST_077.name",
+        "description_key": "quests.QST_077.description"
+      },
+      "QST_078": {
+        "name_key": "quests.QST_078.name",
+        "description_key": "quests.QST_078.description"
+      },
+      "QST_079": {
+        "name_key": "quests.QST_079.name",
+        "description_key": "quests.QST_079.description"
+      },
+      "QST_080": {
+        "name_key": "quests.QST_080.name",
+        "description_key": "quests.QST_080.description"
+      },
+      "QST_081": {
+        "name_key": "quests.QST_081.name",
+        "description_key": "quests.QST_081.description"
+      },
+      "QST_082": {
+        "name_key": "quests.QST_082.name",
+        "description_key": "quests.QST_082.description"
+      },
+      "QST_083": {
+        "name_key": "quests.QST_083.name",
+        "description_key": "quests.QST_083.description"
+      },
+      "QST_084": {
+        "name_key": "quests.QST_084.name",
+        "description_key": "quests.QST_084.description"
+      },
+      "QST_085": {
+        "name_key": "quests.QST_085.name",
+        "description_key": "quests.QST_085.description"
+      },
+      "QST_086": {
+        "name_key": "quests.QST_086.name",
+        "description_key": "quests.QST_086.description"
+      },
+      "QST_087": {
+        "name_key": "quests.QST_087.name",
+        "description_key": "quests.QST_087.description"
+      },
+      "QST_088": {
+        "name_key": "quests.QST_088.name",
+        "description_key": "quests.QST_088.description"
+      },
+      "QST_089": {
+        "name_key": "quests.QST_089.name",
+        "description_key": "quests.QST_089.description"
+      },
+      "QST_090": {
+        "name_key": "quests.QST_090.name",
+        "description_key": "quests.QST_090.description"
+      },
+      "QST_091": {
+        "name_key": "quests.QST_091.name",
+        "description_key": "quests.QST_091.description"
+      },
+      "QST_092": {
+        "name_key": "quests.QST_092.name",
+        "description_key": "quests.QST_092.description"
+      },
+      "QST_093": {
+        "name_key": "quests.QST_093.name",
+        "description_key": "quests.QST_093.description"
+      },
+      "QST_094": {
+        "name_key": "quests.QST_094.name",
+        "description_key": "quests.QST_094.description"
+      },
+      "QST_095": {
+        "name_key": "quests.QST_095.name",
+        "description_key": "quests.QST_095.description"
+      },
+      "QST_096": {
+        "name_key": "quests.QST_096.name",
+        "description_key": "quests.QST_096.description"
+      },
+      "QST_097": {
+        "name_key": "quests.QST_097.name",
+        "description_key": "quests.QST_097.description"
+      },
+      "QST_098": {
+        "name_key": "quests.QST_098.name",
+        "description_key": "quests.QST_098.description"
+      },
+      "QST_099": {
+        "name_key": "quests.QST_099.name",
+        "description_key": "quests.QST_099.description"
+      },
+      "QST_100": {
+        "name_key": "quests.QST_100.name",
+        "description_key": "quests.QST_100.description"
+      }
+    },
+    "items": {
+      "ITM_001": {
+        "name_key": "items.ITM_001.name"
+      },
+      "ITM_002": {
+        "name_key": "items.ITM_002.name"
+      },
+      "ITM_003": {
+        "name_key": "items.ITM_003.name"
+      },
+      "ITM_004": {
+        "name_key": "items.ITM_004.name"
+      },
+      "ITM_005": {
+        "name_key": "items.ITM_005.name"
+      },
+      "ITM_006": {
+        "name_key": "items.ITM_006.name"
+      },
+      "ITM_007": {
+        "name_key": "items.ITM_007.name"
+      },
+      "ITM_008": {
+        "name_key": "items.ITM_008.name"
+      },
+      "ITM_009": {
+        "name_key": "items.ITM_009.name"
+      },
+      "ITM_010": {
+        "name_key": "items.ITM_010.name"
+      },
+      "ITM_011": {
+        "name_key": "items.ITM_011.name"
+      },
+      "ITM_012": {
+        "name_key": "items.ITM_012.name"
+      },
+      "ITM_013": {
+        "name_key": "items.ITM_013.name"
+      },
+      "ITM_014": {
+        "name_key": "items.ITM_014.name"
+      },
+      "ITM_015": {
+        "name_key": "items.ITM_015.name"
+      },
+      "ITM_016": {
+        "name_key": "items.ITM_016.name"
+      },
+      "ITM_017": {
+        "name_key": "items.ITM_017.name"
+      },
+      "ITM_018": {
+        "name_key": "items.ITM_018.name"
+      },
+      "ITM_019": {
+        "name_key": "items.ITM_019.name"
+      },
+      "ITM_020": {
+        "name_key": "items.ITM_020.name"
+      },
+      "ITM_021": {
+        "name_key": "items.ITM_021.name"
+      },
+      "ITM_022": {
+        "name_key": "items.ITM_022.name"
+      },
+      "ITM_023": {
+        "name_key": "items.ITM_023.name"
+      },
+      "ITM_024": {
+        "name_key": "items.ITM_024.name"
+      },
+      "ITM_025": {
+        "name_key": "items.ITM_025.name"
+      },
+      "ITM_026": {
+        "name_key": "items.ITM_026.name"
+      },
+      "ITM_027": {
+        "name_key": "items.ITM_027.name"
+      },
+      "ITM_028": {
+        "name_key": "items.ITM_028.name"
+      },
+      "ITM_029": {
+        "name_key": "items.ITM_029.name"
+      },
+      "ITM_030": {
+        "name_key": "items.ITM_030.name"
+      },
+      "ITM_031": {
+        "name_key": "items.ITM_031.name"
+      },
+      "ITM_032": {
+        "name_key": "items.ITM_032.name"
+      },
+      "ITM_033": {
+        "name_key": "items.ITM_033.name"
+      },
+      "ITM_034": {
+        "name_key": "items.ITM_034.name"
+      },
+      "ITM_035": {
+        "name_key": "items.ITM_035.name"
+      },
+      "ITM_036": {
+        "name_key": "items.ITM_036.name"
+      },
+      "ITM_037": {
+        "name_key": "items.ITM_037.name"
+      },
+      "ITM_038": {
+        "name_key": "items.ITM_038.name"
+      },
+      "ITM_039": {
+        "name_key": "items.ITM_039.name"
+      },
+      "ITM_040": {
+        "name_key": "items.ITM_040.name"
+      },
+      "ITM_041": {
+        "name_key": "items.ITM_041.name"
+      },
+      "ITM_042": {
+        "name_key": "items.ITM_042.name"
+      },
+      "ITM_043": {
+        "name_key": "items.ITM_043.name"
+      },
+      "ITM_044": {
+        "name_key": "items.ITM_044.name"
+      },
+      "ITM_045": {
+        "name_key": "items.ITM_045.name"
+      },
+      "ITM_046": {
+        "name_key": "items.ITM_046.name"
+      },
+      "ITM_047": {
+        "name_key": "items.ITM_047.name"
+      },
+      "ITM_048": {
+        "name_key": "items.ITM_048.name"
+      },
+      "ITM_049": {
+        "name_key": "items.ITM_049.name"
+      },
+      "ITM_050": {
+        "name_key": "items.ITM_050.name"
+      },
+      "ITM_051": {
+        "name_key": "items.ITM_051.name"
+      },
+      "ITM_052": {
+        "name_key": "items.ITM_052.name"
+      },
+      "ITM_053": {
+        "name_key": "items.ITM_053.name"
+      },
+      "ITM_054": {
+        "name_key": "items.ITM_054.name"
+      },
+      "ITM_055": {
+        "name_key": "items.ITM_055.name"
+      },
+      "ITM_056": {
+        "name_key": "items.ITM_056.name"
+      },
+      "ITM_057": {
+        "name_key": "items.ITM_057.name"
+      },
+      "ITM_058": {
+        "name_key": "items.ITM_058.name"
+      },
+      "ITM_059": {
+        "name_key": "items.ITM_059.name"
+      },
+      "ITM_060": {
+        "name_key": "items.ITM_060.name"
+      },
+      "ITM_061": {
+        "name_key": "items.ITM_061.name"
+      },
+      "ITM_062": {
+        "name_key": "items.ITM_062.name"
+      },
+      "ITM_063": {
+        "name_key": "items.ITM_063.name"
+      },
+      "ITM_064": {
+        "name_key": "items.ITM_064.name"
+      },
+      "ITM_065": {
+        "name_key": "items.ITM_065.name"
+      },
+      "ITM_066": {
+        "name_key": "items.ITM_066.name"
+      },
+      "ITM_067": {
+        "name_key": "items.ITM_067.name"
+      },
+      "ITM_068": {
+        "name_key": "items.ITM_068.name"
+      },
+      "ITM_069": {
+        "name_key": "items.ITM_069.name"
+      },
+      "ITM_070": {
+        "name_key": "items.ITM_070.name"
+      },
+      "ITM_071": {
+        "name_key": "items.ITM_071.name"
+      },
+      "ITM_072": {
+        "name_key": "items.ITM_072.name"
+      },
+      "ITM_073": {
+        "name_key": "items.ITM_073.name"
+      },
+      "ITM_074": {
+        "name_key": "items.ITM_074.name"
+      },
+      "ITM_075": {
+        "name_key": "items.ITM_075.name"
+      },
+      "ITM_076": {
+        "name_key": "items.ITM_076.name"
+      },
+      "ITM_077": {
+        "name_key": "items.ITM_077.name"
+      },
+      "ITM_078": {
+        "name_key": "items.ITM_078.name"
+      },
+      "ITM_079": {
+        "name_key": "items.ITM_079.name"
+      },
+      "ITM_080": {
+        "name_key": "items.ITM_080.name"
+      },
+      "ITM_081": {
+        "name_key": "items.ITM_081.name"
+      },
+      "ITM_082": {
+        "name_key": "items.ITM_082.name"
+      },
+      "ITM_083": {
+        "name_key": "items.ITM_083.name"
+      },
+      "ITM_084": {
+        "name_key": "items.ITM_084.name"
+      },
+      "ITM_085": {
+        "name_key": "items.ITM_085.name"
+      },
+      "ITM_086": {
+        "name_key": "items.ITM_086.name"
+      },
+      "ITM_087": {
+        "name_key": "items.ITM_087.name"
+      },
+      "ITM_088": {
+        "name_key": "items.ITM_088.name"
+      }
+    }
+  },
+  "locales": {
+    "vi": {
+      "dragons.DRG_001.name": "Rồng Mộc",
+      "dragons.DRG_001.species_combat_niche": "Hồi phục ổn định",
+      "dragons.DRG_002.name": "Rồng Rêu",
+      "dragons.DRG_002.species_combat_niche": "Thăm dò bền bỉ",
+      "dragons.DRG_003.name": "Rồng Dương Xỉ",
+      "dragons.DRG_003.species_combat_niche": "Sản xuất nhanh nhẹn",
+      "dragons.DRG_004.name": "Rồng Nấm",
+      "dragons.DRG_004.species_combat_niche": "Đòn đơn mạnh, thân mỏng",
+      "dragons.DRG_005.name": "Rồng Cổ Thụ",
+      "dragons.DRG_005.species_combat_niche": "Chắn tuyến đầu",
+      "dragons.DRG_006.name": "Rồng Lửa",
+      "dragons.DRG_006.species_combat_niche": "Thăm dò thiên sát thương",
+      "dragons.DRG_007.name": "Rồng Mây",
+      "dragons.DRG_007.species_combat_niche": "Lao động cơ động",
+      "dragons.DRG_008.name": "Rồng Sét",
+      "dragons.DRG_008.species_combat_niche": "Đòn nhanh, giáp mỏng",
+      "dragons.DRG_009.name": "Rồng Bình Minh",
+      "dragons.DRG_009.species_combat_niche": "Hộ vệ có giáp",
+      "dragons.DRG_010.name": "Rồng Hoàng Hôn",
+      "dragons.DRG_010.species_combat_niche": "Hỗ trợ thiên công",
+      "dragons.DRG_011.name": "Rồng Đá",
+      "dragons.DRG_011.species_combat_niche": "Lao động bền sức",
+      "dragons.DRG_012.name": "Rồng Quặng",
+      "dragons.DRG_012.species_combat_niche": "Tấn công chịu đòn",
+      "dragons.DRG_013.name": "Rồng Núi Lửa",
+      "dragons.DRG_013.species_combat_niche": "Chắn tuyến nặng",
+      "dragons.DRG_014.name": "Rồng Sa Thạch",
+      "dragons.DRG_014.species_combat_niche": "Hỗ trợ chịu đòn",
+      "dragons.DRG_015.name": "Rồng Băng Sơn",
+      "dragons.DRG_015.species_combat_niche": "Thăm dò giáp cao",
+      "dragons.DRG_016.name": "Rồng Dòng Sông",
+      "dragons.DRG_016.species_combat_niche": "Tấn công cơ động",
+      "dragons.DRG_017.name": "Rồng Lốc",
+      "dragons.DRG_017.species_combat_niche": "Hộ vệ nhanh",
+      "dragons.DRG_018.name": "Rồng Tinh Vân",
+      "dragons.DRG_018.species_combat_niche": "Hỗ trợ cơ động",
+      "dragons.DRG_019.name": "Rồng Nguyệt",
+      "dragons.DRG_019.species_combat_niche": "Thăm dò linh hoạt",
+      "dragons.DRG_020.name": "Rồng Hắc Xà",
+      "dragons.DRG_020.species_combat_niche": "Lao động thể lực cao",
+      "dragons.DRG_021.name": "Rồng Gió",
+      "dragons.DRG_021.species_combat_niche": "Hộ vệ nhẹ nhanh",
+      "dragons.DRG_022.name": "Rồng Tuyết",
+      "dragons.DRG_022.species_combat_niche": "Hỗ trợ chống đòn",
+      "dragons.DRG_023.name": "Rồng Chớp",
+      "dragons.DRG_023.species_combat_niche": "Thăm dò tốc độ",
+      "dragons.DRG_024.name": "Rồng Nắng",
+      "dragons.DRG_024.species_combat_niche": "Lao động nhanh",
+      "dragons.DRG_025.name": "Rồng Sương",
+      "dragons.DRG_025.species_combat_niche": "Tấn công linh hoạt",
+      "dragons.DRG_026.name": "Rồng Nước",
+      "dragons.DRG_026.species_combat_niche": "Hỗ trợ ổn định",
+      "dragons.DRG_027.name": "Rồng San Hô",
+      "dragons.DRG_027.species_combat_niche": "Thăm dò bền sức",
+      "dragons.DRG_028.name": "Rồng Sóng",
+      "dragons.DRG_028.species_combat_niche": "Lao động nhanh, thân nhẹ",
+      "dragons.DRG_029.name": "Rồng Hàn Hải",
+      "dragons.DRG_029.species_combat_niche": "Tấn công giáp khá",
+      "dragons.DRG_030.name": "Rồng Vực Sâu",
+      "dragons.DRG_030.species_combat_niche": "Chắn tuyến chậm chắc",
+      "skills.SKL_001.name": "Hơi thở rực",
+      "skills.SKL_001.description": "Gây sát thương hình nón 3 ô, tối đa 3 mục tiêu.",
+      "skills.SKL_002.name": "Vảy cứng",
+      "skills.SKL_002.description": "Tăng DEF bản thân trong trận.",
+      "skills.SKL_003.name": "Tiếng gầm",
+      "skills.SKL_003.description": "Giảm tốc 30% trong vùng 2 ô.",
+      "skills.SKL_004.name": "Nhựa sống",
+      "skills.SKL_004.description": "Hồi HP cho đồng đội có tỷ lệ HP thấp nhất.",
+      "skills.SKL_005.name": "Phản đòn",
+      "skills.SKL_005.description": "15% cơ hội phản sát thương, hồi nội bộ 5 giây; không phản dây chuyền.",
+      "skills.SKL_006.name": "Cần mẫn",
+      "skills.SKL_006.description": "Tăng hỗ trợ sản xuất khi được gán công trình.",
+      "skills.SKL_007.name": "Tay thợ",
+      "skills.SKL_007.description": "Tăng hỗ trợ xây khi được gán dự án.",
+      "skills.SKL_008.name": "Lưng rộng",
+      "skills.SKL_008.description": "Tăng sức tải đoàn khi được gán vận chuyển.",
+      "skills.SKL_009.name": "Cắn chính xác",
+      "skills.SKL_009.description": "Kết liễu mục tiêu yếu; nếu không có mục tiêu dưới 45% HP thì đánh thường.",
+      "skills.SKL_010.name": "Vồ nhanh",
+      "skills.SKL_010.description": "Đòn ngắn hồi nhanh, ưu tiên kẻ gần nhất.",
+      "skills.SKL_011.name": "Quật đuôi",
+      "skills.SKL_011.description": "Đánh kẻ có ATK cao nhất trong tầm.",
+      "skills.SKL_012.name": "Móng xé",
+      "skills.SKL_012.description": "Ưu tiên đối thủ có DEF thấp nhất.",
+      "skills.SKL_013.name": "Đâm sừng",
+      "skills.SKL_013.description": "Tấn công mục tiêu phòng thủ cao; không xuyên giáp bổ sung.",
+      "skills.SKL_014.name": "Lao tới",
+      "skills.SKL_014.description": "Đánh kẻ xa nhất trong tầm; không dịch chuyển tức thời.",
+      "skills.SKL_015.name": "Nanh xoáy",
+      "skills.SKL_015.description": "Chọn kẻ địch còn tỷ lệ HP cao nhất.",
+      "skills.SKL_016.name": "Cú bổ",
+      "skills.SKL_016.description": "Tập trung mục tiêu có HP tối đa lớn nhất.",
+      "skills.SKL_017.name": "Sóng xung kích",
+      "skills.SKL_017.description": "Sóng tròn quanh bản thân, tối đa 3 kẻ địch.",
+      "skills.SKL_018.name": "Đập đất",
+      "skills.SKL_018.description": "Tầm nhỏ, tối đa 4 kẻ địch đứng sát.",
+      "skills.SKL_019.name": "Quét cánh",
+      "skills.SKL_019.description": "Quét hình quạt rộng, không yêu cầu rồng có cánh.",
+      "skills.SKL_020.name": "Vòng xoáy",
+      "skills.SKL_020.description": "Vùng tròn tại mục tiêu ở xa.",
+      "skills.SKL_021.name": "Hất đuôi",
+      "skills.SKL_021.description": "Quét nửa vòng trước mặt, tối đa hai mục tiêu.",
+      "skills.SKL_022.name": "Vũ điệu móng",
+      "skills.SKL_022.description": "Đòn nhiều mục tiêu, hệ số mỗi mục tiêu thấp.",
+      "skills.SKL_023.name": "Che chắn",
+      "skills.SKL_023.description": "Khiên khẩn cấp cho đồng đội yếu.",
+      "skills.SKL_024.name": "Giáp đồng đội",
+      "skills.SKL_024.description": "Khiên nhỏ cho tối đa 3 đồng đội gần.",
+      "skills.SKL_025.name": "Chắn đường",
+      "skills.SKL_025.description": "Khiên bản thân khi đang chịu áp lực.",
+      "skills.SKL_026.name": "Bảo hộ",
+      "skills.SKL_026.description": "Bảo vệ rồng sát thương cao nhất.",
+      "skills.SKL_027.name": "Phòng tuyến",
+      "skills.SKL_027.description": "Chia khiên cho hai đồng đội ở tuyến đầu.",
+      "skills.SKL_028.name": "Vệ sĩ",
+      "skills.SKL_028.description": "Khiên hồi nhanh cho đồng đội gần nhất, không tự chọn.",
+      "skills.SKL_029.name": "Chữa lành",
+      "skills.SKL_029.description": "Hồi phục cứu nguy; không hồi sinh.",
+      "skills.SKL_030.name": "Hơi thở dịu",
+      "skills.SKL_030.description": "Hồi lượng nhỏ cho nhóm đồng đội gần.",
+      "skills.SKL_031.name": "Hồi sức",
+      "skills.SKL_031.description": "Tự hồi khi máu thấp.",
+      "skills.SKL_032.name": "Chia sẻ sinh lực",
+      "skills.SKL_032.description": "Hồi nhanh một đồng đội, không tự hồi.",
+      "skills.SKL_033.name": "Bàn tay lành",
+      "skills.SKL_033.description": "Ưu tiên lượng HP đã mất tuyệt đối cao nhất.",
+      "skills.SKL_034.name": "Tịnh dưỡng",
+      "skills.SKL_034.description": "Chia hồi phục cho hai đồng đội tuyến đầu.",
+      "skills.SKL_035.name": "Bước vững",
+      "skills.SKL_035.description": "Tăng DEF khi còn trên 50% HP; tắt dưới ngưỡng.",
+      "skills.SKL_036.name": "Bản năng né",
+      "skills.SKL_036.description": "Thêm xác suất né đòn trực tiếp; không né DoT.",
+      "skills.SKL_037.name": "Tập trung",
+      "skills.SKL_037.description": "Giảm xác suất đánh trượt; không vượt 100% trúng.",
+      "skills.SKL_038.name": "Móng sắc",
+      "skills.SKL_038.description": "Tăng ATK trong trận, không tăng sản lượng.",
+      "skills.SKL_039.name": "Nhịp nhanh",
+      "skills.SKL_039.description": "Giảm chu kỳ đòn thường; không giảm hồi chiêu kỹ năng.",
+      "skills.SKL_040.name": "Kiên cường",
+      "skills.SKL_040.description": "Tăng HP tối đa tại lúc snapshot trận.",
+      "skills.SKL_041.name": "Hộ thân",
+      "skills.SKL_041.description": "Tăng DEF khi HP còn 50% trở xuống.",
+      "skills.SKL_042.name": "Bền bỉ",
+      "skills.SKL_042.description": "HP tối đa +4%; bổ trợ hồi HP ngoài trận +10%, không hồi sinh.",
+      "skills.SKL_043.name": "Nhặt nhanh",
+      "skills.SKL_043.description": "Chỉ tăng tốc thu thập thức ăn trên bản đồ.",
+      "skills.SKL_044.name": "Khai thác tinh",
+      "skills.SKL_044.description": "Chỉ tăng tốc khai thác tinh thể.",
+      "skills.SKL_045.name": "Vận tải giỏi",
+      "skills.SKL_045.description": "Tăng sức tải gỗ.",
+      "skills.SKL_046.name": "Thu gom",
+      "skills.SKL_046.description": "Chỉ tăng tốc khai thác đá.",
+      "skills.SKL_047.name": "Thợ khéo",
+      "skills.SKL_047.description": "Tăng hỗ trợ nâng cấp công trình, không tác dụng khi xây mới.",
+      "skills.SKL_048.name": "Chuyên chở",
+      "skills.SKL_048.description": "Tăng sức tải đá.",
+      "skills.SKL_049.name": "Tinh mắt",
+      "skills.SKL_049.description": "Chỉ tăng tốc khai thác vàng.",
+      "skills.SKL_050.name": "Đi đường tắt",
+      "skills.SKL_050.description": "Tăng tốc hành trình trở về, không tăng sức tải.",
+      "skills.SKL_051.name": "Gầm cảnh cáo",
+      "skills.SKL_051.description": "Làm chậm hai kẻ trước mặt.",
+      "skills.SKL_052.name": "Đẩy lui",
+      "skills.SKL_052.description": "Cản kẻ sát bên; chỉ giảm tốc, không đẩy vị trí.",
+      "skills.SKL_053.name": "Cản bước",
+      "skills.SKL_053.description": "Ưu tiên kẻ di chuyển nhanh nhất.",
+      "skills.SKL_054.name": "Gây nhiễu",
+      "skills.SKL_054.description": "Giảm tốc di chuyển đối thủ tấn công mạnh nhất.",
+      "skills.SKL_055.name": "Dồn ép",
+      "skills.SKL_055.description": "Làm chậm vùng tại mục tiêu, không gây stun.",
+      "skills.SKL_056.name": "Mất nhịp",
+      "skills.SKL_056.description": "Giảm tốc ngắn, hồi nhanh, ưu tiên kẻ xa.",
+      "skills.SKL_057.name": "Hỗ trợ tiến công",
+      "skills.SKL_057.description": "Tăng ATK cho đồng đội gây sát thương chính.",
+      "skills.SKL_058.name": "Thủ thế tập thể",
+      "skills.SKL_058.description": "Tăng DEF nhóm gần.",
+      "skills.SKL_059.name": "Khích lệ",
+      "skills.SKL_059.description": "Tăng ATK hai đồng đội tuyến đầu.",
+      "skills.SKL_060.name": "Hợp lực",
+      "skills.SKL_060.description": "Tăng DEF khi đồng đội bị đe dọa.",
+      "quests.QST_001.name": "Trứng mới — Rồng Gió",
+      "quests.QST_001.description": "Nâng nhà chính lên cấp 2 để nhận một trứng Rồng Gió.",
+      "quests.QST_002.name": "Trứng mới — Rồng Tuyết",
+      "quests.QST_002.description": "Nâng nhà chính lên cấp 3 để nhận một trứng Rồng Tuyết.",
+      "quests.QST_003.name": "Trứng mới — Rồng Chớp",
+      "quests.QST_003.description": "Nâng nhà chính lên cấp 4 để nhận một trứng Rồng Chớp.",
+      "quests.QST_004.name": "Trứng mới — Rồng Nắng",
+      "quests.QST_004.description": "Nâng nhà chính lên cấp 5 để nhận một trứng Rồng Nắng.",
+      "quests.QST_005.name": "Trứng mới — Rồng Sương",
+      "quests.QST_005.description": "Nâng nhà chính lên cấp 6 để nhận một trứng Rồng Sương.",
+      "quests.QST_006.name": "Trứng mới — Rồng Nước",
+      "quests.QST_006.description": "Nâng nhà chính lên cấp 7 để nhận một trứng Rồng Nước.",
+      "quests.QST_007.name": "Trứng mới — Rồng San Hô",
+      "quests.QST_007.description": "Nâng nhà chính lên cấp 8 để nhận một trứng Rồng San Hô.",
+      "quests.QST_008.name": "Trứng mới — Rồng Sóng",
+      "quests.QST_008.description": "Nâng nhà chính lên cấp 9 để nhận một trứng Rồng Sóng.",
+      "quests.QST_009.name": "Trứng mới — Rồng Hàn Hải",
+      "quests.QST_009.description": "Nâng nhà chính lên cấp 10 để nhận một trứng Rồng Hàn Hải.",
+      "quests.QST_010.name": "Trứng mới — Rồng Vực Sâu",
+      "quests.QST_010.description": "Nâng nhà chính lên cấp 11 để nhận một trứng Rồng Vực Sâu.",
+      "quests.QST_011.name": "Kho vàng — Khởi đầu",
+      "quests.QST_011.description": "Thu vàng tổng cộng 100 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_012.name": "Kho vàng — Làm quen",
+      "quests.QST_012.description": "Thu vàng tổng cộng 200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_013.name": "Kho vàng — Vững bước",
+      "quests.QST_013.description": "Thu vàng tổng cộng 400 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_014.name": "Kho vàng — Gom góp",
+      "quests.QST_014.description": "Thu vàng tổng cộng 800 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_015.name": "Kho vàng — Mở rộng",
+      "quests.QST_015.description": "Thu vàng tổng cộng 1.600 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_016.name": "Kho vàng — Chăm chỉ",
+      "quests.QST_016.description": "Thu vàng tổng cộng 3.200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_017.name": "Kho vàng — Thành thạo",
+      "quests.QST_017.description": "Thu vàng tổng cộng 6.400 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_018.name": "Kho vàng — Bền bỉ",
+      "quests.QST_018.description": "Thu vàng tổng cộng 12.800 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_019.name": "Kho vàng — Chuyên nghiệp",
+      "quests.QST_019.description": "Thu vàng tổng cộng 25.600 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_020.name": "Kho vàng — Bậc thầy",
+      "quests.QST_020.description": "Thu vàng tổng cộng 51.200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_021.name": "Mùa thu hoạch — Khởi đầu",
+      "quests.QST_021.description": "Thu thức ăn tổng cộng 100 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_022.name": "Mùa thu hoạch — Làm quen",
+      "quests.QST_022.description": "Thu thức ăn tổng cộng 200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_023.name": "Mùa thu hoạch — Vững bước",
+      "quests.QST_023.description": "Thu thức ăn tổng cộng 400 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_024.name": "Mùa thu hoạch — Gom góp",
+      "quests.QST_024.description": "Thu thức ăn tổng cộng 800 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_025.name": "Mùa thu hoạch — Mở rộng",
+      "quests.QST_025.description": "Thu thức ăn tổng cộng 1.600 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_026.name": "Mùa thu hoạch — Chăm chỉ",
+      "quests.QST_026.description": "Thu thức ăn tổng cộng 3.200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_027.name": "Mùa thu hoạch — Thành thạo",
+      "quests.QST_027.description": "Thu thức ăn tổng cộng 6.400 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_028.name": "Mùa thu hoạch — Bền bỉ",
+      "quests.QST_028.description": "Thu thức ăn tổng cộng 12.800 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_029.name": "Mùa thu hoạch — Chuyên nghiệp",
+      "quests.QST_029.description": "Thu thức ăn tổng cộng 25.600 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_030.name": "Mùa thu hoạch — Bậc thầy",
+      "quests.QST_030.description": "Thu thức ăn tổng cộng 51.200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_031.name": "Vân gỗ — Khởi đầu",
+      "quests.QST_031.description": "Thu gỗ tổng cộng 100 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_032.name": "Vân gỗ — Làm quen",
+      "quests.QST_032.description": "Thu gỗ tổng cộng 200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_033.name": "Vân gỗ — Vững bước",
+      "quests.QST_033.description": "Thu gỗ tổng cộng 400 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_034.name": "Vân gỗ — Gom góp",
+      "quests.QST_034.description": "Thu gỗ tổng cộng 800 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_035.name": "Vân gỗ — Mở rộng",
+      "quests.QST_035.description": "Thu gỗ tổng cộng 1.600 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_036.name": "Vân gỗ — Chăm chỉ",
+      "quests.QST_036.description": "Thu gỗ tổng cộng 3.200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_037.name": "Vân gỗ — Thành thạo",
+      "quests.QST_037.description": "Thu gỗ tổng cộng 6.400 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_038.name": "Vân gỗ — Bền bỉ",
+      "quests.QST_038.description": "Thu gỗ tổng cộng 12.800 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_039.name": "Vân gỗ — Chuyên nghiệp",
+      "quests.QST_039.description": "Thu gỗ tổng cộng 25.600 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_040.name": "Vân gỗ — Bậc thầy",
+      "quests.QST_040.description": "Thu gỗ tổng cộng 51.200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_041.name": "Nền đá — Khởi đầu",
+      "quests.QST_041.description": "Thu đá tổng cộng 100 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_042.name": "Nền đá — Làm quen",
+      "quests.QST_042.description": "Thu đá tổng cộng 200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_043.name": "Nền đá — Vững bước",
+      "quests.QST_043.description": "Thu đá tổng cộng 400 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_044.name": "Nền đá — Gom góp",
+      "quests.QST_044.description": "Thu đá tổng cộng 800 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_045.name": "Nền đá — Mở rộng",
+      "quests.QST_045.description": "Thu đá tổng cộng 1.600 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_046.name": "Nền đá — Chăm chỉ",
+      "quests.QST_046.description": "Thu đá tổng cộng 3.200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_047.name": "Nền đá — Thành thạo",
+      "quests.QST_047.description": "Thu đá tổng cộng 6.400 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_048.name": "Nền đá — Bền bỉ",
+      "quests.QST_048.description": "Thu đá tổng cộng 12.800 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_049.name": "Nền đá — Chuyên nghiệp",
+      "quests.QST_049.description": "Thu đá tổng cộng 25.600 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_050.name": "Nền đá — Bậc thầy",
+      "quests.QST_050.description": "Thu đá tổng cộng 51.200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_051.name": "Bữa ăn của đàn — Khởi đầu",
+      "quests.QST_051.description": "Cho rồng ăn tổng cộng 100 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_052.name": "Bữa ăn của đàn — Làm quen",
+      "quests.QST_052.description": "Cho rồng ăn tổng cộng 200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_053.name": "Bữa ăn của đàn — Vững bước",
+      "quests.QST_053.description": "Cho rồng ăn tổng cộng 400 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_054.name": "Bữa ăn của đàn — Gom góp",
+      "quests.QST_054.description": "Cho rồng ăn tổng cộng 800 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_055.name": "Bữa ăn của đàn — Mở rộng",
+      "quests.QST_055.description": "Cho rồng ăn tổng cộng 1.600 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_056.name": "Bữa ăn của đàn — Chăm chỉ",
+      "quests.QST_056.description": "Cho rồng ăn tổng cộng 3.200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_057.name": "Bữa ăn của đàn — Thành thạo",
+      "quests.QST_057.description": "Cho rồng ăn tổng cộng 6.400 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_058.name": "Bữa ăn của đàn — Bền bỉ",
+      "quests.QST_058.description": "Cho rồng ăn tổng cộng 12.800 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_059.name": "Bữa ăn của đàn — Chuyên nghiệp",
+      "quests.QST_059.description": "Cho rồng ăn tổng cộng 25.600 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_060.name": "Bữa ăn của đàn — Bậc thầy",
+      "quests.QST_060.description": "Cho rồng ăn tổng cộng 51.200 đơn vị kể từ khi tạo đảo.",
+      "quests.QST_061.name": "Dựng đảo — Khởi đầu",
+      "quests.QST_061.description": "Hoàn thành công việc xây tổng cộng 2 cấp công trình kể từ khi tạo đảo.",
+      "quests.QST_062.name": "Dựng đảo — Làm quen",
+      "quests.QST_062.description": "Hoàn thành công việc xây tổng cộng 4 cấp công trình kể từ khi tạo đảo.",
+      "quests.QST_063.name": "Dựng đảo — Vững bước",
+      "quests.QST_063.description": "Hoàn thành công việc xây tổng cộng 6 cấp công trình kể từ khi tạo đảo.",
+      "quests.QST_064.name": "Dựng đảo — Gom góp",
+      "quests.QST_064.description": "Hoàn thành công việc xây tổng cộng 8 cấp công trình kể từ khi tạo đảo.",
+      "quests.QST_065.name": "Dựng đảo — Mở rộng",
+      "quests.QST_065.description": "Hoàn thành công việc xây tổng cộng 10 cấp công trình kể từ khi tạo đảo.",
+      "quests.QST_066.name": "Dựng đảo — Chăm chỉ",
+      "quests.QST_066.description": "Hoàn thành công việc xây tổng cộng 12 cấp công trình kể từ khi tạo đảo.",
+      "quests.QST_067.name": "Dựng đảo — Thành thạo",
+      "quests.QST_067.description": "Hoàn thành công việc xây tổng cộng 14 cấp công trình kể từ khi tạo đảo.",
+      "quests.QST_068.name": "Dựng đảo — Bền bỉ",
+      "quests.QST_068.description": "Hoàn thành công việc xây tổng cộng 16 cấp công trình kể từ khi tạo đảo.",
+      "quests.QST_069.name": "Dựng đảo — Chuyên nghiệp",
+      "quests.QST_069.description": "Hoàn thành công việc xây tổng cộng 18 cấp công trình kể từ khi tạo đảo.",
+      "quests.QST_070.name": "Dựng đảo — Bậc thầy",
+      "quests.QST_070.description": "Hoàn thành công việc xây tổng cộng 20 cấp công trình kể từ khi tạo đảo.",
+      "quests.QST_071.name": "Mầm sống — Khởi đầu",
+      "quests.QST_071.description": "Ấp và nhận rồng tổng cộng 1 trứng kể từ khi tạo đảo.",
+      "quests.QST_072.name": "Mầm sống — Làm quen",
+      "quests.QST_072.description": "Ấp và nhận rồng tổng cộng 2 trứng kể từ khi tạo đảo.",
+      "quests.QST_073.name": "Mầm sống — Vững bước",
+      "quests.QST_073.description": "Ấp và nhận rồng tổng cộng 3 trứng kể từ khi tạo đảo.",
+      "quests.QST_074.name": "Mầm sống — Gom góp",
+      "quests.QST_074.description": "Ấp và nhận rồng tổng cộng 4 trứng kể từ khi tạo đảo.",
+      "quests.QST_075.name": "Mầm sống — Mở rộng",
+      "quests.QST_075.description": "Ấp và nhận rồng tổng cộng 5 trứng kể từ khi tạo đảo.",
+      "quests.QST_076.name": "Mầm sống — Chăm chỉ",
+      "quests.QST_076.description": "Ấp và nhận rồng tổng cộng 6 trứng kể từ khi tạo đảo.",
+      "quests.QST_077.name": "Mầm sống — Thành thạo",
+      "quests.QST_077.description": "Ấp và nhận rồng tổng cộng 7 trứng kể từ khi tạo đảo.",
+      "quests.QST_078.name": "Mầm sống — Bền bỉ",
+      "quests.QST_078.description": "Ấp và nhận rồng tổng cộng 8 trứng kể từ khi tạo đảo.",
+      "quests.QST_079.name": "Mầm sống — Chuyên nghiệp",
+      "quests.QST_079.description": "Ấp và nhận rồng tổng cộng 9 trứng kể từ khi tạo đảo.",
+      "quests.QST_080.name": "Mầm sống — Bậc thầy",
+      "quests.QST_080.description": "Ấp và nhận rồng tổng cộng 10 trứng kể từ khi tạo đảo.",
+      "quests.QST_081.name": "Bảo vệ đảo — Khởi đầu",
+      "quests.QST_081.description": "Thắng lần đầu màn PvE tổng cộng 2 màn kể từ khi tạo đảo.",
+      "quests.QST_082.name": "Bảo vệ đảo — Làm quen",
+      "quests.QST_082.description": "Thắng lần đầu màn PvE tổng cộng 4 màn kể từ khi tạo đảo.",
+      "quests.QST_083.name": "Bảo vệ đảo — Vững bước",
+      "quests.QST_083.description": "Thắng lần đầu màn PvE tổng cộng 6 màn kể từ khi tạo đảo.",
+      "quests.QST_084.name": "Bảo vệ đảo — Gom góp",
+      "quests.QST_084.description": "Thắng lần đầu màn PvE tổng cộng 8 màn kể từ khi tạo đảo.",
+      "quests.QST_085.name": "Bảo vệ đảo — Mở rộng",
+      "quests.QST_085.description": "Thắng lần đầu màn PvE tổng cộng 10 màn kể từ khi tạo đảo.",
+      "quests.QST_086.name": "Bảo vệ đảo — Chăm chỉ",
+      "quests.QST_086.description": "Thắng lần đầu màn PvE tổng cộng 12 màn kể từ khi tạo đảo.",
+      "quests.QST_087.name": "Bảo vệ đảo — Thành thạo",
+      "quests.QST_087.description": "Thắng lần đầu màn PvE tổng cộng 14 màn kể từ khi tạo đảo.",
+      "quests.QST_088.name": "Bảo vệ đảo — Bền bỉ",
+      "quests.QST_088.description": "Thắng lần đầu màn PvE tổng cộng 16 màn kể từ khi tạo đảo.",
+      "quests.QST_089.name": "Bảo vệ đảo — Chuyên nghiệp",
+      "quests.QST_089.description": "Thắng lần đầu màn PvE tổng cộng 18 màn kể từ khi tạo đảo.",
+      "quests.QST_090.name": "Bảo vệ đảo — Bậc thầy",
+      "quests.QST_090.description": "Thắng lần đầu màn PvE tổng cộng 20 màn kể từ khi tạo đảo.",
+      "quests.QST_091.name": "Dòng giống — Khởi đầu",
+      "quests.QST_091.description": "Hoàn thành lai và nhận trứng tổng cộng 1 trứng kể từ khi tạo đảo.",
+      "quests.QST_092.name": "Dòng giống — Làm quen",
+      "quests.QST_092.description": "Hoàn thành lai và nhận trứng tổng cộng 2 trứng kể từ khi tạo đảo.",
+      "quests.QST_093.name": "Dòng giống — Vững bước",
+      "quests.QST_093.description": "Hoàn thành lai và nhận trứng tổng cộng 3 trứng kể từ khi tạo đảo.",
+      "quests.QST_094.name": "Dòng giống — Gom góp",
+      "quests.QST_094.description": "Hoàn thành lai và nhận trứng tổng cộng 4 trứng kể từ khi tạo đảo.",
+      "quests.QST_095.name": "Dòng giống — Mở rộng",
+      "quests.QST_095.description": "Hoàn thành lai và nhận trứng tổng cộng 5 trứng kể từ khi tạo đảo.",
+      "quests.QST_096.name": "Dòng giống — Chăm chỉ",
+      "quests.QST_096.description": "Hoàn thành lai và nhận trứng tổng cộng 6 trứng kể từ khi tạo đảo.",
+      "quests.QST_097.name": "Dòng giống — Thành thạo",
+      "quests.QST_097.description": "Hoàn thành lai và nhận trứng tổng cộng 7 trứng kể từ khi tạo đảo.",
+      "quests.QST_098.name": "Dòng giống — Bền bỉ",
+      "quests.QST_098.description": "Hoàn thành lai và nhận trứng tổng cộng 8 trứng kể từ khi tạo đảo.",
+      "quests.QST_099.name": "Dòng giống — Chuyên nghiệp",
+      "quests.QST_099.description": "Hoàn thành lai và nhận trứng tổng cộng 9 trứng kể từ khi tạo đảo.",
+      "quests.QST_100.name": "Dòng giống — Bậc thầy",
+      "quests.QST_100.description": "Hoàn thành lai và nhận trứng tổng cộng 10 trứng kể từ khi tạo đảo.",
+      "items.ITM_001.name": "Sách kỹ năng",
+      "items.ITM_002.name": "Tăng tốc 1 phút",
+      "items.ITM_003.name": "Tăng tốc 5 phút",
+      "items.ITM_004.name": "Tăng tốc 15 phút",
+      "items.ITM_005.name": "Tăng tốc 60 phút",
+      "items.ITM_006.name": "Mảnh Tinh hoa",
+      "items.ITM_007.name": "Tinh hoa tiến hóa",
+      "items.ITM_008.name": "Vảy cổ",
+      "items.ITM_009.name": "Đá hoàn nguyên",
+      "items.ITM_010.name": "Quặng thô",
+      "items.ITM_011.name": "Sợi bền",
+      "items.ITM_012.name": "Da mềm",
+      "items.ITM_013.name": "Vảy mỏng",
+      "items.ITM_014.name": "Ngọc công",
+      "items.ITM_015.name": "Ngọc thủ",
+      "items.ITM_016.name": "Ngọc sinh lực",
+      "items.ITM_017.name": "Bản vẽ chế tạo nâng cao",
+      "items.ITM_018.name": "Bụi tinh thể",
+      "items.ITM_019.name": "Đá mài",
+      "items.ITM_020.name": "Huy hiệu đảo",
+      "items.ITM_021.name": "Cuộn Hơi thở rực",
+      "items.ITM_022.name": "Cuộn Vảy cứng",
+      "items.ITM_023.name": "Cuộn Tiếng gầm",
+      "items.ITM_024.name": "Cuộn Nhựa sống",
+      "items.ITM_025.name": "Cuộn Phản đòn",
+      "items.ITM_026.name": "Cuộn Cần mẫn",
+      "items.ITM_027.name": "Cuộn Tay thợ",
+      "items.ITM_028.name": "Cuộn Lưng rộng",
+      "items.ITM_029.name": "Cuộn Cắn chính xác",
+      "items.ITM_030.name": "Cuộn Vồ nhanh",
+      "items.ITM_031.name": "Cuộn Quật đuôi",
+      "items.ITM_032.name": "Cuộn Móng xé",
+      "items.ITM_033.name": "Cuộn Đâm sừng",
+      "items.ITM_034.name": "Cuộn Lao tới",
+      "items.ITM_035.name": "Cuộn Nanh xoáy",
+      "items.ITM_036.name": "Cuộn Cú bổ",
+      "items.ITM_037.name": "Cuộn Sóng xung kích",
+      "items.ITM_038.name": "Cuộn Đập đất",
+      "items.ITM_039.name": "Cuộn Quét cánh",
+      "items.ITM_040.name": "Cuộn Vòng xoáy",
+      "items.ITM_041.name": "Cuộn Hất đuôi",
+      "items.ITM_042.name": "Cuộn Vũ điệu móng",
+      "items.ITM_043.name": "Cuộn Che chắn",
+      "items.ITM_044.name": "Cuộn Giáp đồng đội",
+      "items.ITM_045.name": "Cuộn Chắn đường",
+      "items.ITM_046.name": "Cuộn Bảo hộ",
+      "items.ITM_047.name": "Cuộn Phòng tuyến",
+      "items.ITM_048.name": "Cuộn Vệ sĩ",
+      "items.ITM_049.name": "Cuộn Chữa lành",
+      "items.ITM_050.name": "Cuộn Hơi thở dịu",
+      "items.ITM_051.name": "Cuộn Hồi sức",
+      "items.ITM_052.name": "Cuộn Chia sẻ sinh lực",
+      "items.ITM_053.name": "Cuộn Bàn tay lành",
+      "items.ITM_054.name": "Cuộn Tịnh dưỡng",
+      "items.ITM_055.name": "Cuộn Bước vững",
+      "items.ITM_056.name": "Cuộn Bản năng né",
+      "items.ITM_057.name": "Cuộn Tập trung",
+      "items.ITM_058.name": "Cuộn Móng sắc",
+      "items.ITM_059.name": "Cuộn Nhịp nhanh",
+      "items.ITM_060.name": "Cuộn Kiên cường",
+      "items.ITM_061.name": "Cuộn Hộ thân",
+      "items.ITM_062.name": "Cuộn Bền bỉ",
+      "items.ITM_063.name": "Cuộn Nhặt nhanh",
+      "items.ITM_064.name": "Cuộn Khai thác tinh",
+      "items.ITM_065.name": "Cuộn Vận tải giỏi",
+      "items.ITM_066.name": "Cuộn Thu gom",
+      "items.ITM_067.name": "Cuộn Thợ khéo",
+      "items.ITM_068.name": "Cuộn Chuyên chở",
+      "items.ITM_069.name": "Cuộn Tinh mắt",
+      "items.ITM_070.name": "Cuộn Đi đường tắt",
+      "items.ITM_071.name": "Cuộn Gầm cảnh cáo",
+      "items.ITM_072.name": "Cuộn Đẩy lui",
+      "items.ITM_073.name": "Cuộn Cản bước",
+      "items.ITM_074.name": "Cuộn Gây nhiễu",
+      "items.ITM_075.name": "Cuộn Dồn ép",
+      "items.ITM_076.name": "Cuộn Mất nhịp",
+      "items.ITM_077.name": "Cuộn Hỗ trợ tiến công",
+      "items.ITM_078.name": "Cuộn Thủ thế tập thể",
+      "items.ITM_079.name": "Cuộn Khích lệ",
+      "items.ITM_080.name": "Cuộn Hợp lực",
+      "items.ITM_081.name": "Ấn cổ Lâm long",
+      "items.ITM_082.name": "Ấn cổ Dực long",
+      "items.ITM_083.name": "Ấn cổ Thạch long",
+      "items.ITM_084.name": "Ấn cổ Xà long",
+      "items.ITM_085.name": "Ấn cổ Vũ long",
+      "items.ITM_086.name": "Ấn cổ Hải long",
+      "items.ITM_087.name": "Xúc tác tăng trưởng",
+      "items.ITM_088.name": "Đá cường hóa"
+    },
+    "en": {
+      "dragons.DRG_001.name": "Woodland Dragon",
+      "dragons.DRG_001.species_combat_niche": "Steady healing",
+      "dragons.DRG_002.name": "Moss Dragon",
+      "dragons.DRG_002.species_combat_niche": "Resilient scouting",
+      "dragons.DRG_003.name": "Fern Dragon",
+      "dragons.DRG_003.species_combat_niche": "Agile production",
+      "dragons.DRG_004.name": "Spore Dragon",
+      "dragons.DRG_004.species_combat_niche": "Strong single-target strikes, fragile defense",
+      "dragons.DRG_005.name": "Ancient Oak Dragon",
+      "dragons.DRG_005.species_combat_niche": "Frontline tank",
+      "dragons.DRG_006.name": "Flame Dragon",
+      "dragons.DRG_006.species_combat_niche": "Damage-focused scouting",
+      "dragons.DRG_007.name": "Cloud Dragon",
+      "dragons.DRG_007.species_combat_niche": "Mobile worker",
+      "dragons.DRG_008.name": "Thunder Dragon",
+      "dragons.DRG_008.species_combat_niche": "Fast attacks, light armor",
+      "dragons.DRG_009.name": "Dawn Dragon",
+      "dragons.DRG_009.species_combat_niche": "Armored guardian",
+      "dragons.DRG_010.name": "Dusk Dragon",
+      "dragons.DRG_010.species_combat_niche": "Offensive support",
+      "dragons.DRG_011.name": "Stone Dragon",
+      "dragons.DRG_011.species_combat_niche": "Enduring worker",
+      "dragons.DRG_012.name": "Ore Dragon",
+      "dragons.DRG_012.species_combat_niche": "Durable attacker",
+      "dragons.DRG_013.name": "Volcano Dragon",
+      "dragons.DRG_013.species_combat_niche": "Heavy frontline tank",
+      "dragons.DRG_014.name": "Sandstone Dragon",
+      "dragons.DRG_014.species_combat_niche": "Durable support",
+      "dragons.DRG_015.name": "Glacier Dragon",
+      "dragons.DRG_015.species_combat_niche": "Heavily armored scout",
+      "dragons.DRG_016.name": "River Dragon",
+      "dragons.DRG_016.species_combat_niche": "Mobile attacker",
+      "dragons.DRG_017.name": "Whirlwind Dragon",
+      "dragons.DRG_017.species_combat_niche": "Swift guardian",
+      "dragons.DRG_018.name": "Nebula Dragon",
+      "dragons.DRG_018.species_combat_niche": "Mobile support",
+      "dragons.DRG_019.name": "Moon Dragon",
+      "dragons.DRG_019.species_combat_niche": "Versatile scout",
+      "dragons.DRG_020.name": "Black Serpent Dragon",
+      "dragons.DRG_020.species_combat_niche": "High-stamina worker",
+      "dragons.DRG_021.name": "Wind Dragon",
+      "dragons.DRG_021.species_combat_niche": "Light, swift guardian",
+      "dragons.DRG_022.name": "Snow Dragon",
+      "dragons.DRG_022.species_combat_niche": "Defensive support",
+      "dragons.DRG_023.name": "Lightning Dragon",
+      "dragons.DRG_023.species_combat_niche": "High-speed scouting",
+      "dragons.DRG_024.name": "Sunlight Dragon",
+      "dragons.DRG_024.species_combat_niche": "Fast worker",
+      "dragons.DRG_025.name": "Mist Dragon",
+      "dragons.DRG_025.species_combat_niche": "Versatile attacker",
+      "dragons.DRG_026.name": "Water Dragon",
+      "dragons.DRG_026.species_combat_niche": "Reliable support",
+      "dragons.DRG_027.name": "Coral Dragon",
+      "dragons.DRG_027.species_combat_niche": "Enduring scout",
+      "dragons.DRG_028.name": "Wave Dragon",
+      "dragons.DRG_028.species_combat_niche": "Fast, lightweight worker",
+      "dragons.DRG_029.name": "Frostsea Dragon",
+      "dragons.DRG_029.species_combat_niche": "Well-armored attacker",
+      "dragons.DRG_030.name": "Abyss Dragon",
+      "dragons.DRG_030.species_combat_niche": "Slow, sturdy frontline tank",
+      "skills.SKL_001.name": "Blazing Breath",
+      "skills.SKL_001.description": "Deals damage in a 3-tile cone, hitting up to 3 targets.",
+      "skills.SKL_002.name": "Hardened Scales",
+      "skills.SKL_002.description": "Increases the caster's DEF during battle.",
+      "skills.SKL_003.name": "Dread Roar",
+      "skills.SKL_003.description": "Reduces movement speed by 30% within a 2-tile area.",
+      "skills.SKL_004.name": "Life Sap",
+      "skills.SKL_004.description": "Restores HP to the ally with the lowest percentage of HP.",
+      "skills.SKL_005.name": "Retaliation",
+      "skills.SKL_005.description": "15% chance to reflect damage; 5-second internal cooldown. Cannot trigger chain reflections.",
+      "skills.SKL_006.name": "Diligence",
+      "skills.SKL_006.description": "Increases production support when assigned to a building.",
+      "skills.SKL_007.name": "Master Builder",
+      "skills.SKL_007.description": "Increases construction support when assigned to a project.",
+      "skills.SKL_008.name": "Broad Back",
+      "skills.SKL_008.description": "Increases caravan carrying capacity when assigned to transport.",
+      "skills.SKL_009.name": "Execution Bite",
+      "skills.SKL_009.description": "Finishes off a weakened target; uses a basic attack if no target is below 45% HP.",
+      "skills.SKL_010.name": "Quick Pounce",
+      "skills.SKL_010.description": "A short-range attack with a fast cooldown; prioritizes the nearest enemy.",
+      "skills.SKL_011.name": "Tail Lash",
+      "skills.SKL_011.description": "Strikes the enemy with the highest ATK in range.",
+      "skills.SKL_012.name": "Rending Claw",
+      "skills.SKL_012.description": "Prioritizes the enemy with the lowest DEF.",
+      "skills.SKL_013.name": "Horn Thrust",
+      "skills.SKL_013.description": "Strikes a high-defense target; grants no additional armor penetration.",
+      "skills.SKL_014.name": "Lunge",
+      "skills.SKL_014.description": "Strikes the farthest enemy in range; does not teleport.",
+      "skills.SKL_015.name": "Spiral Fang",
+      "skills.SKL_015.description": "Targets the enemy with the highest remaining HP percentage.",
+      "skills.SKL_016.name": "Crushing Strike",
+      "skills.SKL_016.description": "Focuses on the target with the highest maximum HP.",
+      "skills.SKL_017.name": "Shockwave",
+      "skills.SKL_017.description": "A circular shockwave around the caster that hits up to 3 enemies.",
+      "skills.SKL_018.name": "Earth Slam",
+      "skills.SKL_018.description": "A short-range slam that hits up to 4 nearby enemies.",
+      "skills.SKL_019.name": "Wing Sweep",
+      "skills.SKL_019.description": "Sweeps a wide arc; wings are not required.",
+      "skills.SKL_020.name": "Vortex",
+      "skills.SKL_020.description": "Creates a circular area around a distant target.",
+      "skills.SKL_021.name": "Tail Sweep",
+      "skills.SKL_021.description": "Sweeps a semicircle in front of the caster, hitting up to 2 targets.",
+      "skills.SKL_022.name": "Claw Dance",
+      "skills.SKL_022.description": "Hits multiple targets with a lower damage coefficient per target.",
+      "skills.SKL_023.name": "Emergency Ward",
+      "skills.SKL_023.description": "Grants an emergency shield to a weakened ally.",
+      "skills.SKL_024.name": "Group Ward",
+      "skills.SKL_024.description": "Grants small shields to up to 3 nearby allies.",
+      "skills.SKL_025.name": "Hold the Line",
+      "skills.SKL_025.description": "Shields the caster when under pressure.",
+      "skills.SKL_026.name": "Champion's Guard",
+      "skills.SKL_026.description": "Protects the dragon with the highest damage output.",
+      "skills.SKL_027.name": "Bulwark",
+      "skills.SKL_027.description": "Divides shielding between two frontline allies.",
+      "skills.SKL_028.name": "Bodyguard",
+      "skills.SKL_028.description": "Quickly recharging shield for the nearest ally; no manual targeting.",
+      "skills.SKL_029.name": "Mend",
+      "skills.SKL_029.description": "Emergency healing; cannot revive defeated allies.",
+      "skills.SKL_030.name": "Soothing Breath",
+      "skills.SKL_030.description": "Restores a small amount of HP to nearby allies.",
+      "skills.SKL_031.name": "Second Wind",
+      "skills.SKL_031.description": "Heals the caster when HP is low.",
+      "skills.SKL_032.name": "Share Vitality",
+      "skills.SKL_032.description": "Quickly heals one ally; cannot heal the caster.",
+      "skills.SKL_033.name": "Healing Touch",
+      "skills.SKL_033.description": "Prioritizes the ally missing the greatest absolute amount of HP.",
+      "skills.SKL_034.name": "Restoration",
+      "skills.SKL_034.description": "Divides healing between two frontline allies.",
+      "skills.SKL_035.name": "Steady Stance",
+      "skills.SKL_035.description": "Increases DEF above 50% HP; inactive below the threshold.",
+      "skills.SKL_036.name": "Evasive Instinct",
+      "skills.SKL_036.description": "Adds a chance to evade direct hits; does not evade damage over time.",
+      "skills.SKL_037.name": "Focus",
+      "skills.SKL_037.description": "Reduces miss chance; hit chance cannot exceed 100%.",
+      "skills.SKL_038.name": "Keen Claws",
+      "skills.SKL_038.description": "Increases ATK during battle; does not increase production.",
+      "skills.SKL_039.name": "Quickened Rhythm",
+      "skills.SKL_039.description": "Shortens the basic attack interval; does not reduce skill cooldowns.",
+      "skills.SKL_040.name": "Resolve",
+      "skills.SKL_040.description": "Increases maximum HP when the battle snapshot is created.",
+      "skills.SKL_041.name": "Self Ward",
+      "skills.SKL_041.description": "Increases DEF at 50% HP or below.",
+      "skills.SKL_042.name": "Endurance",
+      "skills.SKL_042.description": "Maximum HP +4%; out-of-battle HP recovery support +10%. Cannot revive.",
+      "skills.SKL_043.name": "Swift Foraging",
+      "skills.SKL_043.description": "Only increases food gathering speed on the world map.",
+      "skills.SKL_044.name": "Crystal Mining",
+      "skills.SKL_044.description": "Only increases crystal mining speed.",
+      "skills.SKL_045.name": "Timber Hauler",
+      "skills.SKL_045.description": "Increases wood carrying capacity.",
+      "skills.SKL_046.name": "Stone Gatherer",
+      "skills.SKL_046.description": "Only increases stone gathering speed.",
+      "skills.SKL_047.name": "Skilled Artisan",
+      "skills.SKL_047.description": "Increases building upgrade support; does not apply to new construction.",
+      "skills.SKL_048.name": "Stone Hauler",
+      "skills.SKL_048.description": "Increases stone carrying capacity.",
+      "skills.SKL_049.name": "Goldsense",
+      "skills.SKL_049.description": "Only increases gold mining speed.",
+      "skills.SKL_050.name": "Shortcut",
+      "skills.SKL_050.description": "Speeds up the return journey; does not increase carrying capacity.",
+      "skills.SKL_051.name": "Warning Roar",
+      "skills.SKL_051.description": "Slows two enemies in front of the caster.",
+      "skills.SKL_052.name": "Repulse",
+      "skills.SKL_052.description": "Hinders an adjacent enemy; slows movement without displacement.",
+      "skills.SKL_053.name": "Hamstring",
+      "skills.SKL_053.description": "Prioritizes the fastest-moving enemy.",
+      "skills.SKL_054.name": "Disruption",
+      "skills.SKL_054.description": "Reduces the movement speed of the enemy with the highest ATK.",
+      "skills.SKL_055.name": "Pressure Field",
+      "skills.SKL_055.description": "Slows enemies in an area around the target; does not stun.",
+      "skills.SKL_056.name": "Offbeat",
+      "skills.SKL_056.description": "A brief slow with a fast cooldown; prioritizes distant enemies.",
+      "skills.SKL_057.name": "War Cry",
+      "skills.SKL_057.description": "Increases the ATK of the primary damage-dealing ally.",
+      "skills.SKL_058.name": "Shared Guard",
+      "skills.SKL_058.description": "Increases DEF for nearby allies.",
+      "skills.SKL_059.name": "Inspire",
+      "skills.SKL_059.description": "Increases the ATK of two frontline allies.",
+      "skills.SKL_060.name": "United Defense",
+      "skills.SKL_060.description": "Increases DEF when allies are threatened.",
+      "quests.QST_001.name": "A New Egg — Wind Dragon",
+      "quests.QST_001.description": "Upgrade your Main Hall to level 2 to receive a Wind Dragon egg.",
+      "quests.QST_002.name": "A New Egg — Snow Dragon",
+      "quests.QST_002.description": "Upgrade your Main Hall to level 3 to receive a Snow Dragon egg.",
+      "quests.QST_003.name": "A New Egg — Lightning Dragon",
+      "quests.QST_003.description": "Upgrade your Main Hall to level 4 to receive a Lightning Dragon egg.",
+      "quests.QST_004.name": "A New Egg — Sunlight Dragon",
+      "quests.QST_004.description": "Upgrade your Main Hall to level 5 to receive a Sunlight Dragon egg.",
+      "quests.QST_005.name": "A New Egg — Mist Dragon",
+      "quests.QST_005.description": "Upgrade your Main Hall to level 6 to receive a Mist Dragon egg.",
+      "quests.QST_006.name": "A New Egg — Water Dragon",
+      "quests.QST_006.description": "Upgrade your Main Hall to level 7 to receive a Water Dragon egg.",
+      "quests.QST_007.name": "A New Egg — Coral Dragon",
+      "quests.QST_007.description": "Upgrade your Main Hall to level 8 to receive a Coral Dragon egg.",
+      "quests.QST_008.name": "A New Egg — Wave Dragon",
+      "quests.QST_008.description": "Upgrade your Main Hall to level 9 to receive a Wave Dragon egg.",
+      "quests.QST_009.name": "A New Egg — Frostsea Dragon",
+      "quests.QST_009.description": "Upgrade your Main Hall to level 10 to receive a Frostsea Dragon egg.",
+      "quests.QST_010.name": "A New Egg — Abyss Dragon",
+      "quests.QST_010.description": "Upgrade your Main Hall to level 11 to receive an Abyss Dragon egg.",
+      "quests.QST_011.name": "Gold Reserves — First Steps",
+      "quests.QST_011.description": "Collect a total of 100 gold since founding your island.",
+      "quests.QST_012.name": "Gold Reserves — Getting Started",
+      "quests.QST_012.description": "Collect a total of 200 gold since founding your island.",
+      "quests.QST_013.name": "Gold Reserves — Finding Your Feet",
+      "quests.QST_013.description": "Collect a total of 400 gold since founding your island.",
+      "quests.QST_014.name": "Gold Reserves — Stockpiling",
+      "quests.QST_014.description": "Collect a total of 800 gold since founding your island.",
+      "quests.QST_015.name": "Gold Reserves — Expansion",
+      "quests.QST_015.description": "Collect a total of 1,600 gold since founding your island.",
+      "quests.QST_016.name": "Gold Reserves — Diligence",
+      "quests.QST_016.description": "Collect a total of 3,200 gold since founding your island.",
+      "quests.QST_017.name": "Gold Reserves — Proficiency",
+      "quests.QST_017.description": "Collect a total of 6,400 gold since founding your island.",
+      "quests.QST_018.name": "Gold Reserves — Perseverance",
+      "quests.QST_018.description": "Collect a total of 12,800 gold since founding your island.",
+      "quests.QST_019.name": "Gold Reserves — Expert",
+      "quests.QST_019.description": "Collect a total of 25,600 gold since founding your island.",
+      "quests.QST_020.name": "Gold Reserves — Master",
+      "quests.QST_020.description": "Collect a total of 51,200 gold since founding your island.",
+      "quests.QST_021.name": "Harvest Season — First Steps",
+      "quests.QST_021.description": "Collect a total of 100 food since founding your island.",
+      "quests.QST_022.name": "Harvest Season — Getting Started",
+      "quests.QST_022.description": "Collect a total of 200 food since founding your island.",
+      "quests.QST_023.name": "Harvest Season — Finding Your Feet",
+      "quests.QST_023.description": "Collect a total of 400 food since founding your island.",
+      "quests.QST_024.name": "Harvest Season — Stockpiling",
+      "quests.QST_024.description": "Collect a total of 800 food since founding your island.",
+      "quests.QST_025.name": "Harvest Season — Expansion",
+      "quests.QST_025.description": "Collect a total of 1,600 food since founding your island.",
+      "quests.QST_026.name": "Harvest Season — Diligence",
+      "quests.QST_026.description": "Collect a total of 3,200 food since founding your island.",
+      "quests.QST_027.name": "Harvest Season — Proficiency",
+      "quests.QST_027.description": "Collect a total of 6,400 food since founding your island.",
+      "quests.QST_028.name": "Harvest Season — Perseverance",
+      "quests.QST_028.description": "Collect a total of 12,800 food since founding your island.",
+      "quests.QST_029.name": "Harvest Season — Expert",
+      "quests.QST_029.description": "Collect a total of 25,600 food since founding your island.",
+      "quests.QST_030.name": "Harvest Season — Master",
+      "quests.QST_030.description": "Collect a total of 51,200 food since founding your island.",
+      "quests.QST_031.name": "Timber Stores — First Steps",
+      "quests.QST_031.description": "Collect a total of 100 wood since founding your island.",
+      "quests.QST_032.name": "Timber Stores — Getting Started",
+      "quests.QST_032.description": "Collect a total of 200 wood since founding your island.",
+      "quests.QST_033.name": "Timber Stores — Finding Your Feet",
+      "quests.QST_033.description": "Collect a total of 400 wood since founding your island.",
+      "quests.QST_034.name": "Timber Stores — Stockpiling",
+      "quests.QST_034.description": "Collect a total of 800 wood since founding your island.",
+      "quests.QST_035.name": "Timber Stores — Expansion",
+      "quests.QST_035.description": "Collect a total of 1,600 wood since founding your island.",
+      "quests.QST_036.name": "Timber Stores — Diligence",
+      "quests.QST_036.description": "Collect a total of 3,200 wood since founding your island.",
+      "quests.QST_037.name": "Timber Stores — Proficiency",
+      "quests.QST_037.description": "Collect a total of 6,400 wood since founding your island.",
+      "quests.QST_038.name": "Timber Stores — Perseverance",
+      "quests.QST_038.description": "Collect a total of 12,800 wood since founding your island.",
+      "quests.QST_039.name": "Timber Stores — Expert",
+      "quests.QST_039.description": "Collect a total of 25,600 wood since founding your island.",
+      "quests.QST_040.name": "Timber Stores — Master",
+      "quests.QST_040.description": "Collect a total of 51,200 wood since founding your island.",
+      "quests.QST_041.name": "Stone Foundations — First Steps",
+      "quests.QST_041.description": "Collect a total of 100 stone since founding your island.",
+      "quests.QST_042.name": "Stone Foundations — Getting Started",
+      "quests.QST_042.description": "Collect a total of 200 stone since founding your island.",
+      "quests.QST_043.name": "Stone Foundations — Finding Your Feet",
+      "quests.QST_043.description": "Collect a total of 400 stone since founding your island.",
+      "quests.QST_044.name": "Stone Foundations — Stockpiling",
+      "quests.QST_044.description": "Collect a total of 800 stone since founding your island.",
+      "quests.QST_045.name": "Stone Foundations — Expansion",
+      "quests.QST_045.description": "Collect a total of 1,600 stone since founding your island.",
+      "quests.QST_046.name": "Stone Foundations — Diligence",
+      "quests.QST_046.description": "Collect a total of 3,200 stone since founding your island.",
+      "quests.QST_047.name": "Stone Foundations — Proficiency",
+      "quests.QST_047.description": "Collect a total of 6,400 stone since founding your island.",
+      "quests.QST_048.name": "Stone Foundations — Perseverance",
+      "quests.QST_048.description": "Collect a total of 12,800 stone since founding your island.",
+      "quests.QST_049.name": "Stone Foundations — Expert",
+      "quests.QST_049.description": "Collect a total of 25,600 stone since founding your island.",
+      "quests.QST_050.name": "Stone Foundations — Master",
+      "quests.QST_050.description": "Collect a total of 51,200 stone since founding your island.",
+      "quests.QST_051.name": "Feeding the Flock — First Steps",
+      "quests.QST_051.description": "Feed your dragons a total of 100 food since founding your island.",
+      "quests.QST_052.name": "Feeding the Flock — Getting Started",
+      "quests.QST_052.description": "Feed your dragons a total of 200 food since founding your island.",
+      "quests.QST_053.name": "Feeding the Flock — Finding Your Feet",
+      "quests.QST_053.description": "Feed your dragons a total of 400 food since founding your island.",
+      "quests.QST_054.name": "Feeding the Flock — Stockpiling",
+      "quests.QST_054.description": "Feed your dragons a total of 800 food since founding your island.",
+      "quests.QST_055.name": "Feeding the Flock — Expansion",
+      "quests.QST_055.description": "Feed your dragons a total of 1,600 food since founding your island.",
+      "quests.QST_056.name": "Feeding the Flock — Diligence",
+      "quests.QST_056.description": "Feed your dragons a total of 3,200 food since founding your island.",
+      "quests.QST_057.name": "Feeding the Flock — Proficiency",
+      "quests.QST_057.description": "Feed your dragons a total of 6,400 food since founding your island.",
+      "quests.QST_058.name": "Feeding the Flock — Perseverance",
+      "quests.QST_058.description": "Feed your dragons a total of 12,800 food since founding your island.",
+      "quests.QST_059.name": "Feeding the Flock — Expert",
+      "quests.QST_059.description": "Feed your dragons a total of 25,600 food since founding your island.",
+      "quests.QST_060.name": "Feeding the Flock — Master",
+      "quests.QST_060.description": "Feed your dragons a total of 51,200 food since founding your island.",
+      "quests.QST_061.name": "Building the Island — First Steps",
+      "quests.QST_061.description": "Complete a total of 2 building levels since founding your island.",
+      "quests.QST_062.name": "Building the Island — Getting Started",
+      "quests.QST_062.description": "Complete a total of 4 building levels since founding your island.",
+      "quests.QST_063.name": "Building the Island — Finding Your Feet",
+      "quests.QST_063.description": "Complete a total of 6 building levels since founding your island.",
+      "quests.QST_064.name": "Building the Island — Stockpiling",
+      "quests.QST_064.description": "Complete a total of 8 building levels since founding your island.",
+      "quests.QST_065.name": "Building the Island — Expansion",
+      "quests.QST_065.description": "Complete a total of 10 building levels since founding your island.",
+      "quests.QST_066.name": "Building the Island — Diligence",
+      "quests.QST_066.description": "Complete a total of 12 building levels since founding your island.",
+      "quests.QST_067.name": "Building the Island — Proficiency",
+      "quests.QST_067.description": "Complete a total of 14 building levels since founding your island.",
+      "quests.QST_068.name": "Building the Island — Perseverance",
+      "quests.QST_068.description": "Complete a total of 16 building levels since founding your island.",
+      "quests.QST_069.name": "Building the Island — Expert",
+      "quests.QST_069.description": "Complete a total of 18 building levels since founding your island.",
+      "quests.QST_070.name": "Building the Island — Master",
+      "quests.QST_070.description": "Complete a total of 20 building levels since founding your island.",
+      "quests.QST_071.name": "New Life — First Steps",
+      "quests.QST_071.description": "Hatch and claim 1 dragon from an egg since founding your island.",
+      "quests.QST_072.name": "New Life — Getting Started",
+      "quests.QST_072.description": "Hatch and claim a total of 2 dragons from eggs since founding your island.",
+      "quests.QST_073.name": "New Life — Finding Your Feet",
+      "quests.QST_073.description": "Hatch and claim a total of 3 dragons from eggs since founding your island.",
+      "quests.QST_074.name": "New Life — Stockpiling",
+      "quests.QST_074.description": "Hatch and claim a total of 4 dragons from eggs since founding your island.",
+      "quests.QST_075.name": "New Life — Expansion",
+      "quests.QST_075.description": "Hatch and claim a total of 5 dragons from eggs since founding your island.",
+      "quests.QST_076.name": "New Life — Diligence",
+      "quests.QST_076.description": "Hatch and claim a total of 6 dragons from eggs since founding your island.",
+      "quests.QST_077.name": "New Life — Proficiency",
+      "quests.QST_077.description": "Hatch and claim a total of 7 dragons from eggs since founding your island.",
+      "quests.QST_078.name": "New Life — Perseverance",
+      "quests.QST_078.description": "Hatch and claim a total of 8 dragons from eggs since founding your island.",
+      "quests.QST_079.name": "New Life — Expert",
+      "quests.QST_079.description": "Hatch and claim a total of 9 dragons from eggs since founding your island.",
+      "quests.QST_080.name": "New Life — Master",
+      "quests.QST_080.description": "Hatch and claim a total of 10 dragons from eggs since founding your island.",
+      "quests.QST_081.name": "Island Defender — First Steps",
+      "quests.QST_081.description": "Earn first-clear victories in 2 PvE stages since founding your island.",
+      "quests.QST_082.name": "Island Defender — Getting Started",
+      "quests.QST_082.description": "Earn first-clear victories in 4 PvE stages since founding your island.",
+      "quests.QST_083.name": "Island Defender — Finding Your Feet",
+      "quests.QST_083.description": "Earn first-clear victories in 6 PvE stages since founding your island.",
+      "quests.QST_084.name": "Island Defender — Stockpiling",
+      "quests.QST_084.description": "Earn first-clear victories in 8 PvE stages since founding your island.",
+      "quests.QST_085.name": "Island Defender — Expansion",
+      "quests.QST_085.description": "Earn first-clear victories in 10 PvE stages since founding your island.",
+      "quests.QST_086.name": "Island Defender — Diligence",
+      "quests.QST_086.description": "Earn first-clear victories in 12 PvE stages since founding your island.",
+      "quests.QST_087.name": "Island Defender — Proficiency",
+      "quests.QST_087.description": "Earn first-clear victories in 14 PvE stages since founding your island.",
+      "quests.QST_088.name": "Island Defender — Perseverance",
+      "quests.QST_088.description": "Earn first-clear victories in 16 PvE stages since founding your island.",
+      "quests.QST_089.name": "Island Defender — Expert",
+      "quests.QST_089.description": "Earn first-clear victories in 18 PvE stages since founding your island.",
+      "quests.QST_090.name": "Island Defender — Master",
+      "quests.QST_090.description": "Earn first-clear victories in 20 PvE stages since founding your island.",
+      "quests.QST_091.name": "Bloodlines — First Steps",
+      "quests.QST_091.description": "Complete breeding and receive a total of 1 egg since founding your island.",
+      "quests.QST_092.name": "Bloodlines — Getting Started",
+      "quests.QST_092.description": "Complete breeding and receive a total of 2 eggs since founding your island.",
+      "quests.QST_093.name": "Bloodlines — Finding Your Feet",
+      "quests.QST_093.description": "Complete breeding and receive a total of 3 eggs since founding your island.",
+      "quests.QST_094.name": "Bloodlines — Stockpiling",
+      "quests.QST_094.description": "Complete breeding and receive a total of 4 eggs since founding your island.",
+      "quests.QST_095.name": "Bloodlines — Expansion",
+      "quests.QST_095.description": "Complete breeding and receive a total of 5 eggs since founding your island.",
+      "quests.QST_096.name": "Bloodlines — Diligence",
+      "quests.QST_096.description": "Complete breeding and receive a total of 6 eggs since founding your island.",
+      "quests.QST_097.name": "Bloodlines — Proficiency",
+      "quests.QST_097.description": "Complete breeding and receive a total of 7 eggs since founding your island.",
+      "quests.QST_098.name": "Bloodlines — Perseverance",
+      "quests.QST_098.description": "Complete breeding and receive a total of 8 eggs since founding your island.",
+      "quests.QST_099.name": "Bloodlines — Expert",
+      "quests.QST_099.description": "Complete breeding and receive a total of 9 eggs since founding your island.",
+      "quests.QST_100.name": "Bloodlines — Master",
+      "quests.QST_100.description": "Complete breeding and receive a total of 10 eggs since founding your island.",
+      "items.ITM_001.name": "Skill Book",
+      "items.ITM_002.name": "1-Minute Speedup",
+      "items.ITM_003.name": "5-Minute Speedup",
+      "items.ITM_004.name": "15-Minute Speedup",
+      "items.ITM_005.name": "60-Minute Speedup",
+      "items.ITM_006.name": "Essence Fragment",
+      "items.ITM_007.name": "Evolution Essence",
+      "items.ITM_008.name": "Ancient Scale",
+      "items.ITM_009.name": "Reversion Stone",
+      "items.ITM_010.name": "Raw Ore",
+      "items.ITM_011.name": "Strong Fiber",
+      "items.ITM_012.name": "Soft Hide",
+      "items.ITM_013.name": "Thin Scale",
+      "items.ITM_014.name": "Attack Gem",
+      "items.ITM_015.name": "Defense Gem",
+      "items.ITM_016.name": "Vitality Gem",
+      "items.ITM_017.name": "Advanced Crafting Blueprint",
+      "items.ITM_018.name": "Crystal Dust",
+      "items.ITM_019.name": "Whetstone",
+      "items.ITM_020.name": "Island Badge",
+      "items.ITM_021.name": "Blazing Breath Scroll",
+      "items.ITM_022.name": "Hardened Scales Scroll",
+      "items.ITM_023.name": "Dread Roar Scroll",
+      "items.ITM_024.name": "Life Sap Scroll",
+      "items.ITM_025.name": "Retaliation Scroll",
+      "items.ITM_026.name": "Diligence Scroll",
+      "items.ITM_027.name": "Master Builder Scroll",
+      "items.ITM_028.name": "Broad Back Scroll",
+      "items.ITM_029.name": "Execution Bite Scroll",
+      "items.ITM_030.name": "Quick Pounce Scroll",
+      "items.ITM_031.name": "Tail Lash Scroll",
+      "items.ITM_032.name": "Rending Claw Scroll",
+      "items.ITM_033.name": "Horn Thrust Scroll",
+      "items.ITM_034.name": "Lunge Scroll",
+      "items.ITM_035.name": "Spiral Fang Scroll",
+      "items.ITM_036.name": "Crushing Strike Scroll",
+      "items.ITM_037.name": "Shockwave Scroll",
+      "items.ITM_038.name": "Earth Slam Scroll",
+      "items.ITM_039.name": "Wing Sweep Scroll",
+      "items.ITM_040.name": "Vortex Scroll",
+      "items.ITM_041.name": "Tail Sweep Scroll",
+      "items.ITM_042.name": "Claw Dance Scroll",
+      "items.ITM_043.name": "Emergency Ward Scroll",
+      "items.ITM_044.name": "Group Ward Scroll",
+      "items.ITM_045.name": "Hold the Line Scroll",
+      "items.ITM_046.name": "Champion's Guard Scroll",
+      "items.ITM_047.name": "Bulwark Scroll",
+      "items.ITM_048.name": "Bodyguard Scroll",
+      "items.ITM_049.name": "Mend Scroll",
+      "items.ITM_050.name": "Soothing Breath Scroll",
+      "items.ITM_051.name": "Second Wind Scroll",
+      "items.ITM_052.name": "Share Vitality Scroll",
+      "items.ITM_053.name": "Healing Touch Scroll",
+      "items.ITM_054.name": "Restoration Scroll",
+      "items.ITM_055.name": "Steady Stance Scroll",
+      "items.ITM_056.name": "Evasive Instinct Scroll",
+      "items.ITM_057.name": "Focus Scroll",
+      "items.ITM_058.name": "Keen Claws Scroll",
+      "items.ITM_059.name": "Quickened Rhythm Scroll",
+      "items.ITM_060.name": "Resolve Scroll",
+      "items.ITM_061.name": "Self Ward Scroll",
+      "items.ITM_062.name": "Endurance Scroll",
+      "items.ITM_063.name": "Swift Foraging Scroll",
+      "items.ITM_064.name": "Crystal Mining Scroll",
+      "items.ITM_065.name": "Timber Hauler Scroll",
+      "items.ITM_066.name": "Stone Gatherer Scroll",
+      "items.ITM_067.name": "Skilled Artisan Scroll",
+      "items.ITM_068.name": "Stone Hauler Scroll",
+      "items.ITM_069.name": "Goldsense Scroll",
+      "items.ITM_070.name": "Shortcut Scroll",
+      "items.ITM_071.name": "Warning Roar Scroll",
+      "items.ITM_072.name": "Repulse Scroll",
+      "items.ITM_073.name": "Hamstring Scroll",
+      "items.ITM_074.name": "Disruption Scroll",
+      "items.ITM_075.name": "Pressure Field Scroll",
+      "items.ITM_076.name": "Offbeat Scroll",
+      "items.ITM_077.name": "War Cry Scroll",
+      "items.ITM_078.name": "Shared Guard Scroll",
+      "items.ITM_079.name": "Inspire Scroll",
+      "items.ITM_080.name": "United Defense Scroll",
+      "items.ITM_081.name": "Ancient Woodland Seal",
+      "items.ITM_082.name": "Ancient Winged Seal",
+      "items.ITM_083.name": "Ancient Stone Seal",
+      "items.ITM_084.name": "Ancient Serpent Seal",
+      "items.ITM_085.name": "Ancient Sky Seal",
+      "items.ITM_086.name": "Ancient Sea Seal",
+      "items.ITM_087.name": "Growth Catalyst",
+      "items.ITM_088.name": "Enhancement Stone"
+    }
+  }
+}
