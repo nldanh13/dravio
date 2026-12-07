@@ -31,7 +31,7 @@ Nhà chính cần tài nguyên, công trình tiên quyết và thợ rảnh; kh�
 | Hủy sau bắt đầu | Hoàn 50%, không phụ thuộc tiến độ |
 | Hoàn thành nâng cấp | Áp cấp mới, chuyển hiệu quả sang cấp mới |
 
-Có tăng tốc bằng vật phẩm/kim cương và hoàn thành miễn phí khi thời gian còn lại đạt ngưỡng theo cấp nhà chính. Giá, số phút, quy tắc làm tròn hoàn 50% chưa chốt. Tạm dừng không phải hủy; khi hủy nâng cấp giữ công trình cấp cũ, mất tiến trình nâng.
+P1 có tăng tốc bằng vật phẩm hợp lệ và hoàn thành miễn phí theo ngưỡng HQ trong builder_rules; xong ngay bằng kim cương chỉ thử nghiệm DIR11, hiện OFF. Hủy job đang chạy hoàn floor 50% chi phí gốc đã trả, job chưa chạy giải phóng khoản đặt trước theo builder_rules. Tạm dừng không phải hủy; khi hủy nâng cấp giữ công trình cấp cũ, mất tiến trình nâng.
 
 ## 4. Chuyên môn và hàng chờ (D04.31–39)
 Chuyên môn công trình có nhánh, nguyên tố chức năng và nghiên cứu. Đổi chuyên môn cần tài nguyên và thời gian; hiệu quả cũ vẫn hoạt động đầy đủ đến lúc hoàn thành. Không mặc định việc đổi chuyên môn của nhà chính làm thay đổi thuộc tính vì ngoại hình nhà chính chỉ thẩm mỹ.
@@ -91,7 +91,7 @@ Kiểm thử: 5 thợ có thể cùng một dự án; thợ tăng tốc theo bi�
 |D04.25|E|Nâng công trình thường cần tài nguyên/nhà chính/thợ; loại đặc biệt có tiên quyết riêng.|
 |D04.26|B|Công trình hoạt động đầy đủ ở cấp cũ trong lúc nâng.|
 |D04.27|B|Hủy xây/nâng hoàn 50%, giữ cấp cũ; tạm dừng giữ tiến trình.|
-|D04.28|Tùy chỉnh|Tăng tốc bằng vật phẩm bất kỳ lúc nào; kim cương chỉ xong ngay khi còn ≤ 48 giờ; ngưỡng hoàn thành miễn phí. Định hướng 2026-12-06 (DIR.11), thay E.|
+|D04.28|P1 freeze|Tăng tốc vật phẩm đủ điều kiện và hoàn thành miễn phí theo builder_rules. Xong ngay bằng kim cương yêu cầu DIR11, false trong release_candidate, nên chưa triển khai. Giới hạn 48h chỉ experiment_round2, không tự quote.|
 |D04.29|E|Ngưỡng miễn phí tăng theo cấp nhà chính.|
 |D04.30|A|Không phá hủy công trình chức năng; cất tạm để bố trí, ngoại lệ đường/trang trí.|
 |D04.31|E|Chuyên môn hóa phân nhánh/nguyên tố chức năng/nghiên cứu.|

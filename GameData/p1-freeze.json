@@ -1,0 +1,330 @@
+{
+  "schema_version": "1.0.0",
+  "id": "P1_FREEZE_V1",
+  "status": "scope_and_source_lock_not_production",
+  "profile": "release_candidate",
+  "baseline_commit": "11f52f3f789e564e3657da925e97e5788728b3c6",
+  "source_pins": [
+    {
+      "path": "AGENTS.md",
+      "git_blob_sha": "a66095ed96487dfef910f30fdac2876b58f3136f"
+    },
+    {
+      "path": "Docs/CURRENT-HISTORY-2026-12-07.md",
+      "git_blob_sha": "c1fc613457e8b75322368249ed1093abc007b63b"
+    },
+    {
+      "path": "Docs/CURRENT.md",
+      "git_blob_sha": "dabf55bd4a49459966471927c2b6ab1db7dd2a26"
+    },
+    {
+      "path": "Docs/GBD-1.0/README.md",
+      "git_blob_sha": "5f0e4c212c7799bc17bef3810466958176c49b81"
+    },
+    {
+      "path": "Docs/GCD-1.0/CONSISTENCY-1.3.md",
+      "git_blob_sha": "3c1fb75d220eff3cdc0a39d713479d60914426e2"
+    },
+    {
+      "path": "Docs/GDD-2.0/00-Product/DIR-2026-12-06-Direction.md",
+      "git_blob_sha": "529e560ef7c8fd5d1ec513c5e3253a9db3e922b1"
+    },
+    {
+      "path": "Docs/GDD-2.0/00-Product/DRAVIO-READINESS-V3.md",
+      "git_blob_sha": "9d6efb291f1097c85d8ea872120f96ff1125a75c"
+    },
+    {
+      "path": "Docs/GDD-2.0/00-Product/FEASIBILITY-V1.md",
+      "git_blob_sha": "91e65cbfb317550dd8f36b2618e8c56d835f5b76"
+    },
+    {
+      "path": "Docs/GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md",
+      "git_blob_sha": "49d6f17b358fff440d71ad7fe86947e1548bd73d"
+    },
+    {
+      "path": "Docs/GDD-2.0/00-Product/INTERNATIONAL-ROSTER-RECONNECT-V1.md",
+      "git_blob_sha": "d4f66e9350f8af23645554c607a1fd68d6afbef1"
+    },
+    {
+      "path": "Docs/GDD-2.0/00-Product/P1-CLOSURE-V1.md",
+      "git_blob_sha": "261b74d18a5392b420a8ad5d1879e72da96326ea"
+    },
+    {
+      "path": "Docs/GDD-2.0/00-Product/QUALITY-GATE-V2.md",
+      "git_blob_sha": "793d19d6e6fe91a28c1d35cf40bd7667e6b4a870"
+    },
+    {
+      "path": "Docs/GDD-2.0/00-Product/SYSTEM-REVIEW-V2.md",
+      "git_blob_sha": "33e1b0f3de61fd6002d576129098b09dea6b11cb"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D01-Account-Detail.md",
+      "git_blob_sha": "52092be664c636c5668064f8562dfb9d1a59bf6e"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D01-Account.md",
+      "git_blob_sha": "99ab934a75d07231af2d3ab5f5a9f3064b6f9056"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D02-Tutorial-Detail.md",
+      "git_blob_sha": "a5cfa26d0bb398e8c2fc27f5671ba32ef1e74424"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D02-Tutorial.md",
+      "git_blob_sha": "212c41055f86df922573493ae4099dfdca355841"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D03-Island-Detail.md",
+      "git_blob_sha": "5428a5b16009072b9cda73fcf6cf63b5ef99f8d2"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D03-Island.md",
+      "git_blob_sha": "64afa04b3a86616fcbae28889ebb06c5277d10f6"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D04-Buildings-Detail.md",
+      "git_blob_sha": "5c844ed745d7e6f446052f73c9557be095d4b079"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D04-Buildings.md",
+      "git_blob_sha": "6ab6c23fa83377e31f38f9386b3a10dd05801960"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md",
+      "git_blob_sha": "9b6d8ecb6f73241139d05f8c6717f8ef236835e2"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D05-Dragons-Detail.md",
+      "git_blob_sha": "685a6ec3070fd57fd610d1cabb568a1305bccd84"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D05-Dragons.md",
+      "git_blob_sha": "ae1aea9ba2aaecd6875279bab1d2ff8e1a8f3f1a"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D06-Biology-Detail.md",
+      "git_blob_sha": "e3be2d24f00fcac754e1916d0a80624a667d9845"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D06-Biology.md",
+      "git_blob_sha": "c1b66bc2950bf7234e18d3aa5f52a0425b911733"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D07-Genetics-Detail.md",
+      "git_blob_sha": "0fb5fc069a7448837b37a826ad87aae834197f4e"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D07-Genetics.md",
+      "git_blob_sha": "b2db5367f0310b7400430f3ee45886e4fb7c42c9"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D08-Evolution-Detail.md",
+      "git_blob_sha": "ce38f534efdfabe3c390f1520ca78a43da8a5f0a"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D08-Evolution.md",
+      "git_blob_sha": "464febe51bd93ecd9aa72a2d8803b6b66c8e193f"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D09-Elements-Detail.md",
+      "git_blob_sha": "9c6d327cadfd4d5c33154f9ed007e0cf10593d40"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D09-Elements.md",
+      "git_blob_sha": "072c7ea29a817862b1ff8a08fcee28d52949ad61"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D10-Skills-Detail.md",
+      "git_blob_sha": "b153d994a2f1d472e92bc97744f292d0370a0c3f"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D10-Skills.md",
+      "git_blob_sha": "0846a607b60c1f697b87aee99584a8ee9607fc3d"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D11-Economy-Detail.md",
+      "git_blob_sha": "464f8d450479cdb7111050f7ff31874a12959d1e"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D11-Economy.md",
+      "git_blob_sha": "d03e5659248c1de0096470620e2cd292403f68e1"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D12-Research-Detail.md",
+      "git_blob_sha": "8b64ef4d74c961a04576764768c9dd01ad9b535d"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D12-Research.md",
+      "git_blob_sha": "9e805db1a8cd2e737fa10d8409d63cb4f91122f0"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D13-Combat-Detail.md",
+      "git_blob_sha": "a6c7974f2e202a00025803b322ebd1a8e2960274"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D13-Combat.md",
+      "git_blob_sha": "af54d2d29a8d08a188d9e820a2aefe733c632c6d"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D14-Defense.md",
+      "git_blob_sha": "cc0ac35be50070ea1395ed14d0cb76ae87f1e20f"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D15-WorldMap.md",
+      "git_blob_sha": "b8908278541df7152d40efb9682f374398e3cf26"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D16-Alliance.md",
+      "git_blob_sha": "5deea8f32dda20eed2bf7a8969c586fcaa61bc57"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D17-Trade.md",
+      "git_blob_sha": "e2b29630b1b00f4602962dc3847850b4667da492"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D18-IslandSkin.md",
+      "git_blob_sha": "461a825c2ead757ebeb57139128fa87dda57d909"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D19-Items.md",
+      "git_blob_sha": "e4ecff88536107bca4b55612d84bb3fb4d67fabe"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D20-Progression-Detail.md",
+      "git_blob_sha": "50d7d6f9320459ec1e6748db3910fbec5bbb53dd"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D20-Progression.md",
+      "git_blob_sha": "6f9f97f6edde904f5b1332e0232b4c0dd8809d96"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/D24-Balance.md",
+      "git_blob_sha": "32cf6890edf9b8c2943067658b547d45adb83fea"
+    },
+    {
+      "path": "Docs/GDD-2.0/01-Gameplay/IMP-2026-12-05-Improvements.md",
+      "git_blob_sha": "477d3d837074dccf66f5ae4f2428e595d2c8079c"
+    },
+    {
+      "path": "Docs/GDD-2.0/02-World-Art-Audio/D22-Audio.md",
+      "git_blob_sha": "c238dd347f6e32932b7aa6a2ba4860803bc95b18"
+    },
+    {
+      "path": "Docs/GDD-2.0/03-Tech/D21-Interface-Detail.md",
+      "git_blob_sha": "51d67972c2bfef3ae4caad6a56bfa0f854052c9c"
+    },
+    {
+      "path": "Docs/GDD-2.0/03-Tech/D21-Interface.md",
+      "git_blob_sha": "1d080bb4f88d5f3bc7b6e789a6224bfd890b3398"
+    },
+    {
+      "path": "Docs/GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md",
+      "git_blob_sha": "c140af248f9f28657cc76ce152ea1bcb2c5f22bd"
+    },
+    {
+      "path": "Docs/GDD-2.0/03-Tech/D23-Server-Detail.md",
+      "git_blob_sha": "7788f87113447f3a126a7c1476f7b34366bcc51e"
+    },
+    {
+      "path": "Docs/GDD-2.0/03-Tech/D23-Server.md",
+      "git_blob_sha": "624d032f6f97467d7eace724a68e8f5202558b48"
+    },
+    {
+      "path": "Docs/GDD-2.0/03-Tech/P1-WIRE-V4-RESOLUTION.md",
+      "git_blob_sha": "7715c4256320191f9aaaae5113029c38c4c5a16f"
+    },
+    {
+      "path": "Docs/GDD-2.0/04-Business-LiveOps/DRAVIO-LEAGUE-V1.md",
+      "git_blob_sha": "9d51bc7ffe8b3f3f66da142bbf1c1c009868680a"
+    },
+    {
+      "path": "Docs/GDD-2.0/04-Business-LiveOps/LEGAL_COMPLIANCE.md",
+      "git_blob_sha": "a3d88b9bf050debaba94486b724fff5f5569e97d"
+    },
+    {
+      "path": "Docs/GDD-2.0/04-Business-LiveOps/LIVEOPS.md",
+      "git_blob_sha": "d58071c75ae1d964e944a0ae12f45e9e9b0f4e57"
+    },
+    {
+      "path": "Docs/GDD-2.0/04-Business-LiveOps/LOCALIZATION-MULTILINGUAL.md",
+      "git_blob_sha": "9f900c5339c1adc99635df1fedb5b2de90b70541"
+    },
+    {
+      "path": "Docs/GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md",
+      "git_blob_sha": "1094d25ab22ae0061b3528aa1c3fe0327cabd8d7"
+    },
+    {
+      "path": "Docs/GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md",
+      "git_blob_sha": "5cc85c39e9dca8f709d7d3f2b83d8794addefed0"
+    },
+    {
+      "path": "Docs/GDD-2.0/06-UX-UI/README.md",
+      "git_blob_sha": "771904448d49fec533dd73085036da42c4b7b7c1"
+    },
+    {
+      "path": "Docs/GDD-2.0/06-UX-UI/SHOWCASE-P1.md",
+      "git_blob_sha": "eaf9fcbb7fd6be6dfdbcb2efba72ae4d8f5a5517"
+    },
+    {
+      "path": "Docs/GDD-2.0/06-UX-UI/handoff/H02-Data-Model.md",
+      "git_blob_sha": "d6e6cce5108ae96d10e37dff3d2c5e34f65d4afa"
+    },
+    {
+      "path": "Docs/GDD-2.0/06-UX-UI/handoff/H08-Cross-Cutting.md",
+      "git_blob_sha": "9378ba96bcf0352ea01045ca2174faa2b487dd78"
+    },
+    {
+      "path": "Docs/GDD-2.0/07-Animation/README.md",
+      "git_blob_sha": "75478d250ddc8a851f4ea8ae3f1cbc4d8f70c5f3"
+    },
+    {
+      "path": "Docs/GDD-2.0/08-Chat/README.md",
+      "git_blob_sha": "997b2fccf92eb09da549f5d97dab055bca343e4b"
+    },
+    {
+      "path": "Docs/GDD-2.0/CHANGELOG.md",
+      "git_blob_sha": "898d7e525ee8caf17e2ae68fe37a9630851ef4f3"
+    },
+    {
+      "path": "Docs/GSD-1.0/README.md",
+      "git_blob_sha": "091951ae07698bb810e6b72398a6c8a4ccc0eac0"
+    },
+    {
+      "path": "GameData/design/dravio-league-v1.json",
+      "git_blob_sha": "c98a73cce4644f5fa599520446ee80c5e318dd86"
+    },
+    {
+      "path": "GameData/design/p1-wire-v4.schema.json",
+      "git_blob_sha": "edb6ceedd1937cb51af60a24ea12b722e826eb49"
+    },
+    {
+      "path": "GameData/implementation-profile.json",
+      "git_blob_sha": "8dc09f025cc06f27ac8dfc079669e80326c76bfe"
+    },
+    {
+      "path": "GameData/localization/core-vi-en-v1.json",
+      "git_blob_sha": "ac9e6bcfca49f3b088f39c1c45f6ea0c8ac2ef7d"
+    },
+    {
+      "path": "GameData/localization/gated-story-vi-en-v1.json",
+      "git_blob_sha": "a373a1ccd6e160fe9261b2399eb49be8b5ec2640"
+    },
+    {
+      "path": "GameData/localization/p1-item-details-vi-en-v3.json",
+      "git_blob_sha": "4aaabda343444ea399c3c0fa09faac94abfe809b"
+    },
+    {
+      "path": "GameData/localization/p1-player-facing-vi-en-v2.json",
+      "git_blob_sha": "322439d8c734ed23a20436d46af33f1a7b0ddd7f"
+    },
+    {
+      "path": "GameData/project-core-localization.mjs",
+      "git_blob_sha": "0ae617956bc45f2f817e02b762a8b7326491f401"
+    },
+    {
+      "path": "GameData/project-p1-localization.mjs",
+      "git_blob_sha": "682ffa31920ac90372e1201148ae105213422fa3"
+    }
+  ],
+  "notes": "Integrity lock only. CURRENT defines scope and precedence; implementation-profile defines catalog roles/flags/pins. Candidate and historical sources remain non-authoritative even if pinned. Change only with reviewed source/decision/test in same PR."
+}

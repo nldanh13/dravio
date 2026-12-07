@@ -28,6 +28,9 @@
 - Cấp tối đa của mọi công trình không vượt cấp nhà chính (D04.10).
 
 ### 1.1 Chi phí nâng cấp (D24.11)
+**P1:** một cấp một bậc. Đọc `building_levels` và `hq_levels` qua resolver (release aliases); không tính lại giá từ bảng dưới.
+
+#### DIR09 — bảng thử nghiệm mỗi bậc (không áp dụng P1)
 **DIR.09:** từ cấp 2, mỗi cấp gồm **2 bậc**; bậc đầu cho nửa mức tăng của cấp, bậc sau hoàn tất cấp. Mỗi bậc: `giá = 0,55 × giá cấp 1 × 1,32^(L−1)`; `thời gian = max(thời gian cấp 1 × 1,25^(L−1), 8% thời gian nâng nhà chính ở cấp L)`. Bảng dưới là giá và thời gian **mỗi bậc**. Chỉnh tay ở mốc, không áp máy móc cho tân thủ. Tổ rồng cấp 1 có sẵn; giá gốc dùng để nâng: 150 vàng, 150 thức ăn, 2 phút (đề xuất). Công trình tinh thể và kho tinh thể thêm tinh thể bằng 2% giá vàng từ cấp 2.
 
 | Cấp đích | Nông trại: vàng | Học viện: vàng / gỗ / đá | Tổ rồng: vàng / thức ăn | Công trình tinh thể: vàng / đá | Thời gian mỗi bậc (cấp 1 = 2 phút) | (cấp 1 = 5 phút) |
@@ -90,11 +93,12 @@ Hiệu suất biên mỗi thợ thêm: 100/65/45/30/20% so với thợ đầu (D
 
 Áp cho xây, nâng cấp và nghiên cứu (D12.05). Khi thời gian còn lại dưới ngưỡng, nút "Xong" miễn phí xuất hiện.
 
-### 3.2 Giá kim cương để xong ngay
+### 3.2 Giá kim cương để xong ngay — thử nghiệm DIR11 (OFF trong P1)
+**P1:** builder_rules.diamond_finish_requires_profile_flag=DIR11, hiện false. Không triển khai action xong ngay bằng kim cương, kể cả trong 48h; chỉ dùng free finish/vật phẩm theo gate. Bảng bên dưới chỉ nghiên cứu, không quote hoặc ngoại suy.
 | Thời gian còn lại | 1 phút | 15 phút | 1 giờ | 3 giờ | 8 giờ | 24 giờ | 48 giờ |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Kim cương | 1 | 8 | 20 | 45 | 90 | 200 | 340 |
-Giữa các mốc thì nội suy tuyến tính, làm tròn lên. **DIR.11:** chỉ dùng kim cương để xong ngay khi thời gian còn lại ≤ 48 giờ, nên giá tối đa mỗi lần là 340 kim cương; còn dài hơn thì nút hiện "Xong ngay khi còn 48 giờ" và người chơi chờ hoặc dùng vật phẩm tăng tốc. Mỗi lần dùng kim cương có hộp xác nhận nếu giá ≥ 50.
+**Ứng viên thử nghiệm, chưa chốt nội suy:** giữa các mốc đề xuất nội suy tuyến tính, làm tròn lên. **DIR.11:** chỉ dùng kim cương để xong ngay khi thời gian còn lại ≤ 48 giờ, nên giá tối đa mỗi lần là 340 kim cương; còn dài hơn thì nút hiện "Xong ngay khi còn 48 giờ" và người chơi chờ hoặc dùng vật phẩm tăng tốc. Mỗi lần dùng kim cương có hộp xác nhận nếu giá ≥ 50.
 
 ### 3.3 Vật phẩm tăng tốc (dùng chung với nghiên cứu, D12.40)
 | Vật phẩm | Giảm | Nguồn chính |
