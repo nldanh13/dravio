@@ -69,11 +69,30 @@ for(const [table,rows] of Object.entries(storyPack.keys)){
 assert.equal(Object.keys(storyPack.keys.story_chapters).length,5);assert.equal(Object.keys(storyPack.keys.story_quests).length,25);
 for(const l of ['vi','en'])assert.deepEqual(Object.keys(storyPack.locales[l]).sort(),[...storySeen].sort(),'Gated story localization coverage');
 
-const summary={records:Object.values(index).reduce((a,x)=>a+x.length,0),keys:Object.keys(locale.en).length,additional_records:Object.values(spec.keys).reduce((a,x)=>a+Object.keys(x).length,0),additional_keys:seen.size,item_detail_records:details.length,gated_story_records:30,gated_story_keys:storySeen.size,status:'draft_native_lqa_required',production_allowed:false};
+// UI copy and all catalog error translations share the same atomic bundle. Copy does not grant feature access.
+const ui=JSON.parse(readFileSync(new URL('./localization/ui-copy-and-errors-vi-en-v1.json',import.meta.url),'utf8'));
+assert.equal(ui.production_allowed,false);
+const errPin=manifest.catalogs.find(x=>x.path===manifest.lookup.error_catalog);
+assert.equal(ui.source_blob_shas.error_catalog,errPin.git_blob_sha);
+const err=loadCatalog('error_catalog',{role:'contract'}).data;
+assert.equal(ui.error_messages.length,err.length);
+const uiSeen=new Set();
+const addUI=(k,vi,en)=>{assert.ok(typeof k==='string'&&k&&!Object.hasOwn(locale.vi,k)&&!uiSeen.has(k),'UI duplicate '+k);for(const s of [vi,en])assert.ok(typeof s==='string'&&s.trim(),'UI missing copy '+k);const params=s=>[...s.matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map(m=>m[1]).sort();assert.deepEqual(params(vi),params(en),'UI placeholder parity '+k);uiSeen.add(k);locale.vi[k]=vi;locale.en[k]=en;};
+index.error_catalog=err.map(x=>{
+ const a=ui.error_messages.find(y=>y.id===x.id);assert.ok(a,'Missing error '+x.id);
+ for(const field of ['message_key','message_vi','message_en','recovery','parameter_keys'])assert.deepEqual(a[field],x[field],'Error source drift '+x.id+' '+field);
+ assert.equal(a.cta_key,'error.'+x.id+'.cta');
+ addUI(a.message_key,a.message_vi,a.message_en);addUI(a.cta_key,a.cta_vi,a.cta_en);
+ return {id:x.id,message_key:a.message_key,cta_key:a.cta_key};
+});
+index.ui_copy=Object.values(ui.common_ui).flat().filter(x=>x.feature!=='P2').map(x=>{addUI(x.key,x.vi,x.en);return {id:x.key,text_key:x.key};});
+const gatedUI=Object.values(ui.common_ui).flat().filter(x=>x.feature==='P2');assert(gatedUI.every(x=>x.enabled_in_p1===false&&!Object.hasOwn(locale.vi,x.key)));
+
+const summary={ui_copy_records:index.ui_copy.length,error_records:index.error_catalog.length,ui_error_keys:uiSeen.size,gated_ui_keys:gatedUI.length,records:Object.values(index).reduce((a,x)=>a+x.length,0),keys:Object.keys(locale.en).length,additional_records:Object.values(spec.keys).reduce((a,x)=>a+Object.keys(x).length,0),additional_keys:seen.size,item_detail_records:details.length,gated_story_records:30,gated_story_keys:storySeen.size,status:'draft_native_lqa_required',production_allowed:false};
 assert.deepEqual(Object.keys(locale.en).sort(),Object.keys(locale.vi).sort());
 const pack=process.argv[2];
 if(!['keys','en','vi','check'].includes(pack)||process.argv.length!==3)throw Error('Use node GameData/project-p1-localization.mjs keys|en|vi|check');
 const data=pack==='keys'?index:pack==='check'?summary:locale[pack];
-const bundle_id=createHash('sha256').update(JSON.stringify({schema:3,index,locale})).digest('hex');
-const version=createHash('sha256').update(JSON.stringify({schema:3,pack,bundle_id,data})).digest('hex');
-console.log(JSON.stringify({schema:3,pack,bundle_id,version,data}));
+const bundle_id=createHash('sha256').update(JSON.stringify({schema:4,index,locale})).digest('hex');
+const version=createHash('sha256').update(JSON.stringify({schema:4,pack,bundle_id,data})).digest('hex');
+console.log(JSON.stringify({schema:4,pack,bundle_id,version,data}));

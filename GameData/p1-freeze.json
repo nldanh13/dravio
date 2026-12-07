@@ -258,20 +258,20 @@
       "git_blob_sha": "5cc85c39e9dca8f709d7d3f2b83d8794addefed0"
     },
     {
-      "path": "Docs/GDD-2.0/06-UX-UI/README.md",
-      "git_blob_sha": "771904448d49fec533dd73085036da42c4b7b7c1"
-    },
-    {
-      "path": "Docs/GDD-2.0/06-UX-UI/SHOWCASE-P1.md",
-      "git_blob_sha": "eaf9fcbb7fd6be6dfdbcb2efba72ae4d8f5a5517"
-    },
-    {
       "path": "Docs/GDD-2.0/06-UX-UI/handoff/H02-Data-Model.md",
       "git_blob_sha": "d6e6cce5108ae96d10e37dff3d2c5e34f65d4afa"
     },
     {
       "path": "Docs/GDD-2.0/06-UX-UI/handoff/H08-Cross-Cutting.md",
       "git_blob_sha": "9378ba96bcf0352ea01045ca2174faa2b487dd78"
+    },
+    {
+      "path": "Docs/GDD-2.0/06-UX-UI/README.md",
+      "git_blob_sha": "771904448d49fec533dd73085036da42c4b7b7c1"
+    },
+    {
+      "path": "Docs/GDD-2.0/06-UX-UI/SHOWCASE-P1.md",
+      "git_blob_sha": "eaf9fcbb7fd6be6dfdbcb2efba72ae4d8f5a5517"
     },
     {
       "path": "Docs/GDD-2.0/07-Animation/README.md",
@@ -318,12 +318,16 @@
       "git_blob_sha": "a84ffd1de944df651614355e0756933550853032"
     },
     {
+      "path": "GameData/localization/ui-copy-and-errors-vi-en-v1.json",
+      "git_blob_sha": "979983018d10601d00beb44cbf2cd3243000d2c5"
+    },
+    {
       "path": "GameData/project-core-localization.mjs",
       "git_blob_sha": "0ae617956bc45f2f817e02b762a8b7326491f401"
     },
     {
       "path": "GameData/project-p1-localization.mjs",
-      "git_blob_sha": "682ffa31920ac90372e1201148ae105213422fa3"
+      "git_blob_sha": "bef3aa8b6df4b5b07c507f77c0cd96e009a7449d"
     }
   ],
   "notes": "Integrity lock only. CURRENT defines scope and precedence; implementation-profile defines catalog roles/flags/pins. Candidate and historical sources remain non-authoritative even if pinned. Change only with reviewed source/decision/test in same PR."
