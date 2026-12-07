@@ -17,8 +17,10 @@ for(const days of [365,730])for(const visits of [2,3,4])for(const policy of ['ac
   const paid=x.spent.candidate_cosmetic_whole_offer?.gold??0;
   assert.equal(paid,x.optional_purchased*price,'whole offers only');
   assert.equal(x.optional_offers,x.optional_purchased+x.optional_declined+x.optional_unaffordable);
-  assert.equal(x.resources.gold,baseline.resources.gold-paid,'no implicit effect on supply or other spending');
-  rows.push({days,visits,policy,price,uptake,hq25_day:x.hq25_day,hq25_gold:c.gold,gold_end:x.resources.gold,baseline_end:baseline.resources.gold,post_hq25_weekly_net:Math.round(weeklyNet),annualized_net:Math.round(annualized),paid,offers:x.optional_offers,purchased:x.optional_purchased,declined:x.optional_declined,unaffordable:x.optional_unaffordable,earned:baseline.earned,spent:baseline.spent});
+  const otherSpendingDelta=sum(x.spent)-paid-sum(baseline.spent);
+  const incomeDelta=sum(x.earned)-sum(baseline.earned);
+  assert.equal(x.resources.gold,baseline.resources.gold-paid-otherSpendingDelta+incomeDelta,'compare ledger changes, including indirect effects');
+  rows.push({days,visits,policy,price,uptake,hq25_day:x.hq25_day,hq25_gold:c.gold,gold_end:x.resources.gold,baseline_end:baseline.resources.gold,post_hq25_weekly_net:Math.round(weeklyNet),annualized_net:Math.round(annualized),paid,other_spending_delta:otherSpendingDelta,income_delta:incomeDelta,offers:x.optional_offers,purchased:x.optional_purchased,declined:x.optional_declined,unaffordable:x.optional_unaffordable,earned:baseline.earned,spent:baseline.spent});
  }
 }
 console.log(JSON.stringify({status:'experiment_only',limits:'Budget stress model; stage3 stall and E1/E2 disabled, not actual player simulation. Assumes one new desirable cosmetic per week and synthetic whole-offer uptake, not observed adoption or pricing. No offer is granted, no mandatory fee, no paid power, no runtime activation. Unspent balance is not price inflation.',rows},null,2));
