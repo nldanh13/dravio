@@ -1,6 +1,6 @@
 # Dravio — CURRENT: P1 spec freeze 1.0
 
-**Điểm vào duy nhất cho lập trình/test P0–P1. Không phải phê duyệt production, Alpha hay cân bằng cuối.** Chốt phạm vi của profile release_candidate tại commit 11f52f3; không tạo luật mới hoặc bật nội dung đang tắt. Bản này thay toàn bộ chuỗi cập nhật CURRENT trước đây, không cộng dồn. [Lịch sử trước freeze](CURRENT-HISTORY-2026-12-07.md) chỉ dùng truy vết. [Manifest](../GameData/implementation-profile.json) là nguồn cấu hình duy nhất; [freeze lock](../GameData/p1-freeze.json) chỉ khóa blob, không chứa bảng giá/luật thứ hai.
+**Điểm vào duy nhất cho lập trình/test P0–P1. Không phải phê duyệt production, Alpha hay cân bằng cuối.** Chốt phạm vi của profile release_candidate từ commit 11f52f3; hiệu chỉnh số liệu boss và sản lượng vàng cuối game trong cùng PR freeze, không bật nội dung đang tắt. Bản này thay toàn bộ chuỗi cập nhật CURRENT trước đây, không cộng dồn. [Lịch sử trước freeze](CURRENT-HISTORY-2026-12-07.md) chỉ dùng truy vết. [Manifest](../GameData/implementation-profile.json) là nguồn cấu hình duy nhất; [freeze lock](../GameData/p1-freeze.json) chỉ khóa blob, không chứa bảng giá/luật thứ hai.
 
 ## 1. Đường đọc bắt buộc
 
@@ -22,7 +22,8 @@
 | DIR09 / D24.11 | 1 cấp = 1 bậc, `target_step=1`; `building_levels` alias release | 2 bậc, 8% window, bảng mỗi bậc chỉ experiment_round2 |
 | DIR10 / D24.12 | `hq_levels` alias release, giá cố định theo version, sàn HQ25 giữ nguyên | công thức giá theo thu nhập cửa sổ |
 | DIR11 / D04.28 | Vật phẩm tăng tốc theo eligibility, hoàn thành miễn phí theo `builder_rules`; **không triển khai xong ngay bằng kim cương** vì `diamond_finish_requires_profile_flag=DIR11` và false | không nội suy/ngoại suy giá hoặc tự dùng giới hạn 48h/340; đề xuất chỉ experiment |
-| DIR12 / D13 | 20 màn PvE gốc, cap thưởng theo catalog | Tháp Thử thách vô hạn và thưởng riêng |
+| DIR12 / D13 | 20 màn PvE gốc, cap thưởng theo catalog; HP/ATK 004/008/016/020 hiệu chỉnh trong enemies, giữ 012 | Tháp Thử thách vô hạn và thưởng riêng |
+| Gold / D24.08 | Mỏ vàng Lv1–17 giữ nguyên; Lv18–25 tăng 4%/cấp từ rate Lv17, capacity theo buffer hiện hành; dùng building_levels alias release | Không trừ vàng đã sở hữu, thuế, phí bắt buộc, gold cap hoặc sink thử nghiệm |
 | GCD1.6–1.7 | Chỉ nguồn/sink D11, catalog đã pin | tournament/landmark/archive/phí skill/trị thương/exertion, dịch vụ chống lạm phát |
 | GCD1.8–1.9 / gear | Chi phí cường hóa theo thời đại của `equipment_rules`, vàng base × era; đá và pity theo catalog. 11 recipe P1, kiểm gate cả input/output | rarity-only quote, phí ghép mới, quote 1.9, nguồn/thưởng tuần thử nghiệm, research P2 |
 | GCD1.10 | Không shop/IAP live; 41 SKU chỉ thử nghiệm | SKU, gói, tiền thật, paid diamond |
@@ -38,7 +39,7 @@
 | UX / camera | Rồng 3D, camera 2.5D cố định; DRAGON_DISCLOSURE_V1 simple 3 nhóm, detail 5 tab sau tutorial; max2 tips/phiên, không tự chi/equip/giấu điều kiện | target và LQA chưa nghiệm thu; SHOWCASE_V1 own local image 2 actions, runtime off, không upload/reward |
 | Online / region | Server authoritative, tiến trình theo timestamp, không offline new mutation; reconnect giữ exact request đã gửi, sync trước resume, không silent takeover | V4 wire và mobile model là ứng viên; no live region/latency claim |
 
-Các trạng thái trên cố định **phạm vi P1**, không tuyên bố đã chốt toàn bộ 1.150 quyết định, hoặc API đủ thực thi. Không thay catalog, pin, flags, giá, HQ, cap, quyền tài sản hay triển khai runtime.
+Các trạng thái trên cố định **phạm vi P1**, không tuyên bố đã chốt toàn bộ 1.150 quyết định, hoặc API đủ thực thi. Chỉ sửa hai catalog số liệu nêu trên và cập nhật pin; giữ flags, giá, HQ, cap, quyền tài sản và không triển khai runtime.
 
 ## 4. Chọn nhóm công việc và đúng nguồn
 
@@ -105,7 +106,7 @@ Không có lựa chọn giá/cơ chế treo cho 4 DIR, 5 vòng GCD, trị thươ
 |---|---|---|
 | P1 API | [Wire V4](GDD-2.0/03-Tech/P1-WIRE-V4-RESOLUTION.md), [schema](../GameData/design/p1-wire-v4.schema.json): 34 shape + 4 candidate, không phải DTO authority; P0 session/preview/template gaps | review semantics, catalog action/error, generated DTO, raw JSON, auth, integration; block action thiếu |
 | Locale/reconnect | [International](GDD-2.0/00-Product/INTERNATIONAL-ROSTER-RECONNECT-V1.md), projection 592 rows/962 keys mỗi locale, shared bundle_id; 140 story keys gated riêng | native LQA, inventory màn thực, Android/device, auth/retry |
-| Economy/asset/quality | [Closure ledger](GDD-2.0/00-Product/P1-CLOSURE-V1.md), [READINESS V3](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md), [QUALITY V2](GDD-2.0/00-Product/QUALITY-GATE-V2.md), [SYSTEM REVIEW V2](GDD-2.0/00-Product/SYSTEM-REVIEW-V2.md), [SCHEMA V2](GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md) | reachable PvE, economy/jobs, art/license/LOD, E1, retention, replay, region, privacy/legal, integration; không hạ tiêu chí |
+| Economy/asset/quality | [Closure ledger](GDD-2.0/00-Product/P1-CLOSURE-V1.md), [READINESS V3](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md), [QUALITY V2](GDD-2.0/00-Product/QUALITY-GATE-V2.md), [SYSTEM REVIEW V2](GDD-2.0/00-Product/SYSTEM-REVIEW-V2.md), [SCHEMA V2](GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md) | reachable full-engine PvE, economy/jobs (hiệu chỉnh số liệu offline chưa đủ), art/license/LOD, E1, retention, replay, region, privacy/legal, integration; không hạ tiêu chí |
 | P2 | D12/D15, research 52 node/110 cấp, map HQ3 không bench, per UID stock; 47 mapped/5 blocked effects | typed effects và isolation, user phase approval |
 | P3/P4 | D14/D16–18, [league](GDD-2.0/04-Business-LiveOps/DRAVIO-LEAGUE-V1.md), [Chat](GDD-2.0/08-Chat/README.md), seasonal/market/social proposals | separate gates, no cross UID through P2, no production |
 | Historical | [DIR](GDD-2.0/00-Product/DIR-2026-12-06-Direction.md), [CA](GCD-1.0/CONSISTENCY-1.3.md), [IMP](GDD-2.0/01-Gameplay/IMP-2026-12-05-Improvements.md), [CHANGELOG](GDD-2.0/CHANGELOG.md), [GBD](GBD-1.0/README.md) | trace only; no import |

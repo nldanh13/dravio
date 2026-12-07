@@ -13,7 +13,7 @@
 | Đá | 80 | 640 | 1.000 |
 | Tinh thể | 5 (khi mở) | 40 | 100 |
 | Kim cương | 0 | — | toàn bộ |
-Công thức rate nền cấp L = floor(rate1 × 1,18^(L−1)); base protection cấp H = floor(base1 × 1,25^(H−1)); kho thêm floor(base1 × 1,35^(warehouseLv−1)) cho từng loại phù hợp; tech bảo vệ theo stat cap. Số dư có thể vượt. Nhà sản xuất thứ hai đúng D11.25. Chi phí xây/nâng base riêng từng loại, tinh thể mở khi nhà chính 10 (đề xuất). Tân thủ farm miễn phí/tức thời D02 ưu tiên. Bảng giá mẫu công trình Lv1: farm 200 vàng (tân thủ 0); mỏ vàng 100 gỗ + 100 đá; xưởng gỗ 150 vàng; mỏ đá 180 vàng + 50 gỗ; kho cơ bản 200 gỗ + 150 đá; Học viện 400 vàng + 300 gỗ + 200 đá. Công thức tăng trưởng cần chạy mô phỏng ngân sách, không áp chi phí mẫu để khóa tân thủ.
+Công thức rate nền cấp L = floor(rate1 × 1,18^(L−1)); riêng mỏ vàng BLD_007 trong release_candidate từ L18 đến L25 dùng floor(1695 × 1,04^(L−17)), giữ Lv1–17. Capacity = floor(rate × buffer_hours) cho các dòng mỏ vàng hiệu chỉnh; không đổi thời gian, giá, số mỏ hay buffer_hours. Tất cả số thực thi lấy từ building_levels alias release. Experiment round2 và các bảng tham chiếu kinh tế lịch sử giữ đường cong cũ, không import vào P1. base protection cấp H = floor(base1 × 1,25^(H−1)); kho thêm floor(base1 × 1,35^(warehouseLv−1)) cho từng loại phù hợp; tech bảo vệ theo stat cap. Số dư có thể vượt. Nhà sản xuất thứ hai đúng D11.25. Chi phí xây/nâng base riêng từng loại, tinh thể mở khi nhà chính 10 (đề xuất). Tân thủ farm miễn phí/tức thời D02 ưu tiên. Bảng giá mẫu công trình Lv1: farm 200 vàng (tân thủ 0); mỏ vàng 100 gỗ + 100 đá; xưởng gỗ 150 vàng; mỏ đá 180 vàng + 50 gỗ; kho cơ bản 200 gỗ + 150 đá; Học viện 400 vàng + 300 gỗ + 200 đá. Công thức tăng trưởng cần chạy mô phỏng ngân sách, không áp chi phí mẫu để khóa tân thủ.
 
 ### Mốc giá/thời gian nghiên cứu baseline
 | Era | Tổng tài nguyên cơ bản/nút cấp 1 (chia nhóm) | Thời lượng |
@@ -54,7 +54,7 @@ Công nghệ đầu tiên trong Hành trình đầu tiên miễn phí và tức 
 |D24.05|Tùy chỉnh ROSTER_V1|Giữ cá thể khi cap giảm, honor hatch reservation đã có. Active full vẫn ấp nếu owned còn chỗ, claim preserved; owned full giữ trứng. Không ép thả.|
 |D24.06|Ủy quyền|Thợ 2 sẵn, 3 qua quest hoặc nhà chính 4, 4–5 giá 250/750 kim cương baseline; nguồn F2P đủ tích dần.|
 |D24.07|Ủy quyền|Thợ bổ sung hiệu suất biên 100/65/45/30/20% so thợ đầu; rồng hỗ trợ cộng theo năng lực có cap 30% baseline.|
-|D24.08|Ủy quyền|Sản xuất cơ sở theo bảng D24 bên dưới; rate final = base × (1 + tổng bonus hợp lệ có cap), không nhân lại modifier.|
+|D24.08|P1 freeze|Sản xuất cơ sở theo building_levels alias release; vàng Lv18+ tăng 4%/cấp từ Lv17, các tài nguyên khác giữ nguyên. Rate final = base × (1 + tổng bonus hợp lệ có cap), không nhân lại modifier.|
 |D24.09|Ủy quyền|Đệm nhà sản xuất baseline 8 giờ sản lượng cơ sở, tăng theo cấp/tech có cap 24 giờ, đầy thì dừng và không drain worker.|
 |D24.10|Ủy quyền|Kho là ngưỡng bảo vệ không trần số dư; base protection theo nhà chính + kho + tech; ví kim cương độc lập.|
 |D24.11|P1 freeze|Một cấp một bậc; giá/thời gian theo building_levels alias release. DIR09 (2 bậc, 55%/bậc, 8% HQ window) chỉ experiment_round2, OFF.|

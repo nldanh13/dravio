@@ -15,7 +15,7 @@
     },
     {
       "path": "Docs/CURRENT.md",
-      "git_blob_sha": "dabf55bd4a49459966471927c2b6ab1db7dd2a26"
+      "git_blob_sha": "9ef26ff7b18e3ca28011477f2c74704d9ced81a5"
     },
     {
       "path": "Docs/GBD-1.0/README.md",
@@ -31,7 +31,7 @@
     },
     {
       "path": "Docs/GDD-2.0/00-Product/DRAVIO-READINESS-V3.md",
-      "git_blob_sha": "a487300a4e80c25558e2b8531cb5eda2639580a1"
+      "git_blob_sha": "c12a1c6d07427c3430dcaab6877bb58d11d458e1"
     },
     {
       "path": "Docs/GDD-2.0/00-Product/FEASIBILITY-V1.md",
@@ -199,7 +199,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D24-Balance.md",
-      "git_blob_sha": "32cf6890edf9b8c2943067658b547d45adb83fea"
+      "git_blob_sha": "483126eecf0dfc5f845b82892185c3a95761df3e"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/IMP-2026-12-05-Improvements.md",
