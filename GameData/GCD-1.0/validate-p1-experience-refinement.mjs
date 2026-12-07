@@ -79,7 +79,8 @@ for(const herd of [20,40])for(const visits of [2,3,4]){
  const hours=24/visits;
  // Explicit worst-case continuous activity bracket, not actual rotation. Idle loss bracket is separate.
  const rows=Array.from({length:herd},(_,i)=>({id:String(i).padStart(3,'0'),active:true,locked:false,working:i%2===0,hunger:Math.max(0,75000-hours*1000*(i%2===0?bio.hunger_loss_per_hour.large:bio.hunger_loss_per_hour.idle))}));
- const preserved={id:'p',active:false,locked:false,working:false,hunger:1000},locked={id:'l',active:true,locked:true,working:false,hunger:1000};rows.push(preserved,locked);
+ const preserved={id:'p',active:false,locked:false,working:false,hunger:1000},locked={id:'l',active:true,locked:true,working:false,hunger:1000};rows[rows.length-1]=locked;rows.push(preserved);
+ t(rows.filter(x=>x.active).length===herd,'active cap fixture');
  const before=structuredClone(rows);const full=feedAll(rows,100000,1000,1000,100000);
  t(full.remaining>=1200&&full.used===100000-full.remaining,'reserve ledger');
  t(rows.every(x=>!x.active||x.locked||x.hunger<=75000),'no overfeed');
