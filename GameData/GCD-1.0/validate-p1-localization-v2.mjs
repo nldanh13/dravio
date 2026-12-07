@@ -1,6 +1,13 @@
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
-const result=JSON.parse(execFileSync(process.execPath,[fileURLToPath(new URL('../project-p1-localization.mjs',import.meta.url)),'check'],{encoding:'utf8'}));
-assert.equal(result.data.records,519);assert.equal(result.data.keys,889);assert.equal(result.data.production_allowed,false);
+const run=pack=>JSON.parse(execFileSync(process.execPath,[fileURLToPath(new URL('../project-p1-localization.mjs',import.meta.url)),pack],{encoding:'utf8'}));
+const result=run('check'),keys=run('keys'),vi=run('vi'),en=run('en');
+assert.equal(result.data.records,592);assert.equal(result.data.keys,962);assert.equal(result.data.production_allowed,false);
+assert.equal(result.data.item_detail_records,73);assert.equal(result.data.gated_story_keys,140);
+for(const p of [keys,vi,en])assert.equal(p.bundle_id,result.bundle_id,'Mixed localization bundle');
+assert.ok(!Object.hasOwn(keys.data,'story_quests')&&!Object.hasOwn(keys.data,'story_chapters'));
+const refs=Object.values(keys.data).flatMap(rows=>rows.flatMap(row=>Object.entries(row).filter(([k])=>k.endsWith('_key')).map(([,v])=>v))).sort();
+assert.deepEqual(Object.keys(vi.data).sort(),refs);assert.deepEqual(Object.keys(en.data).sort(),refs);
+assert.equal(new Set(refs).size,962);
 console.log(JSON.stringify(result.data));

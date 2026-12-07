@@ -23,29 +23,39 @@ t(!roster({days:365,offersPerDay:3,retainFraction:.25}).capacityPressure,'select
 t(scenarios.every(s=>s.peakOwned<=1000),'illustrative capacity limit');
 // Reconnect candidate state machine: only previously submitted requests are retried.
 // UI intent is not a command. No offline mutation admission or local wallet credit.
-const initial=()=>({online:true,epoch:1,pending:null,revision:0,wallet:0,view:'ready',applied:[]});
+const initial=(uid='fixture-a',epoch=1)=>({uid,online:true,epoch,pending:null,revision:0,wallet:0,view:'ready',applied:[]});
 function transition(s,event){
  const n=structuredClone(s);
+ // Revoked/replaced session is a terminal barrier for transport callbacks.
+ // Only a separately authenticated, user-confirmed session transition can leave it.
+ if(n.view==='session_replaced'&&event.type!=='authorized_session')return n;
+ if(event.uid!==undefined&&event.uid!==n.uid&&event.type!=='authorized_session')return n;
  switch(event.type){
+ case 'authorized_session':
+  if(event.verified!==true||event.explicit!==true||typeof event.uid!=='string'||!Number.isSafeInteger(event.epoch)||event.epoch<1)return n;
+  if(event.uid!==n.uid){const fresh=initial(event.uid,event.epoch);fresh.view='syncing';return fresh;}
+  if(n.view==='session_replaced'&&event.epoch<=n.epoch)return n;
+  n.epoch=event.epoch;n.online=true;n.view='syncing';return n;
  case 'submit':
   if(!n.online||n.pending||n.view!=='ready')return n;
   n.pending={id:event.id,payload:event.payload,epoch:n.epoch};return n;
  case 'disconnect':n.online=false;n.view='reconnecting';return n;
  case 'elapsed30':if(!n.online)n.view='offline_readonly';return n;
- case 'reconnect':n.online=true;n.view='syncing';return n;
+ case 'reconnect':if(n.online)return n;n.online=true;n.view='syncing';return n;
  case 'session_replaced':n.online=false;n.view='session_replaced';return n;
  case 'sync':
   if(!n.online||n.view!=='syncing'||event.epoch!==n.epoch)return n;
-  if(event.revision>=n.revision){n.revision=event.revision;n.wallet=event.wallet;}
+  if(event.revision<n.revision)return n; // stale snapshot cannot mark view ready
+  n.revision=event.revision;n.wallet=event.wallet;
   n.view=n.pending?'recovering':'ready';return n;
  case 'retry':
   if(!n.online||!n.pending||!['ready','recovering'].includes(n.view))return n;
   // same bytes and ID; no second command or speculative wallet update
   return n;
  case 'pending_receipt':
-  if(n.pending?.id===event.id&&n.online)n.view='recovering';return n;
+  if(n.pending?.id===event.id&&n.online&&event.epoch===n.epoch&&n.view!=='syncing')n.view='recovering';return n;
  case 'terminal':
-  if(!n.online||n.pending?.id!==event.id||event.epoch!==n.epoch)return n;
+  if(!n.online||n.pending?.id!==event.id||event.epoch!==n.epoch||n.view==='syncing')return n;
   if(event.revision>n.revision){n.revision=event.revision;n.wallet=event.wallet;}
   n.applied.push(event.id);n.pending=null;n.view='ready';return n;
  default:throw Error('unknown event');
@@ -62,10 +72,27 @@ x=transition(s,{type:'elapsed30'});t(x.view==='offline_readonly','long interrupt
 s=transition(s,{type:'reconnect'});t(s.view==='syncing','reconnect sync first');
 s=transition(s,{type:'sync',epoch:1,revision:1,wallet:120});t(s.view==='recovering'&&s.wallet===120,'snapshot authoritative');
 s=transition(s,{type:'retry'});t(s.pending.id==='r1'&&s.pending.payload==='original-bytes','retry exact');
-s=transition(s,{type:'pending_receipt',id:'r1'});t(s.pending.id==='r1','pending not terminal');
+s=transition(s,{type:'pending_receipt',id:'r1',epoch:1});t(s.pending.id==='r1','pending not terminal');
 s=transition(s,{type:'terminal',id:'r1',epoch:1,revision:1,wallet:120});t(s.wallet===120&&s.pending===null,'old receipt no duplicate credit');
 s=transition(s,{type:'terminal',id:'r1',epoch:1,revision:1,wallet:120});t(s.applied.length===1,'duplicate response ignored');
 let y=transition(initial(),{type:'submit',id:'r3',payload:'x'});
 y=transition(y,{type:'session_replaced'});t(y.view==='session_replaced'&&!y.online,'no silent takeover');
 y=transition(y,{type:'terminal',id:'r3',epoch:1,revision:2,wallet:10});t(y.wallet===0,'replaced session no application');
+// Regression: a network callback used to erase the replaced-session barrier.
+for(const event of [{type:'reconnect'},{type:'disconnect'},{type:'elapsed30'},{type:'sync',epoch:1,revision:2,wallet:100},{type:'retry'},{type:'pending_receipt',id:'r3',epoch:1},{type:'terminal',id:'r3',epoch:1,revision:2,wallet:100}]){
+ const after=transition(y,event);t(after.view==='session_replaced'&&after.wallet===0&&!after.online,'revoked barrier '+event.type);
+}
+let z=transition(y,{type:'authorized_session',uid:'fixture-a',epoch:2,verified:true,explicit:false});
+t(z.view==='session_replaced','no implicit session takeover');
+z=transition(y,{type:'authorized_session',uid:'fixture-a',epoch:1,verified:true,explicit:true});t(z.view==='session_replaced','old epoch cannot recover');
+z=transition(y,{type:'authorized_session',uid:'fixture-a',epoch:2,verified:true,explicit:true});t(z.view==='syncing'&&z.pending.id==='r3','same owner approved recovery keeps ID');
+z=transition(z,{type:'terminal',uid:'fixture-a',id:'r3',epoch:2,revision:2,wallet:50});t(z.view==='syncing'&&z.wallet===0,'late terminal cannot bypass sync');
+z=transition(z,{type:'sync',uid:'fixture-a',epoch:2,revision:2,wallet:50});t(z.view==='recovering','current session sync');
+z=transition(z,{type:'terminal',uid:'fixture-a',id:'r3',epoch:2,revision:1,wallet:20});t(z.wallet===50&&!z.pending,'older receipt does not roll back');
+let cross=transition(y,{type:'authorized_session',uid:'fixture-b',epoch:1,verified:true,explicit:true});
+t(cross.uid==='fixture-b'&&cross.pending===null&&cross.wallet===0&&cross.view==='syncing','account switch wipes prior view and pending');
+cross=transition(cross,{type:'sync',uid:'fixture-a',epoch:1,revision:3,wallet:999});
+t(cross.wallet===0&&cross.view==='syncing','foreign snapshot cannot apply');
+let stale=transition(s,{type:'disconnect'});stale=transition(stale,{type:'reconnect'});stale=transition(stale,{type:'sync',epoch:1,revision:0,wallet:0});
+t(stale.view==='syncing'&&stale.wallet===120,'stale revision does not unlock view');
 console.log(JSON.stringify({localization:loc.data,checks,rosterScenarios:scenarios.length,example:scenarios.filter(s=>s.days===365&&s.offersPerDay===3),status:'offline_design_only',pvpEngineRun:false,deviceTestRun:false}));
