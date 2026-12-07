@@ -84,7 +84,33 @@ function run(spec,data){
  t(!p("battle.resolve",{...b,lineup:[...b.lineup,{dragon_id:"b",position:0}]}),"positions unique");
  t(!p("dragon.roster_move",{dragon_id:"a",destination:"active",swap_dragon_id:"a"}),"same dragon swap");
  t(!p("mail.claim_all",{entitlement_ids:["a","a"]}),"duplicate mail");
- return {checks,endpoints:rows.length,request_response_pairs:rows.length,scrolls:scrolls.length,production_allowed:false,status:"design_schema_checks_only"};
+ // Proposed actions are deliberately separate from the pinned inventory.
+ const candidates=spec.proposed_actions;
+ t(canon(Object.keys(candidates).sort())===canon(["building.cancel_preview","item.use_preview","skill.template_apply","skill.template_save"]),"candidate coverage");
+ for(const [e,d] of Object.entries(candidates)){
+  t(!rows.some(x=>x.endpoint===e)&&!Object.hasOwn(endpoints,e),"candidate not activated "+e);
+  t(d.status==="proposed_not_in_pinned_screen_actions","candidate marker "+e);
+  t(d.error_codes.every(c=>existing.has(c)||spec.known_new_error_candidates.includes(c)),"candidate errors "+e);
+  const req=sample(d.request);
+  t(valid(d.request,req),"candidate request "+e);
+  t(!valid(d.request,{...req,payload:{...req.payload,owner_id:"other"}}),"candidate owner "+e);
+  t(d.request.required.includes("request_id")===(d.operation==="mutation"),"candidate request id "+e);
+  t(d.request.required.includes("expected_revision")===(d.operation==="mutation"),"candidate revision "+e);
+  for(const b of d.response.oneOf){
+   const response=sample(b);t(valid(d.response,response),"candidate response "+e);
+   t(!valid(d.response,{...response,seed:"secret"}),"candidate no seed "+e);
+  }
+ }
+ const c=(e,p)=>valid(candidates[e].request.properties.payload,p);
+ t(c("skill.template_save",{dragon_id:"d",template:"work",skill_ids:["s"]}),"save work");
+ t(!c("skill.template_save",{dragon_id:"d",template:"unknown",skill_ids:[]}),"invalid template");
+ t(!c("skill.template_save",{dragon_id:"d",template:"combat",skill_ids:["s","s"]}),"duplicate template skills");
+ t(!c("skill.template_apply",{dragon_id:"d",template:"work",skill_ids:["s"]}),"apply stored list only");
+ t(c("building.cancel_preview",{job_id:"j"}),"cancel preview");
+ t(!c("building.cancel_preview",{job_id:"j",refund:100}),"refund server only");
+ t(c("item.use_preview",{item_id:"ITM_087",quantity:1,target_id:"d"}),"item preview");
+ t(!c("item.use_preview",{item_id:"ITM_001",quantity:1,target_id:"d"}),"book routed");
+ return {checks,endpoints:rows.length,request_response_pairs:rows.length,proposed_actions:Object.keys(candidates).length,scrolls:scrolls.length,production_allowed:false,status:"design_schema_checks_only"};
 }
 const spec=JSON.parse(readFileSync(new URL('../design/p1-wire-v4.schema.json',import.meta.url),'utf8'));
 const names=["screen_actions","items","item_details","recipes","building_levels_release","error_catalog"];
