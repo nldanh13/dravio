@@ -1,0 +1,384 @@
+{
+  "schema_version": "1.0.0",
+  "status": "draft_native_lqa_required",
+  "scope": "P1 item detail display copy; authored copy, source pin retained",
+  "source_blob_shas": {
+    "item_details": "04e338a548c5cdfea14d5b0fcd5bedf3bfe73a85",
+    "items": "1b1e1bf4da3fe17b18b953ac46d1c9a23a356c63"
+  },
+  "keys": {
+    "item_details": {
+      "ITM_001": {
+        "description_key": "item_details.ITM_001.description"
+      },
+      "ITM_002": {
+        "description_key": "item_details.ITM_002.description"
+      },
+      "ITM_003": {
+        "description_key": "item_details.ITM_003.description"
+      },
+      "ITM_004": {
+        "description_key": "item_details.ITM_004.description"
+      },
+      "ITM_005": {
+        "description_key": "item_details.ITM_005.description"
+      },
+      "ITM_006": {
+        "description_key": "item_details.ITM_006.description"
+      },
+      "ITM_007": {
+        "description_key": "item_details.ITM_007.description"
+      },
+      "ITM_008": {
+        "description_key": "item_details.ITM_008.description"
+      },
+      "ITM_009": {
+        "description_key": "item_details.ITM_009.description"
+      },
+      "ITM_010": {
+        "description_key": "item_details.ITM_010.description"
+      },
+      "ITM_011": {
+        "description_key": "item_details.ITM_011.description"
+      },
+      "ITM_012": {
+        "description_key": "item_details.ITM_012.description"
+      },
+      "ITM_013": {
+        "description_key": "item_details.ITM_013.description"
+      },
+      "ITM_021": {
+        "description_key": "item_details.ITM_021.description"
+      },
+      "ITM_022": {
+        "description_key": "item_details.ITM_022.description"
+      },
+      "ITM_023": {
+        "description_key": "item_details.ITM_023.description"
+      },
+      "ITM_024": {
+        "description_key": "item_details.ITM_024.description"
+      },
+      "ITM_025": {
+        "description_key": "item_details.ITM_025.description"
+      },
+      "ITM_026": {
+        "description_key": "item_details.ITM_026.description"
+      },
+      "ITM_027": {
+        "description_key": "item_details.ITM_027.description"
+      },
+      "ITM_029": {
+        "description_key": "item_details.ITM_029.description"
+      },
+      "ITM_030": {
+        "description_key": "item_details.ITM_030.description"
+      },
+      "ITM_031": {
+        "description_key": "item_details.ITM_031.description"
+      },
+      "ITM_032": {
+        "description_key": "item_details.ITM_032.description"
+      },
+      "ITM_033": {
+        "description_key": "item_details.ITM_033.description"
+      },
+      "ITM_034": {
+        "description_key": "item_details.ITM_034.description"
+      },
+      "ITM_035": {
+        "description_key": "item_details.ITM_035.description"
+      },
+      "ITM_036": {
+        "description_key": "item_details.ITM_036.description"
+      },
+      "ITM_037": {
+        "description_key": "item_details.ITM_037.description"
+      },
+      "ITM_038": {
+        "description_key": "item_details.ITM_038.description"
+      },
+      "ITM_039": {
+        "description_key": "item_details.ITM_039.description"
+      },
+      "ITM_040": {
+        "description_key": "item_details.ITM_040.description"
+      },
+      "ITM_041": {
+        "description_key": "item_details.ITM_041.description"
+      },
+      "ITM_042": {
+        "description_key": "item_details.ITM_042.description"
+      },
+      "ITM_043": {
+        "description_key": "item_details.ITM_043.description"
+      },
+      "ITM_044": {
+        "description_key": "item_details.ITM_044.description"
+      },
+      "ITM_045": {
+        "description_key": "item_details.ITM_045.description"
+      },
+      "ITM_046": {
+        "description_key": "item_details.ITM_046.description"
+      },
+      "ITM_047": {
+        "description_key": "item_details.ITM_047.description"
+      },
+      "ITM_048": {
+        "description_key": "item_details.ITM_048.description"
+      },
+      "ITM_049": {
+        "description_key": "item_details.ITM_049.description"
+      },
+      "ITM_050": {
+        "description_key": "item_details.ITM_050.description"
+      },
+      "ITM_051": {
+        "description_key": "item_details.ITM_051.description"
+      },
+      "ITM_052": {
+        "description_key": "item_details.ITM_052.description"
+      },
+      "ITM_053": {
+        "description_key": "item_details.ITM_053.description"
+      },
+      "ITM_054": {
+        "description_key": "item_details.ITM_054.description"
+      },
+      "ITM_055": {
+        "description_key": "item_details.ITM_055.description"
+      },
+      "ITM_056": {
+        "description_key": "item_details.ITM_056.description"
+      },
+      "ITM_057": {
+        "description_key": "item_details.ITM_057.description"
+      },
+      "ITM_058": {
+        "description_key": "item_details.ITM_058.description"
+      },
+      "ITM_059": {
+        "description_key": "item_details.ITM_059.description"
+      },
+      "ITM_060": {
+        "description_key": "item_details.ITM_060.description"
+      },
+      "ITM_061": {
+        "description_key": "item_details.ITM_061.description"
+      },
+      "ITM_062": {
+        "description_key": "item_details.ITM_062.description"
+      },
+      "ITM_067": {
+        "description_key": "item_details.ITM_067.description"
+      },
+      "ITM_071": {
+        "description_key": "item_details.ITM_071.description"
+      },
+      "ITM_072": {
+        "description_key": "item_details.ITM_072.description"
+      },
+      "ITM_073": {
+        "description_key": "item_details.ITM_073.description"
+      },
+      "ITM_074": {
+        "description_key": "item_details.ITM_074.description"
+      },
+      "ITM_075": {
+        "description_key": "item_details.ITM_075.description"
+      },
+      "ITM_076": {
+        "description_key": "item_details.ITM_076.description"
+      },
+      "ITM_077": {
+        "description_key": "item_details.ITM_077.description"
+      },
+      "ITM_078": {
+        "description_key": "item_details.ITM_078.description"
+      },
+      "ITM_079": {
+        "description_key": "item_details.ITM_079.description"
+      },
+      "ITM_080": {
+        "description_key": "item_details.ITM_080.description"
+      },
+      "ITM_081": {
+        "description_key": "item_details.ITM_081.description"
+      },
+      "ITM_082": {
+        "description_key": "item_details.ITM_082.description"
+      },
+      "ITM_083": {
+        "description_key": "item_details.ITM_083.description"
+      },
+      "ITM_084": {
+        "description_key": "item_details.ITM_084.description"
+      },
+      "ITM_085": {
+        "description_key": "item_details.ITM_085.description"
+      },
+      "ITM_086": {
+        "description_key": "item_details.ITM_086.description"
+      },
+      "ITM_087": {
+        "description_key": "item_details.ITM_087.description"
+      },
+      "ITM_088": {
+        "description_key": "item_details.ITM_088.description"
+      }
+    }
+  },
+  "locales": {
+    "vi": {
+      "item_details.ITM_001.description": "Dùng số sách cần thiết để nâng một cấp kỹ năng đã học.",
+      "item_details.ITM_002.description": "Giảm tối đa 1 phút cho công việc xây dựng đủ điều kiện. Xem trước khi sử dụng.",
+      "item_details.ITM_003.description": "Giảm tối đa 5 phút cho công việc xây dựng đủ điều kiện. Xem trước khi sử dụng.",
+      "item_details.ITM_004.description": "Giảm tối đa 15 phút cho công việc xây dựng đủ điều kiện. Xem trước khi sử dụng.",
+      "item_details.ITM_005.description": "Giảm tối đa 60 phút cho công việc xây dựng đủ điều kiện. Xem trước khi sử dụng.",
+      "item_details.ITM_006.description": "Ghép 10 mảnh thành một Tinh hoa tiến hóa khi công thức được mở.",
+      "item_details.ITM_007.description": "Thêm một lượt tiến hóa cho rồng đủ điều kiện, trong giới hạn mở rộng. Cần mở tính năng tiến hóa.",
+      "item_details.ITM_008.description": "Nguyên liệu dùng cho công thức chế tạo hoặc tiến hóa đủ điều kiện; không dùng trực tiếp.",
+      "item_details.ITM_009.description": "Hoàn nguyên rồng đủ điều kiện theo luật tiến hóa. Xem trước khi xác nhận.",
+      "item_details.ITM_010.description": "Nguyên liệu dùng cho công thức chế tạo hoặc tiến hóa đủ điều kiện; không dùng trực tiếp.",
+      "item_details.ITM_011.description": "Nguyên liệu dùng cho công thức chế tạo hoặc tiến hóa đủ điều kiện; không dùng trực tiếp.",
+      "item_details.ITM_012.description": "Nguyên liệu dùng cho công thức chế tạo hoặc tiến hóa đủ điều kiện; không dùng trực tiếp.",
+      "item_details.ITM_013.description": "Nguyên liệu dùng cho công thức chế tạo hoặc tiến hóa đủ điều kiện; không dùng trực tiếp.",
+      "item_details.ITM_021.description": "Dạy kỹ năng Hơi thở rực cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_022.description": "Dạy kỹ năng Vảy cứng cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_023.description": "Dạy kỹ năng Tiếng gầm cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_024.description": "Dạy kỹ năng Nhựa sống cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_025.description": "Dạy kỹ năng Phản đòn cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_026.description": "Dạy kỹ năng Cần mẫn cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_027.description": "Dạy kỹ năng Tay thợ cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_029.description": "Dạy kỹ năng Cắn chính xác cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_030.description": "Dạy kỹ năng Vồ nhanh cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_031.description": "Dạy kỹ năng Quật đuôi cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_032.description": "Dạy kỹ năng Móng xé cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_033.description": "Dạy kỹ năng Đâm sừng cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_034.description": "Dạy kỹ năng Lao tới cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_035.description": "Dạy kỹ năng Nanh xoáy cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_036.description": "Dạy kỹ năng Cú bổ cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_037.description": "Dạy kỹ năng Sóng xung kích cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_038.description": "Dạy kỹ năng Đập đất cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_039.description": "Dạy kỹ năng Quét cánh cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_040.description": "Dạy kỹ năng Vòng xoáy cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_041.description": "Dạy kỹ năng Hất đuôi cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_042.description": "Dạy kỹ năng Vũ điệu móng cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_043.description": "Dạy kỹ năng Che chắn cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_044.description": "Dạy kỹ năng Giáp đồng đội cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_045.description": "Dạy kỹ năng Chắn đường cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_046.description": "Dạy kỹ năng Bảo hộ cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_047.description": "Dạy kỹ năng Phòng tuyến cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_048.description": "Dạy kỹ năng Vệ sĩ cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_049.description": "Dạy kỹ năng Chữa lành cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_050.description": "Dạy kỹ năng Hơi thở dịu cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_051.description": "Dạy kỹ năng Hồi sức cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_052.description": "Dạy kỹ năng Chia sẻ sinh lực cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_053.description": "Dạy kỹ năng Bàn tay lành cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_054.description": "Dạy kỹ năng Tịnh dưỡng cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_055.description": "Dạy kỹ năng Bước vững cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_056.description": "Dạy kỹ năng Bản năng né cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_057.description": "Dạy kỹ năng Tập trung cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_058.description": "Dạy kỹ năng Móng sắc cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_059.description": "Dạy kỹ năng Nhịp nhanh cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_060.description": "Dạy kỹ năng Kiên cường cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_061.description": "Dạy kỹ năng Hộ thân cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_062.description": "Dạy kỹ năng Bền bỉ cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_067.description": "Dạy kỹ năng Thợ khéo cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_071.description": "Dạy kỹ năng Gầm cảnh cáo cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_072.description": "Dạy kỹ năng Đẩy lui cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_073.description": "Dạy kỹ năng Cản bước cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_074.description": "Dạy kỹ năng Gây nhiễu cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_075.description": "Dạy kỹ năng Dồn ép cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_076.description": "Dạy kỹ năng Mất nhịp cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_077.description": "Dạy kỹ năng Hỗ trợ tiến công cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_078.description": "Dạy kỹ năng Thủ thế tập thể cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_079.description": "Dạy kỹ năng Khích lệ cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_080.description": "Dạy kỹ năng Hợp lực cho rồng đủ điều kiện. Tiêu hao một cuộn.",
+      "item_details.ITM_081.description": "Ấn cần thiết cho tiến hóa EX đủ điều kiện. Cần mở tính năng tiến hóa tương ứng.",
+      "item_details.ITM_082.description": "Ấn cần thiết cho tiến hóa EX đủ điều kiện. Cần mở tính năng tiến hóa tương ứng.",
+      "item_details.ITM_083.description": "Ấn cần thiết cho tiến hóa EX đủ điều kiện. Cần mở tính năng tiến hóa tương ứng.",
+      "item_details.ITM_084.description": "Ấn cần thiết cho tiến hóa EX đủ điều kiện. Cần mở tính năng tiến hóa tương ứng.",
+      "item_details.ITM_085.description": "Ấn cần thiết cho tiến hóa EX đủ điều kiện. Cần mở tính năng tiến hóa tương ứng.",
+      "item_details.ITM_086.description": "Ấn cần thiết cho tiến hóa EX đủ điều kiện. Cần mở tính năng tiến hóa tương ứng.",
+      "item_details.ITM_087.description": "Giảm tối đa 30 phút thời gian lớn lên còn lại trong giới hạn giai đoạn. Không đổi độ no hay EXP. Chỉ tiêu hao khi có hiệu quả.",
+      "item_details.ITM_088.description": "Nguyên liệu cường hóa trang bị đủ điều kiện. Xem trước cường hóa trước khi dùng."
+    },
+    "en": {
+      "item_details.ITM_001.description": "Upgrade a learned skill by spending the required number of skill books.",
+      "item_details.ITM_002.description": "Reduce an eligible building job by up to 1 minute. Preview before use.",
+      "item_details.ITM_003.description": "Reduce an eligible building job by up to 5 minutes. Preview before use.",
+      "item_details.ITM_004.description": "Reduce an eligible building job by up to 15 minutes. Preview before use.",
+      "item_details.ITM_005.description": "Reduce an eligible building job by up to 60 minutes. Preview before use.",
+      "item_details.ITM_006.description": "Combine 10 fragments into one Evolution Essence when the recipe is available.",
+      "item_details.ITM_007.description": "Adds one evolution attempt to an eligible dragon, subject to the extension limit. Requires evolution access.",
+      "item_details.ITM_008.description": "Material for eligible crafting or evolution recipes; cannot be used directly.",
+      "item_details.ITM_009.description": "Returns an eligible dragon to a previous form according to evolution rules. Preview before confirming.",
+      "item_details.ITM_010.description": "Material for eligible crafting or evolution recipes; cannot be used directly.",
+      "item_details.ITM_011.description": "Material for eligible crafting or evolution recipes; cannot be used directly.",
+      "item_details.ITM_012.description": "Material for eligible crafting or evolution recipes; cannot be used directly.",
+      "item_details.ITM_013.description": "Material for eligible crafting or evolution recipes; cannot be used directly.",
+      "item_details.ITM_021.description": "Teach Blazing Breath to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_022.description": "Teach Hardened Scales to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_023.description": "Teach Dread Roar to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_024.description": "Teach Life Sap to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_025.description": "Teach Retaliation to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_026.description": "Teach Diligence to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_027.description": "Teach Master Builder to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_029.description": "Teach Execution Bite to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_030.description": "Teach Quick Pounce to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_031.description": "Teach Tail Lash to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_032.description": "Teach Rending Claw to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_033.description": "Teach Horn Thrust to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_034.description": "Teach Lunge to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_035.description": "Teach Spiral Fang to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_036.description": "Teach Crushing Strike to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_037.description": "Teach Shockwave to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_038.description": "Teach Earth Slam to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_039.description": "Teach Wing Sweep to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_040.description": "Teach Vortex to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_041.description": "Teach Tail Sweep to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_042.description": "Teach Claw Dance to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_043.description": "Teach Emergency Ward to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_044.description": "Teach Group Ward to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_045.description": "Teach Hold the Line to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_046.description": "Teach Champion's Guard to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_047.description": "Teach Bulwark to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_048.description": "Teach Bodyguard to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_049.description": "Teach Mend to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_050.description": "Teach Soothing Breath to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_051.description": "Teach Second Wind to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_052.description": "Teach Share Vitality to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_053.description": "Teach Healing Touch to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_054.description": "Teach Restoration to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_055.description": "Teach Steady Stance to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_056.description": "Teach Evasive Instinct to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_057.description": "Teach Focus to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_058.description": "Teach Keen Claws to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_059.description": "Teach Quickened Rhythm to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_060.description": "Teach Resolve to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_061.description": "Teach Self Ward to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_062.description": "Teach Endurance to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_067.description": "Teach Skilled Artisan to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_071.description": "Teach Warning Roar to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_072.description": "Teach Repulse to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_073.description": "Teach Hamstring to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_074.description": "Teach Disruption to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_075.description": "Teach Pressure Field to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_076.description": "Teach Offbeat to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_077.description": "Teach War Cry to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_078.description": "Teach Shared Guard to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_079.description": "Teach Inspire to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_080.description": "Teach United Defense to an eligible dragon. Consumes one scroll.",
+      "item_details.ITM_081.description": "Required seal for an eligible EX evolution. Requires the corresponding evolution feature.",
+      "item_details.ITM_082.description": "Required seal for an eligible EX evolution. Requires the corresponding evolution feature.",
+      "item_details.ITM_083.description": "Required seal for an eligible EX evolution. Requires the corresponding evolution feature.",
+      "item_details.ITM_084.description": "Required seal for an eligible EX evolution. Requires the corresponding evolution feature.",
+      "item_details.ITM_085.description": "Required seal for an eligible EX evolution. Requires the corresponding evolution feature.",
+      "item_details.ITM_086.description": "Required seal for an eligible EX evolution. Requires the corresponding evolution feature.",
+      "item_details.ITM_087.description": "Reduces remaining growth time by up to 30 minutes, within stage limits. Does not change hunger or XP. Consumed only when effective.",
+      "item_details.ITM_088.description": "Material used to enhance eligible equipment. Review the enhancement preview before spending."
+    }
+  }
+}
