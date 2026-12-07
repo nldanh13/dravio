@@ -15,7 +15,7 @@
     },
     {
       "path": "Docs/CURRENT.md",
-      "git_blob_sha": "9ef26ff7b18e3ca28011477f2c74704d9ced81a5"
+      "git_blob_sha": "b659dbc5d22c15c20f6923301232a6a81a914fe9"
     },
     {
       "path": "Docs/GBD-1.0/README.md",
@@ -174,6 +174,10 @@
       "git_blob_sha": "b8908278541df7152d40efb9682f374398e3cf26"
     },
     {
+      "path": "Docs/GDD-2.0/01-Gameplay/D16-Alliance-Boss-Contract.md",
+      "git_blob_sha": "0bc913aaafd3bcd683f1b06bc4d5ddf7e1a5345b"
+    },
+    {
       "path": "Docs/GDD-2.0/01-Gameplay/D16-Alliance.md",
       "git_blob_sha": "5deea8f32dda20eed2bf7a8969c586fcaa61bc57"
     },
@@ -208,6 +212,14 @@
     {
       "path": "Docs/GDD-2.0/02-World-Art-Audio/D22-Audio.md",
       "git_blob_sha": "c238dd347f6e32932b7aa6a2ba4860803bc95b18"
+    },
+    {
+      "path": "Docs/GDD-2.0/02-World-Art-Audio/TECH_ART_UNITY.md",
+      "git_blob_sha": "56262511d27870a6c45e34dee011e6e50117066c"
+    },
+    {
+      "path": "Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md",
+      "git_blob_sha": "86b451369680c2650e301d7fb0ce863d4b3f1cc6"
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/D21-Interface-Detail.md",
@@ -256,6 +268,10 @@
     {
       "path": "Docs/GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md",
       "git_blob_sha": "5cc85c39e9dca8f709d7d3f2b83d8794addefed0"
+    },
+    {
+      "path": "Docs/GDD-2.0/06-UX-UI/GAME_FEEL_SPECS.md",
+      "git_blob_sha": "0a463bba10e890a1ef9659e4f09759344ae29d1a"
     },
     {
       "path": "Docs/GDD-2.0/06-UX-UI/handoff/H02-Data-Model.md",
