@@ -36,10 +36,44 @@ for(const table of names){
  });
 }
 for(const l of ['vi','en'])assert.deepEqual(Object.keys(spec.locales[l]).sort(),[...seen].sort(),'Orphan/missing key '+l);
-const summary={records:Object.values(index).reduce((a,x)=>a+x.length,0),keys:Object.keys(locale.en).length,additional_records:Object.values(spec.keys).reduce((a,x)=>a+Object.keys(x).length,0),additional_keys:seen.size,status:'draft_native_lqa_required',production_allowed:false};
+// Additional authored item descriptions; source pins prevent silent copy drift.
+const detailPack=JSON.parse(readFileSync(new URL('./localization/p1-item-details-vi-en-v3.json',import.meta.url),'utf8'));
+const storyPack=JSON.parse(readFileSync(new URL('./localization/gated-story-vi-en-v1.json',import.meta.url),'utf8'));
+for(const [table,sha] of Object.entries(detailPack.source_blob_shas)){
+ const pin=manifest.catalogs.find(x=>x.path===manifest.lookup[table]);assert.equal(pin.git_blob_sha,sha,'Item description source drift '+table);
+}
+const details=loadCatalog('item_details').data.filter(x=>x.feature==='P1');
+assert.equal(Object.keys(detailPack.keys.item_details).length,details.length);
+const detailSeen=new Set();
+index.item_details=details.map(row=>{
+ const k='item_details.'+row.id+'.description';
+ assert.deepEqual(detailPack.keys.item_details[row.id],{description_key:k});
+ assert.ok(!detailSeen.has(k)&&!Object.hasOwn(locale.vi,k));detailSeen.add(k);
+ for(const l of ['vi','en']){assert.ok(typeof detailPack.locales[l][k]==='string'&&detailPack.locales[l][k].trim());locale[l][k]=detailPack.locales[l][k];}
+ return {id:row.id,description_key:k};
+});
+for(const l of ['vi','en'])assert.deepEqual(Object.keys(detailPack.locales[l]).sort(),[...detailSeen].sort(),'Item localization coverage');
+for(const [table,sha] of Object.entries(storyPack.source_blob_shas)){
+ const pin=manifest.catalogs.find(x=>x.path.endsWith('/'+table+'.json'));
+ assert.equal(pin.role,'gated_design','Story promotion needs explicit review');assert.equal(pin.git_blob_sha,sha,'Story source drift '+table);
+}
+const storySeen=new Set();
+for(const [table,rows] of Object.entries(storyPack.keys)){
+ assert.ok(['story_chapters','story_quests'].includes(table));
+ for(const [id,keys] of Object.entries(rows)){
+  const expected=table==='story_chapters'?['name','npc_name','summary']:['name','description','npc_name','dialogue_start','dialogue_complete'];
+  assert.deepEqual(Object.keys(keys).sort(),expected.map(f=>f+'_key').sort());
+  for(const f of expected){const k=keys[f+'_key'];assert.equal(k,table+'.'+id+'.'+f);assert.ok(!storySeen.has(k)&&!Object.hasOwn(locale.vi,k));storySeen.add(k);for(const l of ['vi','en'])assert.ok(typeof storyPack.locales[l][k]==='string'&&storyPack.locales[l][k].trim());}
+ }
+}
+assert.equal(Object.keys(storyPack.keys.story_chapters).length,5);assert.equal(Object.keys(storyPack.keys.story_quests).length,25);
+for(const l of ['vi','en'])assert.deepEqual(Object.keys(storyPack.locales[l]).sort(),[...storySeen].sort(),'Gated story localization coverage');
+
+const summary={records:Object.values(index).reduce((a,x)=>a+x.length,0),keys:Object.keys(locale.en).length,additional_records:Object.values(spec.keys).reduce((a,x)=>a+Object.keys(x).length,0),additional_keys:seen.size,item_detail_records:details.length,gated_story_records:30,gated_story_keys:storySeen.size,status:'draft_native_lqa_required',production_allowed:false};
 assert.deepEqual(Object.keys(locale.en).sort(),Object.keys(locale.vi).sort());
 const pack=process.argv[2];
 if(!['keys','en','vi','check'].includes(pack)||process.argv.length!==3)throw Error('Use node GameData/project-p1-localization.mjs keys|en|vi|check');
 const data=pack==='keys'?index:pack==='check'?summary:locale[pack];
-const version=createHash('sha256').update(JSON.stringify({schema:2,pack,data})).digest('hex');
-console.log(JSON.stringify({schema:2,pack,version,data}));
+const bundle_id=createHash('sha256').update(JSON.stringify({schema:3,index,locale})).digest('hex');
+const version=createHash('sha256').update(JSON.stringify({schema:3,pack,bundle_id,data})).digest('hex');
+console.log(JSON.stringify({schema:3,pack,bundle_id,version,data}));
