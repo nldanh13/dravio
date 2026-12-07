@@ -8281,5 +8281,998 @@
         "INVALID_REQUEST"
       ]
     }
+  },
+  "proposed_actions": {
+    "building.cancel_preview": {
+      "operation": "preview",
+      "status": "proposed_not_in_pinned_screen_actions",
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "job_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "ok"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "preview_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "eligible": {
+                    "type": "boolean"
+                  },
+                  "cost": {
+                    "type": "object",
+                    "properties": {
+                      "resources": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "resource_id": {
+                              "enum": [
+                                "gold",
+                                "food",
+                                "wood",
+                                "stone",
+                                "crystal",
+                                "diamond"
+                              ]
+                            },
+                            "amount": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "resource_id",
+                            "amount"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 0
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "item_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "quantity": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "item_id",
+                            "quantity"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 0
+                      }
+                    },
+                    "required": [
+                      "resources",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requirements": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "minItems": 0,
+                    "uniqueItems": true
+                  },
+                  "job_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "job_state": {
+                    "enum": [
+                      "queued",
+                      "started"
+                    ]
+                  },
+                  "refund": {
+                    "type": "object",
+                    "properties": {
+                      "resources": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "resource_id": {
+                              "enum": [
+                                "gold",
+                                "food",
+                                "wood",
+                                "stone",
+                                "crystal",
+                                "diamond"
+                              ]
+                            },
+                            "amount": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "resource_id",
+                            "amount"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 0
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "item_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "quantity": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "item_id",
+                            "quantity"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 0
+                      }
+                    },
+                    "required": [
+                      "resources",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "preview_id",
+                  "expires_at",
+                  "eligible",
+                  "cost",
+                  "requirements",
+                  "job_id",
+                  "job_state",
+                  "refund"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "revision",
+              "result"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "error_code": {
+                "enum": [
+                  "NOT_OWNED",
+                  "FEATURE_LOCKED",
+                  "SESSION_REPLACED",
+                  "VERSION_MISMATCH",
+                  "INVALID_REQUEST",
+                  "JOB_FINISHED",
+                  "PREVIEW_EXPIRED"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "revision",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "error_codes": [
+        "NOT_OWNED",
+        "FEATURE_LOCKED",
+        "SESSION_REPLACED",
+        "VERSION_MISMATCH",
+        "INVALID_REQUEST",
+        "JOB_FINISHED",
+        "PREVIEW_EXPIRED"
+      ]
+    },
+    "item.use_preview": {
+      "operation": "preview",
+      "status": "proposed_not_in_pinned_screen_actions",
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "item_id": {
+                "enum": [
+                  "ITM_002",
+                  "ITM_003",
+                  "ITM_004",
+                  "ITM_005",
+                  "ITM_007",
+                  "ITM_009",
+                  "ITM_087"
+                ]
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "target_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "item_id",
+              "quantity",
+              "target_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "ok"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "preview_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "eligible": {
+                    "type": "boolean"
+                  },
+                  "cost": {
+                    "type": "object",
+                    "properties": {
+                      "resources": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "resource_id": {
+                              "enum": [
+                                "gold",
+                                "food",
+                                "wood",
+                                "stone",
+                                "crystal",
+                                "diamond"
+                              ]
+                            },
+                            "amount": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "resource_id",
+                            "amount"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 0
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "item_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "quantity": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "item_id",
+                            "quantity"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 0
+                      }
+                    },
+                    "required": [
+                      "resources",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requirements": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "minItems": 0,
+                    "uniqueItems": true
+                  },
+                  "item_id": {
+                    "enum": [
+                      "ITM_002",
+                      "ITM_003",
+                      "ITM_004",
+                      "ITM_005",
+                      "ITM_007",
+                      "ITM_009",
+                      "ITM_087"
+                    ]
+                  },
+                  "target_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "effect": {
+                    "enum": [
+                      "job_speedup",
+                      "growth_speedup",
+                      "evolution_extend",
+                      "evolution_reset"
+                    ]
+                  },
+                  "seconds_reduced": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "preview_id",
+                  "expires_at",
+                  "eligible",
+                  "cost",
+                  "requirements",
+                  "item_id",
+                  "target_id",
+                  "quantity",
+                  "effect"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "revision",
+              "result"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "error_code": {
+                "enum": [
+                  "NOT_OWNED",
+                  "FEATURE_LOCKED",
+                  "SESSION_REPLACED",
+                  "VERSION_MISMATCH",
+                  "INVALID_REQUEST",
+                  "ITEM_MISSING",
+                  "TARGET_INVALID",
+                  "INVALID_QUANTITY"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "revision",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "error_codes": [
+        "NOT_OWNED",
+        "FEATURE_LOCKED",
+        "SESSION_REPLACED",
+        "VERSION_MISMATCH",
+        "INVALID_REQUEST",
+        "ITEM_MISSING",
+        "TARGET_INVALID",
+        "INVALID_QUANTITY"
+      ]
+    },
+    "skill.template_save": {
+      "operation": "mutation",
+      "status": "proposed_not_in_pinned_screen_actions",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "dragon_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "template": {
+                "enum": [
+                  "combat",
+                  "work"
+                ]
+              },
+              "skill_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "maxItems": 5,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "dragon_id",
+              "template",
+              "skill_ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "request_id",
+          "session_epoch",
+          "config_version",
+          "expected_revision",
+          "payload"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "dragon_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "template": {
+                    "enum": [
+                      "combat",
+                      "work"
+                    ]
+                  },
+                  "skill_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "minItems": 0,
+                    "maxItems": 5,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "dragon_id",
+                  "template",
+                  "skill_ids"
+                ],
+                "additionalProperties": false
+              },
+              "ledger_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "status",
+              "request_id",
+              "server_time",
+              "revision",
+              "result",
+              "ledger_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "error_code": {
+                "enum": [
+                  "NOT_OWNED",
+                  "FEATURE_LOCKED",
+                  "SESSION_REPLACED",
+                  "VERSION_MISMATCH",
+                  "INVALID_REQUEST",
+                  "DRAGON_BUSY",
+                  "DRAGON_PRESERVED",
+                  "SKILL_NOT_LEARNED",
+                  "SLOT_CAP",
+                  "DUPLICATE_SKILL",
+                  "REQUEST_CONFLICT"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "request_id",
+              "server_time",
+              "revision",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "error_codes": [
+        "NOT_OWNED",
+        "FEATURE_LOCKED",
+        "SESSION_REPLACED",
+        "VERSION_MISMATCH",
+        "INVALID_REQUEST",
+        "DRAGON_BUSY",
+        "DRAGON_PRESERVED",
+        "SKILL_NOT_LEARNED",
+        "SLOT_CAP",
+        "DUPLICATE_SKILL",
+        "REQUEST_CONFLICT"
+      ]
+    },
+    "skill.template_apply": {
+      "operation": "mutation",
+      "status": "proposed_not_in_pinned_screen_actions",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "dragon_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "template": {
+                "enum": [
+                  "combat",
+                  "work"
+                ]
+              }
+            },
+            "required": [
+              "dragon_id",
+              "template"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "request_id",
+          "session_epoch",
+          "config_version",
+          "expected_revision",
+          "payload"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "dragon_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "template": {
+                    "enum": [
+                      "combat",
+                      "work"
+                    ]
+                  },
+                  "skill_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "minItems": 0,
+                    "maxItems": 5,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "dragon_id",
+                  "template",
+                  "skill_ids"
+                ],
+                "additionalProperties": false
+              },
+              "ledger_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "status",
+              "request_id",
+              "server_time",
+              "revision",
+              "result",
+              "ledger_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "error_code": {
+                "enum": [
+                  "NOT_OWNED",
+                  "FEATURE_LOCKED",
+                  "SESSION_REPLACED",
+                  "VERSION_MISMATCH",
+                  "INVALID_REQUEST",
+                  "DRAGON_BUSY",
+                  "DRAGON_PRESERVED",
+                  "SKILL_NOT_LEARNED",
+                  "SLOT_CAP",
+                  "REQ_MISSING",
+                  "REQUEST_CONFLICT"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "request_id",
+              "server_time",
+              "revision",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "error_codes": [
+        "NOT_OWNED",
+        "FEATURE_LOCKED",
+        "SESSION_REPLACED",
+        "VERSION_MISMATCH",
+        "INVALID_REQUEST",
+        "DRAGON_BUSY",
+        "DRAGON_PRESERVED",
+        "SKILL_NOT_LEARNED",
+        "SLOT_CAP",
+        "REQ_MISSING",
+        "REQUEST_CONFLICT"
+      ]
+    }
   }
 }
