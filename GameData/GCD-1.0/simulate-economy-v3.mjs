@@ -3,12 +3,13 @@
 import {readFileSync} from 'node:fs';
 import {loadCatalog,manifest,blobSha} from '../resolve-implementation.mjs';
 import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
 const keys=['hq_levels_release','building_levels_release','buildings','dragons','evolutions','pve_stages','recipes','genetics_rules'];
-const D=Object.fromEntries(keys.map(k=>[k,loadCatalog(k.replace(/_release$/,'')).data]));
+export const D=Object.fromEntries(keys.map(k=>[k,loadCatalog(k.replace(/_release$/,'')).data]));
 function experiment(k){const path='GameData/GCD-1.0/'+k+'.json', entry=manifest.catalogs.find(x=>x.path===path);const bytes=readFileSync(new URL(k+'.json',import.meta.url));assert.equal(entry.role,'experiment');assert.equal(entry.git_blob_sha,blobSha(bytes));return JSON.parse(bytes).data;}
 const reference=experiment('anti_inflation_rules').hq_reference,daily=experiment('system_review_v2').daily.rows;
-function budget(d,visits,policy,options={}){
- const days=options.days??365, uptake=options.uptake??0, dailyBonus=options.dailyBonus??false; let voluntarySkipped=0;
+export function budget(d,visits,policy,options={}){
+ const days=options.days??365, uptake=options.uptake??0, dailyBonus=options.dailyBonus??false; let voluntarySkipped=0,hq25Checkpoint=null,optionalOffers=0,optionalPurchased=0,optionalDeclined=0,optionalUnaffordable=0;
  const money={gold:1500,food:650,wood:1000,stone:600,crystal:0,diamond:50},spent={},earned={},jobs=[],builds=[{id:"BLD_003",level:1,buffer:0},{id:"BLD_004",level:1,buffer:0}],milestones=[{hq:1,day:0}];let hq=1,hq25=null,shortfalls=0,careDemand=0,feed=0,breed=0,evo=0,stage=0,craft=0,lastDay=-1,activeDragons=1;
  const defs=d.buildings.filter(b=>b.feature==="P1"&&!["BLD_001","BLD_002"].includes(b.id)),bmap=new Map(defs.map(x=>[x.id,x])),lmap=new Map(d.building_levels_release.map(x=>[x.id,x]));
  const getLevel=(b,L=b.level)=>lmap.get(b.id+"_"+String(L).padStart(2,"0"));
@@ -19,7 +20,7 @@ function budget(d,visits,policy,options={}){
  const items={},award=r=>{for(const k of Object.keys(money))if(r[k])credit(k,r[k],"assumed_pve");for(const i of r.items||[])items[i.id]=(items[i.id]||0)+i.qty;};
  const interval=24/visits;
  for(let h=0;h<days*24;h+=.25){
-  for(let i=jobs.length-1;i>=0;i--)if(jobs[i].at<=h+1e-8){const j=jobs.splice(i,1)[0];if(j.kind==="hq"){hq++;milestones.push({hq,day:+(h/24).toFixed(2)});if(hq===25)hq25=h/24;}else j.b.level++;}
+  for(let i=jobs.length-1;i>=0;i--)if(jobs[i].at<=h+1e-8){const j=jobs.splice(i,1)[0];if(j.kind==="hq"){hq++;milestones.push({hq,day:+(h/24).toFixed(2)});if(hq===25){hq25=h/24;hq25Checkpoint={gold:money.gold,earned:structuredClone(earned),spent:structuredClone(spent)};}}else j.b.level++;}
   for(const b of builds)if(b.level&&bmap.get(b.id).produces){const l=getLevel(b);b.buffer=Math.min(l.capacity,b.buffer+l.rate_per_hour*.25);}
   if(Math.abs(h/interval-Math.round(h/interval))>1e-8)continue;
   for(const b of builds)if(b.level&&bmap.get(b.id).produces){const qty=Math.floor(b.buffer);b.buffer-=qty;credit(bmap.get(b.id).produces,qty,"production");}
@@ -42,6 +43,15 @@ function budget(d,visits,policy,options={}){
     const spend=Math.min(want,Math.max(0,money.gold-reserve));
     if(spend>0)debit({gold:spend},"candidate_optional_sink"); if(spend<want)voluntarySkipped++;
    }
+   // Candidate-only integer purchases: one rotating cosmetic offer per week AFTER HQ25, no rewards or power in the model.
+   if(options.wholeOffer&&hq===25&&day%7===0){
+    optionalOffers++;const {price,uptake,seed=0}=options.wholeOffer;
+    // deterministic demand scenario, not estimated real adoption; no fractional purchases.
+    const offered=((Math.imul(optionalOffers+seed,2654435761)>>>0)/4294967296)<uptake;
+    if(!offered)optionalDeclined++;
+    else if(money.gold-price<(options.reserveGold??917712))optionalUnaffordable++;
+    else if(debit({gold:price},'candidate_cosmetic_whole_offer'))optionalPurchased++;
+   }
    if(dailyBonus){const q=options.daily[hq-1];credit("gold",5*q.task_gold+q.milestone_gold,"candidate_daily_gold");}
    const r=d.recipes.find(x=>x.id==="REC_002");if(day%7===0&&r.input_items.every(i=>(items[i.id]||0)>=i.qty)&&debit(r.cost,"craft_budget")){r.input_items.forEach(i=>items[i.id]-=i.qty);craft++;}
   }
@@ -51,9 +61,10 @@ function budget(d,visits,policy,options={}){
   for(const b of builds.filter(b=>b.level>0&&b.level<Math.min(hq,bmap.get(b.id).max_level)&&!jobs.some(j=>j.b===b)).sort((a,b)=>a.level-b.level)){if(avail<=0)break;const l=getLevel(b,b.level+1);if(!l)continue;const cost={...l.cost_each_step};if(nextHQ&&!jobs.some(j=>j.kind==="hq")&&!Object.entries(cost).every(([r,v])=>money[r]-v>=(nextHQ.cost[r]||0)*.4))continue;if(schedule(b,cost,l.seconds_each_step,"upgrade",h))avail--;}
   if(Object.values(money).some(v=>v<0))throw Error("negative wallet");
  }
- return {visits_per_day:visits,policy,days,hq,hq25_day:hq25===null?null:+hq25.toFixed(2),assumed_first_clears:stage,assumed_roster_size:activeDragons,care_demand:careDemand,care_shortfall_visits:shortfalls,xp_food_budget:feed,breeding_budget_paid:breed,evolution_budget_paid:evo,craft_budget_paid:craft,resources:money,spent,earned,milestones,voluntary_skipped:voluntarySkipped};
+ return {visits_per_day:visits,policy,days,hq,hq25_day:hq25===null?null:+hq25.toFixed(2),assumed_first_clears:stage,assumed_roster_size:activeDragons,care_demand:careDemand,care_shortfall_visits:shortfalls,xp_food_budget:feed,breeding_budget_paid:breed,evolution_budget_paid:evo,craft_budget_paid:craft,resources:money,spent,earned,milestones,voluntary_skipped:voluntarySkipped,hq25_checkpoint:hq25Checkpoint,optional_offers:optionalOffers,optional_purchased:optionalPurchased,optional_declined:optionalDeclined,optional_unaffordable:optionalUnaffordable};
 }
 
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
 const rows=[],smoke=process.argv.includes('--smoke');
 for(const days of smoke?[30,365]:[30,90,180,365,730])for(const visits of smoke?[2]:[2,3,4])for(const policy of ['active','casual'])for(const scenario of [{uptake:0,dailyBonus:false},...([.1,.25,.5,1].map(u=>({uptake:u,dailyBonus:false}))),{uptake:.5,dailyBonus:true}]){
  const result=budget(D,visits,policy,{days,candidate:scenario.uptake>0,uptake:scenario.uptake,dailyBonus:scenario.dailyBonus,reference,daily,disableEvolution:true,stageLimit:3});
@@ -63,3 +74,5 @@ for(const days of smoke?[30,365]:[30,90,180,365,730])for(const visits of smoke?[
  rows.push({...scenario,...result});
 }
 console.log(JSON.stringify({status:'experiment_only',limits:'Assumes PvE first 3 clears and repeated stage 3; E1/E2 off. Dynamic debits with reserve, synthetic adoption, no actual eligibility, gear, quests, expansion or research. No player prediction or activation.',rows},null,2));
+
+}
