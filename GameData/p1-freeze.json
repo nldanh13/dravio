@@ -15,7 +15,7 @@
     },
     {
       "path": "Docs/CURRENT.md",
-      "git_blob_sha": "b659dbc5d22c15c20f6923301232a6a81a914fe9"
+      "git_blob_sha": "c00ad89e9a2ec2bf88a48e3d11110fb2e5ccf2fa"
     },
     {
       "path": "Docs/GBD-1.0/README.md",
@@ -103,7 +103,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D06-Biology-Detail.md",
-      "git_blob_sha": "e3be2d24f00fcac754e1916d0a80624a667d9845"
+      "git_blob_sha": "6d94d8a228b077af64d838703b49bafe6c3c55da"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D06-Biology.md",
@@ -111,7 +111,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D07-Genetics-Detail.md",
-      "git_blob_sha": "0fb5fc069a7448837b37a826ad87aae834197f4e"
+      "git_blob_sha": "bef13cb381c383fb93858fcb82d68efb171f920e"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D07-Genetics.md",
@@ -119,7 +119,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D08-Evolution-Detail.md",
-      "git_blob_sha": "ce38f534efdfabe3c390f1520ca78a43da8a5f0a"
+      "git_blob_sha": "e07a31ba33cc04138dabfd624313a23bc4be30fc"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D08-Evolution.md",
@@ -127,7 +127,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D09-Elements-Detail.md",
-      "git_blob_sha": "9c6d327cadfd4d5c33154f9ed007e0cf10593d40"
+      "git_blob_sha": "608f4f336d9a588a327179c0ed340bfb890b122f"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D09-Elements.md",
@@ -243,7 +243,7 @@
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/P1-WIRE-V4-RESOLUTION.md",
-      "git_blob_sha": "7715c4256320191f9aaaae5113029c38c4c5a16f"
+      "git_blob_sha": "90de0a9f09f89254b84cdb7947308ed30a8336ba"
     },
     {
       "path": "Docs/GDD-2.0/04-Business-LiveOps/DRAVIO-LEAGUE-V1.md",
@@ -271,7 +271,7 @@
     },
     {
       "path": "Docs/GDD-2.0/06-UX-UI/GAME_FEEL_SPECS.md",
-      "git_blob_sha": "0a463bba10e890a1ef9659e4f09759344ae29d1a"
+      "git_blob_sha": "0f749cab49f42400d820b2c9b6511cdfee0dd1b7"
     },
     {
       "path": "Docs/GDD-2.0/06-UX-UI/handoff/H02-Data-Model.md",

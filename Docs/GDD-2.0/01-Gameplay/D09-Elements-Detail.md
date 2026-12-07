@@ -149,3 +149,6 @@ Cache chỉ số chiến đấu tổng hợp của từng rồng, chỉ tính l�
 - Khống chế cứng không quá 3 giây trong cửa sổ 10 giây.
 - Mất rồi nhận lại nguyên tố nhiều lần: thành thạo không vượt quá mức trước khi mất (ký ức chỉ lấy max).
 - Nguyên tố không đổi bất kỳ chỉ số sản xuất, xây dựng, sinh học hay khai thác nào.
+
+### Gợi ý phản ứng ở S41
+Đối chiếu elements.status_id và element_rules.reactions với danh sách đòn có thành phần nguyên tố hợp lệ của đội đã chọn. Gợi ý khả năng (không bảo đảm): Thủy gây Ướt → Lôi/Băng, Hỏa gây Bỏng → Phong, Thổ gây Nặng nề → Thủy, Ám gây Suy yếu → Quang, Quang gây Chói → Ám. Không đoán thứ tự chắc chắn, không dùng raw rarity/gen hoặc thêm manual skill. Giữ 60/40, proc/status duration, 1 phản ứng/target/2s, 1 status/dragon/3s, no chains và CC cap; nếu prototype chưa thực hiện reaction, đánh dấu chưa hỗ trợ. Chi tiết hiển thị điều kiện và skill/đòn được phép, không giả xác suất kích hoạt. Đo theo S41/S43 trong Game Feel, không tự đổi combat logic.
