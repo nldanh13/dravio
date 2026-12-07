@@ -299,7 +299,7 @@
     },
     {
       "path": "GameData/implementation-profile.json",
-      "git_blob_sha": "8dc09f025cc06f27ac8dfc079669e80326c76bfe"
+      "git_blob_sha": "1b707a5476a425f90cfa5abc94d6ebfc40536e82"
     },
     {
       "path": "GameData/localization/core-vi-en-v1.json",
@@ -315,7 +315,7 @@
     },
     {
       "path": "GameData/localization/p1-player-facing-vi-en-v2.json",
-      "git_blob_sha": "322439d8c734ed23a20436d46af33f1a7b0ddd7f"
+      "git_blob_sha": "a84ffd1de944df651614355e0756933550853032"
     },
     {
       "path": "GameData/project-core-localization.mjs",

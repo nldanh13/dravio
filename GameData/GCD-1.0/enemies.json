@@ -669,8 +669,8 @@
       "boss": true,
       "element": "earth",
       "base_stats": {
-        "hp": 1050,
-        "atk": 34,
+        "hp": 683,
+        "atk": 22,
         "def": 38,
         "speed": 7
       },
@@ -703,8 +703,8 @@
       "boss": true,
       "element": "earth",
       "base_stats": {
-        "hp": 1380,
-        "atk": 39,
+        "hp": 1104,
+        "atk": 31,
         "def": 54,
         "speed": 6
       },
@@ -771,8 +771,8 @@
       "boss": true,
       "element": "wind",
       "base_stats": {
-        "hp": 1180,
-        "atk": 57,
+        "hp": 1062,
+        "atk": 51,
         "def": 28,
         "speed": 14
       },
@@ -805,8 +805,8 @@
       "boss": true,
       "element": "light",
       "base_stats": {
-        "hp": 1750,
-        "atk": 60,
+        "hp": 1050,
+        "atk": 36,
         "def": 48,
         "speed": 9
       },

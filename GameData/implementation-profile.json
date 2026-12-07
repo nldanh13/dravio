@@ -116,7 +116,7 @@
     {
       "path": "GameData/GCD-1.0/building_levels_release.json",
       "role": "baseline",
-      "git_blob_sha": "2cae63a644b2ab3c716767c3f7cfbdc4ee2ca0f7"
+      "git_blob_sha": "701fb8bc6216daf7b1575ffa3d945644240676a4"
     },
     {
       "path": "GameData/GCD-1.0/building_levels.json",
@@ -206,7 +206,7 @@
     {
       "path": "GameData/GCD-1.0/enemies.json",
       "role": "baseline",
-      "git_blob_sha": "f56728c367aeb93a2cdc4b6fd1cd1e95ec181b2c"
+      "git_blob_sha": "aee900c3d25f89486987b1357186bca176d6a648"
     },
     {
       "path": "GameData/GCD-1.0/enemy_profiles.json",
