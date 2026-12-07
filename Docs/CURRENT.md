@@ -11,7 +11,7 @@
 
 ## 2. Phạm vi cố định
 
-- P0 nền tảng và P1 solo: tutorial, đảo, xây/thu hoạch, sinh học, ấp/lai, rồng/skill/gear cơ bản, PvE đơn giản, túi, quest/achievement, phần thưởng hiện hành. 53 baseline + 14 contract lookup; kiểm phase, subflag, HQ, quyền, unlock và prerequisite từng record. Không tự mở action chỉ vì catalog được resolve.
+- P0 nền tảng và P1 solo: tutorial, đảo, xây/thu hoạch, sinh học, ấp/lai, rồng/skill/gear cơ bản, PvE đơn giản, túi, quest/achievement, phần thưởng hiện hành. 53 baseline + 15 contract lookup; kiểm phase, subflag, HQ, quyền, unlock và prerequisite từng record. Không tự mở action chỉ vì catalog được resolve.
 - P2 nghiên cứu/map/khám phá, P3 PvP/liên minh/chợ/xã hội, P4 LiveOps lớn: OFF. 12 module thử nghiệm OFF, DIR09–12 OFF, cả 6 content flags (E1/E2/E3/EX/Primordial/hybrid) OFF; gated story, title, local challenge không tự mở. Không chat, giao tiếp hoặc cạnh tranh liên UID qua P2. Không IAP live, paid diamond/power/random; F2P alpha/beta, cosmetic-first sau gate soft launch riêng. Showcase P1 local-only có gate riêng, hiện off.
 - HQ1–25, 2–4 phiên/ngày 5–10 phút, mục tiêu HQ25 ≥180 ngày theo sàn; hai alias release duy nhất. Không reset progress, tăng giá, tự thêm nguồn/sink, loot hoặc chế độ ranked. Không production, chưa runtime.
 
@@ -45,12 +45,12 @@ Các trạng thái trên cố định **phạm vi P1**, không tuyên bố đã 
 
 | Công việc | Domain chính | Contract/bổ trợ cần đọc |
 |---|---|---|
-| P0 session, persistence, security | D01, D23 | [GSD](GSD-1.0/README.md), [H02](GDD-2.0/06-UX-UI/handoff/H02-Data-Model.md), [legal](GDD-2.0/04-Business-LiveOps/LEGAL_COMPLIANCE.md); P0 wire chưa chốt, không tự dựng API |
+| P0 session, persistence, security | D01, D23 | [Client architecture](GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md), [GSD](GSD-1.0/README.md), [H02](GDD-2.0/06-UX-UI/handoff/H02-Data-Model.md), [legal](GDD-2.0/04-Business-LiveOps/LEGAL_COMPLIANCE.md); P0 wire chưa chốt, không tự dựng API |
 | Tutorial, đảo, xây, tài nguyên | D02–04, D06, D11, D24 | release aliases, builder_rules, biology_rules, [H08](GDD-2.0/06-UX-UI/handoff/H08-Cross-Cutting.md); đọc detail theo §3 |
 | Rồng, ấp/lai, sở hữu | D05–09, D20 | [ROSTER_V1](GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md), progression_rules, egg_storage_rules, breeding, genetics; content flags |
 | Skill, gear, item, quest | D05, D10, D19–20, D24 | skill_learning_rules, equipment_rules, items, recipes, reward_tables, screen_actions; block action thiếu contract |
-| PvE và giao dịch | D13, D23–24 | [BATTLE_TX_V1](GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md), mutation_contract, pve_stages |
-| Client UI/Art/Audio | D21–22 | [UX](GDD-2.0/06-UX-UI/README.md), [disclosure](GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md), [showcase](GDD-2.0/06-UX-UI/SHOWCASE-P1.md), [Animation](GDD-2.0/07-Animation/README.md), [L10N](GDD-2.0/04-Business-LiveOps/LOCALIZATION-MULTILINGUAL.md); asset spec ≠ approved |
+| PvE và giao dịch | D13, D23–24 | [BATTLE_TX_V1](GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md), mutation_contract, pve_stages; combat_spatial_ai là experiment, không overlay sân/AI |
+| Client UI/Art/Audio | D21–22 | [UX](GDD-2.0/06-UX-UI/README.md), [disclosure](GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md), [showcase](GDD-2.0/06-UX-UI/SHOWCASE-P1.md), [Animation](GDD-2.0/07-Animation/README.md), [L10N](GDD-2.0/04-Business-LiveOps/LOCALIZATION-MULTILINGUAL.md); [Technical Art](GDD-2.0/02-World-Art-Audio/TECH_ART_UNITY.md), [Game Feel](GDD-2.0/06-UX-UI/GAME_FEEL_SPECS.md), vfx_specs contract-only; asset spec ≠ approved |
 | Kinh doanh/gate | D01, D24 | [BUS](GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md), [FEASIBILITY](GDD-2.0/00-Product/FEASIBILITY-V1.md), [READINESS](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md), [LIVEOPS](GDD-2.0/04-Business-LiveOps/LIVEOPS.md); không activation |
 
 <details>
@@ -105,10 +105,10 @@ Không có lựa chọn giá/cơ chế treo cho 4 DIR, 5 vòng GCD, trị thươ
 | Nhóm | Trạng thái / nguồn | Điều kiện mở |
 |---|---|---|
 | P1 API | [Wire V4](GDD-2.0/03-Tech/P1-WIRE-V4-RESOLUTION.md), [schema](../GameData/design/p1-wire-v4.schema.json): 34 shape + 4 candidate, không phải DTO authority; P0 session/preview/template gaps | review semantics, catalog action/error, generated DTO, raw JSON, auth, integration; block action thiếu |
-| Locale/reconnect | [International](GDD-2.0/00-Product/INTERNATIONAL-ROSTER-RECONNECT-V1.md), projection 592 rows/962 keys mỗi locale, shared bundle_id; 140 story keys gated riêng | native LQA, inventory màn thực, Android/device, auth/retry |
+| Locale/reconnect | [International](GDD-2.0/00-Product/INTERNATIONAL-ROSTER-RECONNECT-V1.md), projection 746 rows/1228 keys mỗi locale (schema4; 112 error rows + 42 UI rows), shared bundle_id; 140 story keys gated riêng | native LQA, inventory màn thực, Android/device, auth/retry |
 | Economy/asset/quality | [Closure ledger](GDD-2.0/00-Product/P1-CLOSURE-V1.md), [READINESS V3](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md), [QUALITY V2](GDD-2.0/00-Product/QUALITY-GATE-V2.md), [SYSTEM REVIEW V2](GDD-2.0/00-Product/SYSTEM-REVIEW-V2.md), [SCHEMA V2](GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md) | reachable full-engine PvE, economy/jobs (hiệu chỉnh số liệu offline chưa đủ), art/license/LOD, E1, retention, replay, region, privacy/legal, integration; không hạ tiêu chí |
 | P2 | D12/D15, research 52 node/110 cấp, map HQ3 không bench, per UID stock; 47 mapped/5 blocked effects | typed effects và isolation, user phase approval |
-| P3/P4 | D14/D16–18, [league](GDD-2.0/04-Business-LiveOps/DRAVIO-LEAGUE-V1.md), [Chat](GDD-2.0/08-Chat/README.md), seasonal/market/social proposals | separate gates, no cross UID through P2, no production |
+| P3/P4 | D14/D16–18, [league](GDD-2.0/04-Business-LiveOps/DRAVIO-LEAGUE-V1.md), [Chat](GDD-2.0/08-Chat/README.md), [Alliance boss contract](GDD-2.0/01-Gameplay/D16-Alliance-Boss-Contract.md), seasonal/market/social proposals | separate gates, no cross UID through P2, no production |
 | Historical | [DIR](GDD-2.0/00-Product/DIR-2026-12-06-Direction.md), [CA](GCD-1.0/CONSISTENCY-1.3.md), [IMP](GDD-2.0/01-Gameplay/IMP-2026-12-05-Improvements.md), [CHANGELOG](GDD-2.0/CHANGELOG.md), [GBD](GBD-1.0/README.md) | trace only; no import |
 
 Scope freeze không thay approval runtime. Đọc các gate theo công việc thực tế, không đọc chéo backlog như luật P1.

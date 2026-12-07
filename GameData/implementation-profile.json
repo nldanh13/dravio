@@ -139,6 +139,11 @@
       "git_blob_sha": "5394318fbd4831a4368abe62d12c939568278cd7"
     },
     {
+      "path": "GameData/GCD-1.0/combat_spatial_ai.json",
+      "role": "experiment",
+      "git_blob_sha": "06b77960dcd52d2acbf4803fc2b181da71882c7d"
+    },
+    {
       "path": "GameData/GCD-1.0/consistency_checks.json",
       "role": "evidence",
       "git_blob_sha": "b9788cd6cb7a209c0de1d652d354149fff270de8"
@@ -461,7 +466,7 @@
     {
       "path": "GameData/GCD-1.0/skill_effect_specs.json",
       "role": "baseline",
-      "git_blob_sha": "d46a4af127e9852709f071f871013b7b5ee3b03d"
+      "git_blob_sha": "934456ac8ae5731c71019abd96e8b276cc2f2136"
     },
     {
       "path": "GameData/GCD-1.0/skill_learning_rules.json",
@@ -569,6 +574,11 @@
       "git_blob_sha": "8aebd5b2006a29ac7e899ec7392bdcdfa2f6fd37"
     },
     {
+      "path": "GameData/GCD-1.0/vfx_specs.json",
+      "role": "contract",
+      "git_blob_sha": "cffe88f6518e974b523b9661436cb5239251aef2"
+    },
+    {
       "path": "GameData/GCD-1.0/wireframes.json",
       "role": "evidence",
       "git_blob_sha": "ab9671bbfcd72107c45185cb56ea6556e5b36ffc"
@@ -661,7 +671,8 @@
     "tutorial_steps": "GameData/GCD-1.0/tutorial_steps.json",
     "ui_screens": "GameData/GCD-1.0/ui_screens.json",
     "ux_action_additions": "GameData/GCD-1.0/ux_action_additions.json",
-    "ux_specs": "GameData/GCD-1.0/ux_specs.json"
+    "ux_specs": "GameData/GCD-1.0/ux_specs.json",
+    "vfx_specs": "GameData/GCD-1.0/vfx_specs.json"
   },
   "domain_rules": {
     "D01": "Docs/GDD-2.0/01-Gameplay/D01-Account.md",

@@ -15,7 +15,7 @@
     },
     {
       "path": "Docs/CURRENT.md",
-      "git_blob_sha": "9ef26ff7b18e3ca28011477f2c74704d9ced81a5"
+      "git_blob_sha": "b659dbc5d22c15c20f6923301232a6a81a914fe9"
     },
     {
       "path": "Docs/GBD-1.0/README.md",
@@ -174,6 +174,10 @@
       "git_blob_sha": "b8908278541df7152d40efb9682f374398e3cf26"
     },
     {
+      "path": "Docs/GDD-2.0/01-Gameplay/D16-Alliance-Boss-Contract.md",
+      "git_blob_sha": "77f34cd8e3e2281fd4a6414bf70403b9c61aa9ef"
+    },
+    {
       "path": "Docs/GDD-2.0/01-Gameplay/D16-Alliance.md",
       "git_blob_sha": "5deea8f32dda20eed2bf7a8969c586fcaa61bc57"
     },
@@ -208,6 +212,14 @@
     {
       "path": "Docs/GDD-2.0/02-World-Art-Audio/D22-Audio.md",
       "git_blob_sha": "c238dd347f6e32932b7aa6a2ba4860803bc95b18"
+    },
+    {
+      "path": "Docs/GDD-2.0/02-World-Art-Audio/TECH_ART_UNITY.md",
+      "git_blob_sha": "56262511d27870a6c45e34dee011e6e50117066c"
+    },
+    {
+      "path": "Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md",
+      "git_blob_sha": "86b451369680c2650e301d7fb0ce863d4b3f1cc6"
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/D21-Interface-Detail.md",
@@ -258,12 +270,8 @@
       "git_blob_sha": "5cc85c39e9dca8f709d7d3f2b83d8794addefed0"
     },
     {
-      "path": "Docs/GDD-2.0/06-UX-UI/README.md",
-      "git_blob_sha": "771904448d49fec533dd73085036da42c4b7b7c1"
-    },
-    {
-      "path": "Docs/GDD-2.0/06-UX-UI/SHOWCASE-P1.md",
-      "git_blob_sha": "eaf9fcbb7fd6be6dfdbcb2efba72ae4d8f5a5517"
+      "path": "Docs/GDD-2.0/06-UX-UI/GAME_FEEL_SPECS.md",
+      "git_blob_sha": "0a463bba10e890a1ef9659e4f09759344ae29d1a"
     },
     {
       "path": "Docs/GDD-2.0/06-UX-UI/handoff/H02-Data-Model.md",
@@ -272,6 +280,14 @@
     {
       "path": "Docs/GDD-2.0/06-UX-UI/handoff/H08-Cross-Cutting.md",
       "git_blob_sha": "9378ba96bcf0352ea01045ca2174faa2b487dd78"
+    },
+    {
+      "path": "Docs/GDD-2.0/06-UX-UI/README.md",
+      "git_blob_sha": "771904448d49fec533dd73085036da42c4b7b7c1"
+    },
+    {
+      "path": "Docs/GDD-2.0/06-UX-UI/SHOWCASE-P1.md",
+      "git_blob_sha": "eaf9fcbb7fd6be6dfdbcb2efba72ae4d8f5a5517"
     },
     {
       "path": "Docs/GDD-2.0/07-Animation/README.md",
@@ -299,7 +315,7 @@
     },
     {
       "path": "GameData/implementation-profile.json",
-      "git_blob_sha": "1b707a5476a425f90cfa5abc94d6ebfc40536e82"
+      "git_blob_sha": "1fd0a7db9d7941a180e3e19b2593222b09b2ec9d"
     },
     {
       "path": "GameData/localization/core-vi-en-v1.json",
@@ -318,12 +334,16 @@
       "git_blob_sha": "a84ffd1de944df651614355e0756933550853032"
     },
     {
+      "path": "GameData/localization/ui-copy-and-errors-vi-en-v1.json",
+      "git_blob_sha": "979983018d10601d00beb44cbf2cd3243000d2c5"
+    },
+    {
       "path": "GameData/project-core-localization.mjs",
       "git_blob_sha": "0ae617956bc45f2f817e02b762a8b7326491f401"
     },
     {
       "path": "GameData/project-p1-localization.mjs",
-      "git_blob_sha": "682ffa31920ac90372e1201148ae105213422fa3"
+      "git_blob_sha": "bef3aa8b6df4b5b07c507f77c0cd96e009a7449d"
     }
   ],
   "notes": "Integrity lock only. CURRENT defines scope and precedence; implementation-profile defines catalog roles/flags/pins. Candidate and historical sources remain non-authoritative even if pinned. Change only with reviewed source/decision/test in same PR."

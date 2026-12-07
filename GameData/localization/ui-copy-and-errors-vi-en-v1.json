@@ -1,0 +1,1612 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "ui-copy-and-errors-vi-en-v1",
+  "status": "draft_native_lqa_required",
+  "production_allowed": false,
+  "source": "User supplement; error messages, recovery and parameter keys projected from pinned error_catalog; UI presentation reconciled with recovery",
+  "source_blob_shas": {
+    "error_catalog": "b7dbedc430ec9849d39eb9ca5d3e090c69a2ec79"
+  },
+  "common_ui": {
+    "buttons": [
+      {
+        "key": "ui.btn.confirm",
+        "vi": "Xác nhận",
+        "en": "Confirm"
+      },
+      {
+        "key": "ui.btn.cancel",
+        "vi": "Hủy",
+        "en": "Cancel"
+      },
+      {
+        "key": "ui.btn.close",
+        "vi": "Đóng",
+        "en": "Close"
+      },
+      {
+        "key": "ui.btn.claim",
+        "vi": "Nhận",
+        "en": "Claim"
+      },
+      {
+        "key": "ui.btn.claim_all",
+        "vi": "Nhận tất cả",
+        "en": "Claim All"
+      },
+      {
+        "key": "ui.btn.upgrade",
+        "vi": "Nâng cấp",
+        "en": "Upgrade"
+      },
+      {
+        "key": "ui.btn.build",
+        "vi": "Xây dựng",
+        "en": "Build"
+      },
+      {
+        "key": "ui.btn.collect",
+        "vi": "Thu hoạch",
+        "en": "Collect"
+      },
+      {
+        "key": "ui.btn.feed",
+        "vi": "Cho ăn",
+        "en": "Feed"
+      },
+      {
+        "key": "ui.btn.hatch",
+        "vi": "Ấp trứng",
+        "en": "Hatch"
+      },
+      {
+        "key": "ui.btn.battle",
+        "vi": "Chiến đấu",
+        "en": "Battle"
+      },
+      {
+        "key": "ui.btn.skip_replay",
+        "vi": "Bỏ qua",
+        "en": "Skip"
+      },
+      {
+        "key": "ui.btn.retry",
+        "vi": "Thử lại",
+        "en": "Retry"
+      },
+      {
+        "key": "ui.btn.save_preset",
+        "vi": "Lưu mẫu",
+        "en": "Save Preset"
+      },
+      {
+        "key": "ui.btn.apply_preset",
+        "vi": "Áp dụng mẫu",
+        "en": "Apply Preset"
+      },
+      {
+        "key": "ui.btn.move_to_sanctuary",
+        "vi": "Chuyển vào Khu bảo tồn",
+        "en": "Move to Sanctuary"
+      },
+      {
+        "key": "ui.btn.move_to_island",
+        "vi": "Đưa ra đảo",
+        "en": "Bring to Island"
+      },
+      {
+        "key": "ui.btn.showcase_share",
+        "vi": "Chụp ảnh chia sẻ",
+        "en": "Share Snapshot"
+      }
+    ],
+    "confirm_dialogs": [
+      {
+        "key": "ui.confirm.cancel_build.title",
+        "vi": "Hủy công trình?",
+        "en": "Cancel Construction?"
+      },
+      {
+        "key": "ui.confirm.cancel_build.body",
+        "vi": "Công việc đang chạy: hoàn {refund_summary} theo bản xem trước. Tiến trình xây dựng sẽ mất.",
+        "en": "Started job: refund {refund_summary} as shown in the preview. Construction progress will be lost."
+      },
+      {
+        "key": "ui.confirm.cancel_queued.body",
+        "vi": "Công việc chưa bắt đầu: giải phóng {refund_summary} đã đặt trước, không cấp thêm tài nguyên.",
+        "en": "Queued job: release {refund_summary} reserved resources without granting extra resources."
+      },
+      {
+        "key": "ui.confirm.upgrade_skill.title",
+        "vi": "Nâng cấp kỹ năng?",
+        "en": "Upgrade Skill?"
+      },
+      {
+        "key": "ui.confirm.upgrade_skill.body",
+        "vi": "Tiêu hao {books} Sách kỹ năng để nâng lên Cấp {target_level} (tỷ lệ thành công 100%).",
+        "en": "Spend {books} Skill Books to upgrade to Level {target_level} (100% success rate)."
+      },
+      {
+        "key": "ui.confirm.roster_move.title",
+        "vi": "Chuyển rồng?",
+        "en": "Move Dragon?"
+      },
+      {
+        "key": "ui.confirm.roster_move.body",
+        "vi": "Rồng trong Khu bảo tồn sẽ đóng băng sinh học và không tiêu thụ thức ăn. Thời gian chờ đổi lại là 5 phút.",
+        "en": "Dragons in the Sanctuary pause biology and consume no food. Swap cooldown is 5 minutes."
+      }
+    ],
+    "battle_hud": [
+      {
+        "key": "ui.battle.victory",
+        "vi": "Chiến thắng",
+        "en": "Victory"
+      },
+      {
+        "key": "ui.battle.defeat",
+        "vi": "Thất bại",
+        "en": "Defeat"
+      },
+      {
+        "key": "ui.battle.timeout",
+        "vi": "Hết giờ (180s)",
+        "en": "Time Out (180s)"
+      },
+      {
+        "key": "ui.battle.speed_1x",
+        "vi": "1x",
+        "en": "1x"
+      },
+      {
+        "key": "ui.battle.speed_2x",
+        "vi": "2x",
+        "en": "2x"
+      },
+      {
+        "key": "ui.battle.speed_4x",
+        "vi": "4x",
+        "en": "4x"
+      },
+      {
+        "key": "ui.battle.replay_only_hint",
+        "vi": "Trận đấu đã được máy chủ tính toán. Bỏ qua không làm thay đổi kết quả.",
+        "en": "Battle result is server-authoritative. Skipping does not alter the outcome."
+      }
+    ],
+    "system_lifecycle": [
+      {
+        "key": "ui.sys.offline_title",
+        "vi": "Mất kết nối mạng",
+        "en": "Connection Lost"
+      },
+      {
+        "key": "ui.sys.offline_body",
+        "vi": "Dravio cần kết nối internet. Đang thử kết nối lại với máy chủ...",
+        "en": "Dravio requires an internet connection. Reconnecting to server..."
+      },
+      {
+        "key": "ui.sys.session_replaced_title",
+        "vi": "Phiên đăng nhập đã thay đổi",
+        "en": "Session Replaced"
+      },
+      {
+        "key": "ui.sys.session_replaced_body",
+        "vi": "Tài khoản này vừa đăng nhập trên thiết bị khác. Hãy đăng nhập lại và xác nhận nếu cần tiếp quản phiên.",
+        "en": "This account signed in on another device. Sign in again and confirm a takeover if needed."
+      },
+      {
+        "key": "ui.sys.maintenance_title",
+        "vi": "Máy chủ đang bảo trì",
+        "en": "Server Maintenance"
+      },
+      {
+        "key": "ui.sys.maintenance_body",
+        "vi": "Hệ thống đang bảo trì. Dự kiến mở lại lúc {eta_local}.",
+        "en": "Maintenance is in progress. Expected back at {eta_local}."
+      },
+      {
+        "key": "ui.sys.force_update_title",
+        "vi": "Cần cập nhật phiên bản mới",
+        "en": "Update Required"
+      },
+      {
+        "key": "ui.sys.force_update_body",
+        "vi": "Phiên bản hiện tại đã cũ. Vui lòng cập nhật Dravio từ cửa hàng chính thức để tiếp tục.",
+        "en": "Your app version is outdated. Update Dravio from the official store to continue."
+      }
+    ],
+    "push_notifications": [
+      {
+        "key": "push.storage_buffer_full.title",
+        "vi": "Đệm sản xuất đã đầy",
+        "en": "Production Buffer Full",
+        "policy_ref": "D11.49",
+        "feature": "P1",
+        "enabled_in_p1": false,
+        "requires_opt_in": true
+      },
+      {
+        "key": "push.storage_buffer_full.body",
+        "vi": "Nông trại và mỏ trên đảo đã đầy đệm. Vào thu hoạch để tiếp tục sản xuất!",
+        "en": "Your island farms and mines are full. Collect to keep producing!",
+        "policy_ref": "D11.49",
+        "feature": "P1",
+        "enabled_in_p1": false,
+        "requires_opt_in": true
+      },
+      {
+        "key": "push.research_complete.title",
+        "vi": "Nghiên cứu hoàn tất",
+        "en": "Research Complete",
+        "policy_ref": "D12.24",
+        "feature": "P2",
+        "enabled_in_p1": false,
+        "requires_opt_in": true
+      },
+      {
+        "key": "push.research_complete.body",
+        "vi": "Học viện đã hoàn tất nghiên cứu {node_name}.",
+        "en": "Your Academy has finished researching {node_name}.",
+        "policy_ref": "D12.24",
+        "feature": "P2",
+        "enabled_in_p1": false,
+        "requires_opt_in": true
+      }
+    ]
+  },
+  "error_messages": [
+    {
+      "id": "NOT_OWNED",
+      "message_key": "error.NOT_OWNED",
+      "message_vi": "Không tìm thấy nội dung thuộc tài khoản.",
+      "message_en": "This content could not be found in your account.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.NOT_OWNED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "ITEM_MISSING",
+      "message_key": "error.ITEM_MISSING",
+      "message_vi": "Không đủ vật phẩm.",
+      "message_en": "Not enough items.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.ITEM_MISSING.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "BUSY",
+      "message_key": "error.BUSY",
+      "message_vi": "Đang có công việc khác.",
+      "message_en": "Another task is in progress.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.BUSY.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "DRAGON_BUSY",
+      "message_key": "error.DRAGON_BUSY",
+      "message_vi": "Rồng đang bận.",
+      "message_en": "This dragon is busy.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.DRAGON_BUSY.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "INSUFFICIENT_FOOD",
+      "message_key": "error.INSUFFICIENT_FOOD",
+      "message_vi": "Không đủ thức ăn khả dụng.",
+      "message_en": "Not enough available food.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.INSUFFICIENT_FOOD.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "INSUFFICIENT",
+      "message_key": "error.INSUFFICIENT",
+      "message_vi": "Không đủ tài nguyên.",
+      "message_en": "Not enough resources.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.INSUFFICIENT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "INVALID_QUANTITY",
+      "message_key": "error.INVALID_QUANTITY",
+      "message_vi": "Số lượng không hợp lệ.",
+      "message_en": "Invalid quantity.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.INVALID_QUANTITY.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "PREVIEW_EXPIRED",
+      "message_key": "error.PREVIEW_EXPIRED",
+      "message_vi": "Thông tin đã thay đổi, hãy xem lại.",
+      "message_en": "The information has changed. Please review it again.",
+      "recovery": "refresh_preview",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.PREVIEW_EXPIRED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "DRAGON_CAP_FULL",
+      "message_key": "error.DRAGON_CAP_FULL",
+      "message_vi": "Khu bảo tồn đã đạt tổng sức chứa rồng. Trứng vẫn được giữ an toàn.",
+      "message_en": "The sanctuary has reached its total dragon capacity. Your egg is still safe.",
+      "recovery": "show_owned_capacity_and_hq_unlock; never prompt forced_release",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.DRAGON_CAP_FULL.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "HATCH_SLOT_FULL",
+      "message_key": "error.HATCH_SLOT_FULL",
+      "message_vi": "Không còn ô ấp.",
+      "message_en": "No incubation slot is available.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.HATCH_SLOT_FULL.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "NOT_READY",
+      "message_key": "error.NOT_READY",
+      "message_vi": "Chưa đủ điều kiện.",
+      "message_en": "Requirements have not been met.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.NOT_READY.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "ALREADY_CLAIMED",
+      "message_key": "error.ALREADY_CLAIMED",
+      "message_vi": "Đã nhận phần thưởng.",
+      "message_en": "This reward has already been claimed.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.ALREADY_CLAIMED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "PAIR_INVALID",
+      "message_key": "error.PAIR_INVALID",
+      "message_vi": "Cặp bố mẹ không hợp lệ.",
+      "message_en": "This breeding pair is not valid.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.PAIR_INVALID.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "AGE_LOCKED",
+      "message_key": "error.AGE_LOCKED",
+      "message_vi": "Rồng chưa trưởng thành.",
+      "message_en": "The dragon has not reached adulthood.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.AGE_LOCKED.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "KINSHIP_BLOCKED",
+      "message_key": "error.KINSHIP_BLOCKED",
+      "message_vi": "Cặp này có quan hệ huyết thống gần.",
+      "message_en": "These dragons are closely related.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.KINSHIP_BLOCKED.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "BIOLOGY_LOW",
+      "message_key": "error.BIOLOGY_LOW",
+      "message_vi": "Rồng cần nghỉ ngơi hoặc chăm sóc.",
+      "message_en": "The dragon needs rest or care.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.BIOLOGY_LOW.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "EGG_CAP_FULL",
+      "message_key": "error.EGG_CAP_FULL",
+      "message_vi": "Kho trứng đã đầy.",
+      "message_en": "Egg storage is full.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.EGG_CAP_FULL.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "REQ_MISSING",
+      "message_key": "error.REQ_MISSING",
+      "message_vi": "Chưa đạt điều kiện.",
+      "message_en": "A requirement has not been met.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.REQ_MISSING.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "NO_EVOLUTION_ATTEMPT",
+      "message_key": "error.NO_EVOLUTION_ATTEMPT",
+      "message_vi": "Không còn lượt tiến hóa.",
+      "message_en": "No evolution attempts remain.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.NO_EVOLUTION_ATTEMPT.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "FEATURE_LOCKED",
+      "message_key": "error.FEATURE_LOCKED",
+      "message_vi": "Tính năng chưa mở.",
+      "message_en": "This feature is not available yet.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.FEATURE_LOCKED.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "HQ_LOCKED",
+      "message_key": "error.HQ_LOCKED",
+      "message_vi": "Cần nâng cấp nhà chính.",
+      "message_en": "Upgrade your main hall first.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.HQ_LOCKED.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "CELL_OCCUPIED",
+      "message_key": "error.CELL_OCCUPIED",
+      "message_vi": "Vị trí không hợp lệ hoặc đã có vật thể.",
+      "message_en": "This location is invalid or occupied.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.CELL_OCCUPIED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "NO_BUILDER",
+      "message_key": "error.NO_BUILDER",
+      "message_vi": "Không có thợ rảnh.",
+      "message_en": "No builder is available.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.NO_BUILDER.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "LEVEL_INVALID",
+      "message_key": "error.LEVEL_INVALID",
+      "message_vi": "Cấp đích không hợp lệ.",
+      "message_en": "Invalid target level.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.LEVEL_INVALID.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "NOT_PRODUCER",
+      "message_key": "error.NOT_PRODUCER",
+      "message_vi": "Công trình không sản xuất tài nguyên.",
+      "message_en": "This building does not produce resources.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.NOT_PRODUCER.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "JOB_FINISHED",
+      "message_key": "error.JOB_FINISHED",
+      "message_vi": "Công việc đã hoàn tất.",
+      "message_en": "This task has already finished.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.JOB_FINISHED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "ALREADY_LEARNED",
+      "message_key": "error.ALREADY_LEARNED",
+      "message_vi": "Rồng đã học kỹ năng này.",
+      "message_en": "The dragon already knows this skill.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.ALREADY_LEARNED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "SKILL_CAP",
+      "message_key": "error.SKILL_CAP",
+      "message_vi": "Đã đạt giới hạn học.",
+      "message_en": "The learned skill limit has been reached.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.SKILL_CAP.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "SKILL_NOT_LEARNED",
+      "message_key": "error.SKILL_NOT_LEARNED",
+      "message_vi": "Rồng chưa học kỹ năng.",
+      "message_en": "The dragon has not learned this skill.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.SKILL_NOT_LEARNED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "SLOT_CAP",
+      "message_key": "error.SLOT_CAP",
+      "message_vi": "Không đủ ô kỹ năng.",
+      "message_en": "Not enough skill slots.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.SLOT_CAP.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "DUPLICATE_SKILL",
+      "message_key": "error.DUPLICATE_SKILL",
+      "message_vi": "Kỹ năng bị trùng.",
+      "message_en": "Duplicate skill.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.DUPLICATE_SKILL.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "TARGET_INVALID",
+      "message_key": "error.TARGET_INVALID",
+      "message_vi": "Không thể sử dụng với mục tiêu này.",
+      "message_en": "This target is not eligible.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.TARGET_INVALID.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "STAGE_LOCKED",
+      "message_key": "error.STAGE_LOCKED",
+      "message_vi": "Màn chưa mở.",
+      "message_en": "This stage is not unlocked.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.STAGE_LOCKED.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "LINEUP_INVALID",
+      "message_key": "error.LINEUP_INVALID",
+      "message_vi": "Đội hình không hợp lệ.",
+      "message_en": "Invalid lineup.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.LINEUP_INVALID.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "DRAGON_INELIGIBLE",
+      "message_key": "error.DRAGON_INELIGIBLE",
+      "message_vi": "Có rồng chưa đủ điều kiện tham chiến.",
+      "message_en": "One or more dragons are not eligible for battle.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.DRAGON_INELIGIBLE.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "TACTICS_INVALID",
+      "message_key": "error.TACTICS_INVALID",
+      "message_vi": "Chiến thuật không hợp lệ.",
+      "message_en": "Invalid tactics.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.TACTICS_INVALID.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "VERSION_MISMATCH",
+      "message_key": "error.VERSION_MISMATCH",
+      "message_vi": "Dữ liệu đã cập nhật; hãy đồng bộ lại.",
+      "message_en": "Game data has been updated. Please sync again.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "blocking_dialog",
+      "cta_key": "error.VERSION_MISMATCH.cta",
+      "cta_vi": "Đồng bộ lại",
+      "cta_en": "Sync State"
+    },
+    {
+      "id": "SLOT_BUSY",
+      "message_key": "error.SLOT_BUSY",
+      "message_vi": "Ô đang hoạt động.",
+      "message_en": "This slot is in use.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.SLOT_BUSY.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "QUEUE_FULL",
+      "message_key": "error.QUEUE_FULL",
+      "message_vi": "Hàng chờ đã đầy.",
+      "message_en": "The queue is full.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.QUEUE_FULL.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "PREREQ_MISSING",
+      "message_key": "error.PREREQ_MISSING",
+      "message_vi": "Thiếu công nghệ tiên quyết.",
+      "message_en": "A prerequisite technology is missing.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.PREREQ_MISSING.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "SESSION_REPLACED",
+      "message_key": "error.SESSION_REPLACED",
+      "message_vi": "Tài khoản đang được sử dụng ở thiết bị khác.",
+      "message_en": "Your account is being used on another device.",
+      "recovery": "return_login",
+      "parameter_keys": [],
+      "ui_presentation": "blocking_dialog",
+      "cta_key": "error.SESSION_REPLACED.cta",
+      "cta_vi": "Đăng nhập lại",
+      "cta_en": "Sign in again"
+    },
+    {
+      "id": "OFFLINE",
+      "message_key": "error.OFFLINE",
+      "message_vi": "Mất kết nối. Thử lại khi có mạng.",
+      "message_en": "Connection lost. Try again when online.",
+      "recovery": "retry_same_request",
+      "parameter_keys": [],
+      "ui_presentation": "offline_banner",
+      "cta_key": "error.OFFLINE.cta",
+      "cta_vi": "Thử lại",
+      "cta_en": "Retry"
+    },
+    {
+      "id": "REQUEST_CONFLICT",
+      "message_key": "error.REQUEST_CONFLICT",
+      "message_vi": "Yêu cầu trùng mã nhưng khác nội dung.",
+      "message_en": "This request ID was already used with different content.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "modal_confirm",
+      "cta_key": "error.REQUEST_CONFLICT.cta",
+      "cta_vi": "Đồng bộ lại",
+      "cta_en": "Sync State"
+    },
+    {
+      "id": "GEAR_INCOMPATIBLE",
+      "message_key": "error.GEAR_INCOMPATIBLE",
+      "message_vi": "Trang bị không tương thích với rồng hoặc ô.",
+      "message_en": "This gear is incompatible with the dragon or slot.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.GEAR_INCOMPATIBLE.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "GEAR_ALREADY_EQUIPPED",
+      "message_key": "error.GEAR_ALREADY_EQUIPPED",
+      "message_vi": "Trang bị đang được rồng khác sử dụng.",
+      "message_en": "Another dragon is using this gear.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.GEAR_ALREADY_EQUIPPED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "GEAR_NOT_EQUIPPED",
+      "message_key": "error.GEAR_NOT_EQUIPPED",
+      "message_vi": "Ô này chưa có trang bị.",
+      "message_en": "No gear is equipped in this slot.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.GEAR_NOT_EQUIPPED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "SOCKET_CAP",
+      "message_key": "error.SOCKET_CAP",
+      "message_vi": "Không đủ ô khảm hợp lệ.",
+      "message_en": "Not enough eligible gem sockets.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.SOCKET_CAP.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "SOCKET_OCCUPIED",
+      "message_key": "error.SOCKET_OCCUPIED",
+      "message_vi": "Ô khảm đã có ngọc.",
+      "message_en": "This socket already contains a gem.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.SOCKET_OCCUPIED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "SOCKET_EMPTY",
+      "message_key": "error.SOCKET_EMPTY",
+      "message_vi": "Ô khảm chưa có ngọc.",
+      "message_en": "This socket is empty.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.SOCKET_EMPTY.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "GEAR_RECIPE_INVALID",
+      "message_key": "error.GEAR_RECIPE_INVALID",
+      "message_vi": "Ba trang bị hoặc đầu ra nâng độ hiếm không hợp lệ.",
+      "message_en": "The three gear items or rarity upgrade output are invalid.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.GEAR_RECIPE_INVALID.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "ROUTE_BLOCKED",
+      "message_key": "error.ROUTE_BLOCKED",
+      "message_vi": "Tuyến đường không hợp lệ.",
+      "message_en": "This route is not available.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.ROUTE_BLOCKED.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "NODE_OCCUPIED",
+      "message_key": "error.NODE_OCCUPIED",
+      "message_vi": "Điểm tài nguyên đang có đoàn khác.",
+      "message_en": "Another expedition is at this resource point.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.NODE_OCCUPIED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "SHIELD_ACTIVE",
+      "message_key": "error.SHIELD_ACTIVE",
+      "message_vi": "Đảo đang được bảo vệ.",
+      "message_en": "This island is protected.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.SHIELD_ACTIVE.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "RAID_CAP",
+      "message_key": "error.RAID_CAP",
+      "message_vi": "Đã đạt giới hạn đột kích.",
+      "message_en": "The raid limit has been reached.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.RAID_CAP.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "MARKET_BLOCKED",
+      "message_key": "error.MARKET_BLOCKED",
+      "message_vi": "Lô hàng không còn đủ số lượng.",
+      "message_en": "The listing no longer has enough stock.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.MARKET_BLOCKED.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "PRICE_CHANGED",
+      "message_key": "error.PRICE_CHANGED",
+      "message_vi": "Giá hoặc số lượng thay đổi.",
+      "message_en": "The price or quantity has changed.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.PRICE_CHANGED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "ROLE_FORBIDDEN",
+      "message_key": "error.ROLE_FORBIDDEN",
+      "message_vi": "Vai trò không có quyền.",
+      "message_en": "Your role does not allow this action.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.ROLE_FORBIDDEN.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "REGION_LOCKED",
+      "message_key": "error.REGION_LOCKED",
+      "message_vi": "Tính năng chưa khả dụng ở khu vực.",
+      "message_en": "This feature is not available in your region.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.REGION_LOCKED.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "ASSET_NOT_READY",
+      "message_key": "error.ASSET_NOT_READY",
+      "message_vi": "Tài sản đồ họa chưa tải xong.",
+      "message_en": "The visual assets have not finished downloading.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.ASSET_NOT_READY.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "ALLIANCE_ROLE_REQUIRED",
+      "message_key": "error.ALLIANCE_ROLE_REQUIRED",
+      "message_vi": "Bạn không có quyền thực hiện thao tác liên minh này.",
+      "message_en": "Your alliance role does not allow this action.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.ALLIANCE_ROLE_REQUIRED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_BLOCKED_CONTENT",
+      "message_key": "error.CHAT_BLOCKED_CONTENT",
+      "message_vi": "Không gửi: {category}.",
+      "message_en": "Message not sent: {category}.",
+      "recovery": "`mark_message_blocked`",
+      "parameter_keys": [
+        "category"
+      ],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.CHAT_BLOCKED_CONTENT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "CHAT_BLOCK_LIMIT",
+      "message_key": "error.CHAT_BLOCK_LIMIT",
+      "message_vi": "Danh sách chặn đã đầy (200).",
+      "message_en": "Your block list is full (200).",
+      "recovery": "`open_screen:chat_blocklist`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.CHAT_BLOCK_LIMIT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "CHAT_DELETE_WINDOW_PASSED",
+      "message_key": "error.CHAT_DELETE_WINDOW_PASSED",
+      "message_vi": "Chỉ xóa được trong 2 phút sau khi gửi.",
+      "message_en": "Messages can only be deleted within two minutes of sending.",
+      "recovery": "`toast`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.CHAT_DELETE_WINDOW_PASSED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_DISABLED",
+      "message_key": "error.CHAT_DISABLED",
+      "message_vi": "Trò chuyện đang tạm tắt.",
+      "message_en": "Chat is temporarily unavailable.",
+      "recovery": "`hide_feature`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.CHAT_DISABLED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_DM_NOT_ALLOWED",
+      "message_key": "error.CHAT_DM_NOT_ALLOWED",
+      "message_vi": "Không thể mở hoặc gửi tin nhắn riêng.",
+      "message_en": "This direct conversation or message is not available.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.CHAT_DM_NOT_ALLOWED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_DUPLICATE",
+      "message_key": "error.CHAT_DUPLICATE",
+      "message_vi": "Bạn vừa gửi tin này rồi.",
+      "message_en": "You just sent this message.",
+      "recovery": "`toast`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.CHAT_DUPLICATE.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_EMPTY",
+      "message_key": "error.CHAT_EMPTY",
+      "message_vi": "Tin trống.",
+      "message_en": "The message is empty.",
+      "recovery": "`inline`",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.CHAT_EMPTY.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_FREE_TEXT_RESTRICTED",
+      "message_key": "error.CHAT_FREE_TEXT_RESTRICTED",
+      "message_vi": "Bạn chỉ dùng được tin nhắn nhanh.",
+      "message_en": "Only quick messages are available to you.",
+      "recovery": "`show_quick_chat`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.CHAT_FREE_TEXT_RESTRICTED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_MOD_DAILY_LIMIT",
+      "message_key": "error.CHAT_MOD_DAILY_LIMIT",
+      "message_vi": "Hôm nay bạn đã dùng hết lượt cấm chat.",
+      "message_en": "You have reached today's chat moderation limit.",
+      "recovery": "`toast`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.CHAT_MOD_DAILY_LIMIT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "CHAT_MOD_TARGET_ROLE",
+      "message_key": "error.CHAT_MOD_TARGET_ROLE",
+      "message_vi": "Bạn không quản trị được người này.",
+      "message_en": "You cannot moderate this player.",
+      "recovery": "`toast`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.CHAT_MOD_TARGET_ROLE.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_MUTED",
+      "message_key": "error.CHAT_MUTED",
+      "message_vi": "Bạn bị cấm chat đến {ends_at}.",
+      "message_en": "Chat is restricted until {ends_at}.",
+      "recovery": "`show_muted_bar`",
+      "parameter_keys": [
+        "ends_at"
+      ],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.CHAT_MUTED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_NOT_MEMBER",
+      "message_key": "error.CHAT_NOT_MEMBER",
+      "message_vi": "Bạn không còn ở kênh này.",
+      "message_en": "You no longer have access to this channel.",
+      "recovery": "`refresh_state` → về danh sách",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.CHAT_NOT_MEMBER.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_PIN_LIMIT",
+      "message_key": "error.CHAT_PIN_LIMIT",
+      "message_vi": "Chỉ ghim được 3 hội thoại.",
+      "message_en": "You can pin up to three conversations.",
+      "recovery": "`toast`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.CHAT_PIN_LIMIT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "CHAT_RATE_LIMIT",
+      "message_key": "error.CHAT_RATE_LIMIT",
+      "message_vi": "Gửi chậm lại một chút.",
+      "message_en": "Please send messages more slowly.",
+      "recovery": "`cooldown:{retry_after_ms}` (không toast)",
+      "parameter_keys": [],
+      "ui_presentation": "inline_cooldown_no_toast",
+      "cta_key": "error.CHAT_RATE_LIMIT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "CHAT_READ_ONLY",
+      "message_key": "error.CHAT_READ_ONLY",
+      "message_vi": "Kênh này chỉ đọc.",
+      "message_en": "This channel is read-only.",
+      "recovery": "`inline`",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.CHAT_READ_ONLY.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_RECRUIT_COOLDOWN",
+      "message_key": "error.CHAT_RECRUIT_COOLDOWN",
+      "message_vi": "Liên minh đã đăng tuyển ở phòng này. Đăng lại sau {hours} giờ.",
+      "message_en": "Your alliance has already recruited in this room. Try again in {hours} hours.",
+      "recovery": "`toast`",
+      "parameter_keys": [
+        "hours"
+      ],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.CHAT_RECRUIT_COOLDOWN.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_REPORT_DUPLICATE",
+      "message_key": "error.CHAT_REPORT_DUPLICATE",
+      "message_vi": "Bạn đã báo cáo tin này.",
+      "message_en": "You have already reported this message.",
+      "recovery": "`toast`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.CHAT_REPORT_DUPLICATE.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_REPORT_LIMIT",
+      "message_key": "error.CHAT_REPORT_LIMIT",
+      "message_vi": "Bạn đã gửi nhiều báo cáo. Thử lại sau.",
+      "message_en": "You have submitted too many reports. Try again later.",
+      "recovery": "`toast`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.CHAT_REPORT_LIMIT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "CHAT_ROOM_BUSY",
+      "message_key": "error.CHAT_ROOM_BUSY",
+      "message_vi": "Phòng đang đông, thử lại sau ít giây.",
+      "message_en": "This room is busy. Try again in a few seconds.",
+      "recovery": "`cooldown:3000`",
+      "parameter_keys": [],
+      "ui_presentation": "inline_cooldown_no_toast",
+      "cta_key": "error.CHAT_ROOM_BUSY.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_ROOM_FULL",
+      "message_key": "error.CHAT_ROOM_FULL",
+      "message_vi": "Phòng đã đầy.",
+      "message_en": "This room is full.",
+      "recovery": "`refresh_rooms`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.CHAT_ROOM_FULL.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_ROOM_SWITCH_LIMIT",
+      "message_key": "error.CHAT_ROOM_SWITCH_LIMIT",
+      "message_vi": "Bạn đổi phòng nhiều quá. Thử lại sau.",
+      "message_en": "You have switched rooms too often. Try again later.",
+      "recovery": "`toast`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.CHAT_ROOM_SWITCH_LIMIT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "CHAT_RULES_NOT_ACCEPTED",
+      "message_key": "error.CHAT_RULES_NOT_ACCEPTED",
+      "message_vi": "Đọc quy tắc để bắt đầu trò chuyện.",
+      "message_en": "Read the rules before starting to chat.",
+      "recovery": "`open_screen:chat_rules`",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.CHAT_RULES_NOT_ACCEPTED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_SETTING_LOCKED",
+      "message_key": "error.CHAT_SETTING_LOCKED",
+      "message_vi": "Cài đặt này cố định với tài khoản dưới 18 tuổi.",
+      "message_en": "This setting is fixed for accounts under 18.",
+      "recovery": "`inline`",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.CHAT_SETTING_LOCKED.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "CHAT_TOO_LONG",
+      "message_key": "error.CHAT_TOO_LONG",
+      "message_vi": "Tin dài quá {n} ký tự.",
+      "message_en": "The message exceeds {n} characters.",
+      "recovery": "`inline`",
+      "parameter_keys": [
+        "n"
+      ],
+      "ui_presentation": "inline",
+      "cta_key": "error.CHAT_TOO_LONG.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "CHAT_WORLD_LOCKED",
+      "message_key": "error.CHAT_WORLD_LOCKED",
+      "message_vi": "Bạn gửi được ở kênh Thế giới từ Nhà chính 6.",
+      "message_en": "You can send messages in World chat from Main Hall level 6.",
+      "recovery": "`inline` (câu theo điều kiện thiếu)",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.CHAT_WORLD_LOCKED.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "CODE_ROTATE_COOLDOWN",
+      "message_key": "error.CODE_ROTATE_COOLDOWN",
+      "message_vi": "Chưa thể đổi mã người chơi. Thử lại sau.",
+      "message_en": "You cannot change your player code yet. Try again later.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.CODE_ROTATE_COOLDOWN.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "FRIEND_ALREADY",
+      "message_key": "error.FRIEND_ALREADY",
+      "message_vi": "Hai người đã là bạn bè.",
+      "message_en": "You are already friends.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.FRIEND_ALREADY.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "FRIEND_CODE_NOT_FOUND",
+      "message_key": "error.FRIEND_CODE_NOT_FOUND",
+      "message_vi": "Không tìm thấy mã người chơi khả dụng.",
+      "message_en": "No available player code was found.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.FRIEND_CODE_NOT_FOUND.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "FRIEND_COOLDOWN",
+      "message_key": "error.FRIEND_COOLDOWN",
+      "message_vi": "Chưa thể gửi lại lời mời.",
+      "message_en": "You cannot send another invitation yet.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.FRIEND_COOLDOWN.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "FRIEND_LIMIT",
+      "message_key": "error.FRIEND_LIMIT",
+      "message_vi": "Không thể kết bạn vì danh sách bạn đã đầy.",
+      "message_en": "The friend list is full.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.FRIEND_LIMIT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "FRIEND_NOT_ALLOWED",
+      "message_key": "error.FRIEND_NOT_ALLOWED",
+      "message_vi": "Không thể gửi lời mời này.",
+      "message_en": "This invitation cannot be sent.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.FRIEND_NOT_ALLOWED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "FRIEND_PIN_LIMIT",
+      "message_key": "error.FRIEND_PIN_LIMIT",
+      "message_vi": "Đã đạt giới hạn ghim bạn bè.",
+      "message_en": "The pinned friend limit has been reached.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.FRIEND_PIN_LIMIT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "FRIEND_REQUEST_GONE",
+      "message_key": "error.FRIEND_REQUEST_GONE",
+      "message_vi": "Lời mời không còn hiệu lực.",
+      "message_en": "This invitation is no longer available.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.FRIEND_REQUEST_GONE.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "FRIEND_REQUEST_LIMIT",
+      "message_key": "error.FRIEND_REQUEST_LIMIT",
+      "message_vi": "Đã đạt giới hạn lời mời. Thử lại sau.",
+      "message_en": "The invitation limit has been reached. Try again later.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.FRIEND_REQUEST_LIMIT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "FRIEND_REQUEST_PENDING",
+      "message_key": "error.FRIEND_REQUEST_PENDING",
+      "message_vi": "Đã có lời mời đang chờ.",
+      "message_en": "An invitation is already pending.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.FRIEND_REQUEST_PENDING.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "FRIEND_SELF",
+      "message_key": "error.FRIEND_SELF",
+      "message_vi": "Không thể kết bạn với chính mình.",
+      "message_en": "You cannot add yourself as a friend.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.FRIEND_SELF.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "GROUP_FULL",
+      "message_key": "error.GROUP_FULL",
+      "message_vi": "Nhóm đã đầy.",
+      "message_en": "This group is full.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.GROUP_FULL.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "GROUP_LIMIT",
+      "message_key": "error.GROUP_LIMIT",
+      "message_vi": "Đã đạt giới hạn nhóm.",
+      "message_en": "The group limit has been reached.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.GROUP_LIMIT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "GROUP_MINOR_RULE",
+      "message_key": "error.GROUP_MINOR_RULE",
+      "message_vi": "Không thể tham gia nhóm theo quy tắc an toàn.",
+      "message_en": "This group is not available under the safety rules.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.GROUP_MINOR_RULE.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "GROUP_NOT_FRIEND",
+      "message_key": "error.GROUP_NOT_FRIEND",
+      "message_vi": "Không thể mời người chơi này vào nhóm.",
+      "message_en": "This player cannot be invited to the group.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.GROUP_NOT_FRIEND.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "GROUP_OWNER_MUST_TRANSFER",
+      "message_key": "error.GROUP_OWNER_MUST_TRANSFER",
+      "message_vi": "Hãy chuyển quyền chủ nhóm trước khi rời.",
+      "message_en": "Transfer group ownership before leaving.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.GROUP_OWNER_MUST_TRANSFER.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "GROUP_ROLE_REQUIRED",
+      "message_key": "error.GROUP_ROLE_REQUIRED",
+      "message_vi": "Bạn không có quyền thực hiện thao tác này.",
+      "message_en": "Your group role does not allow this action.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.GROUP_ROLE_REQUIRED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "GROUP_SIZE",
+      "message_key": "error.GROUP_SIZE",
+      "message_vi": "Số thành viên không hợp lệ.",
+      "message_en": "Invalid group size.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.GROUP_SIZE.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "GROUP_TOO_SMALL",
+      "message_key": "error.GROUP_TOO_SMALL",
+      "message_vi": "Nhóm cần ít nhất 3 người.",
+      "message_en": "A group must have at least three members.",
+      "recovery": "`inline`",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.GROUP_TOO_SMALL.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "NAME_REJECTED",
+      "message_key": "error.NAME_REJECTED",
+      "message_vi": "Tên không phù hợp quy tắc đặt tên.",
+      "message_en": "This name does not meet the naming rules.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.NAME_REJECTED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "PLAYTIME_LIMIT",
+      "message_key": "error.PLAYTIME_LIMIT",
+      "message_vi": "Đã hết thời gian chơi được phép.",
+      "message_en": "Your permitted playtime has ended.",
+      "recovery": "inline",
+      "parameter_keys": [],
+      "ui_presentation": "inline",
+      "cta_key": "error.PLAYTIME_LIMIT.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "BATTLE_BUSY",
+      "message_key": "error.BATTLE_BUSY",
+      "message_vi": "Đang xử lý một trận khác. Hãy đợi kết quả trước khi đánh tiếp.",
+      "message_en": "Another battle is being processed. Wait for its result before starting another.",
+      "recovery": "resume_pending_battle_or_retry_after",
+      "parameter_keys": [],
+      "ui_presentation": "modal_confirm",
+      "cta_key": "error.BATTLE_BUSY.cta",
+      "cta_vi": "Đồng bộ lại",
+      "cta_en": "Sync State"
+    },
+    {
+      "id": "BATTLE_ABORTED",
+      "message_key": "error.BATTLE_ABORTED",
+      "message_vi": "Không thể hoàn tất trận do lỗi hệ thống. Không mất lượt hay phần thưởng đã sở hữu.",
+      "message_en": "The battle could not finish due to a system error. No attempt or previously owned reward was lost.",
+      "recovery": "refresh_state_then_allow_new_battle_after_terminal_receipt",
+      "parameter_keys": [],
+      "ui_presentation": "modal_confirm",
+      "cta_key": "error.BATTLE_ABORTED.cta",
+      "cta_vi": "Đồng bộ lại",
+      "cta_en": "Sync State"
+    },
+    {
+      "id": "ACTIVE_ROSTER_FULL",
+      "message_key": "error.ACTIVE_ROSTER_FULL",
+      "message_vi": "Đàn hoạt động đã đầy. Chọn một rồng rảnh để đổi chỗ.",
+      "message_en": "Your active roster is full. Choose an idle dragon to swap.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.ACTIVE_ROSTER_FULL.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "DRAGON_PRESERVED",
+      "message_key": "error.DRAGON_PRESERVED",
+      "message_vi": "Rồng đang ở khu bảo tồn. Đưa ra đảo trước khi thực hiện.",
+      "message_en": "This dragon is in the sanctuary. Move it to the island first.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.DRAGON_PRESERVED.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    },
+    {
+      "id": "ROSTER_MOVE_BLOCKED",
+      "message_key": "error.ROSTER_MOVE_BLOCKED",
+      "message_vi": "Chưa thể chuyển rồng này. Kiểm tra rồng đại diện, nhiệm vụ và đàn hoạt động.",
+      "message_en": "This dragon cannot be moved. Check your representative dragon, tasks and active roster.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_warning",
+      "cta_key": "error.ROSTER_MOVE_BLOCKED.cta",
+      "cta_vi": "Đã hiểu",
+      "cta_en": "Got it"
+    },
+    {
+      "id": "ROSTER_MOVE_COOLDOWN",
+      "message_key": "error.ROSTER_MOVE_COOLDOWN",
+      "message_vi": "Rồng vừa chuyển khu. Hãy đợi hết thời gian chờ.",
+      "message_en": "This dragon recently moved. Wait until the cooldown ends.",
+      "recovery": "refresh_state_show_requirement",
+      "parameter_keys": [],
+      "ui_presentation": "toast_error",
+      "cta_key": "error.ROSTER_MOVE_COOLDOWN.cta",
+      "cta_vi": "Đóng",
+      "cta_en": "Close"
+    }
+  ]
+}
