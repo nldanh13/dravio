@@ -1,0 +1,150 @@
+{
+  "id": "DRAVIO_LEAGUE_V1",
+  "status": "design_candidate_not_runtime",
+  "feature": "P3",
+  "enabled": false,
+  "production_allowed": false,
+  "source": "D14/D24; DRAVIO_LEAGUE_V1",
+  "season": {
+    "days": 28,
+    "clock": "UTC",
+    "interval": "half_open",
+    "placement_days": 3,
+    "placement_matches": 5,
+    "finalization": "drain admitted snapshots before idempotent settlement; no new matches after cutoff",
+    "soft_reset": {
+      "anchor": 1000,
+      "retain_fraction": 0.5
+    },
+    "rank_rewards": "cosmetic_only_no_power",
+    "missed_season_penalty": false
+  },
+  "eligibility": {
+    "linked_account": true,
+    "tutorial_done": true,
+    "hq_min": 5,
+    "region_approval": true,
+    "requires_pvp_gate": true,
+    "requires_separate_league_gate": true
+  },
+  "divisions": [
+    {
+      "id": "L01",
+      "name_vi": "Giải Mầm Non",
+      "name_en": "Sprout League",
+      "hq_min": 1,
+      "hq_max": 5
+    },
+    {
+      "id": "L02",
+      "name_vi": "Giải Tiên Phong",
+      "name_en": "Vanguard League",
+      "hq_min": 6,
+      "hq_max": 10
+    },
+    {
+      "id": "L03",
+      "name_vi": "Giải Tinh Anh",
+      "name_en": "Elite League",
+      "hq_min": 11,
+      "hq_max": 15
+    },
+    {
+      "id": "L04",
+      "name_vi": "Giải Huyền Thoại",
+      "name_en": "Legend League",
+      "hq_min": 16,
+      "hq_max": 20
+    },
+    {
+      "id": "L05",
+      "name_vi": "Giải Thần Long",
+      "name_en": "Divine Dragon League",
+      "hq_min": 21,
+      "hq_max": 25
+    }
+  ],
+  "rating": {
+    "start": 1000,
+    "k": 24,
+    "min": 0,
+    "model": "candidate separate from raid rating",
+    "tiers": [
+      {
+        "id": "bronze",
+        "min": 0
+      },
+      {
+        "id": "silver",
+        "min": 800
+      },
+      {
+        "id": "gold",
+        "min": 1000
+      },
+      {
+        "id": "platinum",
+        "min": 1200
+      },
+      {
+        "id": "diamond",
+        "min": 1400
+      },
+      {
+        "id": "master",
+        "min": 1600
+      },
+      {
+        "id": "challenger",
+        "min": 1800,
+        "percentile_max": 0.01,
+        "min_eligible_pool": 100,
+        "min_ranked_matches": 20
+      }
+    ],
+    "rank_subdivisions": 4,
+    "anti_smurf": "highest attained HQ, pinned full-account power envelope and history; never intentionally downrank or widen division",
+    "division_change": "seal old standing after pending matches, move up only, provisional placement with history floor; no lower division matches",
+    "settlement": "server authoritative snapshot and unique season/match/player ledger; no result from client"
+  },
+  "pool": {
+    "kind": "logical competition group, not storage shard",
+    "initial": "one region",
+    "regroup": "between seasons only, eligible region and same division",
+    "minimum_active_pool": 100,
+    "low_population": "extend search wait, safe same-division compatible pools, otherwise unranked personal practice; no fake ranked opponents",
+    "no_cross_uid_through_p2": true,
+    "no_physical_merge_required": true
+  },
+  "rewards": {
+    "allowed": [
+      "title",
+      "badge",
+      "island_decoration",
+      "cosmetic"
+    ],
+    "forbidden": [
+      "gold",
+      "food",
+      "wood",
+      "stone",
+      "crystal",
+      "diamond",
+      "gear",
+      "skill_books",
+      "breeding_odds",
+      "combat_power"
+    ],
+    "claim_once": true,
+    "lifetime_history": true,
+    "one_season_cosmetic_entitlement_per_account": true,
+    "no_rank_reward_purchase": true
+  },
+  "scope": {
+    "p1": "solo personal goals only, no ranking or competition infrastructure",
+    "p2": "solo exploration and research if enabled",
+    "p3": "ranked league candidate",
+    "p4": "large themed events candidate"
+  },
+  "approval": "separate gate, economic/competitive/privacy/device test, no changes to existing raid or game balance"
+}
