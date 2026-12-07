@@ -1,0 +1,1790 @@
+{
+  "schema_version": "1.0.0",
+  "status": "draft_native_lqa_required",
+  "scope": "P1 player-facing selected catalogs; tutorial hint copy authored, not legacy editorial fields",
+  "source_blob_shas": {
+    "resources": "5d0065f5c0dbf3b642ef5fed4147371f58a5ba71",
+    "buildings": "6a81f682ab10c799f6f2378de9a2771d845009de",
+    "pve_stages": "49184fbbbf54b94141c17b8e8fcc9ae3c90dd461",
+    "enemies": "f56728c367aeb93a2cdc4b6fd1cd1e95ec181b2c",
+    "equipment": "8599d8de35e4165694f83ce458fa19b8281a36be",
+    "recipes": "fb2556d0fb0cd61dd9d392ac40db51db2bc4cc3f",
+    "ui_screens": "7179007a97708e674a2c9efbba449b3b9513720b",
+    "screen_actions": "c685673ed2fd164f6c2649e0e42809eabc736d9f",
+    "tutorial_steps": "c0f04cc0049a63c67ca2e3a4bf8bba192ed23ba9",
+    "achievements": "d44412f39ff0a7e54f2de4d9ea0656e78b092a25"
+  },
+  "keys": {
+    "resources": {
+      "gold": {
+        "name_key": "resources.gold.name"
+      },
+      "food": {
+        "name_key": "resources.food.name"
+      },
+      "wood": {
+        "name_key": "resources.wood.name"
+      },
+      "stone": {
+        "name_key": "resources.stone.name"
+      },
+      "crystal": {
+        "name_key": "resources.crystal.name"
+      },
+      "diamond": {
+        "name_key": "resources.diamond.name"
+      }
+    },
+    "buildings": {
+      "BLD_001": {
+        "name_key": "buildings.BLD_001.name"
+      },
+      "BLD_002": {
+        "name_key": "buildings.BLD_002.name"
+      },
+      "BLD_003": {
+        "name_key": "buildings.BLD_003.name"
+      },
+      "BLD_004": {
+        "name_key": "buildings.BLD_004.name"
+      },
+      "BLD_005": {
+        "name_key": "buildings.BLD_005.name"
+      },
+      "BLD_006": {
+        "name_key": "buildings.BLD_006.name"
+      },
+      "BLD_007": {
+        "name_key": "buildings.BLD_007.name"
+      },
+      "BLD_008": {
+        "name_key": "buildings.BLD_008.name"
+      },
+      "BLD_010": {
+        "name_key": "buildings.BLD_010.name"
+      },
+      "BLD_011": {
+        "name_key": "buildings.BLD_011.name"
+      }
+    },
+    "pve_stages": {
+      "PVE_001": {
+        "name_key": "pve_stages.PVE_001.name",
+        "description_key": "pve_stages.PVE_001.description"
+      },
+      "PVE_002": {
+        "name_key": "pve_stages.PVE_002.name",
+        "description_key": "pve_stages.PVE_002.description"
+      },
+      "PVE_003": {
+        "name_key": "pve_stages.PVE_003.name",
+        "description_key": "pve_stages.PVE_003.description"
+      },
+      "PVE_004": {
+        "name_key": "pve_stages.PVE_004.name",
+        "description_key": "pve_stages.PVE_004.description"
+      },
+      "PVE_005": {
+        "name_key": "pve_stages.PVE_005.name",
+        "description_key": "pve_stages.PVE_005.description"
+      },
+      "PVE_006": {
+        "name_key": "pve_stages.PVE_006.name",
+        "description_key": "pve_stages.PVE_006.description"
+      },
+      "PVE_007": {
+        "name_key": "pve_stages.PVE_007.name",
+        "description_key": "pve_stages.PVE_007.description"
+      },
+      "PVE_008": {
+        "name_key": "pve_stages.PVE_008.name",
+        "description_key": "pve_stages.PVE_008.description"
+      },
+      "PVE_009": {
+        "name_key": "pve_stages.PVE_009.name",
+        "description_key": "pve_stages.PVE_009.description"
+      },
+      "PVE_010": {
+        "name_key": "pve_stages.PVE_010.name",
+        "description_key": "pve_stages.PVE_010.description"
+      },
+      "PVE_011": {
+        "name_key": "pve_stages.PVE_011.name",
+        "description_key": "pve_stages.PVE_011.description"
+      },
+      "PVE_012": {
+        "name_key": "pve_stages.PVE_012.name",
+        "description_key": "pve_stages.PVE_012.description"
+      },
+      "PVE_013": {
+        "name_key": "pve_stages.PVE_013.name",
+        "description_key": "pve_stages.PVE_013.description"
+      },
+      "PVE_014": {
+        "name_key": "pve_stages.PVE_014.name",
+        "description_key": "pve_stages.PVE_014.description"
+      },
+      "PVE_015": {
+        "name_key": "pve_stages.PVE_015.name",
+        "description_key": "pve_stages.PVE_015.description"
+      },
+      "PVE_016": {
+        "name_key": "pve_stages.PVE_016.name",
+        "description_key": "pve_stages.PVE_016.description"
+      },
+      "PVE_017": {
+        "name_key": "pve_stages.PVE_017.name",
+        "description_key": "pve_stages.PVE_017.description"
+      },
+      "PVE_018": {
+        "name_key": "pve_stages.PVE_018.name",
+        "description_key": "pve_stages.PVE_018.description"
+      },
+      "PVE_019": {
+        "name_key": "pve_stages.PVE_019.name",
+        "description_key": "pve_stages.PVE_019.description"
+      },
+      "PVE_020": {
+        "name_key": "pve_stages.PVE_020.name",
+        "description_key": "pve_stages.PVE_020.description"
+      }
+    },
+    "enemies": {
+      "ENM_001": {
+        "name_key": "enemies.ENM_001.name",
+        "behavior_description_key": "enemies.ENM_001.behavior_description"
+      },
+      "ENM_002": {
+        "name_key": "enemies.ENM_002.name",
+        "behavior_description_key": "enemies.ENM_002.behavior_description"
+      },
+      "ENM_003": {
+        "name_key": "enemies.ENM_003.name",
+        "behavior_description_key": "enemies.ENM_003.behavior_description"
+      },
+      "ENM_004": {
+        "name_key": "enemies.ENM_004.name",
+        "behavior_description_key": "enemies.ENM_004.behavior_description"
+      },
+      "ENM_005": {
+        "name_key": "enemies.ENM_005.name",
+        "behavior_description_key": "enemies.ENM_005.behavior_description"
+      },
+      "ENM_006": {
+        "name_key": "enemies.ENM_006.name",
+        "behavior_description_key": "enemies.ENM_006.behavior_description"
+      },
+      "ENM_007": {
+        "name_key": "enemies.ENM_007.name",
+        "behavior_description_key": "enemies.ENM_007.behavior_description"
+      },
+      "ENM_008": {
+        "name_key": "enemies.ENM_008.name",
+        "behavior_description_key": "enemies.ENM_008.behavior_description"
+      },
+      "ENM_009": {
+        "name_key": "enemies.ENM_009.name",
+        "behavior_description_key": "enemies.ENM_009.behavior_description"
+      },
+      "ENM_010": {
+        "name_key": "enemies.ENM_010.name",
+        "behavior_description_key": "enemies.ENM_010.behavior_description"
+      },
+      "ENM_011": {
+        "name_key": "enemies.ENM_011.name",
+        "behavior_description_key": "enemies.ENM_011.behavior_description"
+      },
+      "ENM_012": {
+        "name_key": "enemies.ENM_012.name",
+        "behavior_description_key": "enemies.ENM_012.behavior_description"
+      },
+      "ENM_013": {
+        "name_key": "enemies.ENM_013.name",
+        "behavior_description_key": "enemies.ENM_013.behavior_description"
+      },
+      "ENM_014": {
+        "name_key": "enemies.ENM_014.name",
+        "behavior_description_key": "enemies.ENM_014.behavior_description"
+      },
+      "ENM_015": {
+        "name_key": "enemies.ENM_015.name",
+        "behavior_description_key": "enemies.ENM_015.behavior_description"
+      },
+      "ENM_016": {
+        "name_key": "enemies.ENM_016.name",
+        "behavior_description_key": "enemies.ENM_016.behavior_description"
+      },
+      "ENM_017": {
+        "name_key": "enemies.ENM_017.name",
+        "behavior_description_key": "enemies.ENM_017.behavior_description"
+      },
+      "ENM_018": {
+        "name_key": "enemies.ENM_018.name",
+        "behavior_description_key": "enemies.ENM_018.behavior_description"
+      },
+      "ENM_019": {
+        "name_key": "enemies.ENM_019.name",
+        "behavior_description_key": "enemies.ENM_019.behavior_description"
+      },
+      "ENM_020": {
+        "name_key": "enemies.ENM_020.name",
+        "behavior_description_key": "enemies.ENM_020.behavior_description"
+      },
+      "ENM_021": {
+        "name_key": "enemies.ENM_021.name",
+        "behavior_description_key": "enemies.ENM_021.behavior_description"
+      },
+      "ENM_022": {
+        "name_key": "enemies.ENM_022.name",
+        "behavior_description_key": "enemies.ENM_022.behavior_description"
+      },
+      "ENM_023": {
+        "name_key": "enemies.ENM_023.name",
+        "behavior_description_key": "enemies.ENM_023.behavior_description"
+      },
+      "ENM_024": {
+        "name_key": "enemies.ENM_024.name",
+        "behavior_description_key": "enemies.ENM_024.behavior_description"
+      },
+      "ENM_025": {
+        "name_key": "enemies.ENM_025.name",
+        "behavior_description_key": "enemies.ENM_025.behavior_description"
+      }
+    },
+    "equipment": {
+      "GEA_001": {
+        "name_key": "equipment.GEA_001.name",
+        "description_key": "equipment.GEA_001.description"
+      },
+      "GEA_002": {
+        "name_key": "equipment.GEA_002.name",
+        "description_key": "equipment.GEA_002.description"
+      },
+      "GEA_003": {
+        "name_key": "equipment.GEA_003.name",
+        "description_key": "equipment.GEA_003.description"
+      },
+      "GEA_004": {
+        "name_key": "equipment.GEA_004.name",
+        "description_key": "equipment.GEA_004.description"
+      },
+      "GEA_005": {
+        "name_key": "equipment.GEA_005.name",
+        "description_key": "equipment.GEA_005.description"
+      },
+      "GEA_006": {
+        "name_key": "equipment.GEA_006.name",
+        "description_key": "equipment.GEA_006.description"
+      },
+      "GEA_007": {
+        "name_key": "equipment.GEA_007.name",
+        "description_key": "equipment.GEA_007.description"
+      },
+      "GEA_008": {
+        "name_key": "equipment.GEA_008.name",
+        "description_key": "equipment.GEA_008.description"
+      },
+      "GEA_009": {
+        "name_key": "equipment.GEA_009.name",
+        "description_key": "equipment.GEA_009.description"
+      },
+      "GEA_010": {
+        "name_key": "equipment.GEA_010.name",
+        "description_key": "equipment.GEA_010.description"
+      }
+    },
+    "recipes": {
+      "REC_001": {
+        "name_key": "recipes.REC_001.name"
+      },
+      "REC_002": {
+        "name_key": "recipes.REC_002.name",
+        "description_key": "recipes.REC_002.description"
+      },
+      "REC_003": {
+        "name_key": "recipes.REC_003.name",
+        "description_key": "recipes.REC_003.description"
+      },
+      "REC_004": {
+        "name_key": "recipes.REC_004.name",
+        "description_key": "recipes.REC_004.description"
+      },
+      "REC_005": {
+        "name_key": "recipes.REC_005.name",
+        "description_key": "recipes.REC_005.description"
+      },
+      "REC_006": {
+        "name_key": "recipes.REC_006.name",
+        "description_key": "recipes.REC_006.description"
+      },
+      "REC_007": {
+        "name_key": "recipes.REC_007.name",
+        "description_key": "recipes.REC_007.description"
+      },
+      "REC_008": {
+        "name_key": "recipes.REC_008.name",
+        "description_key": "recipes.REC_008.description"
+      },
+      "REC_009": {
+        "name_key": "recipes.REC_009.name",
+        "description_key": "recipes.REC_009.description"
+      },
+      "REC_010": {
+        "name_key": "recipes.REC_010.name",
+        "description_key": "recipes.REC_010.description"
+      },
+      "REC_011": {
+        "name_key": "recipes.REC_011.name",
+        "description_key": "recipes.REC_011.description"
+      }
+    },
+    "ui_screens": {
+      "island": {
+        "name_key": "ui_screens.island.name"
+      },
+      "dragon_profile": {
+        "name_key": "ui_screens.dragon_profile.name"
+      },
+      "hatch": {
+        "name_key": "ui_screens.hatch.name"
+      },
+      "breed": {
+        "name_key": "ui_screens.breed.name"
+      },
+      "evolve": {
+        "name_key": "ui_screens.evolve.name"
+      },
+      "building": {
+        "name_key": "ui_screens.building.name"
+      },
+      "skills": {
+        "name_key": "ui_screens.skills.name"
+      },
+      "bag": {
+        "name_key": "ui_screens.bag.name"
+      },
+      "pve": {
+        "name_key": "ui_screens.pve.name"
+      },
+      "quest": {
+        "name_key": "ui_screens.quest.name"
+      },
+      "settings": {
+        "name_key": "ui_screens.settings.name"
+      },
+      "codex": {
+        "name_key": "ui_screens.codex.name"
+      },
+      "gear_view": {
+        "name_key": "ui_screens.gear_view.name"
+      },
+      "resource_ledger": {
+        "name_key": "ui_screens.resource_ledger.name"
+      },
+      "genetics_view": {
+        "name_key": "ui_screens.genetics_view.name"
+      },
+      "account_view": {
+        "name_key": "ui_screens.account_view.name"
+      },
+      "pve_result": {
+        "name_key": "ui_screens.pve_result.name"
+      },
+      "story": {
+        "name_key": "ui_screens.story.name"
+      },
+      "mail": {
+        "name_key": "ui_screens.mail.name"
+      },
+      "craft": {
+        "name_key": "ui_screens.craft.name"
+      }
+    },
+    "screen_actions": {
+      "UI_island_hud_resources": {
+        "label_key": "screen_actions.UI_island_hud_resources.label"
+      },
+      "UI_island_dragon": {
+        "label_key": "screen_actions.UI_island_dragon.label"
+      },
+      "UI_island_building": {
+        "label_key": "screen_actions.UI_island_building.label"
+      },
+      "UI_island_quest": {
+        "label_key": "screen_actions.UI_island_quest.label"
+      },
+      "UI_island_pve": {
+        "label_key": "screen_actions.UI_island_pve.label"
+      },
+      "UI_island_harvest_all": {
+        "label_key": "screen_actions.UI_island_harvest_all.label"
+      },
+      "UI_island_feed_all": {
+        "label_key": "screen_actions.UI_island_feed_all.label"
+      },
+      "UI_dragon_profile_feed": {
+        "label_key": "screen_actions.UI_dragon_profile_feed.label"
+      },
+      "UI_dragon_profile_skills": {
+        "label_key": "screen_actions.UI_dragon_profile_skills.label"
+      },
+      "UI_dragon_profile_genetics": {
+        "label_key": "screen_actions.UI_dragon_profile_genetics.label"
+      },
+      "UI_dragon_profile_evolution": {
+        "label_key": "screen_actions.UI_dragon_profile_evolution.label"
+      },
+      "UI_dragon_profile_gear": {
+        "label_key": "screen_actions.UI_dragon_profile_gear.label"
+      },
+      "UI_hatch_select": {
+        "label_key": "screen_actions.UI_hatch_select.label"
+      },
+      "UI_hatch_preview": {
+        "label_key": "screen_actions.UI_hatch_preview.label"
+      },
+      "UI_hatch_start": {
+        "label_key": "screen_actions.UI_hatch_start.label"
+      },
+      "UI_hatch_claim": {
+        "label_key": "screen_actions.UI_hatch_claim.label"
+      },
+      "UI_breed_select_parents": {
+        "label_key": "screen_actions.UI_breed_select_parents.label"
+      },
+      "UI_breed_preview": {
+        "label_key": "screen_actions.UI_breed_preview.label"
+      },
+      "UI_breed_confirm": {
+        "label_key": "screen_actions.UI_breed_confirm.label"
+      },
+      "UI_evolve_branch": {
+        "label_key": "screen_actions.UI_evolve_branch.label"
+      },
+      "UI_evolve_preview": {
+        "label_key": "screen_actions.UI_evolve_preview.label"
+      },
+      "UI_evolve_confirm": {
+        "label_key": "screen_actions.UI_evolve_confirm.label"
+      },
+      "UI_evolve_claim": {
+        "label_key": "screen_actions.UI_evolve_claim.label"
+      },
+      "UI_building_build": {
+        "label_key": "screen_actions.UI_building_build.label"
+      },
+      "UI_building_upgrade": {
+        "label_key": "screen_actions.UI_building_upgrade.label"
+      },
+      "UI_building_collect": {
+        "label_key": "screen_actions.UI_building_collect.label"
+      },
+      "UI_building_cancel": {
+        "label_key": "screen_actions.UI_building_cancel.label"
+      },
+      "UI_skills_learn": {
+        "label_key": "screen_actions.UI_skills_learn.label"
+      },
+      "UI_skills_equip": {
+        "label_key": "screen_actions.UI_skills_equip.label"
+      },
+      "UI_skills_upgrade": {
+        "label_key": "screen_actions.UI_skills_upgrade.label"
+      },
+      "UI_skills_preview": {
+        "label_key": "screen_actions.UI_skills_preview.label"
+      },
+      "UI_bag_filter": {
+        "label_key": "screen_actions.UI_bag_filter.label"
+      },
+      "UI_bag_inspect": {
+        "label_key": "screen_actions.UI_bag_inspect.label"
+      },
+      "UI_bag_use": {
+        "label_key": "screen_actions.UI_bag_use.label"
+      },
+      "UI_pve_stage": {
+        "label_key": "screen_actions.UI_pve_stage.label"
+      },
+      "UI_pve_lineup": {
+        "label_key": "screen_actions.UI_pve_lineup.label"
+      },
+      "UI_pve_tactics": {
+        "label_key": "screen_actions.UI_pve_tactics.label"
+      },
+      "UI_pve_resolve": {
+        "label_key": "screen_actions.UI_pve_resolve.label"
+      },
+      "UI_pve_replay": {
+        "label_key": "screen_actions.UI_pve_replay.label"
+      },
+      "UI_pve_skip": {
+        "label_key": "screen_actions.UI_pve_skip.label"
+      },
+      "UI_quest_track": {
+        "label_key": "screen_actions.UI_quest_track.label"
+      },
+      "UI_quest_claim": {
+        "label_key": "screen_actions.UI_quest_claim.label"
+      },
+      "UI_settings_audio": {
+        "label_key": "screen_actions.UI_settings_audio.label"
+      },
+      "UI_settings_language": {
+        "label_key": "screen_actions.UI_settings_language.label"
+      },
+      "UI_settings_account": {
+        "label_key": "screen_actions.UI_settings_account.label"
+      },
+      "UI_codex_species": {
+        "label_key": "screen_actions.UI_codex_species.label"
+      },
+      "UI_codex_forms": {
+        "label_key": "screen_actions.UI_codex_forms.label"
+      },
+      "UI_codex_filter": {
+        "label_key": "screen_actions.UI_codex_filter.label"
+      },
+      "UI_gear_view_inspect": {
+        "label_key": "screen_actions.UI_gear_view_inspect.label"
+      },
+      "UI_gear_view_equip": {
+        "label_key": "screen_actions.UI_gear_view_equip.label"
+      },
+      "UI_gear_view_unequip": {
+        "label_key": "screen_actions.UI_gear_view_unequip.label"
+      },
+      "UI_gear_view_enhance_preview": {
+        "label_key": "screen_actions.UI_gear_view_enhance_preview.label"
+      },
+      "UI_gear_view_enhance": {
+        "label_key": "screen_actions.UI_gear_view_enhance.label"
+      },
+      "UI_gear_view_preset_apply": {
+        "label_key": "screen_actions.UI_gear_view_preset_apply.label"
+      },
+      "UI_resource_ledger_close": {
+        "label_key": "screen_actions.UI_resource_ledger_close.label"
+      },
+      "UI_genetics_view_pedigree": {
+        "label_key": "screen_actions.UI_genetics_view_pedigree.label"
+      },
+      "UI_account_view_link": {
+        "label_key": "screen_actions.UI_account_view_link.label"
+      },
+      "UI_pve_result_replay": {
+        "label_key": "screen_actions.UI_pve_result_replay.label"
+      },
+      "UI_pve_result_skip": {
+        "label_key": "screen_actions.UI_pve_result_skip.label"
+      },
+      "UI_pve_result_back": {
+        "label_key": "screen_actions.UI_pve_result_back.label"
+      },
+      "UI_story_claim": {
+        "label_key": "screen_actions.UI_story_claim.label"
+      },
+      "UI_mail_claim": {
+        "label_key": "screen_actions.UI_mail_claim.label"
+      },
+      "UI_mail_claim_all": {
+        "label_key": "screen_actions.UI_mail_claim_all.label"
+      },
+      "UI_craft_preview": {
+        "label_key": "screen_actions.UI_craft_preview.label"
+      },
+      "UI_craft_confirm": {
+        "label_key": "screen_actions.UI_craft_confirm.label"
+      },
+      "UI_dragon_profile_roster_move": {
+        "label_key": "screen_actions.UI_dragon_profile_roster_move.label"
+      }
+    },
+    "tutorial_steps": {
+      "TUT_001": {
+        "name_key": "tutorial_steps.TUT_001.name",
+        "hint_key": "tutorial_steps.TUT_001.hint"
+      },
+      "TUT_002": {
+        "name_key": "tutorial_steps.TUT_002.name",
+        "hint_key": "tutorial_steps.TUT_002.hint"
+      },
+      "TUT_003": {
+        "name_key": "tutorial_steps.TUT_003.name",
+        "hint_key": "tutorial_steps.TUT_003.hint"
+      },
+      "TUT_004": {
+        "name_key": "tutorial_steps.TUT_004.name"
+      },
+      "TUT_005": {
+        "name_key": "tutorial_steps.TUT_005.name",
+        "hint_key": "tutorial_steps.TUT_005.hint"
+      },
+      "TUT_006": {
+        "name_key": "tutorial_steps.TUT_006.name",
+        "hint_key": "tutorial_steps.TUT_006.hint"
+      },
+      "TUT_007": {
+        "name_key": "tutorial_steps.TUT_007.name"
+      },
+      "TUT_008": {
+        "name_key": "tutorial_steps.TUT_008.name",
+        "hint_key": "tutorial_steps.TUT_008.hint"
+      },
+      "TUT_009": {
+        "name_key": "tutorial_steps.TUT_009.name",
+        "hint_key": "tutorial_steps.TUT_009.hint"
+      },
+      "TUT_010": {
+        "name_key": "tutorial_steps.TUT_010.name",
+        "hint_key": "tutorial_steps.TUT_010.hint"
+      },
+      "TUT_011": {
+        "name_key": "tutorial_steps.TUT_011.name",
+        "hint_key": "tutorial_steps.TUT_011.hint"
+      },
+      "TUT_017": {
+        "name_key": "tutorial_steps.TUT_017.name"
+      },
+      "TUT_018": {
+        "name_key": "tutorial_steps.TUT_018.name"
+      },
+      "TUT_019": {
+        "name_key": "tutorial_steps.TUT_019.name"
+      },
+      "TUT_020": {
+        "name_key": "tutorial_steps.TUT_020.name"
+      },
+      "TUT_021": {
+        "name_key": "tutorial_steps.TUT_021.name"
+      },
+      "TUT_022": {
+        "name_key": "tutorial_steps.TUT_022.name"
+      },
+      "TUT_023": {
+        "name_key": "tutorial_steps.TUT_023.name"
+      },
+      "TUT_024": {
+        "name_key": "tutorial_steps.TUT_024.name"
+      },
+      "TUT_025": {
+        "name_key": "tutorial_steps.TUT_025.name"
+      }
+    },
+    "achievements": {
+      "ACH_001": {
+        "name_key": "achievements.ACH_001.name",
+        "description_key": "achievements.ACH_001.description",
+        "title_key": "achievements.ACH_001.title"
+      },
+      "ACH_002": {
+        "name_key": "achievements.ACH_002.name",
+        "description_key": "achievements.ACH_002.description",
+        "title_key": "achievements.ACH_002.title"
+      },
+      "ACH_003": {
+        "name_key": "achievements.ACH_003.name",
+        "description_key": "achievements.ACH_003.description",
+        "title_key": "achievements.ACH_003.title"
+      },
+      "ACH_004": {
+        "name_key": "achievements.ACH_004.name",
+        "description_key": "achievements.ACH_004.description",
+        "title_key": "achievements.ACH_004.title"
+      },
+      "ACH_005": {
+        "name_key": "achievements.ACH_005.name",
+        "description_key": "achievements.ACH_005.description",
+        "title_key": "achievements.ACH_005.title"
+      },
+      "ACH_006": {
+        "name_key": "achievements.ACH_006.name",
+        "description_key": "achievements.ACH_006.description",
+        "title_key": "achievements.ACH_006.title"
+      },
+      "ACH_007": {
+        "name_key": "achievements.ACH_007.name",
+        "description_key": "achievements.ACH_007.description",
+        "title_key": "achievements.ACH_007.title"
+      },
+      "ACH_008": {
+        "name_key": "achievements.ACH_008.name",
+        "description_key": "achievements.ACH_008.description",
+        "title_key": "achievements.ACH_008.title"
+      },
+      "ACH_009": {
+        "name_key": "achievements.ACH_009.name",
+        "description_key": "achievements.ACH_009.description",
+        "title_key": "achievements.ACH_009.title"
+      },
+      "ACH_010": {
+        "name_key": "achievements.ACH_010.name",
+        "description_key": "achievements.ACH_010.description",
+        "title_key": "achievements.ACH_010.title"
+      },
+      "ACH_011": {
+        "name_key": "achievements.ACH_011.name",
+        "description_key": "achievements.ACH_011.description",
+        "title_key": "achievements.ACH_011.title"
+      },
+      "ACH_012": {
+        "name_key": "achievements.ACH_012.name",
+        "description_key": "achievements.ACH_012.description",
+        "title_key": "achievements.ACH_012.title"
+      },
+      "ACH_013": {
+        "name_key": "achievements.ACH_013.name",
+        "description_key": "achievements.ACH_013.description",
+        "title_key": "achievements.ACH_013.title"
+      },
+      "ACH_014": {
+        "name_key": "achievements.ACH_014.name",
+        "description_key": "achievements.ACH_014.description",
+        "title_key": "achievements.ACH_014.title"
+      },
+      "ACH_015": {
+        "name_key": "achievements.ACH_015.name",
+        "description_key": "achievements.ACH_015.description",
+        "title_key": "achievements.ACH_015.title"
+      },
+      "ACH_016": {
+        "name_key": "achievements.ACH_016.name",
+        "description_key": "achievements.ACH_016.description",
+        "title_key": "achievements.ACH_016.title"
+      },
+      "ACH_017": {
+        "name_key": "achievements.ACH_017.name",
+        "description_key": "achievements.ACH_017.description",
+        "title_key": "achievements.ACH_017.title"
+      },
+      "ACH_018": {
+        "name_key": "achievements.ACH_018.name",
+        "description_key": "achievements.ACH_018.description",
+        "title_key": "achievements.ACH_018.title"
+      },
+      "ACH_019": {
+        "name_key": "achievements.ACH_019.name",
+        "description_key": "achievements.ACH_019.description",
+        "title_key": "achievements.ACH_019.title"
+      },
+      "ACH_020": {
+        "name_key": "achievements.ACH_020.name",
+        "description_key": "achievements.ACH_020.description",
+        "title_key": "achievements.ACH_020.title"
+      },
+      "ACH_021": {
+        "name_key": "achievements.ACH_021.name",
+        "description_key": "achievements.ACH_021.description",
+        "title_key": "achievements.ACH_021.title"
+      },
+      "ACH_022": {
+        "name_key": "achievements.ACH_022.name",
+        "description_key": "achievements.ACH_022.description",
+        "title_key": "achievements.ACH_022.title"
+      },
+      "ACH_023": {
+        "name_key": "achievements.ACH_023.name",
+        "description_key": "achievements.ACH_023.description",
+        "title_key": "achievements.ACH_023.title"
+      },
+      "ACH_024": {
+        "name_key": "achievements.ACH_024.name",
+        "description_key": "achievements.ACH_024.description",
+        "title_key": "achievements.ACH_024.title"
+      },
+      "ACH_025": {
+        "name_key": "achievements.ACH_025.name",
+        "description_key": "achievements.ACH_025.description",
+        "title_key": "achievements.ACH_025.title"
+      },
+      "ACH_026": {
+        "name_key": "achievements.ACH_026.name",
+        "description_key": "achievements.ACH_026.description",
+        "title_key": "achievements.ACH_026.title"
+      },
+      "ACH_027": {
+        "name_key": "achievements.ACH_027.name",
+        "description_key": "achievements.ACH_027.description",
+        "title_key": "achievements.ACH_027.title"
+      },
+      "ACH_028": {
+        "name_key": "achievements.ACH_028.name",
+        "description_key": "achievements.ACH_028.description",
+        "title_key": "achievements.ACH_028.title"
+      },
+      "ACH_029": {
+        "name_key": "achievements.ACH_029.name",
+        "description_key": "achievements.ACH_029.description",
+        "title_key": "achievements.ACH_029.title"
+      },
+      "ACH_030": {
+        "name_key": "achievements.ACH_030.name",
+        "description_key": "achievements.ACH_030.description",
+        "title_key": "achievements.ACH_030.title"
+      },
+      "ACH_031": {
+        "name_key": "achievements.ACH_031.name",
+        "description_key": "achievements.ACH_031.description",
+        "title_key": "achievements.ACH_031.title"
+      },
+      "ACH_032": {
+        "name_key": "achievements.ACH_032.name",
+        "description_key": "achievements.ACH_032.description",
+        "title_key": "achievements.ACH_032.title"
+      },
+      "ACH_033": {
+        "name_key": "achievements.ACH_033.name",
+        "description_key": "achievements.ACH_033.description",
+        "title_key": "achievements.ACH_033.title"
+      },
+      "ACH_034": {
+        "name_key": "achievements.ACH_034.name",
+        "description_key": "achievements.ACH_034.description",
+        "title_key": "achievements.ACH_034.title"
+      },
+      "ACH_035": {
+        "name_key": "achievements.ACH_035.name",
+        "description_key": "achievements.ACH_035.description",
+        "title_key": "achievements.ACH_035.title"
+      },
+      "ACH_036": {
+        "name_key": "achievements.ACH_036.name",
+        "description_key": "achievements.ACH_036.description",
+        "title_key": "achievements.ACH_036.title"
+      },
+      "ACH_037": {
+        "name_key": "achievements.ACH_037.name",
+        "description_key": "achievements.ACH_037.description",
+        "title_key": "achievements.ACH_037.title"
+      },
+      "ACH_038": {
+        "name_key": "achievements.ACH_038.name",
+        "description_key": "achievements.ACH_038.description",
+        "title_key": "achievements.ACH_038.title"
+      },
+      "ACH_039": {
+        "name_key": "achievements.ACH_039.name",
+        "description_key": "achievements.ACH_039.description",
+        "title_key": "achievements.ACH_039.title"
+      },
+      "ACH_040": {
+        "name_key": "achievements.ACH_040.name",
+        "description_key": "achievements.ACH_040.description",
+        "title_key": "achievements.ACH_040.title"
+      },
+      "ACH_041": {
+        "name_key": "achievements.ACH_041.name",
+        "description_key": "achievements.ACH_041.description",
+        "title_key": "achievements.ACH_041.title"
+      },
+      "ACH_042": {
+        "name_key": "achievements.ACH_042.name",
+        "description_key": "achievements.ACH_042.description",
+        "title_key": "achievements.ACH_042.title"
+      },
+      "ACH_043": {
+        "name_key": "achievements.ACH_043.name",
+        "description_key": "achievements.ACH_043.description",
+        "title_key": "achievements.ACH_043.title"
+      },
+      "ACH_044": {
+        "name_key": "achievements.ACH_044.name",
+        "description_key": "achievements.ACH_044.description",
+        "title_key": "achievements.ACH_044.title"
+      },
+      "ACH_045": {
+        "name_key": "achievements.ACH_045.name",
+        "description_key": "achievements.ACH_045.description",
+        "title_key": "achievements.ACH_045.title"
+      },
+      "ACH_046": {
+        "name_key": "achievements.ACH_046.name",
+        "description_key": "achievements.ACH_046.description",
+        "title_key": "achievements.ACH_046.title"
+      },
+      "ACH_047": {
+        "name_key": "achievements.ACH_047.name",
+        "description_key": "achievements.ACH_047.description",
+        "title_key": "achievements.ACH_047.title"
+      },
+      "ACH_048": {
+        "name_key": "achievements.ACH_048.name",
+        "description_key": "achievements.ACH_048.description",
+        "title_key": "achievements.ACH_048.title"
+      },
+      "ACH_049": {
+        "name_key": "achievements.ACH_049.name",
+        "description_key": "achievements.ACH_049.description",
+        "title_key": "achievements.ACH_049.title"
+      },
+      "ACH_050": {
+        "name_key": "achievements.ACH_050.name",
+        "description_key": "achievements.ACH_050.description",
+        "title_key": "achievements.ACH_050.title"
+      },
+      "ACH_051": {
+        "name_key": "achievements.ACH_051.name",
+        "description_key": "achievements.ACH_051.description",
+        "title_key": "achievements.ACH_051.title"
+      },
+      "ACH_052": {
+        "name_key": "achievements.ACH_052.name",
+        "description_key": "achievements.ACH_052.description",
+        "title_key": "achievements.ACH_052.title"
+      },
+      "ACH_053": {
+        "name_key": "achievements.ACH_053.name",
+        "description_key": "achievements.ACH_053.description",
+        "title_key": "achievements.ACH_053.title"
+      }
+    }
+  },
+  "locales": {
+    "vi": {
+      "resources.gold.name": "Vàng",
+      "resources.food.name": "Thức ăn",
+      "resources.wood.name": "Gỗ",
+      "resources.stone.name": "Đá",
+      "resources.crystal.name": "Tinh thể",
+      "resources.diamond.name": "Kim cương",
+      "buildings.BLD_001.name": "Nhà chính",
+      "buildings.BLD_002.name": "Nhà thợ xây",
+      "buildings.BLD_003.name": "Tổ rồng",
+      "buildings.BLD_004.name": "Nông trại",
+      "buildings.BLD_005.name": "Xưởng gỗ",
+      "buildings.BLD_006.name": "Mỏ đá",
+      "buildings.BLD_007.name": "Mỏ vàng",
+      "buildings.BLD_008.name": "Kho cơ bản",
+      "buildings.BLD_010.name": "Mỏ tinh thể",
+      "buildings.BLD_011.name": "Kho tinh thể",
+      "pve_stages.PVE_001.name": "Lối mòn lá non",
+      "pve_stages.PVE_001.description": "Học tấn công cơ bản và hồi HP.",
+      "pve_stages.PVE_002.name": "Vết chân trong rêu",
+      "pve_stages.PVE_002.description": "Nhận biết kẻ địch ưu tiên mục tiêu yếu.",
+      "pve_stages.PVE_003.name": "Vách đá đổ",
+      "pve_stages.PVE_003.description": "Thử đội hình chống kẻ nhanh.",
+      "pve_stages.PVE_004.name": "Tổ Vua Bọ",
+      "pve_stages.PVE_004.description": "Vượt boss có khiên, không yêu cầu nguyên tố cụ thể.",
+      "pve_stages.PVE_005.name": "Bãi cát vỏ sò",
+      "pve_stages.PVE_005.description": "Đánh kẻ phòng thủ cao.",
+      "pve_stages.PVE_006.name": "Cánh gió trên bờ",
+      "pve_stages.PVE_006.description": "Thử đội hình hai rồng.",
+      "pve_stages.PVE_007.name": "Mỏ đá bỏ hoang",
+      "pve_stages.PVE_007.description": "Đánh tuyến trước và khống chế.",
+      "pve_stages.PVE_008.name": "Trụ đá thức tỉnh",
+      "pve_stages.PVE_008.description": "Vượt boss phòng thủ, chọn kỹ năng đơn mục tiêu.",
+      "pve_stages.PVE_009.name": "Lối vào hang lửa",
+      "pve_stages.PVE_009.description": "Tập trung kẻ sát thương cao.",
+      "pve_stages.PVE_010.name": "Màn sương ẩm",
+      "pve_stages.PVE_010.description": "Đối phó khống chế.",
+      "pve_stages.PVE_011.name": "Đầm lầy trong hang",
+      "pve_stages.PVE_011.description": "Phối hợp tuyến trước và hỗ trợ.",
+      "pve_stages.PVE_012.name": "Vực nước ngầm",
+      "pve_stages.PVE_012.description": "Vượt boss có tự hồi giới hạn.",
+      "pve_stages.PVE_013.name": "Sườn núi hộ vệ",
+      "pve_stages.PVE_013.description": "Phân bổ vai trò tấn công và thủ.",
+      "pve_stages.PVE_014.name": "Gió lạnh trên dốc",
+      "pve_stages.PVE_014.description": "Đối phó hai nguồn khống chế.",
+      "pve_stages.PVE_015.name": "Bóng tối trên đỉnh",
+      "pve_stages.PVE_015.description": "Cân bằng đòn vùng và đòn đơn.",
+      "pve_stages.PVE_016.name": "Đỉnh Bóng Núi",
+      "pve_stages.PVE_016.description": "Boss chuyển pha có tín hiệu.",
+      "pve_stages.PVE_017.name": "Cổng ngọc cổ",
+      "pve_stages.PVE_017.description": "Chống đội hình có hồi phục.",
+      "pve_stages.PVE_018.name": "Hành lang tia sét",
+      "pve_stages.PVE_018.description": "Chọn ưu tiên mục tiêu sát thương.",
+      "pve_stages.PVE_019.name": "Sân trong di tích",
+      "pve_stages.PVE_019.description": "Đánh đội hình bốn rồng địch.",
+      "pve_stages.PVE_020.name": "Hộ Thần của đảo",
+      "pve_stages.PVE_020.description": "Hoàn thành thử thách lõi của đảo.",
+      "enemies.ENM_001.name": "Bọ vỏ cứng",
+      "enemies.ENM_001.behavior_description": "Giáp dày, sát thương thấp; dạy chọn mục tiêu và hồi máu.",
+      "enemies.ENM_002.name": "Sói rêu",
+      "enemies.ENM_002.behavior_description": "Tấn công kẻ yếu nhất, phòng thủ thấp.",
+      "enemies.ENM_003.name": "Dơi đá",
+      "enemies.ENM_003.behavior_description": "Tốc độ cao, HP thấp.",
+      "enemies.ENM_004.name": "Cua cát",
+      "enemies.ENM_004.behavior_description": "Chặn tuyến đầu và tự tạo khiên.",
+      "enemies.ENM_005.name": "Rắn gai",
+      "enemies.ENM_005.behavior_description": "Làm chậm rồng nhanh nhất.",
+      "enemies.ENM_006.name": "Diều gió",
+      "enemies.ENM_006.behavior_description": "Ưu tiên tấn công nguồn sát thương.",
+      "enemies.ENM_007.name": "Golem nhỏ",
+      "enemies.ENM_007.behavior_description": "HP và DEF cao, nhịp đánh chậm.",
+      "enemies.ENM_008.name": "Nhện hang",
+      "enemies.ENM_008.behavior_description": "Khống chế nhóm đứng gần.",
+      "enemies.ENM_009.name": "Thằn lằn lửa",
+      "enemies.ENM_009.behavior_description": "Kết liễu mục tiêu còn ít HP.",
+      "enemies.ENM_010.name": "Hồn sương",
+      "enemies.ENM_010.behavior_description": "Giảm tốc kẻ mạnh.",
+      "enemies.ENM_011.name": "Cá sấu bùn",
+      "enemies.ENM_011.behavior_description": "Khiên khi máu thấp.",
+      "enemies.ENM_012.name": "Bọ điện",
+      "enemies.ENM_012.behavior_description": "Nhịp đánh ngắn.",
+      "enemies.ENM_013.name": "Hộ vệ đá",
+      "enemies.ENM_013.behavior_description": "Bảo vệ đồng đội tuyến đầu.",
+      "enemies.ENM_014.name": "Cú băng",
+      "enemies.ENM_014.behavior_description": "Khống chế khu vực.",
+      "enemies.ENM_015.name": "Bóng đêm",
+      "enemies.ENM_015.behavior_description": "Ưu tiên phòng thủ thấp.",
+      "enemies.ENM_016.name": "Linh thú gió",
+      "enemies.ENM_016.behavior_description": "Tăng ATK đồng đội.",
+      "enemies.ENM_017.name": "Golem ngọc",
+      "enemies.ENM_017.behavior_description": "Hồi mục tiêu mất nhiều HP.",
+      "enemies.ENM_018.name": "Kỳ nhông sét",
+      "enemies.ENM_018.behavior_description": "Tấn công nặng, hồi chậm.",
+      "enemies.ENM_019.name": "Hộ vệ cổ",
+      "enemies.ENM_019.behavior_description": "Khiên nhóm, chống AoE.",
+      "enemies.ENM_020.name": "Quái thú vực",
+      "enemies.ENM_020.behavior_description": "Đòn nặng vào mục tiêu nhiều HP.",
+      "enemies.ENM_021.name": "Vua Bọ",
+      "enemies.ENM_021.behavior_description": "Khiên một lần khi còn 60% HP, sau đó sóng xung kích.",
+      "enemies.ENM_022.name": "Golem Cổ",
+      "enemies.ENM_022.behavior_description": "Phòng thủ cao, chuyển pha tăng ATK thay vì miễn nhiễm.",
+      "enemies.ENM_023.name": "Hải Vương",
+      "enemies.ENM_023.behavior_description": "Đòn vùng và hồi nhóm; hồi có giới hạn.",
+      "enemies.ENM_024.name": "Bóng Núi",
+      "enemies.ENM_024.behavior_description": "Đòn hình quạt, khống chế vùng.",
+      "enemies.ENM_025.name": "Hộ Thần Đảo",
+      "enemies.ENM_025.behavior_description": "Khiên nhóm, nhiều mục tiêu, khích lệ đồng đội.",
+      "equipment.GEA_001.name": "Nanh Gỗ I",
+      "equipment.GEA_001.description": "Nanh Gỗ I: +8 atk. Tương thích 6/6 họ; không thay đổi model 3D.",
+      "equipment.GEA_002.name": "Giáp Đá I",
+      "equipment.GEA_002.description": "Giáp Đá I: +6 def. Tương thích 5/6 họ; không thay đổi model 3D.",
+      "equipment.GEA_003.name": "Bùa Đồng I",
+      "equipment.GEA_003.description": "Bùa Đồng I: +1 speed. Tương thích 5/6 họ; không thay đổi model 3D.",
+      "equipment.GEA_004.name": "Nanh Bạc I",
+      "equipment.GEA_004.description": "Nanh Bạc I: +8 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
+      "equipment.GEA_005.name": "Giáp Tinh thể I",
+      "equipment.GEA_005.description": "Giáp Tinh thể I: +48 hp. Tương thích 5/6 họ; không thay đổi model 3D.",
+      "equipment.GEA_006.name": "Bùa Cổ I",
+      "equipment.GEA_006.description": "Bùa Cổ I: +3% production_pct. Tương thích 5/6 họ; không thay đổi model 3D.",
+      "equipment.GEA_007.name": "Nanh Mây I",
+      "equipment.GEA_007.description": "Nanh Mây I: +8 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
+      "equipment.GEA_008.name": "Giáp Sóng I",
+      "equipment.GEA_008.description": "Giáp Sóng I: +6 def. Tương thích 5/6 họ; không thay đổi model 3D.",
+      "equipment.GEA_009.name": "Bùa Lá I",
+      "equipment.GEA_009.description": "Bùa Lá I: +3% build_pct. Tương thích 5/6 họ; không thay đổi model 3D.",
+      "equipment.GEA_010.name": "Nanh Sương I",
+      "equipment.GEA_010.description": "Nanh Sương I: +8 atk. Tương thích 5/6 họ; không thay đổi model 3D.",
+      "recipes.REC_001.name": "Ghép Tinh hoa",
+      "recipes.REC_002.name": "Chế tạo Nanh Gỗ I",
+      "recipes.REC_002.description": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm.",
+      "recipes.REC_003.name": "Chế tạo Giáp Đá I",
+      "recipes.REC_003.description": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm.",
+      "recipes.REC_004.name": "Chế tạo Bùa Đồng I",
+      "recipes.REC_004.description": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm.",
+      "recipes.REC_005.name": "Chế tạo Nanh Bạc I",
+      "recipes.REC_005.description": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm.",
+      "recipes.REC_006.name": "Chế tạo Giáp Tinh thể I",
+      "recipes.REC_006.description": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm.",
+      "recipes.REC_007.name": "Chế tạo Bùa Cổ I",
+      "recipes.REC_007.description": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm.",
+      "recipes.REC_008.name": "Chế tạo Nanh Mây I",
+      "recipes.REC_008.description": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm.",
+      "recipes.REC_009.name": "Chế tạo Giáp Sóng I",
+      "recipes.REC_009.description": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm.",
+      "recipes.REC_010.name": "Chế tạo Bùa Lá I",
+      "recipes.REC_010.description": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm.",
+      "recipes.REC_011.name": "Chế tạo Nanh Sương I",
+      "recipes.REC_011.description": "Chế tạo tức thời tại Nhà chính; trả đúng nguyên liệu và vàng, một gear mới mỗi lần. Giá trị thử nghiệm.",
+      "ui_screens.island.name": "Đảo",
+      "ui_screens.dragon_profile.name": "Hồ sơ rồng",
+      "ui_screens.hatch.name": "Ấp trứng",
+      "ui_screens.breed.name": "Lai tạo",
+      "ui_screens.evolve.name": "Tiến hóa",
+      "ui_screens.building.name": "Công trình",
+      "ui_screens.skills.name": "Kỹ năng",
+      "ui_screens.bag.name": "Túi đồ",
+      "ui_screens.pve.name": "PvE quanh đảo",
+      "ui_screens.quest.name": "Nhiệm vụ",
+      "ui_screens.settings.name": "Cài đặt",
+      "ui_screens.codex.name": "Codex",
+      "ui_screens.gear_view.name": "Trang bị",
+      "ui_screens.resource_ledger.name": "Tài nguyên",
+      "ui_screens.genetics_view.name": "Di truyền",
+      "ui_screens.account_view.name": "Tài khoản",
+      "ui_screens.pve_result.name": "Kết quả trận",
+      "ui_screens.story.name": "Hành trình đảo",
+      "ui_screens.mail.name": "Hộp thư",
+      "ui_screens.craft.name": "Chế tạo",
+      "screen_actions.UI_island_hud_resources.label": "Tài nguyên",
+      "screen_actions.UI_island_dragon.label": "Chọn rồng",
+      "screen_actions.UI_island_building.label": "Chọn công trình",
+      "screen_actions.UI_island_quest.label": "Nhiệm vụ",
+      "screen_actions.UI_island_pve.label": "Thử thách",
+      "screen_actions.UI_island_harvest_all.label": "Thu hoạch tất cả",
+      "screen_actions.UI_island_feed_all.label": "Cho ăn cả đàn",
+      "screen_actions.UI_dragon_profile_feed.label": "Cho ăn",
+      "screen_actions.UI_dragon_profile_skills.label": "Kỹ năng",
+      "screen_actions.UI_dragon_profile_genetics.label": "Di truyền",
+      "screen_actions.UI_dragon_profile_evolution.label": "Tiến hóa",
+      "screen_actions.UI_dragon_profile_gear.label": "Trang bị",
+      "screen_actions.UI_hatch_select.label": "Chọn trứng",
+      "screen_actions.UI_hatch_preview.label": "Xem trước",
+      "screen_actions.UI_hatch_start.label": "Ấp",
+      "screen_actions.UI_hatch_claim.label": "Nhận rồng",
+      "screen_actions.UI_breed_select_parents.label": "Chọn bố mẹ",
+      "screen_actions.UI_breed_preview.label": "Xem kết quả dự kiến",
+      "screen_actions.UI_breed_confirm.label": "Bắt đầu lai",
+      "screen_actions.UI_evolve_branch.label": "Chọn nhánh",
+      "screen_actions.UI_evolve_preview.label": "Xem trước",
+      "screen_actions.UI_evolve_confirm.label": "Tiến hóa",
+      "screen_actions.UI_evolve_claim.label": "Nhận kết quả",
+      "screen_actions.UI_building_build.label": "Xây",
+      "screen_actions.UI_building_upgrade.label": "Nâng cấp",
+      "screen_actions.UI_building_collect.label": "Thu hoạch",
+      "screen_actions.UI_building_cancel.label": "Hủy",
+      "screen_actions.UI_skills_learn.label": "Học",
+      "screen_actions.UI_skills_equip.label": "Trang bị",
+      "screen_actions.UI_skills_upgrade.label": "Nâng cấp",
+      "screen_actions.UI_skills_preview.label": "Xem trước",
+      "screen_actions.UI_bag_filter.label": "Lọc",
+      "screen_actions.UI_bag_inspect.label": "Chi tiết",
+      "screen_actions.UI_bag_use.label": "Sử dụng",
+      "screen_actions.UI_pve_stage.label": "Chọn màn",
+      "screen_actions.UI_pve_lineup.label": "Đội hình",
+      "screen_actions.UI_pve_tactics.label": "Chiến thuật",
+      "screen_actions.UI_pve_resolve.label": "Đánh",
+      "screen_actions.UI_pve_replay.label": "Phát lại",
+      "screen_actions.UI_pve_skip.label": "Bỏ qua",
+      "screen_actions.UI_quest_track.label": "Theo dõi",
+      "screen_actions.UI_quest_claim.label": "Nhận thưởng",
+      "screen_actions.UI_settings_audio.label": "Âm thanh",
+      "screen_actions.UI_settings_language.label": "Ngôn ngữ",
+      "screen_actions.UI_settings_account.label": "Tài khoản",
+      "screen_actions.UI_codex_species.label": "Loài",
+      "screen_actions.UI_codex_forms.label": "Tiến hóa",
+      "screen_actions.UI_codex_filter.label": "Lọc",
+      "screen_actions.UI_gear_view_inspect.label": "Xem trang bị",
+      "screen_actions.UI_gear_view_equip.label": "Mặc trang bị",
+      "screen_actions.UI_gear_view_unequip.label": "Tháo trang bị",
+      "screen_actions.UI_gear_view_enhance_preview.label": "Xem trước cường hóa",
+      "screen_actions.UI_gear_view_enhance.label": "Cường hóa",
+      "screen_actions.UI_gear_view_preset_apply.label": "Đổi bộ trang bị",
+      "screen_actions.UI_resource_ledger_close.label": "Đóng",
+      "screen_actions.UI_genetics_view_pedigree.label": "Phả hệ",
+      "screen_actions.UI_account_view_link.label": "Liên kết",
+      "screen_actions.UI_pve_result_replay.label": "Phát lại",
+      "screen_actions.UI_pve_result_skip.label": "Bỏ qua",
+      "screen_actions.UI_pve_result_back.label": "Về đảo",
+      "screen_actions.UI_story_claim.label": "Nhận thưởng",
+      "screen_actions.UI_mail_claim.label": "Nhận",
+      "screen_actions.UI_mail_claim_all.label": "Nhận tất cả",
+      "screen_actions.UI_craft_preview.label": "Xem trước",
+      "screen_actions.UI_craft_confirm.label": "Chế tạo",
+      "screen_actions.UI_dragon_profile_roster_move.label": "Chuyển khu bảo tồn / Đưa ra đảo",
+      "tutorial_steps.TUT_001.name": "Hồ sơ khu vực",
+      "tutorial_steps.TUT_001.hint": "Xác nhận hồ sơ khu vực.",
+      "tutorial_steps.TUT_002.name": "Cập đảo",
+      "tutorial_steps.TUT_002.hint": "Xem cảnh cập đảo hoặc bỏ qua khi có nút.",
+      "tutorial_steps.TUT_003.name": "Chọn mẫu, đặt tên",
+      "tutorial_steps.TUT_003.hint": "Chọn mẫu thủ lĩnh, nhập tên hoặc chọn tên ngẫu nhiên.",
+      "tutorial_steps.TUT_004.name": "Tìm trứng",
+      "tutorial_steps.TUT_005.name": "Mang về tổ",
+      "tutorial_steps.TUT_005.hint": "Kéo trứng vào tổ hoặc chạm vào tổ.",
+      "tutorial_steps.TUT_006.name": "Ấp",
+      "tutorial_steps.TUT_006.hint": "Xem tiến độ ấp.",
+      "tutorial_steps.TUT_007.name": "Rồng Mộc nở",
+      "tutorial_steps.TUT_008.name": "Xây nông trại",
+      "tutorial_steps.TUT_008.hint": "Chạm ô sáng cạnh Nhà chính và xác nhận xây.",
+      "tutorial_steps.TUT_009.name": "Thu hoạch đầu",
+      "tutorial_steps.TUT_009.hint": "Chạm bong bóng thức ăn trên Nông trại.",
+      "tutorial_steps.TUT_010.name": "Cho ăn",
+      "tutorial_steps.TUT_010.hint": "Kéo thức ăn vào Rồng Mộc. Thao tác tân thủ này tốn 50 thức ăn.",
+      "tutorial_steps.TUT_011.name": "Tự do",
+      "tutorial_steps.TUT_011.hint": "Hành trình đầu tiên đã sẵn sàng. Tự do khám phá.",
+      "tutorial_steps.TUT_017.name": "Thu hoạch nông trại lần 2",
+      "tutorial_steps.TUT_018.name": "Lát 5 ô đường và dọn 1 cây đổ",
+      "tutorial_steps.TUT_019.name": "Xây xưởng gỗ",
+      "tutorial_steps.TUT_020.name": "Xây mỏ đá",
+      "tutorial_steps.TUT_021.name": "Gán Rồng Mộc hỗ trợ một dự án xây",
+      "tutorial_steps.TUT_022.name": "Bắt đầu ấp trứng thứ hai",
+      "tutorial_steps.TUT_023.name": "Nâng nhà chính lên cấp 2",
+      "tutorial_steps.TUT_024.name": "Xây kho cơ bản",
+      "tutorial_steps.TUT_025.name": "Nâng nhà chính lên cấp 3",
+      "achievements.ACH_001.name": "Nhà sưu tầm — Khởi đầu",
+      "achievements.ACH_001.description": "Đạt 3 loài đã khám phá trên toàn tài khoản.",
+      "achievements.ACH_001.title": "Nhà sưu tầm 1",
+      "achievements.ACH_002.name": "Nhà sưu tầm — Làm quen",
+      "achievements.ACH_002.description": "Đạt 6 loài đã khám phá trên toàn tài khoản.",
+      "achievements.ACH_002.title": "Nhà sưu tầm 2",
+      "achievements.ACH_003.name": "Nhà sưu tầm — Vững bước",
+      "achievements.ACH_003.description": "Đạt 9 loài đã khám phá trên toàn tài khoản.",
+      "achievements.ACH_003.title": "Nhà sưu tầm 3",
+      "achievements.ACH_004.name": "Nhà sưu tầm — Gom góp",
+      "achievements.ACH_004.description": "Đạt 12 loài đã khám phá trên toàn tài khoản.",
+      "achievements.ACH_004.title": "Nhà sưu tầm 4",
+      "achievements.ACH_005.name": "Nhà sưu tầm — Mở rộng",
+      "achievements.ACH_005.description": "Đạt 15 loài đã khám phá trên toàn tài khoản.",
+      "achievements.ACH_005.title": "Nhà sưu tầm 5",
+      "achievements.ACH_006.name": "Nhà sưu tầm — Chăm chỉ",
+      "achievements.ACH_006.description": "Đạt 18 loài đã khám phá trên toàn tài khoản.",
+      "achievements.ACH_006.title": "Nhà sưu tầm 6",
+      "achievements.ACH_007.name": "Nhà sưu tầm — Thành thạo",
+      "achievements.ACH_007.description": "Đạt 21 loài đã khám phá trên toàn tài khoản.",
+      "achievements.ACH_007.title": "Nhà sưu tầm 7",
+      "achievements.ACH_008.name": "Nhà sưu tầm — Bền bỉ",
+      "achievements.ACH_008.description": "Đạt 24 loài đã khám phá trên toàn tài khoản.",
+      "achievements.ACH_008.title": "Nhà sưu tầm 8",
+      "achievements.ACH_009.name": "Nhà sưu tầm — Chuyên nghiệp",
+      "achievements.ACH_009.description": "Đạt 27 loài đã khám phá trên toàn tài khoản.",
+      "achievements.ACH_009.title": "Nhà sưu tầm 9",
+      "achievements.ACH_010.name": "Nhà sưu tầm — Bậc thầy",
+      "achievements.ACH_010.description": "Đạt 30 loài đã khám phá trên toàn tài khoản.",
+      "achievements.ACH_010.title": "Nhà sưu tầm 10",
+      "achievements.ACH_011.name": "Nhà gây giống — Khởi đầu",
+      "achievements.ACH_011.description": "Đạt 5 trứng lai đã nhận trên toàn tài khoản.",
+      "achievements.ACH_011.title": "Nhà gây giống 1",
+      "achievements.ACH_012.name": "Nhà gây giống — Làm quen",
+      "achievements.ACH_012.description": "Đạt 10 trứng lai đã nhận trên toàn tài khoản.",
+      "achievements.ACH_012.title": "Nhà gây giống 2",
+      "achievements.ACH_013.name": "Nhà gây giống — Vững bước",
+      "achievements.ACH_013.description": "Đạt 15 trứng lai đã nhận trên toàn tài khoản.",
+      "achievements.ACH_013.title": "Nhà gây giống 3",
+      "achievements.ACH_014.name": "Nhà gây giống — Gom góp",
+      "achievements.ACH_014.description": "Đạt 20 trứng lai đã nhận trên toàn tài khoản.",
+      "achievements.ACH_014.title": "Nhà gây giống 4",
+      "achievements.ACH_015.name": "Nhà gây giống — Mở rộng",
+      "achievements.ACH_015.description": "Đạt 25 trứng lai đã nhận trên toàn tài khoản.",
+      "achievements.ACH_015.title": "Nhà gây giống 5",
+      "achievements.ACH_016.name": "Nhà gây giống — Chăm chỉ",
+      "achievements.ACH_016.description": "Đạt 30 trứng lai đã nhận trên toàn tài khoản.",
+      "achievements.ACH_016.title": "Nhà gây giống 6",
+      "achievements.ACH_017.name": "Nhà gây giống — Thành thạo",
+      "achievements.ACH_017.description": "Đạt 35 trứng lai đã nhận trên toàn tài khoản.",
+      "achievements.ACH_017.title": "Nhà gây giống 7",
+      "achievements.ACH_018.name": "Nhà gây giống — Bền bỉ",
+      "achievements.ACH_018.description": "Đạt 40 trứng lai đã nhận trên toàn tài khoản.",
+      "achievements.ACH_018.title": "Nhà gây giống 8",
+      "achievements.ACH_019.name": "Nhà gây giống — Chuyên nghiệp",
+      "achievements.ACH_019.description": "Đạt 45 trứng lai đã nhận trên toàn tài khoản.",
+      "achievements.ACH_019.title": "Nhà gây giống 9",
+      "achievements.ACH_020.name": "Nhà gây giống — Bậc thầy",
+      "achievements.ACH_020.description": "Đạt 50 trứng lai đã nhận trên toàn tài khoản.",
+      "achievements.ACH_020.title": "Nhà gây giống 10",
+      "achievements.ACH_021.name": "Nhà tiến hóa — Khởi đầu",
+      "achievements.ACH_021.description": "Đạt 5 lần tiến hóa thành công trên toàn tài khoản.",
+      "achievements.ACH_021.title": "Nhà tiến hóa 1",
+      "achievements.ACH_022.name": "Nhà tiến hóa — Làm quen",
+      "achievements.ACH_022.description": "Đạt 10 lần tiến hóa thành công trên toàn tài khoản.",
+      "achievements.ACH_022.title": "Nhà tiến hóa 2",
+      "achievements.ACH_023.name": "Nhà tiến hóa — Vững bước",
+      "achievements.ACH_023.description": "Đạt 15 lần tiến hóa thành công trên toàn tài khoản.",
+      "achievements.ACH_023.title": "Nhà tiến hóa 3",
+      "achievements.ACH_024.name": "Nhà tiến hóa — Gom góp",
+      "achievements.ACH_024.description": "Đạt 20 lần tiến hóa thành công trên toàn tài khoản.",
+      "achievements.ACH_024.title": "Nhà tiến hóa 4",
+      "achievements.ACH_025.name": "Nhà tiến hóa — Mở rộng",
+      "achievements.ACH_025.description": "Đạt 25 lần tiến hóa thành công trên toàn tài khoản.",
+      "achievements.ACH_025.title": "Nhà tiến hóa 5",
+      "achievements.ACH_026.name": "Nhà tiến hóa — Chăm chỉ",
+      "achievements.ACH_026.description": "Đạt 30 lần tiến hóa thành công trên toàn tài khoản.",
+      "achievements.ACH_026.title": "Nhà tiến hóa 6",
+      "achievements.ACH_027.name": "Nhà tiến hóa — Thành thạo",
+      "achievements.ACH_027.description": "Đạt 35 lần tiến hóa thành công trên toàn tài khoản.",
+      "achievements.ACH_027.title": "Nhà tiến hóa 7",
+      "achievements.ACH_028.name": "Nhà tiến hóa — Bền bỉ",
+      "achievements.ACH_028.description": "Đạt 40 lần tiến hóa thành công trên toàn tài khoản.",
+      "achievements.ACH_028.title": "Nhà tiến hóa 8",
+      "achievements.ACH_029.name": "Nhà tiến hóa — Chuyên nghiệp",
+      "achievements.ACH_029.description": "Đạt 45 lần tiến hóa thành công trên toàn tài khoản.",
+      "achievements.ACH_029.title": "Nhà tiến hóa 9",
+      "achievements.ACH_030.name": "Nhà tiến hóa — Bậc thầy",
+      "achievements.ACH_030.description": "Đạt 50 lần tiến hóa thành công trên toàn tài khoản.",
+      "achievements.ACH_030.title": "Nhà tiến hóa 10",
+      "achievements.ACH_031.name": "Kiến trúc sư — Khởi đầu",
+      "achievements.ACH_031.description": "Đạt 5 cấp công trình đã hoàn tất trên toàn tài khoản.",
+      "achievements.ACH_031.title": "Kiến trúc sư 1",
+      "achievements.ACH_032.name": "Kiến trúc sư — Làm quen",
+      "achievements.ACH_032.description": "Đạt 10 cấp công trình đã hoàn tất trên toàn tài khoản.",
+      "achievements.ACH_032.title": "Kiến trúc sư 2",
+      "achievements.ACH_033.name": "Kiến trúc sư — Vững bước",
+      "achievements.ACH_033.description": "Đạt 15 cấp công trình đã hoàn tất trên toàn tài khoản.",
+      "achievements.ACH_033.title": "Kiến trúc sư 3",
+      "achievements.ACH_034.name": "Kiến trúc sư — Gom góp",
+      "achievements.ACH_034.description": "Đạt 20 cấp công trình đã hoàn tất trên toàn tài khoản.",
+      "achievements.ACH_034.title": "Kiến trúc sư 4",
+      "achievements.ACH_035.name": "Kiến trúc sư — Mở rộng",
+      "achievements.ACH_035.description": "Đạt 25 cấp công trình đã hoàn tất trên toàn tài khoản.",
+      "achievements.ACH_035.title": "Kiến trúc sư 5",
+      "achievements.ACH_036.name": "Kiến trúc sư — Chăm chỉ",
+      "achievements.ACH_036.description": "Đạt 30 cấp công trình đã hoàn tất trên toàn tài khoản.",
+      "achievements.ACH_036.title": "Kiến trúc sư 6",
+      "achievements.ACH_037.name": "Kiến trúc sư — Thành thạo",
+      "achievements.ACH_037.description": "Đạt 35 cấp công trình đã hoàn tất trên toàn tài khoản.",
+      "achievements.ACH_037.title": "Kiến trúc sư 7",
+      "achievements.ACH_038.name": "Kiến trúc sư — Bền bỉ",
+      "achievements.ACH_038.description": "Đạt 40 cấp công trình đã hoàn tất trên toàn tài khoản.",
+      "achievements.ACH_038.title": "Kiến trúc sư 8",
+      "achievements.ACH_039.name": "Kiến trúc sư — Chuyên nghiệp",
+      "achievements.ACH_039.description": "Đạt 45 cấp công trình đã hoàn tất trên toàn tài khoản.",
+      "achievements.ACH_039.title": "Kiến trúc sư 9",
+      "achievements.ACH_040.name": "Kiến trúc sư — Bậc thầy",
+      "achievements.ACH_040.description": "Đạt 50 cấp công trình đã hoàn tất trên toàn tài khoản.",
+      "achievements.ACH_040.title": "Kiến trúc sư 10",
+      "achievements.ACH_041.name": "Người bảo vệ đảo — Khởi đầu",
+      "achievements.ACH_041.description": "Đạt 2 màn PvE thắng lần đầu trên toàn tài khoản.",
+      "achievements.ACH_041.title": "Người bảo vệ đảo 1",
+      "achievements.ACH_042.name": "Người bảo vệ đảo — Làm quen",
+      "achievements.ACH_042.description": "Đạt 4 màn PvE thắng lần đầu trên toàn tài khoản.",
+      "achievements.ACH_042.title": "Người bảo vệ đảo 2",
+      "achievements.ACH_043.name": "Người bảo vệ đảo — Vững bước",
+      "achievements.ACH_043.description": "Đạt 6 màn PvE thắng lần đầu trên toàn tài khoản.",
+      "achievements.ACH_043.title": "Người bảo vệ đảo 3",
+      "achievements.ACH_044.name": "Người bảo vệ đảo — Gom góp",
+      "achievements.ACH_044.description": "Đạt 8 màn PvE thắng lần đầu trên toàn tài khoản.",
+      "achievements.ACH_044.title": "Người bảo vệ đảo 4",
+      "achievements.ACH_045.name": "Người bảo vệ đảo — Mở rộng",
+      "achievements.ACH_045.description": "Đạt 10 màn PvE thắng lần đầu trên toàn tài khoản.",
+      "achievements.ACH_045.title": "Người bảo vệ đảo 5",
+      "achievements.ACH_046.name": "Người bảo vệ đảo — Chăm chỉ",
+      "achievements.ACH_046.description": "Đạt 12 màn PvE thắng lần đầu trên toàn tài khoản.",
+      "achievements.ACH_046.title": "Người bảo vệ đảo 6",
+      "achievements.ACH_047.name": "Người bảo vệ đảo — Thành thạo",
+      "achievements.ACH_047.description": "Đạt 14 màn PvE thắng lần đầu trên toàn tài khoản.",
+      "achievements.ACH_047.title": "Người bảo vệ đảo 7",
+      "achievements.ACH_048.name": "Người bảo vệ đảo — Bền bỉ",
+      "achievements.ACH_048.description": "Đạt 16 màn PvE thắng lần đầu trên toàn tài khoản.",
+      "achievements.ACH_048.title": "Người bảo vệ đảo 8",
+      "achievements.ACH_049.name": "Người bảo vệ đảo — Chuyên nghiệp",
+      "achievements.ACH_049.description": "Đạt 18 màn PvE thắng lần đầu trên toàn tài khoản.",
+      "achievements.ACH_049.title": "Người bảo vệ đảo 9",
+      "achievements.ACH_050.name": "Người bảo vệ đảo — Bậc thầy",
+      "achievements.ACH_050.description": "Đạt 20 màn PvE thắng lần đầu trên toàn tài khoản.",
+      "achievements.ACH_050.title": "Người bảo vệ đảo 10",
+      "achievements.ACH_051.name": "Dấu ấn đầu tiên",
+      "achievements.ACH_051.description": "Khám phá một đột biến biểu hiện ở con rồng do mình lai.",
+      "achievements.ACH_051.title": "Dấu ấn đầu tiên",
+      "achievements.ACH_052.name": "Toàn đội trở về",
+      "achievements.ACH_052.description": "Thắng trận boss mà không rồng nào trong đội xuất phát bị hạ.",
+      "achievements.ACH_052.title": "Toàn đội trở về",
+      "achievements.ACH_053.name": "Trọn một họ rồng",
+      "achievements.ACH_053.description": "Khám phá đủ mọi loài mục tiêu của một họ trong Codex.",
+      "achievements.ACH_053.title": "Trọn một họ rồng"
+    },
+    "en": {
+      "resources.gold.name": "Gold",
+      "resources.food.name": "Food",
+      "resources.wood.name": "Wood",
+      "resources.stone.name": "Stone",
+      "resources.crystal.name": "Crystal",
+      "resources.diamond.name": "Diamond",
+      "buildings.BLD_001.name": "Main Hall",
+      "buildings.BLD_002.name": "Builder's Lodge",
+      "buildings.BLD_003.name": "Dragon Nest",
+      "buildings.BLD_004.name": "Farm",
+      "buildings.BLD_005.name": "Lumber Mill",
+      "buildings.BLD_006.name": "Stone Quarry",
+      "buildings.BLD_007.name": "Gold Mine",
+      "buildings.BLD_008.name": "Warehouse",
+      "buildings.BLD_010.name": "Crystal Mine",
+      "buildings.BLD_011.name": "Crystal Vault",
+      "pve_stages.PVE_001.name": "Sprout Trail",
+      "pve_stages.PVE_001.description": "Learn basic attacks and HP recovery.",
+      "pve_stages.PVE_002.name": "Tracks in the Moss",
+      "pve_stages.PVE_002.description": "Learn how enemies prioritize weakened targets.",
+      "pve_stages.PVE_003.name": "Fallen Cliffs",
+      "pve_stages.PVE_003.description": "Try a lineup that counters fast enemies.",
+      "pve_stages.PVE_004.name": "Beetle King's Nest",
+      "pve_stages.PVE_004.description": "Defeat a shielded boss; no specific element is required.",
+      "pve_stages.PVE_005.name": "Shellsand Beach",
+      "pve_stages.PVE_005.description": "Fight enemies with high defense.",
+      "pve_stages.PVE_006.name": "Coastal Winds",
+      "pve_stages.PVE_006.description": "Try a two-dragon lineup.",
+      "pve_stages.PVE_007.name": "Abandoned Quarry",
+      "pve_stages.PVE_007.description": "Fight the frontline and deal with crowd control.",
+      "pve_stages.PVE_008.name": "Awakened Monolith",
+      "pve_stages.PVE_008.description": "Defeat a defensive boss using single-target skills.",
+      "pve_stages.PVE_009.name": "Ember Cave Entrance",
+      "pve_stages.PVE_009.description": "Prioritize high-damage enemies.",
+      "pve_stages.PVE_010.name": "Damp Mist",
+      "pve_stages.PVE_010.description": "Counter crowd control.",
+      "pve_stages.PVE_011.name": "Cavern Marsh",
+      "pve_stages.PVE_011.description": "Combine frontline dragons and support.",
+      "pve_stages.PVE_012.name": "Underground Abyss",
+      "pve_stages.PVE_012.description": "Defeat a boss with limited self-healing.",
+      "pve_stages.PVE_013.name": "Guardian's Ridge",
+      "pve_stages.PVE_013.description": "Balance attack and defense roles.",
+      "pve_stages.PVE_014.name": "Frostwind Slope",
+      "pve_stages.PVE_014.description": "Counter two sources of crowd control.",
+      "pve_stages.PVE_015.name": "Shadowed Summit",
+      "pve_stages.PVE_015.description": "Balance area and single-target attacks.",
+      "pve_stages.PVE_016.name": "Mountain Shade Peak",
+      "pve_stages.PVE_016.description": "Watch for the boss's phase-change cues.",
+      "pve_stages.PVE_017.name": "Ancient Jade Gate",
+      "pve_stages.PVE_017.description": "Counter a lineup with healing.",
+      "pve_stages.PVE_018.name": "Lightning Corridor",
+      "pve_stages.PVE_018.description": "Prioritize damage dealers.",
+      "pve_stages.PVE_019.name": "Ruined Courtyard",
+      "pve_stages.PVE_019.description": "Fight a lineup of four enemy dragons.",
+      "pve_stages.PVE_020.name": "Island Guardian",
+      "pve_stages.PVE_020.description": "Complete the island's core challenge.",
+      "enemies.ENM_001.name": "Hard-shell Beetle",
+      "enemies.ENM_001.behavior_description": "Heavy armor and low damage; teaches targeting and healing.",
+      "enemies.ENM_002.name": "Moss Wolf",
+      "enemies.ENM_002.behavior_description": "Targets the weakest enemy; low defense.",
+      "enemies.ENM_003.name": "Stone Bat",
+      "enemies.ENM_003.behavior_description": "High speed and low HP.",
+      "enemies.ENM_004.name": "Sand Crab",
+      "enemies.ENM_004.behavior_description": "Blocks the frontline and shields itself.",
+      "enemies.ENM_005.name": "Thorn Serpent",
+      "enemies.ENM_005.behavior_description": "Slows the fastest dragon.",
+      "enemies.ENM_006.name": "Wind Kite",
+      "enemies.ENM_006.behavior_description": "Prioritizes damage dealers.",
+      "enemies.ENM_007.name": "Lesser Golem",
+      "enemies.ENM_007.behavior_description": "High HP and DEF; slow attacks.",
+      "enemies.ENM_008.name": "Cave Spider",
+      "enemies.ENM_008.behavior_description": "Controls tightly grouped enemies.",
+      "enemies.ENM_009.name": "Fire Lizard",
+      "enemies.ENM_009.behavior_description": "Finishes off targets with low HP.",
+      "enemies.ENM_010.name": "Mist Spirit",
+      "enemies.ENM_010.behavior_description": "Slows strong enemies.",
+      "enemies.ENM_011.name": "Mud Crocodile",
+      "enemies.ENM_011.behavior_description": "Shields itself when HP is low.",
+      "enemies.ENM_012.name": "Thunder Beetle",
+      "enemies.ENM_012.behavior_description": "Short basic attack interval.",
+      "enemies.ENM_013.name": "Stone Guardian",
+      "enemies.ENM_013.behavior_description": "Protects frontline allies.",
+      "enemies.ENM_014.name": "Frost Owl",
+      "enemies.ENM_014.behavior_description": "Area crowd control.",
+      "enemies.ENM_015.name": "Nightshade",
+      "enemies.ENM_015.behavior_description": "Prioritizes low-defense targets.",
+      "enemies.ENM_016.name": "Wind Spirit Beast",
+      "enemies.ENM_016.behavior_description": "Boosts allies' ATK.",
+      "enemies.ENM_017.name": "Jade Golem",
+      "enemies.ENM_017.behavior_description": "Heals the target missing the most HP.",
+      "enemies.ENM_018.name": "Lightning Salamander",
+      "enemies.ENM_018.behavior_description": "Heavy attacks with a slow cooldown.",
+      "enemies.ENM_019.name": "Ancient Guardian",
+      "enemies.ENM_019.behavior_description": "Group shielding against area damage.",
+      "enemies.ENM_020.name": "Abyssal Beast",
+      "enemies.ENM_020.behavior_description": "Heavy strikes against high-HP targets.",
+      "enemies.ENM_021.name": "Beetle King",
+      "enemies.ENM_021.behavior_description": "Shields once at 60% HP, then uses a shockwave.",
+      "enemies.ENM_022.name": "Ancient Golem",
+      "enemies.ENM_022.behavior_description": "High defense; phase change boosts ATK instead of granting immunity.",
+      "enemies.ENM_023.name": "Sea King",
+      "enemies.ENM_023.behavior_description": "Area attacks and limited group healing.",
+      "enemies.ENM_024.name": "Mountain Shade",
+      "enemies.ENM_024.behavior_description": "Cone attacks and area crowd control.",
+      "enemies.ENM_025.name": "Island Guardian",
+      "enemies.ENM_025.behavior_description": "Group shields, multi-target attacks and ally inspiration.",
+      "equipment.GEA_001.name": "Wooden Fang I",
+      "equipment.GEA_001.description": "Wooden Fang I: +8 ATK. Compatible with 6/6 families; does not change the 3D model.",
+      "equipment.GEA_002.name": "Stone Armor I",
+      "equipment.GEA_002.description": "Stone Armor I: +6 DEF. Compatible with 5/6 families; does not change the 3D model.",
+      "equipment.GEA_003.name": "Bronze Charm I",
+      "equipment.GEA_003.description": "Bronze Charm I: +1 Speed. Compatible with 5/6 families; does not change the 3D model.",
+      "equipment.GEA_004.name": "Silver Fang I",
+      "equipment.GEA_004.description": "Silver Fang I: +8 ATK. Compatible with 5/6 families; does not change the 3D model.",
+      "equipment.GEA_005.name": "Crystal Armor I",
+      "equipment.GEA_005.description": "Crystal Armor I: +48 HP. Compatible with 5/6 families; does not change the 3D model.",
+      "equipment.GEA_006.name": "Ancient Charm I",
+      "equipment.GEA_006.description": "Ancient Charm I: +3% production. Compatible with 5/6 families; does not change the 3D model.",
+      "equipment.GEA_007.name": "Cloud Fang I",
+      "equipment.GEA_007.description": "Cloud Fang I: +8 ATK. Compatible with 5/6 families; does not change the 3D model.",
+      "equipment.GEA_008.name": "Wave Armor I",
+      "equipment.GEA_008.description": "Wave Armor I: +6 DEF. Compatible with 5/6 families; does not change the 3D model.",
+      "equipment.GEA_009.name": "Leaf Charm I",
+      "equipment.GEA_009.description": "Leaf Charm I: +3% construction. Compatible with 5/6 families; does not change the 3D model.",
+      "equipment.GEA_010.name": "Mist Fang I",
+      "equipment.GEA_010.description": "Mist Fang I: +8 ATK. Compatible with 5/6 families; does not change the 3D model.",
+      "recipes.REC_001.name": "Combine Essence Fragments",
+      "recipes.REC_002.name": "Craft Wooden Fang I",
+      "recipes.REC_002.description": "Craft instantly at the Main Hall using the specified materials and gold. Each craft creates one new equipment item. Trial values.",
+      "recipes.REC_003.name": "Craft Stone Armor I",
+      "recipes.REC_003.description": "Craft instantly at the Main Hall using the specified materials and gold. Each craft creates one new equipment item. Trial values.",
+      "recipes.REC_004.name": "Craft Bronze Charm I",
+      "recipes.REC_004.description": "Craft instantly at the Main Hall using the specified materials and gold. Each craft creates one new equipment item. Trial values.",
+      "recipes.REC_005.name": "Craft Silver Fang I",
+      "recipes.REC_005.description": "Craft instantly at the Main Hall using the specified materials and gold. Each craft creates one new equipment item. Trial values.",
+      "recipes.REC_006.name": "Craft Crystal Armor I",
+      "recipes.REC_006.description": "Craft instantly at the Main Hall using the specified materials and gold. Each craft creates one new equipment item. Trial values.",
+      "recipes.REC_007.name": "Craft Ancient Charm I",
+      "recipes.REC_007.description": "Craft instantly at the Main Hall using the specified materials and gold. Each craft creates one new equipment item. Trial values.",
+      "recipes.REC_008.name": "Craft Cloud Fang I",
+      "recipes.REC_008.description": "Craft instantly at the Main Hall using the specified materials and gold. Each craft creates one new equipment item. Trial values.",
+      "recipes.REC_009.name": "Craft Wave Armor I",
+      "recipes.REC_009.description": "Craft instantly at the Main Hall using the specified materials and gold. Each craft creates one new equipment item. Trial values.",
+      "recipes.REC_010.name": "Craft Leaf Charm I",
+      "recipes.REC_010.description": "Craft instantly at the Main Hall using the specified materials and gold. Each craft creates one new equipment item. Trial values.",
+      "recipes.REC_011.name": "Craft Mist Fang I",
+      "recipes.REC_011.description": "Craft instantly at the Main Hall using the specified materials and gold. Each craft creates one new equipment item. Trial values.",
+      "ui_screens.island.name": "Island",
+      "ui_screens.dragon_profile.name": "Dragon Profile",
+      "ui_screens.hatch.name": "Hatch",
+      "ui_screens.breed.name": "Breeding",
+      "ui_screens.evolve.name": "Evolution",
+      "ui_screens.building.name": "Buildings",
+      "ui_screens.skills.name": "Skills",
+      "ui_screens.bag.name": "Inventory",
+      "ui_screens.pve.name": "Island Challenges",
+      "ui_screens.quest.name": "Quests",
+      "ui_screens.settings.name": "Settings",
+      "ui_screens.codex.name": "Codex",
+      "ui_screens.gear_view.name": "Equipment",
+      "ui_screens.resource_ledger.name": "Resources",
+      "ui_screens.genetics_view.name": "Genetics",
+      "ui_screens.account_view.name": "Account",
+      "ui_screens.pve_result.name": "Battle Results",
+      "ui_screens.story.name": "Island Journey",
+      "ui_screens.mail.name": "Mailbox",
+      "ui_screens.craft.name": "Crafting",
+      "screen_actions.UI_island_hud_resources.label": "Resources",
+      "screen_actions.UI_island_dragon.label": "Select Dragon",
+      "screen_actions.UI_island_building.label": "Select Building",
+      "screen_actions.UI_island_quest.label": "Quests",
+      "screen_actions.UI_island_pve.label": "Challenges",
+      "screen_actions.UI_island_harvest_all.label": "Collect All",
+      "screen_actions.UI_island_feed_all.label": "Feed All",
+      "screen_actions.UI_dragon_profile_feed.label": "Feed",
+      "screen_actions.UI_dragon_profile_skills.label": "Skills",
+      "screen_actions.UI_dragon_profile_genetics.label": "Genetics",
+      "screen_actions.UI_dragon_profile_evolution.label": "Evolution",
+      "screen_actions.UI_dragon_profile_gear.label": "Equipment",
+      "screen_actions.UI_hatch_select.label": "Select Egg",
+      "screen_actions.UI_hatch_preview.label": "Preview",
+      "screen_actions.UI_hatch_start.label": "Hatch",
+      "screen_actions.UI_hatch_claim.label": "Claim Dragon",
+      "screen_actions.UI_breed_select_parents.label": "Select Parents",
+      "screen_actions.UI_breed_preview.label": "Preview Offspring",
+      "screen_actions.UI_breed_confirm.label": "Start Breeding",
+      "screen_actions.UI_evolve_branch.label": "Choose Branch",
+      "screen_actions.UI_evolve_preview.label": "Preview",
+      "screen_actions.UI_evolve_confirm.label": "Evolve",
+      "screen_actions.UI_evolve_claim.label": "Claim Result",
+      "screen_actions.UI_building_build.label": "Build",
+      "screen_actions.UI_building_upgrade.label": "Upgrade",
+      "screen_actions.UI_building_collect.label": "Collect",
+      "screen_actions.UI_building_cancel.label": "Cancel",
+      "screen_actions.UI_skills_learn.label": "Learn",
+      "screen_actions.UI_skills_equip.label": "Equip",
+      "screen_actions.UI_skills_upgrade.label": "Upgrade",
+      "screen_actions.UI_skills_preview.label": "Preview",
+      "screen_actions.UI_bag_filter.label": "Filter",
+      "screen_actions.UI_bag_inspect.label": "Details",
+      "screen_actions.UI_bag_use.label": "Use",
+      "screen_actions.UI_pve_stage.label": "Select Stage",
+      "screen_actions.UI_pve_lineup.label": "Lineup",
+      "screen_actions.UI_pve_tactics.label": "Tactics",
+      "screen_actions.UI_pve_resolve.label": "Battle",
+      "screen_actions.UI_pve_replay.label": "Replay",
+      "screen_actions.UI_pve_skip.label": "Skip",
+      "screen_actions.UI_quest_track.label": "Track",
+      "screen_actions.UI_quest_claim.label": "Claim Reward",
+      "screen_actions.UI_settings_audio.label": "Audio",
+      "screen_actions.UI_settings_language.label": "Language",
+      "screen_actions.UI_settings_account.label": "Account",
+      "screen_actions.UI_codex_species.label": "Species",
+      "screen_actions.UI_codex_forms.label": "Evolution",
+      "screen_actions.UI_codex_filter.label": "Filter",
+      "screen_actions.UI_gear_view_inspect.label": "Inspect Equipment",
+      "screen_actions.UI_gear_view_equip.label": "Equip",
+      "screen_actions.UI_gear_view_unequip.label": "Unequip",
+      "screen_actions.UI_gear_view_enhance_preview.label": "Preview Enhancement",
+      "screen_actions.UI_gear_view_enhance.label": "Enhance",
+      "screen_actions.UI_gear_view_preset_apply.label": "Switch Equipment Preset",
+      "screen_actions.UI_resource_ledger_close.label": "Close",
+      "screen_actions.UI_genetics_view_pedigree.label": "Pedigree",
+      "screen_actions.UI_account_view_link.label": "Link Account",
+      "screen_actions.UI_pve_result_replay.label": "Replay",
+      "screen_actions.UI_pve_result_skip.label": "Skip",
+      "screen_actions.UI_pve_result_back.label": "Return to Island",
+      "screen_actions.UI_story_claim.label": "Claim Reward",
+      "screen_actions.UI_mail_claim.label": "Claim",
+      "screen_actions.UI_mail_claim_all.label": "Claim All",
+      "screen_actions.UI_craft_preview.label": "Preview",
+      "screen_actions.UI_craft_confirm.label": "Craft",
+      "screen_actions.UI_dragon_profile_roster_move.label": "Move to Sanctuary / Return to Island",
+      "tutorial_steps.TUT_001.name": "Regional Profile",
+      "tutorial_steps.TUT_001.hint": "Confirm your regional profile.",
+      "tutorial_steps.TUT_002.name": "Landfall",
+      "tutorial_steps.TUT_002.hint": "Watch the arrival scene, or skip when available.",
+      "tutorial_steps.TUT_003.name": "Choose Your Leader",
+      "tutorial_steps.TUT_003.hint": "Choose a leader appearance and enter a name, or choose a random name.",
+      "tutorial_steps.TUT_004.name": "Find the Egg",
+      "tutorial_steps.TUT_005.name": "Bring the Egg to the Nest",
+      "tutorial_steps.TUT_005.hint": "Drag the egg to the nest, or tap the nest.",
+      "tutorial_steps.TUT_006.name": "Incubate the Egg",
+      "tutorial_steps.TUT_006.hint": "Watch the incubation progress.",
+      "tutorial_steps.TUT_007.name": "Welcome Your Woodland Dragon",
+      "tutorial_steps.TUT_008.name": "Build a Farm",
+      "tutorial_steps.TUT_008.hint": "Tap the highlighted plot beside the Main Hall and confirm construction.",
+      "tutorial_steps.TUT_009.name": "First Harvest",
+      "tutorial_steps.TUT_009.hint": "Tap the food bubble above the Farm.",
+      "tutorial_steps.TUT_010.name": "Feed Your Dragon",
+      "tutorial_steps.TUT_010.hint": "Drag food to your Woodland Dragon. This tutorial action costs 50 food.",
+      "tutorial_steps.TUT_011.name": "Explore Your Island",
+      "tutorial_steps.TUT_011.hint": "Your First Journey is ready. Explore at your own pace.",
+      "tutorial_steps.TUT_017.name": "Harvest the Farm Again",
+      "tutorial_steps.TUT_018.name": "Pave 5 Road Tiles and Clear a Fallen Tree",
+      "tutorial_steps.TUT_019.name": "Build a Lumber Mill",
+      "tutorial_steps.TUT_020.name": "Build a Stone Quarry",
+      "tutorial_steps.TUT_021.name": "Assign Woodland Dragon to a Construction Project",
+      "tutorial_steps.TUT_022.name": "Start Hatching Your Second Egg",
+      "tutorial_steps.TUT_023.name": "Upgrade the Main Hall to Level 2",
+      "tutorial_steps.TUT_024.name": "Build a Warehouse",
+      "tutorial_steps.TUT_025.name": "Upgrade the Main Hall to Level 3",
+      "achievements.ACH_001.name": "Collector — First Steps",
+      "achievements.ACH_001.description": "Discover 3 dragon species across your account.",
+      "achievements.ACH_001.title": "Collector 1",
+      "achievements.ACH_002.name": "Collector — Getting Started",
+      "achievements.ACH_002.description": "Discover 6 dragon species across your account.",
+      "achievements.ACH_002.title": "Collector 2",
+      "achievements.ACH_003.name": "Collector — Finding Your Feet",
+      "achievements.ACH_003.description": "Discover 9 dragon species across your account.",
+      "achievements.ACH_003.title": "Collector 3",
+      "achievements.ACH_004.name": "Collector — Stockpiling",
+      "achievements.ACH_004.description": "Discover 12 dragon species across your account.",
+      "achievements.ACH_004.title": "Collector 4",
+      "achievements.ACH_005.name": "Collector — Expansion",
+      "achievements.ACH_005.description": "Discover 15 dragon species across your account.",
+      "achievements.ACH_005.title": "Collector 5",
+      "achievements.ACH_006.name": "Collector — Diligence",
+      "achievements.ACH_006.description": "Discover 18 dragon species across your account.",
+      "achievements.ACH_006.title": "Collector 6",
+      "achievements.ACH_007.name": "Collector — Proficiency",
+      "achievements.ACH_007.description": "Discover 21 dragon species across your account.",
+      "achievements.ACH_007.title": "Collector 7",
+      "achievements.ACH_008.name": "Collector — Perseverance",
+      "achievements.ACH_008.description": "Discover 24 dragon species across your account.",
+      "achievements.ACH_008.title": "Collector 8",
+      "achievements.ACH_009.name": "Collector — Expert",
+      "achievements.ACH_009.description": "Discover 27 dragon species across your account.",
+      "achievements.ACH_009.title": "Collector 9",
+      "achievements.ACH_010.name": "Collector — Master",
+      "achievements.ACH_010.description": "Discover 30 dragon species across your account.",
+      "achievements.ACH_010.title": "Collector 10",
+      "achievements.ACH_011.name": "Breeder — First Steps",
+      "achievements.ACH_011.description": "Receive 5 eggs from breeding across your account.",
+      "achievements.ACH_011.title": "Breeder 1",
+      "achievements.ACH_012.name": "Breeder — Getting Started",
+      "achievements.ACH_012.description": "Receive 10 eggs from breeding across your account.",
+      "achievements.ACH_012.title": "Breeder 2",
+      "achievements.ACH_013.name": "Breeder — Finding Your Feet",
+      "achievements.ACH_013.description": "Receive 15 eggs from breeding across your account.",
+      "achievements.ACH_013.title": "Breeder 3",
+      "achievements.ACH_014.name": "Breeder — Stockpiling",
+      "achievements.ACH_014.description": "Receive 20 eggs from breeding across your account.",
+      "achievements.ACH_014.title": "Breeder 4",
+      "achievements.ACH_015.name": "Breeder — Expansion",
+      "achievements.ACH_015.description": "Receive 25 eggs from breeding across your account.",
+      "achievements.ACH_015.title": "Breeder 5",
+      "achievements.ACH_016.name": "Breeder — Diligence",
+      "achievements.ACH_016.description": "Receive 30 eggs from breeding across your account.",
+      "achievements.ACH_016.title": "Breeder 6",
+      "achievements.ACH_017.name": "Breeder — Proficiency",
+      "achievements.ACH_017.description": "Receive 35 eggs from breeding across your account.",
+      "achievements.ACH_017.title": "Breeder 7",
+      "achievements.ACH_018.name": "Breeder — Perseverance",
+      "achievements.ACH_018.description": "Receive 40 eggs from breeding across your account.",
+      "achievements.ACH_018.title": "Breeder 8",
+      "achievements.ACH_019.name": "Breeder — Expert",
+      "achievements.ACH_019.description": "Receive 45 eggs from breeding across your account.",
+      "achievements.ACH_019.title": "Breeder 9",
+      "achievements.ACH_020.name": "Breeder — Master",
+      "achievements.ACH_020.description": "Receive 50 eggs from breeding across your account.",
+      "achievements.ACH_020.title": "Breeder 10",
+      "achievements.ACH_021.name": "Evolution Adept — First Steps",
+      "achievements.ACH_021.description": "Complete 5 successful evolutions across your account.",
+      "achievements.ACH_021.title": "Evolution Adept 1",
+      "achievements.ACH_022.name": "Evolution Adept — Getting Started",
+      "achievements.ACH_022.description": "Complete 10 successful evolutions across your account.",
+      "achievements.ACH_022.title": "Evolution Adept 2",
+      "achievements.ACH_023.name": "Evolution Adept — Finding Your Feet",
+      "achievements.ACH_023.description": "Complete 15 successful evolutions across your account.",
+      "achievements.ACH_023.title": "Evolution Adept 3",
+      "achievements.ACH_024.name": "Evolution Adept — Stockpiling",
+      "achievements.ACH_024.description": "Complete 20 successful evolutions across your account.",
+      "achievements.ACH_024.title": "Evolution Adept 4",
+      "achievements.ACH_025.name": "Evolution Adept — Expansion",
+      "achievements.ACH_025.description": "Complete 25 successful evolutions across your account.",
+      "achievements.ACH_025.title": "Evolution Adept 5",
+      "achievements.ACH_026.name": "Evolution Adept — Diligence",
+      "achievements.ACH_026.description": "Complete 30 successful evolutions across your account.",
+      "achievements.ACH_026.title": "Evolution Adept 6",
+      "achievements.ACH_027.name": "Evolution Adept — Proficiency",
+      "achievements.ACH_027.description": "Complete 35 successful evolutions across your account.",
+      "achievements.ACH_027.title": "Evolution Adept 7",
+      "achievements.ACH_028.name": "Evolution Adept — Perseverance",
+      "achievements.ACH_028.description": "Complete 40 successful evolutions across your account.",
+      "achievements.ACH_028.title": "Evolution Adept 8",
+      "achievements.ACH_029.name": "Evolution Adept — Expert",
+      "achievements.ACH_029.description": "Complete 45 successful evolutions across your account.",
+      "achievements.ACH_029.title": "Evolution Adept 9",
+      "achievements.ACH_030.name": "Evolution Adept — Master",
+      "achievements.ACH_030.description": "Complete 50 successful evolutions across your account.",
+      "achievements.ACH_030.title": "Evolution Adept 10",
+      "achievements.ACH_031.name": "Architect — First Steps",
+      "achievements.ACH_031.description": "Complete 5 building levels across your account.",
+      "achievements.ACH_031.title": "Architect 1",
+      "achievements.ACH_032.name": "Architect — Getting Started",
+      "achievements.ACH_032.description": "Complete 10 building levels across your account.",
+      "achievements.ACH_032.title": "Architect 2",
+      "achievements.ACH_033.name": "Architect — Finding Your Feet",
+      "achievements.ACH_033.description": "Complete 15 building levels across your account.",
+      "achievements.ACH_033.title": "Architect 3",
+      "achievements.ACH_034.name": "Architect — Stockpiling",
+      "achievements.ACH_034.description": "Complete 20 building levels across your account.",
+      "achievements.ACH_034.title": "Architect 4",
+      "achievements.ACH_035.name": "Architect — Expansion",
+      "achievements.ACH_035.description": "Complete 25 building levels across your account.",
+      "achievements.ACH_035.title": "Architect 5",
+      "achievements.ACH_036.name": "Architect — Diligence",
+      "achievements.ACH_036.description": "Complete 30 building levels across your account.",
+      "achievements.ACH_036.title": "Architect 6",
+      "achievements.ACH_037.name": "Architect — Proficiency",
+      "achievements.ACH_037.description": "Complete 35 building levels across your account.",
+      "achievements.ACH_037.title": "Architect 7",
+      "achievements.ACH_038.name": "Architect — Perseverance",
+      "achievements.ACH_038.description": "Complete 40 building levels across your account.",
+      "achievements.ACH_038.title": "Architect 8",
+      "achievements.ACH_039.name": "Architect — Expert",
+      "achievements.ACH_039.description": "Complete 45 building levels across your account.",
+      "achievements.ACH_039.title": "Architect 9",
+      "achievements.ACH_040.name": "Architect — Master",
+      "achievements.ACH_040.description": "Complete 50 building levels across your account.",
+      "achievements.ACH_040.title": "Architect 10",
+      "achievements.ACH_041.name": "Island Defender — First Steps",
+      "achievements.ACH_041.description": "Earn first-clear victories in 2 PvE stages across your account.",
+      "achievements.ACH_041.title": "Island Defender 1",
+      "achievements.ACH_042.name": "Island Defender — Getting Started",
+      "achievements.ACH_042.description": "Earn first-clear victories in 4 PvE stages across your account.",
+      "achievements.ACH_042.title": "Island Defender 2",
+      "achievements.ACH_043.name": "Island Defender — Finding Your Feet",
+      "achievements.ACH_043.description": "Earn first-clear victories in 6 PvE stages across your account.",
+      "achievements.ACH_043.title": "Island Defender 3",
+      "achievements.ACH_044.name": "Island Defender — Stockpiling",
+      "achievements.ACH_044.description": "Earn first-clear victories in 8 PvE stages across your account.",
+      "achievements.ACH_044.title": "Island Defender 4",
+      "achievements.ACH_045.name": "Island Defender — Expansion",
+      "achievements.ACH_045.description": "Earn first-clear victories in 10 PvE stages across your account.",
+      "achievements.ACH_045.title": "Island Defender 5",
+      "achievements.ACH_046.name": "Island Defender — Diligence",
+      "achievements.ACH_046.description": "Earn first-clear victories in 12 PvE stages across your account.",
+      "achievements.ACH_046.title": "Island Defender 6",
+      "achievements.ACH_047.name": "Island Defender — Proficiency",
+      "achievements.ACH_047.description": "Earn first-clear victories in 14 PvE stages across your account.",
+      "achievements.ACH_047.title": "Island Defender 7",
+      "achievements.ACH_048.name": "Island Defender — Perseverance",
+      "achievements.ACH_048.description": "Earn first-clear victories in 16 PvE stages across your account.",
+      "achievements.ACH_048.title": "Island Defender 8",
+      "achievements.ACH_049.name": "Island Defender — Expert",
+      "achievements.ACH_049.description": "Earn first-clear victories in 18 PvE stages across your account.",
+      "achievements.ACH_049.title": "Island Defender 9",
+      "achievements.ACH_050.name": "Island Defender — Master",
+      "achievements.ACH_050.description": "Earn first-clear victories in 20 PvE stages across your account.",
+      "achievements.ACH_050.title": "Island Defender 10",
+      "achievements.ACH_051.name": "First Mark",
+      "achievements.ACH_051.description": "Discover an expressed mutation in a dragon you bred.",
+      "achievements.ACH_051.title": "First Mark",
+      "achievements.ACH_052.name": "Everyone Returns",
+      "achievements.ACH_052.description": "Win a boss battle without any dragon in your starting lineup being defeated.",
+      "achievements.ACH_052.title": "Everyone Returns",
+      "achievements.ACH_053.name": "Complete a Dragon Family",
+      "achievements.ACH_053.description": "Discover every target species in one dragon family in the Codex.",
+      "achievements.ACH_053.title": "Complete a Dragon Family"
+    }
+  }
+}
