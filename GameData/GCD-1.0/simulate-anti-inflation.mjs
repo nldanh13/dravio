@@ -1,3 +1,4 @@
+// Historical GCD1.7 reference uses experiment building production curve; not the calibrated P1 release.
 // GCD 1.7. Fixed-HQ sensitivity model; not a live economy or progression forecast.
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -40,7 +41,7 @@ export function simulate(c){
  return out;
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
-const c=get('anti_inflation_rules');validate(c,get('buildings'),get('building_levels_release'),get('hq_levels_release'));
+const c=get('anti_inflation_rules');validate(c,get('buildings'),get('building_levels'),get('hq_levels_release'));
 const result=simulate(c);console.log(JSON.stringify({cases:result.length,trajectories:result.length*c.simulation.seeds_per_case,result},null,2));
 
 }
