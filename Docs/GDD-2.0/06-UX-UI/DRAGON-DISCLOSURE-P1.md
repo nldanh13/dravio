@@ -17,7 +17,7 @@ L2 (chi tiết): 5 tab cũ Tổng quan / Gen & Nguyên tố / Kỹ năng / Trang
 | Cấp | TUT_010 / first_feed đã commit | "Cho ăn và hoạt động giúp rồng lên cấp. Lên cấp tăng chỉ số, không làm rồng trưởng thành ngay." | XP, trần cấp và nguồn XP hiện hành |
 | Tuổi | Lần đầu đổi age_stage hoặc thấy điều kiện tuổi | "Rồng lớn theo thời gian khi được chăm sóc; tuổi khác cấp độ." | Age stage, điều kiện/giờ dự kiến nếu luật hiện có cho phép; preserved freeze |
 | Nguyên tố | Mở chuẩn bị PvE lần đầu hoặc tự mở chi tiết | "Nguyên tố ảnh hưởng chiến đấu, không tăng sản lượng. Xem tương quan khi chọn đối thủ." | Primary + tối đa 2 phụ, affinity/mastery/resistance theo D09 |
-| Kỹ năng | Lần đầu mở quản lý kỹ năng hoặc xem vật phẩm skill nhận được | "Kỹ năng là đòn đặc biệt. Bạn tự chọn bộ kỹ năng đang dùng." | Lv1–5, học tối đa 8, 2/3/4/5 ô theo Lv1/10/25/40, chi phí/pity |
+| Kỹ năng | Lần đầu mở quản lý kỹ năng hoặc xem vật phẩm skill nhận được | "Kỹ năng là đòn đặc biệt. Bạn tự chọn bộ kỹ năng đang dùng." | Lv1–5, học tối đa 8, 2/3/4/5 ô theo Lv1/10/25/40, chi phí cố định, thành công 100%, không pity |
 | Độ hiếm | Rồng sở hữu thứ hai được claim hoặc tự xem rarity | "Độ hiếm ảnh hưởng tiềm năng; rồng hiếm hơn không chắc thắng." | 7 bậc, cap/chênh lệch thật, không khuyến khích loại bỏ Common |
 | Tiềm năng | Lần đầu preview lai, xem gen đã biết hoặc nhánh tiến hóa đòi gen | "Tiềm năng là nền tảng di truyền, không phải chỉ số đang có. Con non có thể khác bố mẹ." | Gen biết/ẩn (?), xác suất/điều kiện thật, ngân sách tiềm năng |
 | Tiến hóa | Tự mở preview hoặc có nhánh đủ điều kiện thật lần đầu | "Tiến hóa thay đổi hình thái và năng lực. Không tự tăng cấp hay thay kỹ năng." | Nhánh, cost, timer, điều kiện, odds/attempt/pity đầy đủ |
@@ -44,7 +44,7 @@ PT1 bổ sung 8–12 người mới (không từng chơi Dravio), ≥5 người 
 | PD02 | Lv2 non, age tăng sau đó | Không gọi Lv2 trưởng thành; không thay tuổi |
 | PD03 | Chưa đủ tuổi PvE001 | Lý do chặn chính xác, không thêm gate/auto battle |
 | PD04 | Nhận rồng hiếm đầu tiên | Rarity và outcome thật hiện ngay, tip không phải unlock |
-| PD05 | Skill management lần đầu | Học/slot/pity đúng, không auto equip |
+| PD05 | Skill management lần đầu | Học/slot/chi phí cố định đúng, không pity, không auto equip |
 | PD06 | Lai hoặc evolve có nhiều điều kiện | Preview đầy đủ, gen ẩn không leak |
 | PD07 | 7 trigger đồng thời / reconnect | ≤1 tip/context, ≤2/session, không burst |
 | PD08 | Dismiss, đổi mode/ngôn ngữ | Không lặp tip đã dismiss, không mutation/reward |

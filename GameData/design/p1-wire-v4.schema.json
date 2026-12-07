@@ -1539,6 +1539,93 @@
                       "additionalProperties": false
                     },
                     "minItems": 0
+                  },
+                  "public_role_ranges": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "parent_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "combat": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "minimum": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "maximum": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                }
+                              },
+                              "required": [
+                                "minimum",
+                                "maximum"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "work": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "minimum": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "maximum": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                }
+                              },
+                              "required": [
+                                "minimum",
+                                "maximum"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "combat_known_loci": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 4
+                        },
+                        "work_known_loci": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 4
+                        }
+                      },
+                      "required": [
+                        "parent_id",
+                        "combat",
+                        "work",
+                        "combat_known_loci",
+                        "work_known_loci"
+                      ],
+                      "additionalProperties": false
+                    }
                   }
                 },
                 "required": [
@@ -4803,6 +4890,108 @@
                       "entitlement_ids"
                     ],
                     "additionalProperties": false
+                  },
+                  "contributions": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "state": {
+                            "enum": [
+                              "available"
+                            ]
+                          },
+                          "rows": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 5,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "dragon_id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                },
+                                "position": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 4
+                                },
+                                "damage_dealt": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "damage_taken": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "healing_done": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "shield_absorbed": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "reactions_triggered": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "dragon_id",
+                                "position",
+                                "damage_dealt",
+                                "damage_taken",
+                                "healing_done",
+                                "shield_absorbed",
+                                "reactions_triggered"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "state",
+                          "rows"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "state": {
+                            "enum": [
+                              "unavailable"
+                            ]
+                          },
+                          "reason": {
+                            "enum": [
+                              "legacy_receipt",
+                              "engine_not_supported"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "state",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -4810,7 +4999,8 @@
                   "outcome",
                   "summary",
                   "replay",
-                  "grants"
+                  "grants",
+                  "contributions"
                 ],
                 "additionalProperties": false
               },
@@ -9274,5 +9464,10 @@
         "REQUEST_CONFLICT"
       ]
     }
+  },
+  "experience_extension_notes": {
+    "status": "design_candidate_not_runtime",
+    "battle_contributions": "Committed receipt only; one row per admitted player dragon/position, aggregate actual post-shield HP damage excluding overkill, actual healing excluding overheal, shield absorption on recipient, credited reactions on triggering dragon. Null reaction count if engine unsupported, never fake zero. Immutable across replay/skip/retry; legacy receipt unavailable. No request or reward changes.",
+    "breed_role_ranges": "Optional owner-visible parent summary only; no secret or predicted child range. Derived only from authorized displayed locus intervals/values. Unknown group is null, do not disclose hidden values or infer from budget. No new odds until approved public conditional distribution. Candidate response fields not runtime-promoted."
   }
 }

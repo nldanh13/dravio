@@ -253,6 +253,158 @@
         "enabled_in_p1": false,
         "requires_opt_in": true
       }
+    ],
+    "experience_refinement": [
+      {
+        "key": "ui.genetics.combat",
+        "vi": "Tiềm năng chiến đấu",
+        "en": "Combat potential"
+      },
+      {
+        "key": "ui.genetics.work",
+        "vi": "Tiềm năng công việc",
+        "en": "Work potential"
+      },
+      {
+        "key": "ui.genetics.unknown",
+        "vi": "Chưa khám phá",
+        "en": "Not discovered"
+      },
+      {
+        "key": "ui.genetics.highlight",
+        "vi": "Tiềm năng nổi bật",
+        "en": "Notable potential"
+      },
+      {
+        "key": "ui.genetics.parent_range",
+        "vi": "Khoảng tiềm năng của bố mẹ, không phải dự báo kết quả con.",
+        "en": "Parent potential ranges, not a prediction of the offspring."
+      },
+      {
+        "key": "ui.battle.combo_possible",
+        "vi": "Phản ứng có thể kích hoạt",
+        "en": "Possible reactions"
+      },
+      {
+        "key": "ui.battle.combo_condition",
+        "vi": "Cần đúng mục tiêu, trạng thái và thứ tự ra đòn; không bảo đảm kích hoạt.",
+        "en": "Requires the right target, status and attack order; not guaranteed."
+      },
+      {
+        "key": "ui.battle.combo_unsupported",
+        "vi": "Bản thử nghiệm chưa hỗ trợ phản ứng này.",
+        "en": "This prototype does not support this reaction yet."
+      },
+      {
+        "key": "ui.battle.reaction.REA_001",
+        "vi": "Điện giật (Thủy → Lôi)",
+        "en": "Shock (Water → Lightning)"
+      },
+      {
+        "key": "ui.battle.reaction.REA_002",
+        "vi": "Đóng băng (Thủy → Băng)",
+        "en": "Freeze (Water → Ice)"
+      },
+      {
+        "key": "ui.battle.reaction.REA_003",
+        "vi": "Bùng cháy (Hỏa → Phong)",
+        "en": "Spread Burn (Fire → Wind)"
+      },
+      {
+        "key": "ui.battle.reaction.REA_004",
+        "vi": "Bùn lầy (Thổ → Thủy)",
+        "en": "Mud (Earth → Water)"
+      },
+      {
+        "key": "ui.battle.reaction.REA_005",
+        "vi": "Hư không (Ám → Quang)",
+        "en": "Void (Dark → Light)"
+      },
+      {
+        "key": "ui.battle.reaction.REA_006",
+        "vi": "Hư không (Quang → Ám)",
+        "en": "Void (Light → Dark)"
+      },
+      {
+        "key": "ui.battle.contributions",
+        "vi": "Đóng góp từng rồng",
+        "en": "Dragon contributions"
+      },
+      {
+        "key": "ui.battle.damage_dealt",
+        "vi": "Sát thương gây ra",
+        "en": "Damage dealt"
+      },
+      {
+        "key": "ui.battle.damage_taken",
+        "vi": "Sát thương HP phải chịu",
+        "en": "HP damage taken"
+      },
+      {
+        "key": "ui.battle.healing_done",
+        "vi": "Hồi máu thực tế",
+        "en": "Effective healing"
+      },
+      {
+        "key": "ui.battle.shield_absorbed",
+        "vi": "Sát thương được khiên hấp thụ",
+        "en": "Shield damage absorbed"
+      },
+      {
+        "key": "ui.battle.reactions_triggered",
+        "vi": "Phản ứng đã kích hoạt",
+        "en": "Reactions triggered"
+      },
+      {
+        "key": "ui.battle.stats_unavailable",
+        "vi": "Chưa có dữ liệu",
+        "en": "Data unavailable"
+      },
+      {
+        "key": "ui.care.summary",
+        "vi": "Tổng quan chăm sóc đàn",
+        "en": "Herd care overview"
+      },
+      {
+        "key": "ui.care.target",
+        "vi": "Mục tiêu no",
+        "en": "Target fullness"
+      },
+      {
+        "key": "ui.care.maximum_food",
+        "vi": "Thức ăn tối đa",
+        "en": "Maximum food"
+      },
+      {
+        "key": "ui.care.result",
+        "vi": "Đã dùng {food} thức ăn cho {dragons} rồng.",
+        "en": "Used {food} food for {dragons} dragons."
+      },
+      {
+        "key": "ui.care.skipped",
+        "vi": "Bỏ qua {count} rồng.",
+        "en": "Skipped {count} dragons."
+      },
+      {
+        "key": "ui.care.reserved",
+        "vi": "Giữ nguyên thức ăn đặt trước và dự trữ.",
+        "en": "Reserved food and protected reserve are kept."
+      },
+      {
+        "key": "ui.care.resting",
+        "vi": "Đang nghỉ",
+        "en": "Resting"
+      },
+      {
+        "key": "ui.care.working",
+        "vi": "Đang làm việc",
+        "en": "Working"
+      },
+      {
+        "key": "ui.care.preserved",
+        "vi": "Trong Khu bảo tồn",
+        "en": "In Sanctuary"
+      }
     ]
   },
   "error_messages": [
