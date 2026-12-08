@@ -1,4 +1,4 @@
-# VS1-A — local database foundation (draft)
+# VS1-A/B — local database foundation and session primitives (draft)
 
 Scope: first implementation increment under CURRENT §4 and PRODUCTION_PLAN VS1. No changes to frozen files, catalog values, flags, or approved runtime. Do not merge before review.
 
@@ -27,3 +27,7 @@ References: [local development](https://supabase.com/docs/guides/local-developme
 ## Evidence
 
 Draft authoring environment has no Supabase CLI, Docker or PostgreSQL. SQL, pgTAP and lint have not been executed. Existing GameData checks must be rerun by CI or a local checkout. Record exact commit, CLI/PG versions and raw test logs before marking this increment verified. Sequential uniqueness tests are not race evidence.
+
+## VS1-B increment
+
+Private invoker-only `bind_session`, `require_session`, `takeover_session` and Auth row check. UID lock first; bootstrap returns internal `bound` or `takeover_required` (never a fabricated wire snapshot). Explicit confirmation and expected epoch, one shared registry, binding-scoped exact receipt replay, no gameplay revision increment. Takeover hash uses admitted server config (stored on retry), fixed canonical payload; config and deadline policy still need review. No token storage, no API grants. `auth.sessions` ownership/existence and `not_after` checked; real JWT signature, issuer/audience/exp, provider and region verification remain mandatory in a future trusted adapter. Account provisioning and coherent snapshot/delta/catch-up are not implemented. Auth row fixtures test DB logic only. Supabase session documentation: https://supabase.com/docs/guides/auth/sessions. Runner includes both SQL candidates and both pgTAP files in explicit order. SQL/pgTAP not executed in this environment; verify against actual local Auth schema and run concurrent takeover tests before acceptance. VS1 remains blocked.
