@@ -55,10 +55,24 @@ export interface SessionBootstrapResponseReadySnapshotQuestsItem {
   "claimed": boolean;
 }
 
+export interface SessionBootstrapResponseReadySnapshotTutorialStateLeader {
+  "template": "m" | "f";
+  "name": string;
+}
+
+export interface SessionBootstrapResponseReadySnapshotTutorialState {
+  "leader": SessionBootstrapResponseReadySnapshotTutorialStateLeader | null;
+  "intro_started_at": string | null;
+  "starter_egg_id": string | null;
+  "starter_hatch_job_id": string | null;
+  "starter_dragon_id": string | null;
+  "starter_farm_id": string | null;
+}
+
 export interface SessionBootstrapResponseReadySnapshot {
   "revision": number;
   "as_of": string;
-  "tutorial_completed": Array<string>;
+  "tutorial_completed": Array<"TUT_001" | "TUT_002" | "TUT_003" | "TUT_004" | "TUT_005" | "TUT_006" | "TUT_007" | "TUT_008" | "TUT_009" | "TUT_010" | "TUT_011">;
   "hq_level": number;
   "wallet": Array<SessionBootstrapResponseReadySnapshotWalletItem>;
   "buildings": Array<SessionBootstrapResponseReadySnapshotBuildingsItem>;
@@ -68,6 +82,7 @@ export interface SessionBootstrapResponseReadySnapshot {
   "eggs": Array<SessionBootstrapResponseReadySnapshotEggsItem>;
   "jobs": Array<SessionBootstrapResponseReadySnapshotJobsItem>;
   "quests": Array<SessionBootstrapResponseReadySnapshotQuestsItem>;
+  "tutorial_state": SessionBootstrapResponseReadySnapshotTutorialState;
 }
 
 export interface SessionBootstrapResponseReady {
@@ -129,10 +144,24 @@ export interface SessionBootstrapResponseSyncingSnapshotQuestsItem {
   "claimed": boolean;
 }
 
+export interface SessionBootstrapResponseSyncingSnapshotTutorialStateLeader {
+  "template": "m" | "f";
+  "name": string;
+}
+
+export interface SessionBootstrapResponseSyncingSnapshotTutorialState {
+  "leader": SessionBootstrapResponseSyncingSnapshotTutorialStateLeader | null;
+  "intro_started_at": string | null;
+  "starter_egg_id": string | null;
+  "starter_hatch_job_id": string | null;
+  "starter_dragon_id": string | null;
+  "starter_farm_id": string | null;
+}
+
 export interface SessionBootstrapResponseSyncingSnapshot {
   "revision": number;
   "as_of": string;
-  "tutorial_completed": Array<string>;
+  "tutorial_completed": Array<"TUT_001" | "TUT_002" | "TUT_003" | "TUT_004" | "TUT_005" | "TUT_006" | "TUT_007" | "TUT_008" | "TUT_009" | "TUT_010" | "TUT_011">;
   "hq_level": number;
   "wallet": Array<SessionBootstrapResponseSyncingSnapshotWalletItem>;
   "buildings": Array<SessionBootstrapResponseSyncingSnapshotBuildingsItem>;
@@ -142,6 +171,7 @@ export interface SessionBootstrapResponseSyncingSnapshot {
   "eggs": Array<SessionBootstrapResponseSyncingSnapshotEggsItem>;
   "jobs": Array<SessionBootstrapResponseSyncingSnapshotJobsItem>;
   "quests": Array<SessionBootstrapResponseSyncingSnapshotQuestsItem>;
+  "tutorial_state": SessionBootstrapResponseSyncingSnapshotTutorialState;
 }
 
 export interface SessionBootstrapResponseSyncing {
@@ -264,11 +294,25 @@ export interface SessionDeltaResponseDeltaChangesItemQuestsRemovedItem {
   "period_id": string;
 }
 
+export interface SessionDeltaResponseDeltaChangesItemTutorialStateLeader {
+  "template": "m" | "f";
+  "name": string;
+}
+
+export interface SessionDeltaResponseDeltaChangesItemTutorialState {
+  "leader": SessionDeltaResponseDeltaChangesItemTutorialStateLeader | null;
+  "intro_started_at": string | null;
+  "starter_egg_id": string | null;
+  "starter_hatch_job_id": string | null;
+  "starter_dragon_id": string | null;
+  "starter_farm_id": string | null;
+}
+
 export interface SessionDeltaResponseDeltaChangesItem {
   "revision": number;
   "as_of": string;
   "hq_level": number;
-  "tutorial_completed": Array<string>;
+  "tutorial_completed": Array<"TUT_001" | "TUT_002" | "TUT_003" | "TUT_004" | "TUT_005" | "TUT_006" | "TUT_007" | "TUT_008" | "TUT_009" | "TUT_010" | "TUT_011">;
   "wallet": Array<SessionDeltaResponseDeltaChangesItemWalletItem>;
   "owned_count": number;
   "preserved_count": number;
@@ -282,6 +326,7 @@ export interface SessionDeltaResponseDeltaChangesItem {
   "jobs_removed": Array<string>;
   "quests_upsert": Array<SessionDeltaResponseDeltaChangesItemQuestsUpsertItem>;
   "quests_removed": Array<SessionDeltaResponseDeltaChangesItemQuestsRemovedItem>;
+  "tutorial_state": SessionDeltaResponseDeltaChangesItemTutorialState;
 }
 
 export interface SessionDeltaResponseDelta {
@@ -344,10 +389,24 @@ export interface SessionDeltaResponseReadySnapshotQuestsItem {
   "claimed": boolean;
 }
 
+export interface SessionDeltaResponseReadySnapshotTutorialStateLeader {
+  "template": "m" | "f";
+  "name": string;
+}
+
+export interface SessionDeltaResponseReadySnapshotTutorialState {
+  "leader": SessionDeltaResponseReadySnapshotTutorialStateLeader | null;
+  "intro_started_at": string | null;
+  "starter_egg_id": string | null;
+  "starter_hatch_job_id": string | null;
+  "starter_dragon_id": string | null;
+  "starter_farm_id": string | null;
+}
+
 export interface SessionDeltaResponseReadySnapshot {
   "revision": number;
   "as_of": string;
-  "tutorial_completed": Array<string>;
+  "tutorial_completed": Array<"TUT_001" | "TUT_002" | "TUT_003" | "TUT_004" | "TUT_005" | "TUT_006" | "TUT_007" | "TUT_008" | "TUT_009" | "TUT_010" | "TUT_011">;
   "hq_level": number;
   "wallet": Array<SessionDeltaResponseReadySnapshotWalletItem>;
   "buildings": Array<SessionDeltaResponseReadySnapshotBuildingsItem>;
@@ -357,6 +416,7 @@ export interface SessionDeltaResponseReadySnapshot {
   "eggs": Array<SessionDeltaResponseReadySnapshotEggsItem>;
   "jobs": Array<SessionDeltaResponseReadySnapshotJobsItem>;
   "quests": Array<SessionDeltaResponseReadySnapshotQuestsItem>;
+  "tutorial_state": SessionDeltaResponseReadySnapshotTutorialState;
 }
 
 export interface SessionDeltaResponseReady {
@@ -418,10 +478,24 @@ export interface SessionDeltaResponseSyncingSnapshotQuestsItem {
   "claimed": boolean;
 }
 
+export interface SessionDeltaResponseSyncingSnapshotTutorialStateLeader {
+  "template": "m" | "f";
+  "name": string;
+}
+
+export interface SessionDeltaResponseSyncingSnapshotTutorialState {
+  "leader": SessionDeltaResponseSyncingSnapshotTutorialStateLeader | null;
+  "intro_started_at": string | null;
+  "starter_egg_id": string | null;
+  "starter_hatch_job_id": string | null;
+  "starter_dragon_id": string | null;
+  "starter_farm_id": string | null;
+}
+
 export interface SessionDeltaResponseSyncingSnapshot {
   "revision": number;
   "as_of": string;
-  "tutorial_completed": Array<string>;
+  "tutorial_completed": Array<"TUT_001" | "TUT_002" | "TUT_003" | "TUT_004" | "TUT_005" | "TUT_006" | "TUT_007" | "TUT_008" | "TUT_009" | "TUT_010" | "TUT_011">;
   "hq_level": number;
   "wallet": Array<SessionDeltaResponseSyncingSnapshotWalletItem>;
   "buildings": Array<SessionDeltaResponseSyncingSnapshotBuildingsItem>;
@@ -431,6 +505,7 @@ export interface SessionDeltaResponseSyncingSnapshot {
   "eggs": Array<SessionDeltaResponseSyncingSnapshotEggsItem>;
   "jobs": Array<SessionDeltaResponseSyncingSnapshotJobsItem>;
   "quests": Array<SessionDeltaResponseSyncingSnapshotQuestsItem>;
+  "tutorial_state": SessionDeltaResponseSyncingSnapshotTutorialState;
 }
 
 export interface SessionDeltaResponseSyncing {
@@ -455,6 +530,427 @@ export interface SessionDeltaResponseRejected {
 }
 
 export type SessionDeltaResponse = SessionDeltaResponseDelta | SessionDeltaResponseReady | SessionDeltaResponseSyncing | SessionDeltaResponseRejected;
+
+export interface RegionProfileConfirmRequestPayload {
+
+}
+
+export interface RegionProfileConfirmRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": RegionProfileConfirmRequestPayload;
+  "request_id": string;
+  "expected_revision": number;
+}
+
+export interface RegionProfileConfirmResponseCommittedResult {
+  "step_id": "TUT_001";
+}
+
+export interface RegionProfileConfirmResponseCommitted {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "committed";
+  "result": RegionProfileConfirmResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface RegionProfileConfirmResponseRejectedErrorParams {
+
+}
+
+export interface RegionProfileConfirmResponseRejected {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "rejected";
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "REQ_MISSING" | "NOT_READY" | "ALREADY_CLAIMED" | "REQUEST_CONFLICT" | "REGION_LOCKED" | "PLAYTIME_LIMIT";
+  "error_params": RegionProfileConfirmResponseRejectedErrorParams;
+}
+
+export type RegionProfileConfirmResponse = RegionProfileConfirmResponseCommitted | RegionProfileConfirmResponseRejected;
+
+export interface IntroCompleteOrSkipRequestPayload {
+  "mode": "complete" | "skip";
+}
+
+export interface IntroCompleteOrSkipRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": IntroCompleteOrSkipRequestPayload;
+  "request_id": string;
+  "expected_revision": number;
+}
+
+export interface IntroCompleteOrSkipResponseCommittedResult {
+  "step_id": "TUT_002";
+}
+
+export interface IntroCompleteOrSkipResponseCommitted {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "committed";
+  "result": IntroCompleteOrSkipResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface IntroCompleteOrSkipResponseRejectedErrorParams {
+
+}
+
+export interface IntroCompleteOrSkipResponseRejected {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "rejected";
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "REQ_MISSING" | "NOT_READY" | "ALREADY_CLAIMED" | "REQUEST_CONFLICT";
+  "error_params": IntroCompleteOrSkipResponseRejectedErrorParams;
+}
+
+export type IntroCompleteOrSkipResponse = IntroCompleteOrSkipResponseCommitted | IntroCompleteOrSkipResponseRejected;
+
+export interface LeaderCreateRequestPayload {
+  "template": "m" | "f";
+  "name": string;
+}
+
+export interface LeaderCreateRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": LeaderCreateRequestPayload;
+  "request_id": string;
+  "expected_revision": number;
+}
+
+export interface LeaderCreateResponseCommittedResultLeader {
+  "template": "m" | "f";
+  "name": string;
+}
+
+export interface LeaderCreateResponseCommittedResult {
+  "step_id": "TUT_003";
+  "leader": LeaderCreateResponseCommittedResultLeader;
+}
+
+export interface LeaderCreateResponseCommitted {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "committed";
+  "result": LeaderCreateResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface LeaderCreateResponseRejectedErrorParams {
+
+}
+
+export interface LeaderCreateResponseRejected {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "rejected";
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "REQ_MISSING" | "NOT_READY" | "ALREADY_CLAIMED" | "REQUEST_CONFLICT" | "NAME_REJECTED";
+  "error_params": LeaderCreateResponseRejectedErrorParams;
+}
+
+export type LeaderCreateResponse = LeaderCreateResponseCommitted | LeaderCreateResponseRejected;
+
+export interface TutorialFindEggRequestPayload {
+
+}
+
+export interface TutorialFindEggRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": TutorialFindEggRequestPayload;
+  "request_id": string;
+  "expected_revision": number;
+}
+
+export interface TutorialFindEggResponseCommittedResult {
+  "step_id": "TUT_004";
+  "egg_id": string;
+}
+
+export interface TutorialFindEggResponseCommitted {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "committed";
+  "result": TutorialFindEggResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface TutorialFindEggResponseRejectedErrorParams {
+
+}
+
+export interface TutorialFindEggResponseRejected {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "rejected";
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "REQ_MISSING" | "NOT_READY" | "ALREADY_CLAIMED" | "REQUEST_CONFLICT";
+  "error_params": TutorialFindEggResponseRejectedErrorParams;
+}
+
+export type TutorialFindEggResponse = TutorialFindEggResponseCommitted | TutorialFindEggResponseRejected;
+
+export interface TutorialPlaceEggRequestPayload {
+  "egg_id": string;
+  "nest_id": string;
+}
+
+export interface TutorialPlaceEggRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": TutorialPlaceEggRequestPayload;
+  "request_id": string;
+  "expected_revision": number;
+}
+
+export interface TutorialPlaceEggResponseCommittedResult {
+  "step_id": "TUT_005";
+  "job_id": string;
+  "end_at": string;
+}
+
+export interface TutorialPlaceEggResponseCommitted {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "committed";
+  "result": TutorialPlaceEggResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface TutorialPlaceEggResponseRejectedErrorParams {
+
+}
+
+export interface TutorialPlaceEggResponseRejected {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "rejected";
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "REQ_MISSING" | "NOT_READY" | "ALREADY_CLAIMED" | "REQUEST_CONFLICT" | "HATCH_SLOT_FULL" | "DRAGON_CAP_FULL";
+  "error_params": TutorialPlaceEggResponseRejectedErrorParams;
+}
+
+export type TutorialPlaceEggResponse = TutorialPlaceEggResponseCommitted | TutorialPlaceEggResponseRejected;
+
+export interface TutorialHatchCompleteRequestPayload {
+  "job_id": string;
+}
+
+export interface TutorialHatchCompleteRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": TutorialHatchCompleteRequestPayload;
+  "request_id": string;
+  "expected_revision": number;
+}
+
+export interface TutorialHatchCompleteResponseCommittedResult {
+  "step_id": "TUT_006";
+  "dragon_id": string;
+  "species_id": "DRG_001";
+}
+
+export interface TutorialHatchCompleteResponseCommitted {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "committed";
+  "result": TutorialHatchCompleteResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface TutorialHatchCompleteResponseRejectedErrorParams {
+
+}
+
+export interface TutorialHatchCompleteResponseRejected {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "rejected";
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "REQ_MISSING" | "NOT_READY" | "ALREADY_CLAIMED" | "REQUEST_CONFLICT";
+  "error_params": TutorialHatchCompleteResponseRejectedErrorParams;
+}
+
+export type TutorialHatchCompleteResponse = TutorialHatchCompleteResponseCommitted | TutorialHatchCompleteResponseRejected;
+
+export interface TutorialDragonSeenRequestPayload {
+  "dragon_id": string;
+}
+
+export interface TutorialDragonSeenRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": TutorialDragonSeenRequestPayload;
+  "request_id": string;
+  "expected_revision": number;
+}
+
+export interface TutorialDragonSeenResponseCommittedResult {
+  "step_id": "TUT_007";
+}
+
+export interface TutorialDragonSeenResponseCommitted {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "committed";
+  "result": TutorialDragonSeenResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface TutorialDragonSeenResponseRejectedErrorParams {
+
+}
+
+export interface TutorialDragonSeenResponseRejected {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "rejected";
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "REQ_MISSING" | "NOT_READY" | "ALREADY_CLAIMED" | "REQUEST_CONFLICT";
+  "error_params": TutorialDragonSeenResponseRejectedErrorParams;
+}
+
+export type TutorialDragonSeenResponse = TutorialDragonSeenResponseCommitted | TutorialDragonSeenResponseRejected;
+
+export interface TutorialBuildFarmRequestPayload {
+
+}
+
+export interface TutorialBuildFarmRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": TutorialBuildFarmRequestPayload;
+  "request_id": string;
+  "expected_revision": number;
+}
+
+export interface TutorialBuildFarmResponseCommittedResult {
+  "step_id": "TUT_008";
+  "building_id": string;
+  "def_id": "BLD_004";
+  "initial_buffer_food": 200;
+}
+
+export interface TutorialBuildFarmResponseCommitted {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "committed";
+  "result": TutorialBuildFarmResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface TutorialBuildFarmResponseRejectedErrorParams {
+
+}
+
+export interface TutorialBuildFarmResponseRejected {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "rejected";
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "REQ_MISSING" | "NOT_READY" | "ALREADY_CLAIMED" | "REQUEST_CONFLICT" | "CELL_OCCUPIED";
+  "error_params": TutorialBuildFarmResponseRejectedErrorParams;
+}
+
+export type TutorialBuildFarmResponse = TutorialBuildFarmResponseCommitted | TutorialBuildFarmResponseRejected;
+
+export interface TutorialFeedRequestPayload {
+  "dragon_id": string;
+}
+
+export interface TutorialFeedRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": TutorialFeedRequestPayload;
+  "request_id": string;
+  "expected_revision": number;
+}
+
+export interface TutorialFeedResponseCommittedResult {
+  "step_id": "TUT_010";
+  "dragon_id": string;
+  "consumed_food": 50;
+  "level": 2;
+  "age": "baby" | "juvenile" | "adult";
+}
+
+export interface TutorialFeedResponseCommitted {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "committed";
+  "result": TutorialFeedResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface TutorialFeedResponseRejectedErrorParams {
+
+}
+
+export interface TutorialFeedResponseRejected {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "rejected";
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "REQ_MISSING" | "NOT_READY" | "ALREADY_CLAIMED" | "REQUEST_CONFLICT" | "INSUFFICIENT_FOOD" | "DRAGON_BUSY";
+  "error_params": TutorialFeedResponseRejectedErrorParams;
+}
+
+export type TutorialFeedResponse = TutorialFeedResponseCommitted | TutorialFeedResponseRejected;
+
+export interface TutorialCompleteRequestPayload {
+
+}
+
+export interface TutorialCompleteRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": TutorialCompleteRequestPayload;
+  "request_id": string;
+  "expected_revision": number;
+}
+
+export interface TutorialCompleteResponseCommittedResult {
+  "step_id": "TUT_011";
+  "tutorial_done": true;
+}
+
+export interface TutorialCompleteResponseCommitted {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "committed";
+  "result": TutorialCompleteResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface TutorialCompleteResponseRejectedErrorParams {
+
+}
+
+export interface TutorialCompleteResponseRejected {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "rejected";
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "REQ_MISSING" | "NOT_READY" | "ALREADY_CLAIMED" | "REQUEST_CONFLICT";
+  "error_params": TutorialCompleteResponseRejectedErrorParams;
+}
+
+export type TutorialCompleteResponse = TutorialCompleteResponseCommitted | TutorialCompleteResponseRejected;
 
 export interface DragonFeedRequestPayload {
   "dragon_id": string;
@@ -1095,3 +1591,329 @@ export interface BattleResolveResponsePending {
 }
 
 export type BattleResolveResponse = BattleResolveResponseCommitted | BattleResolveResponseRejected | BattleResolveResponsePending;
+
+export interface BuildingCancelJobRequestPayload {
+  "job_id": string;
+  "preview_id": string;
+}
+
+export interface BuildingCancelJobRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": BuildingCancelJobRequestPayload;
+  "request_id": string;
+  "expected_revision"?: number;
+}
+
+export interface BuildingCancelJobResponseCommittedResultRefundResourcesItem {
+  "resource_id": "gold" | "food" | "wood" | "stone" | "crystal" | "diamond";
+  "amount": number;
+}
+
+export interface BuildingCancelJobResponseCommittedResultRefundItemsItem {
+  "item_id": string;
+  "quantity": number;
+}
+
+export interface BuildingCancelJobResponseCommittedResultRefund {
+  "resources": Array<BuildingCancelJobResponseCommittedResultRefundResourcesItem>;
+  "items": Array<BuildingCancelJobResponseCommittedResultRefundItemsItem>;
+}
+
+export interface BuildingCancelJobResponseCommittedResult {
+  "job_id": string;
+  "state": "cancelled";
+  "refund": BuildingCancelJobResponseCommittedResultRefund;
+  "released_reservation_ids": Array<string>;
+}
+
+export interface BuildingCancelJobResponseCommitted {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "committed";
+  "result": BuildingCancelJobResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface BuildingCancelJobResponseRejectedErrorParams {
+
+}
+
+export interface BuildingCancelJobResponseRejected {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "rejected";
+  "error_code": "NOT_OWNED" | "JOB_FINISHED" | "PREVIEW_EXPIRED" | "SESSION_REPLACED" | "REQUEST_CONFLICT" | "VERSION_MISMATCH" | "FEATURE_LOCKED";
+  "error_params": BuildingCancelJobResponseRejectedErrorParams;
+}
+
+export type BuildingCancelJobResponse = BuildingCancelJobResponseCommitted | BuildingCancelJobResponseRejected;
+
+export interface ItemUseRequestPayload {
+  "item_id": "ITM_002" | "ITM_003" | "ITM_004" | "ITM_005" | "ITM_007" | "ITM_009" | "ITM_087";
+  "quantity": number;
+  "target_id": string;
+  "preview_id": string;
+}
+
+export interface ItemUseRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": ItemUseRequestPayload;
+  "request_id": string;
+  "expected_revision"?: number;
+}
+
+export interface ItemUseResponseCommittedResult {
+  "item_id": "ITM_002" | "ITM_003" | "ITM_004" | "ITM_005" | "ITM_007" | "ITM_009" | "ITM_087";
+  "target_id": string;
+  "consumed": number;
+  "effect": "job_speedup" | "growth_speedup" | "evolution_extend" | "evolution_reset";
+  "seconds_reduced"?: number;
+}
+
+export interface ItemUseResponseCommitted {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "committed";
+  "result": ItemUseResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface ItemUseResponseRejectedErrorParams {
+
+}
+
+export interface ItemUseResponseRejected {
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "status": "rejected";
+  "error_code": "ITEM_MISSING" | "INVALID_QUANTITY" | "TARGET_INVALID" | "PREVIEW_EXPIRED" | "SESSION_REPLACED" | "REQUEST_CONFLICT" | "VERSION_MISMATCH" | "FEATURE_LOCKED" | "NOT_OWNED";
+  "error_params": ItemUseResponseRejectedErrorParams;
+}
+
+export type ItemUseResponse = ItemUseResponseCommitted | ItemUseResponseRejected;
+
+export interface BuildingCancelPreviewRequestPayload {
+  "job_id": string;
+}
+
+export interface BuildingCancelPreviewRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": BuildingCancelPreviewRequestPayload;
+}
+
+export interface BuildingCancelPreviewResponseOkResultCostResourcesItem {
+  "resource_id": "gold" | "food" | "wood" | "stone" | "crystal" | "diamond";
+  "amount": number;
+}
+
+export interface BuildingCancelPreviewResponseOkResultCostItemsItem {
+  "item_id": string;
+  "quantity": number;
+}
+
+export interface BuildingCancelPreviewResponseOkResultCost {
+  "resources": Array<BuildingCancelPreviewResponseOkResultCostResourcesItem>;
+  "items": Array<BuildingCancelPreviewResponseOkResultCostItemsItem>;
+}
+
+export interface BuildingCancelPreviewResponseOkResultRefundResourcesItem {
+  "resource_id": "gold" | "food" | "wood" | "stone" | "crystal" | "diamond";
+  "amount": number;
+}
+
+export interface BuildingCancelPreviewResponseOkResultRefundItemsItem {
+  "item_id": string;
+  "quantity": number;
+}
+
+export interface BuildingCancelPreviewResponseOkResultRefund {
+  "resources": Array<BuildingCancelPreviewResponseOkResultRefundResourcesItem>;
+  "items": Array<BuildingCancelPreviewResponseOkResultRefundItemsItem>;
+}
+
+export interface BuildingCancelPreviewResponseOkResult {
+  "preview_id": string;
+  "expires_at": string;
+  "eligible": boolean;
+  "cost": BuildingCancelPreviewResponseOkResultCost;
+  "requirements": Array<string>;
+  "job_id": string;
+  "job_state": "queued" | "started";
+  "refund": BuildingCancelPreviewResponseOkResultRefund;
+}
+
+export interface BuildingCancelPreviewResponseOk {
+  "status": "ok";
+  "server_time": string;
+  "revision": number;
+  "result": BuildingCancelPreviewResponseOkResult;
+}
+
+export interface BuildingCancelPreviewResponseRejectedErrorParams {
+
+}
+
+export interface BuildingCancelPreviewResponseRejected {
+  "status": "rejected";
+  "server_time": string;
+  "revision": number;
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "JOB_FINISHED" | "PREVIEW_EXPIRED";
+  "error_params": BuildingCancelPreviewResponseRejectedErrorParams;
+}
+
+export type BuildingCancelPreviewResponse = BuildingCancelPreviewResponseOk | BuildingCancelPreviewResponseRejected;
+
+export interface ItemUsePreviewRequestPayload {
+  "item_id": "ITM_002" | "ITM_003" | "ITM_004" | "ITM_005" | "ITM_007" | "ITM_009" | "ITM_087";
+  "quantity": number;
+  "target_id": string;
+}
+
+export interface ItemUsePreviewRequest {
+  "session_epoch": number;
+  "config_version": number;
+  "payload": ItemUsePreviewRequestPayload;
+}
+
+export interface ItemUsePreviewResponseOkResultCostResourcesItem {
+  "resource_id": "gold" | "food" | "wood" | "stone" | "crystal" | "diamond";
+  "amount": number;
+}
+
+export interface ItemUsePreviewResponseOkResultCostItemsItem {
+  "item_id": string;
+  "quantity": number;
+}
+
+export interface ItemUsePreviewResponseOkResultCost {
+  "resources": Array<ItemUsePreviewResponseOkResultCostResourcesItem>;
+  "items": Array<ItemUsePreviewResponseOkResultCostItemsItem>;
+}
+
+export interface ItemUsePreviewResponseOkResult {
+  "preview_id": string;
+  "expires_at": string;
+  "eligible": boolean;
+  "cost": ItemUsePreviewResponseOkResultCost;
+  "requirements": Array<string>;
+  "item_id": "ITM_002" | "ITM_003" | "ITM_004" | "ITM_005" | "ITM_007" | "ITM_009" | "ITM_087";
+  "target_id": string;
+  "quantity": number;
+  "effect": "job_speedup" | "growth_speedup" | "evolution_extend" | "evolution_reset";
+  "seconds_reduced"?: number;
+}
+
+export interface ItemUsePreviewResponseOk {
+  "status": "ok";
+  "server_time": string;
+  "revision": number;
+  "result": ItemUsePreviewResponseOkResult;
+}
+
+export interface ItemUsePreviewResponseRejectedErrorParams {
+
+}
+
+export interface ItemUsePreviewResponseRejected {
+  "status": "rejected";
+  "server_time": string;
+  "revision": number;
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "ITEM_MISSING" | "TARGET_INVALID" | "INVALID_QUANTITY";
+  "error_params": ItemUsePreviewResponseRejectedErrorParams;
+}
+
+export type ItemUsePreviewResponse = ItemUsePreviewResponseOk | ItemUsePreviewResponseRejected;
+
+export interface SkillTemplateSaveRequestPayload {
+  "dragon_id": string;
+  "template": "combat" | "work";
+  "skill_ids": Array<string>;
+}
+
+export interface SkillTemplateSaveRequest {
+  "request_id": string;
+  "session_epoch": number;
+  "config_version": number;
+  "expected_revision": number;
+  "payload": SkillTemplateSaveRequestPayload;
+}
+
+export interface SkillTemplateSaveResponseCommittedResult {
+  "dragon_id": string;
+  "template": "combat" | "work";
+  "skill_ids": Array<string>;
+}
+
+export interface SkillTemplateSaveResponseCommitted {
+  "status": "committed";
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "result": SkillTemplateSaveResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface SkillTemplateSaveResponseRejectedErrorParams {
+
+}
+
+export interface SkillTemplateSaveResponseRejected {
+  "status": "rejected";
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "DRAGON_BUSY" | "DRAGON_PRESERVED" | "SKILL_NOT_LEARNED" | "SLOT_CAP" | "DUPLICATE_SKILL" | "REQUEST_CONFLICT";
+  "error_params": SkillTemplateSaveResponseRejectedErrorParams;
+}
+
+export type SkillTemplateSaveResponse = SkillTemplateSaveResponseCommitted | SkillTemplateSaveResponseRejected;
+
+export interface SkillTemplateApplyRequestPayload {
+  "dragon_id": string;
+  "template": "combat" | "work";
+}
+
+export interface SkillTemplateApplyRequest {
+  "request_id": string;
+  "session_epoch": number;
+  "config_version": number;
+  "expected_revision": number;
+  "payload": SkillTemplateApplyRequestPayload;
+}
+
+export interface SkillTemplateApplyResponseCommittedResult {
+  "dragon_id": string;
+  "template": "combat" | "work";
+  "skill_ids": Array<string>;
+}
+
+export interface SkillTemplateApplyResponseCommitted {
+  "status": "committed";
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "result": SkillTemplateApplyResponseCommittedResult;
+  "ledger_ids": Array<string>;
+}
+
+export interface SkillTemplateApplyResponseRejectedErrorParams {
+
+}
+
+export interface SkillTemplateApplyResponseRejected {
+  "status": "rejected";
+  "request_id": string;
+  "server_time": string;
+  "revision": number;
+  "error_code": "NOT_OWNED" | "FEATURE_LOCKED" | "SESSION_REPLACED" | "VERSION_MISMATCH" | "DRAGON_BUSY" | "DRAGON_PRESERVED" | "SKILL_NOT_LEARNED" | "SLOT_CAP" | "REQ_MISSING" | "REQUEST_CONFLICT";
+  "error_params": SkillTemplateApplyResponseRejectedErrorParams;
+}
+
+export type SkillTemplateApplyResponse = SkillTemplateApplyResponseCommitted | SkillTemplateApplyResponseRejected;

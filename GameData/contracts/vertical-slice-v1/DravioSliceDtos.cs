@@ -102,6 +102,30 @@ public sealed class SessionBootstrapResponseReadySnapshotQuestsItem
     public bool Claimed { get; set; }
 }
 
+public sealed class SessionBootstrapResponseReadySnapshotTutorialStateLeader
+{
+    [JsonPropertyName("template")]
+    public string Template { get; set; } = default!;
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+}
+
+public sealed class SessionBootstrapResponseReadySnapshotTutorialState
+{
+    [JsonPropertyName("leader")]
+    public SessionBootstrapResponseReadySnapshotTutorialStateLeader? Leader { get; set; }
+    [JsonPropertyName("intro_started_at")]
+    public string? IntroStartedAt { get; set; }
+    [JsonPropertyName("starter_egg_id")]
+    public string? StarterEggId { get; set; }
+    [JsonPropertyName("starter_hatch_job_id")]
+    public string? StarterHatchJobId { get; set; }
+    [JsonPropertyName("starter_dragon_id")]
+    public string? StarterDragonId { get; set; }
+    [JsonPropertyName("starter_farm_id")]
+    public string? StarterFarmId { get; set; }
+}
+
 public sealed class SessionBootstrapResponseReadySnapshot
 {
     [JsonPropertyName("revision")]
@@ -128,6 +152,8 @@ public sealed class SessionBootstrapResponseReadySnapshot
     public List<SessionBootstrapResponseReadySnapshotJobsItem> Jobs { get; set; } = default!;
     [JsonPropertyName("quests")]
     public List<SessionBootstrapResponseReadySnapshotQuestsItem> Quests { get; set; } = default!;
+    [JsonPropertyName("tutorial_state")]
+    public SessionBootstrapResponseReadySnapshotTutorialState TutorialState { get; set; } = default!;
 }
 
 public sealed class SessionBootstrapResponseReady
@@ -234,6 +260,30 @@ public sealed class SessionBootstrapResponseSyncingSnapshotQuestsItem
     public bool Claimed { get; set; }
 }
 
+public sealed class SessionBootstrapResponseSyncingSnapshotTutorialStateLeader
+{
+    [JsonPropertyName("template")]
+    public string Template { get; set; } = default!;
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+}
+
+public sealed class SessionBootstrapResponseSyncingSnapshotTutorialState
+{
+    [JsonPropertyName("leader")]
+    public SessionBootstrapResponseSyncingSnapshotTutorialStateLeader? Leader { get; set; }
+    [JsonPropertyName("intro_started_at")]
+    public string? IntroStartedAt { get; set; }
+    [JsonPropertyName("starter_egg_id")]
+    public string? StarterEggId { get; set; }
+    [JsonPropertyName("starter_hatch_job_id")]
+    public string? StarterHatchJobId { get; set; }
+    [JsonPropertyName("starter_dragon_id")]
+    public string? StarterDragonId { get; set; }
+    [JsonPropertyName("starter_farm_id")]
+    public string? StarterFarmId { get; set; }
+}
+
 public sealed class SessionBootstrapResponseSyncingSnapshot
 {
     [JsonPropertyName("revision")]
@@ -260,6 +310,8 @@ public sealed class SessionBootstrapResponseSyncingSnapshot
     public List<SessionBootstrapResponseSyncingSnapshotJobsItem> Jobs { get; set; } = default!;
     [JsonPropertyName("quests")]
     public List<SessionBootstrapResponseSyncingSnapshotQuestsItem> Quests { get; set; } = default!;
+    [JsonPropertyName("tutorial_state")]
+    public SessionBootstrapResponseSyncingSnapshotTutorialState TutorialState { get; set; } = default!;
 }
 
 public sealed class SessionBootstrapResponseSyncing
@@ -460,6 +512,30 @@ public sealed class SessionDeltaResponseDeltaChangesItemQuestsRemovedItem
     public string PeriodId { get; set; } = default!;
 }
 
+public sealed class SessionDeltaResponseDeltaChangesItemTutorialStateLeader
+{
+    [JsonPropertyName("template")]
+    public string Template { get; set; } = default!;
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+}
+
+public sealed class SessionDeltaResponseDeltaChangesItemTutorialState
+{
+    [JsonPropertyName("leader")]
+    public SessionDeltaResponseDeltaChangesItemTutorialStateLeader? Leader { get; set; }
+    [JsonPropertyName("intro_started_at")]
+    public string? IntroStartedAt { get; set; }
+    [JsonPropertyName("starter_egg_id")]
+    public string? StarterEggId { get; set; }
+    [JsonPropertyName("starter_hatch_job_id")]
+    public string? StarterHatchJobId { get; set; }
+    [JsonPropertyName("starter_dragon_id")]
+    public string? StarterDragonId { get; set; }
+    [JsonPropertyName("starter_farm_id")]
+    public string? StarterFarmId { get; set; }
+}
+
 public sealed class SessionDeltaResponseDeltaChangesItem
 {
     [JsonPropertyName("revision")]
@@ -496,6 +572,8 @@ public sealed class SessionDeltaResponseDeltaChangesItem
     public List<SessionDeltaResponseDeltaChangesItemQuestsUpsertItem> QuestsUpsert { get; set; } = default!;
     [JsonPropertyName("quests_removed")]
     public List<SessionDeltaResponseDeltaChangesItemQuestsRemovedItem> QuestsRemoved { get; set; } = default!;
+    [JsonPropertyName("tutorial_state")]
+    public SessionDeltaResponseDeltaChangesItemTutorialState TutorialState { get; set; } = default!;
 }
 
 public sealed class SessionDeltaResponseDelta
@@ -604,6 +682,30 @@ public sealed class SessionDeltaResponseReadySnapshotQuestsItem
     public bool Claimed { get; set; }
 }
 
+public sealed class SessionDeltaResponseReadySnapshotTutorialStateLeader
+{
+    [JsonPropertyName("template")]
+    public string Template { get; set; } = default!;
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+}
+
+public sealed class SessionDeltaResponseReadySnapshotTutorialState
+{
+    [JsonPropertyName("leader")]
+    public SessionDeltaResponseReadySnapshotTutorialStateLeader? Leader { get; set; }
+    [JsonPropertyName("intro_started_at")]
+    public string? IntroStartedAt { get; set; }
+    [JsonPropertyName("starter_egg_id")]
+    public string? StarterEggId { get; set; }
+    [JsonPropertyName("starter_hatch_job_id")]
+    public string? StarterHatchJobId { get; set; }
+    [JsonPropertyName("starter_dragon_id")]
+    public string? StarterDragonId { get; set; }
+    [JsonPropertyName("starter_farm_id")]
+    public string? StarterFarmId { get; set; }
+}
+
 public sealed class SessionDeltaResponseReadySnapshot
 {
     [JsonPropertyName("revision")]
@@ -630,6 +732,8 @@ public sealed class SessionDeltaResponseReadySnapshot
     public List<SessionDeltaResponseReadySnapshotJobsItem> Jobs { get; set; } = default!;
     [JsonPropertyName("quests")]
     public List<SessionDeltaResponseReadySnapshotQuestsItem> Quests { get; set; } = default!;
+    [JsonPropertyName("tutorial_state")]
+    public SessionDeltaResponseReadySnapshotTutorialState TutorialState { get; set; } = default!;
 }
 
 public sealed class SessionDeltaResponseReady
@@ -736,6 +840,30 @@ public sealed class SessionDeltaResponseSyncingSnapshotQuestsItem
     public bool Claimed { get; set; }
 }
 
+public sealed class SessionDeltaResponseSyncingSnapshotTutorialStateLeader
+{
+    [JsonPropertyName("template")]
+    public string Template { get; set; } = default!;
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+}
+
+public sealed class SessionDeltaResponseSyncingSnapshotTutorialState
+{
+    [JsonPropertyName("leader")]
+    public SessionDeltaResponseSyncingSnapshotTutorialStateLeader? Leader { get; set; }
+    [JsonPropertyName("intro_started_at")]
+    public string? IntroStartedAt { get; set; }
+    [JsonPropertyName("starter_egg_id")]
+    public string? StarterEggId { get; set; }
+    [JsonPropertyName("starter_hatch_job_id")]
+    public string? StarterHatchJobId { get; set; }
+    [JsonPropertyName("starter_dragon_id")]
+    public string? StarterDragonId { get; set; }
+    [JsonPropertyName("starter_farm_id")]
+    public string? StarterFarmId { get; set; }
+}
+
 public sealed class SessionDeltaResponseSyncingSnapshot
 {
     [JsonPropertyName("revision")]
@@ -762,6 +890,8 @@ public sealed class SessionDeltaResponseSyncingSnapshot
     public List<SessionDeltaResponseSyncingSnapshotJobsItem> Jobs { get; set; } = default!;
     [JsonPropertyName("quests")]
     public List<SessionDeltaResponseSyncingSnapshotQuestsItem> Quests { get; set; } = default!;
+    [JsonPropertyName("tutorial_state")]
+    public SessionDeltaResponseSyncingSnapshotTutorialState TutorialState { get; set; } = default!;
 }
 
 public sealed class SessionDeltaResponseSyncing
@@ -797,6 +927,672 @@ public sealed class SessionDeltaResponseRejected
     public string ErrorCode { get; set; } = default!;
     [JsonPropertyName("error_params")]
     public SessionDeltaResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class RegionProfileConfirmRequestPayload
+{
+
+}
+
+public sealed class RegionProfileConfirmRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public RegionProfileConfirmRequestPayload Payload { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("expected_revision")]
+    public long ExpectedRevision { get; set; }
+}
+
+public sealed class RegionProfileConfirmResponseCommittedResult
+{
+    [JsonPropertyName("step_id")]
+    public string StepId { get; set; } = default!;
+}
+
+public sealed class RegionProfileConfirmResponseCommitted
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("result")]
+    public RegionProfileConfirmResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class RegionProfileConfirmResponseRejectedErrorParams
+{
+
+}
+
+public sealed class RegionProfileConfirmResponseRejected
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public RegionProfileConfirmResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class IntroCompleteOrSkipRequestPayload
+{
+    [JsonPropertyName("mode")]
+    public string Mode { get; set; } = default!;
+}
+
+public sealed class IntroCompleteOrSkipRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public IntroCompleteOrSkipRequestPayload Payload { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("expected_revision")]
+    public long ExpectedRevision { get; set; }
+}
+
+public sealed class IntroCompleteOrSkipResponseCommittedResult
+{
+    [JsonPropertyName("step_id")]
+    public string StepId { get; set; } = default!;
+}
+
+public sealed class IntroCompleteOrSkipResponseCommitted
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("result")]
+    public IntroCompleteOrSkipResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class IntroCompleteOrSkipResponseRejectedErrorParams
+{
+
+}
+
+public sealed class IntroCompleteOrSkipResponseRejected
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public IntroCompleteOrSkipResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class LeaderCreateRequestPayload
+{
+    [JsonPropertyName("template")]
+    public string Template { get; set; } = default!;
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+}
+
+public sealed class LeaderCreateRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public LeaderCreateRequestPayload Payload { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("expected_revision")]
+    public long ExpectedRevision { get; set; }
+}
+
+public sealed class LeaderCreateResponseCommittedResultLeader
+{
+    [JsonPropertyName("template")]
+    public string Template { get; set; } = default!;
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+}
+
+public sealed class LeaderCreateResponseCommittedResult
+{
+    [JsonPropertyName("step_id")]
+    public string StepId { get; set; } = default!;
+    [JsonPropertyName("leader")]
+    public LeaderCreateResponseCommittedResultLeader Leader { get; set; } = default!;
+}
+
+public sealed class LeaderCreateResponseCommitted
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("result")]
+    public LeaderCreateResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class LeaderCreateResponseRejectedErrorParams
+{
+
+}
+
+public sealed class LeaderCreateResponseRejected
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public LeaderCreateResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class TutorialFindEggRequestPayload
+{
+
+}
+
+public sealed class TutorialFindEggRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public TutorialFindEggRequestPayload Payload { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("expected_revision")]
+    public long ExpectedRevision { get; set; }
+}
+
+public sealed class TutorialFindEggResponseCommittedResult
+{
+    [JsonPropertyName("step_id")]
+    public string StepId { get; set; } = default!;
+    [JsonPropertyName("egg_id")]
+    public string EggId { get; set; } = default!;
+}
+
+public sealed class TutorialFindEggResponseCommitted
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("result")]
+    public TutorialFindEggResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class TutorialFindEggResponseRejectedErrorParams
+{
+
+}
+
+public sealed class TutorialFindEggResponseRejected
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public TutorialFindEggResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class TutorialPlaceEggRequestPayload
+{
+    [JsonPropertyName("egg_id")]
+    public string EggId { get; set; } = default!;
+    [JsonPropertyName("nest_id")]
+    public string NestId { get; set; } = default!;
+}
+
+public sealed class TutorialPlaceEggRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public TutorialPlaceEggRequestPayload Payload { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("expected_revision")]
+    public long ExpectedRevision { get; set; }
+}
+
+public sealed class TutorialPlaceEggResponseCommittedResult
+{
+    [JsonPropertyName("step_id")]
+    public string StepId { get; set; } = default!;
+    [JsonPropertyName("job_id")]
+    public string JobId { get; set; } = default!;
+    [JsonPropertyName("end_at")]
+    public string EndAt { get; set; } = default!;
+}
+
+public sealed class TutorialPlaceEggResponseCommitted
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("result")]
+    public TutorialPlaceEggResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class TutorialPlaceEggResponseRejectedErrorParams
+{
+
+}
+
+public sealed class TutorialPlaceEggResponseRejected
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public TutorialPlaceEggResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class TutorialHatchCompleteRequestPayload
+{
+    [JsonPropertyName("job_id")]
+    public string JobId { get; set; } = default!;
+}
+
+public sealed class TutorialHatchCompleteRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public TutorialHatchCompleteRequestPayload Payload { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("expected_revision")]
+    public long ExpectedRevision { get; set; }
+}
+
+public sealed class TutorialHatchCompleteResponseCommittedResult
+{
+    [JsonPropertyName("step_id")]
+    public string StepId { get; set; } = default!;
+    [JsonPropertyName("dragon_id")]
+    public string DragonId { get; set; } = default!;
+    [JsonPropertyName("species_id")]
+    public string SpeciesId { get; set; } = default!;
+}
+
+public sealed class TutorialHatchCompleteResponseCommitted
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("result")]
+    public TutorialHatchCompleteResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class TutorialHatchCompleteResponseRejectedErrorParams
+{
+
+}
+
+public sealed class TutorialHatchCompleteResponseRejected
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public TutorialHatchCompleteResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class TutorialDragonSeenRequestPayload
+{
+    [JsonPropertyName("dragon_id")]
+    public string DragonId { get; set; } = default!;
+}
+
+public sealed class TutorialDragonSeenRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public TutorialDragonSeenRequestPayload Payload { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("expected_revision")]
+    public long ExpectedRevision { get; set; }
+}
+
+public sealed class TutorialDragonSeenResponseCommittedResult
+{
+    [JsonPropertyName("step_id")]
+    public string StepId { get; set; } = default!;
+}
+
+public sealed class TutorialDragonSeenResponseCommitted
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("result")]
+    public TutorialDragonSeenResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class TutorialDragonSeenResponseRejectedErrorParams
+{
+
+}
+
+public sealed class TutorialDragonSeenResponseRejected
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public TutorialDragonSeenResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class TutorialBuildFarmRequestPayload
+{
+
+}
+
+public sealed class TutorialBuildFarmRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public TutorialBuildFarmRequestPayload Payload { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("expected_revision")]
+    public long ExpectedRevision { get; set; }
+}
+
+public sealed class TutorialBuildFarmResponseCommittedResult
+{
+    [JsonPropertyName("step_id")]
+    public string StepId { get; set; } = default!;
+    [JsonPropertyName("building_id")]
+    public string BuildingId { get; set; } = default!;
+    [JsonPropertyName("def_id")]
+    public string DefId { get; set; } = default!;
+    [JsonPropertyName("initial_buffer_food")]
+    public long InitialBufferFood { get; set; }
+}
+
+public sealed class TutorialBuildFarmResponseCommitted
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("result")]
+    public TutorialBuildFarmResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class TutorialBuildFarmResponseRejectedErrorParams
+{
+
+}
+
+public sealed class TutorialBuildFarmResponseRejected
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public TutorialBuildFarmResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class TutorialFeedRequestPayload
+{
+    [JsonPropertyName("dragon_id")]
+    public string DragonId { get; set; } = default!;
+}
+
+public sealed class TutorialFeedRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public TutorialFeedRequestPayload Payload { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("expected_revision")]
+    public long ExpectedRevision { get; set; }
+}
+
+public sealed class TutorialFeedResponseCommittedResult
+{
+    [JsonPropertyName("step_id")]
+    public string StepId { get; set; } = default!;
+    [JsonPropertyName("dragon_id")]
+    public string DragonId { get; set; } = default!;
+    [JsonPropertyName("consumed_food")]
+    public long ConsumedFood { get; set; }
+    [JsonPropertyName("level")]
+    public long Level { get; set; }
+    [JsonPropertyName("age")]
+    public string Age { get; set; } = default!;
+}
+
+public sealed class TutorialFeedResponseCommitted
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("result")]
+    public TutorialFeedResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class TutorialFeedResponseRejectedErrorParams
+{
+
+}
+
+public sealed class TutorialFeedResponseRejected
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public TutorialFeedResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class TutorialCompleteRequestPayload
+{
+
+}
+
+public sealed class TutorialCompleteRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public TutorialCompleteRequestPayload Payload { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("expected_revision")]
+    public long ExpectedRevision { get; set; }
+}
+
+public sealed class TutorialCompleteResponseCommittedResult
+{
+    [JsonPropertyName("step_id")]
+    public string StepId { get; set; } = default!;
+    [JsonPropertyName("tutorial_done")]
+    public bool TutorialDone { get; set; }
+}
+
+public sealed class TutorialCompleteResponseCommitted
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("result")]
+    public TutorialCompleteResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class TutorialCompleteResponseRejectedErrorParams
+{
+
+}
+
+public sealed class TutorialCompleteResponseRejected
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public TutorialCompleteResponseRejectedErrorParams ErrorParams { get; set; } = default!;
 }
 
 public sealed class DragonFeedRequestPayload
@@ -1831,5 +2627,531 @@ public sealed class BattleResolveResponsePending
     public string BattleId { get; set; } = default!;
     [JsonPropertyName("retry_after_ms")]
     public long RetryAfterMs { get; set; }
+}
+
+public sealed class BuildingCancelJobRequestPayload
+{
+    [JsonPropertyName("job_id")]
+    public string JobId { get; set; } = default!;
+    [JsonPropertyName("preview_id")]
+    public string PreviewId { get; set; } = default!;
+}
+
+public sealed class BuildingCancelJobRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public BuildingCancelJobRequestPayload Payload { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("expected_revision")]
+    public long? ExpectedRevision { get; set; }
+}
+
+public sealed class BuildingCancelJobResponseCommittedResultRefundResourcesItem
+{
+    [JsonPropertyName("resource_id")]
+    public string ResourceId { get; set; } = default!;
+    [JsonPropertyName("amount")]
+    public long Amount { get; set; }
+}
+
+public sealed class BuildingCancelJobResponseCommittedResultRefundItemsItem
+{
+    [JsonPropertyName("item_id")]
+    public string ItemId { get; set; } = default!;
+    [JsonPropertyName("quantity")]
+    public long Quantity { get; set; }
+}
+
+public sealed class BuildingCancelJobResponseCommittedResultRefund
+{
+    [JsonPropertyName("resources")]
+    public List<BuildingCancelJobResponseCommittedResultRefundResourcesItem> Resources { get; set; } = default!;
+    [JsonPropertyName("items")]
+    public List<BuildingCancelJobResponseCommittedResultRefundItemsItem> Items { get; set; } = default!;
+}
+
+public sealed class BuildingCancelJobResponseCommittedResult
+{
+    [JsonPropertyName("job_id")]
+    public string JobId { get; set; } = default!;
+    [JsonPropertyName("state")]
+    public string State { get; set; } = default!;
+    [JsonPropertyName("refund")]
+    public BuildingCancelJobResponseCommittedResultRefund Refund { get; set; } = default!;
+    [JsonPropertyName("released_reservation_ids")]
+    public List<string> ReleasedReservationIds { get; set; } = default!;
+}
+
+public sealed class BuildingCancelJobResponseCommitted
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("result")]
+    public BuildingCancelJobResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class BuildingCancelJobResponseRejectedErrorParams
+{
+
+}
+
+public sealed class BuildingCancelJobResponseRejected
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public BuildingCancelJobResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class ItemUseRequestPayload
+{
+    [JsonPropertyName("item_id")]
+    public string ItemId { get; set; } = default!;
+    [JsonPropertyName("quantity")]
+    public long Quantity { get; set; }
+    [JsonPropertyName("target_id")]
+    public string TargetId { get; set; } = default!;
+    [JsonPropertyName("preview_id")]
+    public string PreviewId { get; set; } = default!;
+}
+
+public sealed class ItemUseRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public ItemUseRequestPayload Payload { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("expected_revision")]
+    public long? ExpectedRevision { get; set; }
+}
+
+public sealed class ItemUseResponseCommittedResult
+{
+    [JsonPropertyName("item_id")]
+    public string ItemId { get; set; } = default!;
+    [JsonPropertyName("target_id")]
+    public string TargetId { get; set; } = default!;
+    [JsonPropertyName("consumed")]
+    public long Consumed { get; set; }
+    [JsonPropertyName("effect")]
+    public string Effect { get; set; } = default!;
+    [JsonPropertyName("seconds_reduced")]
+    public long? SecondsReduced { get; set; }
+}
+
+public sealed class ItemUseResponseCommitted
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("result")]
+    public ItemUseResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class ItemUseResponseRejectedErrorParams
+{
+
+}
+
+public sealed class ItemUseResponseRejected
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public ItemUseResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class BuildingCancelPreviewRequestPayload
+{
+    [JsonPropertyName("job_id")]
+    public string JobId { get; set; } = default!;
+}
+
+public sealed class BuildingCancelPreviewRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public BuildingCancelPreviewRequestPayload Payload { get; set; } = default!;
+}
+
+public sealed class BuildingCancelPreviewResponseOkResultCostResourcesItem
+{
+    [JsonPropertyName("resource_id")]
+    public string ResourceId { get; set; } = default!;
+    [JsonPropertyName("amount")]
+    public long Amount { get; set; }
+}
+
+public sealed class BuildingCancelPreviewResponseOkResultCostItemsItem
+{
+    [JsonPropertyName("item_id")]
+    public string ItemId { get; set; } = default!;
+    [JsonPropertyName("quantity")]
+    public long Quantity { get; set; }
+}
+
+public sealed class BuildingCancelPreviewResponseOkResultCost
+{
+    [JsonPropertyName("resources")]
+    public List<BuildingCancelPreviewResponseOkResultCostResourcesItem> Resources { get; set; } = default!;
+    [JsonPropertyName("items")]
+    public List<BuildingCancelPreviewResponseOkResultCostItemsItem> Items { get; set; } = default!;
+}
+
+public sealed class BuildingCancelPreviewResponseOkResultRefundResourcesItem
+{
+    [JsonPropertyName("resource_id")]
+    public string ResourceId { get; set; } = default!;
+    [JsonPropertyName("amount")]
+    public long Amount { get; set; }
+}
+
+public sealed class BuildingCancelPreviewResponseOkResultRefundItemsItem
+{
+    [JsonPropertyName("item_id")]
+    public string ItemId { get; set; } = default!;
+    [JsonPropertyName("quantity")]
+    public long Quantity { get; set; }
+}
+
+public sealed class BuildingCancelPreviewResponseOkResultRefund
+{
+    [JsonPropertyName("resources")]
+    public List<BuildingCancelPreviewResponseOkResultRefundResourcesItem> Resources { get; set; } = default!;
+    [JsonPropertyName("items")]
+    public List<BuildingCancelPreviewResponseOkResultRefundItemsItem> Items { get; set; } = default!;
+}
+
+public sealed class BuildingCancelPreviewResponseOkResult
+{
+    [JsonPropertyName("preview_id")]
+    public string PreviewId { get; set; } = default!;
+    [JsonPropertyName("expires_at")]
+    public string ExpiresAt { get; set; } = default!;
+    [JsonPropertyName("eligible")]
+    public bool Eligible { get; set; }
+    [JsonPropertyName("cost")]
+    public BuildingCancelPreviewResponseOkResultCost Cost { get; set; } = default!;
+    [JsonPropertyName("requirements")]
+    public List<string> Requirements { get; set; } = default!;
+    [JsonPropertyName("job_id")]
+    public string JobId { get; set; } = default!;
+    [JsonPropertyName("job_state")]
+    public string JobState { get; set; } = default!;
+    [JsonPropertyName("refund")]
+    public BuildingCancelPreviewResponseOkResultRefund Refund { get; set; } = default!;
+}
+
+public sealed class BuildingCancelPreviewResponseOk
+{
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("result")]
+    public BuildingCancelPreviewResponseOkResult Result { get; set; } = default!;
+}
+
+public sealed class BuildingCancelPreviewResponseRejectedErrorParams
+{
+
+}
+
+public sealed class BuildingCancelPreviewResponseRejected
+{
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public BuildingCancelPreviewResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class ItemUsePreviewRequestPayload
+{
+    [JsonPropertyName("item_id")]
+    public string ItemId { get; set; } = default!;
+    [JsonPropertyName("quantity")]
+    public long Quantity { get; set; }
+    [JsonPropertyName("target_id")]
+    public string TargetId { get; set; } = default!;
+}
+
+public sealed class ItemUsePreviewRequest
+{
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("payload")]
+    public ItemUsePreviewRequestPayload Payload { get; set; } = default!;
+}
+
+public sealed class ItemUsePreviewResponseOkResultCostResourcesItem
+{
+    [JsonPropertyName("resource_id")]
+    public string ResourceId { get; set; } = default!;
+    [JsonPropertyName("amount")]
+    public long Amount { get; set; }
+}
+
+public sealed class ItemUsePreviewResponseOkResultCostItemsItem
+{
+    [JsonPropertyName("item_id")]
+    public string ItemId { get; set; } = default!;
+    [JsonPropertyName("quantity")]
+    public long Quantity { get; set; }
+}
+
+public sealed class ItemUsePreviewResponseOkResultCost
+{
+    [JsonPropertyName("resources")]
+    public List<ItemUsePreviewResponseOkResultCostResourcesItem> Resources { get; set; } = default!;
+    [JsonPropertyName("items")]
+    public List<ItemUsePreviewResponseOkResultCostItemsItem> Items { get; set; } = default!;
+}
+
+public sealed class ItemUsePreviewResponseOkResult
+{
+    [JsonPropertyName("preview_id")]
+    public string PreviewId { get; set; } = default!;
+    [JsonPropertyName("expires_at")]
+    public string ExpiresAt { get; set; } = default!;
+    [JsonPropertyName("eligible")]
+    public bool Eligible { get; set; }
+    [JsonPropertyName("cost")]
+    public ItemUsePreviewResponseOkResultCost Cost { get; set; } = default!;
+    [JsonPropertyName("requirements")]
+    public List<string> Requirements { get; set; } = default!;
+    [JsonPropertyName("item_id")]
+    public string ItemId { get; set; } = default!;
+    [JsonPropertyName("target_id")]
+    public string TargetId { get; set; } = default!;
+    [JsonPropertyName("quantity")]
+    public long Quantity { get; set; }
+    [JsonPropertyName("effect")]
+    public string Effect { get; set; } = default!;
+    [JsonPropertyName("seconds_reduced")]
+    public long? SecondsReduced { get; set; }
+}
+
+public sealed class ItemUsePreviewResponseOk
+{
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("result")]
+    public ItemUsePreviewResponseOkResult Result { get; set; } = default!;
+}
+
+public sealed class ItemUsePreviewResponseRejectedErrorParams
+{
+
+}
+
+public sealed class ItemUsePreviewResponseRejected
+{
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public ItemUsePreviewResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class SkillTemplateSaveRequestPayload
+{
+    [JsonPropertyName("dragon_id")]
+    public string DragonId { get; set; } = default!;
+    [JsonPropertyName("template")]
+    public string Template { get; set; } = default!;
+    [JsonPropertyName("skill_ids")]
+    public List<string> SkillIds { get; set; } = default!;
+}
+
+public sealed class SkillTemplateSaveRequest
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("expected_revision")]
+    public long ExpectedRevision { get; set; }
+    [JsonPropertyName("payload")]
+    public SkillTemplateSaveRequestPayload Payload { get; set; } = default!;
+}
+
+public sealed class SkillTemplateSaveResponseCommittedResult
+{
+    [JsonPropertyName("dragon_id")]
+    public string DragonId { get; set; } = default!;
+    [JsonPropertyName("template")]
+    public string Template { get; set; } = default!;
+    [JsonPropertyName("skill_ids")]
+    public List<string> SkillIds { get; set; } = default!;
+}
+
+public sealed class SkillTemplateSaveResponseCommitted
+{
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("result")]
+    public SkillTemplateSaveResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class SkillTemplateSaveResponseRejectedErrorParams
+{
+
+}
+
+public sealed class SkillTemplateSaveResponseRejected
+{
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public SkillTemplateSaveResponseRejectedErrorParams ErrorParams { get; set; } = default!;
+}
+
+public sealed class SkillTemplateApplyRequestPayload
+{
+    [JsonPropertyName("dragon_id")]
+    public string DragonId { get; set; } = default!;
+    [JsonPropertyName("template")]
+    public string Template { get; set; } = default!;
+}
+
+public sealed class SkillTemplateApplyRequest
+{
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("session_epoch")]
+    public long SessionEpoch { get; set; }
+    [JsonPropertyName("config_version")]
+    public long ConfigVersion { get; set; }
+    [JsonPropertyName("expected_revision")]
+    public long ExpectedRevision { get; set; }
+    [JsonPropertyName("payload")]
+    public SkillTemplateApplyRequestPayload Payload { get; set; } = default!;
+}
+
+public sealed class SkillTemplateApplyResponseCommittedResult
+{
+    [JsonPropertyName("dragon_id")]
+    public string DragonId { get; set; } = default!;
+    [JsonPropertyName("template")]
+    public string Template { get; set; } = default!;
+    [JsonPropertyName("skill_ids")]
+    public List<string> SkillIds { get; set; } = default!;
+}
+
+public sealed class SkillTemplateApplyResponseCommitted
+{
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("result")]
+    public SkillTemplateApplyResponseCommittedResult Result { get; set; } = default!;
+    [JsonPropertyName("ledger_ids")]
+    public List<string> LedgerIds { get; set; } = default!;
+}
+
+public sealed class SkillTemplateApplyResponseRejectedErrorParams
+{
+
+}
+
+public sealed class SkillTemplateApplyResponseRejected
+{
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+    [JsonPropertyName("request_id")]
+    public string RequestId { get; set; } = default!;
+    [JsonPropertyName("server_time")]
+    public string ServerTime { get; set; } = default!;
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+    [JsonPropertyName("error_code")]
+    public string ErrorCode { get; set; } = default!;
+    [JsonPropertyName("error_params")]
+    public SkillTemplateApplyResponseRejectedErrorParams ErrorParams { get; set; } = default!;
 }
 }
