@@ -23,6 +23,11 @@ namespace Dravio.App
             if (Object.FindAnyObjectByType<UiRoot>() != null) return;
             // Test PlayMode tự dựng UiRoot với kho giả riêng; không khởi động bản demo trong scene của test runner.
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.StartsWith("InitTestScene")) return;
+            Build();
+        }
+
+        internal static void Build()
+        {
 
             // Màn ngang (D21): chỉ cho xoay giữa hai hướng ngang.
             Screen.autorotateToPortrait = false;
@@ -43,6 +48,7 @@ namespace Dravio.App
 
             var services = new GameObject("Services");
             Object.DontDestroyOnLoad(services);
+            services.AddComponent<BootstrapHost>().MarkAlive();
 
             long serverNow = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds(); // giả: chưa có session.bootstrap
             var clock = new ServerSyncedClock(() => Time.realtimeSinceStartupAsDouble, serverNow);
@@ -64,6 +70,35 @@ namespace Dravio.App
             var root = UiRoot.Create(ctx);
             Object.DontDestroyOnLoad(root.gameObject);
             DevOverlay.Create(ctx);
+        }
+    }
+
+    /// <summary>
+    /// Unity biên dịch lại script khi đang Play (vd. sau git pull) thì nạp lại domain: mọi đối tượng C# thường
+    /// (GameContext, kho giả, đồng hồ) mất hết, còn GameObject vẫn sống với tham chiếu null. Host này phát hiện
+    /// việc đó (cờ NonSerialized trở về false) và dựng lại toàn bộ UI thay vì ném NullReferenceException mỗi giây.
+    /// Cờ không có giá trị khởi tạo vì Unity chạy lại constructor khi nạp lại; chỉ Build mới bật nó.
+    /// </summary>
+    [DefaultExecutionOrder(-10000)]
+    sealed class BootstrapHost : MonoBehaviour
+    {
+        [System.NonSerialized] bool _alive;
+
+        internal void MarkAlive() => _alive = true;
+
+        void Update()
+        {
+            if (_alive) return;
+            Debug.LogWarning("[Dravio] Script vừa biên dịch lại khi đang Play, dựng lại UI với dữ liệu giả mới.");
+            // Tắt trước khi Destroy để các Update khác trong frame này không chạy trên trạng thái đã mất.
+            foreach (var root in Object.FindObjectsByType<UiRoot>(FindObjectsSortMode.None))
+            {
+                root.gameObject.SetActive(false);
+                Object.Destroy(root.gameObject);
+            }
+            gameObject.SetActive(false);
+            Object.Destroy(gameObject);
+            Bootstrap.Build();
         }
     }
 }
