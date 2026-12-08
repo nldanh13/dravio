@@ -1,0 +1,24 @@
+name: VS1 disposable database
+on:
+  pull_request:
+    paths:
+      - 'Backend/vs1/**'
+      - '.github/workflows/vs1-database.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v3.2.0
+        with:
+          version: 2.122.1
+      - run: node Backend/vs1/lib/opening-wallet.mjs
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: bash Backend/vs1/run-local.sh --race
