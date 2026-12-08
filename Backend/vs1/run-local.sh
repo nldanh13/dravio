@@ -37,3 +37,7 @@ supabase test db --help >/dev/null
 supabase test db
 supabase db lint --help >/dev/null
 supabase db lint --local --level warning --fail-on warning
+if [[ "${1:-}" == "--race" ]]; then
+  command -v psql >/dev/null || { echo 'psql is required for race tests.' >&2; exit 1; }
+  node "$source_dir/tests/race-local.mjs"
+fi

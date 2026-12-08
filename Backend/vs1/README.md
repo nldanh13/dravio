@@ -1,4 +1,4 @@
-# VS1-A/B/C/D — local foundation, sessions, commands and wallet (draft)
+# VS1-A/B/C/D/E — local foundation, sessions, commands, wallet and race harness (draft)
 
 Scope: first implementation increment under CURRENT §4 and PRODUCTION_PLAN VS1. No changes to frozen files, catalog values, flags, or approved runtime. Do not merge before review.
 
@@ -39,3 +39,7 @@ Private invoker-only `bind_session`, `require_session`, `takeover_session` and A
 ## VS1-D increment
 
 Private wallet initialization, debit/credit, held/spent/released reservation rows, unique entitlement claim and deferred reconciliation. Opening values are read from the manifest-pinned `resources` catalog by `node Backend/vs1/lib/opening-wallet.mjs`; test amounts are synthetic. No public grant endpoint or actual account provisioner; trusted domain handlers still need approved entitlement/price checks. Initialization is one-time before session; ledger and claim history are append-only, subject to future reviewed account-deletion/retention procedure. Internal write helpers only for admitted synchronous transactions; no battle finalizer yet. Deferred checks scan UID/resource ledger and holds; this is a correctness-first candidate, not a measured scaling design. Added pgTAP and separate disposable Supabase CI pinned to CLI v2.122.1, no hosted credentials. SQL runtime, concurrency, real Auth, config, and production gates still need evidence.
+
+## VS1-E increment
+
+`bash Backend/vs1/run-local.sh --race` uses independent `psql` processes (10 concurrent clients, 100 duplicate requests, 100 distinct IDs racing one claim). Fixtures exist only in the disposable database; opening amounts come from the resolver. Includes actual pre-commit backend termination, retry after intentionally discarded committed response, changed payload conflict, foreign Auth binding denial, second UID independence, ledger/hold reconciliation. Requires `psql`, Node 22, CLI and Docker. This does NOT test real JWTs, concurrent takeover, restore, scheduler races, device or full gameplay. Timings include process startup and are not battle benchmarks. No successful DB execution is claimed until CI logs confirm it; VS1 still blocked. Never run this against a hosted database.
