@@ -77,6 +77,7 @@ create function game.local_hatch_journal(p_uid uuid,p_config bigint,p_at timesta
 returns bigint language plpgsql security invoker set search_path=pg_catalog as $$
 declare rev bigint; snap jsonb; change jsonb;
 begin
+ perform game.lock_active_account(p_uid);
  update game.accounts set revision=revision+1 where uid=p_uid returning revision into rev;
  snap:=game.early_tutorial_snapshot(p_uid,p_at);
  change:=(snap-'buildings'-'active_dragons'-'eggs'-'jobs'-'quests')||jsonb_build_object(
@@ -93,7 +94,7 @@ $$;
 
 -- Shared settlement for explicit command and reconnect worker. UID lock and
 -- durable claim key serialize both paths, with one dragon per local tutorial UID.
--- Internal caller must have registered a server-generated committed request;
+-- Internal caller must have registered a server-generated pending request;
 -- explicit caller must have a pending synchronous request in this transaction.
 create function game.settle_local_founder(p_uid uuid,p_request uuid,p_config bigint)
 returns jsonb language plpgsql security invoker set search_path=pg_catalog as $$
@@ -108,7 +109,7 @@ begin
  end if;
  if not exists(select 1 from game.request_registry where uid=p_uid and request_id=p_request and config_version=p_config::text
     and ((endpoint='tutorial.hatch_complete' and state='pending' and sync_xid=pg_current_xact_id())
-       or (endpoint='internal.tutorial.hatch' and state='committed'))) then
+       or (endpoint='internal.tutorial.hatch' and state='pending' and sync_xid=pg_current_xact_id()))) then
    raise exception 'Missing founder settlement request' using errcode='23514';
  end if;
  r:=game.founder_rules();
@@ -148,12 +149,13 @@ begin
      return;
    end if;
    req:=gen_random_uuid();
-   insert into game.request_registry(uid,request_id,endpoint,payload_hash,config_version,state,receipt,terminal_at,created_at)
+   select revision into rev from game.accounts where uid=p_uid;
+   insert into game.request_registry(uid,request_id,endpoint,payload_hash,config_version,state,sync_xid,sync_revision_before,created_at)
      values(p_uid,req,'internal.tutorial.hatch',encode(sha256(convert_to(s.starter_hatch_job_id::text,'UTF8')),'hex'),p_config::text,
-      'committed','{"internal":true,"status":"committed"}',at_time,at_time);
+      'pending',pg_current_xact_id(),rev,at_time);
    result_body:=game.settle_local_founder(p_uid,req,p_config);
    select revision into rev from game.accounts where uid=p_uid;
-   update game.request_registry set receipt=jsonb_build_object('internal',true,'status','committed','result',result_body,'revision',rev)
+   update game.request_registry set state='committed',terminal_at=clock_timestamp(),receipt=jsonb_build_object('internal',true,'status','committed','result',result_body,'revision',rev)
       where uid=p_uid and request_id=req;
  else
    select * into d from game.local_starter_dragons where uid=p_uid;
@@ -206,7 +208,7 @@ begin
  allowed:=s.fixture_region_until>at_time and
   ((step_no=6 and s.completed=5) or
     (s.completed<5) or
-    (s.completed>=6 and d.dragon_id is not null and extract(epoch from at_time-d.born_at)<=(game.founder_rules()->>'local_idle_limit_seconds')::integer));
+    (s.completed>=6 and d.dragon_id is not null and game.projection_ready(p_uid,p_config,d.evaluated_at) and extract(epoch from at_time-d.born_at)<=(game.founder_rules()->>'local_idle_limit_seconds')::integer));
  admission:=game.admit_sync(p_uid,p_session,p_epoch,p_request,p_endpoint,p_hash,p_config,p_expected,s.config_version,allowed);
  if admission->>'status'='receipt' then return admission->'receipt'; end if;
  if admission->>'status'<>'admitted' then return admission; end if;

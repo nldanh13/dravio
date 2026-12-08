@@ -60,6 +60,9 @@ await sql("begin;insert into auth.users(id) values("+quote(fixtureUid)+");insert
   assert.ok(expected.wallet_reservations.count>0);
   assert.ok(expected.read_projections.count>0);
   assert.ok(expected.local_tutorial.count>0);
+  assert.ok(expected.local_founder_rules.count===1);
+  assert.ok(expected.local_starter_dragons.count>0);
+  assert.ok(expected.local_approved_names.count>0);
   const fixtureIds=JSON.parse(await sql("select coalesce(jsonb_agg(uid),'[]') from game.accounts"));
   const authSessions=JSON.parse(await sql("select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'user_id',s.user_id,'not_after',s.not_after)),'[]') from auth.sessions s join game.accounts a on a.uid=s.user_id"));
   const sourceVersion=await sql('show server_version');
