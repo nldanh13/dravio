@@ -1,6 +1,6 @@
 // Local contract fixtures only; no server, auth, database or Unity proof.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {loadSlice,generate} from '../generate-vertical-slice-dtos.mjs';
 import {loadCatalog,manifest} from '../resolve-implementation.mjs';
 const spec=loadSlice();
@@ -51,16 +51,20 @@ function rawParse(s){
 }
 let checks=0;
 const test=(v,msg)=>{assert.ok(v,msg);checks++;};
-test(Object.keys(spec.endpoints).length===14,'14 operations');
+test(Object.keys(spec.endpoints).length===30,'30 operations');
+test(spec.scope.core.length===24&&spec.scope.companion.length===6,'slice vs companion');
+const plan=JSON.parse(readFileSync(new URL('../design/vertical-slice-wire-v1.json',import.meta.url)));const fixtures=[];
+const pascal=s=>s.split(/[^a-zA-Z0-9]+/).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join('');
 const actions=loadCatalog('screen_actions',{role:'contract'}).data;
 const errors=new Set(loadCatalog('error_catalog',{role:'contract'}).data.map(x=>x.id));
 for(const [endpoint,e] of Object.entries(spec.endpoints)){
- if(!endpoint.startsWith('session.'))test(actions.some(x=>x.endpoint===endpoint&&x.feature==='P1'),'pinned action '+endpoint);
- const req=sample(e.request);test(valid(e.request,rawParse(JSON.stringify(req))),'request '+endpoint);
+ if(!endpoint.startsWith('session.')&&!Object.hasOwn(plan.tutorial,endpoint)&&!plan.p1_companion_proposals.includes(endpoint))test(actions.some(x=>x.endpoint===endpoint&&x.feature==='P1'),'pinned action '+endpoint);
+ if(Object.hasOwn(plan.tutorial,endpoint)||plan.p1_companion_proposals.includes(endpoint))test(!actions.some(x=>x.endpoint===endpoint),'local contract only '+endpoint);
+ const req=sample(e.request);fixtures.push({type:pascal(endpoint)+'Request',value:req});test(valid(e.request,rawParse(JSON.stringify(req))),'request '+endpoint);
  test(!valid(e.request,{...req,owner_id:'foreign'}),'no client owner '+endpoint);
  if(Object.hasOwn(req,'request_id'))test(!valid(e.request,{...req,request_id:'00000000-0000-0000-0000-000000000000'}),'nonzero uuid');
  for(const b of e.response.oneOf){
-  const v=sample(b);test(valid(e.response,rawParse(JSON.stringify(v))),'response '+endpoint+' '+v.status);
+  const v=sample(b);fixtures.push({type:pascal(endpoint)+'Response'+pascal(v.status),value:v});test(valid(e.response,rawParse(JSON.stringify(v))),'response '+endpoint+' '+v.status);
   test(!valid(e.response,{...v,seed:'secret'}),'no seed');
   if(b.properties.error_code)for(const code of b.properties.error_code.enum)test(errors.has(code),'pinned error '+code);
  }
@@ -81,4 +85,21 @@ test(tutorials.length===11,'tutorial scope');
 test(tutorials.find(x=>x.id==='TUT_010').structured.cost.food===50,'tutorial first feed');
 test(tutorials.find(x=>x.id==='TUT_006').structured.reward.dragon_species_id==='DRG_001','starter');
 test(!manifest.deployment_allowed&&!spec.production_allowed,'no deployment');
-console.log(JSON.stringify({status:'offline_shape_checks',operations:14,checks,generated_drift:false,blocked_tutorial_mapping:tutorials.filter(x=>!Object.hasOwn(spec.endpoints,x.structured.action)).map(x=>x.id),limits:'Fixture shape and strict raw scanner checks only; no live decoder, authentication, semantic admission, database or Unity tests.'}));
+test(plan.tutorial_mapping.length===11,'all mandatory steps mapped');
+for(const [i,t] of tutorials.entries()){
+ const m=plan.tutorial_mapping[i];test(m.id===t.id&&m.endpoint===t.structured.action&&m.event===t.structured.completion_event&&m.previous_event===t.structured.previous_event&&m.once_key===t.structured.server_once_key,'exact mapping '+t.id);
+ test(Object.hasOwn(spec.endpoints,m.endpoint),'typed step '+t.id);
+}
+for(const name of ['region.profile_confirm','tutorial.find_egg','tutorial.build_farm','tutorial.complete']){
+ const e=spec.endpoints[name];const v=sample(e.request);
+ test(Object.keys(v.payload).length===0,'server derived payload '+name);
+ test(!valid(e.request,{...v,payload:{grant:999}}),'no client grant '+name);
+}
+const feed=spec.endpoints['tutorial.feed'];const first=sample(feed.response.oneOf[0]);
+test(first.result.consumed_food===50&&first.result.level===2&&first.result.age==='baby','fixed first feed');
+test(!valid(feed.response,{...first,result:{...first.result,level:3}}),'no extra level');
+test(!valid(feed.request,{...sample(feed.request),payload:{dragon_id:'d',food_qty:0}}),'no client first feed quantity');
+test(spec.endpoints['tutorial.hatch_complete'].response.oneOf[0].properties.result.properties.species_id.enum[0]==='DRG_001','fixed hatch species');
+test(spec.endpoints['tutorial.build_farm'].response.oneOf[0].properties.result.properties.initial_buffer_food.enum[0]===200,'fixed farm buffer');
+if(process.argv[2]==='--fixtures'&&process.argv[3])writeFileSync(process.argv[3],JSON.stringify(fixtures,null,2)+'\n');
+console.log(JSON.stringify({status:'offline_shape_checks',operations:30,checks,generated_drift:false,blocked_tutorial_mapping:tutorials.filter(x=>!Object.hasOwn(spec.endpoints,x.structured.action)).map(x=>x.id),companion:6,limits:'Fixture shape and strict raw scanner checks only; no live decoder, authentication, semantic admission, database or Unity tests.'}));
