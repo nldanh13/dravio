@@ -220,7 +220,7 @@ begin
 end;
 $$;
 create or replace function game.catch_up_local_founder(p_uid uuid,p_config bigint) returns void
-language plpgsql security invoker set search_path=pg_catalog as $
+language plpgsql security invoker set search_path=pg_catalog as $$
 declare s game.local_tutorial%rowtype; d game.local_starter_dragons%rowtype; p game.read_projections%rowtype;
  at_time timestamptz; req uuid; result_body jsonb; satiety integer; rev bigint;
 begin
@@ -264,7 +264,7 @@ begin
    end if;
  end if;
 end;
-$;
+$$;
 
 revoke all on all functions in schema game from public,anon,authenticated,service_role;
 commit;
