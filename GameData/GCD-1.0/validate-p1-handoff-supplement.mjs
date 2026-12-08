@@ -17,9 +17,9 @@ for(const x of v.data){
  for(const field of ['kind','effect','target','cast_seconds','feature'])assert.equal(x[field],k[field]);
  for(const field of ['audio_key','visual_key'])assert.equal(x[field],f[field]);
  assert.equal(x.id,'VFX_'+k.id);assert.ok(x.sync_note.includes('authoritative'));
- assert.ok(['socket_mouth','socket_chest','self_root'].includes(x.vfx_socket));
- const alias=v.socket_aliases[x.vfx_socket];
- assert(rigs.filter(r=>r.kind==='dragon').every(r=>r.sockets.includes(alias)),'socket '+alias);
+ assert.ok(['sk_mouth','sk_chest','sk_ground'].includes(x.vfx_socket),'canonical sk_* socket '+x.id);
+ assert(Object.values(v.socket_aliases).includes(x.vfx_socket)||x.vfx_socket==='sk_ground','legacy alias map covers '+x.vfx_socket);
+ assert(rigs.filter(r=>r.kind==='dragon').every(r=>r.sockets.includes(x.vfx_socket)),'socket '+x.vfx_socket);
  assert(x.particle_budget.low<=120&&x.particle_budget.low<=x.particle_budget.mid&&x.particle_budget.mid<=x.particle_budget.high);
  assert(x.windup_seconds>=0&&x.impact_seconds>=0&&x.hitstop_ms<=40);
 }

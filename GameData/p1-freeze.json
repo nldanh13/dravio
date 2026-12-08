@@ -215,7 +215,7 @@
     },
     {
       "path": "Docs/GDD-2.0/02-World-Art-Audio/TECH_ART_UNITY.md",
-      "git_blob_sha": "56262511d27870a6c45e34dee011e6e50117066c"
+      "git_blob_sha": "e006d94cb7ab2f0ed8dbaa088eb3d9c496578118"
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md",
@@ -315,7 +315,7 @@
     },
     {
       "path": "GameData/implementation-profile.json",
-      "git_blob_sha": "1fd0a7db9d7941a180e3e19b2593222b09b2ec9d"
+      "git_blob_sha": "4fc02e3eaa9737ae8320922bfe676127c801f990"
     },
     {
       "path": "GameData/localization/core-vi-en-v1.json",
