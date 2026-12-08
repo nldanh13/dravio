@@ -13,9 +13,9 @@
 |[05-Production](05-Production/README.md)|Kế hoạch sản xuất, rủi ro, playtest|
 |[06-UX-UI](06-UX-UI/README.md)|Khung UX/UI: kiến trúc thông tin, 70 mã màn/hộp thoại UX (50 P1), luồng, hệ thống thiết kế, trạng thái và lỗi, wireframe|
 |[07-Animation](07-Animation/README.md)|Thiết kế animation: 10 rig, 25 định nghĩa clip cơ sở và 49 clip mở rộng, state machine, đồng bộ trận 10 bước/giây, VFX, ngân sách và pipeline sinh bằng code|
-|[08-Chat](08-Chat/README.md)|Khung chat và bạn bè: kênh thế giới, liên minh, nhóm, tin riêng, hệ thống; quản lý bạn bè; 11 mã màn riêng, 23 wireframe; kiểm duyệt và bảo vệ trẻ em; backend Supabase Realtime|
+|[08-Chat](08-Chat/README.md)|Khung chat và bạn bè: kênh thế giới, liên minh, nhóm, tin riêng, hệ thống; quản lý bạn bè; 11 mã màn riêng, 23 wireframe; kiểm duyệt và bảo vệ trẻ em; backend Supabase Realtime. **Tạm dừng (P3)**|
 
-Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới đọc trước [Tóm tắt một trang](00-Product/ONE_PAGER.md). Mã nhóm D01–D24 giữ nguyên khi đổi thư mục.
+Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới đọc trước [Đọc nhanh Dravio](../DOC-NHANH.md) và [Tóm tắt một trang](00-Product/ONE_PAGER.md). Mã nhóm D01–D24 giữ nguyên khi đổi thư mục.
 
 ## Điểm vào triển khai duy nhất
 
@@ -45,13 +45,13 @@ Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới
 |D09|[Nguyên tố](01-Gameplay/D09-Elements.md) · [chi tiết](01-Gameplay/D09-Elements-Detail.md)|50|Hoàn thành lựa chọn|
 |D10|[Kỹ năng](01-Gameplay/D10-Skills.md) · [chi tiết](01-Gameplay/D10-Skills-Detail.md)|50|Hoàn thành lựa chọn|
 |D11|[Kinh tế](01-Gameplay/D11-Economy.md) · [chi tiết](01-Gameplay/D11-Economy-Detail.md)|50|Hoàn thành lựa chọn|
-|D12|[Nghiên cứu](01-Gameplay/D12-Research.md) · [chi tiết](01-Gameplay/D12-Research-Detail.md)|50|Hoàn thành (47 có sẵn + 3 ủy quyền)|
+|D12|[Nghiên cứu](01-Gameplay/D12-Research.md) · [chi tiết](01-Gameplay/D12-Research-Detail.md)|50|Hoàn thành (47 có sẵn + 3 ủy quyền); **tạm dừng (P2)**|
 |D13|[Chiến đấu](01-Gameplay/D13-Combat.md) · [chi tiết](01-Gameplay/D13-Combat-Detail.md)|50|Hoàn thành theo ủy quyền|
-|D14|[Phòng thủ](01-Gameplay/D14-Defense.md)|50|Hoàn thành theo ủy quyền|
-|D15|[Bản đồ](01-Gameplay/D15-WorldMap.md)|50|Hoàn thành theo ủy quyền|
-|D16|[Liên minh](01-Gameplay/D16-Alliance.md)|50|Hoàn thành theo ủy quyền|
-|D17|[Giao thương](01-Gameplay/D17-Trade.md)|50|Hoàn thành theo ủy quyền|
-|D18|[Island Skin](01-Gameplay/D18-IslandSkin.md)|50|Hoàn thành theo ủy quyền|
+|D14|[Phòng thủ](01-Gameplay/D14-Defense.md)|50|Hoàn thành theo ủy quyền; **tạm dừng (P3)**|
+|D15|[Bản đồ](01-Gameplay/D15-WorldMap.md)|50|Hoàn thành theo ủy quyền; **tạm dừng (P2)**|
+|D16|[Liên minh](01-Gameplay/D16-Alliance.md)|50|Hoàn thành theo ủy quyền; **tạm dừng (P3)**|
+|D17|[Giao thương](01-Gameplay/D17-Trade.md)|50|Hoàn thành theo ủy quyền; **tạm dừng (P3)**|
+|D18|[Island Skin](01-Gameplay/D18-IslandSkin.md)|50|Hoàn thành theo ủy quyền; **tạm dừng (P4)**|
 |D19|[Vật phẩm](01-Gameplay/D19-Items.md)|50|Hoàn thành theo ủy quyền|
 |D20|[Tiến trình](01-Gameplay/D20-Progression.md) · [chi tiết](01-Gameplay/D20-Progression-Detail.md)|50|Hoàn thành theo ủy quyền|
 |D21|[Giao diện](03-Tech/D21-Interface.md) · [chi tiết](03-Tech/D21-Interface-Detail.md) · [cách đo](03-Tech/D21-Interface-Measurement.md)|50|Hoàn thành theo ủy quyền|
@@ -60,6 +60,7 @@ Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới
 |D24|[Cân bằng](01-Gameplay/D24-Balance.md)|50|Hoàn thành theo ủy quyền|
 
 ## Quy ước trạng thái
+- **Tạm dừng (P2/P3/P4):** thuộc giai đoạn sau, không viết thêm hay mở rộng cho tới khi bản chơi được của P1 có người chơi thử; chỉ sửa để tránh mâu thuẫn ([Đọc nhanh §4](../DOC-NHANH.md#4-đang-tạm-dừng)).
 - **Đã chốt:** quyết định có sẵn; lựa chọn mới nhất của người dùng ưu tiên nếu thay đổi.
 - **Ủy quyền:** 603 quyết định do trợ lý chọn theo yêu cầu người dùng làm toàn bộ; không cần chọn lại A–E. Baseline được hiệu chỉnh khi playtest; không coi thông số mới là số đo thực tế.
 - **Diễn giải:** cụ thể hóa lựa chọn thành cơ chế gameplay, không thêm thông số chính thức.

@@ -23,7 +23,7 @@
 ## Vòng lặp
 - **Phiên 5–10 phút:** thu hoạch, cho ăn, giao việc, xếp hàng xây/nghiên cứu/ấp, đánh 1–2 màn PvE.
 - **Theo ngày:** hàng chờ và đệm sản xuất 8 giờ kéo người chơi quay lại 2–4 lần.
-- **Theo tuần/tháng:** lên nhà chính, mở đất, lai thế hệ mới, mở nhánh tiến hóa, leo Tháp Thử thách.
+- **Theo tuần/tháng:** lên nhà chính, mở đất, lai thế hệ mới, mở nhánh tiến hóa (sau P1). Tháp Thử thách đã bỏ khỏi bản đầu (DIR.12).
 
 ## Nội dung khi ra mắt (GCD)
 6 họ rồng, 30 loài, 210 hình thái tiến hóa, 9 nguyên tố, 60 kỹ năng, 17 công trình, 25 cấp nhà chính, 20 màn PvE, 25 loại địch, 100 nhiệm vụ, 50 thành tựu, 30 đồ trang trí.

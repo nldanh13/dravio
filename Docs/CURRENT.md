@@ -1,57 +1,69 @@
 # Dravio — CURRENT: P1 spec freeze 1.0
 
-**Điểm vào duy nhất cho lập trình/test P0–P1. Không phải phê duyệt production, Alpha hay cân bằng cuối.** Chốt phạm vi của profile release_candidate từ commit 11f52f3; hiệu chỉnh số liệu boss và sản lượng vàng cuối game trong cùng PR freeze, không bật nội dung đang tắt. Bản này thay toàn bộ chuỗi cập nhật CURRENT trước đây, không cộng dồn. [Lịch sử trước freeze](CURRENT-HISTORY-2026-12-07.md) chỉ dùng truy vết. [Manifest](../GameData/implementation-profile.json) là nguồn cấu hình duy nhất; [freeze lock](../GameData/p1-freeze.json) chỉ khóa blob, không chứa bảng giá/luật thứ hai.
+**Đây là điểm vào duy nhất cho việc lập trình và kiểm thử P0–P1.** Trang này không có nghĩa là đã được duyệt production, Alpha hay cân bằng cuối.
 
-## 1. Đường đọc bắt buộc
+Trang này chốt phạm vi của profile `release_candidate` tính từ commit 11f52f3. Trong cùng đợt freeze, chỉ hiệu chỉnh số liệu boss và sản lượng vàng cuối game, không bật nội dung nào đang tắt. Bản này thay toàn bộ chuỗi cập nhật CURRENT trước đây, không cộng dồn. [Lịch sử trước freeze](CURRENT-HISTORY-2026-12-07.md) chỉ dùng để truy vết. [Manifest](../GameData/implementation-profile.json) là nguồn cấu hình duy nhất. [Freeze lock](../GameData/p1-freeze.json) chỉ khóa nội dung file, không chứa bảng giá hay luật thứ hai.
 
-1. Đọc CURRENT §2–3 để xác định phạm vi và ngoại lệ đã giải quyết. Chọn đúng nhóm công việc tại §4; chỉ mở domain/contract liên quan, không đọc tất cả lịch sử.
-2. Đọc domain và detail tương ứng để hiểu ngữ nghĩa. Lấy số liệu, ID, role và flags từ manifest/resolver. Không parse prose thành giá, glob JSON, overlay, chọn theo timestamp, hoặc coi P1 tag là quyền mở. Contract là đặc tả, không phải config runtime.
-3. Nếu detail trái với §3, dùng quy tắc §3 đã phân giải. Nếu nguồn cấu hình và quy tắc hiện hành mâu thuẫn hoặc thiếu, **block đúng hành động bị ảnh hưởng**, ghi ID + nguồn + tác động; không tự chọn. Backlog §6 không phải nguồn quyền.
-4. Thay đổi quyết định đã freeze chỉ qua PR có quyết định, tác động, cập nhật tại đúng mục hiện hành và source/catalog/manifest/test/lock cùng lúc; không nối thêm chương ngoại lệ. Mọi commit đổi blob đã khóa phải review lại trước cập nhật lock. CI không thay quyền người dùng; production gate riêng.
+Người mới nên đọc `Docs/DOC-NHANH.md` (Đọc nhanh Dravio) trước. Trang đó có bảng giải thích các viết tắt dùng ở đây.
+
+## 1. Cách đọc bắt buộc
+
+1. Đọc §2 và §3 để biết phạm vi và các quyết định đã chốt. Sau đó chọn đúng nhóm công việc ở §4 và chỉ mở tài liệu liên quan tới việc đó, không cần đọc toàn bộ lịch sử.
+2. Đọc đặc tả nhóm (domain) và bản chi tiết để hiểu ý nghĩa. Lấy số liệu, ID, role và flag từ manifest qua resolver. Không được: suy giá từ văn xuôi, đọc JSON theo glob, dùng overlay, chọn file theo timestamp, hay coi nhãn P1 là đã được mở. Contract là đặc tả, không phải cấu hình runtime.
+3. Nếu bản chi tiết khác §3 thì làm theo §3. Nếu nguồn cấu hình mâu thuẫn với quy tắc hiện hành, hoặc thiếu thông tin, thì **chặn đúng hành động bị ảnh hưởng** và ghi lại ID, nguồn, tác động. Không tự chọn. Backlog ở §6 không phải nguồn quyền.
+4. Muốn đổi một quyết định đã freeze thì phải mở PR ghi rõ quyết định và tác động, sửa trực tiếp mục hiện hành, và cập nhật cùng lúc nguồn, catalog, manifest, test và lock. Không nối thêm chương ngoại lệ. Commit nào đổi một file đã khóa thì phải được review trước khi cập nhật lock. CI không thay quyền quyết định của người dùng. Production có cổng riêng.
 
 ## 2. Phạm vi cố định
 
-- P0 nền tảng và P1 solo: tutorial, đảo, xây/thu hoạch, sinh học, ấp/lai, rồng/skill/gear cơ bản, PvE đơn giản, túi, quest/achievement, phần thưởng hiện hành. 53 baseline + 15 contract lookup; kiểm phase, subflag, HQ, quyền, unlock và prerequisite từng record. Không tự mở action chỉ vì catalog được resolve.
-- P2 nghiên cứu/map/khám phá, P3 PvP/liên minh/chợ/xã hội, P4 LiveOps lớn: OFF. 12 module thử nghiệm OFF, DIR09–12 OFF, cả 6 content flags (E1/E2/E3/EX/Primordial/hybrid) OFF; gated story, title, local challenge không tự mở. Không chat, giao tiếp hoặc cạnh tranh liên UID qua P2. Không IAP live, paid diamond/power/random; F2P alpha/beta, cosmetic-first sau gate soft launch riêng. Showcase P1 local-only có gate riêng, hiện off.
-- HQ1–25, 2–4 phiên/ngày 5–10 phút, mục tiêu HQ25 ≥180 ngày theo sàn; hai alias release duy nhất. Không reset progress, tăng giá, tự thêm nguồn/sink, loot hoặc chế độ ranked. Không production, chưa runtime.
+**Có trong P0 và P1 (chơi một mình):** tutorial, đảo, xây và thu hoạch, sinh học, ấp và lai, rồng cùng skill và gear cơ bản, PvE đơn giản, túi đồ, quest và achievement, phần thưởng hiện hành. Gồm 53 catalog baseline và 15 contract tra cứu. Với từng record vẫn phải kiểm phase, subflag, HQ, quyền, điều kiện mở và điều kiện tiên quyết. Một catalog resolve được không có nghĩa là hành động trong đó được mở.
 
-## 3. Quyết định đóng cho P1 (không còn lựa chọn A/B)
+**Đang tắt:**
+- P2 (nghiên cứu, bản đồ, khám phá), P3 (PvP, liên minh, chợ, xã hội) và P4 (LiveOps lớn).
+- 12 module thử nghiệm, DIR09–12, và cả 6 content flag (E1, E2, E3, EX, Primordial, hybrid).
+- Story có gate, danh hiệu (title) và thử thách cục bộ không tự mở.
+- Không có chat, giao tiếp hay cạnh tranh giữa các UID cho tới hết P2.
+- Không IAP thật, không kim cương trả tiền, không bán sức mạnh, không vật phẩm ngẫu nhiên trả tiền. Alpha và beta là F2P. Bán đồ trang trí chỉ tính sau cổng soft launch riêng.
+- Showcase P1 chỉ chạy cục bộ, có gate riêng, hiện đang tắt.
 
-| ID / vấn đề | Dùng trong P1 | Không dùng / gate |
+**Nhịp và giới hạn:** HQ1–25, mỗi ngày 2–4 phiên, mỗi phiên 5–10 phút, lên HQ25 mất ít nhất 180 ngày. Chỉ có hai alias release. Không reset tiến trình, không tăng giá, không tự thêm nguồn hay chỗ tiêu tài nguyên, loot hay chế độ ranked. Chưa production, chưa có runtime.
+
+## 3. Quyết định đã chốt cho P1 (không còn lựa chọn A/B)
+
+| ID / vấn đề | Dùng trong P1 | Không dùng hoặc còn gate |
 |---|---|---|
-| DIR09 / D24.11 | 1 cấp = 1 bậc, `target_step=1`; `building_levels` alias release | 2 bậc, 8% window, bảng mỗi bậc chỉ experiment_round2 |
-| DIR10 / D24.12 | `hq_levels` alias release, giá cố định theo version, sàn HQ25 giữ nguyên | công thức giá theo thu nhập cửa sổ |
-| DIR11 / D04.28 | Vật phẩm tăng tốc theo eligibility, hoàn thành miễn phí theo `builder_rules`; **không triển khai xong ngay bằng kim cương** vì `diamond_finish_requires_profile_flag=DIR11` và false | không nội suy/ngoại suy giá hoặc tự dùng giới hạn 48h/340; đề xuất chỉ experiment |
-| DIR12 / D13 | 20 màn PvE gốc, cap thưởng theo catalog; HP/ATK 004/008/016/020 hiệu chỉnh trong enemies, giữ 012 | Tháp Thử thách vô hạn và thưởng riêng |
-| Gold / D24.08 | Mỏ vàng Lv1–17 giữ nguyên; Lv18–25 tăng 4%/cấp từ rate Lv17, capacity theo buffer hiện hành; dùng building_levels alias release | Không trừ vàng đã sở hữu, thuế, phí bắt buộc, gold cap hoặc sink thử nghiệm |
-| GCD1.6–1.7 | Chỉ nguồn/sink D11, catalog đã pin | tournament/landmark/archive/phí skill/trị thương/exertion, dịch vụ chống lạm phát |
-| GCD1.8–1.9 / gear | Chi phí cường hóa theo thời đại của `equipment_rules`, vàng base × era; đá và pity theo catalog. 11 recipe P1, kiểm gate cả input/output | rarity-only quote, phí ghép mới, quote 1.9, nguồn/thưởng tuần thử nghiệm, research P2 |
-| GCD1.10 | Không shop/IAP live; 41 SKU chỉ thử nghiệm | SKU, gói, tiền thật, paid diamond |
-| Health / D06 | Không chết, nghỉ và no ≥50 hồi health 5/h, conservation −1/h sàn30, combat min40; preserved freeze | paid treatment, clinic, thuốc/hồi phục tức thì mới, battle exertion trial |
-| Food / D11.45 | Một food; farm/nguồn đã pin; không mua food NPC hoặc đổi trực tiếp sáu tài nguyên. Auto-feed giữ reserve, ITM_087 growth-only | NPC food quote và market P3 |
-| Item supply | Chỉ nguồn/thưởng/recipe/drop hiện hành hợp lệ phase/HQ; entitlement/claim unique; 5 mốc sách tuần, không tổng thưởng trùng | candidate daily reward theo HQ, item supply/giá tăng, 41 craft candidate; không grant item P2 hoặc evolution đang khóa |
-| Skill / D10 | Biết tối đa8, ô 2/3/4/5 ở Lv1/10/25/40; sách 1/2/3/5 cho cấp 2/3/4/5, 100%, không pity; hai mẫu combat/work, một bộ hiệu lực, giữ snapshot/cooldown | API lưu/áp mẫu chưa có trong action inventory; block UI mutation này tới promotion, không tự thêm endpoint |
-| Roster / D05 | Active cap4–40 từ HQ release; owned12–1000 từ progression_rules; move/swap idle 300s, tối thiểu active1, representative active; hatch reserve owned, honor cap giảm, claim active nếu còn chỗ nếu không preserved; preserved đóng băng biology/XP/job, không cảnh3D, cooldown tuyệt đối vẫn trôi | không tăng cap vô hạn/auto-release; curation/memorial là candidate riêng |
-| Battle / D13/D23 | BATTLE_TX_V1, 10Hz/180s/team5, 64KiB replay, prepare commit→CPU không DB→finalize commit, server snapshot/seed/reservation/lease/fence, max1 battle/UID, retry cùng ID không reroll, abort không tính thua; reward UTC finalize | 15s lease/120s deadline/3 attempts và latency cần nghiệm thu, không tuyên bố performance; P3 settlement riêng |
-| Đảo / CA02, IMP | HQ mở trần diện tích, mở đất bằng job/cost/claim; EXP_001 init complete; farm2 HQ10, mine2 HQ18, kho không nhân bản | không đổi mốc/hệ số; không lấy bảng thử nghiệm |
-| Builder / queue | Thợ3 Journey hoặc HQ4; max5; 2 queue P1, 3 node queue P2 off; cancel started floor50% paid, queued release 100% reservation | không mint queued refund; không cấp thêm slot |
-| Nguyên tố / genetics | 1 primary + tối đa2 phụ, không tác động sinh học/công việc, E2 giữ cá thể; E3/Primordial lineage/mastery theo D08/CA03/10/13/15 chỉ khi gate sau; mastery cap min(10,6+số lần tiến hóa thành công), thắng/thua10/4, memory max(cũ,floor(EXP/2)) | không mở evolution/hybrid từ tag P1 |
-| UX / camera | Rồng 3D, camera 2.5D cố định; DRAGON_DISCLOSURE_V1 simple 3 nhóm, detail 5 tab sau tutorial; max2 tips/phiên, không tự chi/equip/giấu điều kiện | target và LQA chưa nghiệm thu; SHOWCASE_V1 own local image 2 actions, runtime off, không upload/reward |
-| Online / region | Server authoritative, tiến trình theo timestamp, không offline new mutation; reconnect giữ exact request đã gửi, sync trước resume, không silent takeover | V4 wire và mobile model là ứng viên; no live region/latency claim |
+| DIR09 / D24.11 | Mỗi lần lên cấp công trình là 1 bậc (`target_step=1`). Dùng alias release `building_levels`. | Phương án 2 bậc, cửa sổ 8% và bảng giá theo bậc chỉ nằm trong `experiment_round2`. |
+| DIR10 / D24.12 | Dùng alias release `hq_levels`. Giá cố định theo phiên bản, giữ nguyên mốc HQ25. | Công thức giá theo thu nhập trong cửa sổ thời gian. |
+| DIR11 / D04.28 | Vật phẩm tăng tốc dùng theo điều kiện hợp lệ. Hoàn thành miễn phí theo `builder_rules`. **Không cho dùng kim cương để xong ngay**, vì `diamond_finish_requires_profile_flag=DIR11` và flag này đang false. | Không nội suy hay ngoại suy giá, không tự dùng giới hạn 48h/340. Các đề xuất chỉ là thử nghiệm. |
+| DIR12 / D13 | 20 màn PvE gốc, giới hạn thưởng theo catalog. HP và ATK của màn 004, 008, 016, 020 được hiệu chỉnh trong `enemies`, màn 012 giữ nguyên. | Tháp Thử thách vô hạn và phần thưởng riêng của nó. |
+| Vàng / D24.08 | Mỏ vàng cấp 1–17 giữ nguyên. Cấp 18–25 tăng 4% mỗi cấp tính từ sản lượng cấp 17, sức chứa theo buffer hiện hành. Dùng alias release `building_levels`. | Không trừ vàng người chơi đang có, không thuế, không phí bắt buộc, không trần vàng, không chỗ tiêu thử nghiệm. |
+| GCD1.6–1.7 | Chỉ dùng nguồn và chỗ tiêu của D11 cùng catalog đã pin. | Tournament, landmark, archive, phí skill, phí trị thương, exertion, dịch vụ chống lạm phát. |
+| GCD1.8–1.9 / gear | Chi phí cường hóa theo thời đại trong `equipment_rules`, bằng vàng gốc nhân hệ số thời đại. Đá và pity theo catalog. Có 11 công thức P1, phải kiểm gate cho cả nguyên liệu và thành phẩm. | Báo giá chỉ theo độ hiếm, phí ghép mới, báo giá 1.9, nguồn và thưởng tuần thử nghiệm, nghiên cứu P2. |
+| GCD1.10 | Không có shop hay IAP thật. 41 SKU chỉ để thử nghiệm. | SKU, gói, tiền thật, kim cương trả tiền. |
+| Sức khỏe / D06 | Rồng không chết. Khi nghỉ và no từ 50 trở lên, health hồi 5 mỗi giờ. Ở trạng thái conservation thì giảm 1 mỗi giờ, sàn 30. Muốn vào trận cần tối thiểu 40. Rồng preserved thì health đóng băng. | Chữa trả phí, phòng khám, thuốc hay hồi phục tức thì mới, thử nghiệm mệt sau trận. |
+| Thức ăn / D11.45 | Chỉ có một loại thức ăn. Farm và nguồn đã pin. Không mua thức ăn từ NPC, không đổi trực tiếp từ sáu tài nguyên. Cho ăn tự động giữ lại phần dự trữ. ITM_087 chỉ dùng để lớn. | Báo giá thức ăn NPC và chợ P3. |
+| Nguồn vật phẩm | Chỉ dùng nguồn, thưởng, công thức và drop hiện hành, hợp lệ theo phase và HQ. Quyền nhận và lượt nhận là duy nhất. Sách kỹ năng tuần có 5 mốc, không cộng trùng thưởng. | Thưởng ngày theo HQ còn là ứng viên, tăng nguồn hay giá vật phẩm, 41 công thức chế tạo ứng viên. Không cấp vật phẩm P2 hay vật phẩm tiến hóa đang khóa. |
+| Skill / D10 | Mỗi rồng biết tối đa 8 skill. Có 2, 3, 4, 5 ô ở Lv1, 10, 25, 40. Sách 1, 2, 3, 5 quyển để lên cấp 2, 3, 4, 5, tỉ lệ 100%, không pity. Có hai mẫu (chiến đấu và làm việc), một bộ đang hiệu lực, giữ snapshot và cooldown. | API lưu và áp mẫu chưa có trong danh sách action, nên chặn phần UI thay đổi mẫu cho tới khi được duyệt. Không tự thêm endpoint. |
+| Roster / D05 | Số rồng active từ 4 tới 40 theo HQ release. Số rồng sở hữu từ 12 tới 1000 theo `progression_rules`. Chuyển hoặc đổi chỗ khi rồng rảnh, chờ 300 giây, luôn còn ít nhất 1 active, rồng đại diện phải active. Khi nở, giữ chỗ trong số sở hữu. Nếu trần giảm thì vẫn tôn trọng rồng đang có. Rồng mới vào active nếu còn chỗ, nếu không thì vào preserved. Rồng preserved đóng băng sinh học, XP và công việc, không hiện 3D trên đảo, nhưng cooldown tuyệt đối vẫn chạy. | Không tăng trần vô hạn, không tự thả rồng. Phần sắp xếp bộ sưu tập và tưởng niệm là ứng viên riêng. |
+| Trận đấu / D13, D23 | Dùng BATTLE_TX_V1: 10 bước/giây, tối đa 180 giây, đội 5 rồng, replay tối đa 64 KiB. Chuẩn bị (commit), rồi CPU tính trận không chạm DB, rồi kết thúc (commit). Máy chủ giữ snapshot, seed, giữ chỗ, lease và fence. Mỗi UID tối đa 1 trận. Thử lại cùng ID không quay lại kết quả mới. Hủy giữa chừng không tính thua. Thưởng tính theo giờ UTC lúc kết thúc. | Lease 15 giây, hạn 120 giây và 3 lần thử cần nghiệm thu, chưa được tuyên bố hiệu năng. Quyết toán P3 làm riêng. |
+| Đảo / CA02, IMP | HQ mở trần diện tích. Mở đất bằng job có chi phí và lượt nhận. EXP_001 coi như đã xong lúc khởi tạo. Farm thứ hai ở HQ10, mỏ thứ hai ở HQ18, kho không nhân bản. | Không đổi mốc hay hệ số, không lấy bảng thử nghiệm. |
+| Thợ xây / hàng chờ | Thợ thứ ba mở qua Journey hoặc HQ4, tối đa 5 thợ. P1 có 2 hàng chờ. Hàng chờ 3 nút của P2 đang tắt. Hủy việc đã bắt đầu hoàn 50% phần đã trả, làm tròn xuống. Hủy việc đang chờ trả lại 100% phần giữ chỗ. | Không tạo tiền hoàn từ việc đang chờ, không cấp thêm ô. |
+| Nguyên tố / di truyền | 1 nguyên tố chính và tối đa 2 phụ, không ảnh hưởng sinh học hay công việc. E2 vẫn giữ cá thể. E3, dòng Primordial và mastery theo D08/CA03/10/13/15 chỉ áp dụng khi qua gate sau. Mastery tối đa bằng min(10, 6 + số lần tiến hóa thành công). Thắng cộng 10, thua cộng 4. Ký ức nguyên tố là max(giá trị cũ, floor(EXP/2)). | Không mở tiến hóa hay hybrid chỉ vì có nhãn P1. |
+| UX / camera | Rồng 3D, camera 2.5D cố định. DRAGON_DISCLOSURE_V1: dạng đơn giản 3 nhóm, dạng chi tiết 5 tab sau tutorial. Tối đa 2 gợi ý mỗi phiên. Không tự chi tiền, tự trang bị hay giấu điều kiện. | Mục tiêu và LQA chưa nghiệm thu. SHOWCASE_V1 chỉ dùng ảnh cục bộ của chính người chơi, có 2 thao tác, runtime đang tắt, không upload, không thưởng. |
+| Online / khu vực | Máy chủ có thẩm quyền, tiến trình tính theo timestamp, không cho thay đổi mới khi offline. Khi kết nối lại, giữ đúng request đã gửi, đồng bộ trước rồi mới chơi tiếp, không âm thầm chiếm phiên. | Wire V4 và mô hình mobile còn là ứng viên. Chưa có khu vực chạy thật, không tuyên bố độ trễ. |
 
-Các trạng thái trên cố định **phạm vi P1**, không tuyên bố đã chốt toàn bộ 1.150 quyết định, hoặc API đủ thực thi. Chỉ sửa hai catalog số liệu nêu trên và cập nhật pin; giữ flags, giá, HQ, cap, quyền tài sản và không triển khai runtime.
+Bảng trên chỉ cố định **phạm vi P1**. Nó không có nghĩa là đã chốt toàn bộ 1.150 quyết định, hay API đã đủ để làm. Trong đợt freeze chỉ sửa hai catalog số liệu nêu trên và cập nhật pin. Giữ nguyên flag, giá, HQ, trần và quyền tài sản. Không triển khai runtime.
 
 ## 4. Chọn nhóm công việc và đúng nguồn
 
-| Công việc | Domain chính | Contract/bổ trợ cần đọc |
+| Công việc | Domain chính | Contract và tài liệu cần đọc thêm |
 |---|---|---|
-| P0 session, persistence, security | D01, D23 | [Client architecture](GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md), [GSD](GSD-1.0/README.md), [H02](GDD-2.0/06-UX-UI/handoff/H02-Data-Model.md), [legal](GDD-2.0/04-Business-LiveOps/LEGAL_COMPLIANCE.md); P0 wire chưa chốt, không tự dựng API |
-| Tutorial, đảo, xây, tài nguyên | D02–04, D06, D11, D24 | release aliases, builder_rules, biology_rules, [H08](GDD-2.0/06-UX-UI/handoff/H08-Cross-Cutting.md); đọc detail theo §3 |
-| Rồng, ấp/lai, sở hữu | D05–09, D20 | [ROSTER_V1](GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md), progression_rules, egg_storage_rules, breeding, genetics; content flags |
-| Skill, gear, item, quest | D05, D10, D19–20, D24 | skill_learning_rules, equipment_rules, items, recipes, reward_tables, screen_actions; block action thiếu contract |
-| PvE và giao dịch | D13, D23–24 | [BATTLE_TX_V1](GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md), mutation_contract, pve_stages; Game Feel §5 (combo/đóng góp candidate), combat_spatial_ai là experiment, không overlay sân/AI |
-| Client UI/Art/Audio | D21–22 | [UX](GDD-2.0/06-UX-UI/README.md), [disclosure](GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md), [showcase](GDD-2.0/06-UX-UI/SHOWCASE-P1.md), [Animation](GDD-2.0/07-Animation/README.md), [L10N](GDD-2.0/04-Business-LiveOps/LOCALIZATION-MULTILINGUAL.md); [Technical Art](GDD-2.0/02-World-Art-Audio/TECH_ART_UNITY.md), [Game Feel](GDD-2.0/06-UX-UI/GAME_FEEL_SPECS.md), vfx_specs contract-only; asset spec ≠ approved |
-| Kinh doanh/gate | D01, D24 | [BUS](GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md), [FEASIBILITY](GDD-2.0/00-Product/FEASIBILITY-V1.md), [READINESS](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md), [LIVEOPS](GDD-2.0/04-Business-LiveOps/LIVEOPS.md); không activation |
+| P0: phiên, lưu trữ, bảo mật | D01, D23 | [Client architecture](GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md), [GSD](GSD-1.0/README.md), [H02](GDD-2.0/06-UX-UI/handoff/H02-Data-Model.md), [legal](GDD-2.0/04-Business-LiveOps/LEGAL_COMPLIANCE.md). Wire của P0 chưa chốt, không tự dựng API. |
+| Tutorial, đảo, xây, tài nguyên | D02–04, D06, D11, D24 | Alias release, `builder_rules`, `biology_rules`, [H08](GDD-2.0/06-UX-UI/handoff/H08-Cross-Cutting.md). Đọc bản chi tiết theo §3. |
+| Rồng, ấp và lai, sở hữu | D05–09, D20 | [ROSTER_V1](GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md), `progression_rules`, `egg_storage_rules`, breeding, genetics, content flag. |
+| Skill, gear, vật phẩm, quest | D05, D10, D19–20, D24 | `skill_learning_rules`, `equipment_rules`, items, recipes, `reward_tables`, `screen_actions`. Chặn action nào thiếu contract. |
+| PvE và giao dịch trận | D13, D23–24 | [BATTLE_TX_V1](GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md), `mutation_contract`, `pve_stages`. Game Feel §5 (combo, đóng góp) còn là ứng viên. `combat_spatial_ai` là thử nghiệm, không overlay sân hay AI. |
+| Client UI, art, audio | D21–22 | [UX](GDD-2.0/06-UX-UI/README.md), [disclosure](GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md), [showcase](GDD-2.0/06-UX-UI/SHOWCASE-P1.md), [Animation](GDD-2.0/07-Animation/README.md), [L10N](GDD-2.0/04-Business-LiveOps/LOCALIZATION-MULTILINGUAL.md), [Technical Art](GDD-2.0/02-World-Art-Audio/TECH_ART_UNITY.md), [Game Feel](GDD-2.0/06-UX-UI/GAME_FEEL_SPECS.md). `vfx_specs` chỉ là contract. Có spec asset không có nghĩa là asset đã được duyệt. |
+| Kinh doanh và gate | D01, D24 | [BUS](GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md), [FEASIBILITY](GDD-2.0/00-Product/FEASIBILITY-V1.md), [READINESS](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md), [LIVEOPS](GDD-2.0/04-Business-LiveOps/LIVEOPS.md). Không kích hoạt gì. |
 
 <details>
 <summary>Domain index D01–D24 (D12/D14–18 là thiết kế phase sau)</summary>
@@ -85,7 +97,7 @@ Các trạng thái trên cố định **phạm vi P1**, không tuyên bố đã 
 
 </details>
 
-## 5. Kiểm tra trước code / sửa spec
+## 5. Kiểm tra trước khi code hoặc sửa spec
 
 ```sh
 node GameData/resolve-implementation.mjs --list
@@ -96,19 +108,23 @@ node GameData/check-all.mjs
 node GameData/check-release-readiness.mjs
 ```
 
-Resolver fail closed theo role, SHA và profile. Freeze guard kiểm nguồn đã khóa, trạng thái deferred và invariants của release; không thay runtime validation. `--require-alpha` vẫn fail khi chưa có evidence. Khi sửa spec, phải cập nhật cùng PR: decision ID, nguồn hiện hành, catalog/manifest nếu thay số liệu, test và freeze lock đã review; không auto-repin để qua CI. Không dùng lịch sử làm override.
+Resolver dừng lại (fail closed) nếu role, SHA hoặc profile không khớp. Freeze guard kiểm các nguồn đã khóa, trạng thái deferred và các bất biến của bản release. Nó không thay cho kiểm tra lúc runtime. `--require-alpha` vẫn báo lỗi chừng nào chưa có bằng chứng thật.
 
-## 6. Backlog và gate ngoài baseline P1
+Khi sửa spec, cùng một PR phải cập nhật: ID quyết định, nguồn hiện hành, catalog và manifest nếu đổi số liệu, test, và freeze lock đã review. Không tự pin lại chỉ để qua CI. Không dùng lịch sử làm luật ghi đè.
 
-Không có lựa chọn giá/cơ chế treo cho 4 DIR, 5 vòng GCD, trị thương, enhancement, NPC food hoặc item supply: quyết định là **giữ baseline, không promote**. Việc chuyển sang mô hình khác cần PR + phê duyệt riêng sau evidence. Các phần sau có owner theo nhóm công việc và điều kiện mở, không nằm trong đường đọc triển khai hiện tại:
+## 6. Backlog và các gate ngoài baseline P1
 
-| Nhóm | Trạng thái / nguồn | Điều kiện mở |
+Không còn lựa chọn giá hay cơ chế nào đang treo cho 4 DIR, 5 vòng GCD, trị thương, cường hóa, thức ăn NPC hay nguồn vật phẩm. Quyết định là **giữ baseline, không promote**. Muốn chuyển sang mô hình khác thì cần PR và phê duyệt riêng sau khi có bằng chứng.
+
+Các phần dưới đây có người phụ trách theo nhóm công việc và có điều kiện mở riêng. Chúng không nằm trong đường đọc để triển khai hiện tại:
+
+| Nhóm | Trạng thái và nguồn | Điều kiện mở |
 |---|---|---|
-| P1 API | [Wire V4](GDD-2.0/03-Tech/P1-WIRE-V4-RESOLUTION.md), [schema](../GameData/design/p1-wire-v4.schema.json): 34 shape + 4 candidate, không phải DTO authority; P0 session/preview/template gaps | review semantics, catalog action/error, generated DTO, raw JSON, auth, integration; block action thiếu |
-| Locale/reconnect | [International](GDD-2.0/00-Product/INTERNATIONAL-ROSTER-RECONNECT-V1.md), projection 776 rows/1258 keys mỗi locale (schema4; 112 error rows + 72 UI rows), shared bundle_id; 140 story keys gated riêng | native LQA, inventory màn thực, Android/device, auth/retry |
-| Economy/asset/quality | [Closure ledger](GDD-2.0/00-Product/P1-CLOSURE-V1.md), [READINESS V3](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md), [QUALITY V2](GDD-2.0/00-Product/QUALITY-GATE-V2.md), [SYSTEM REVIEW V2](GDD-2.0/00-Product/SYSTEM-REVIEW-V2.md), [SCHEMA V2](GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md) | reachable full-engine PvE, economy/jobs (hiệu chỉnh số liệu offline chưa đủ), art/license/LOD, E1, retention, replay, region, privacy/legal, integration; không hạ tiêu chí |
-| P2 | D12/D15, research 52 node/110 cấp, map HQ3 không bench, per UID stock; 47 mapped/5 blocked effects | typed effects và isolation, user phase approval |
-| P3/P4 | D14/D16–18, [league](GDD-2.0/04-Business-LiveOps/DRAVIO-LEAGUE-V1.md), [Chat](GDD-2.0/08-Chat/README.md), [Alliance boss contract](GDD-2.0/01-Gameplay/D16-Alliance-Boss-Contract.md), seasonal/market/social proposals | separate gates, no cross UID through P2, no production |
-| Historical | [DIR](GDD-2.0/00-Product/DIR-2026-12-06-Direction.md), [CA](GCD-1.0/CONSISTENCY-1.3.md), [IMP](GDD-2.0/01-Gameplay/IMP-2026-12-05-Improvements.md), [CHANGELOG](GDD-2.0/CHANGELOG.md), [GBD](GBD-1.0/README.md) | trace only; no import |
+| API P1 | [Wire V4](GDD-2.0/03-Tech/P1-WIRE-V4-RESOLUTION.md), [schema](../GameData/design/p1-wire-v4.schema.json): 34 shape và 4 ứng viên, chưa phải chuẩn DTO. P0 còn thiếu phần phiên, preview và template. | Review ngữ nghĩa, danh mục action và lỗi, sinh DTO, JSON thô, xác thực, tích hợp. Chặn action còn thiếu. |
+| Ngôn ngữ và kết nối lại | [International](GDD-2.0/00-Product/INTERNATIONAL-ROSTER-RECONNECT-V1.md): mỗi ngôn ngữ có 776 dòng và 1258 khóa (schema 4, gồm 112 dòng lỗi và 72 dòng UI), dùng chung `bundle_id`. 140 khóa story có gate riêng. | LQA bản xứ, kiểm kê màn thật, thử trên Android và thiết bị thật, xác thực và thử lại. |
+| Kinh tế, asset, chất lượng | [Closure ledger](GDD-2.0/00-Product/P1-CLOSURE-V1.md), [READINESS V3](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md), [QUALITY V2](GDD-2.0/00-Product/QUALITY-GATE-V2.md), [SYSTEM REVIEW V2](GDD-2.0/00-Product/SYSTEM-REVIEW-V2.md), [SCHEMA V2](GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md) | PvE chạy được với engine đầy đủ, kinh tế và job (hiệu chỉnh số liệu offline là chưa đủ), art, giấy phép, LOD, E1, giữ chân người chơi, replay, khu vực, quyền riêng tư, pháp lý, tích hợp. Không hạ tiêu chí. |
+| P2 | D12, D15. Nghiên cứu 52 nút, 110 cấp. Bản đồ mở ở HQ3, chưa benchmark, kho theo từng UID. 47 hiệu ứng đã ánh xạ, 5 bị chặn. | Hiệu ứng có kiểu rõ ràng và tách biệt, người dùng duyệt mở phase. |
+| P3/P4 | D14, D16–18, [league](GDD-2.0/04-Business-LiveOps/DRAVIO-LEAGUE-V1.md), [Chat](GDD-2.0/08-Chat/README.md), [Alliance boss contract](GDD-2.0/01-Gameplay/D16-Alliance-Boss-Contract.md), các đề xuất theo mùa, chợ, xã hội. | Gate riêng, không tương tác giữa UID cho tới hết P2, không production. Đang tạm dừng viết thêm tài liệu cho tới khi P1 có bản chơi được. |
+| Lịch sử | [DIR](GDD-2.0/00-Product/DIR-2026-12-06-Direction.md), [CA](GCD-1.0/CONSISTENCY-1.3.md), [IMP](GDD-2.0/01-Gameplay/IMP-2026-12-05-Improvements.md), [CHANGELOG](GDD-2.0/CHANGELOG.md), [GBD](GBD-1.0/README.md) | Chỉ để truy vết, không dùng làm luật. |
 
-Scope freeze không thay approval runtime. Đọc các gate theo công việc thực tế, không đọc chéo backlog như luật P1.
+Freeze phạm vi không thay cho phê duyệt runtime. Đọc các gate theo công việc thực tế đang làm, không coi backlog là luật P1.
