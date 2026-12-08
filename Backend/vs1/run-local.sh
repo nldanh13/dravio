@@ -7,7 +7,7 @@ command -v docker >/dev/null || { echo 'Docker is required.' >&2; exit 1; }
 supabase --version
 docker info >/dev/null
 work="$(mktemp -d "${TMPDIR:-/tmp}/dravio-vs1.XXXXXXXX")"
-network="dravio-vs1-$(basename "$work")"
+network=""
 started=0
 network_created=0
 cleanup() {
@@ -19,6 +19,10 @@ trap cleanup EXIT
 unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_ID
 cd "$work"
 supabase init
+# pg_prove discovers the CLI's project-scoped network by name.
+project_id="$(sed -n 's/^project_id = "\([^"]*\)"$/\1/p' supabase/config.toml)"
+[[ "$project_id" =~ ^[a-zA-Z0-9._-]+$ ]] || { echo 'Unexpected local project ID.' >&2; exit 1; }
+network="supabase_network_$project_id"
 # CLI allocates the real migration name. No synthetic timestamps or remote migration history.
 supabase migration new --help >/dev/null
 supabase migration new vs1_foundation
@@ -32,7 +36,7 @@ docker network create -o com.docker.network.bridge.host_binding_ipv4=127.0.0.1 "
 network_created=1
 supabase start --help >/dev/null
 started=1
-supabase start --network-id "$network"
+supabase start --network-id "$network" >/dev/null
 supabase test db --help >/dev/null
 supabase test db
 supabase db lint --help >/dev/null

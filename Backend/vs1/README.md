@@ -4,7 +4,7 @@ Scope: first implementation increment under CURRENT §4 and PRODUCTION_PLAN VS1.
 
 ## Run on a disposable developer machine
 
-Prerequisites: Supabase CLI and Docker. The CLI version is printed by the script; use a reviewed stable version and record it in evidence. CLI v2.122.1 was identified as an available v2 release, not tested here. Check local ports are free and never run on a machine where a hosted DB URL or credentials are needed.
+Prerequisites: Supabase CLI and Docker. The CLI version is printed by the script; use a reviewed stable version and record it in evidence. CLI v2.122.1 was identified as an available v2 release, not tested here. Check local ports are free. Use an isolated developer machine/runner, because CLI-managed services may explicitly publish ports on 0.0.0.0 despite the Docker network default. Never run on a machine where a hosted DB URL or credentials are needed.
 
 From repository root:
 ```sh
@@ -12,7 +12,7 @@ bash Backend/vs1/run-local.sh
 node GameData/check-all.mjs
 ```
 
-The script makes a temporary local project, uses `supabase migration new` to create a migration, copies the SQL candidate, starts a loopback-bound Docker network, runs pgTAP and lint, and stops the stack. The source SQL is a reviewable migration candidate, not yet a committed Supabase migration history. No `link`, remote DB push, real account, or hosted data. Do not use it to initialize production. CLI flag compatibility must be verified on a real runner; do not bypass failed checks.
+The script makes a temporary local project, uses `supabase migration new` to create a migration, copies the SQL candidate, starts a project-scoped Docker network with loopback default host binding, runs pgTAP and lint, and stops the stack. The source SQL is a reviewable migration candidate, not yet a committed Supabase migration history. No `link`, remote DB push, real account, or hosted data. Do not use it to initialize production. CLI flag compatibility must be verified on a real runner; do not bypass failed checks.
 
 References: [local development](https://supabase.com/docs/guides/local-development), [database testing](https://supabase.com/docs/guides/database/testing), CURRENT §4, D23 and mutation_contract, VS0 wire contract.
 
@@ -47,3 +47,5 @@ Private wallet initialization, debit/credit, held/spent/released reservation row
 ## Real local Auth integration fixture
 
 The race runner also signs up a random disposable email/password account (test method only, not a new game login option), signs in again and uses the actual local Auth `/user` endpoint to verify the exact JWT before extracting UID and session_id. It exercises 100 duplicate takeover calls, stale session rejection, token tampering and local logout. Requires default local email confirmations disabled. No secrets are logged or committed. URL is restricted to loopback. This adapter is deliberately local-only; no external provider, privacy/region/legal, real device, config/catch-up or production admission is implemented. Verify actual Auth issuer and logout semantics in CI; no pass claimed until logs confirm.
+
+Database CI first run (63dd2e3) applied the migration on PostgreSQL 17.11 but pg_prove could not find the CLI-expected network. Runner now derives the network name from the generated project_id and suppresses the startup credential table. This is a runner fix, not evidence of passing pgTAP.
