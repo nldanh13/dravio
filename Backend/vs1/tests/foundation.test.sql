@@ -7,9 +7,9 @@ select ok(not has_schema_privilege('anon','game','USAGE'), 'anon cannot access p
 select ok(not has_schema_privilege('authenticated','game','USAGE'), 'authenticated cannot access private schema');
 select ok(not has_schema_privilege('service_role','game','USAGE'), 'service_role not a direct writer');
 select ok(not has_function_privilege('authenticated','game.lock_active_account(uuid)','EXECUTE'), 'internal lock not callable by client');
-select ok(bool_and(c.relrowsecurity), 'all seven tables have RLS')
+select ok(bool_and(c.relrowsecurity), 'all private tables have RLS')
 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='game' and c.relkind='r';
-select is(count(*)::integer,7,'seven private foundation tables')
+select is(count(*)::integer,8,'eight private foundation tables')
 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='game' and c.relkind='r';
 select ok(not exists(
   select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
