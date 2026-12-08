@@ -314,16 +314,20 @@
       "git_blob_sha": "c98a73cce4644f5fa599520446ee80c5e318dd86"
     },
     {
-      "path": "GameData/design/monetization-v2.json",
-      "git_blob_sha": "7747dc65b928e749b234045ce477cedf9ad0bcab"
-    },
-    {
       "path": "GameData/design/liveops-28d-v1.json",
       "git_blob_sha": "b97b87edd819b90c988f94624a4e345ff828d036"
     },
     {
+      "path": "GameData/design/monetization-v2.json",
+      "git_blob_sha": "7747dc65b928e749b234045ce477cedf9ad0bcab"
+    },
+    {
       "path": "GameData/design/p1-wire-v4.schema.json",
       "git_blob_sha": "065c1dd08794d97cee6f11929300dfeff859dd37"
+    },
+    {
+      "path": "GameData/design/vertical-slice-wire-v1.json",
+      "git_blob_sha": "eb79d00a72f9f70865025e60be3b5183a34a4a2a"
     },
     {
       "path": "GameData/implementation-profile.json",
