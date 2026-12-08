@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Dravio.Core.Text
+{
+    /// <summary>
+    /// Bảng chuỗi vi/en tối thiểu cho khung UI. Khi LocalizationStore (CLIENT_ARCHITECTURE §3) có runtime
+    /// thì nạp gói đã duyệt vào đây; hiện chỉ dùng chuỗi giả trong <see cref="UiStrings"/>.
+    /// Thiếu khóa thì trả về chính khóa để test bắt được, không đoán câu.
+    /// </summary>
+    public static class Loc
+    {
+        static readonly Dictionary<string, string[]> Table = new Dictionary<string, string[]>(StringComparer.Ordinal);
+
+        public static Lang Current { get; private set; } = Lang.Vi;
+
+        /// <summary>Đổi ngôn ngữ. UI lắng nghe để vẽ lại toàn bộ, không trộn locale.</summary>
+        public static event Action<Lang> Changed;
+
+        static Loc()
+        {
+            UiStrings.Register(Add);
+        }
+
+        public static void SetLang(Lang lang)
+        {
+            if (lang == Current) return;
+            Current = lang;
+            Changed?.Invoke(lang);
+        }
+
+        static void Add(string key, string vi, string en)
+        {
+            Table[key] = new[] { vi, en };
+        }
+
+        public static bool Has(string key) => Table.ContainsKey(key);
+
+        public static IEnumerable<string> Keys => Table.Keys;
+
+        public static string Get(string key) => Get(key, Current);
+
+        public static string Get(string key, Lang lang)
+        {
+            return Table.TryGetValue(key, out var row) ? row[(int)lang] : key;
+        }
+
+        /// <summary>Thay tham số dạng {name}. Tham số thiếu giữ nguyên để lộ lỗi khi test.</summary>
+        public static string Format(string key, params (string name, string value)[] args) => Format(key, Current, args);
+
+        public static string Format(string key, Lang lang, params (string name, string value)[] args)
+        {
+            var sb = new StringBuilder(Get(key, lang));
+            foreach (var (name, value) in args)
+                sb.Replace("{" + name + "}", value);
+            return sb.ToString();
+        }
+    }
+}

@@ -1,0 +1,155 @@
+using Dravio.UI.Theme;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Dravio.UI.Kit
+{
+    /// <summary>C-22 huy hiệu số: tròn 20 dp, nền danger, chữ trắng ≥ 12 sp; "9+" khi &gt; 9. Chấm khi chỉ báo "Mới".</summary>
+    public sealed class Badge : MonoBehaviour
+    {
+        Image _bg;
+        Text _text;
+
+        public void Build()
+        {
+            _bg = gameObject.AddComponent<Image>();
+            _bg.sprite = SpriteFactory.Circle();
+            _bg.type = Image.Type.Sliced;
+            _bg.color = Tokens.DangerBg;
+            _bg.raycastTarget = false;
+            _text = Ui.Text(transform, "Count", "", Tokens.TypeCaption, Color.white, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            Ui.Stretch(_text.rectTransform);
+            Set(0, false);
+        }
+
+        public void Set(int count, bool dot)
+        {
+            var rt = (RectTransform)transform;
+            if (count > 0)
+            {
+                gameObject.SetActive(true);
+                _text.text = count > 9 ? "9+" : count.ToString();
+                rt.sizeDelta = new Vector2(Mathf.Max(20, _text.preferredWidth + 10), 20);
+            }
+            else if (dot)
+            {
+                gameObject.SetActive(true);
+                _text.text = "";
+                rt.sizeDelta = new Vector2(12, 12);
+            }
+            else gameObject.SetActive(false);
+        }
+    }
+
+    /// <summary>C-10 thanh tiến độ: cao 12 dp, nhãn số luôn hiện; vạch ngưỡng cho chỉ số sinh học.</summary>
+    public sealed class ProgressBar : MonoBehaviour
+    {
+        Image _fill;
+        RectTransform _ticks;
+        string _tickKey;
+
+        public void Build(Color fill)
+        {
+            var bg = Ui.Image(transform, "Track", Tokens.BgRaised, Tokens.RadiusS);
+            Ui.Stretch(bg.rectTransform);
+            _fill = Ui.Image(bg.rectTransform, "Fill", fill, Tokens.RadiusS);
+            _fill.rectTransform.anchorMin = Vector2.zero;
+            _fill.rectTransform.anchorMax = new Vector2(0, 1);
+            _fill.rectTransform.pivot = new Vector2(0, 0.5f);
+            _fill.rectTransform.offsetMin = _fill.rectTransform.offsetMax = Vector2.zero;
+            _ticks = Ui.Node("Ticks", bg.rectTransform);
+            Ui.Stretch(_ticks);
+        }
+
+        public void Set(float value01, Color? fill = null)
+        {
+            value01 = Mathf.Clamp01(value01);
+            _fill.rectTransform.anchorMax = new Vector2(value01, 1);
+            _fill.enabled = value01 > 0.001f;
+            if (fill.HasValue) _fill.color = fill.Value;
+        }
+
+        /// <summary>Vạch ngưỡng trên thang 0–100 (no 25 và 10; năng lượng 20; sức khỏe 40).</summary>
+        public void SetThresholds(int[] thresholds)
+        {
+            string key = thresholds == null ? "" : string.Join(",", thresholds);
+            if (key == _tickKey) return;
+            _tickKey = key;
+            for (int i = _ticks.childCount - 1; i >= 0; i--) Destroy(_ticks.GetChild(i).gameObject);
+            if (thresholds == null) return;
+            foreach (var t in thresholds)
+            {
+                var tick = Ui.Image(_ticks, "Tick_" + t, Tokens.TextPrimary);
+                var rt = tick.rectTransform;
+                rt.anchorMin = new Vector2(t / 100f, 0);
+                rt.anchorMax = new Vector2(t / 100f, 1);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(2, 4);
+                rt.anchoredPosition = Vector2.zero;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Viền ngoài 1 dp ban đêm (UX05 §1.1 stroke.panel.night). Hiện/tắt mờ dần theo pha ánh sáng cảnh,
+    /// không chớp. Tương phản cao dùng viền 2 dp và thắng luật này.
+    /// </summary>
+    public sealed class NightBorder : MonoBehaviour
+    {
+        Image _ring;
+
+        /// <summary>Mức đêm 0 (ngày) … 1 (đêm), do hệ thống ngày đêm của cảnh đặt. Mọi viền đọc chung giá trị này.</summary>
+        public static float Level;
+
+        public static NightBorder Attach(RectTransform panel, float radius)
+        {
+            var nb = panel.gameObject.AddComponent<NightBorder>();
+            float width = DisplaySettings.HighContrast ? Tokens.HighContrastStrokeWidth : Tokens.NightStrokeWidth;
+            nb._ring = Ui.Ring(panel, "NightBorder", Tokens.NightStroke, Mathf.Max(radius, 1), width);
+            nb.Apply();
+            return nb;
+        }
+
+        void LateUpdate() => Apply();
+
+        void Apply()
+        {
+            if (_ring == null) return;
+            var c = DisplaySettings.HighContrast ? Tokens.TextSecondary : Tokens.NightStroke;
+            float a = DisplaySettings.HighContrast ? 1f : Tokens.NightStroke.a * Mathf.Clamp01(Level);
+            c.a = a;
+            _ring.color = c;
+            _ring.enabled = a > 0.001f;
+        }
+    }
+
+    /// <summary>
+    /// Áp Screen.safeArea cho vùng chứa nút và chữ (CLIENT_ARCHITECTURE §8 mục 3). Cập nhật khi safe area hoặc
+    /// hướng xoay đổi (LandscapeLeft ↔ LandscapeRight hoán vị cạnh tai thỏ). Nền vẫn tràn viền.
+    /// </summary>
+    [RequireComponent(typeof(RectTransform))]
+    public sealed class SafeAreaFitter : MonoBehaviour
+    {
+        Rect _last;
+        Vector2Int _lastSize;
+        ScreenOrientation _lastOrientation;
+
+        void OnEnable() => Apply(true);
+        void Update() => Apply(false);
+
+        void Apply(bool force)
+        {
+            var area = Screen.safeArea;
+            var size = new Vector2Int(Screen.width, Screen.height);
+            if (!force && area == _last && size == _lastSize && Screen.orientation == _lastOrientation) return;
+            _last = area;
+            _lastSize = size;
+            _lastOrientation = Screen.orientation;
+            if (size.x <= 0 || size.y <= 0) return;
+            var rt = (RectTransform)transform;
+            rt.anchorMin = new Vector2(area.xMin / size.x, area.yMin / size.y);
+            rt.anchorMax = new Vector2(area.xMax / size.x, area.yMax / size.y);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
+    }
+}

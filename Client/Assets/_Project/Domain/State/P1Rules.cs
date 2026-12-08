@@ -1,0 +1,34 @@
+namespace Dravio.Domain.State
+{
+    /// <summary>
+    /// Ngưỡng hiển thị dùng cho khung UI. Giá trị chép từ GameData/GCD-1.0 (biology_rules, builder_rules,
+    /// ui spec H03) để dữ liệu giả hợp lý. Khi có CatalogCache thì đọc qua resolver theo config_version,
+    /// không sửa số ở đây.
+    /// </summary>
+    public sealed class P1Rules
+    {
+        /// <summary>Thứ tự ô tài nguyên HUD (UX08 B1).</summary>
+        public string[] ResourceOrder = { "gold", "food", "wood", "stone", "crystal", "diamond" };
+        public int CrystalVisibleFromHq = 10;
+        public int MailBagVisibleFromHq = 2;
+        public int CodexVisibleFromHq = 3;
+        public int PveVisibleFromHq = 3;
+        /// <summary>builder_rules.unlock[i].hq cho 3 ô thợ HUD.</summary>
+        public int[] BuilderUnlockHq = { 1, 1, 4 };
+
+        /// <summary>biology_rules.hunger_bands: [min, work_efficiency]. Băng đầu là "không đói".</summary>
+        public int HungerNormalMin = 25;
+        public int HungerStarvingMax = 9;
+        public double HungryEfficiency = 0.5;
+        public int EnergyStopBelow = 20;
+        /// <summary>D24.18 / H04 §1: sức khỏe dưới mức này là thấp.</summary>
+        public int HealthLowBelow = 40;
+        /// <summary>biology_rules.food_per_hunger_point theo tuổi.</summary>
+        public int FoodPerPointBaby = 1, FoodPerPointJuvenile = 2, FoodPerPointAdult = 3;
+
+        public int FoodPerPoint(AgeStage age) =>
+            age == AgeStage.Baby ? FoodPerPointBaby : age == AgeStage.Juvenile ? FoodPerPointJuvenile : FoodPerPointAdult;
+
+        public static readonly P1Rules Default = new P1Rules();
+    }
+}

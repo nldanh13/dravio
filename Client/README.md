@@ -1,0 +1,56 @@
+# Dravio Client (Unity) — khung giao diện P1
+
+Bước code đầu tiên của client: khung UI P1 cốt lõi chạy bằng **dữ liệu giả**, chưa nối mạng, chưa có cảnh 3D. Bố cục chỉ theo [06-UX-UI](../Docs/GDD-2.0/06-UX-UI/README.md) và bàn giao [H01–H08](../Docs/GDD-2.0/06-UX-UI/handoff/README.md); kiến trúc theo [CLIENT_ARCHITECTURE](../Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md).
+
+## Mở và chạy
+
+1. Unity Hub → **Add project from disk** → chọn thư mục `Client/`. Dùng Unity 6 LTS (bản 6000.x mới nhất); Hub tự tạo `ProjectSettings/` và file `.meta` lần đầu, hãy commit chúng ở PR sau.
+2. Mở scene trống bất kỳ rồi bấm **Play**. `Bootstrap` tự dựng camera, EventSystem, 6 lớp UI và nạp kho giả.
+3. Game view đặt khung ngang 1920 × 1080 (hoặc 2400 × 1080 để thử màn dài).
+
+Thanh công cụ dev ở đáy (chỉ Editor và bản dev): **Đêm** (viền panel 1 dp mờ dần), **EN/VI**, **Chữ 100–200%**, **Mất mạng**, **Kiểm tràn chữ** (chạy cả vi và en, ghi chi tiết vào Console). Phím Esc = nút Back Android.
+
+## Có gì trong bản này
+
+| Phần | Nguồn spec | Ghi chú |
+|---|---|---|
+| Router 6 lớp L0–L5, `ScreenStack` tối đa 2 màn (màn thứ ba thay màn trên cùng, mở lại cùng màn thì pop về), một panel L2, `DialogQueue` một hộp mỗi lúc, toast tối đa 2, banner mạng | H01 §1, §6; UX01 §2.1 | Back: L4 đóng hộp → L3 pop → L2 đóng → hỏi thoát |
+| HUD đảo K1: avatar + vòng XP, ô tài nguyên (tinh thể ẩn tới NC10), cột 5 nút phụ, 3 ô thợ, 4 nút tròn | H03 §1, UX08 B1 | Nút chưa mở thì ẩn, không để nút chết |
+| Việc cần làm K2, sổ tài nguyên K6 | H03 §3–4, UX08 B3–B4 | Dòng theo thứ tự bảng, trống thì C-25 |
+| Đàn rồng K3 lưới, hồ sơ rồng K4 | H04 §2–3, S32, DRAGON_DISCLOSURE_V1 | Mặc định Đơn giản; "Chi tiết rồng" sau tutorial_done, 5 tab dọc (Tổng quan đã dựng, 4 tab còn lại để bước sau) |
+| Token màu/chữ/khoảng cách, panel `#1E2A33` α 0,92, viền đêm 1 dp `#B8C2C9` α 0,45 | UX05 §1 | Một chỗ duy nhất: `UI/Theme/Theme.cs` |
+| `CommandBus` + máy chủ giả: chờ biên nhận mới đổi số dư, cùng request_id trả cùng biên nhận, lỗi theo `error_catalog` | H01 quy tắc vàng 2 | Thay bằng ApiClient khi có Network |
+| Ảnh chân dung runtime: 1–2 ảnh/frame, cache LRU bộ nhớ + đĩa | Quyết định đã chốt; UX10 | Ảnh giữ chỗ; codec PNG tạm (UX10 chốt WebP/ETC2) |
+| `UxId` = mã UX08 trên node lá, kiểm tràn chữ vi/en trên nút ≥ 48 dp | H08 §10, UX07 | |
+
+Chưa làm (cố ý): mạng/Supabase Auth, catalog runtime, cảnh 3D L0, Addressables (`ui_core`, `island`, `dragons_<family>`, `combat`, `forms`), URP, các màn ngoài danh sách trên (mở sẽ hiện toast "chưa có trong bản khung"), mọi phần P2+.
+
+## Cấu trúc
+
+```
+Assets/_Project/
+  Core/      Dravio.Core   (không phụ thuộc Unity) Fmt, Loc, ScreenStack, DialogQueue, PortraitScheduler, LruIndex, đồng hồ
+  Domain/    Dravio.Domain (không phụ thuộc Unity) kho trạng thái, view-model H02 §5, presenter, dữ liệu giả
+  UI/        Dravio.UI     theme, bộ thành phần uGUI dựng bằng code, router, các màn, công cụ dev
+  App/       Dravio.App    Bootstrap
+  Tests/     EditMode (logic) + PlayMode (UI theo UxId)
+DotnetTests/ chạy test EditMode bằng dotnet, không cần Unity
+```
+
+Thành phần chỉ đọc view-model; không gọi mạng, không tự cộng trừ số dư. Mọi chữ hiển thị đi qua `Loc` (khóa `ui.btn.*` và `error.*` chép từ gói `ui-copy-and-errors-vi-en-v1`; các khóa còn lại là bản nháp, cần LQA và đưa vào gói bản địa hóa).
+
+## Quyết định kỹ thuật trong bản khung
+
+- **uGUI**, không UI Toolkit: D21-Detail chỉ định TextMeshPro, CLIENT_ARCHITECTURE nói SafeArea "từ Canvas gốc".
+- **Dựng node bằng code** thay prefab để review được bằng diff khi chưa có art; khi có prefab/atlas thì thay trong `UI/Kit/Ui.cs`, view-model và `UxId` giữ nguyên.
+- **Chữ tạm dùng font dựng sẵn của Unity** (legacy `Text`, đủ dấu tiếng Việt). D21.46 chốt TextMeshPro + font OFL atlas tĩnh; đổi ở một chỗ `Ui.Font`/`Ui.Text` khi font được duyệt.
+- Canvas tham chiếu 768 × 432 dp, khớp theo chiều cao: 1 đơn vị UI = 1 dp.
+- Input cũ (`Input.GetKeyDown`) cho Back; chưa thêm gói Input System.
+
+## Kiểm tra
+
+```bash
+cd Client/DotnetTests && dotnet test     # 43 test logic Core/Domain
+```
+
+Trong Unity: Window → General → Test Runner → EditMode và PlayMode. Chưa chạy trong Unity Editor hay trên máy Android; mới kiểm biên dịch với thư viện tham chiếu UnityEngine và chạy test logic bằng dotnet.

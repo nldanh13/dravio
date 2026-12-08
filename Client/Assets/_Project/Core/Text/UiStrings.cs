@@ -1,0 +1,166 @@
+using System;
+
+namespace Dravio.Core.Text
+{
+    /// <summary>
+    /// Chuỗi giao diện cho khung UI. Khóa <c>ui.btn.*</c> chép đúng câu từ gói
+    /// GameData/localization/ui-copy-and-errors-vi-en-v1.json; các khóa còn lại là bản nháp của client,
+    /// chưa có trong gói đã pin, cần LQA và đưa vào gói trước khi dùng thật.
+    /// </summary>
+    public static class UiStrings
+    {
+        internal static void Register(Action<string, string, string> add)
+        {
+            // Nút dùng chung (đã có trong gói ui-copy-and-errors-vi-en-v1).
+            add("ui.btn.confirm", "Xác nhận", "Confirm");
+            add("ui.btn.cancel", "Hủy", "Cancel");
+            add("ui.btn.close", "Đóng", "Close");
+            add("ui.btn.claim", "Nhận", "Claim");
+            add("ui.btn.collect", "Thu hoạch", "Collect");
+            add("ui.btn.feed", "Cho ăn", "Feed");
+            add("ui.btn.hatch", "Ấp trứng", "Hatch");
+            add("ui.btn.battle", "Chiến đấu", "Battle");
+            add("ui.btn.retry", "Thử lại", "Retry");
+
+            // Lỗi: chép từ error_messages của cùng gói (message_key = error.<CODE>).
+            add("error.NOT_OWNED", "Không tìm thấy nội dung thuộc tài khoản.", "This content could not be found in your account.");
+            add("error.INSUFFICIENT_FOOD", "Không đủ thức ăn khả dụng.", "Not enough available food.");
+            add("error.INVALID_QUANTITY", "Số lượng không hợp lệ.", "Invalid quantity.");
+            add("error.FEATURE_LOCKED", "Tính năng chưa mở.", "This feature is not available yet.");
+            add("error.OFFLINE", "Mất kết nối. Thử lại khi có mạng.", "Connection lost. Try again when online.");
+
+            // Bản nháp client (chưa có trong gói đã pin).
+            add("ui.btn.view", "Xem", "View");
+            add("ui.btn.open", "Mở", "Open");
+            add("ui.btn.quit", "Thoát", "Quit");
+            add("ui.btn.back", "Quay lại", "Back");
+            add("ui.btn.more", "Thêm", "More");
+
+            add("ui.hud.level", "Cấp {n}", "Lv {n}");
+            add("ui.hud.main.todo", "Việc cần làm", "To-do");
+            add("ui.hud.main.dragons", "Rồng", "Dragons");
+            add("ui.hud.main.pve", "PvE", "PvE");
+            add("ui.hud.main.build", "Xây", "Build");
+            add("ui.hud.side.quest", "Nhiệm vụ", "Quests");
+            add("ui.hud.side.mail", "Hộp thư", "Mail");
+            add("ui.hud.side.bag", "Túi", "Bag");
+            add("ui.hud.side.codex", "Codex", "Codex");
+            add("ui.hud.side.settings", "Cài đặt", "Settings");
+            add("ui.hud.badge.new", "Mới", "New");
+
+            add("ui.builder.idle", "Rảnh", "Idle");
+            add("ui.builder.locked", "Mở thợ ở Nhà chính {hq}", "Unlocks at HQ {hq}");
+            add("ui.builder.target", "Lên cấp {n}", "To Lv {n}");
+            add("ui.builder.done", "Xong", "Done");
+
+            add("res.gold", "Vàng", "Gold");
+            add("res.food", "Thức ăn", "Food");
+            add("res.wood", "Gỗ", "Wood");
+            add("res.stone", "Đá", "Stone");
+            add("res.crystal", "Tinh thể", "Crystal");
+            add("res.diamond", "Kim cương", "Diamond");
+
+            add("ui.banner.offline", "Mất kết nối. Đang thử lại…", "Offline. Reconnecting…");
+            add("ui.banner.online", "Đã kết nối", "Connected");
+
+            add("ui.todo.title", "Việc cần làm", "To-do");
+            add("ui.todo.harvest", "{n} công trình đầy hàng", "{n} buildings ready to collect");
+            add("ui.todo.harvest_all", "Thu hoạch tất cả", "Collect all");
+            add("ui.todo.feed", "{n} rồng đói", "{n} hungry dragons");
+            add("ui.todo.feed_all", "Cho ăn tất cả", "Feed all");
+            add("ui.todo.claim.incubate", "Trứng đã nở", "Egg hatched");
+            add("ui.todo.builder", "Thợ rảnh · đủ tài nguyên nâng {building}", "Builder free · can upgrade {building}");
+            add("ui.todo.hatch", "Ô ấp trống · {n} trứng chờ", "Free nest · {n} eggs waiting");
+            add("ui.todo.mail", "{n} thư chưa nhận", "{n} unclaimed mail");
+            add("ui.todo.empty", "Đảo đang ổn. Việc tiếp theo lúc {time}.", "All good. Next task at {time}.");
+
+            add("ui.reason.no_food", "Thiếu thức ăn", "Not enough food");
+            add("ui.reason.full", "Đã no", "Already full");
+            add("ui.reason.offline", "Chờ mạng", "Waiting for network");
+            add("ui.reason.busy", "Đang bận", "Busy");
+            add("ui.reason.hungry", "Đang đói", "Hungry");
+
+            add("ui.ledger.title", "Tài nguyên", "Resources");
+
+            add("ui.dlist.title", "Đàn rồng · {n}/{cap}", "Dragons · {n}/{cap}");
+            add("ui.dlist.full", "Đầy", "Full");
+            add("ui.dlist.empty", "Chưa có rồng", "No dragons yet");
+            add("ui.dlist.feed_all", "Cho ăn tất cả · {food}", "Feed all · {food}");
+
+            add("ui.badge.sick", "Sức khỏe thấp", "Low health");
+            add("ui.badge.hungry", "Đói", "Hungry");
+            add("ui.badge.tired", "Kiệt sức", "Exhausted");
+            add("ui.badge.done", "Xong việc", "Task done");
+            add("ui.badge.evolving", "Tiến hóa", "Evolving");
+
+            add("rarity.Common", "Phổ thông", "Common");
+            add("rarity.Uncommon", "Khá", "Uncommon");
+            add("rarity.Rare", "Hiếm", "Rare");
+            add("rarity.Epic", "Sử thi", "Epic");
+            add("rarity.Legendary", "Huyền thoại", "Legendary");
+            add("rarity.Mythic", "Thần thoại", "Mythic");
+
+            add("element.fire", "Hỏa", "Fire");
+            add("element.wood", "Mộc", "Wood");
+            add("element.earth", "Thổ", "Earth");
+            add("element.lightning", "Lôi", "Lightning");
+            add("element.water", "Thủy", "Water");
+            add("element.ice", "Băng", "Ice");
+            add("element.wind", "Phong", "Wind");
+            add("element.light", "Quang", "Light");
+            add("element.dark", "Ám", "Dark");
+
+            add("age.baby", "Rồng non", "Hatchling");
+            add("age.juvenile", "Thiếu niên", "Juvenile");
+            add("age.adult", "Trưởng thành", "Adult");
+
+            add("ui.dprof.tab.overview", "Tổng quan", "Overview");
+            add("ui.dprof.tab.genes", "Gen · Nguyên tố", "Genes · Elements");
+            add("ui.dprof.tab.skills", "Kỹ năng", "Skills");
+            add("ui.dprof.tab.gear", "Trang bị", "Gear");
+            add("ui.dprof.tab.evo", "Tiến hóa", "Evolution");
+            add("ui.dprof.mode.advanced", "Chi tiết rồng", "Dragon details");
+            add("ui.dprof.mode.simple", "Đơn giản", "Simple");
+            add("ui.dprof.group.care", "Chăm sóc", "Care");
+            add("ui.dprof.group.combat", "Chỉ số chiến đấu", "Combat stats");
+            add("ui.dprof.level_max", "Tối đa", "Max");
+            add("ui.dprof.tab_skeleton", "Nội dung tab này dựng ở bước sau.", "This tab is built in a later step.");
+
+            add("ui.bio.satiety", "No", "Fullness");
+            add("ui.bio.energy", "Năng lượng", "Energy");
+            add("ui.bio.health", "Sức khỏe", "Health");
+            add("ui.bio.normal", "Bình thường", "Normal");
+            add("ui.bio.hungry", "Đói — hiệu quả {p}", "Hungry — {p} efficiency");
+            add("ui.bio.starving", "Rất đói — ngừng làm việc", "Starving — stops working");
+            add("ui.bio.tired", "Mệt — đang nghỉ", "Tired — resting");
+            add("ui.bio.sick", "Sức khỏe thấp — không ra trận", "Low health — can't battle");
+
+            add("ui.stat.hp", "HP", "HP");
+            add("ui.stat.atk", "Tấn công", "Attack");
+            add("ui.stat.def", "Phòng thủ", "Defense");
+            add("ui.stat.spd", "Tốc độ", "Speed");
+            add("ui.stat.crit", "Chí mạng", "Crit");
+            add("ui.stat.res", "Kháng", "Resist");
+
+            add("ui.task.resting", "Đang nghỉ", "Resting");
+            add("ui.task.build", "Hỗ trợ xây {building} · còn {t}", "Helping build {building} · {t} left");
+            add("ui.task.production", "Làm ở {building} · còn {t}", "Working at {building} · {t} left");
+
+            add("ui.exit.title", "Thoát Dravio?", "Quit Dravio?");
+            add("ui.exit.body", "Tiến trình đã lưu trên máy chủ.", "Your progress is saved on the server.");
+
+            add("ui.toast.not_built", "Màn {screen} chưa có trong bản khung UI", "{screen} isn't in this UI skeleton yet");
+            add("ui.toast.fed", "{name} đã no", "{name} is full");
+            add("ui.toast.fed_all", "Đã cho {n} rồng ăn", "Fed {n} dragons");
+            add("ui.toast.collected", "Đã thu hoạch", "Collected");
+
+            add("ui.dev.night", "Đêm", "Night");
+            add("ui.dev.lang", "EN", "VI");
+            add("ui.dev.text_scale", "Chữ {p}", "Text {p}");
+            add("ui.dev.offline", "Mất mạng", "Offline");
+            add("ui.dev.overflow", "Kiểm tràn chữ", "Check overflow");
+            add("ui.dev.overflow_ok", "Không có chữ tràn (vi + en)", "No text overflow (vi + en)");
+            add("ui.dev.overflow_found", "{n} nhãn tràn, xem Console", "{n} labels overflow, see Console");
+        }
+    }
+}

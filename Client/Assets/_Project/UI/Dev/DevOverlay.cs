@@ -1,0 +1,128 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Text;
+using Dravio.Core.Text;
+using Dravio.UI.Kit;
+using Dravio.UI.Navigation;
+using Dravio.UI.Theme;
+using UnityEngine;
+
+namespace Dravio.UI.Dev
+{
+    /// <summary>
+    /// Công cụ chỉ có trong Editor và bản dev: bật đêm, đổi vi/en, phóng chữ, giả mất mạng, kiểm tràn chữ.
+    /// Không có trong bản phát hành.
+    /// </summary>
+    public sealed class DevOverlay : MonoBehaviour
+    {
+        GameContext _ctx;
+        UiButton _night, _lang, _scale, _offline, _probe;
+        Coroutine _fade;
+
+        public static DevOverlay Create(GameContext ctx)
+        {
+            if (!Debug.isDebugBuild) return null;
+            var safe = ctx.Root.SafeLayer(UiRoot.Layer.System, "DevSafe");
+            var bar = Ui.Node("DevOverlay", safe);
+            Ui.Place(bar, Ui.BottomCenter, new Vector2(-40, Tokens.Space2), new Vector2(10, 48));
+            Ui.Row(bar, Tokens.Space1, TextAnchor.MiddleCenter);
+            var fit = bar.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>();
+            fit.horizontalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+            var o = bar.gameObject.AddComponent<DevOverlay>();
+            o._ctx = ctx;
+            o._night = o.Add(bar, "dev.night", o.ToggleNight);
+            o._lang = o.Add(bar, "dev.lang", () => Loc.SetLang(Loc.Current == Lang.Vi ? Lang.En : Lang.Vi));
+            o._scale = o.Add(bar, "dev.text_scale", o.CycleScale);
+            o._offline = o.Add(bar, "dev.offline", o.ToggleOffline);
+            o._probe = o.Add(bar, "dev.overflow", () => o.StartCoroutine(o.ProbeBothLanguages()));
+            o.Relabel();
+            Loc.Changed += _ => o.Relabel();
+            return o;
+        }
+
+        UiButton Add(RectTransform bar, string id, System.Action onClick)
+        {
+            var b = Ui.Button(bar, ButtonKind.Secondary, "", id, new Vector2(88, 48));
+            b.Label.fontSize = DisplaySettings.Sp(Tokens.TypeCaption);
+            b.Clicked += onClick;
+            return b;
+        }
+
+        void Relabel()
+        {
+            if (this == null) return;
+            _night.SetLabel(Loc.Get("ui.dev.night"));
+            _night.SetSelected(NightBorder.Level > 0.5f);
+            _lang.SetLabel(Loc.Get("ui.dev.lang"));
+            _scale.SetLabel(Loc.Format("ui.dev.text_scale", ("p", Fmt.Percent(DisplaySettings.TextScale * 100, Loc.Current))));
+            _offline.SetLabel(Loc.Get("ui.dev.offline"));
+            _offline.SetSelected(!_ctx.State.Online);
+            _probe.SetLabel(Loc.Get("ui.dev.overflow"));
+            foreach (var b in new[] { _night, _lang, _scale, _offline, _probe }) Ui.FitWidth(b, 72);
+        }
+
+        void ToggleNight()
+        {
+            if (_fade != null) StopCoroutine(_fade);
+            _fade = StartCoroutine(FadeNight(NightBorder.Level > 0.5f ? 0f : 1f));
+        }
+
+        IEnumerator FadeNight(float target)
+        {
+            // Viền hiện/tắt mờ dần theo chuyển ánh sáng, không chớp (UX05 §1.1).
+            float start = NightBorder.Level, t = 0, duration = 1.5f;
+            while (t < duration)
+            {
+                t += Time.unscaledDeltaTime;
+                NightBorder.Level = Mathf.Lerp(start, target, t / duration);
+                yield return null;
+            }
+            NightBorder.Level = target;
+            Relabel();
+        }
+
+        void CycleScale()
+        {
+            float[] steps = { 1f, 1.25f, 1.5f, 2f };
+            int i = System.Array.IndexOf(steps, DisplaySettings.TextScale);
+            DisplaySettings.TextScale = steps[(i + 1) % steps.Length];
+            _ctx.Root.RebuildAll();
+            Relabel();
+        }
+
+        void ToggleOffline()
+        {
+            _ctx.State.Online = !_ctx.State.Online;
+            _ctx.State.NotifyChanged();
+            Relabel();
+        }
+
+        IEnumerator ProbeBothLanguages()
+        {
+            var original = Loc.Current;
+            var report = new StringBuilder();
+            int total = 0;
+            foreach (var lang in new[] { Lang.Vi, Lang.En })
+            {
+                Loc.SetLang(lang);
+                yield return null;
+                yield return null;
+                List<TextOverflowProbe.Issue> issues = TextOverflowProbe.Run(_ctx.Root.ContentRoot);
+                total += issues.Count;
+                foreach (var i in issues) report.Append(lang).Append(' ').Append(i).Append('\n');
+            }
+            Loc.SetLang(original);
+            yield return null;
+            if (total == 0)
+            {
+                Debug.Log("[UI] " + Loc.Get("ui.dev.overflow_ok"));
+                _ctx.Root.Toast(Loc.Get("ui.dev.overflow_ok"), ToastKind.Success);
+            }
+            else
+            {
+                Debug.LogWarning("[UI] Tràn chữ (" + total + "):\n" + report);
+                _ctx.Root.Toast(Loc.Format("ui.dev.overflow_found", ("n", total.ToString())), ToastKind.Error);
+            }
+        }
+    }
+}
