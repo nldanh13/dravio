@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="826" font-family="sans-serif">
+<rect width="100%" height="100%" fill="#2b2118"/>
+<text x="540.0" y="40" fill="#f5e6c8" font-size="26" font-weight="bold" text-anchor="middle">Lịch sự kiện Dravio — ví dụ vòng 1 (25/01–21/02/2027, UTC)</text>
+<text x="540.0" y="66" fill="#bfae8f" font-size="13" text-anchor="middle">Ứng viên thiết kế, chưa có runtime. Ngày lễ đã gồm 1 ngày đệm mỗi bên.</text>
+<text x="94.28571428571429" y="90" fill="#f5e6c8" font-size="15" font-weight="bold" text-anchor="middle">THỨ 2</text>
+<text x="242.8571428571429" y="90" fill="#f5e6c8" font-size="15" font-weight="bold" text-anchor="middle">THỨ 3</text>
+<text x="391.42857142857144" y="90" fill="#f5e6c8" font-size="15" font-weight="bold" text-anchor="middle">THỨ 4</text>
+<text x="540.0000000000001" y="90" fill="#f5e6c8" font-size="15" font-weight="bold" text-anchor="middle">THỨ 5</text>
+<text x="688.5714285714287" y="90" fill="#f5e6c8" font-size="15" font-weight="bold" text-anchor="middle">THỨ 6</text>
+<text x="837.1428571428572" y="90" fill="#f5e6c8" font-size="15" font-weight="bold" text-anchor="middle">THỨ 7</text>
+<text x="985.7142857142859" y="90" fill="#f5e6c8" font-size="15" font-weight="bold" text-anchor="middle">CHỦ NHẬT</text>
+<rect x="20" y="102" width="1040" height="28" fill="#3d3024"/>
+<text x="94.28571428571429" y="121" fill="#e8d7b5" font-size="14" text-anchor="middle">25 tháng 1</text>
+<text x="242.8571428571429" y="121" fill="#e8d7b5" font-size="14" text-anchor="middle">26 tháng 1</text>
+<text x="391.42857142857144" y="121" fill="#e8d7b5" font-size="14" text-anchor="middle">27 tháng 1</text>
+<text x="540.0000000000001" y="121" fill="#e8d7b5" font-size="14" text-anchor="middle">28 tháng 1</text>
+<text x="688.5714285714287" y="121" fill="#e8d7b5" font-size="14" text-anchor="middle">29 tháng 1</text>
+<text x="837.1428571428572" y="121" fill="#e8d7b5" font-size="14" text-anchor="middle">30 tháng 1</text>
+<text x="985.7142857142859" y="121" fill="#e8d7b5" font-size="14" text-anchor="middle">31 tháng 1</text>
+<rect x="22.0" y="134" width="1036.0" height="28" rx="4" fill="#e9b949"/>
+<text x="540.0" y="153" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Sổ Hành Trình — mùa Xuân Rồng</text>
+<rect x="22.0" y="168" width="1036.0" height="28" rx="4" fill="#d9534f"/>
+<text x="540.0" y="187" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Lễ hội Xuân Rồng</text>
+<rect x="22.0" y="202" width="1036.0" height="28" rx="4" fill="#5b9bd5"/>
+<text x="540.0" y="221" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Lễ hội Kiến Thiết</text>
+<rect x="20" y="244" width="1040" height="28" fill="#3d3024"/>
+<text x="94.28571428571429" y="263" fill="#e8d7b5" font-size="14" text-anchor="middle">1 tháng 2</text>
+<text x="242.8571428571429" y="263" fill="#e8d7b5" font-size="14" text-anchor="middle">2 tháng 2</text>
+<text x="391.42857142857144" y="263" fill="#e8d7b5" font-size="14" text-anchor="middle">3 tháng 2</text>
+<text x="540.0000000000001" y="263" fill="#e8d7b5" font-size="14" text-anchor="middle">4 tháng 2</text>
+<text x="688.5714285714287" y="263" fill="#e8d7b5" font-size="14" text-anchor="middle">5 tháng 2</text>
+<text x="837.1428571428572" y="263" fill="#e8d7b5" font-size="14" text-anchor="middle">6 tháng 2</text>
+<text x="985.7142857142859" y="263" fill="#e8d7b5" font-size="14" text-anchor="middle">7 tháng 2</text>
+<rect x="22.0" y="276" width="1036.0" height="28" rx="4" fill="#e9b949"/>
+<text x="540.0" y="295" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Sổ Hành Trình — mùa Xuân Rồng</text>
+<rect x="22.0" y="310" width="1036.0" height="28" rx="4" fill="#d9534f"/>
+<text x="540.0" y="329" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Lễ hội Xuân Rồng</text>
+<rect x="22.0" y="344" width="1036.0" height="28" rx="4" fill="#70ad47"/>
+<text x="540.0" y="363" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Mùa Sinh Sôi</text>
+<rect x="319.14285714285717" y="378" width="738.8571428571429" height="28" rx="4" fill="#c0392b"/>
+<text x="688.5714285714286" y="397" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Tết Nguyên Đán</text>
+<rect x="20" y="420" width="1040" height="28" fill="#3d3024"/>
+<text x="94.28571428571429" y="439" fill="#e8d7b5" font-size="14" text-anchor="middle">8 tháng 2</text>
+<text x="242.8571428571429" y="439" fill="#e8d7b5" font-size="14" text-anchor="middle">9 tháng 2</text>
+<text x="391.42857142857144" y="439" fill="#e8d7b5" font-size="14" text-anchor="middle">10 tháng 2</text>
+<text x="540.0000000000001" y="439" fill="#e8d7b5" font-size="14" text-anchor="middle">11 tháng 2</text>
+<text x="688.5714285714287" y="439" fill="#e8d7b5" font-size="14" text-anchor="middle">12 tháng 2</text>
+<text x="837.1428571428572" y="439" fill="#e8d7b5" font-size="14" text-anchor="middle">13 tháng 2</text>
+<text x="985.7142857142859" y="439" fill="#e8d7b5" font-size="14" text-anchor="middle">14 tháng 2</text>
+<rect x="22.0" y="452" width="1036.0" height="28" rx="4" fill="#e9b949"/>
+<text x="540.0" y="471" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Sổ Hành Trình — mùa Xuân Rồng</text>
+<rect x="22.0" y="486" width="1036.0" height="28" rx="4" fill="#d9534f"/>
+<text x="540.0" y="505" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Lễ hội Xuân Rồng</text>
+<rect x="22.0" y="520" width="1036.0" height="28" rx="4" fill="#8e6cc0"/>
+<text x="540.0" y="539" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Thử Thách Họ Rồng</text>
+<rect x="22.0" y="554" width="441.7142857142858" height="28" rx="4" fill="#c0392b"/>
+<text x="242.8571428571429" y="573" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Tết Nguyên Đán</text>
+<rect x="616.2857142857143" y="588" width="441.71428571428567" height="28" rx="4" fill="#c0392b"/>
+<text x="837.1428571428571" y="607" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Rồng Đôi (Lễ Tình Nhân)</text>
+<rect x="20" y="630" width="1040" height="28" fill="#3d3024"/>
+<text x="94.28571428571429" y="649" fill="#e8d7b5" font-size="14" text-anchor="middle">15 tháng 2</text>
+<text x="242.8571428571429" y="649" fill="#e8d7b5" font-size="14" text-anchor="middle">16 tháng 2</text>
+<text x="391.42857142857144" y="649" fill="#e8d7b5" font-size="14" text-anchor="middle">17 tháng 2</text>
+<text x="540.0000000000001" y="649" fill="#e8d7b5" font-size="14" text-anchor="middle">18 tháng 2</text>
+<text x="688.5714285714287" y="649" fill="#e8d7b5" font-size="14" text-anchor="middle">19 tháng 2</text>
+<text x="837.1428571428572" y="649" fill="#e8d7b5" font-size="14" text-anchor="middle">20 tháng 2</text>
+<text x="985.7142857142859" y="649" fill="#e8d7b5" font-size="14" text-anchor="middle">21 tháng 2</text>
+<rect x="22.0" y="662" width="1036.0" height="28" rx="4" fill="#e9b949"/>
+<text x="540.0" y="681" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Sổ Hành Trình — mùa Xuân Rồng</text>
+<rect x="22.0" y="696" width="1036.0" height="28" rx="4" fill="#d9534f"/>
+<text x="540.0" y="715" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Lễ hội Xuân Rồng</text>
+<rect x="22.0" y="730" width="1036.0" height="28" rx="4" fill="#f08a3c"/>
+<text x="540.0" y="749" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Chợ Hoa Xuân (tuần lễ hội)</text>
+<rect x="22.0" y="764" width="293.14285714285717" height="28" rx="4" fill="#c0392b"/>
+<text x="168.57142857142858" y="783" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Rồng Đôi (Lễ Tình Nhân)</text>
+</svg>

@@ -6,7 +6,7 @@ Tên phần thưởng là tên thiết kế, chưa có asset. Mọi phần thư�
 
 ## 0. Cách tổ chức chung
 
-**Lối vào.** Nút "Sự kiện" trên HUD đảo. Nút chỉ có chấm báo khi có thưởng chờ nhận. Màn Sự kiện có 3 thẻ:
+**Lối vào.** Nút "Sự kiện" trên HUD đảo. Nút chỉ có chấm báo khi có thưởng chờ nhận. Bố cục đầy đủ ở §6; các nhóm sự kiện chính:
 1. **Tuần này:** sự kiện tuần, thanh 7 ô ngày, 3 mốc.
 2. **Lễ:** hiện khi có ngày lễ hoặc vòng lễ hội.
 3. **Trở lại:** chỉ hiện với người chơi đang có Chào mừng trở lại.
@@ -177,10 +177,48 @@ Ngày âm lịch lấy từ bảng `lunar_table` trong dữ liệu. Không làm 
 | EVT_RESEARCH_WEEKEND | Cuối tuần nghiên cứu | P2, tạm dừng |
 | Mùa giải League, boss liên minh | — | P3, tạm dừng |
 
-## 6. Việc cần làm trước khi chạy
+## 6. Giao diện: màn Sự kiện và lịch trình
+
+Người dùng gửi ảnh tham khảo bố cục màn sự kiện và lịch sự kiện của một game chiến thuật khác (2026-12-08). Dravio dùng **cùng kiểu bố cục** (danh sách bên trái, bảng chi tiết bên phải, lịch dạng thanh theo tuần) nhưng nội dung, tên, hình và cơ chế là của Dravio, theo luật ở §0.
+
+### 6.1 Bố cục màn Sự kiện (thay cho 3 thẻ ở §0)
+
+| Vùng | Nội dung |
+|---|---|
+| Cột trái | Mục đầu tiên luôn là **Lịch trình sự kiện**. Ngay dưới là nhóm "Có quà chờ nhận", gồm các sự kiện có mốc chưa bấm nhận. Sau đó là các sự kiện đang chạy, xếp theo giờ kết thúc gần nhất. Mỗi mục có biểu tượng riêng và tên ngắn |
+| Đầu bảng phải | Tên sự kiện, khung UTC (ví dụ "UTC 03/02/2027 – 10/02/2027"), **giờ kết thúc thật và thời gian còn lại**. Thời gian còn lại chỉ để thông tin, không nhấp nháy. Không dùng đếm ngược cho món bán |
+| Thân bảng | Tranh minh họa sự kiện; thanh 7 ô ngày (hoặc theo độ dài sự kiện) với 3 mốc; dòng "Hôm nay đã tính: Có/Chưa" và một câu gợi ý hành động hợp lệ |
+| Hàng thưởng | Biểu tượng từng phần thưởng của các mốc; chạm để xem trước miễn phí trên rồng hoặc thủ lĩnh |
+| Nút | **Nhận** khi đạt mốc. Nút (i) mở luật: hành động tính, khung giờ, việc không hồi tố |
+| Tab | Chỉ có tab "Cá nhân". Tab liên minh để dành cho P3, không hiện trước khi mở |
+
+### 6.2 Lịch trình sự kiện
+
+Màn lịch hiện 4 tuần của vòng hiện tại, mỗi tuần một hàng 7 ngày (thứ Hai tới Chủ nhật), mỗi sự kiện là một thanh màu kéo dài đúng số ngày. Chạm thanh để mở sự kiện đó. Sự kiện tương lai hiện tên và ngày nhưng chưa hiện phần thưởng chưa công bố. Lớp hiển thị, từ trên xuống: Sổ Hành Trình, lễ hội mùa, sự kiện tuần, ngày lễ, Chào mừng trở lại (chỉ người được nhận mới thấy). Tối đa 5 lớp cùng lúc.
+
+Ví dụ vòng 1 (Lễ hội Xuân Rồng, 2027), sinh từ [liveops-28d-v1.json](../../../GameData/design/liveops-28d-v1.json):
+
+![Lịch sự kiện ví dụ vòng 1](img/liveops-calendar-example.svg)
+
+### 6.3 Đối chiếu với các kiểu sự kiện trong ảnh tham khảo
+
+| Kiểu trong ảnh | Dravio | Lý do |
+|---|---|---|
+| Lịch dạng thanh theo tuần, nhiều sự kiện chồng nhau | **Dùng** (§6.2) | Người chơi thấy trước cả vòng, không bỏ lỡ |
+| Danh sách sự kiện bên trái, mục "đáng chú ý" | **Dùng**, đổi thành "Có quà chờ nhận" | Chỉ báo khi có việc thật cần làm |
+| Hiện khung UTC và thời gian còn lại | **Dùng**, chỉ để thông tin | Luật cấm đếm ngược áp cho món bán, không cho giờ sự kiện |
+| Thử thách boss tốn điểm thể lực, rương bí ẩn khi kết thúc | **Không** | Dravio không có thể lực; rương ngẫu nhiên trái luật không thưởng ngẫu nhiên. Màn PvE mới hay Tháp Thử thách đang tắt (DIR12) |
+| Tab và sự kiện liên minh, tổng động viên | **Để P3** | Liên minh đang tạm dừng |
+| Bảng xếp hạng người mạnh nhất | **Không** | Cạnh tranh giữa người chơi theo sức mạnh, trái định hướng 0 P2W và luật solo tới hết P2 |
+| Ưu đãi "bây giờ hoặc không bao giờ" | **Không** | Khan hiếm giả |
+| Rương quay thưởng theo chủ đề | **Không** | Vật phẩm ngẫu nhiên, nhất là khi trả tiền, bị cấm |
+| Sự kiện chỉ mở cho một số máy chủ | **Không** | Dravio không chia máy chủ cạnh tranh |
+| Thưởng tài nguyên, tăng tốc, vật phẩm sức mạnh | **Không** | Sự kiện chỉ thưởng mỹ phẩm |
+
+## 7. Việc cần làm trước khi chạy
 
 - Thêm luật tiến độ `rewarded_pve_wins_with_family` và `daily_complete` vào `progress_event_rules`.
 - Thêm ngày âm lịch Tết từ 2029 vào `lunar_table`.
 - Làm asset cho các phần thưởng đặt tên ở trên; tên hiện chỉ là tên thiết kế.
-- Đặc tả màn Sự kiện (H-series UX) và chuỗi văn bản bản địa hóa vi/en.
+- Đặc tả màn Sự kiện và Lịch trình (§6) theo bộ UX H-series, chuỗi văn bản vi/en, biểu tượng từng sự kiện.
 - Thử ranh giới tuần, ranh giới dịp lễ, kết nối lại, nhận thưởng lặp trên staging.
