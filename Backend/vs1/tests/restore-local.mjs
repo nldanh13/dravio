@@ -35,7 +35,7 @@ const dir=await mkdtemp(join(tmpdir(),'dravio-restore-'));
 const dumpPath=join(dir,'game.sql');
 const quote=s=>"'"+s.replaceAll("'","''")+"'";
 const tables=['accounts','sessions','request_registry','balances','ledger_entries','reward_claims',
- 'revision_log','wallet_reservations','read_projections','local_tutorial','local_approved_names'];
+ 'revision_log','wallet_reservations','read_projections','local_tutorial','local_approved_names','local_founder_rules','local_starter_dragons'];
 async function state(target){
   const result={};
   for(const t of tables){

@@ -14,7 +14,7 @@ select game.enroll_local_tutorial('17000000-0000-4000-8000-000000000001',1,now()
 select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
 select is(game.bootstrap_projection('17000000-0000-4000-8000-000000000001','27000000-0000-4000-8000-000000000001',now()+interval '1 hour',1)->>'status','ready','real starter state projected');
 create function pg_temp.step(req uuid,endpoint text,rev bigint,payload jsonb) returns jsonb language sql as $$
- select game.run_early_tutorial('17000000-0000-4000-8000-000000000001','27000000-0000-4000-8000-000000000001',1,req,endpoint,
+ select game.run_local_tutorial('17000000-0000-4000-8000-000000000001','27000000-0000-4000-8000-000000000001',1,req,endpoint,
  encode(sha256(convert_to(endpoint||rev::text||payload::text,'UTF8')),'hex'),1,rev,payload)
 $$;
 select is(pg_temp.step('37000000-0000-4000-8000-000000000002','intro.complete_or_skip',0,'{"mode":"skip"}')->>'error_code','REQ_MISSING','intro cannot bypass region');
@@ -50,6 +50,32 @@ select is((select jsonb_array_length(snapshot->'jobs') from game.read_projection
 select is((select jsonb_array_length(snapshot->'active_dragons') from game.read_projections),0,'no dragon before hatch settlement exists');
 select is(game.read_projection('17000000-0000-4000-8000-000000000001','27000000-0000-4000-8000-000000000001',1,1,4,1)->>'status','syncing','blocked on missing hatch settlement, no pretend ready');
 select is(pg_temp.step('37000000-0000-4000-8000-000000000014','tutorial.place_egg',4,jsonb_build_object('egg_id',starter_egg_id,'nest_id','nest')),(select receipt from hatch_receipt),'exact hatch receipt retry during syncing') from game.local_tutorial;
+select is(pg_temp.step('37000000-0000-4000-8000-000000000015','tutorial.hatch_complete',5,jsonb_build_object('job_id','wrong'))->>'error_code','NOT_OWNED','wrong hatch rejected');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000016','tutorial.hatch_complete',5,jsonb_build_object('job_id',starter_hatch_job_id))->>'error_code','NOT_READY','cannot claim before seven seconds') from game.local_tutorial;
+select is(count(*)::integer,0,'no premature dragon') from game.local_starter_dragons;
+-- Reconnect before deadline is a coherent started job, not a fake grant.
+select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
+select is((select snapshot->'jobs'->0->>'state' from game.read_projections),'started','reconnect sees started hatch');
+select pg_sleep(7.1);
+create temp table born_receipt as select pg_temp.step('37000000-0000-4000-8000-000000000017','tutorial.hatch_complete',5,jsonb_build_object('job_id',starter_hatch_job_id)) receipt from game.local_tutorial;
+select is(receipt->'result'->>'species_id','DRG_001','fixed founder species') from born_receipt;
+select is(count(*)::integer,1,'exactly one founder') from game.local_starter_dragons;
+select is((select born_at from game.local_starter_dragons),(select hatch_end_at from game.local_tutorial),'birth at actual server deadline');
+select is((select snapshot->'active_dragons'->0->>'age' from game.read_projections),'baby','newborn not juvenile');
+select is((select snapshot->'owned_count' from game.read_projections),'1'::jsonb,'owned count coherent');
+select is((select snapshot->'jobs' from game.read_projections),'[]'::jsonb,'completed job removed');
+select ok(not ((select snapshot->'active_dragons'->0 from game.read_projections)?'founder_private'),'private genome not exposed');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000017','tutorial.hatch_complete',5,jsonb_build_object('job_id',starter_hatch_job_id)),(select receipt from born_receipt),'exact original hatch receipt') from game.local_tutorial;
+select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
+select is(count(*)::integer,1,'reconnect after claim no second founder') from game.local_starter_dragons;
+select is(pg_temp.step('37000000-0000-4000-8000-000000000018','tutorial.hatch_complete',(select revision from game.accounts),jsonb_build_object('job_id',starter_hatch_job_id))->>'error_code','ALREADY_CLAIMED','new ID cannot hatch twice') from game.local_tutorial;
+select is(pg_temp.step('37000000-0000-4000-8000-000000000019','tutorial.dragon_seen',(select revision from game.accounts),'{"dragon_id":"wrong"}')->>'error_code','NOT_OWNED','foreign dragon rejected');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000020','tutorial.dragon_seen',(select revision from game.accounts),jsonb_build_object('dragon_id',dragon_id))->'result'->>'step_id','TUT_007','owned founder seen') from game.local_starter_dragons;
+select is((select completed::integer from game.local_tutorial),7,'seven ordered steps');
+select is((select count(*)::integer from game.reward_claims where claim_key='tutorial:TUT_006'),1,'one hatch claim');
+select is(game.local_idle_satiety(now(),now()+interval '900 seconds'),99750,'short idle exact absolute math');
+select throws_ok($q$select game.local_idle_satiety(now(),now()+interval '901 seconds')$q$,'P0001',null,'long idle gap fails closed');
+select ok(not has_function_privilege('authenticated','game.settle_local_founder(uuid,uuid,bigint)','EXECUTE'),'no public founder settlement');
 set constraints all immediate;
 select * from finish();
 rollback;

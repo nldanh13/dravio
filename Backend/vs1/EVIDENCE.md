@@ -28,3 +28,9 @@ Newer commits must be verified independently. Do not use this report as evidence
 - Restored rows: accounts 3, sessions 3, registry 108, balances 18, ledger 20, claims 8, revision_log 5, wallet_reservations 0, read_projections 0. The last two tables were empty in this fixture: not evidence for restoring active holds or populated projections. Minimal Auth dependencies only, not full disaster recovery.
 - Duplicate p95 231.32ms; claim race p95 254.57ms (10 concurrent psql processes, includes process/network overhead, not transaction benchmark).
 - Subsequent tutorial changes require independent CI and review.
+
+## PR #105 merged 7077b5f (head 4a5b3f0)
+105/105 pgTAP, lint, race/Auth and populated logical restore passed: https://github.com/nldanh13/dravio/actions/runs/48123792575. User-approved source merge only.
+
+## PR #107 baseline 65d6398
+119/119 pgTAP, lint, race/Auth and logical restore passed: https://github.com/nldanh13/dravio/actions/runs/48124189662. Restore active holds 1, projections 1, local tutorial 1, approved names 0; exact hashes, ledger_mismatch 0. Not evidence for later founder settlement.
