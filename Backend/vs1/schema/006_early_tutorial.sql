@@ -123,7 +123,7 @@ begin
  if s.completed>=step_no then err:='ALREADY_CLAIMED';
  elsif s.completed<>step_no-1 then err:='REQ_MISSING';
  elsif step_no=2 and at_time<s.intro_started_at+
-     case when mode='skip' then interval '3 seconds' else interval '15 seconds' end then err:='NOT_READY';
+     (case when mode='skip' then interval '3 seconds' else interval '15 seconds' end) then err:='NOT_READY';
  end if;
  if err is not null then
    return game.finish_sync(p_uid,p_session,p_epoch,p_request,'rejected',null,err,'{}');
