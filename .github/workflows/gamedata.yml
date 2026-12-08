@@ -52,3 +52,13 @@ jobs:
         run: npm exec --yes --package=typescript@5.9.3 -- tsc --noEmit --strict GameData/contracts/vertical-slice-v1/dravio-slice-dtos.ts
       - name: Compile C# and deserialize shared positive fixtures
         run: dotnet run --project GameData/contracts/vertical-slice-v1/tests/SliceDto.Tests.csproj --configuration Release -- /tmp/dravio-slice-fixtures.json
+
+  client-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Test logic client Unity (Core + Domain, không cần Editor)
+        run: dotnet test Client/DotnetTests/Dravio.ClientCore.Tests.csproj

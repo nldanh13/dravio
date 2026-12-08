@@ -1,0 +1,131 @@
+using UnityEngine;
+
+namespace Dravio.UI.Theme
+{
+    /// <summary>
+    /// Token UX05 §1 gom về một chỗ. Màn không gõ mã màu hay cỡ chữ trực tiếp.
+    /// Mọi mã màu là [Đề xuất] trong UX05; đổi ở đây khi chốt sau thử ngày/đêm (D21.50).
+    /// Đơn vị kích thước là dp: Canvas tham chiếu 768 × 432 dp nên 1 đơn vị UI = 1 dp.
+    /// </summary>
+    public static class Tokens
+    {
+        public static Color Hex(string hex, float alpha = 1f)
+        {
+            ColorUtility.TryParseHtmlString(hex, out var c);
+            c.a = alpha;
+            return c;
+        }
+
+        // 1.1 Nền và chữ
+        public static readonly Color BgPanel = Hex("#1E2A33", 0.92f);
+        public static readonly Color BgPanelOpaque = Hex("#1E2A33");
+        public static readonly Color BgRaised = Hex("#2B3A46");
+        public static readonly Color BgScrim = Hex("#141C22", 0.6f);
+        public static readonly Color TextPrimary = Hex("#F4F1E8");
+        public static readonly Color TextSecondary = Hex("#B8C2C9");
+        public static readonly Color TextTertiary = Hex("#8A96A0");
+        public static readonly Color TextDisabled = Hex("#8A96A0");
+        public static readonly Color TextOnBrand = Hex("#1E2A33");
+        public static readonly Color BrandPrimary = Hex("#F2C94C");
+        public static readonly Color SuccessBg = Hex("#226B44");
+        public static readonly Color SuccessText = Hex("#6FD39A");
+        public static readonly Color DangerBg = Hex("#C2412D");
+        public static readonly Color DangerText = Hex("#FF8A73");
+        public static readonly Color Warning = Hex("#FFD166");
+        public static readonly Color Info = Hex("#5BB8F5");
+
+        /// <summary>stroke.panel.night: 1 dp #B8C2C9 alpha 0,45 khi cảnh ở chạng vạng/đêm.</summary>
+        public static readonly Color NightStroke = Hex("#B8C2C9", 0.45f);
+        public const float NightStrokeWidth = 1f;
+        public const float HighContrastStrokeWidth = 2f;
+
+        // 1.2 Nguyên tố
+        public static Color Element(string id)
+        {
+            switch (id)
+            {
+                case "fire": return Hex("#E8572A");
+                case "wood": return Hex("#5BA84A");
+                case "earth": return Hex("#A0703F");
+                case "lightning": return Hex("#8A5CF5");
+                case "water": return Hex("#2E86DE");
+                case "ice": return Hex("#9ED8F0");
+                case "wind": return Hex("#7FD3A6");
+                case "light": return Hex("#FFE08A");
+                case "dark": return Hex("#3B2F5C");
+                default: return BgRaised;
+            }
+        }
+
+        /// <summary>Băng, Phong, Quang dùng chữ tối trên chip; còn lại chữ trắng.</summary>
+        public static Color ElementGlyph(string id) =>
+            id == "ice" || id == "wind" || id == "light" ? TextOnBrand : Color.white;
+
+        /// <summary>Ám cần viền 2 dp #B05FA8 vì nền chip chỉ 1,22:1 với panel.</summary>
+        public static bool ElementNeedsOutline(string id) => id == "dark";
+        public static readonly Color DarkElementOutline = Hex("#B05FA8");
+
+        // 1.4 Độ hiếm
+        public static Color Rarity(string rarity)
+        {
+            switch (rarity)
+            {
+                case "Uncommon": return Hex("#6FD39A");
+                case "Rare": return Hex("#5BB8F5");
+                case "Epic": return Hex("#B48CFF");
+                case "Legendary": return Hex("#FFB347");
+                case "Mythic": return Hex("#FF6F91");
+                case "Primordial": return Hex("#F2C94C");
+                default: return Hex("#9AA5AE");
+            }
+        }
+
+        public static readonly Color Resource = Hex("#2B3A46");
+
+        // 1.5 Chữ (sp). Nhân với hệ số phóng chữ, trừ Display.
+        public const int TypeDisplay = 40;
+        public const int TypeTitle = 26;
+        public const int TypeHeading = 20;
+        public const int TypeLabel = 18;
+        public const int TypeBody = 16;
+        public const int TypeCaption = 12;
+        public const int TypeNumber = 18;
+
+        // 1.6 Khoảng cách, kích thước, bo góc (dp)
+        public const float Space1 = 4, Space2 = 8, Space3 = 12, Space4 = 16, Space5 = 24, Space6 = 32;
+        public const float TouchMin = 48;
+        public const float TouchGap = 8;
+        public const float TouchPrimary = 64;
+        public const float HudMargin = 16;
+        public const float RadiusS = 6, RadiusM = 12, RadiusL = 20, RadiusPill = 999;
+        public const float TopBarHeight = 56;
+        public const float TabHeight = 56;
+
+        // 1.7 Chuyển động (giây)
+        public const float MotionPress = 0.08f;
+        public const float MotionPanel = 0.2f;
+        public const float MotionScreen = 0.25f;
+        public const float ToastIn = 0.15f, ToastHold = 2.5f, ToastOut = 0.15f;
+
+        /// <summary>Khung tham chiếu H01: 768 × 432 dp.</summary>
+        public static readonly Vector2 ReferenceDp = new Vector2(768, 432);
+    }
+
+    /// <summary>Cài đặt hiển thị cục bộ (L:). Đổi thì UiRoot dựng lại giao diện.</summary>
+    public static class DisplaySettings
+    {
+        static float _textScale = 1f;
+
+        /// <summary>Phóng chữ 100/125/150/200% (UX05 §1.5).</summary>
+        public static float TextScale
+        {
+            get => _textScale;
+            set => _textScale = Mathf.Clamp(value, 1f, 2f);
+        }
+
+        public static bool HighContrast;
+        public static bool ReducedMotion;
+
+        public static int Sp(int token) => token == Tokens.TypeDisplay ? token : Mathf.RoundToInt(token * _textScale);
+    }
+}

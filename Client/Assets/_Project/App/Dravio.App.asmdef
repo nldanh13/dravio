@@ -1,0 +1,14 @@
+{
+    "name": "Dravio.App",
+    "rootNamespace": "Dravio.App",
+    "references": ["Dravio.Core", "Dravio.Domain", "Dravio.UI", "UnityEngine.UI"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

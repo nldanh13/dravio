@@ -1,0 +1,181 @@
+using System;
+using System.Collections;
+using Dravio.UI.Theme;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Dravio.UI.Kit
+{
+    public enum ButtonKind
+    {
+        /// <summary>C-01: 64 dp, nền vàng, chữ tối. Một nút chính mỗi màn.</summary>
+        Primary,
+        /// <summary>C-01b: 48 dp, viền 2 dp.</summary>
+        Secondary,
+        /// <summary>C-02: 48 dp vuông, biểu tượng.</summary>
+        Icon,
+        /// <summary>C-01c: nút tròn HUD 64 dp, nhãn 12 sp bên dưới.</summary>
+        Round,
+        /// <summary>Hàng/tab: nền thẻ, không viền.</summary>
+        Flat,
+    }
+
+    /// <summary>
+    /// Nút chung: mặc định · nhấn · khóa · chờ · chọn (UX06 §1). Nút khóa vẫn chạm được để nói lý do
+    /// (C-01, D21.31). Trạng thái chờ khóa chạm đôi. Lún 0,96 trong 80 ms khi nhấn.
+    /// </summary>
+    public sealed class UiButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler
+    {
+        public ButtonKind Kind;
+        public Image Background;
+        public Image Outline;
+        public Text Label;
+        public Text Caption;
+
+        public event Action Clicked;
+
+        /// <summary>Gọi khi chạm nút khóa; UiRoot gắn để hiện toast lý do.</summary>
+        public static Action<string> ShowDisabledReason;
+
+        bool _enabled = true;
+        bool _pending;
+        bool _selected;
+        string _reason;
+        string _labelText;
+        Coroutine _press;
+        Coroutine _spin;
+
+        public bool Interactable => _enabled && !_pending;
+
+        public void SetLabel(string text)
+        {
+            _labelText = text;
+            if (Label != null && !_pending) Label.text = text;
+        }
+
+        public void SetEnabled(bool enabled, string disabledReason = null)
+        {
+            if (!enabled && string.IsNullOrEmpty(disabledReason))
+                Debug.LogWarning($"[UI] Nút {name} khóa mà không có lý do (vi phạm D21.31).", this);
+            _enabled = enabled;
+            _reason = disabledReason;
+            ApplyVisual();
+        }
+
+        public void SetPending(bool pending)
+        {
+            if (_pending == pending) return;
+            _pending = pending;
+            if (_spin != null) StopCoroutine(_spin);
+            _spin = null;
+            if (pending && isActiveAndEnabled) _spin = StartCoroutine(Spin());
+            else if (Label != null) Label.text = _labelText;
+            ApplyVisual();
+        }
+
+        public void SetSelected(bool selected)
+        {
+            _selected = selected;
+            ApplyVisual();
+        }
+
+        void ApplyVisual()
+        {
+            bool live = _enabled && !_pending;
+            Color bg, fg;
+            switch (Kind)
+            {
+                case ButtonKind.Primary:
+                    bg = live || _pending ? Tokens.BrandPrimary : Tokens.BgRaised;
+                    fg = live || _pending ? Tokens.TextOnBrand : Tokens.TextDisabled;
+                    break;
+                case ButtonKind.Flat:
+                    bg = _selected ? Tokens.BgRaised : new Color(0, 0, 0, 0);
+                    fg = _enabled ? Tokens.TextPrimary : Tokens.TextDisabled;
+                    break;
+                default:
+                    bg = Kind == ButtonKind.Round ? Tokens.BgPanel : Tokens.BgRaised;
+                    fg = _enabled ? Tokens.TextPrimary : Tokens.TextDisabled;
+                    break;
+            }
+            if (Background != null) Background.color = bg;
+            if (Label != null) Label.color = fg;
+            if (Outline != null)
+            {
+                Outline.enabled = Kind == ButtonKind.Secondary || _selected || DisplaySettings.HighContrast;
+                Outline.color = _selected ? Tokens.BrandPrimary : (_enabled ? Tokens.TextSecondary : Tokens.TextDisabled);
+            }
+        }
+
+        IEnumerator Spin()
+        {
+            // Chấm chạy bằng chữ để không cần asset; thay bằng vòng xoay trong atlas ui_core.
+            string[] frames = { "•", "••", "•••" };
+            int i = 0;
+            while (true)
+            {
+                if (Label != null) Label.text = frames[i++ % frames.Length];
+                yield return new WaitForSecondsRealtime(0.12f);
+            }
+        }
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            if (_pending) return;
+            Press(0.96f);
+        }
+
+        public void OnPointerUp(PointerEventData e) => Press(1f);
+        public void OnPointerExit(PointerEventData e) => Press(1f);
+
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (_pending) return;
+            if (!_enabled)
+            {
+                ShowDisabledReason?.Invoke(_reason);
+                return;
+            }
+            Clicked?.Invoke();
+        }
+
+        /// <summary>Gọi như người chơi chạm (dùng cho test và phím tắt).</summary>
+        public void SimulateClick() => OnPointerClick(null);
+
+        void Press(float target)
+        {
+            if (!isActiveAndEnabled) return;
+            if (_press != null) StopCoroutine(_press);
+            if (DisplaySettings.ReducedMotion) { transform.localScale = Vector3.one * target; return; }
+            _press = StartCoroutine(PressAnim(target));
+        }
+
+        IEnumerator PressAnim(float target)
+        {
+            float start = transform.localScale.x;
+            float t = 0;
+            while (t < Tokens.MotionPress)
+            {
+                t += Time.unscaledDeltaTime;
+                float k = 1f - Mathf.Pow(1f - Mathf.Clamp01(t / Tokens.MotionPress), 2f);
+                transform.localScale = Vector3.one * Mathf.Lerp(start, target, k);
+                yield return null;
+            }
+            transform.localScale = Vector3.one * target;
+        }
+
+        void OnEnable()
+        {
+            ApplyVisual();
+            if (_pending && _spin == null) _spin = StartCoroutine(Spin());
+        }
+
+        void OnDisable()
+        {
+            transform.localScale = Vector3.one;
+            _spin = null;
+            _press = null;
+        }
+    }
+}

@@ -1,0 +1,293 @@
+using Dravio.UI.Theme;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Dravio.UI.Kit
+{
+    /// <summary>
+    /// Nhà máy dựng node uGUI bằng code (C-01…C-26 tối thiểu). Màn chỉ gọi các hàm này, không tự đặt màu/cỡ.
+    /// Khi có prefab từ art, thay phần dựng ở đây; view-model và UxId giữ nguyên.
+    /// </summary>
+    public static class Ui
+    {
+        static Font _font;
+
+        /// <summary>
+        /// Font tạm: font dựng sẵn của Unity (đủ dấu tiếng Việt). D21.46 chốt TextMeshPro + font OFL có atlas tĩnh
+        /// đủ ký tự Việt; đổi ở đúng chỗ này khi font được duyệt.
+        /// </summary>
+        public static Font Font
+        {
+            get
+            {
+                if (_font != null) return _font;
+                _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                if (_font == null) _font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+                return _font;
+            }
+        }
+
+        public static RectTransform Node(string name, Transform parent)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.layer = 5; // UI
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            return rt;
+        }
+
+        /// <summary>Kéo giãn theo cha với lề (dp).</summary>
+        public static RectTransform Stretch(RectTransform rt, float left = 0, float right = 0, float top = 0, float bottom = 0)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.offsetMin = new Vector2(left, bottom);
+            rt.offsetMax = new Vector2(-right, -top);
+            return rt;
+        }
+
+        /// <summary>Đặt theo một điểm neo: anchor = pivot, pos tính từ neo (dp), size (dp).</summary>
+        public static RectTransform Place(RectTransform rt, Vector2 anchor, Vector2 pos, Vector2 size)
+        {
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.pivot = anchor;
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            return rt;
+        }
+
+        public static readonly Vector2 TopLeft = new Vector2(0, 1), TopRight = new Vector2(1, 1), TopCenter = new Vector2(0.5f, 1),
+            BottomLeft = new Vector2(0, 0), BottomRight = new Vector2(1, 0), BottomCenter = new Vector2(0.5f, 0),
+            Center = new Vector2(0.5f, 0.5f), MiddleRight = new Vector2(1, 0.5f), MiddleLeft = new Vector2(0, 0.5f);
+
+        public static Image Image(Transform parent, string name, Color color, float radius = 0, bool raycast = false)
+        {
+            var rt = Node(name, parent);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.color = color;
+            img.raycastTarget = raycast;
+            if (radius > 0)
+            {
+                img.sprite = SpriteFactory.Rounded(radius);
+                img.type = UnityEngine.UI.Image.Type.Sliced;
+            }
+            return img;
+        }
+
+        public static Image Ring(Transform parent, string name, Color color, float radius, float stroke)
+        {
+            var img = Image(parent, name, color);
+            img.sprite = SpriteFactory.Ring(radius, stroke);
+            img.type = UnityEngine.UI.Image.Type.Sliced;
+            Stretch(img.rectTransform);
+            // Viền là lớp trang trí: không chiếm chỗ khi cha có LayoutGroup.
+            img.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            return img;
+        }
+
+        /// <summary>Nền panel/màn: #1E2A33 alpha 0,92 (1,0 khi tương phản cao) + viền đêm 1 dp.</summary>
+        public static Image Panel(Transform parent, string name, float radius = Tokens.RadiusL, bool raycast = true)
+        {
+            var img = Image(parent, name, DisplaySettings.HighContrast ? Tokens.BgPanelOpaque : Tokens.BgPanel, radius, raycast);
+            NightBorder.Attach(img.rectTransform, radius);
+            return img;
+        }
+
+        public static Text Text(Transform parent, string name, string text, int sp, Color color,
+            TextAnchor align = TextAnchor.MiddleLeft, bool wrap = false, FontStyle style = FontStyle.Normal)
+        {
+            var rt = Node(name, parent);
+            var t = rt.gameObject.AddComponent<Text>();
+            t.font = Font;
+            t.text = text;
+            t.fontSize = DisplaySettings.Sp(sp);
+            t.fontStyle = style;
+            t.color = color;
+            t.alignment = align;
+            t.raycastTarget = false;
+            t.supportRichText = false;
+            t.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.lineSpacing = 1f;
+            return t;
+        }
+
+        /// <summary>Nút theo loại; kích thước mặc định theo token (≥ 48 dp chạm).</summary>
+        public static UiButton Button(Transform parent, ButtonKind kind, string label, string uxId, Vector2? size = null)
+        {
+            var rt = Node("Btn_" + (uxId ?? label), parent);
+            Vector2 sz = size ?? DefaultSize(kind);
+            rt.sizeDelta = sz;
+            var b = rt.gameObject.AddComponent<UiButton>();
+            b.Kind = kind;
+
+            float radius = kind == ButtonKind.Round || kind == ButtonKind.Icon ? sz.y / 2f : Tokens.RadiusM;
+            var bgRt = Node("Bg", rt);
+            float bgHeight = kind == ButtonKind.Round ? sz.x : 0;
+            if (kind == ButtonKind.Round)
+                Place(bgRt, TopCenter, Vector2.zero, new Vector2(sz.x, sz.x));
+            else
+                Stretch(bgRt);
+            b.Background = bgRt.gameObject.AddComponent<Image>();
+            b.Background.sprite = kind == ButtonKind.Round ? SpriteFactory.Circle() : SpriteFactory.Rounded(radius);
+            b.Background.type = UnityEngine.UI.Image.Type.Sliced;
+            b.Background.raycastTarget = true;
+
+            b.Outline = Ring(bgRt, "Outline", Tokens.TextSecondary, kind == ButtonKind.Round ? 64 : radius, 2f);
+
+            if (kind == ButtonKind.Round)
+            {
+                // Biểu tượng 32 dp trong vòng tròn + nhãn 12 sp bên dưới (C-01c).
+                b.Label = Text(bgRt, "Icon", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                Stretch(b.Label.rectTransform);
+                b.Caption = Text(rt, "Caption", label, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperCenter);
+                Place(b.Caption.rectTransform, TopCenter, new Vector2(0, -(bgHeight + 2)), new Vector2(sz.x + 24, 16));
+                var shadow = b.Caption.gameObject.AddComponent<Shadow>();
+                shadow.effectColor = new Color(0, 0, 0, 0.8f);
+            }
+            else
+            {
+                int sp = kind == ButtonKind.Primary ? Tokens.TypeLabel : Tokens.TypeBody;
+                b.Label = Text(rt, "Label", label, sp, Tokens.TextPrimary, TextAnchor.MiddleCenter, false,
+                    kind == ButtonKind.Primary ? FontStyle.Bold : FontStyle.Normal);
+                Stretch(b.Label.rectTransform, 12, 12, 0, 0);
+            }
+            b.SetLabel(kind == ButtonKind.Round ? IconGlyph(uxId) : label);
+            UxId.Tag(rt.gameObject, uxId);
+            b.SetEnabled(true);
+            return b;
+        }
+
+        static Vector2 DefaultSize(ButtonKind kind)
+        {
+            switch (kind)
+            {
+                case ButtonKind.Primary: return new Vector2(176, Tokens.TouchPrimary);
+                case ButtonKind.Icon: return new Vector2(Tokens.TouchMin, Tokens.TouchMin);
+                case ButtonKind.Round: return new Vector2(64, 80);
+                default: return new Vector2(120, Tokens.TouchMin);
+            }
+        }
+
+        /// <summary>Ký hiệu tạm (chỉ ký tự có trong font dựng sẵn) cho biểu tượng HUD; thay bằng icon atlas ui_core.</summary>
+        static string IconGlyph(string uxId)
+        {
+            if (uxId == null) return "•";
+            if (uxId.EndsWith(".todo")) return "√";
+            if (uxId.EndsWith(".dragons")) return "R";
+            if (uxId.EndsWith(".pve")) return "P";
+            if (uxId.EndsWith(".build")) return "+";
+            return "•";
+        }
+
+        /// <summary>Cho nút tự rộng theo chữ, không nhỏ hơn minWidth (chữ dài hơn 30% vẫn vừa, D21-Detail §3).</summary>
+        public static void FitWidth(UiButton b, float minWidth)
+        {
+            var le = Le(b);
+            float w = Mathf.Max(minWidth, b.Label.preferredWidth + 32);
+            le.minWidth = le.preferredWidth = w;
+            le.minHeight = le.preferredHeight = ((RectTransform)b.transform).sizeDelta.y;
+            var rt = (RectTransform)b.transform;
+            rt.sizeDelta = new Vector2(w, rt.sizeDelta.y);
+        }
+
+        public static Badge Badge(Transform parent, string uxId = null)
+        {
+            var rt = Node("Badge", parent);
+            Place(rt, TopRight, new Vector2(6, 6), new Vector2(20, 20));
+            var b = rt.gameObject.AddComponent<Badge>();
+            b.Build();
+            return b;
+        }
+
+        public static ProgressBar Bar(Transform parent, string name, Color fill, float height = 12)
+        {
+            var rt = Node(name, parent);
+            rt.sizeDelta = new Vector2(100, height);
+            var bar = rt.gameObject.AddComponent<ProgressBar>();
+            bar.Build(fill);
+            return bar;
+        }
+
+        /// <summary>Chip nguyên tố: màu + chữ tên (không chỉ dựa vào màu, D21.29), cao 24 dp.</summary>
+        public static RectTransform ElementChip(Transform parent, string elementId, string name)
+        {
+            var bg = Image(parent, "Chip_" + elementId, Tokens.Element(elementId), 12);
+            var t = Text(bg.rectTransform, "Text", name, Tokens.TypeCaption, Tokens.ElementGlyph(elementId), TextAnchor.MiddleCenter);
+            Stretch(t.rectTransform, 8, 8, 0, 0);
+            if (Tokens.ElementNeedsOutline(elementId))
+                Ring(bg.rectTransform, "Outline", Tokens.DarkElementOutline, 12, 2);
+            var le = Le(bg);
+            le.preferredWidth = t.preferredWidth + 16;
+            le.preferredHeight = 24;
+            bg.rectTransform.sizeDelta = new Vector2(le.preferredWidth, 24);
+            return bg.rectTransform;
+        }
+
+        public static HorizontalLayoutGroup Row(RectTransform rt, float spacing, TextAnchor align = TextAnchor.MiddleLeft)
+        {
+            var h = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
+            h.spacing = spacing;
+            h.childAlignment = align;
+            h.childControlWidth = true;
+            h.childControlHeight = true;
+            h.childForceExpandWidth = false;
+            h.childForceExpandHeight = false;
+            return h;
+        }
+
+        public static VerticalLayoutGroup Column(RectTransform rt, float spacing, TextAnchor align = TextAnchor.UpperLeft)
+        {
+            var v = rt.gameObject.AddComponent<VerticalLayoutGroup>();
+            v.spacing = spacing;
+            v.childAlignment = align;
+            v.childControlWidth = true;
+            v.childControlHeight = true;
+            v.childForceExpandWidth = true;
+            v.childForceExpandHeight = false;
+            return v;
+        }
+
+        /// <summary>LayoutElement có sẵn hoặc thêm mới (không dùng ?? với object Unity).</summary>
+        public static LayoutElement Le(Component c)
+        {
+            var le = c.GetComponent<LayoutElement>();
+            if (le == null) le = c.gameObject.AddComponent<LayoutElement>();
+            return le;
+        }
+
+        public static LayoutElement Size(Component c, float? width = null, float? height = null, float flexW = -1)
+        {
+            var le = Le(c);
+            if (width.HasValue) le.minWidth = le.preferredWidth = width.Value;
+            if (height.HasValue) le.minHeight = le.preferredHeight = height.Value;
+            le.flexibleWidth = flexW;
+            return le;
+        }
+
+        /// <summary>Vùng cuộn dọc; trả về Content để thêm phần tử (có VerticalLayoutGroup + ContentSizeFitter).</summary>
+        public static RectTransform ScrollV(RectTransform area, float spacing, out ScrollRect scroll)
+        {
+            scroll = area.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            var viewport = Node("Viewport", area);
+            Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var hit = viewport.gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0);
+            var content = Node("Content", viewport);
+            content.anchorMin = new Vector2(0, 1);
+            content.anchorMax = new Vector2(1, 1);
+            content.pivot = new Vector2(0.5f, 1);
+            content.offsetMin = content.offsetMax = Vector2.zero;
+            Column(content, spacing);
+            var fit = content.gameObject.AddComponent<ContentSizeFitter>();
+            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll.viewport = viewport;
+            scroll.content = content;
+            return content;
+        }
+    }
+}

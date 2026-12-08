@@ -1,0 +1,252 @@
+using System.Collections.Generic;
+using Dravio.Core.Text;
+using Dravio.Domain.Presenters;
+using Dravio.Domain.ViewModels;
+using Dravio.UI.Kit;
+using Dravio.UI.Navigation;
+using Dravio.UI.Theme;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Dravio.UI.Screens
+{
+    /// <summary>
+    /// HUD đảo, mẫu K1 (H01 §2, H03 §1, UX08 B1): avatar TT, ô tài nguyên TP, cột 5 nút phải giữa,
+    /// ô thợ DT, nút tròn DP. Chỉ đọc IslandHudVM.
+    /// </summary>
+    public sealed class IslandHud : ViewBase
+    {
+        Image _xpFill;
+        Text _level;
+        Text _leaderName;
+        readonly Dictionary<string, (RectTransform go, Text amount)> _res = new Dictionary<string, (RectTransform, Text)>();
+        RectTransform _resRow;
+        readonly Dictionary<string, (UiButton btn, Badge badge)> _buttons = new Dictionary<string, (UiButton, Badge)>();
+        readonly List<BuilderSlotView> _builders = new List<BuilderSlotView>();
+
+        protected override void Build()
+        {
+            var root = (RectTransform)transform;
+            BuildAvatar(root);
+            BuildResources(root);
+            BuildSide(root);
+            BuildBuilders(root);
+            BuildMain(root);
+        }
+
+        void BuildAvatar(RectTransform root)
+        {
+            var holder = Ui.Node("Avatar", root);
+            Ui.Place(holder, Ui.TopLeft, new Vector2(Tokens.HudMargin, -Tokens.HudMargin), new Vector2(64, 64));
+            UxId.Tag(holder.gameObject, "island.hud.avatar");
+            var bg = Ui.Image(holder, "Portrait", Tokens.BgPanel, 32, raycast: true);
+            bg.sprite = SpriteFactory.Circle();
+            Ui.Stretch(bg.rectTransform, 4, 4, 4, 4);
+            _leaderName = Ui.Text(bg.rectTransform, "Initial", "", Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            Ui.Stretch(_leaderName.rectTransform);
+
+            // Vòng XP quanh viền: Image Filled kiểu Radial360.
+            var ring = Ui.Image(holder, "XpRing", Tokens.BrandPrimary);
+            ring.sprite = SpriteFactory.CircleRing(4);
+            ring.type = Image.Type.Filled;
+            ring.fillMethod = Image.FillMethod.Radial360;
+            ring.fillOrigin = (int)Image.Origin360.Top;
+            ring.fillClockwise = true;
+            Ui.Stretch(ring.rectTransform);
+            _xpFill = ring;
+
+            var chip = Ui.Image(holder, "LevelChip", Tokens.BrandPrimary, 10);
+            Ui.Place(chip.rectTransform, Ui.BottomRight, new Vector2(10, -6), new Vector2(44, 20));
+            _level = Ui.Text(chip.rectTransform, "Level", "", Tokens.TypeCaption, Tokens.TextOnBrand, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            Ui.Stretch(_level.rectTransform, 2, 2, 0, 0);
+
+            var btn = bg.gameObject.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.onClick.AddListener(() => Ctx.Root.Open("leader_profile"));
+        }
+
+        void BuildResources(RectTransform root)
+        {
+            // Hàng ô 112 × 40 từ TP sang trái; co tới 96 khi màn hẹp để không đè avatar.
+            _resRow = Ui.Node("Resources", root);
+            _resRow.anchorMin = new Vector2(0, 1);
+            _resRow.anchorMax = new Vector2(1, 1);
+            _resRow.pivot = new Vector2(1, 1);
+            _resRow.offsetMin = new Vector2(Tokens.HudMargin + 64 + Tokens.Space4, -Tokens.HudMargin - 40);
+            _resRow.offsetMax = new Vector2(-Tokens.HudMargin, -Tokens.HudMargin);
+            var h = Ui.Row(_resRow, Tokens.Space2, TextAnchor.UpperRight);
+            h.reverseArrangement = false;
+        }
+
+        RectTransform ResourceChip(string id)
+        {
+            var bg = Ui.Image(_resRow, "Res_" + id, Tokens.BgPanel, 20, raycast: true);
+            var le = Ui.Size(bg, 112, 40);
+            le.minWidth = 96;
+            UxId.Tag(bg.gameObject, "island.hud.res." + id);
+            NightBorder.Attach(bg.rectTransform, 20);
+            var icon = ResourceIcon.Create(bg.rectTransform, id, 32);
+            Ui.Place(icon, Ui.MiddleLeft, new Vector2(6, 0), new Vector2(28, 28));
+            var amount = Ui.Text(bg.rectTransform, "Amount", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
+            Ui.Stretch(amount.rectTransform, 38, 12, 0, 0);
+            var btn = bg.gameObject.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.onClick.AddListener(() => Ctx.Root.Open("resource_ledger"));
+            _res[id] = (bg.rectTransform, amount);
+            return bg.rectTransform;
+        }
+
+        void BuildSide(RectTransform root)
+        {
+            var col = Ui.Node("Side", root);
+            Ui.Place(col, Ui.TopRight, new Vector2(-Tokens.HudMargin, -64), new Vector2(48, 5 * 48 + 4 * Tokens.TouchGap));
+            var v = Ui.Column(col, Tokens.TouchGap, TextAnchor.UpperRight);
+            v.childForceExpandWidth = false;
+            foreach (var id in new[] { "quest", "mail", "bag", "codex", "settings" })
+                AddHudButton(col, ButtonKind.Icon, "island.side." + id, SideGlyph(id), new Vector2(48, 48));
+        }
+
+        static string SideGlyph(string id)
+        {
+            switch (id)
+            {
+                case "quest": return "!";
+                case "mail": return "@";
+                case "bag": return "#";
+                case "codex": return "≡";
+                default: return "*";
+            }
+        }
+
+        void AddHudButton(RectTransform parent, ButtonKind kind, string uxId, string glyph, Vector2 size)
+        {
+            var b = Ui.Button(parent, kind, glyph, uxId, size);
+            Ui.Size(b, size.x, size.y);
+            var badge = Ui.Badge(b.transform);
+            _buttons[uxId] = (b, badge);
+            b.Clicked += () =>
+            {
+                var vm = Find(uxId);
+                if (vm != null && vm.Target != null) Ctx.Root.Open(vm.Target);
+            };
+        }
+
+        void BuildBuilders(RectTransform root)
+        {
+            var col = Ui.Node("Builders", root);
+            Ui.Place(col, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin), new Vector2(208, 3 * 64 + 2 * Tokens.Space2));
+            var v = Ui.Column(col, Tokens.Space2, TextAnchor.LowerLeft);
+            v.childForceExpandHeight = false;
+            for (int i = 0; i < 3; i++)
+                _builders.Add(BuilderSlotView.Create(col, i, this));
+        }
+
+        void BuildMain(RectTransform root)
+        {
+            // DP: hàng [PvE · Rồng · Việc cần làm] sát góc; nút Xây nằm trên nút Rồng (UX08 B1).
+            var row = Ui.Node("Main", root);
+            Ui.Place(row, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin), new Vector2(3 * 64 + 2 * 16, 80));
+            Ui.Row(row, 16, TextAnchor.LowerRight).childForceExpandHeight = false;
+            AddHudButton(row, ButtonKind.Round, "island.main.pve", null, new Vector2(64, 80));
+            AddHudButton(row, ButtonKind.Round, "island.main.dragons", null, new Vector2(64, 80));
+            AddHudButton(row, ButtonKind.Round, "island.main.todo", null, new Vector2(64, 80));
+
+            var above = Ui.Node("MainAbove", root);
+            Ui.Place(above, Ui.BottomRight, new Vector2(-Tokens.HudMargin - 64 - 16, Tokens.HudMargin + 80 + Tokens.Space2), new Vector2(64, 80));
+            AddHudButton(above, ButtonKind.Round, "island.main.build", null, new Vector2(64, 80));
+        }
+
+        IslandHudVM _vm;
+
+        HudButtonVM Find(string uxId)
+        {
+            if (_vm == null) return null;
+            foreach (var b in _vm.Side) if (b.UxId == uxId) return b;
+            foreach (var b in _vm.Main) if (b.UxId == uxId) return b;
+            return null;
+        }
+
+        public override void Refresh()
+        {
+            _vm = IslandPresenter.Hud(Ctx.State, Ctx.Now, Loc.Current, Ctx.Rules);
+            _level.text = _vm.LevelText;
+            _leaderName.text = string.IsNullOrEmpty(_vm.LeaderName) ? "?" : _vm.LeaderName.Substring(0, 1);
+            _xpFill.fillAmount = _vm.Xp01;
+
+            var seen = new HashSet<string>();
+            foreach (var chip in _vm.Resources)
+            {
+                seen.Add(chip.ResourceId);
+                if (!_res.ContainsKey(chip.ResourceId)) ResourceChip(chip.ResourceId);
+                var (go, amount) = _res[chip.ResourceId];
+                go.gameObject.SetActive(true);
+                amount.text = chip.AmountText;
+            }
+            foreach (var kv in _res) if (!seen.Contains(kv.Key)) kv.Value.go.gameObject.SetActive(false);
+            // Giữ đúng thứ tự UX08 kể cả khi ô tinh thể được thêm muộn.
+            for (int i = 0; i < Ctx.Rules.ResourceOrder.Length; i++)
+                if (_res.TryGetValue(Ctx.Rules.ResourceOrder[i], out var r)) r.go.SetSiblingIndex(i);
+
+            foreach (var b in _vm.Side) ApplyButton(b);
+            foreach (var b in _vm.Main) ApplyButton(b);
+            for (int i = 0; i < _builders.Count && i < _vm.Builders.Count; i++) _builders[i].Bind(_vm.Builders[i]);
+        }
+
+        void ApplyButton(HudButtonVM vm)
+        {
+            if (!_buttons.TryGetValue(vm.UxId, out var pair)) return;
+            // Tính năng chưa mở thì ẩn nút, không để nút chết (D21.31).
+            pair.btn.gameObject.SetActive(vm.Visible);
+            pair.badge.Set(vm.BadgeCount, vm.Dot);
+            if (pair.btn.Caption != null) pair.btn.Caption.text = vm.LabelText;
+        }
+
+        public void OpenBuilderTarget(JobSlotVM slot)
+        {
+            if (slot.State == SlotState.Idle) Ctx.Root.Open("build_catalog");
+            else if (slot.State == SlotState.Locked) Ctx.Root.Toast(slot.TitleText, ToastKind.Info);
+            else Ctx.Root.Open("island?focus=job:" + slot.JobId);
+        }
+    }
+
+    /// <summary>C-12 ô việc: Đang chạy (thanh + giờ) · Rảnh · Xong · Khóa (điều kiện mở).</summary>
+    public sealed class BuilderSlotView : MonoBehaviour
+    {
+        Text _title;
+        Text _detail;
+        ProgressBar _bar;
+        Image _bg;
+        JobSlotVM _vm;
+
+        public static BuilderSlotView Create(RectTransform parent, int index, IslandHud hud)
+        {
+            var bg = Ui.Panel(parent, "Builder_" + (index + 1), Tokens.RadiusM);
+            Ui.Size(bg, 208, 64);
+            var v = bg.gameObject.AddComponent<BuilderSlotView>();
+            v._bg = bg;
+            v._title = Ui.Text(bg.rectTransform, "Title", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft);
+            Ui.Place(v._title.rectTransform, Ui.TopLeft, new Vector2(12, -8), new Vector2(184, 22));
+            v._detail = Ui.Text(bg.rectTransform, "Detail", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft);
+            Ui.Place(v._detail.rectTransform, Ui.TopLeft, new Vector2(12, -30), new Vector2(184, 16));
+            v._bar = Ui.Bar(bg.rectTransform, "Progress", Tokens.BrandPrimary, 6);
+            Ui.Place((RectTransform)v._bar.transform, Ui.BottomLeft, new Vector2(12, 8), new Vector2(184, 6));
+            var btn = bg.gameObject.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.onClick.AddListener(() => { if (v._vm != null) hud.OpenBuilderTarget(v._vm); });
+            return v;
+        }
+
+        public void Bind(JobSlotVM vm)
+        {
+            _vm = vm;
+            UxId.Tag(gameObject, vm.UxId);
+            _title.text = vm.TitleText;
+            _detail.text = vm.DetailText ?? "";
+            bool running = vm.State == SlotState.Running || vm.State == SlotState.Done;
+            _bar.gameObject.SetActive(running);
+            if (running) _bar.Set(vm.Progress01, vm.State == SlotState.Done ? Tokens.SuccessText : Tokens.BrandPrimary);
+            _title.color = vm.State == SlotState.Locked ? Tokens.TextDisabled : Tokens.TextPrimary;
+            _detail.color = vm.State == SlotState.Done ? Tokens.SuccessText : Tokens.TextSecondary;
+        }
+    }
+}

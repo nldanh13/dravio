@@ -1,0 +1,321 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Dravio.Core.Navigation;
+using Dravio.Core.Text;
+using Dravio.UI.Kit;
+using Dravio.UI.Screens;
+using Dravio.UI.Theme;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Dravio.UI.Navigation
+{
+    public enum ToastKind { Info, Success, Error }
+
+    /// <summary>
+    /// Canvas gốc với 6 lớp hiển thị H01 §1 và router: ScreenStack cho L3 (tối đa 2 lớp, màn thứ ba thay màn
+    /// trên cùng), một panel L2, DialogQueue cho L4 (một hộp mỗi lúc), toast tối đa 2, banner mạng L5.
+    /// </summary>
+    public sealed class UiRoot : MonoBehaviour
+    {
+        public enum Layer { Scene = 0, Hud = 1, Panel = 2, Screen = 3, Dialog = 4, System = 5 }
+
+        static readonly Dictionary<string, Type> Screens = new Dictionary<string, Type>
+        {
+            { "dragon_list", typeof(DragonListScreen) },
+            { "dragon_profile", typeof(DragonProfileScreen) },
+        };
+
+        static readonly Dictionary<string, Type> Panels = new Dictionary<string, Type>
+        {
+            { "todo", typeof(TodoPanel) },
+        };
+
+        static readonly Dictionary<string, Func<GameContext, DialogSpec>> Dialogs = new Dictionary<string, Func<GameContext, DialogSpec>>
+        {
+            { "resource_ledger", ResourceLedger.Spec },
+        };
+
+        readonly RectTransform[] _layers = new RectTransform[6];
+        readonly ScreenStack _stack = new ScreenStack();
+        readonly Dictionary<DeepLink, ViewBase> _screenViews = new Dictionary<DeepLink, ViewBase>();
+        readonly DialogQueue<DialogSpec> _dialogs = new DialogQueue<DialogSpec>();
+        readonly ToastSlots<GameObject> _toasts = new ToastSlots<GameObject>();
+
+        GameContext _ctx;
+        IslandHud _hud;
+        ViewBase _panel;
+        DialogView _dialogView;
+        NetworkBanner _banner;
+        float _tickTimer;
+
+        public RectTransform LayerRoot(Layer l) => _layers[(int)l];
+        public int StackDepth => _stack.Count;
+        public IReadOnlyList<DeepLink> Stack => _stack.Items;
+        public string OpenPanelId => _panel != null ? _panel.Link.ScreenId : null;
+        public DialogSpec CurrentDialog => _dialogs.Current;
+
+        public static UiRoot Create(GameContext ctx)
+        {
+            var go = new GameObject("UiRoot", typeof(RectTransform));
+            go.layer = 5;
+            var canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+            var scaler = go.AddComponent<CanvasScaler>();
+            // Khung tham chiếu 768 × 432 dp (H01): 1 đơn vị UI = 1 dp; ngang khóa, khớp theo chiều cao.
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = Tokens.ReferenceDp;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 1f;
+            scaler.referencePixelsPerUnit = 100;
+            go.AddComponent<GraphicRaycaster>();
+            var root = go.AddComponent<UiRoot>();
+            root._ctx = ctx;
+            ctx.Root = root;
+            UiButton.ShowDisabledReason = reason =>
+            {
+                if (!string.IsNullOrEmpty(reason)) root.Toast(reason, ToastKind.Info);
+            };
+            root.BuildLayers();
+            root.BuildHud();
+            ctx.State.Changed += root.OnStateChanged;
+            Loc.Changed += root.OnLangChanged;
+            return root;
+        }
+
+        void OnDestroy()
+        {
+            if (_ctx != null) _ctx.State.Changed -= OnStateChanged;
+            Loc.Changed -= OnLangChanged;
+        }
+
+        void BuildLayers()
+        {
+            var rt = (RectTransform)transform;
+            for (int i = 0; i < _layers.Length; i++)
+            {
+                var layer = Ui.Node("Layer" + i + "_" + (Layer)i, rt);
+                Ui.Stretch(layer);
+                _layers[i] = layer;
+            }
+            SceneBackdrop.Build(_layers[(int)Layer.Scene], ClosePanel);
+            _banner = NetworkBanner.Create(_layers[(int)Layer.System]);
+        }
+
+        void BuildHud()
+        {
+            var safe = SafeLayer(Layer.Hud, "Safe");
+            _hud = safe.gameObject.AddComponent<IslandHud>();
+            _hud.Init(_ctx, DeepLink.Parse("island"));
+        }
+
+        /// <summary>Vùng an toàn bên trong một lớp: nút và chữ nằm trong, nền vẫn tràn viền.</summary>
+        public RectTransform SafeLayer(Layer layer, string name)
+        {
+            var safe = Ui.Node(name, _layers[(int)layer]);
+            Ui.Stretch(safe);
+            safe.gameObject.AddComponent<SafeAreaFitter>();
+            return safe;
+        }
+
+        // ── Điều hướng ─────────────────────────────────────────────────────────────
+
+        public void Open(string link) => Open(DeepLink.Parse(link));
+
+        public void Open(DeepLink link)
+        {
+            if (Dialogs.TryGetValue(link.ScreenId, out var dialog))
+            {
+                ShowDialog(dialog(_ctx));
+                return;
+            }
+            if (Panels.TryGetValue(link.ScreenId, out var panelType))
+            {
+                OpenPanel(link, panelType);
+                return;
+            }
+            if (!Screens.TryGetValue(link.ScreenId, out var screenType))
+            {
+                // H01 §6 luật 1: đích chưa có/tắt → giữ màn hiện tại + toast lý do, không mở màn trống.
+                Toast(Loc.Format("ui.toast.not_built", ("screen", link.ScreenId)), ToastKind.Info);
+                return;
+            }
+            ClosePanel(); // H01 §6 luật 3: mở màn L3 từ đảo thì đóng panel L2.
+            var change = _stack.Open(link);
+            foreach (var removed in change.Removed) DestroyScreen(removed);
+            CreateScreen(change.Top, screenType);
+            ShowOnlyTopScreen();
+        }
+
+        void CreateScreen(DeepLink link, Type type)
+        {
+            var host = Ui.Node("Screen_" + link.ScreenId, _layers[(int)Layer.Screen]);
+            Ui.Stretch(host);
+            var view = (ViewBase)host.gameObject.AddComponent(type);
+            _screenViews[link] = view;
+            view.Init(_ctx, link);
+        }
+
+        void DestroyScreen(DeepLink link)
+        {
+            if (_screenViews.TryGetValue(link, out var v) && v != null) Destroy(v.gameObject);
+            _screenViews.Remove(link);
+        }
+
+        void ShowOnlyTopScreen()
+        {
+            foreach (var kv in _screenViews)
+                kv.Value.gameObject.SetActive(kv.Key == _stack.Top);
+            // Camera 3D/HUD phía sau màn toàn phần không cần vẽ (C-06).
+            _layers[(int)Layer.Hud].gameObject.SetActive(_stack.Count == 0);
+        }
+
+        void OpenPanel(DeepLink link, Type type)
+        {
+            if (_stack.Count > 0) return; // Panel L2 chỉ mở từ đảo.
+            ClosePanel();
+            var host = SafeLayer(Layer.Panel, "Panel_" + link.ScreenId);
+            _panel = (ViewBase)host.gameObject.AddComponent(type);
+            _panel.Init(_ctx, link);
+        }
+
+        public void ClosePanel()
+        {
+            if (_panel == null) return;
+            Destroy(_panel.gameObject);
+            _panel = null;
+        }
+
+        /// <summary>Back hệ thống theo H01 §1: L5 không làm gì; L4 đóng hộp; L3 pop; L2 đóng; L1 hỏi thoát.</summary>
+        public void Back()
+        {
+            if (_dialogs.Current != null)
+            {
+                if (_dialogs.Current.Closable) CloseDialog();
+                return;
+            }
+            if (_stack.Count > 0)
+            {
+                var top = _screenViews.TryGetValue(_stack.Top, out var v) ? v : null;
+                if (top != null && top.OnBack()) return;
+                DestroyScreen(_stack.Pop());
+                ShowOnlyTopScreen();
+                return;
+            }
+            if (_panel != null)
+            {
+                ClosePanel();
+                return;
+            }
+            ShowDialog(new DialogSpec
+            {
+                Id = "exit_confirm",
+                Title = Loc.Get("ui.exit.title"),
+                Body = Loc.Get("ui.exit.body"),
+                PrimaryLabel = Loc.Get("ui.btn.quit"),
+                SecondaryLabel = Loc.Get("ui.btn.cancel"),
+                OnPrimary = Application.Quit,
+            });
+        }
+
+        public void CloseAllScreens()
+        {
+            foreach (var l in _stack.Clear()) DestroyScreen(l);
+            ShowOnlyTopScreen();
+        }
+
+        // ── Hộp thoại và toast ────────────────────────────────────────────────────
+
+        public void ShowDialog(DialogSpec spec)
+        {
+            if (_dialogs.Enqueue(spec)) PresentDialog(spec);
+        }
+
+        public void CloseDialog()
+        {
+            if (_dialogView != null) Destroy(_dialogView.gameObject);
+            _dialogView = null;
+            var next = _dialogs.CloseCurrent();
+            if (next != null) PresentDialog(next);
+        }
+
+        void PresentDialog(DialogSpec spec)
+        {
+            _dialogView = DialogView.Create(_layers[(int)Layer.Dialog], spec, this, _ctx);
+        }
+
+        public void Toast(string text, ToastKind kind)
+        {
+            var go = ToastView.Create(_layers[(int)Layer.Dialog], text, kind);
+            var evicted = _toasts.Add(go);
+            if (evicted != null) Destroy(evicted);
+            LayoutToasts();
+            StartCoroutine(ExpireToast(go));
+        }
+
+        IEnumerator ExpireToast(GameObject go)
+        {
+            yield return new WaitForSecondsRealtime(Tokens.ToastIn + Tokens.ToastHold + Tokens.ToastOut);
+            if (go == null) yield break;
+            _toasts.Remove(go);
+            Destroy(go);
+            LayoutToasts();
+        }
+
+        void LayoutToasts()
+        {
+            // Toast mới ở dưới, toast cũ bị đẩy lên (C-17).
+            var visible = _toasts.Visible;
+            for (int i = 0; i < visible.Count; i++)
+            {
+                var rt = (RectTransform)visible[i].transform;
+                int fromNewest = visible.Count - 1 - i;
+                rt.anchoredPosition = new Vector2(0, -Tokens.HudMargin - fromNewest * (rt.sizeDelta.y + Tokens.Space2));
+            }
+        }
+
+        // ── Cập nhật ──────────────────────────────────────────────────────────────
+
+        void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape)) Back(); // Nút Back Android = Escape.
+
+            _tickTimer += Time.unscaledDeltaTime;
+            if (_tickTimer < 1f) return;
+            _tickTimer = 0f;
+            if (_hud != null && _hud.isActiveAndEnabled) _hud.Tick();
+            if (_panel != null) _panel.Tick();
+            if (_stack.Top != null && _screenViews.TryGetValue(_stack.Top, out var top)) top.Tick();
+        }
+
+        void OnStateChanged()
+        {
+            _banner.SetOnline(_ctx.State.Online);
+            if (_hud != null) _hud.Refresh();
+            if (_panel != null) _panel.Refresh();
+            foreach (var v in _screenViews.Values) v.Refresh();
+            if (_dialogView != null) _dialogView.Refresh(_ctx);
+        }
+
+        void OnLangChanged(Lang _) => RebuildAll();
+
+        /// <summary>Dựng lại toàn bộ (đổi ngôn ngữ, phóng chữ, tương phản cao); giữ ngăn xếp màn đang mở.</summary>
+        public void RebuildAll()
+        {
+            var links = new List<DeepLink>(_stack.Items);
+            string panel = OpenPanelId;
+            CloseAllScreens();
+            ClosePanel();
+            while (_dialogs.Current != null) CloseDialog();
+            if (_hud != null) Destroy(_hud.gameObject);
+            BuildHud();
+            if (panel != null) Open(panel);
+            foreach (var l in links) Open(l);
+        }
+
+        /// <summary>Gốc để kiểm tra tràn chữ và tìm UxId.</summary>
+        public Transform ContentRoot => transform;
+    }
+}

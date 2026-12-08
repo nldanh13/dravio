@@ -1,0 +1,39 @@
+using Dravio.Core.Text;
+using Dravio.Domain.ViewModels;
+using Dravio.UI.Kit;
+using Dravio.UI.Navigation;
+
+namespace Dravio.UI.Screens
+{
+    /// <summary>Gắn ActionVM vào UiButton: nhãn, khóa + lý do, chờ; chạm thì điều hướng hoặc gửi lệnh qua CommandBus.</summary>
+    public static class ActionBinder
+    {
+        public static void Apply(UiButton b, ActionVM a)
+        {
+            b.SetLabel(a.LabelText);
+            b.SetEnabled(a.Enabled, a.DisabledReasonText);
+            b.SetPending(a.Pending);
+            UxId.Tag(b.gameObject, a.UxId);
+        }
+
+        public static void Run(GameContext ctx, ActionVM a, System.Action<int> onAccepted = null)
+        {
+            if (a == null) return;
+            if (a.Target != null)
+            {
+                ctx.Root.Open(a.Target);
+                return;
+            }
+            if (a.Endpoint == null) return;
+            ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey ?? a.Endpoint, r =>
+            {
+                if (!r.Accepted) return;
+                if (r.SatietyAfter.Count > 0 && a.TargetId == null)
+                    ctx.Root.Toast(Loc.Format("ui.toast.fed_all", ("n", r.SatietyAfter.Count.ToString())), ToastKind.Success);
+                else if (r.BuildingsCollected > 0)
+                    ctx.Root.Toast(Loc.Get("ui.toast.collected"), ToastKind.Success);
+                onAccepted?.Invoke(r.SatietyAfter.Count);
+            });
+        }
+    }
+}

@@ -1,0 +1,126 @@
+using System.Collections;
+using Dravio.Core;
+using Dravio.Core.Text;
+using Dravio.Domain.Fixtures;
+using Dravio.Domain.State;
+using Dravio.UI.Kit;
+using Dravio.UI.Media;
+using Dravio.UI.Navigation;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
+
+namespace Dravio.Tests
+{
+    /// <summary>
+    /// Ca UI tối thiểu theo H08 §10 trên kho giả: phần tử UX08 tồn tại, khóa có lý do, mất mạng khóa nút ghi,
+    /// ngăn xếp tối đa 2 lớp. Tìm node theo UxId, không theo tên GameObject.
+    /// </summary>
+    public class UiShellTests
+    {
+        GameObject _services;
+        GameObject _eventSystem;
+        UiRoot _root;
+        GameContext _ctx;
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            Loc.SetLang(Lang.Vi);
+            if (Object.FindFirstObjectByType<EventSystem>() == null)
+                _eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            _services = new GameObject("Services");
+            long now = 1_800_000_000;
+            var state = FakeIsland.Create(now);
+            _ctx = new GameContext
+            {
+                State = state,
+                Clock = new FixedClock(now),
+                Rules = P1Rules.Default,
+                Uid = "test-uid",
+            };
+            _ctx.Bus = _services.AddComponent<CommandBus>();
+            _ctx.Bus.FakeLatencySeconds = 0.05f;
+            _ctx.Bus.Init(_ctx, new FakeServer(state, P1Rules.Default));
+            _ctx.Portraits = _services.AddComponent<PortraitService>();
+            _ctx.Portraits.Init(new PngCodec(), System.IO.Path.Combine(Application.temporaryCachePath, "portraits-test"));
+            _root = UiRoot.Create(_ctx);
+            yield return null;
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            Object.Destroy(_root.gameObject);
+            Object.Destroy(_services);
+            if (_eventSystem != null) Object.Destroy(_eventSystem);
+            yield return null;
+        }
+
+        bool Exists(string id) => UxId.Find(_root.transform, id) != null && UxId.Find(_root.transform, id).gameObject.activeInHierarchy;
+
+        [UnityTest]
+        public IEnumerator Hud_shows_ux08_elements_for_hq4()
+        {
+            foreach (var id in new[]
+            {
+                "island.hud.avatar", "island.hud.res.gold", "island.hud.res.food", "island.hud.res.wood",
+                "island.hud.res.stone", "island.hud.res.diamond", "island.side.quest", "island.side.mail",
+                "island.side.bag", "island.side.codex", "island.side.settings", "island.builder.slot[1]",
+                "island.builder.slot[2]", "island.builder.slot[3]", "island.main.todo", "island.main.dragons",
+                "island.main.pve", "island.main.build",
+            })
+                Assert.IsTrue(Exists(id), id);
+            Assert.IsFalse(Exists("island.hud.res.crystal"), "Tinh thể ẩn tới Nhà chính 10");
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator Stack_keeps_at_most_two_screens()
+        {
+            _root.Open("dragon_list");
+            _root.Open("dragon_profile?id=DRG_A2");
+            Assert.AreEqual(2, _root.StackDepth);
+            _root.Open("dragon_profile?id=DRG_A3");
+            Assert.AreEqual(2, _root.StackDepth, "mở lại cùng màn thì pop về, không đẩy bản sao");
+            _root.Back();
+            Assert.AreEqual(1, _root.StackDepth);
+            _root.Back();
+            Assert.AreEqual(0, _root.StackDepth);
+            yield return null;
+            Assert.IsTrue(Exists("island.main.todo"), "về đảo thì HUD hiện lại");
+        }
+
+        [UnityTest]
+        public IEnumerator Feed_waits_for_receipt_and_offline_locks_write()
+        {
+            _root.Open("dragon_profile?id=DRG_A2");
+            yield return null;
+            var feed = UxId.Find(_root.transform, "dprof.ov.feed").GetComponent<UiButton>();
+            long food = _ctx.State.Balance("food");
+            feed.SimulateClick();
+            Assert.AreEqual(food, _ctx.State.Balance("food"), "chưa có biên nhận thì số dư chưa đổi");
+            Assert.IsFalse(feed.Interactable, "đang chờ thì khóa chạm đôi");
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.Less(_ctx.State.Balance("food"), food);
+            Assert.AreEqual(100, _ctx.State.Dragon("DRG_A2").Satiety);
+
+            _ctx.State.Online = false;
+            _ctx.State.NotifyChanged();
+            yield return null;
+            Assert.AreEqual("Chờ mạng", feed.Label.text);
+        }
+
+        [UnityTest]
+        public IEnumerator Todo_panel_closes_when_full_screen_opens()
+        {
+            _root.Open("todo");
+            yield return null;
+            Assert.AreEqual("todo", _root.OpenPanelId);
+            Assert.IsTrue(Exists("todo.row.feed"));
+            _root.Open("dragon_list");
+            Assert.IsNull(_root.OpenPanelId);
+        }
+    }
+}

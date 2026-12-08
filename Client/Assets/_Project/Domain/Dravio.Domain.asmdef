@@ -1,0 +1,14 @@
+{
+    "name": "Dravio.Domain",
+    "rootNamespace": "Dravio.Domain",
+    "references": ["Dravio.Core"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
