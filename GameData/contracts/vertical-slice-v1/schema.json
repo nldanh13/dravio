@@ -1,0 +1,5194 @@
+{
+  "id": "VERTICAL_SLICE_WIRE_V1",
+  "status": "integration_contract_for_local_review",
+  "production_allowed": false,
+  "endpoints": {
+    "session.bootstrap": {
+      "operation": "query",
+      "request": {
+        "type": "object",
+        "properties": {
+          "protocol_version": {
+            "enum": [
+              1
+            ]
+          },
+          "app_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "protocol_version",
+          "app_version"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "ready"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "session_epoch": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "snapshot": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "as_of": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "tutorial_completed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "minItems": 0,
+                    "maxItems": 11,
+                    "uniqueItems": true
+                  },
+                  "hq_level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 25
+                  },
+                  "wallet": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "resource_id": {
+                          "enum": [
+                            "gold",
+                            "food",
+                            "wood",
+                            "stone",
+                            "crystal",
+                            "diamond"
+                          ]
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "reserved": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "resource_id",
+                        "amount",
+                        "reserved"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 6,
+                    "maxItems": 6
+                  },
+                  "buildings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "building_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "def_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "level": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "x": {
+                          "type": "integer",
+                          "minimum": -32,
+                          "maximum": 31
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": -32,
+                          "maximum": 31
+                        },
+                        "rotation": {
+                          "enum": [
+                            0,
+                            90,
+                            180,
+                            270
+                          ]
+                        },
+                        "buffer_amount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "buffer_resource": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "gold",
+                                "food",
+                                "wood",
+                                "stone",
+                                "crystal",
+                                "diamond"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "building_id",
+                        "def_id",
+                        "level",
+                        "x",
+                        "y",
+                        "rotation",
+                        "buffer_amount",
+                        "buffer_resource"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 100
+                  },
+                  "active_dragons": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dragon_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "species_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "level": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "age": {
+                          "enum": [
+                            "baby",
+                            "juvenile",
+                            "adult"
+                          ]
+                        },
+                        "satiety_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "energy_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "health_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "activity": {
+                          "enum": [
+                            "idle",
+                            "assigned",
+                            "breeding",
+                            "evolving",
+                            "battle_reserved",
+                            "away_mission"
+                          ]
+                        },
+                        "equipped_skill_ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "minItems": 0,
+                          "maxItems": 5,
+                          "uniqueItems": true
+                        }
+                      },
+                      "required": [
+                        "dragon_id",
+                        "species_id",
+                        "level",
+                        "age",
+                        "satiety_milli",
+                        "energy_milli",
+                        "health_milli",
+                        "activity",
+                        "equipped_skill_ids"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 40
+                  },
+                  "owned_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "preserved_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "eggs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "egg_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "species_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      "required": [
+                        "egg_id",
+                        "species_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 26
+                  },
+                  "jobs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "job_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "kind": {
+                          "enum": [
+                            "build",
+                            "hatch",
+                            "breed",
+                            "evolution"
+                          ]
+                        },
+                        "state": {
+                          "enum": [
+                            "queued",
+                            "started",
+                            "ready"
+                          ]
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "end_at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "job_id",
+                        "kind",
+                        "state",
+                        "target_id",
+                        "end_at"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 64
+                  },
+                  "quests": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "quest_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "period_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "progress": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "claimable": {
+                          "type": "boolean"
+                        },
+                        "claimed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "quest_id",
+                        "period_id",
+                        "progress",
+                        "claimable",
+                        "claimed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 200
+                  }
+                },
+                "required": [
+                  "revision",
+                  "as_of",
+                  "tutorial_completed",
+                  "hq_level",
+                  "wallet",
+                  "buildings",
+                  "active_dragons",
+                  "owned_count",
+                  "preserved_count",
+                  "eggs",
+                  "jobs",
+                  "quests"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "session_epoch",
+              "config_version",
+              "revision",
+              "snapshot"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "syncing"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "session_epoch": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "snapshot": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "as_of": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "tutorial_completed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "minItems": 0,
+                    "maxItems": 11,
+                    "uniqueItems": true
+                  },
+                  "hq_level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 25
+                  },
+                  "wallet": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "resource_id": {
+                          "enum": [
+                            "gold",
+                            "food",
+                            "wood",
+                            "stone",
+                            "crystal",
+                            "diamond"
+                          ]
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "reserved": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "resource_id",
+                        "amount",
+                        "reserved"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 6,
+                    "maxItems": 6
+                  },
+                  "buildings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "building_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "def_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "level": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "x": {
+                          "type": "integer",
+                          "minimum": -32,
+                          "maximum": 31
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": -32,
+                          "maximum": 31
+                        },
+                        "rotation": {
+                          "enum": [
+                            0,
+                            90,
+                            180,
+                            270
+                          ]
+                        },
+                        "buffer_amount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "buffer_resource": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "gold",
+                                "food",
+                                "wood",
+                                "stone",
+                                "crystal",
+                                "diamond"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "building_id",
+                        "def_id",
+                        "level",
+                        "x",
+                        "y",
+                        "rotation",
+                        "buffer_amount",
+                        "buffer_resource"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 100
+                  },
+                  "active_dragons": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dragon_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "species_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "level": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "age": {
+                          "enum": [
+                            "baby",
+                            "juvenile",
+                            "adult"
+                          ]
+                        },
+                        "satiety_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "energy_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "health_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "activity": {
+                          "enum": [
+                            "idle",
+                            "assigned",
+                            "breeding",
+                            "evolving",
+                            "battle_reserved",
+                            "away_mission"
+                          ]
+                        },
+                        "equipped_skill_ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "minItems": 0,
+                          "maxItems": 5,
+                          "uniqueItems": true
+                        }
+                      },
+                      "required": [
+                        "dragon_id",
+                        "species_id",
+                        "level",
+                        "age",
+                        "satiety_milli",
+                        "energy_milli",
+                        "health_milli",
+                        "activity",
+                        "equipped_skill_ids"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 40
+                  },
+                  "owned_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "preserved_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "eggs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "egg_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "species_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      "required": [
+                        "egg_id",
+                        "species_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 26
+                  },
+                  "jobs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "job_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "kind": {
+                          "enum": [
+                            "build",
+                            "hatch",
+                            "breed",
+                            "evolution"
+                          ]
+                        },
+                        "state": {
+                          "enum": [
+                            "queued",
+                            "started",
+                            "ready"
+                          ]
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "end_at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "job_id",
+                        "kind",
+                        "state",
+                        "target_id",
+                        "end_at"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 64
+                  },
+                  "quests": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "quest_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "period_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "progress": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "claimable": {
+                          "type": "boolean"
+                        },
+                        "claimed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "quest_id",
+                        "period_id",
+                        "progress",
+                        "claimable",
+                        "claimed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 200
+                  }
+                },
+                "required": [
+                  "revision",
+                  "as_of",
+                  "tutorial_completed",
+                  "hq_level",
+                  "wallet",
+                  "buildings",
+                  "active_dragons",
+                  "owned_count",
+                  "preserved_count",
+                  "eggs",
+                  "jobs",
+                  "quests"
+                ],
+                "additionalProperties": false
+              },
+              "retry_after_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "session_epoch",
+              "config_version",
+              "revision",
+              "snapshot",
+              "retry_after_ms"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "takeover_required"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "expected_previous_epoch": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "expected_previous_epoch"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "error_code": {
+                "enum": [
+                  "SESSION_REPLACED",
+                  "VERSION_MISMATCH",
+                  "REGION_LOCKED",
+                  "FEATURE_LOCKED",
+                  "REQUEST_CONFLICT",
+                  "BUSY"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "session.takeover": {
+      "operation": "mutation",
+      "request": {
+        "type": "object",
+        "properties": {
+          "protocol_version": {
+            "enum": [
+              1
+            ]
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "expected_previous_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "confirm": {
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "protocol_version",
+          "request_id",
+          "expected_previous_epoch",
+          "confirm"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "session_epoch": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "status",
+              "request_id",
+              "server_time",
+              "session_epoch",
+              "config_version",
+              "revision"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "error_code": {
+                "enum": [
+                  "SESSION_REPLACED",
+                  "VERSION_MISMATCH",
+                  "REGION_LOCKED",
+                  "FEATURE_LOCKED",
+                  "REQUEST_CONFLICT",
+                  "BUSY"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "request_id",
+              "server_time",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "session.delta": {
+      "operation": "query",
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "since_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "since_revision"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "delta"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "session_epoch": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "from_revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "hq_level": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 25
+                    },
+                    "tutorial_completed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "minItems": 0,
+                      "maxItems": 11,
+                      "uniqueItems": true
+                    },
+                    "wallet": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "resource_id": {
+                            "enum": [
+                              "gold",
+                              "food",
+                              "wood",
+                              "stone",
+                              "crystal",
+                              "diamond"
+                            ]
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "reserved": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "resource_id",
+                          "amount",
+                          "reserved"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 6,
+                      "maxItems": 6
+                    },
+                    "owned_count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "preserved_count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "buildings_upsert": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "building_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "def_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "level": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "x": {
+                            "type": "integer",
+                            "minimum": -32,
+                            "maximum": 31
+                          },
+                          "y": {
+                            "type": "integer",
+                            "minimum": -32,
+                            "maximum": 31
+                          },
+                          "rotation": {
+                            "enum": [
+                              0,
+                              90,
+                              180,
+                              270
+                            ]
+                          },
+                          "buffer_amount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "buffer_resource": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "gold",
+                                  "food",
+                                  "wood",
+                                  "stone",
+                                  "crystal",
+                                  "diamond"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "building_id",
+                          "def_id",
+                          "level",
+                          "x",
+                          "y",
+                          "rotation",
+                          "buffer_amount",
+                          "buffer_resource"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 0,
+                      "maxItems": 100
+                    },
+                    "buildings_removed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "minItems": 0,
+                      "maxItems": 100,
+                      "uniqueItems": true
+                    },
+                    "dragons_upsert": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dragon_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "species_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "level": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "age": {
+                            "enum": [
+                              "baby",
+                              "juvenile",
+                              "adult"
+                            ]
+                          },
+                          "satiety_milli": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100000
+                          },
+                          "energy_milli": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100000
+                          },
+                          "health_milli": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100000
+                          },
+                          "activity": {
+                            "enum": [
+                              "idle",
+                              "assigned",
+                              "breeding",
+                              "evolving",
+                              "battle_reserved",
+                              "away_mission"
+                            ]
+                          },
+                          "equipped_skill_ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "minItems": 0,
+                            "maxItems": 5,
+                            "uniqueItems": true
+                          }
+                        },
+                        "required": [
+                          "dragon_id",
+                          "species_id",
+                          "level",
+                          "age",
+                          "satiety_milli",
+                          "energy_milli",
+                          "health_milli",
+                          "activity",
+                          "equipped_skill_ids"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 0,
+                      "maxItems": 40
+                    },
+                    "dragons_removed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "minItems": 0,
+                      "maxItems": 40,
+                      "uniqueItems": true
+                    },
+                    "eggs_upsert": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "egg_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "species_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "egg_id",
+                          "species_id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 0,
+                      "maxItems": 26
+                    },
+                    "eggs_removed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "minItems": 0,
+                      "maxItems": 26,
+                      "uniqueItems": true
+                    },
+                    "jobs_upsert": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "job_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "kind": {
+                            "enum": [
+                              "build",
+                              "hatch",
+                              "breed",
+                              "evolution"
+                            ]
+                          },
+                          "state": {
+                            "enum": [
+                              "queued",
+                              "started",
+                              "ready"
+                            ]
+                          },
+                          "target_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "end_at": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "job_id",
+                          "kind",
+                          "state",
+                          "target_id",
+                          "end_at"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 0,
+                      "maxItems": 64
+                    },
+                    "jobs_removed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "minItems": 0,
+                      "maxItems": 64,
+                      "uniqueItems": true
+                    },
+                    "quests_upsert": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "quest_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "period_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "progress": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "claimable": {
+                            "type": "boolean"
+                          },
+                          "claimed": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "quest_id",
+                          "period_id",
+                          "progress",
+                          "claimable",
+                          "claimed"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 0,
+                      "maxItems": 200
+                    },
+                    "quests_removed": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "quest_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "period_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "quest_id",
+                          "period_id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 0,
+                      "maxItems": 200,
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "revision",
+                    "as_of",
+                    "hq_level",
+                    "tutorial_completed",
+                    "wallet",
+                    "owned_count",
+                    "preserved_count",
+                    "buildings_upsert",
+                    "buildings_removed",
+                    "dragons_upsert",
+                    "dragons_removed",
+                    "eggs_upsert",
+                    "eggs_removed",
+                    "jobs_upsert",
+                    "jobs_removed",
+                    "quests_upsert",
+                    "quests_removed"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 1000
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "session_epoch",
+              "config_version",
+              "revision",
+              "from_revision",
+              "changes"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "ready"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "session_epoch": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "snapshot": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "as_of": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "tutorial_completed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "minItems": 0,
+                    "maxItems": 11,
+                    "uniqueItems": true
+                  },
+                  "hq_level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 25
+                  },
+                  "wallet": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "resource_id": {
+                          "enum": [
+                            "gold",
+                            "food",
+                            "wood",
+                            "stone",
+                            "crystal",
+                            "diamond"
+                          ]
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "reserved": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "resource_id",
+                        "amount",
+                        "reserved"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 6,
+                    "maxItems": 6
+                  },
+                  "buildings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "building_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "def_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "level": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "x": {
+                          "type": "integer",
+                          "minimum": -32,
+                          "maximum": 31
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": -32,
+                          "maximum": 31
+                        },
+                        "rotation": {
+                          "enum": [
+                            0,
+                            90,
+                            180,
+                            270
+                          ]
+                        },
+                        "buffer_amount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "buffer_resource": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "gold",
+                                "food",
+                                "wood",
+                                "stone",
+                                "crystal",
+                                "diamond"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "building_id",
+                        "def_id",
+                        "level",
+                        "x",
+                        "y",
+                        "rotation",
+                        "buffer_amount",
+                        "buffer_resource"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 100
+                  },
+                  "active_dragons": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dragon_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "species_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "level": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "age": {
+                          "enum": [
+                            "baby",
+                            "juvenile",
+                            "adult"
+                          ]
+                        },
+                        "satiety_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "energy_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "health_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "activity": {
+                          "enum": [
+                            "idle",
+                            "assigned",
+                            "breeding",
+                            "evolving",
+                            "battle_reserved",
+                            "away_mission"
+                          ]
+                        },
+                        "equipped_skill_ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "minItems": 0,
+                          "maxItems": 5,
+                          "uniqueItems": true
+                        }
+                      },
+                      "required": [
+                        "dragon_id",
+                        "species_id",
+                        "level",
+                        "age",
+                        "satiety_milli",
+                        "energy_milli",
+                        "health_milli",
+                        "activity",
+                        "equipped_skill_ids"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 40
+                  },
+                  "owned_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "preserved_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "eggs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "egg_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "species_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      "required": [
+                        "egg_id",
+                        "species_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 26
+                  },
+                  "jobs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "job_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "kind": {
+                          "enum": [
+                            "build",
+                            "hatch",
+                            "breed",
+                            "evolution"
+                          ]
+                        },
+                        "state": {
+                          "enum": [
+                            "queued",
+                            "started",
+                            "ready"
+                          ]
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "end_at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "job_id",
+                        "kind",
+                        "state",
+                        "target_id",
+                        "end_at"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 64
+                  },
+                  "quests": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "quest_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "period_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "progress": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "claimable": {
+                          "type": "boolean"
+                        },
+                        "claimed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "quest_id",
+                        "period_id",
+                        "progress",
+                        "claimable",
+                        "claimed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 200
+                  }
+                },
+                "required": [
+                  "revision",
+                  "as_of",
+                  "tutorial_completed",
+                  "hq_level",
+                  "wallet",
+                  "buildings",
+                  "active_dragons",
+                  "owned_count",
+                  "preserved_count",
+                  "eggs",
+                  "jobs",
+                  "quests"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "session_epoch",
+              "config_version",
+              "revision",
+              "snapshot"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "syncing"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "session_epoch": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "snapshot": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "as_of": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "tutorial_completed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "minItems": 0,
+                    "maxItems": 11,
+                    "uniqueItems": true
+                  },
+                  "hq_level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 25
+                  },
+                  "wallet": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "resource_id": {
+                          "enum": [
+                            "gold",
+                            "food",
+                            "wood",
+                            "stone",
+                            "crystal",
+                            "diamond"
+                          ]
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "reserved": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "resource_id",
+                        "amount",
+                        "reserved"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 6,
+                    "maxItems": 6
+                  },
+                  "buildings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "building_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "def_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "level": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "x": {
+                          "type": "integer",
+                          "minimum": -32,
+                          "maximum": 31
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": -32,
+                          "maximum": 31
+                        },
+                        "rotation": {
+                          "enum": [
+                            0,
+                            90,
+                            180,
+                            270
+                          ]
+                        },
+                        "buffer_amount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "buffer_resource": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "gold",
+                                "food",
+                                "wood",
+                                "stone",
+                                "crystal",
+                                "diamond"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "building_id",
+                        "def_id",
+                        "level",
+                        "x",
+                        "y",
+                        "rotation",
+                        "buffer_amount",
+                        "buffer_resource"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 100
+                  },
+                  "active_dragons": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dragon_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "species_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "level": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "age": {
+                          "enum": [
+                            "baby",
+                            "juvenile",
+                            "adult"
+                          ]
+                        },
+                        "satiety_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "energy_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "health_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "activity": {
+                          "enum": [
+                            "idle",
+                            "assigned",
+                            "breeding",
+                            "evolving",
+                            "battle_reserved",
+                            "away_mission"
+                          ]
+                        },
+                        "equipped_skill_ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "minItems": 0,
+                          "maxItems": 5,
+                          "uniqueItems": true
+                        }
+                      },
+                      "required": [
+                        "dragon_id",
+                        "species_id",
+                        "level",
+                        "age",
+                        "satiety_milli",
+                        "energy_milli",
+                        "health_milli",
+                        "activity",
+                        "equipped_skill_ids"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 40
+                  },
+                  "owned_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "preserved_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "eggs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "egg_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "species_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      "required": [
+                        "egg_id",
+                        "species_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 26
+                  },
+                  "jobs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "job_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "kind": {
+                          "enum": [
+                            "build",
+                            "hatch",
+                            "breed",
+                            "evolution"
+                          ]
+                        },
+                        "state": {
+                          "enum": [
+                            "queued",
+                            "started",
+                            "ready"
+                          ]
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "end_at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "job_id",
+                        "kind",
+                        "state",
+                        "target_id",
+                        "end_at"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 64
+                  },
+                  "quests": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "quest_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "period_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "progress": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "claimable": {
+                          "type": "boolean"
+                        },
+                        "claimed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "quest_id",
+                        "period_id",
+                        "progress",
+                        "claimable",
+                        "claimed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 200
+                  }
+                },
+                "required": [
+                  "revision",
+                  "as_of",
+                  "tutorial_completed",
+                  "hq_level",
+                  "wallet",
+                  "buildings",
+                  "active_dragons",
+                  "owned_count",
+                  "preserved_count",
+                  "eggs",
+                  "jobs",
+                  "quests"
+                ],
+                "additionalProperties": false
+              },
+              "retry_after_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "session_epoch",
+              "config_version",
+              "revision",
+              "snapshot",
+              "retry_after_ms"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "error_code": {
+                "enum": [
+                  "SESSION_REPLACED",
+                  "VERSION_MISMATCH",
+                  "REGION_LOCKED",
+                  "FEATURE_LOCKED",
+                  "REQUEST_CONFLICT",
+                  "BUSY"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "dragon.feed": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "dragon_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "food_qty": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "dragon_id",
+              "food_qty"
+            ],
+            "additionalProperties": false
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "dragon_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "consumed_food": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "satiety_before_milli": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "satiety_after_milli": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "xp_granted": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "dragon_id",
+                  "consumed_food",
+                  "satiety_before_milli",
+                  "satiety_after_milli",
+                  "xp_granted"
+                ],
+                "additionalProperties": false
+              },
+              "ledger_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "result",
+              "ledger_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "NOT_OWNED",
+                  "DRAGON_BUSY",
+                  "INVALID_QUANTITY",
+                  "INSUFFICIENT_FOOD",
+                  "SESSION_REPLACED",
+                  "REQUEST_CONFLICT",
+                  "DRAGON_PRESERVED",
+                  "VERSION_MISMATCH",
+                  "FEATURE_LOCKED"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ui_action_id": "UI_dragon_profile_feed",
+      "operation": "mutation",
+      "error_codes": [
+        "NOT_OWNED",
+        "DRAGON_BUSY",
+        "INVALID_QUANTITY",
+        "INSUFFICIENT_FOOD",
+        "SESSION_REPLACED",
+        "REQUEST_CONFLICT",
+        "DRAGON_PRESERVED",
+        "VERSION_MISMATCH",
+        "FEATURE_LOCKED"
+      ]
+    },
+    "dragon.feed_all": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "target_hunger": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "maximum_food": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "target_hunger",
+              "maximum_food"
+            ],
+            "additionalProperties": false
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload",
+          "request_id",
+          "expected_revision"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "consumed_food": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "entries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dragon_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "consumed_food": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "satiety_before_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "satiety_after_milli": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "xp_granted": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "dragon_id",
+                        "consumed_food",
+                        "satiety_before_milli",
+                        "satiety_after_milli",
+                        "xp_granted"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 40
+                  },
+                  "skipped_dragon_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "minItems": 0,
+                    "maxItems": 40,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "consumed_food",
+                  "entries",
+                  "skipped_dragon_ids"
+                ],
+                "additionalProperties": false
+              },
+              "ledger_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "result",
+              "ledger_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "INVALID_QUANTITY",
+                  "INSUFFICIENT_FOOD",
+                  "SESSION_REPLACED",
+                  "REQUEST_CONFLICT",
+                  "VERSION_MISMATCH",
+                  "FEATURE_LOCKED",
+                  "NOT_OWNED"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ui_action_id": "UI_island_feed_all",
+      "operation": "mutation",
+      "error_codes": [
+        "INVALID_QUANTITY",
+        "INSUFFICIENT_FOOD",
+        "SESSION_REPLACED",
+        "REQUEST_CONFLICT",
+        "VERSION_MISMATCH",
+        "FEATURE_LOCKED",
+        "NOT_OWNED"
+      ]
+    },
+    "building.collect": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "building_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "building_id"
+            ],
+            "additionalProperties": false
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "entries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "building_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "resource_id": {
+                          "enum": [
+                            "gold",
+                            "food",
+                            "wood",
+                            "stone",
+                            "crystal",
+                            "diamond"
+                          ]
+                        },
+                        "collected": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "building_id",
+                        "resource_id",
+                        "collected"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0
+                  },
+                  "wallet_delta": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "resource_id": {
+                          "enum": [
+                            "gold",
+                            "food",
+                            "wood",
+                            "stone",
+                            "crystal",
+                            "diamond"
+                          ]
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "resource_id",
+                        "amount"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0
+                  }
+                },
+                "required": [
+                  "entries",
+                  "wallet_delta"
+                ],
+                "additionalProperties": false
+              },
+              "ledger_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "result",
+              "ledger_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "NOT_PRODUCER",
+                  "SESSION_REPLACED",
+                  "REQUEST_CONFLICT",
+                  "VERSION_MISMATCH",
+                  "FEATURE_LOCKED",
+                  "NOT_OWNED"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ui_action_id": "UI_building_collect",
+      "operation": "mutation",
+      "error_codes": [
+        "NOT_PRODUCER",
+        "SESSION_REPLACED",
+        "REQUEST_CONFLICT",
+        "VERSION_MISMATCH",
+        "FEATURE_LOCKED",
+        "NOT_OWNED"
+      ]
+    },
+    "building.collect_all": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload",
+          "request_id",
+          "expected_revision"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "entries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "building_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "resource_id": {
+                          "enum": [
+                            "gold",
+                            "food",
+                            "wood",
+                            "stone",
+                            "crystal",
+                            "diamond"
+                          ]
+                        },
+                        "collected": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "building_id",
+                        "resource_id",
+                        "collected"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0
+                  },
+                  "wallet_delta": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "resource_id": {
+                          "enum": [
+                            "gold",
+                            "food",
+                            "wood",
+                            "stone",
+                            "crystal",
+                            "diamond"
+                          ]
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "resource_id",
+                        "amount"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0
+                  }
+                },
+                "required": [
+                  "entries",
+                  "wallet_delta"
+                ],
+                "additionalProperties": false
+              },
+              "ledger_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "result",
+              "ledger_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "SESSION_REPLACED",
+                  "REQUEST_CONFLICT",
+                  "VERSION_MISMATCH",
+                  "FEATURE_LOCKED",
+                  "NOT_OWNED"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ui_action_id": "UI_island_harvest_all",
+      "operation": "mutation",
+      "error_codes": [
+        "SESSION_REPLACED",
+        "REQUEST_CONFLICT",
+        "VERSION_MISMATCH",
+        "FEATURE_LOCKED",
+        "NOT_OWNED"
+      ]
+    },
+    "building.create": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "def_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "x": {
+                "type": "integer",
+                "minimum": -32,
+                "maximum": 31
+              },
+              "y": {
+                "type": "integer",
+                "minimum": -32,
+                "maximum": 31
+              },
+              "rotation": {
+                "enum": [
+                  0,
+                  90,
+                  180,
+                  270
+                ]
+              }
+            },
+            "required": [
+              "def_id",
+              "x",
+              "y",
+              "rotation"
+            ],
+            "additionalProperties": false
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "building_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "job": {
+                    "type": "object",
+                    "properties": {
+                      "job_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "ready_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "config_version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "job_id",
+                      "ready_at",
+                      "config_version"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "building_id",
+                  "job"
+                ],
+                "additionalProperties": false
+              },
+              "ledger_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "result",
+              "ledger_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "FEATURE_LOCKED",
+                  "HQ_LOCKED",
+                  "CELL_OCCUPIED",
+                  "NO_BUILDER",
+                  "INSUFFICIENT",
+                  "SESSION_REPLACED",
+                  "REQUEST_CONFLICT",
+                  "VERSION_MISMATCH",
+                  "NOT_OWNED"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ui_action_id": "UI_building_build",
+      "operation": "mutation",
+      "error_codes": [
+        "FEATURE_LOCKED",
+        "HQ_LOCKED",
+        "CELL_OCCUPIED",
+        "NO_BUILDER",
+        "INSUFFICIENT",
+        "SESSION_REPLACED",
+        "REQUEST_CONFLICT",
+        "VERSION_MISMATCH",
+        "NOT_OWNED"
+      ]
+    },
+    "building.upgrade": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "building_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "target_level": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 25
+              },
+              "target_step": {
+                "enum": [
+                  1
+                ]
+              }
+            },
+            "required": [
+              "building_id",
+              "target_level",
+              "target_step"
+            ],
+            "additionalProperties": false
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "building_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "target_level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 25
+                  },
+                  "target_step": {
+                    "enum": [
+                      1
+                    ]
+                  },
+                  "job": {
+                    "type": "object",
+                    "properties": {
+                      "job_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "ready_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "config_version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "job_id",
+                      "ready_at",
+                      "config_version"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "building_id",
+                  "target_level",
+                  "target_step",
+                  "job"
+                ],
+                "additionalProperties": false
+              },
+              "ledger_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "result",
+              "ledger_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "NOT_OWNED",
+                  "LEVEL_INVALID",
+                  "HQ_LOCKED",
+                  "NO_BUILDER",
+                  "INSUFFICIENT",
+                  "SESSION_REPLACED",
+                  "REQUEST_CONFLICT",
+                  "VERSION_MISMATCH",
+                  "FEATURE_LOCKED"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ui_action_id": "UI_building_upgrade",
+      "operation": "mutation",
+      "error_codes": [
+        "NOT_OWNED",
+        "LEVEL_INVALID",
+        "HQ_LOCKED",
+        "NO_BUILDER",
+        "INSUFFICIENT",
+        "SESSION_REPLACED",
+        "REQUEST_CONFLICT",
+        "VERSION_MISMATCH",
+        "FEATURE_LOCKED"
+      ]
+    },
+    "egg.hatch_preview": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "egg_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "egg_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "ok"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "preview_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "eligible": {
+                    "type": "boolean"
+                  },
+                  "cost": {
+                    "type": "object",
+                    "properties": {
+                      "resources": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "resource_id": {
+                              "enum": [
+                                "gold",
+                                "food",
+                                "wood",
+                                "stone",
+                                "crystal",
+                                "diamond"
+                              ]
+                            },
+                            "amount": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "resource_id",
+                            "amount"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 0
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "item_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "quantity": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "item_id",
+                            "quantity"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 0
+                      }
+                    },
+                    "required": [
+                      "resources",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requirements": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "minItems": 0
+                  },
+                  "duration_seconds": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "counts": {
+                    "type": "object",
+                    "properties": {
+                      "active": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "owned": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "pending_hatch": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "active_cap": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "owned_cap": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "active",
+                      "owned",
+                      "pending_hatch",
+                      "active_cap",
+                      "owned_cap"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "slot_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "minItems": 0,
+                    "maxItems": 3,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "preview_id",
+                  "expires_at",
+                  "eligible",
+                  "cost",
+                  "requirements",
+                  "duration_seconds",
+                  "counts",
+                  "slot_ids"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "revision",
+              "result"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "error_code": {
+                "enum": [
+                  "SESSION_REPLACED",
+                  "VERSION_MISMATCH",
+                  "FEATURE_LOCKED",
+                  "NOT_OWNED"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "server_time",
+              "revision",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ui_action_id": "UI_hatch_preview",
+      "operation": "preview",
+      "error_codes": [
+        "SESSION_REPLACED",
+        "VERSION_MISMATCH",
+        "FEATURE_LOCKED",
+        "NOT_OWNED"
+      ]
+    },
+    "egg.hatch_start": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "egg_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "slot_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "preview_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "egg_id",
+              "slot_id",
+              "preview_id"
+            ],
+            "additionalProperties": false
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "job": {
+                    "type": "object",
+                    "properties": {
+                      "job_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "ready_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "config_version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "job_id",
+                      "ready_at",
+                      "config_version"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "reserved_owned_slot": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "job",
+                  "reserved_owned_slot"
+                ],
+                "additionalProperties": false
+              },
+              "ledger_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "result",
+              "ledger_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "NOT_OWNED",
+                  "HATCH_SLOT_FULL",
+                  "DRAGON_CAP_FULL",
+                  "PREVIEW_EXPIRED",
+                  "SESSION_REPLACED",
+                  "REQUEST_CONFLICT",
+                  "VERSION_MISMATCH",
+                  "FEATURE_LOCKED"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ui_action_id": "UI_hatch_start",
+      "operation": "mutation",
+      "error_codes": [
+        "NOT_OWNED",
+        "HATCH_SLOT_FULL",
+        "DRAGON_CAP_FULL",
+        "PREVIEW_EXPIRED",
+        "SESSION_REPLACED",
+        "REQUEST_CONFLICT",
+        "VERSION_MISMATCH",
+        "FEATURE_LOCKED"
+      ]
+    },
+    "egg.hatch_claim": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "job_id"
+            ],
+            "additionalProperties": false
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "dragon_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "species_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "destination": {
+                    "enum": [
+                      "active",
+                      "preserved"
+                    ]
+                  },
+                  "counts": {
+                    "type": "object",
+                    "properties": {
+                      "active": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "owned": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "pending_hatch": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "active_cap": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "owned_cap": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "active",
+                      "owned",
+                      "pending_hatch",
+                      "active_cap",
+                      "owned_cap"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "dragon_id",
+                  "species_id",
+                  "destination",
+                  "counts"
+                ],
+                "additionalProperties": false
+              },
+              "ledger_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "result",
+              "ledger_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "NOT_OWNED",
+                  "NOT_READY",
+                  "ALREADY_CLAIMED",
+                  "SESSION_REPLACED",
+                  "REQUEST_CONFLICT",
+                  "VERSION_MISMATCH",
+                  "FEATURE_LOCKED"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ui_action_id": "UI_hatch_claim",
+      "operation": "mutation",
+      "error_codes": [
+        "NOT_OWNED",
+        "NOT_READY",
+        "ALREADY_CLAIMED",
+        "SESSION_REPLACED",
+        "REQUEST_CONFLICT",
+        "VERSION_MISMATCH",
+        "FEATURE_LOCKED"
+      ]
+    },
+    "quest.claim": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "quest_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "period_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "quest_id",
+              "period_id"
+            ],
+            "additionalProperties": false
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "claim_key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "grants": {
+                    "type": "object",
+                    "properties": {
+                      "resources": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "resource_id": {
+                              "enum": [
+                                "gold",
+                                "food",
+                                "wood",
+                                "stone",
+                                "crystal",
+                                "diamond"
+                              ]
+                            },
+                            "amount": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "resource_id",
+                            "amount"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 0
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "item_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "quantity": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "item_id",
+                            "quantity"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 0
+                      },
+                      "gear_instance_ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "minItems": 0,
+                        "uniqueItems": true
+                      },
+                      "entitlement_ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "minItems": 0,
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "resources",
+                      "items",
+                      "gear_instance_ids",
+                      "entitlement_ids"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "claim_key",
+                  "grants"
+                ],
+                "additionalProperties": false
+              },
+              "ledger_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "result",
+              "ledger_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "NOT_OWNED",
+                  "NOT_READY",
+                  "ALREADY_CLAIMED",
+                  "SESSION_REPLACED",
+                  "REQUEST_CONFLICT",
+                  "VERSION_MISMATCH",
+                  "FEATURE_LOCKED"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ui_action_id": "UI_quest_claim",
+      "operation": "mutation",
+      "error_codes": [
+        "NOT_OWNED",
+        "NOT_READY",
+        "ALREADY_CLAIMED",
+        "SESSION_REPLACED",
+        "REQUEST_CONFLICT",
+        "VERSION_MISMATCH",
+        "FEATURE_LOCKED"
+      ]
+    },
+    "battle.resolve": {
+      "request": {
+        "type": "object",
+        "properties": {
+          "session_epoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "config_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "stage_id": {
+                "enum": [
+                  "PVE_001",
+                  "PVE_002",
+                  "PVE_003",
+                  "PVE_004"
+                ]
+              },
+              "lineup": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "dragon_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "position": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  },
+                  "required": [
+                    "dragon_id",
+                    "position"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "tactics": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "dragon_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "target_priority": {
+                      "enum": [
+                        "nearest",
+                        "lowest_hp",
+                        "strongest",
+                        "protect_ally"
+                      ]
+                    },
+                    "skill_order": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "minItems": 0,
+                      "maxItems": 5,
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "dragon_id",
+                    "target_priority",
+                    "skill_order"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 5
+              }
+            },
+            "required": [
+              "stage_id",
+              "lineup",
+              "tactics"
+            ],
+            "additionalProperties": false
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "session_epoch",
+          "config_version",
+          "payload",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "committed"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "battle_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "outcome": {
+                    "enum": [
+                      "win",
+                      "loss"
+                    ]
+                  },
+                  "summary": {
+                    "type": "object",
+                    "properties": {
+                      "ticks": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1800
+                      },
+                      "reason": {
+                        "enum": [
+                          "objective_complete",
+                          "team_defeated",
+                          "timeout"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ticks",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "replay": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "codec_version": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "bytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65536
+                          },
+                          "ref": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "codec_version",
+                          "bytes",
+                          "ref"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "grants": {
+                    "type": "object",
+                    "properties": {
+                      "resources": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "resource_id": {
+                              "enum": [
+                                "gold",
+                                "food",
+                                "wood",
+                                "stone",
+                                "crystal",
+                                "diamond"
+                              ]
+                            },
+                            "amount": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "resource_id",
+                            "amount"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 0
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "item_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "quantity": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "item_id",
+                            "quantity"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 0
+                      },
+                      "gear_instance_ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "minItems": 0,
+                        "uniqueItems": true
+                      },
+                      "entitlement_ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "minItems": 0,
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "resources",
+                      "items",
+                      "gear_instance_ids",
+                      "entitlement_ids"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "contributions": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "state": {
+                            "enum": [
+                              "available"
+                            ]
+                          },
+                          "rows": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 5,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "dragon_id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                },
+                                "position": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 4
+                                },
+                                "damage_dealt": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "damage_taken": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "healing_done": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "shield_absorbed": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "reactions_triggered": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "dragon_id",
+                                "position",
+                                "damage_dealt",
+                                "damage_taken",
+                                "healing_done",
+                                "shield_absorbed",
+                                "reactions_triggered"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "state",
+                          "rows"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "state": {
+                            "enum": [
+                              "unavailable"
+                            ]
+                          },
+                          "reason": {
+                            "enum": [
+                              "legacy_receipt",
+                              "engine_not_supported"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "state",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "battle_id",
+                  "outcome",
+                  "summary",
+                  "replay",
+                  "grants",
+                  "contributions"
+                ],
+                "additionalProperties": false
+              },
+              "ledger_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "result",
+              "ledger_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "rejected"
+                ]
+              },
+              "error_code": {
+                "enum": [
+                  "FEATURE_LOCKED",
+                  "STAGE_LOCKED",
+                  "LINEUP_INVALID",
+                  "DRAGON_INELIGIBLE",
+                  "TACTICS_INVALID",
+                  "VERSION_MISMATCH",
+                  "SESSION_REPLACED",
+                  "REQUEST_CONFLICT",
+                  "BATTLE_BUSY",
+                  "BATTLE_ABORTED",
+                  "NOT_OWNED"
+                ]
+              },
+              "error_params": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "server_time",
+              "revision",
+              "status",
+              "error_code",
+              "error_params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "status": {
+                "enum": [
+                  "pending"
+                ]
+              },
+              "battle_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "retry_after_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "request_id",
+              "status",
+              "battle_id",
+              "retry_after_ms"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ui_action_id": "UI_pve_resolve",
+      "operation": "mutation",
+      "error_codes": [
+        "FEATURE_LOCKED",
+        "STAGE_LOCKED",
+        "LINEUP_INVALID",
+        "DRAGON_INELIGIBLE",
+        "TACTICS_INVALID",
+        "VERSION_MISMATCH",
+        "SESSION_REPLACED",
+        "REQUEST_CONFLICT",
+        "BATTLE_BUSY",
+        "BATTLE_ABORTED",
+        "NOT_OWNED"
+      ]
+    }
+  }
+}
