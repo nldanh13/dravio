@@ -133,6 +133,8 @@ Người dùng yêu cầu ngày 2026-12-08: các ngày lễ lớn có sự kiệ
 
 ## Phân loại sự kiện
 
+Tên, thời gian, hoạt động, cách tổ chức và phần thưởng của từng sự kiện: [đặc tả chi tiết](LIVEOPS-EVENTS-DETAIL.md).
+
 | Loại | Gồm | Khi nào chạy | Tự động | Trạng thái |
 |---|---|---|---|---|
 | Sự kiện tuần xoay vòng | Kiến Thiết, Sinh Sôi, Thử Thách Họ Rồng, Hội Chợ Mùa | Mỗi tuần UTC | Có | Ứng viên, tắt |
