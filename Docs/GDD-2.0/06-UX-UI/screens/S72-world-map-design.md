@@ -50,43 +50,41 @@ Bản đồ trong game nhìn nghiêng cố định giống camera đảo ở [UX
 | Nhãn tên | Bảng tên tối dưới marker. Nếu chạm marker khác hay nhãn khác thì lên trên marker; vẫn chạm thì ẩn. Ưu tiên: điểm không phải mỏ trước, rồi mỏ cấp cao trước cấp thấp. Nhãn ẩn hiện lại khi zoom gần hơn |
 | Bản đồ nhỏ | Góc trên phải, 128 × 80 dp: chấm đảo, sương mù và khung đang xem (trắng). Chạm để nhảy tới. Dưới là dòng tọa độ "Ô x, y · tên vùng" của tâm màn hình |
 | La bàn, thước | Góc dưới trái vùng bản đồ (§14.4) |
-| Danh sách đoàn | Cột trái 168 dp, thay dải đoàn ở Z2–Z3: mỗi ô đoàn một thẻ (phương thức đang dùng, điểm đến, tiến độ hoặc thời gian còn). Chạm "Đoàn n/m" để thu gọn còn một dòng. Ở Z1 vẫn dùng dải chip §7 |
+| Danh sách đoàn | Cột trái 168 dp, thay dải đoàn ở Z2–Z3: mỗi ô đoàn một thẻ (rồng dẫn đầu, điểm đến, tiến độ hoặc thời gian còn). Chạm "Đoàn n/m" để thu gọn còn một dòng. Ở Z1 vẫn dùng dải chip §7 |
 | Vùng an toàn | Danh sách đoàn, chú giải, bản đồ nhỏ và nút Về bến có nền đặc; tâm mặc định lệch phải để Bến Khởi Hành không nằm dưới danh sách đoàn |
 
 ## 2. 24 điểm, khoảng cách và thời gian đi
 
-Khoảng cách là đường ngắn nhất từ Bến Khởi Hành theo 26 tuyến. Thời gian tính bằng `travel_speed_tiles_per_hour`: bay 30 ô/giờ; đoàn không bay dùng thuyền NPC 24 ô/giờ (nhanh hơn đi bộ 18, máy chủ chọn ETA nhỏ nhất). Đây là số cho người thiết kế kiểm tra nhịp chơi; con số người chơi thấy luôn lấy từ `UI_world_map_preview`.
+Khoảng cách là đường ngắn nhất từ Bến Khởi Hành theo 26 tuyến. Mọi rồng bay trên bản đồ ở 30 ô/giờ (`travel_speed_tiles_per_hour`, [D15 — Di chuyển trên biển](../../01-Gameplay/D15-Sea-Travel.md)), không có thuyền, bơi hay đi bộ. Đây là số cho người thiết kế kiểm tra nhịp chơi; con số người chơi thấy luôn lấy từ `UI_world_map_preview`.
 
-| ID | Tên | Loại | Ô | Nhà chính | Khoảng cách (ô) | Bay (phút) | Thuyền (phút) |
-|---|---|---|---|---|---|---|---|
-| POI_001 | Bãi quả Lộc | resource · food | 3,4 | 3 | 2 | 4 | 5 |
-| POI_002 | Rừng Cành Non | resource · wood | 5,2 | 3 | 4,5 | 9 | 11 |
-| POI_003 | Mỏ đá Vân | resource · stone | 5,6 | 3 | 4,5 | 9 | 11 |
-| POI_004 | Bãi vàng Cát | resource · gold | 7,4 | 3 | 6 | 12 | 15 |
-| POI_005 | Rừng Gió Nhẹ | resource · wood | 9,2 | 4 | 9,2 | 18 | 23 |
-| POI_006 | Bờ đá Nâu | resource · stone | 9,6 | 4 | 9,2 | 18 | 23 |
-| POI_007 | Vườn quả Mây | resource · food | 12,2 | 7 | 12,2 | 24 | 31 |
-| POI_008 | Lòng suối Vàng | resource · gold | 12,6 | 7 | 12,2 | 24 | 31 |
-| POI_009 | Mỏ tinh thể Lam | resource · crystal | 15,3 | 10 | 15,4 | 31 | 38 |
-| POI_010 | Rừng Cổ Vân | resource · wood | 15,7 | 10 | 15,4 | 31 | 38 |
-| POI_011 | Cánh đồng Mộc | resource · food | 18,2 | 13 | 19,6 | 39 | 49 |
-| POI_012 | Vách đá Ngọc | resource · stone | 18,6 | 13 | 19,6 | 39 | 49 |
-| POI_013 | Mỏ vàng Bình Minh | resource · gold | 21,2 | 16 | 22,6 | 45 | 57 |
-| POI_014 | Mỏ tinh thể Sương | resource · crystal | 21,6 | 16 | 22,6 | 45 | 57 |
-| POI_015 | Rừng Bóng Núi | resource · wood | 25,3 | 19 | 30,3 | 61 | 76 |
-| POI_016 | Vách đá Vực | resource · stone | 25,7 | 19 | 32,0 | 64 | 80 |
-| POI_017 | Vườn quả Cổ | resource · food | 28,2 | 22 | 33,5 | 67 | 84 |
-| POI_018 | Mỏ tinh thể Vực Sâu | resource · crystal | 28,6 | 22 | 35,2 | 70 | 88 |
-| POI_019 | Bến Khởi Hành | home_anchor | 1,4 | 3 | 0 | 0 | 0 |
-| POI_020 | Đảo Đá Trắng | npc | 8,4 | 3 | 7 | 14 | 18 |
-| POI_021 | Di tích Cổng Lam | ruin | 16,4 | 10 | 16,8 | 34 | 42 |
-| POI_022 | Đài Quan Sát Cổ | scout | 24,4 | 18 | 28,9 | 58 | 72 |
-| POI_023 | Bãi Góp Sức | community_resource · wood | 20,4 | 13 | 24,9 | 50 | 62 |
-| POI_024 | Đảo Hội Ngộ | meeting | 30,4 | 22 | 36,3 | 73 | 91 |
+| ID | Tên | Loại | Ô | Nhà chính | Khoảng cách (ô) | Bay (phút) |
+|---|---|---|---|---|---|---|
+| POI_001 | Bãi quả Lộc | resource · food | 3,4 | 3 | 2 | 4 |
+| POI_002 | Rừng Cành Non | resource · wood | 5,2 | 3 | 4,5 | 9 |
+| POI_003 | Mỏ đá Vân | resource · stone | 5,6 | 3 | 4,5 | 9 |
+| POI_004 | Bãi vàng Cát | resource · gold | 7,4 | 3 | 6 | 12 |
+| POI_005 | Rừng Gió Nhẹ | resource · wood | 9,2 | 4 | 9,2 | 18 |
+| POI_006 | Bờ đá Nâu | resource · stone | 9,6 | 4 | 9,2 | 18 |
+| POI_007 | Vườn quả Mây | resource · food | 12,2 | 7 | 12,2 | 24 |
+| POI_008 | Lòng suối Vàng | resource · gold | 12,6 | 7 | 12,2 | 24 |
+| POI_009 | Mỏ tinh thể Lam | resource · crystal | 15,3 | 10 | 15,4 | 31 |
+| POI_010 | Rừng Cổ Vân | resource · wood | 15,7 | 10 | 15,4 | 31 |
+| POI_011 | Cánh đồng Mộc | resource · food | 18,2 | 13 | 19,6 | 39 |
+| POI_012 | Vách đá Ngọc | resource · stone | 18,6 | 13 | 19,6 | 39 |
+| POI_013 | Mỏ vàng Bình Minh | resource · gold | 21,2 | 16 | 22,6 | 45 |
+| POI_014 | Mỏ tinh thể Sương | resource · crystal | 21,6 | 16 | 22,6 | 45 |
+| POI_015 | Rừng Bóng Núi | resource · wood | 25,3 | 19 | 30,3 | 61 |
+| POI_016 | Vách đá Vực | resource · stone | 25,7 | 19 | 32,0 | 64 |
+| POI_017 | Vườn quả Cổ | resource · food | 28,2 | 22 | 33,5 | 67 |
+| POI_018 | Mỏ tinh thể Vực Sâu | resource · crystal | 28,6 | 22 | 35,2 | 70 |
+| POI_019 | Bến Khởi Hành | home_anchor | 1,4 | 3 | 0 | 0 |
+| POI_020 | Đảo Đá Trắng | npc | 8,4 | 3 | 7 | 14 |
+| POI_021 | Di tích Cổng Lam | ruin | 16,4 | 10 | 16,8 | 34 |
+| POI_022 | Đài Quan Sát Cổ | scout | 24,4 | 18 | 28,9 | 58 |
+| POI_023 | Bãi Góp Sức | community_resource · wood | 20,4 | 13 | 24,9 | 50 |
+| POI_024 | Đảo Hội Ngộ | meeting | 30,4 | 22 | 36,3 | 73 |
 
-Bảng trên là khi **tắt hải lưu**. Khi bật [Dòng Ấm](../../01-Gameplay/D15-Sea-Travel.md#4-hải-lưu-sea_current_v1-đã-duyệt-đang-tắt), chặng biển đi về đông nhanh hơn, về tây chậm hơn: thuyền ±10%, bơi ±20%, bay không đổi; khứ hồi lệch dưới 3%.
-
-**Nhận xét cho cân bằng (không đổi số):** mỏ cấp 1 cách bến 4–15 phút, cấp 8 khoảng 1,5 giờ đi một chiều. Với giới hạn làm việc 8 giờ (`max_work_seconds`), chuyến xa nhất vẫn có hơn 5 giờ khai thác.
+**Nhận xét cho cân bằng (không đổi số):** mỏ cấp 1 cách bến 4–12 phút, điểm xa nhất khoảng 1,2 giờ bay một chiều. Với giới hạn làm việc 8 giờ (`max_work_seconds`), chuyến xa nhất vẫn có hơn 5 giờ khai thác.
 
 ## 3. Ba mức zoom
 
@@ -143,9 +141,9 @@ Vòng tồn kho (Z3): cung tròn quanh marker, đầy = `stock` tối đa. Số 
 
 | Kiểu | Điều kiện | Vẽ |
 |---|---|---|
-| Biển (`terrain = sea`) | 15 tuyến | **Luồng**: nét đứt trắng xanh 3 dp, hai cặp phao xanh/đỏ hai bên ở Z2–Z3, bến gỗ ở mỗi đầu cập đảo (§14.3) |
-| Đất (`terrain = land`) | 11 tuyến | Nét liền nâu 4 dp |
-| Đang xem trước | Đường do `UI_world_map_preview` trả về | Nét vàng 6 dp, mũi tên chạy theo chiều đi, số chặng và biểu tượng phương thức ở giữa chặng dài (cánh, sóng, thuyền, chân); bảng chặng ở panel (§14.5, W81) |
+| Biển (`terrain = sea`) | 16 tuyến | **Luồng**: nét đứt trắng xanh 3 dp, hai cặp phao xanh/đỏ hai bên ở Z2–Z3, bến gỗ ở mỗi đầu cập đảo (§14.3) |
+| Đất (`terrain = land`) | 10 tuyến | Nét liền nâu 4 dp |
+| Đang xem trước | Đường do `UI_world_map_preview` trả về | Nét vàng 6 dp, mũi tên chạy theo chiều đi, số chặng ở giữa chặng dài; bảng chặng ở panel (§14.5, W81) |
 | Bị chặn | `ROUTE_BLOCKED` | Nét đỏ + ✕ ở đoạn lỗi |
 
 - Chỉ vẽ tuyến có **cả hai đầu** đã khám phá.
@@ -163,7 +161,7 @@ Vòng tồn kho (Z3): cung tròn quanh marker, đầy = `stock` tối đa. Số 
 
 | Phần tử | Mô tả |
 |---|---|
-| Biểu tượng đoàn | Chân dung rồng dẫn đầu 32 dp trong vòng tròn màu trạng thái + biểu tượng (⛵ đi, ⛏ làm, ⚠ gặp chuyện, ↩ về) |
+| Biểu tượng đoàn | Chân dung rồng dẫn đầu 32 dp trong vòng tròn màu trạng thái + biểu tượng (🕊 đi, ⛏ làm, ⚠ gặp chuyện, ↩ về) |
 | Vị trí | Client nội suy dọc spline theo `depart_at`, `arrive_at`, cập nhật 2 lần/giây; vị trí thật chỉ lấy từ máy chủ khi đổi trạng thái |
 | Ở Z1 | Chấm 8 dp màu trạng thái |
 | Dải đoàn (dưới trái, Z1) | Một chip 56 dp cho mỗi ô đoàn đã mở (`slots_by_hq`); ô trống "＋ Đoàn trống" mở màn chuẩn bị |
@@ -223,55 +221,49 @@ Phần này lấy cách người đi biển thật đọc bản đồ và lập 
 | Hải đồ tô nước theo độ sâu: nông màu nhạt, sâu màu đậm, có đường đẳng sâu (Chart No. 1 của NOAA) | Ba dải nước quanh mỗi đảo: nông (xanh ngọc), vừa, sâu (nền). Một đường chấm mờ ở mép dải vừa | Người chơi nhận ra ngay đâu là đảo, đâu là biển khơi. Chỉ là hình, không ảnh hưởng tốc độ |
 | Hải đồ ghi rạn, bãi cạn, xác tàu là chướng ngại | Rạn nhỏ rải trên mặt nước, **không nằm trên luồng**, chú giải ghi "chỉ cảnh" | Có chất biển mà không tạo nguy hiểm ngẫu nhiên (D15.37). Nguy hiểm thật chỉ là điểm có biểu tượng rõ |
 | Luồng tàu có phao hai bên (xanh và đỏ) và cập bến ở cầu tàu | Tuyến biển vẽ như luồng có phao; đầu tuyến cập đảo có bến gỗ nhỏ | Cho thấy đoàn chỉ đi theo luồng cố định, không lái tự do |
-| Hải đồ có la bàn, lưới kinh vĩ độ và thước tỉ lệ | La bàn chỉ Bắc lệch theo góc camera; tọa độ "Ô x, y"; thước 2 ô kèm thời gian bay và bơi | Góc nhìn nghiêng làm hướng khó đoán; thước bằng thời gian dễ hiểu hơn bằng ô |
-| Lập hải trình (route planning): chia chặng qua các điểm, mỗi chặng có độ dài, tốc độ, thời gian, cộng dồn và giờ tới (ETA) | Panel xem trước có bảng chặng: điểm đầu → cuối, đất hay biển, phương thức, ô, phút; dòng tổng ô và giờ tới theo giờ máy | Người chơi thấy vì sao mất 23 phút, và chặng nào phải đi thuyền |
+| Hải đồ có la bàn, lưới kinh vĩ độ và thước tỉ lệ | La bàn chỉ Bắc lệch theo góc camera; tọa độ "Ô x, y"; thước 2 ô kèm thời gian bay | Góc nhìn nghiêng làm hướng khó đoán; thước bằng thời gian dễ hiểu hơn bằng ô |
+| Lập hải trình (route planning): chia chặng qua các điểm, mỗi chặng có độ dài, tốc độ, thời gian, cộng dồn và giờ tới (ETA) | Panel xem trước có bảng chặng: điểm đầu → cuối, đất hay biển, ô, phút; dòng tổng ô và giờ tới theo giờ máy | Người chơi thấy vì sao mất 18 phút |
 | Phần mềm hải đồ tô đỏ chặng có dòng chảy mạnh hay nơi không an toàn | Chặng lỗi (`ROUTE_BLOCKED`) tô đỏ trong bảng chặng và trên bản đồ | Giữ thói quen đọc "đỏ là có vấn đề" |
-| Bản đồ chiến thuật vẽ vòng tầm xa quanh tàu | Vòng thời gian 15 và 30 phút quanh Bến Khởi Hành theo tốc độ của đoàn đang chọn | Biết ngay điểm nào đi về nhanh. Vòng tính theo đường thẳng nên ghi "ước lượng", giờ tới thật lấy từ bảng chặng |
+| Bản đồ chiến thuật vẽ vòng tầm xa quanh tàu | Vòng thời gian 15 và 30 phút quanh Bến Khởi Hành ở tốc độ bay 30 ô/giờ | Biết ngay điểm nào đi về nhanh. Vòng tính theo đường thẳng nên ghi "ước lượng", giờ tới thật lấy từ bảng chặng |
 | Vùng chưa khảo sát để trống, ghi "chưa có số liệu" | Ngoài ranh khám phá phủ màu giấy cũ, chữ nghiêng "Chưa có hải đồ" | Giống sương mù (§6) nhưng hợp chất biển hơn |
 
 ### 14.2 Đảo và bến
 
 - Dữ liệu cho 15 đảo: 9 đảo một điểm (Bến Khởi Hành, Đảo Đá Trắng, Di tích Cổng Lam, Đài Quan Sát Cổ, Đảo Hội Ngộ và 4 bãi mỏ của Vịnh Khởi Hành) và 6 đảo dài nhiều điểm nối bằng đường bộ (ví dụ Rừng Gió Nhẹ – Vườn quả Mây – Mỏ tinh thể Lam).
 - Cách dựng hình mỗi đảo: lõi cỏ màu theo vùng, viền cát, dải nước nông. Đảo dài là chuỗi lõi nối theo tuyến đất.
-- Bến gỗ đặt ở chỗ tuyến biển cập đảo. Đây là nơi đoàn đổi phương thức (lên hoặc xuống thuyền, xuống nước, cất cánh).
+- Bến gỗ đặt ở chỗ tuyến biển cập đảo. Đây là chỗ đoàn cất cánh và hạ cánh trong hoạt cảnh.
 
-### 14.3 Phương thức theo từng chặng
+### 14.3 Cả đoàn bay
 
-Dữ liệu: mỗi tuyến có `allowed_modes` (biển: bay, bơi, thuyền NPC; đất: đi bộ, bay, thuyền NPC), tốc độ ở `travel_speed_tiles_per_hour` (bay 30, bơi 24, thuyền 24, bộ 18 ô/giờ) và luật `team_speed` (đi theo rồng chậm nhất, nếu không cùng phương thức thì dùng vận chuyển NPC).
+Theo quyết định người dùng 2026-12-09 ([D15 — Di chuyển trên biển](../../01-Gameplay/D15-Sea-Travel.md)), mọi rồng bay trên bản đồ, cả chặng biển lẫn chặng đất, cùng 30 ô/giờ. Dữ liệu: `world_routes.allowed_modes = ["fly"]`, `travel_speed_tiles_per_hour = { fly: 30 }`.
 
-| Đoàn | Chặng biển | Chặng đất |
-|---|---|---|
-| Cả đoàn bay | 🕊 Bay, 30 | 🕊 Bay, 30 |
-| Có rồng chỉ bơi, còn lại bay hoặc bơi | 🌊 Bơi, 24 | Theo máy chủ |
-| Có rồng không bơi, không bay | ⛵ Thuyền NPC, 24 | 🐾 Đi bộ, 18 |
-
-- Bảng chặng hiện phương thức máy chủ trả về cho từng chặng, không để client tự đoán.
-- Thẻ đoàn trong panel tô vàng rồng khiến cả đoàn phải đổi phương thức, kèm dòng "→ Chặng biển đi thuyền NPC, 24 ô/giờ".
-- Trên bản đồ, biểu tượng đoàn đổi theo chặng đang đi (cánh, sóng, thuyền, chân); danh sách đoàn bên trái dùng đúng biểu tượng đó.
+- Bảng chặng không còn cột phương thức; mọi chặng là 🕊 Bay.
+- Biểu tượng đoàn trên bản đồ luôn là rồng dẫn đầu đang bay, có bóng đổ trên mặt nước.
+- Rồng không cánh dùng clip bay riêng (đề xuất art ở D15-Sea-Travel §2.4).
 
 ### 14.4 La bàn và thước
 
 - La bàn 64 dp: Bắc (đỏ) là chiều y giảm, trên màn hình chỉ chéo lên phải vì lưới đã xoay 45°. Không xoay theo camera vì camera không xoay.
-- Thước là đoạn 2 ô dọc trục x, ghi "2 ô · bay 4 phút · bơi, thuyền 5 phút". Thước co giãn theo zoom, chữ giữ cỡ.
+- Thước là đoạn 2 ô dọc trục x, ghi "2 ô · bay 4 phút". Thước co giãn theo zoom, chữ giữ cỡ.
 
 ### 14.5 Xem trước hải trình (W81)
 
 | Vùng | Nội dung |
 |---|---|
 | Đầu panel | Biểu tượng, tên, cấp mỏ, vùng, ô, tồn kho gần nhất (D15.42) |
-| Thẻ đoàn | Số rồng, phương thức của từng rồng, rồng khiến đoàn đổi phương thức |
-| Bảng chặng | Số chặng · điểm đầu → cuối · đất/biển · phương thức · dòng (↗ thuận / ↙ ngược, khi bật hải lưu) · ô · phút. Chặng lỗi tô đỏ |
+| Thẻ đoàn | Số rồng, tên rồng, "Cả đoàn bay · 30 ô/giờ" |
+| Bảng chặng | Số chặng · điểm đầu → cuối · đất/biển · ô · phút. Chặng lỗi tô đỏ |
 | Tổng | Tổng ô, tổng phút, giờ tới theo giờ máy (ví dụ "23 phút · tới lúc 22:08") |
-| Ghi chú | "Đường cố định khi gửi. Đã tính Dòng Ấm. Sóng, gió chỉ là cảnh." (D15.13, D15.37, SEA_CURRENT_V1) |
+| Ghi chú | "Đường cố định khi gửi. Sóng, gió chỉ là cảnh." (D15.13, D15.37) |
 | Nút | Đổi đoàn · **Gửi đoàn** |
-| Trên bản đồ | Đường vàng, số chặng, biểu tượng phương thức, vòng 15/30 phút quanh bến |
+| Trên bản đồ | Đường vàng, số chặng, vòng 15/30 phút quanh bến |
 
-Ví dụ trong W81, đường tới Rừng Gió Nhẹ là 3 chặng biển (6 + 1 + 2,2 ô = 9,2 ô). Đoàn có một rồng chỉ đi bộ nên cả 3 chặng đi thuyền NPC. Tắt hải lưu: 24 ô/giờ, tổng 23 phút, khớp bảng §2. W81 vẽ khi đã bật hải lưu: cả 3 chặng đi về đông nên thuận Dòng Ấm, 13,6 + 2,3 + 5,4 = 21 phút; mũi tên dòng vẽ mờ trên mặt nước.
+Ví dụ trong W81, đường tới Rừng Gió Nhẹ là 3 chặng biển (6 + 1 + 2,2 ô = 9,2 ô). Cả đoàn bay 30 ô/giờ: 12 + 2 + 4,5 phút, tổng 18 phút, khớp bảng §2.
 
 ### 14.6 Không làm
 
 - Không cho lái tự do hay vẽ đường tùy ý (D15.13: đường do máy chủ chọn).
-- Không cho gió, sóng, thủy triều hay bão đổi giờ tới hoặc làm mất rồng (D15.37). Ngoại lệ duy nhất là hải lưu cố định theo tuyến ([SEA_CURRENT_V1](../../01-Gameplay/D15-Sea-Travel.md#4-hải-lưu-sea_current_v1-đã-duyệt-đang-tắt), người dùng duyệt 2026-12-08, cờ đang tắt): biết trước trong xem trước, chốt khi gửi, không ngẫu nhiên.
+- Không cho gió, sóng, dòng chảy, thủy triều hay bão đổi giờ tới hoặc làm mất rồng (D15.37).
 - Không có tàu để mua hay nâng cấp (D15.12).
 - Không hiện tàu hay đoàn của người lạ trên biển (D15.05).
 
@@ -297,5 +289,5 @@ Ví dụ trong W81, đường tới Rừng Gió Nhẹ là 3 chặng biển (6 + 
 5. Ở Z2 không có hai tên điểm chồng nhau với dữ liệu hiện tại.
 6. Kéo và zoom giữ 30 khung hình/giây trên máy hạng thấp với 60 marker.
 7. Nhìn bản đồ thấy rõ nền là biển: mọi điểm nằm trên đảo có viền cát, không có mảng đất lớn giữa các đảo.
-8. Bảng chặng có tổng phút khớp bảng §2 với cùng phương thức khi tắt hải lưu, và khớp `validate-sea-travel.mjs` khi bật; chặng nào đổi phương thức đều ghi rõ.
-9. Không có yếu tố thời tiết nào làm đổi giờ tới; chỉ hải lưu cố định được đổi.
+8. Bảng chặng có tổng phút khớp bảng §2 và `validate-sea-travel.mjs`.
+9. Không có yếu tố biển hay thời tiết nào làm đổi giờ tới.

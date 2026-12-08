@@ -144,7 +144,7 @@ Nguồn: [wireframes.html](wireframes.html) (mở bằng trình duyệt; mỗi m
 | W78 | `world_map` — Z2 mặc định: tên điểm, cấp mỏ, dải đoàn, nút về bến | ![W78](W78.png) |
 | W79 | `world_map` — Z3 cận + panel điểm | ![W79](W79.png) |
 | W80 | `world_map` — hải đồ 2.5D: đảo trên biển, ba dải độ sâu, luồng có phao, bến cập đảo, la bàn, thước, chú giải | ![W80](W80.png) |
-| W81 | `world_map` — xem trước hải trình: bảng chặng, phương thức và hải lưu từng chặng, vòng 15/30 phút | ![W81](W81.png) |
+| W81 | `world_map` — xem trước hải trình: bảng chặng, cả đoàn bay, vòng 15/30 phút | ![W81](W81.png) |
 
 ## Phase sau
 

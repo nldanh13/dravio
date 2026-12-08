@@ -200,7 +200,7 @@ for frame, value, ease in track["keys"]:
 | `leg_hl_upper` | rot | X | 0: −25 · 18: 25 · 36: −25 |
 | `leg_hr_upper` | rot | X | 0: 25 · 18: −25 · 36: 25 |
 
-**Cách hiện trên bản đồ (P2):** đoàn hiện bằng mô hình LOD2 của rồng dẫn đầu, scale bản đồ 0,25. Hình thái di chuyển theo D15.11: có cánh (QWG, FBP) dùng `fly_*`; Hải long, Xà long trên nước dùng `swim_loop`; còn lại dùng `walk`, vượt biển bằng thuyền NPC (rồng phát `idle` trên thuyền).
+**Cách hiện trên bản đồ (P2):** đoàn hiện bằng mô hình LOD2 của rồng dẫn đầu, scale bản đồ 0,25. Theo D15.11 (người dùng 2026-12-09) mọi rồng bay trên bản đồ: có cánh (QWG, FBP) dùng `fly_*`; rig không cánh (Hải long, Xà long, bốn chân không cánh) **cần clip bay riêng** (lượn thân kiểu rồng phương Đông, đề xuất ở [D15-Sea-Travel §2.4](../01-Gameplay/D15-Sea-Travel.md#24-hình-ảnh-cho-rồng-không-cánh)); cho tới khi có clip, chưa mở P2.
 
 | Thông số chuyển động gốc | Giá trị |
 |---|---|

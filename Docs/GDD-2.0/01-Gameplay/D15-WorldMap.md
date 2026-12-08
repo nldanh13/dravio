@@ -19,10 +19,10 @@ Bản đồ logic: WorldRegion → Chunk → PointOfInterest → RouteEdge; Miss
 |D15.08|Ủy quyền|Điểm tài nguyên hữu hạn D11.26–28, có loại, tier, stock, regen/respawn và quyền; không mỏ kim cương thông thường.|
 |D15.09|Ủy quyền|Cụm tài nguyên có đường cơ bản F2P gần đảo, tier cao xa hơn và yêu cầu công nghệ phù hợp.|
 |D15.10|Ủy quyền|Vùng sự kiện là lớp cấu hình có thời hạn; hết hạn giữ quyền tài sản/reward đã kiếm, không mắc kẹt đoàn.|
-|D15.11|Ủy quyền|Di chuyển theo phương thức hình thái: bay, bộ, bơi; vượt biển bằng vận chuyển NPC tiêu chuẩn khi không tương thích.|
-|D15.12|Ủy quyền|Vận chuyển NPC chỉ là phương tiện hình ảnh/logic tuyến, không thêm công trình hay tàu phải mua, không ép mọi rồng biết bay.|
+|D15.11|Người dùng 2026-12-09|Mọi rồng đều bay trên bản đồ thế giới, cả chặng biển lẫn chặng đất, cùng tốc độ bay; không có bơi, đi bộ hay vận chuyển NPC khi đi xa. Hình thái chỉ ảnh hưởng hoạt cảnh. [Đặc tả](D15-Sea-Travel.md).|
+|D15.12|Người dùng 2026-12-09|Không có tàu, đò, công trình hay vé phải mua để qua biển; không vật phẩm hay kim cương tăng tốc bay.|
 |D15.13|Ủy quyền|Tuyến được xác định bởi graph nối vùng/điểm; server tính quãng đường và ETA từ version/map, client hiển thị spline.|
-|D15.14|Ủy quyền|Tốc độ đội theo rồng chậm nhất trên đoạn tương thích, hiệu quả chuyên môn/tech có cap; phương tiện có tốc độ cấu hình.|
+|D15.14|Người dùng 2026-12-09|Cả đoàn bay cùng tốc độ cấu hình; biển, địa hình và thời tiết không đổi tốc độ; hiệu quả chuyên môn/tech có cap.|
 |D15.15|Ủy quyền|Nguyên tố không tăng tốc hành trình, khai thác hay khám phá theo D09.34; hình thái và năng lực di chuyển độc lập.|
 |D15.16|Ủy quyền|Chọn đích, đội, đường, chi phí nếu có, ETA và điều kiện trước xuất phát; không tự tiêu kim cương.|
 |D15.17|Ủy quyền|Mỗi tài khoản một đoàn chiến đấu tối đa 5 rồng D01; 5 đoàn khai thác tối đa D11, không dùng chung rồng.|

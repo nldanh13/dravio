@@ -68,25 +68,9 @@
   "gather_per_level_hour": 10,
   "tech_bonus_cap": 0.3,
   "travel_speed_tiles_per_hour": {
-   "walk": 18,
-   "fly": 30,
-   "swim": 24,
-   "npc_transport": 24
+   "fly": 30
   },
-  "team_speed": "slowest compatible member; if mixed incompatible mode use NPC transport; no element bonus",
-  "sea_current": {
-   "id": "SEA_CURRENT_V1",
-   "feature": "P2",
-   "enabled": false,
-   "direction": "east",
-   "applies_to": "sea legs only; factor c = dx / leg length in travel direction (-1..1)",
-   "swim_bp": 2000,
-   "npc_transport_bp": 1000,
-   "fly_bp": 0,
-   "walk_bp": 0,
-   "pinned_by": "map config_version",
-   "source": "Docs/GDD-2.0/01-Gameplay/D15-Sea-Travel.md#4"
-  },
+  "team_speed": "every dragon flies on the world map (sea and land legs alike) at 30 tiles/hour; no swim, walk or NPC transport; terrain, sea and weather do not change speed; no element bonus; tech/skill bonus capped by tech_bonus_cap",
   "max_work_seconds": 28800,
   "resource_cost": {},
   "crystal_rate_multiplier": 0.041666666666666664,

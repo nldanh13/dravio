@@ -361,7 +361,7 @@
     {
       "path": "GameData/GCD-1.0/mission_rules.json",
       "role": "gated_design",
-      "git_blob_sha": "9458556c5376b014af543ca4457d07fa3f4c13ad"
+      "git_blob_sha": "2531fcd3c15d0e0411c7a1213b9333a638dc3a61"
     },
     {
       "path": "GameData/GCD-1.0/mutation_contract.json",
@@ -601,7 +601,7 @@
     {
       "path": "GameData/GCD-1.0/world_routes.json",
       "role": "gated_design",
-      "git_blob_sha": "3f0559b6aba147c1b9c1920f4bf502b5e45f0df2"
+      "git_blob_sha": "5b0bc3cfb0cade5c68a97b502ac532db39c87723"
     }
   ],
   "lookup": {
