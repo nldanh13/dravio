@@ -122,5 +122,6 @@ Mục tiêu 2,5–4% là giả thuyết cần đo ở soft launch, không phải
 
 - Cổng G2 của BUS §6: asset, phase, giá vùng, billing, hoàn tiền, tuổi, pháp lý, test.
 - Đặc tả: tiến trình và quyền nhận của Sổ Hành Trình, quyền 30 ngày của Quản Gia (ngày lỡ, hoàn tiền, hết hạn), tính năng lưu bố cục đảo, loại mỹ phẩm VFX kỹ năng mới.
+- Thêm luật tiến độ `rewarded_pve_wins_with_family` và `daily_complete` vào `progress_event_rules` trước khi chạy vòng sự kiện ([LIVEOPS](LIVEOPS.md)).
 - Quyết định riêng để đưa D18 và trang trí P4 vào phase bán, khi P1 đã có bản chơi được.
 - Không đổi catalog kinh tế, `shop_catalog` (vẫn thử nghiệm) hay profile `release_candidate`.
