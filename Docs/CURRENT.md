@@ -57,7 +57,7 @@ Bảng trên chỉ cố định **phạm vi P1**. Nó không có nghĩa là đã
 
 | Công việc | Domain chính | Contract và tài liệu cần đọc thêm |
 |---|---|---|
-| P0: phiên, lưu trữ, bảo mật | D01, D23 | [Client architecture](GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md), [GSD](GSD-1.0/README.md), [H02](GDD-2.0/06-UX-UI/handoff/H02-Data-Model.md), [legal](GDD-2.0/04-Business-LiveOps/LEGAL_COMPLIANCE.md). Wire của P0 chưa chốt, không tự dựng API. |
+| P0: phiên, lưu trữ, bảo mật | D01, D23 | [Client architecture](GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md), [GSD](GSD-1.0/README.md), [H02](GDD-2.0/06-UX-UI/handoff/H02-Data-Model.md), [legal](GDD-2.0/04-Business-LiveOps/LEGAL_COMPLIANCE.md). Ưu tiên [Vertical Slice](GDD-2.0/05-Production/PRODUCTION_PLAN.md): 3 session + 11 API lõi có bộ DTO local integration; chưa auth/DB/runtime, không tự dựng API ngoài scope. |
 | Tutorial, đảo, xây, tài nguyên | D02–04, D06, D11, D24 | Alias release, `builder_rules`, `biology_rules`, [H08](GDD-2.0/06-UX-UI/handoff/H08-Cross-Cutting.md). Đọc bản chi tiết theo §3. |
 | Rồng, ấp và lai, sở hữu | D05–09, D20 | [ROSTER_V1](GDD-2.0/01-Gameplay/D05-Dragon-Roster-Preservation.md), `progression_rules`, `egg_storage_rules`, breeding, genetics, content flag. |
 | Skill, gear, vật phẩm, quest | D05, D10, D19–20, D24 | `skill_learning_rules`, `equipment_rules`, items, recipes, `reward_tables`, `screen_actions`. Chặn action nào thiếu contract. |
@@ -120,7 +120,7 @@ Các phần dưới đây có người phụ trách theo nhóm công việc và 
 
 | Nhóm | Trạng thái và nguồn | Điều kiện mở |
 |---|---|---|
-| API P1 | [Wire V4](GDD-2.0/03-Tech/P1-WIRE-V4-RESOLUTION.md), [schema](../GameData/design/p1-wire-v4.schema.json): 34 shape và 4 ứng viên, chưa phải chuẩn DTO. P0 còn thiếu phần phiên, preview và template. | Review ngữ nghĩa, danh mục action và lỗi, sinh DTO, JSON thô, xác thực, tích hợp. Chặn action còn thiếu. |
+| API P0–P1 | [Wire V4](GDD-2.0/03-Tech/P1-WIRE-V4-RESOLUTION.md), [schema](../GameData/design/p1-wire-v4.schema.json): 34 shape và 4 ứng viên. [Slice wire](../GameData/design/vertical-slice-wire-v1.json) chọn 11 trong 34 + 3 session, [generator](../GameData/generate-vertical-slice-dtos.mjs) sinh TS/C# và schema. Đây là hợp đồng local review, không phải promotion toàn bộ P1 hoặc quyền runtime. | 10 bước tutorial thiếu mapping, 4 preview/template chưa pin, P0 provider/region/account/legal và full P1 snapshot vẫn cần review. Kiểm raw JSON, cross-language, auth, RLS, transaction, device; không nối UI chưa đạt gate. |
 | Ngôn ngữ và kết nối lại | [International](GDD-2.0/00-Product/INTERNATIONAL-ROSTER-RECONNECT-V1.md): mỗi ngôn ngữ có 776 dòng và 1258 khóa (schema 4, gồm 112 dòng lỗi và 72 dòng UI), dùng chung `bundle_id`. 140 khóa story có gate riêng. | LQA bản xứ, kiểm kê màn thật, thử trên Android và thiết bị thật, xác thực và thử lại. |
 | Kinh tế, asset, chất lượng | [Closure ledger](GDD-2.0/00-Product/P1-CLOSURE-V1.md), [READINESS V3](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md), [QUALITY V2](GDD-2.0/00-Product/QUALITY-GATE-V2.md), [SYSTEM REVIEW V2](GDD-2.0/00-Product/SYSTEM-REVIEW-V2.md), [SCHEMA V2](GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md) | PvE chạy được với engine đầy đủ, kinh tế và job (hiệu chỉnh số liệu offline là chưa đủ), art, giấy phép, LOD, E1, giữ chân người chơi, replay, khu vực, quyền riêng tư, pháp lý, tích hợp. Không hạ tiêu chí. |
 | P2 | D12, D15. Nghiên cứu 52 nút, 110 cấp. Bản đồ mở ở HQ3, chưa benchmark, kho theo từng UID. 47 hiệu ứng đã ánh xạ, 5 bị chặn. | Hiệu ứng có kiểu rõ ràng và tách biệt, người dùng duyệt mở phase. |
