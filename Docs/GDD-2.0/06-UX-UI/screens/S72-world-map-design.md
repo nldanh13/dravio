@@ -84,6 +84,8 @@ Khoảng cách là đường ngắn nhất từ Bến Khởi Hành theo 26 tuy�
 | POI_023 | Bãi Góp Sức | community_resource · wood | 20,4 | 13 | 24,9 | 50 | 62 |
 | POI_024 | Đảo Hội Ngộ | meeting | 30,4 | 22 | 36,3 | 73 | 91 |
 
+Bảng trên là khi **tắt hải lưu**. Khi bật [Dòng Ấm](../../01-Gameplay/D15-Sea-Travel.md#4-hải-lưu-sea_current_v1-đã-duyệt-đang-tắt), chặng biển đi về đông nhanh hơn, về tây chậm hơn: thuyền ±10%, bơi ±20%, bay không đổi; khứ hồi lệch dưới 3%.
+
 **Nhận xét cho cân bằng (không đổi số):** mỏ cấp 1 cách bến 4–15 phút, cấp 8 khoảng 1,5 giờ đi một chiều. Với giới hạn làm việc 8 giờ (`max_work_seconds`), chuyến xa nhất vẫn có hơn 5 giờ khai thác.
 
 ## 3. Ba mức zoom
@@ -258,18 +260,18 @@ Dữ liệu: mỗi tuyến có `allowed_modes` (biển: bay, bơi, thuyền NPC;
 |---|---|
 | Đầu panel | Biểu tượng, tên, cấp mỏ, vùng, ô, tồn kho gần nhất (D15.42) |
 | Thẻ đoàn | Số rồng, phương thức của từng rồng, rồng khiến đoàn đổi phương thức |
-| Bảng chặng | Số chặng · điểm đầu → cuối · đất/biển · phương thức · ô · phút. Chặng lỗi tô đỏ |
+| Bảng chặng | Số chặng · điểm đầu → cuối · đất/biển · phương thức · dòng (↗ thuận / ↙ ngược, khi bật hải lưu) · ô · phút. Chặng lỗi tô đỏ |
 | Tổng | Tổng ô, tổng phút, giờ tới theo giờ máy (ví dụ "23 phút · tới lúc 22:08") |
-| Ghi chú | "Đường cố định khi đã gửi. Sóng, gió chỉ là cảnh." (D15.13, D15.37) |
+| Ghi chú | "Đường cố định khi gửi. Đã tính Dòng Ấm. Sóng, gió chỉ là cảnh." (D15.13, D15.37, SEA_CURRENT_V1) |
 | Nút | Đổi đoàn · **Gửi đoàn** |
 | Trên bản đồ | Đường vàng, số chặng, biểu tượng phương thức, vòng 15/30 phút quanh bến |
 
-Ví dụ trong W81, đường tới Rừng Gió Nhẹ là 3 chặng biển (6 + 1 + 2,2 ô = 9,2 ô). Đoàn có một rồng chỉ đi bộ nên cả 3 chặng đi thuyền NPC ở 24 ô/giờ, tổng 23 phút, khớp bảng §2.
+Ví dụ trong W81, đường tới Rừng Gió Nhẹ là 3 chặng biển (6 + 1 + 2,2 ô = 9,2 ô). Đoàn có một rồng chỉ đi bộ nên cả 3 chặng đi thuyền NPC. Tắt hải lưu: 24 ô/giờ, tổng 23 phút, khớp bảng §2. W81 vẽ khi đã bật hải lưu: cả 3 chặng đi về đông nên thuận Dòng Ấm, 13,6 + 2,3 + 5,4 = 21 phút; mũi tên dòng vẽ mờ trên mặt nước.
 
 ### 14.6 Không làm
 
 - Không cho lái tự do hay vẽ đường tùy ý (D15.13: đường do máy chủ chọn).
-- Không cho gió, sóng, thủy triều hay bão đổi giờ tới hoặc làm mất rồng (D15.37). Hải lưu cố định theo tuyến là đề xuất chờ duyệt ([SEA_CURRENT_V1](../../01-Gameplay/D15-Sea-Travel.md#4-hải-lưu-sea_current_v1-đề-xuất-chờ-duyệt)); khi chưa duyệt, dòng chảy cũng chỉ là cảnh.
+- Không cho gió, sóng, thủy triều hay bão đổi giờ tới hoặc làm mất rồng (D15.37). Ngoại lệ duy nhất là hải lưu cố định theo tuyến ([SEA_CURRENT_V1](../../01-Gameplay/D15-Sea-Travel.md#4-hải-lưu-sea_current_v1-đã-duyệt-đang-tắt), người dùng duyệt 2026-12-08, cờ đang tắt): biết trước trong xem trước, chốt khi gửi, không ngẫu nhiên.
 - Không có tàu để mua hay nâng cấp (D15.12).
 - Không hiện tàu hay đoàn của người lạ trên biển (D15.05).
 
@@ -295,5 +297,5 @@ Ví dụ trong W81, đường tới Rừng Gió Nhẹ là 3 chặng biển (6 + 
 5. Ở Z2 không có hai tên điểm chồng nhau với dữ liệu hiện tại.
 6. Kéo và zoom giữ 30 khung hình/giây trên máy hạng thấp với 60 marker.
 7. Nhìn bản đồ thấy rõ nền là biển: mọi điểm nằm trên đảo có viền cát, không có mảng đất lớn giữa các đảo.
-8. Bảng chặng có tổng phút khớp bảng §2 với cùng phương thức; chặng nào đổi phương thức đều ghi rõ.
-9. Không có yếu tố thời tiết nào làm đổi giờ tới.
+8. Bảng chặng có tổng phút khớp bảng §2 với cùng phương thức khi tắt hải lưu, và khớp `validate-sea-travel.mjs` khi bật; chặng nào đổi phương thức đều ghi rõ.
+9. Không có yếu tố thời tiết nào làm đổi giờ tới; chỉ hải lưu cố định được đổi.

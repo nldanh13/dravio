@@ -361,7 +361,7 @@
     {
       "path": "GameData/GCD-1.0/mission_rules.json",
       "role": "gated_design",
-      "git_blob_sha": "31ce32bf52e083175210399167e6610ed1386345"
+      "git_blob_sha": "9458556c5376b014af543ca4457d07fa3f4c13ad"
     },
     {
       "path": "GameData/GCD-1.0/mutation_contract.json",

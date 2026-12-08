@@ -2,13 +2,13 @@
 
 **Thuộc [D15 Bản đồ thế giới](D15-WorldMap.md).** Trang này gom lại một chỗ: đoàn rồng đi trên biển thế nào, và yếu tố biển nào có tác động thật tới gameplay, yếu tố nào chỉ là cảnh. Phần hình ảnh và màn hình ở [hải đồ S72 §14](../06-UX-UI/screens/S72-world-map-design.md#14-hải-đồ-đi-biển-cho-đúng) (W80, W81).
 
-**Trạng thái:** P2, đang tắt (`mission_rules.enabled = false`). §2 và §3 chỉ diễn giải luật và dữ liệu đã có (D15.11–15, D15.36–37, `mission_rules`, `world_routes`, `dragon_profiles.movement_mode`), không đổi số. §4 **Hải lưu** là đề xuất mới, chờ người dùng duyệt, mặc định tắt kể cả khi P2 bật. Không đổi catalog, giá, cờ hay freeze lock. Kiểm bằng `GameData/GCD-1.0/validate-sea-travel.mjs`.
+**Trạng thái:** P2, đang tắt (`mission_rules.enabled = false`). §2 và §3 chỉ diễn giải luật và dữ liệu đã có (D15.11–15, D15.36–37, `mission_rules`, `world_routes`, `dragon_profiles.movement_mode`), không đổi số. §4 **Hải lưu** được người dùng duyệt ngày 2026-12-08 (chỉ hải lưu cố định; thời tiết vẫn là cảnh). Dữ liệu ở `mission_rules.sea_current` (`SEA_CURRENT_V1`, `enabled = false`), bật riêng sau khi P2 mở. Không đổi tốc độ gốc, giá hay nguồn tài nguyên. Kiểm bằng `GameData/GCD-1.0/validate-sea-travel.mjs`.
 
 ## 1. Tóm tắt
 
 - Trên biển, đoàn **không lái tự do**. Máy chủ chọn đường theo các tuyến biển cố định (luồng có phao), đổi phương thức ở bến của mỗi đảo, rồi chốt giờ tới lúc gửi đoàn.
 - Mỗi loài rồng có một cách đi: **bay** (10 loài), **bơi** (5 loài) hoặc **đi bộ** (15 loài). Ai không tự qua được biển thì lên **thuyền NPC miễn phí** của Bà Lái Đò Mây. Không ai bị kẹt, không có tàu để mua.
-- Biển tác động tới game qua 5 thứ: đoàn gồm rồng gì, luồng và bến, hải đồ chưa mở, điểm nguy hiểm có biểu tượng, và (nếu duyệt) hải lưu cố định. Gió, sóng, thủy triều, bão, độ sâu, ngày đêm **chỉ là cảnh**.
+- Biển tác động tới game qua 5 thứ: đoàn gồm rồng gì, luồng và bến, hải đồ chưa mở, điểm nguy hiểm có biểu tượng, và hải lưu cố định (Dòng Ấm). Gió, sóng, thủy triều, bão, độ sâu, ngày đêm **chỉ là cảnh**.
 
 ## 2. Cách di chuyển trên biển
 
@@ -39,7 +39,7 @@ Dữ liệu: 15 tuyến biển cho phép bay, bơi, vận chuyển NPC; 11 tuy�
 | Toàn rồng bơi | Bơi 24 | NPC 24 |
 | Có rồng đi bộ | Thuyền NPC 24 | NPC 24 |
 
-Hệ quả: **chỉ đoàn toàn rồng bay là nhanh hơn**. Hiện bơi và thuyền NPC đều 24 ô/giờ, nên rồng bơi chưa có lợi gì trên biển. Hải lưu ở §4 sửa điểm này mà không vượt rồng bay.
+Hệ quả: khi tắt hải lưu, **chỉ đoàn toàn rồng bay là nhanh hơn**, vì bơi và thuyền NPC đều 24 ô/giờ nên rồng bơi chưa có lợi gì trên biển. Hải lưu ở §4 sửa điểm này mà không vượt rồng bay.
 
 Trên chặng đất, vận chuyển NPC vẽ là xe kéo của cùng đội NPC (đề xuất art); trên chặng biển là thuyền buồm nhỏ. Cả hai chỉ là hình ảnh của một phương thức (D15.12).
 
@@ -61,7 +61,7 @@ Biển không làm tốn thêm năng lượng, không làm đói hay giảm sứ
 ### 2.4 Thu hồi khi đang ở giữa biển
 
 - Đoàn quay đầu ngay tại vị trí đang có trên chặng, đi ngược chặng đó rồi theo đường ngắn nhất về bến (D15.27). Không dịch chuyển tức thời, không kẹt giữa biển, không mất hàng đã lấy.
-- Phương thức của phần đường về được tính lại theo chiều về (nếu bật hải lưu, chiều về có thể chậm hơn chiều đi; xem trước thu hồi hiện giờ về mới).
+- Phương thức của phần đường về được tính lại theo chiều về (khi bật hải lưu, chiều về về tây thường chậm hơn chiều đi; xem trước thu hồi hiện giờ về mới).
 - Alpha chỉ có thu hồi, chưa cho đổi đích giữa đường (D15.36).
 
 ### 2.5 Offline, mất mạng, đổi bản đồ
@@ -86,7 +86,7 @@ Luật gốc: địa hình và thời tiết chủ yếu là hình ảnh; nguy h
 | Luồng và bến | **Có** | Chỉ đi theo 15 tuyến biển cố định; đổi phương thức ở bến; đường máy chủ chọn (D15.13) | Biết trước, công bằng, dễ kiểm |
 | Hải đồ chưa mở (sương biển) | **Có** | Điểm chưa khám phá không lộ tên, loại, tồn kho; mở khi tới hoặc do thám (D15.06, D15.31) | Động lực khám phá |
 | Điểm nguy hiểm trên biển (xoáy nước, rạn ngầm, sinh vật biển) | **Có, chỉ khi là điểm có biểu tượng** | Là POI riêng, người chơi tự chọn làm đích, trận PvE theo `encounter`; **tuyến không bao giờ đi xuyên qua**. REG_001 hiện chưa có điểm loại này | Nguy hiểm phải thấy trước và tự chọn (D15.30, D15.37) |
-| Hải lưu | **Có, nếu duyệt** | §4: cố định theo tuyến và chiều đi, hiện trong xem trước, chốt khi gửi | Biển có "tính cách" mà không ngẫu nhiên |
+| Hải lưu | **Có** (đã duyệt, cờ riêng) | §4: cố định theo tuyến và chiều đi, hiện trong xem trước, chốt khi gửi | Biển có "tính cách" mà không ngẫu nhiên |
 | Độ sâu nước | Không | Ba dải màu quanh đảo (§14.1 S72) | Chỉ để đọc bản đồ |
 | Rạn, đá, xác tàu trang trí | Không | Rải ngoài luồng, chú giải ghi "chỉ cảnh" | Có chất biển, không cản đường |
 | Gió, sóng | Không | Hoạt cảnh mặt nước, buồm | D15.37 |
@@ -95,7 +95,7 @@ Luật gốc: địa hình và thời tiết chủ yếu là hình ảnh; nguy h
 | Ngày đêm | Không | Đèn trên thuyền và bến ban đêm (D15.38) | Không ép chơi đêm |
 | Nước mặn với sinh học rồng | Không | Không tốn thêm năng lượng, no, sức khỏe | Giữ sinh học D06 như trên đất |
 
-## 4. Hải lưu (SEA_CURRENT_V1, đề xuất chờ duyệt)
+## 4. Hải lưu (SEA_CURRENT_V1, đã duyệt, đang tắt)
 
 ### 4.1 Luật
 
@@ -106,6 +106,7 @@ Luật gốc: địa hình và thời tiết chủ yếu là hình ảnh; nguy h
   - Thuyền NPC: `24 × (1 + 0,10 · c)`, tức 21,6 tới 26,4 ô/giờ.
   - Bay: không đổi, 30 (bay trên mặt nước).
 - Máy chủ vẫn chọn cách nhanh nhất cho từng chặng (§2.2). Đoàn bơi đi ngược dòng sẽ tự lên thuyền NPC, nên **không đoàn nào chậm hơn đoàn đi thuyền**.
+- Dữ liệu: `mission_rules.sea_current` gồm `enabled = false`, `direction = east`, `swim_bp = 2000`, `npc_transport_bp = 1000`, `fly_bp = walk_bp = 0`.
 - Hệ số tính một lần từ tọa độ và ghim theo version bản đồ. Không đổi theo giờ, ngày hay mùa. Xem trước hiện, gửi rồi thì chốt.
 
 ### 4.2 Kết quả trên dữ liệu REG_001
@@ -129,16 +130,16 @@ Trên cả 23 điểm: khứ hồi đoàn bơi nhanh hơn 1,3–2,8%, đoàn thu
 - **Không P2W:** rồng bơi lấy từ quest 006–010 miễn phí; không có cách trả tiền để đổi dòng hay đi nhanh hơn.
 - Rồng bơi có chỗ đứng riêng trên biển (chiều đi nhanh hơn thuyền tới 20%) nhưng vẫn chậm hơn rồng bay.
 
-### 4.4 Hiển thị (khi duyệt)
+### 4.4 Hiển thị
 
 - Hải đồ: mũi tên mờ trên mặt nước chỉ hướng dòng, chú giải "Dòng Ấm: bơi và thuyền nhanh hơn khi đi về đông".
 - Bảng chặng W81 thêm cột **Dòng**: "↗ thuận", "↙ ngược" hoặc "—". Tổng phút và giờ tới lấy từ máy chủ như cũ.
 - Xem trước thu hồi hiện giờ về đã tính dòng.
-- Khi duyệt phải cập nhật cùng PR: bảng §2 và ví dụ §14.5 của S72, W81, `mission_rules` (thêm khối `sea_current` có `enabled`, `swim_bp = 2000`, `npc_transport_bp = 1000`, `direction = east`), validator và lock nếu chạm file đã khóa.
+- W81 vẽ trạng thái đã bật: đoàn có rồng đi bộ tới Rừng Gió Nhẹ đi 3 chặng thuận dòng, 13,6 + 2,3 + 5,4 = 21 phút (tắt hải lưu là 23 phút như bảng §2 của S72).
 
 ### 4.5 Phương án đã cân nhắc và không chọn
 
-- **Biển động theo ngày** (lặng, gió thuận, sóng lớn đổi giờ tới tới 15%, báo trước 24 giờ): làm người chơi canh ngày "biển lặng", thêm biến số cho mô phỏng kinh tế, và trái D15.37 rõ hơn. Chỉ làm nếu người dùng chọn.
+- **Biển động theo ngày** (lặng, gió thuận, sóng lớn đổi giờ tới tới 15%, báo trước 24 giờ): người dùng không chọn. Làm người chơi canh ngày "biển lặng", thêm biến số cho mô phỏng kinh tế, và trái D15.37.
 - **Bão đóng tuyến, thuyền chìm, rồng bị thương trên biển:** trái D15.37 và luật rồng không chết.
 - **Tàu riêng của người chơi, nâng cấp tàu:** trái D15.12, dễ thành bán sức mạnh.
 
@@ -155,7 +156,7 @@ Trên cả 23 điểm: khứ hồi đoàn bơi nhanh hơn 1,3–2,8%, đoàn thu
 | Phần | Phase | Cờ |
 |---|---|---|
 | Di chuyển trên biển §2, yếu tố §3 | P2 | `mission_rules.enabled = false`; mở theo cổng P2 và HQ ≥ 3 |
-| Hải lưu §4 | P2, đề xuất | Chưa có trong dữ liệu; khi duyệt thêm `sea_current.enabled = false` rồi bật riêng |
+| Hải lưu §4 | P2, đã duyệt | `mission_rules.sea_current.enabled = false`; bật riêng sau khi P2 mở |
 | Điểm nguy hiểm trên biển | P2, vùng sau | Chưa có POI trong REG_001 |
 | Đồ trang trí thuyền | Sau soft launch | Không có SKU |
 
@@ -166,10 +167,10 @@ Trên cả 23 điểm: khứ hồi đoàn bơi nhanh hơn 1,3–2,8%, đoàn thu
 3. Đổi phương thức ở bến không cộng thêm thời gian; tổng phút khớp bảng §2 của S72 khi hải lưu tắt.
 4. Thu hồi giữa biển: đoàn quay về từ vị trí đang có, giữ hàng, không dịch chuyển tức thời.
 5. Không yếu tố thời tiết, thủy triều hay bão nào làm đổi giờ tới.
-6. Nếu bật hải lưu: không đoàn nào chậm hơn đoàn đi thuyền trên cùng đường; khứ hồi lệch không quá ±5% so với khi tắt; đoàn bay không đổi.
+6. Khi bật hải lưu: không đoàn nào chậm hơn đoàn đi thuyền trên cùng đường; khứ hồi lệch không quá ±5% so với khi tắt; đoàn bay không đổi.
 
 ## 8. Điểm cần chốt
 
-1. **Hải lưu** (§4): duyệt hay không, và tên Dòng Ấm.
+1. Tên **Dòng Ấm** cần duyệt cùng LORE.
 2. Rồng Dòng Sông là thân rắn đi bộ, không bơi. Giữ theo dữ liệu; nếu muốn đổi sang bơi thì là thay đổi catalog P1 riêng.
 3. Hình xe kéo NPC trên chặng đất là đề xuất art.

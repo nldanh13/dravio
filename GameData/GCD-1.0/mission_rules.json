@@ -74,6 +74,19 @@
    "npc_transport": 24
   },
   "team_speed": "slowest compatible member; if mixed incompatible mode use NPC transport; no element bonus",
+  "sea_current": {
+   "id": "SEA_CURRENT_V1",
+   "feature": "P2",
+   "enabled": false,
+   "direction": "east",
+   "applies_to": "sea legs only; factor c = dx / leg length in travel direction (-1..1)",
+   "swim_bp": 2000,
+   "npc_transport_bp": 1000,
+   "fly_bp": 0,
+   "walk_bp": 0,
+   "pinned_by": "map config_version",
+   "source": "Docs/GDD-2.0/01-Gameplay/D15-Sea-Travel.md#4"
+  },
   "max_work_seconds": 28800,
   "resource_cost": {},
   "crystal_rate_multiplier": 0.041666666666666664,
