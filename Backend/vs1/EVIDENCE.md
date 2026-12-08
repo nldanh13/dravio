@@ -19,3 +19,12 @@ Status: verified fixture baseline, NOT VS1 gate acceptance or production readine
 - No real user, external provider, hosted connection, actual game entitlement, production policy, restore, or Unity evidence. No full VS1 acceptance; need review and remaining gates. For raw logs use the linked runs.
 
 Newer commits must be verified independently. Do not use this report as evidence that later migrations passed.
+
+## Commit d9815293cb28557200a6b4ab518893cb5b9bd4b9
+
+- Database https://github.com/nldanh13/dravio/actions/runs/48122242508: 5 files, 91 pgTAP tests PASS, no schema errors. Race and real local Auth fixtures passed again; ledger_mismatch 0.
+- Raw wire/read model https://github.com/nldanh13/dravio/actions/runs/48122242755 passed; GameData/docs https://github.com/nldanh13/dravio/actions/runs/48122242656 passed.
+- Logical game-schema restore into a fresh DB in the same disposable PostgreSQL 17.11 cluster: PASS; exact table hashes, ledger_mismatch 0, receipt replay unchanged, RLS preserved. Dump SHA256 5d79c343a3925021de07e24a476c635cb30edf69d77ae5af2755b7b44a27f37b.
+- Restored rows: accounts 3, sessions 3, registry 108, balances 18, ledger 20, claims 8, revision_log 5, wallet_reservations 0, read_projections 0. The last two tables were empty in this fixture: not evidence for restoring active holds or populated projections. Minimal Auth dependencies only, not full disaster recovery.
+- Duplicate p95 231.32ms; claim race p95 254.57ms (10 concurrent psql processes, includes process/network overhead, not transaction benchmark).
+- Subsequent tutorial changes require independent CI and review.
