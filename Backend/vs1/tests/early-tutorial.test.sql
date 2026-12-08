@@ -32,6 +32,24 @@ select is(amount,500::bigint,'intro and region do not mint or spend') from game.
 select is(game.read_projection('17000000-0000-4000-8000-000000000001','27000000-0000-4000-8000-000000000001',1,1,0,1)->'changes'->1->'tutorial_completed','["TUT_001","TUT_002"]'::jsonb,'delta exposes ordered prefix');
 select is((select snapshot->'tutorial_completed' from game.read_projections),'["TUT_001","TUT_002"]'::jsonb,'snapshot agrees with committed progression');
 select ok(not has_function_privilege('authenticated','game.run_early_tutorial(uuid,uuid,bigint,uuid,text,text,bigint,bigint,jsonb)','EXECUTE'),'local fixture not public RPC');
+-- Local name approval comes from the trusted fixture, not a user claim.
+select is(pg_temp.step('37000000-0000-4000-8000-000000000008','leader.create',2,'{"template":"m","name":"Denied"}')->>'error_code','NAME_REJECTED','unapproved name fails closed');
+insert into game.local_approved_names(uid,name,valid_until) values ('17000000-0000-4000-8000-000000000001','Moc',now()+interval '1 hour');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000009','leader.create',2,'{"template":"m","name":"Moc"}')->'result'->'leader'->>'name','Moc','approved name committed');
+create temp table egg_receipt as select pg_temp.step('37000000-0000-4000-8000-000000000010','tutorial.find_egg',3,'{}') receipt;
+select is(receipt->'result'->>'egg_id',(select starter_egg_id::text from game.local_tutorial),'one server-generated egg') from egg_receipt;
+select is(pg_temp.step('37000000-0000-4000-8000-000000000010','tutorial.find_egg',3,'{}'),receipt,'egg retry returns original ID') from egg_receipt;
+select is(pg_temp.step('37000000-0000-4000-8000-000000000011','tutorial.find_egg',4,'{}')->>'error_code','ALREADY_CLAIMED','new request cannot mint second egg');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000012','tutorial.place_egg',4,jsonb_build_object('egg_id','not-owned','nest_id','nest'))->>'error_code','NOT_OWNED','foreign egg rejected');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000013','tutorial.place_egg',4,jsonb_build_object('egg_id',starter_egg_id,'nest_id','wrong'))->>'error_code','NOT_OWNED','foreign nest rejected') from game.local_tutorial;
+create temp table hatch_receipt as select pg_temp.step('37000000-0000-4000-8000-000000000014','tutorial.place_egg',4,jsonb_build_object('egg_id',starter_egg_id,'nest_id','nest')) receipt from game.local_tutorial;
+select is(receipt->'result'->>'job_id',(select starter_hatch_job_id::text from game.local_tutorial),'one hatch job') from hatch_receipt;
+select is((receipt->'result'->>'end_at')::timestamptz-(select as_of from game.read_projections),interval '7 seconds','seven second deadline from same server timestamp') from hatch_receipt;
+select is((select jsonb_array_length(snapshot->'eggs') from game.read_projections),0,'egg moved into hatch job');
+select is((select jsonb_array_length(snapshot->'jobs') from game.read_projections),1,'one hatch job in snapshot');
+select is((select jsonb_array_length(snapshot->'active_dragons') from game.read_projections),0,'no dragon before hatch settlement exists');
+select is(game.read_projection('17000000-0000-4000-8000-000000000001','27000000-0000-4000-8000-000000000001',1,1,4,1)->>'status','syncing','blocked on missing hatch settlement, no pretend ready');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000014','tutorial.place_egg',4,jsonb_build_object('egg_id',starter_egg_id,'nest_id','nest')),(select receipt from hatch_receipt),'exact hatch receipt retry during syncing') from game.local_tutorial;
 set constraints all immediate;
 select * from finish();
 rollback;
