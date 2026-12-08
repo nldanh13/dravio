@@ -66,7 +66,22 @@ Giật trên điện thoại đến từ vài nguồn cụ thể. Bảng dưới
 - Ánh sáng cảnh đảo nướng sẵn (lightmap), chỉ rồng và công trình đang đổi nhận ánh sáng động.
 - Khung nhìn có giới hạn biết trước, nên số rồng và công trình trên màn có thể chặn cứng.
 
-Chân dung dùng một camera và RenderTexture tái sử dụng. Ưu tiên thẻ đang thấy, gộp yêu cầu trùng, tối đa một lượt chụp mỗi frame và một readback đang chạy. Dùng AsyncGPUReadback khi thiết bị hỗ trợ, giữ RT tới callback. Khi thiếu hỗ trợ hoặc đọc lỗi, dùng ảnh loài đã xuất. Không gọi ReadPixels đồng bộ lúc mở/cuộn danh sách. Lưu ảnh vào cache đĩa có hạn mức LRU theo tài khoản, cá thể, phiên bản ngoại hình và asset; chỉ giữ texture cho thẻ đang thấy. Kiểm tra khóa khi callback về để tránh gán nhầm thẻ đã tái sử dụng.
+**Ngân sách chụp chân dung (PORTRAIT_BUDGET_V1, khóa cứng):**
+
+| Hạng máy | Chụp tối đa mỗi frame | Readback đang chạy tối đa | Cache đĩa LRU | Texture giữ trong RAM |
+|---|---|---|---|---|
+| Thấp (RAM 3 GB) | 1 | 1 | 24 MB | Chỉ thẻ đang thấy + 1 hàng đệm mỗi phía |
+| Trung, cao | 2 | 2 | 64 MB | Chỉ thẻ đang thấy + 2 hàng đệm mỗi phía |
+
+- Áp dụng cho danh sách rồng (S30, tối đa 40 rồng active), Khu bảo tồn (rồng preserved theo ROSTER_V1, tới 1.000 con), thẻ đội hình và Codex.
+- **Cuộn nhanh thì dừng chụp:** khi tốc độ cuộn vượt ngưỡng (gợi ý 1.500 dp/s) hoặc đang fling, không xếp lượt chụp mới; thẻ hiện ảnh từ cache đĩa hoặc ảnh loài. Chụp lại khi danh sách đứng yên 150 ms, ưu tiên thẻ ở giữa khung nhìn.
+- Hàng chờ chụp chỉ giữ thẻ đang thấy và vùng đệm; thẻ cuộn ra khỏi vùng này thì bị hủy khỏi hàng chờ.
+- Đọc cache đĩa chạy ngoài luồng chính, giải mã tối đa 2 ảnh mỗi frame. Ảnh lưu nén (WebP hoặc ETC2), 256×256.
+- Khóa cache: tài khoản + `dragon_id` + phiên bản ngoại hình + phiên bản asset. Đổi ngoại hình (lớn lên, tiến hóa, đổi màu) thì khóa đổi, ảnh cũ tự bị đẩy ra theo LRU.
+- Chụp sẵn lúc rảnh: sau khi vào đảo và không có thao tác 2 giây, chụp trước tối đa 20 rồng active chưa có trong cache, vẫn theo ngân sách trên.
+- Chấp nhận: trên máy thấp, cuộn nhanh danh sách 40 rồng và Khu bảo tồn 1.000 rồng không có frame nào trên 50 ms do việc chụp hoặc giải mã ảnh, đo theo `perf_budgets`.
+
+Chân dung dùng một camera và RenderTexture tái sử dụng. Ưu tiên thẻ đang thấy, gộp yêu cầu trùng, giới hạn lượt chụp và readback theo bảng PORTRAIT_BUDGET_V1 ở trên. Dùng AsyncGPUReadback khi thiết bị hỗ trợ, giữ RT tới callback. Khi thiếu hỗ trợ hoặc đọc lỗi, dùng ảnh loài đã xuất. Không gọi ReadPixels đồng bộ lúc mở/cuộn danh sách. Lưu ảnh vào cache đĩa có hạn mức LRU theo tài khoản, cá thể, phiên bản ngoại hình và asset; chỉ giữ texture cho thẻ đang thấy. Kiểm tra khóa khi callback về để tránh gán nhầm thẻ đã tái sử dụng.
 
 ### 6.1 Rồng ở xa đổi sang ảnh (impostor)
 - Ở mức zoom xa của đảo, rồng ngoài 10 con gần tâm màn hình đổi sang **ảnh 2D xuất sẵn theo 4 hướng chéo**, nhuộm theo màu gen chính lúc chạy (một tham số tint). Hoa văn và sừng riêng không hiện ở cự ly này.

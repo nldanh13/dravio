@@ -2,6 +2,10 @@
 
 **Thuộc [khung UX/UI](../README.md).** Bộ này trả lời ba câu hỏi lập trình viên cần trước khi dựng một màn: **dựng khung gì**, **mỗi ô lấy dữ liệu từ đâu**, và **các quy tắc chung** (định dạng, lỗi, mạng, analytics, kiểm thử). Không thay đổi luật chơi: mọi con số vẫn lấy từ GameData và GDD.
 
+## Nguồn bố cục chuẩn duy nhất
+
+Khi dựng giao diện Unity (kể cả khi giao cho AI), **chỉ dùng [06-UX-UI](../README.md) (UX01–UX10, `screens/`, `wireframes/`) cùng H01–H08 trong thư mục này làm nguồn bố cục**. Các wireframe thô trong GSD-1.0 (`Dravio-Wireframes-1.5.html`, `GameData/GCD-1.0/wireframes.json`) **không phải nguồn chuẩn**: chúng chỉ minh họa action contract, không được dùng để dựng bố cục, kích thước hay thứ tự phần tử. Khi hai nguồn khác nhau, 06-UX-UI và H01–H08 thắng.
+
 ## Thứ tự đọc
 
 | File | Nội dung | Dùng khi |

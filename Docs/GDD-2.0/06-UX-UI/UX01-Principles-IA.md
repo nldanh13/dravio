@@ -28,13 +28,30 @@ Sáu lớp, từ dưới lên. Mỗi lớp nên là một Canvas riêng khi dự
 | L0 | Cảnh | Đảo 3D, rồng, công trình, bong bóng thu hoạch | 1 | Không |
 | L1 | HUD | Thanh tài nguyên, avatar, 4 nút chính, thanh thợ, menu phụ | 1 | Chỉ ở vùng nút |
 | L2 | Panel ngữ cảnh | Panel trượt từ dưới, cao ≤ 45% màn | 1 | Chỉ vùng panel; chạm nền đóng panel |
-| L3 | Màn toàn phần | Hồ sơ rồng, Ấp, Lai, Tiến hóa, Kỹ năng, Trang bị, Túi, PvE, Nhiệm vụ, Hộp thư, Codex, Cài đặt | Ngăn xếp tối đa 3 | Có; tắt camera 3D phía sau |
+| L3 | Màn toàn phần | Hồ sơ rồng, Ấp, Lai, Tiến hóa, Kỹ năng, Trang bị, Túi, PvE, Nhiệm vụ, Hộp thư, Codex, Cài đặt | Ngăn xếp tối đa 2 | Có; tắt camera 3D phía sau |
 | L4 | Hộp thoại | Xác nhận, xem trước giá, thẻ nhắc liên kết | 1 (không chồng modal, D21.06) | Có, có nền mờ |
 | L5 | Hệ thống | Toast, banner mất mạng, màn khóa phiên, bảo trì, hết giờ chơi | Toast ≤ 2, banner 1 | Banner không chặn; màn khóa chặn tất cả |
 
-**Luật chồng:** Mở L3 từ L2 thì đóng L2. Mở L3 từ L3 thì đẩy vào ngăn xếp; quá 3 tầng thì bỏ tầng dưới cùng. L4 chỉ mở trên L2 hoặc L3, không mở L4 trên L4. Nếu một hộp thoại hệ thống (L5) cần hiện khi L4 đang mở, đóng L4 trước (thao tác chưa gửi coi như hủy).
+**Luật chồng:** Mở L3 từ L2 thì đóng L2. Mở L3 từ L3 thì đẩy vào ngăn xếp; **ngăn xếp tối đa 2 màn**. Khi đã có 2 màn, màn mới **thay màn trên cùng** chứ không đẩy thêm. Vì vậy lúc nào cũng chỉ có tối đa 2 màn L3 và 1 hộp L4 chồng lên đảo, và từ bất kỳ đâu chỉ cần tối đa 2 lần Back (cộng 1 lần đóng hộp thoại nếu có) để về đảo. Nút × trên thanh trên luôn về thẳng đảo. L4 chỉ mở trên L2 hoặc L3, không mở L4 trên L4. Nếu một hộp thoại hệ thống (L5) cần hiện khi L4 đang mở, đóng L4 trước (thao tác chưa gửi coi như hủy).
 
 ---
+
+### 2.1 Chuỗi rồng → trận (NAV_SHALLOW_V1)
+
+Chuỗi dễ bị lạc nhất là Đảo → Hồ sơ rồng → Kỹ năng → Trang bị → Chuẩn bị trận. Luật riêng cho chuỗi này:
+
+| Đang ở | Mở | Ngăn xếp sau khi mở | Back từ màn mới |
+|---|---|---|---|
+| Đảo | Hồ sơ rồng (S32) | [S32] | Về đảo |
+| S32 | Kỹ năng (S34) hoặc Trang bị (S35) | [S32, S34] hoặc [S32, S35] | Về S32 |
+| S34 | S35 (hoặc ngược lại) | [S32, S35]: **thay** màn trên cùng | Về S32 |
+| S32, S34 hoặc S35 | Chuẩn bị trận (S41) | [S32, S41]: **thay** màn trên cùng | Về S32 |
+| S41 | Hồ sơ một rồng trong đội | [S41, S32 của rồng đó] nếu mở từ màn PvE; nếu S32 đã có trong ngăn xếp thì pop về S32 đó (H01 §6 luật 2) | Về S41 |
+
+- Thanh trên của S34, S35, S41 có breadcrumb một cấp, ví dụ "← {tên rồng}", để người chơi luôn biết Back sẽ về đâu.
+- S34 và S35 có hai nút chuyển nhanh "Kỹ năng ⇄ Trang bị" ở thanh trên, đổi màn tại chỗ (thay, không đẩy).
+- Khi màn bị thay, trạng thái chưa gửi (đội đang xếp, bộ lọc) được giữ trong bộ nhớ phiên để quay lại không mất.
+- Chấp nhận: đo trên 5 người chơi thử, đi hết chuỗi và quay về đảo không cần quá 3 thao tác; không ai mô tả bị "lạc" ở bước nào.
 
 ## 3. Bản đồ điều hướng
 
