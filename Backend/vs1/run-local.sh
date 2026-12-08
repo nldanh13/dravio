@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Run only in a fresh disposable directory. Never link or use a hosted project.
+set -euo pipefail
+source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+command -v supabase >/dev/null || { echo 'Install Supabase CLI first.' >&2; exit 1; }
+command -v docker >/dev/null || { echo 'Docker is required.' >&2; exit 1; }
+supabase --version
+docker info >/dev/null
+work="$(mktemp -d "${TMPDIR:-/tmp}/dravio-vs1.XXXXXXXX")"
+network="dravio-vs1-$(basename "$work")"
+started=0
+network_created=0
+cleanup() {
+  if (( started )); then (cd "$work" && supabase stop --no-backup) || true; fi
+  if (( network_created )); then docker network rm "$network" >/dev/null 2>&1 || true; fi
+  rm -rf -- "$work"
+}
+trap cleanup EXIT
+unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_ID
+cd "$work"
+supabase init
+# CLI allocates the real migration name. No synthetic timestamps or remote migration history.
+supabase migration new --help >/dev/null
+supabase migration new vs1_foundation
+shopt -s nullglob
+migrations=(supabase/migrations/*_vs1_foundation.sql)
+[[ ${#migrations[@]} == 1 ]] || { echo 'Expected exactly one CLI-created migration.' >&2; exit 1; }
+cp "$source_dir/schema/001_foundation.sql" "${migrations[0]}"
+mkdir -p supabase/tests/database
+cp "$source_dir/tests/foundation.test.sql" supabase/tests/database/
+docker network create -o com.docker.network.bridge.host_binding_ipv4=127.0.0.1 "$network" >/dev/null
+network_created=1
+supabase start --help >/dev/null
+started=1
+supabase start --network-id "$network"
+supabase test db --help >/dev/null
+supabase test db
+supabase db lint --help >/dev/null
+supabase db lint --local --level warning --fail-on warning
