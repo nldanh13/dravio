@@ -1,6 +1,6 @@
 # Nguyên tắc kiếm tiền
 
-**Trạng thái:** hướng cosmetic-first đã chọn theo DIR.07 cập nhật. Thiết kế IAP trước P0, alpha/beta F2P; giá/SKU/production chưa duyệt. [BUS 1.0](MONETIZATION-SOCIAL-ROADMAP.md) là phạm vi triển khai; các mô hình khác dưới đây là ứng viên tương lai.
+**Trạng thái:** hướng cosmetic-first đã chọn theo DIR.07 cập nhật. Mô hình ứng viên hiện hành: [MONETIZATION_V2](MONETIZATION-V2.md) (2026-12-08). Thiết kế IAP trước P0, alpha/beta F2P; giá/SKU/production chưa duyệt. [BUS 1.0](MONETIZATION-SOCIAL-ROADMAP.md) là phạm vi triển khai; các mô hình khác dưới đây là ứng viên tương lai.
 
 ## 1. Luật nền (đề xuất chốt ngay)
 1. **Không bán sức mạnh không thể kiếm bằng chơi.** Mọi thứ bán bằng kim cương phải có đường kiếm F2P (DIR.07, IMP nguyên tắc 4).
@@ -17,10 +17,12 @@
 |---|---|---|
 | Mỹ phẩm (skin đảo D18, trang phục thủ lĩnh, cưỡi rồng D01.36) | Rất hợp: chỉ hình ảnh | Nguồn thu "sạch" nhất; cần nhiều asset |
 | Gói tiện lợi (thợ thứ 4–5, slot ấp thêm) | Hợp nếu có đường F2P | Thợ 4–5 đã thiết kế mở bằng kim cương (D04.14) |
-| Thẻ tháng (nhận kim cương mỗi ngày trong 30 ngày) | Hợp với phiên 2–4 lần/ngày | Giá trị dễ hiểu, ít gây cảm giác pay-to-win |
-| Thẻ mùa (battle pass) gắn mùa 28 ngày (D20.30) | Hợp | Đường miễn phí phải có thưởng thật (D20.31) |
+| Sổ Hành Trình 28 ngày, nhánh trả phí chỉ mỹ phẩm ([V2](MONETIZATION-V2.md) §2) | Hợp; ứng viên nguồn thu lặp lại chính | Nhánh miễn phí trình bày lại thưởng tuần có sẵn, không thêm nguồn; không mua bậc |
+| Quản Gia Đảo 30 ngày, không tự gia hạn ([V2](MONETIZATION-V2.md) §3) | Hợp khi chỉ có hình ảnh và ô lưu bố cục | Không bán tự thu hoạch, tự chăm sóc (đã miễn phí) hay ô mẫu kỹ năng |
+| Gói Đỡ Đầu 14,99/29,99 theo phiên bản ([V2](MONETIZATION-V2.md) §4) | Hợp; chỉ mỹ phẩm | Phần Skin Đảo, thời tiết, tượng trang trí chờ mở phase D18/P4 |
+| Thẻ tháng nhận kim cương mỗi ngày | Không dùng ở V2 | Kim cương trả tiền vẫn tắt; mâu thuẫn thông điệp "0 P2W" |
 | Tăng tốc bằng kim cương | DIR.11 ≤ 48 giờ là thử nghiệm tắt; dùng baseline | Không mở rộng thêm |
-| Quảng cáo có thưởng | Có thể, tùy thị trường | Giới hạn số lần/ngày; thêm SDK quảng cáo vào Data safety |
+| Quảng cáo có thưởng | Không dùng ([V2](MONETIZATION-V2.md) §5) | Người dùng chọn thông điệp "0 quảng cáo, 0 bán sức mạnh" |
 | Mua đứt (premium) | Không hợp game online dài hạn | Không đề xuất |
 
 ## 3. Kim cương
