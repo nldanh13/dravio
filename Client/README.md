@@ -4,7 +4,7 @@ Bước code đầu tiên của client: khung UI P1 cốt lõi chạy bằng **d
 
 ## Mở và chạy
 
-1. Unity Hub → **Add project from disk** → chọn thư mục `Client/`. Dùng Unity 6 LTS (bản 6000.x mới nhất); Hub tự tạo `ProjectSettings/` và file `.meta` lần đầu, hãy commit chúng ở PR sau.
+1. Unity Hub → **Add project from disk** → chọn thư mục `Client/` (thư mục chứa `Assets/`, `Packages/`, `ProjectSettings/`). `ProjectSettings/ProjectVersion.txt` ghi Unity 6.3 LTS (6000.3.0f1); máy cài bản 6000.3.x khác thì chọn bản đó trong Hub. Lần mở đầu Unity sinh thêm các file `ProjectSettings/*.asset` và `.meta`: hãy commit chúng.
 2. Mở scene trống bất kỳ rồi bấm **Play**. `Bootstrap` tự dựng camera, EventSystem, 6 lớp UI và nạp kho giả.
 3. Game view đặt khung ngang 1920 × 1080 (hoặc 2400 × 1080 để thử màn dài).
 
