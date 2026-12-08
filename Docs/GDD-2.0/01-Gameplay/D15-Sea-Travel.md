@@ -7,7 +7,7 @@
 ## 1. Tóm tắt
 
 - Trên biển, đoàn **không lái tự do**. Máy chủ chọn đường theo các tuyến biển cố định (luồng có phao), đổi phương thức ở bến của mỗi đảo, rồi chốt giờ tới lúc gửi đoàn.
-- Mỗi loài rồng có một cách đi: **bay** (10 loài), **bơi** (5 loài) hoặc **đi bộ** (15 loài). Ai không tự qua được biển thì lên **thuyền NPC miễn phí** của Bà Lái Đò Mây. Không ai bị kẹt, không có tàu để mua.
+- Mỗi loài rồng có một cách đi: **bay** (10 loài), **bơi** (5 loài) hoặc **đi bộ** (15 loài). Ai không tự qua được biển thì được **người lái đò chở qua, miễn phí** (Bà Lái Đò Mây và các người lái đò của bà). Không ai bị kẹt, không có tàu để mua.
 - Biển tác động tới game qua 5 thứ: đoàn gồm rồng gì, luồng và bến, hải đồ chưa mở, điểm nguy hiểm có biểu tượng, và hải lưu cố định (Dòng Ấm). Gió, sóng, thủy triều, bão, độ sâu, ngày đêm **chỉ là cảnh**.
 
 ## 2. Cách di chuyển trên biển
@@ -41,7 +41,7 @@ Dữ liệu: 15 tuyến biển cho phép bay, bơi, vận chuyển NPC; 11 tuy�
 
 Hệ quả: khi tắt hải lưu, **chỉ đoàn toàn rồng bay là nhanh hơn**, vì bơi và thuyền NPC đều 24 ô/giờ nên rồng bơi chưa có lợi gì trên biển. Hải lưu ở §4 sửa điểm này mà không vượt rồng bay.
 
-Trên chặng đất, vận chuyển NPC vẽ là xe kéo của cùng đội NPC (đề xuất art); trên chặng biển là thuyền buồm nhỏ. Cả hai chỉ là hình ảnh của một phương thức (D15.12).
+Vận chuyển NPC là **người lái đò chở rồng**: trên chặng biển, rồng nằm trên đò, người lái đò chèo theo luồng. Trên chặng đất (chỉ gặp khi đoàn có rồng bơi), đội của người lái đò kéo đò trên con lăn (đề xuất art). Cả hai chỉ là hình ảnh của một phương thức (D15.12). Trong UI người chơi thấy "Đò" thay cho "Thuyền NPC"; khóa dữ liệu vẫn là `npc_transport`.
 
 ### 2.3 Một chuyến đi biển
 
@@ -70,11 +70,13 @@ Biển không làm tốn thêm năng lượng, không làm đói hay giảm sứ
 - Mất mạng: hải đồ chỉ đọc, không xếp lệnh để tự gửi sau (D15.35).
 - Đổi version bản đồ: đoàn đang đi hoàn thành theo đường đã chốt, hoặc máy chủ thu hồi miễn phí, không mất hàng (D15.48).
 
-### 2.6 Vận chuyển NPC: Bà Lái Đò Mây
+### 2.6 Vận chuyển NPC: người lái đò chở rồng
 
-- Nhân vật trong [LORE](../02-World-Art-Audio/LORE.md): chủ thuyền đưa rồng không bay vượt biển.
+- Theo ý người dùng (2026-12-09): phương tiện qua biển là **người lái đò chở rồng**, không phải tàu hay thuyền buồm. Người đứng đầu là Bà Lái Đò Mây trong [LORE](../02-World-Art-Audio/LORE.md) (chủ đò đưa rồng không bay vượt biển); mỗi đoàn có một người lái đò riêng, đón ở bến đi và trả ở bến tới.
+- Đò chở được cả đoàn (tối đa 3 rồng khai thác, 5 rồng chiến đấu); rồng lớn thì đò dài hơn, chỉ khác hình.
+- Người lái đò có vài câu thoại ngắn ở bến (chào, "ngồi vững nhé", "xuôi Dòng Ấm hôm nay"); không có nhiệm vụ, quà hay hảo cảm.
 - **Miễn phí, không giới hạn số chuyến, không chiếm ô đoàn, không hỏng, không chìm.** Không có công trình, tàu, vé hay nâng cấp phải mua (D15.12). Không có kim cương để đi nhanh hơn (D15.16).
-- Đồ trang trí cho thuyền (màu buồm, cờ) chỉ có thể xét sau cổng soft launch theo mô hình cosmetic-first; không đổi tốc độ. Hiện không có SKU nào.
+- Đồ trang trí cho đò (màu đò, đèn lồng, cờ) chỉ có thể xét sau cổng soft launch theo mô hình cosmetic-first; không đổi tốc độ. Hiện không có SKU nào.
 
 ## 3. Các yếu tố biển và tác động tới game
 
@@ -173,4 +175,4 @@ Trên cả 23 điểm: khứ hồi đoàn bơi nhanh hơn 1,3–2,8%, đoàn thu
 
 1. Tên **Dòng Ấm** cần duyệt cùng LORE.
 2. Rồng Dòng Sông là thân rắn đi bộ, không bơi. Giữ theo dữ liệu; nếu muốn đổi sang bơi thì là thay đổi catalog P1 riêng.
-3. Hình xe kéo NPC trên chặng đất là đề xuất art.
+3. Hình đò kéo trên con lăn ở chặng đất là đề xuất art.
