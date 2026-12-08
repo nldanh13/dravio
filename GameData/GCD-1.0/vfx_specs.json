@@ -3,13 +3,16 @@
   "catalog_id": "vfx_specs",
   "status": "candidate_design_only",
   "production_allowed": false,
-  "source": "User supplied dravio-bo-sung-tai-lieu-v1.zip; identity/timing references reconciled against pinned skills and skill_effect_specs",
+  "source": "User supplied dravio-bo-sung-tai-lieu-v1.zip; identity/timing references reconciled against pinned skills and skill_effect_specs. Timing quantized to 0.1 s and particle ceilings aligned with animation_specs from dravio-bo-sung-tai-lieu-v2.zip (2026-12-08).",
   "global_limits": {
     "low_tier_max_concurrent_vfx": 6,
     "mid_tier_max_concurrent_vfx": 12,
     "high_tier_max_concurrent_vfx": 20,
-    "low_tier_max_active_particles": 120,
-    "skip_mode_behavior": "suppress_replay_vfx_and_audio_when_skipping"
+    "low_tier_max_active_particles": 300,
+    "skip_mode_behavior": "suppress_replay_vfx_and_audio_when_skipping",
+    "mid_tier_max_active_particles": 600,
+    "high_tier_max_active_particles": 1000,
+    "marker_quantum_s": 0.1
   },
   "socket_aliases": {
     "socket_mouth": "sk_mouth",
@@ -94,7 +97,7 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_ground",
       "projectile_speed_tiles_per_sec": 10,
-      "windup_seconds": 0.28,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.7,
       "vfx_duration_seconds": 1.3,
       "particle_budget": {
@@ -123,7 +126,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -268,8 +271,8 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_chest",
       "projectile_speed_tiles_per_sec": 12,
-      "windup_seconds": 0.25,
-      "impact_seconds": 0.65,
+      "windup_seconds": 0.3,
+      "impact_seconds": 0.7,
       "vfx_duration_seconds": 1,
       "particle_budget": {
         "low": 12,
@@ -297,8 +300,8 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_chest",
       "projectile_speed_tiles_per_sec": 12,
-      "windup_seconds": 0.25,
-      "impact_seconds": 0.65,
+      "windup_seconds": 0.3,
+      "impact_seconds": 0.7,
       "vfx_duration_seconds": 1,
       "particle_budget": {
         "low": 12,
@@ -326,8 +329,8 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_chest",
       "projectile_speed_tiles_per_sec": 12,
-      "windup_seconds": 0.25,
-      "impact_seconds": 0.65,
+      "windup_seconds": 0.3,
+      "impact_seconds": 0.7,
       "vfx_duration_seconds": 1,
       "particle_budget": {
         "low": 12,
@@ -355,8 +358,8 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_chest",
       "projectile_speed_tiles_per_sec": 12,
-      "windup_seconds": 0.25,
-      "impact_seconds": 0.65,
+      "windup_seconds": 0.3,
+      "impact_seconds": 0.7,
       "vfx_duration_seconds": 1,
       "particle_budget": {
         "low": 12,
@@ -384,8 +387,8 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_chest",
       "projectile_speed_tiles_per_sec": 12,
-      "windup_seconds": 0.25,
-      "impact_seconds": 0.65,
+      "windup_seconds": 0.3,
+      "impact_seconds": 0.7,
       "vfx_duration_seconds": 1,
       "particle_budget": {
         "low": 12,
@@ -413,8 +416,8 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_chest",
       "projectile_speed_tiles_per_sec": 12,
-      "windup_seconds": 0.25,
-      "impact_seconds": 0.65,
+      "windup_seconds": 0.3,
+      "impact_seconds": 0.7,
       "vfx_duration_seconds": 1,
       "particle_budget": {
         "low": 12,
@@ -442,8 +445,8 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_chest",
       "projectile_speed_tiles_per_sec": 12,
-      "windup_seconds": 0.25,
-      "impact_seconds": 0.65,
+      "windup_seconds": 0.3,
+      "impact_seconds": 0.7,
       "vfx_duration_seconds": 1,
       "particle_budget": {
         "low": 12,
@@ -471,8 +474,8 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_chest",
       "projectile_speed_tiles_per_sec": 12,
-      "windup_seconds": 0.25,
-      "impact_seconds": 0.65,
+      "windup_seconds": 0.3,
+      "impact_seconds": 0.7,
       "vfx_duration_seconds": 1,
       "particle_budget": {
         "low": 12,
@@ -500,7 +503,7 @@
       "vfx_socket": "sk_ground",
       "target_socket": "target_ground",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.28,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.3,
       "particle_budget": {
@@ -529,7 +532,7 @@
       "vfx_socket": "sk_ground",
       "target_socket": "target_ground",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.28,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.3,
       "particle_budget": {
@@ -587,7 +590,7 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_ground",
       "projectile_speed_tiles_per_sec": 10,
-      "windup_seconds": 0.28,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.7,
       "vfx_duration_seconds": 1.3,
       "particle_budget": {
@@ -645,7 +648,7 @@
       "vfx_socket": "sk_ground",
       "target_socket": "target_ground",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.28,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.3,
       "particle_budget": {
@@ -674,7 +677,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -703,7 +706,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -732,7 +735,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -761,7 +764,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -790,7 +793,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -819,7 +822,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -848,7 +851,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -877,7 +880,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -906,7 +909,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -935,7 +938,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -964,7 +967,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -993,7 +996,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -1515,8 +1518,8 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_chest",
       "projectile_speed_tiles_per_sec": 12,
-      "windup_seconds": 0.25,
-      "impact_seconds": 0.65,
+      "windup_seconds": 0.3,
+      "impact_seconds": 0.7,
       "vfx_duration_seconds": 1,
       "particle_budget": {
         "low": 12,
@@ -1544,8 +1547,8 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_chest",
       "projectile_speed_tiles_per_sec": 12,
-      "windup_seconds": 0.25,
-      "impact_seconds": 0.65,
+      "windup_seconds": 0.3,
+      "impact_seconds": 0.7,
       "vfx_duration_seconds": 1,
       "particle_budget": {
         "low": 12,
@@ -1573,8 +1576,8 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_chest",
       "projectile_speed_tiles_per_sec": 12,
-      "windup_seconds": 0.25,
-      "impact_seconds": 0.65,
+      "windup_seconds": 0.3,
+      "impact_seconds": 0.7,
       "vfx_duration_seconds": 1,
       "particle_budget": {
         "low": 12,
@@ -1602,7 +1605,7 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_ground",
       "projectile_speed_tiles_per_sec": 10,
-      "windup_seconds": 0.28,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.7,
       "vfx_duration_seconds": 1.3,
       "particle_budget": {
@@ -1631,8 +1634,8 @@
       "vfx_socket": "sk_mouth",
       "target_socket": "target_chest",
       "projectile_speed_tiles_per_sec": 12,
-      "windup_seconds": 0.25,
-      "impact_seconds": 0.65,
+      "windup_seconds": 0.3,
+      "impact_seconds": 0.7,
       "vfx_duration_seconds": 1,
       "particle_budget": {
         "low": 12,
@@ -1660,7 +1663,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -1689,7 +1692,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -1718,7 +1721,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
@@ -1747,7 +1750,7 @@
       "vfx_socket": "sk_chest",
       "target_socket": "target_root",
       "projectile_speed_tiles_per_sec": 0,
-      "windup_seconds": 0.25,
+      "windup_seconds": 0.3,
       "impact_seconds": 0.5,
       "vfx_duration_seconds": 1.2,
       "particle_budget": {
