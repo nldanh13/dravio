@@ -177,5 +177,55 @@
       "id": "event_resource_budget_5_8_pct",
       "reason": "only relevant if resource rewards are approved; needs budget simulation and HQ25 ≥180 check"
     }
-  ]
+  ],
+  "returning_festivals": {
+    "id": "RETURNING_FESTIVALS_V1",
+    "enabled": false,
+    "cycles_per_year": 13,
+    "festival_every_n_cycles": 3,
+    "festival_cycle_indexes": [
+      0,
+      3,
+      6,
+      9
+    ],
+    "epoch": "first PASS_JOURNEY_28D cycle start (UTC Monday)",
+    "calendar_drift_days_per_year": 1.25,
+    "manual_operation_required": false,
+    "overlay": "festival cycle keeps the 4 weekly templates and scoring; it replaces the season theme, the collection set and week 4 name/badge",
+    "festivals": [
+      {
+        "id": "FEST_SPRING_DRAGON",
+        "name_vi": "Lễ hội Xuân Rồng",
+        "slot": 0
+      },
+      {
+        "id": "FEST_SUMMER_CORAL",
+        "name_vi": "Hè San Hô",
+        "slot": 1
+      },
+      {
+        "id": "FEST_AUTUMN_MOON",
+        "name_vi": "Đêm Trăng Thu",
+        "slot": 2
+      },
+      {
+        "id": "FEST_WINTER_AURORA",
+        "name_vi": "Đông Cực Quang",
+        "slot": 3
+      }
+    ],
+    "return_policy": {
+      "returns_every_cycles": 13,
+      "past_free_pieces_claimable_again": true,
+      "past_paid_pieces_back_in_store": true,
+      "new_pieces_per_return": 1,
+      "duplicate_grant": "skip_no_conversion",
+      "progress_carry_over": false
+    },
+    "reward_policy": "same as reward_policy (cosmetic_only)",
+    "gated_rewards": {
+      "EVT_WINTER/SKIN_005": "island skin, D18 paused"
+    }
+  }
 }

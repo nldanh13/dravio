@@ -4,7 +4,7 @@
 
 ## Vòng sự kiện tự động 28 ngày (LIVEOPS_28D_V1)
 
-**Phạm vi:** ứng viên P4, mọi cờ tắt, chưa có runtime. Người dùng gỡ tạm dừng hẹp ngày 2026-12-08 chỉ cho phần này: 4 mẫu sự kiện, chỉ thưởng mỹ phẩm. Dữ liệu ở [liveops-28d-v1.json](../../../GameData/design/liveops-28d-v1.json), kiểm bằng `validate-liveops-28d-v1.mjs`. Phần còn lại của LiveOps (sự kiện lớn, sự kiện thủ công) vẫn tạm dừng.
+**Phạm vi:** ứng viên P4, mọi cờ tắt, chưa có runtime. Người dùng gỡ tạm dừng hẹp ngày 2026-12-08 chỉ cho phần này: 4 mẫu sự kiện và lễ hội quay lại theo mùa, chỉ thưởng mỹ phẩm. Dữ liệu ở [liveops-28d-v1.json](../../../GameData/design/liveops-28d-v1.json), kiểm bằng `validate-liveops-28d-v1.mjs`. Phần còn lại của LiveOps (sự kiện lớn, sự kiện thủ công) vẫn tạm dừng.
 
 Bốn mẫu cố định xoay vòng tự động, khớp tuyệt đối với [Sổ Hành Trình 28 ngày](MONETIZATION-V2.md) §2: bắt đầu 00:00 UTC thứ Hai, mỗi tuần một mẫu, không cần người vận hành bấm tay.
 
@@ -33,5 +33,27 @@ Bốn mẫu cố định xoay vòng tự động, khớp tuyệt đối với [S
 - Đổi vàng ở tuần 4: CURRENT §3 (D24.08, GCD1.6–1.7) không cho thêm chỗ tiêu vàng thử nghiệm. Mô phỏng hiện tại kết thúc năm với khoảng 21,4–22,3 triệu vàng. Con số 66–68 triệu chỉ là trần tham chiếu của bài kiểm tra hồi quy.
 - Thăm đảo và thả tim ở tuần 4: tương tác giữa người chơi, đang tạm dừng (P3).
 - Giảm 20% thời gian xây hoặc nghiên cứu cuối tuần đầu tháng: không dùng trong vòng này.
+
+## Lễ hội quay lại theo mùa (RETURNING_FESTIVALS_V1)
+
+Người dùng yêu cầu thêm sự kiện "vài tháng quay lại" ngày 2026-12-08. Vẫn là ứng viên P4, cờ tắt, chỉ thưởng mỹ phẩm, cùng khung 28 ngày ở trên.
+
+Một năm có 13 vòng 28 ngày (364 ngày). Cứ 3 vòng có 1 vòng lễ hội, tức khoảng mỗi 12 tuần. Bốn lễ hội xoay vòng, nên mỗi lễ hội quay lại đúng một lần mỗi năm, lệch lịch thật khoảng 1,25 ngày mỗi năm và rơi vào gần cùng mùa thật.
+
+| Vòng trong năm | Lễ hội |
+|---|---|
+| 1 | Lễ hội Xuân Rồng |
+| 4 | Hè San Hô |
+| 7 | Đêm Trăng Thu |
+| 10 | Đông Cực Quang |
+
+Vòng lễ hội giữ nguyên 4 mẫu tuần và cách tính điểm. Nó chỉ thay chủ đề của Sổ Hành Trình, bộ sưu tập của mùa, cùng tên và huy hiệu tuần 4. Lịch tính tự động từ vòng đầu tiên, không cần người vận hành.
+
+Khi lễ hội quay lại:
+- Người lỡ năm trước nhận lại được các món miễn phí cũ bằng cách hoàn thành mốc như bình thường. Món trả phí năm trước quay lại Cửa hàng mùa.
+- Mỗi lần quay lại thêm 1 món mới cho bộ, để người đã có đủ vẫn có lý do chơi.
+- Đã có món thì bỏ qua, không quy đổi thành tài nguyên. Tiến độ không cộng dồn từ năm trước.
+
+Mẫu `EVT_WINTER` cũ trong `event_catalog` có thưởng Skin Đảo `SKIN_005`. Phần này vẫn chờ mở D18, Đông Cực Quang dùng mỹ phẩm không bị tạm dừng.
 
 Trước lần bật đầu và mỗi lần đổi mẫu, thử ranh giới kỳ, reconnect, nhận thưởng lặp và ảnh hưởng kinh tế trên staging. Khi lỗi, tắt mẫu và đối soát giao dịch đã ghi. Chỉ bổ sung sự kiện thủ công hoặc nội dung P2/P3 sau khi có nguồn lực và đạt gate trong [kế hoạch sản xuất](../05-Production/PRODUCTION_PLAN.md).

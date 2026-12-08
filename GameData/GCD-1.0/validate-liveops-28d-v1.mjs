@@ -34,3 +34,15 @@ const claim=(uid,tp,cy,m)=>{const k=[uid,tp,cy,m].join(':');if(claims.has(k))ret
 t(claim('u','EVT_BUILD_FESTIVAL','c1',2)&&!claim('u','EVT_BUILD_FESTIVAL','c1',2)&&claim('u','EVT_BUILD_FESTIVAL','c2',2),'unique claim per cycle');
 t(c.deferred_from_user_proposal.length===6,'deferred items recorded');
 console.log(JSON.stringify({checks:n,templates:4,status:'design_only',runtime_enabled:false}));
+// Returning festivals
+{const f=c.returning_festivals;let k=0;const tt=(x,m)=>{assert.ok(x,m);k++;};
+tt(f.enabled===false&&f.manual_operation_required===false,'festival locked, automatic');
+tt(f.cycles_per_year*c.cycle.days===364,'13 cycles = 364 days');
+const idx=[...Array(f.cycles_per_year).keys()].filter(i=>i%f.festival_every_n_cycles===0&&i<f.cycles_per_year-1);
+tt(JSON.stringify(idx)===JSON.stringify(f.festival_cycle_indexes),'festival cycles');
+tt(f.festivals.length===idx.length&&f.festivals.every((x,i)=>x.slot===i),'one festival per slot');
+const fest=cycle=>{const y=cycle%f.cycles_per_year,s=f.festival_cycle_indexes.indexOf(y);return s<0?null:f.festivals[s].id;};
+for(const x of f.festivals){const at=[];for(let cy=0;cy<f.cycles_per_year*3;cy++)if(fest(cy)===x.id)at.push(cy);tt(at.length===3&&at[1]-at[0]===f.return_policy.returns_every_cycles&&at[2]-at[1]===13,'returns yearly '+x.id);}
+tt(Math.abs((365.25-364)-f.calendar_drift_days_per_year)<1e-9,'drift');
+const rp2=f.return_policy;tt(rp2.past_free_pieces_claimable_again&&rp2.past_paid_pieces_back_in_store&&rp2.duplicate_grant==='skip_no_conversion'&&rp2.progress_carry_over===false,'no FOMO, no conversion');
+console.log(JSON.stringify({festival_checks:k}));}
