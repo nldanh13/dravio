@@ -27,7 +27,7 @@ const chatActions=a.filter(x=>x.source?.includes('08-Chat/'));ok(endpoints.size=
 for(const x of chatActions){ok(sid.has(x.screen_id),'action screen '+x.id);ok(x.error_codes.every(y=>eid.has(y)),'action error '+x.id);ok(x.enabled===false&&x.feature==='P3'&&x.request_id_required===(x.operation==='mutation')&&x.contract_status==='payload_review_required','chat action gate '+x.id);}
 for(const x of s)ok(x.action_spec_ids.every(id=>aid.has(id)),'screen action '+x.id);
 const cw=readdirSync(resolve(root,docs+'08-Chat/wireframes')).filter(x=>/^CW\d+\.png$/.test(x));const mapped=new Set(s.flatMap(x=>[...(x.wireframe_ids||[]),...(x.optional_chat_entry?.wireframe_ids||[]),...(x.optional_chat_tabs?.wireframe_ids||[])]));ok(cw.length===23&&cw.every(x=>mapped.has(x.slice(0,-4))),'chat wireframe coverage');
-const w=readdirSync(resolve(root,docs+'06-UX-UI/wireframes')).filter(x=>/^W\d+\.png$/.test(x));ok(w.length===79,'UX wireframe count drift');
+const w=readdirSync(resolve(root,docs+'06-UX-UI/wireframes')).filter(x=>/^W\d+\.png$/.test(x));ok(w.length===80,'UX wireframe count drift');
 ok(data('animation_specs').rigs.length===10&&data('animation_specs').clips.length===25&&data('animation_clip_specs').length===78&&data('animation_keyframes').clips.length===49,'animation scope drift');
 ok(m.feature==='P2'&&m.enabled===false&&m.entry_hq===3&&m.require_bench_building===false&&b.find(x=>x.id==='BLD_015').unlock_hq===5,'map rule drift');
 const map=read(docs+'06-UX-UI/screens/S72-world-map.md'),map2=read(docs+'06-UX-UI/screens/S72-world-map-design.md'),prod=read(docs+'05-Production/PRODUCTION_PLAN.md');

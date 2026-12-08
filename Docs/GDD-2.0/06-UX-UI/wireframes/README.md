@@ -1,6 +1,6 @@
 # Wireframe tĩnh
 
-**Thuộc [khung UX/UI](../README.md).** 79 khung độ trung thực thấp, phủ **cả 50 màn và hộp thoại** của bản phát hành đầu (W72–W76 là màn xem người chơi khác, W77–W79 là ba mức zoom của bản đồ thế giới, W80 là góc nhìn 2.5D hình thoi của nó, đều ở P2–P3), **mọi tab** của hồ sơ rồng, công trình, nhiệm vụ và cài đặt, các kho và hộp thoại dùng chung. Vẽ trên lưới 1920 × 1080 (W19 là 21:9) với tỷ lệ **1 dp = 2,5 px**, nên nút 64 dp, chữ 16 sp và panel 45% trong hình có đúng cỡ thật trên máy 1080p ~400 dpi. Màu theo token [UX05](../UX05-Design-System.md). Hình rồng, công trình và biểu tượng chỉ là chỗ giữ; art thật theo [ART_BIBLE](../../02-World-Art-Audio/ART_BIBLE.md). Từng phần tử trong hình có mã và mô tả ở [UX08](../UX08-Element-Inventory.md).
+**Thuộc [khung UX/UI](../README.md).** 80 khung độ trung thực thấp, phủ **cả 50 màn và hộp thoại** của bản phát hành đầu (W72–W76 là màn xem người chơi khác, W77–W79 là ba mức zoom của bản đồ thế giới, W80–W81 là hải đồ 2.5D và xem trước hải trình, đều ở P2–P3), **mọi tab** của hồ sơ rồng, công trình, nhiệm vụ và cài đặt, các kho và hộp thoại dùng chung. Vẽ trên lưới 1920 × 1080 (W19 là 21:9) với tỷ lệ **1 dp = 2,5 px**, nên nút 64 dp, chữ 16 sp và panel 45% trong hình có đúng cỡ thật trên máy 1080p ~400 dpi. Màu theo token [UX05](../UX05-Design-System.md). Hình rồng, công trình và biểu tượng chỉ là chỗ giữ; art thật theo [ART_BIBLE](../../02-World-Art-Audio/ART_BIBLE.md). Từng phần tử trong hình có mã và mô tả ở [UX08](../UX08-Element-Inventory.md).
 
 Nguồn: [wireframes.html](wireframes.html) (mở bằng trình duyệt; mỗi màn là một `<section>`). Sửa HTML rồi chụp lại PNG.
 
@@ -143,7 +143,8 @@ Nguồn: [wireframes.html](wireframes.html) (mở bằng trình duyệt; mỗi m
 | W77 | `world_map` — Z1 toàn vùng: 24 điểm và 26 tuyến đúng tọa độ, sương mù, biển đảo nhà | ![W77](W77.png) |
 | W78 | `world_map` — Z2 mặc định: tên điểm, cấp mỏ, dải đoàn, nút về bến | ![W78](W78.png) |
 | W79 | `world_map` — Z3 cận + panel điểm | ![W79](W79.png) |
-| W80 | `world_map` — góc 2.5D hình thoi: vùng cảnh, ranh giới, nhãn tên, bản đồ nhỏ, danh sách đoàn | ![W80](W80.png) |
+| W80 | `world_map` — hải đồ 2.5D: đảo trên biển, ba dải độ sâu, luồng có phao, bến cập đảo, la bàn, thước, chú giải | ![W80](W80.png) |
+| W81 | `world_map` — xem trước hải trình: bảng chặng, phương thức từng chặng, vòng 15/30 phút | ![W81](W81.png) |
 
 ## Phase sau
 
