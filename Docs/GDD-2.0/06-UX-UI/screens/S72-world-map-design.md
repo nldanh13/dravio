@@ -1,6 +1,6 @@
 # Thiết kế bản đồ thế giới — Quần đảo Mầm Xanh (P2, đặc tả sâu)
 
-**Thuộc [khung UX/UI](../README.md).** Bổ sung cho [S72 `world_map`](S72-world-map.md): S72 mô tả màn và luồng gửi đoàn, file này mô tả **chính tấm bản đồ**: không gian, vùng cảnh, các mức zoom, biểu tượng, đường đi, sương mù, đoàn đang chạy, đảo người chơi, camera, hiệu năng và dữ liệu. Luật: D15, D11.26–28, D21.26. Dữ liệu: `world_regions.json` (REG_001), `world_pois.json` (24 điểm), `world_routes.json` (26 tuyến), `mission_rules.json`. Wireframe: W77 (toàn vùng), W78 (mặc định), W79 (cận + panel) là sơ đồ nhìn thẳng để đọc tọa độ; **W80 là góc nhìn đích** khi vào game (§1.3).
+**Thuộc [khung UX/UI](../README.md).** Bổ sung cho [S72 `world_map`](S72-world-map.md): S72 mô tả màn và luồng gửi đoàn, file này mô tả **chính tấm bản đồ**: không gian, vùng cảnh, các mức zoom, biểu tượng, đường đi, sương mù, đoàn đang chạy, đảo người chơi, camera, hiệu năng và dữ liệu. Luật: D15, D11.26–28, D21.26. Dữ liệu: `world_regions.json` (REG_001), `world_pois.json` (24 điểm), `world_routes.json` (26 tuyến), `mission_rules.json`. Wireframe: W77 (toàn vùng), W78 (mặc định), W79 (cận + panel) là sơ đồ nhìn thẳng để đọc tọa độ; **W80 là hải đồ đích** khi vào game, W81 là xem trước hải trình (§1.3, §14).
 
 ## 1. Không gian
 
@@ -37,19 +37,21 @@ Biển đảo nhà: nước sâu xanh đậm hơn, ít chi tiết, để đảo 
 
 ### 1.3 Góc nhìn 2.5D hình thoi (đích)
 
-Bản đồ trong game nhìn nghiêng cố định giống camera đảo ở [UX10 §2](../UX10-Camera-2.5D.md#2-thông-số-camera-theo-cảnh): lưới xoay 45° thành hình thoi, không xoay được, chỉ kéo và zoom. W80 là hình đích; W77–W79 giữ dạng nhìn thẳng chỉ để đọc tọa độ và khoảng cách.
+Bản đồ trong game nhìn nghiêng cố định giống camera đảo ở [UX10 §2](../UX10-Camera-2.5D.md#2-thông-số-camera-theo-cảnh): lưới xoay 45° thành hình thoi, không xoay được, chỉ kéo và zoom. Nền là **biển**; mỗi điểm nằm trên một hòn đảo thật (§14). W80 là hình đích, W81 là xem trước hải trình; W77–W79 giữ dạng nhìn thẳng chỉ để đọc tọa độ và khoảng cách.
 
 | Mục | Quy tắc |
 |---|---|
 | Chiếu | Hình thoi 2 : 1. Ô (x, y) ra màn hình: `sx = cx + (x − y) · t / 2`, `sy = cy + (x + y) · t / 4`, với `t` là bề ngang một ô theo mức zoom. Bản đồ dựng 3D với camera của UX10, công thức này chỉ để đặt lớp UI (nhãn, chạm) |
 | Thứ tự vẽ | Marker sắp theo `x + y` tăng dần, điểm gần người xem (dưới màn hình) vẽ sau và đè lên |
-| Marker | Đứng thẳng, luôn quay mặt về camera, có bóng elip dưới chân để đọc được vị trí trên mặt đất. Chip cấp mỏ T1–T5 ở góc trên phải marker |
-| Vùng cảnh | Mảng màu hình thoi theo §1.2; tên vùng đặt ở đỉnh trên của vùng, ngoài mép đất. Nếu đỉnh bị thanh trên che thì lùi vào trong dọc mép trên |
-| Ranh giới | Viền đứt nét màu cam quanh phần đã mở của vùng; phần sương mù (§6) phủ trắng xám |
-| Nhãn tên | Bảng tên tối dưới marker. Nếu chạm marker khác hay nhãn khác thì lên trên marker; vẫn chạm thì ẩn. Thứ tự ưu tiên: điểm không phải mỏ trước, rồi mỏ cấp cao trước cấp thấp. Nhãn ẩn hiện lại khi zoom gần hơn |
-| Bản đồ nhỏ | Góc trên phải, 128 × 80 dp: dải chuỗi đảo, biển đảo nhà, sương mù và khung đang xem (trắng). Chạm để nhảy tới. Dưới là dòng tọa độ "Ô x, y · tên vùng" của tâm màn hình |
-| Danh sách đoàn | Cột trái 168 dp, thay dải đoàn ở Z2–Z3: mỗi ô đoàn một thẻ (biểu tượng trạng thái, điểm đến, tiến độ hoặc thời gian còn). Chạm tiêu đề "Đoàn n/m" để thu gọn còn một dòng. Ở Z1 vẫn dùng dải chip §7 |
-| Vùng an toàn | Danh sách đoàn, bản đồ nhỏ và nút Về bến có nền đặc; camera kéo tâm mặc định sang phải để Bến Khởi Hành không nằm dưới danh sách đoàn |
+| Đảo | Các điểm nối nhau bằng tuyến đất là **một đảo**; điểm chỉ có tuyến biển là đảo nhỏ riêng. Dữ liệu hiện tại cho 15 đảo (§14.2) |
+| Marker | Đứng thẳng, luôn quay mặt về camera, có bóng elip dưới chân. Chip cấp mỏ T1–T5 ở góc trên phải marker |
+| Vùng cảnh | **Không tô mảng đất.** Chỉ đổi màu cỏ của đảo theo vùng, ranh vùng là đường chấm mờ trên mặt nước, tên vùng viết hoa giãn chữ đặt trên mặt nước ở mép bắc |
+| Ranh đã khám phá | Viền đứt nét màu cam; ngoài viền là "Chưa có hải đồ" (§6, §14) |
+| Nhãn tên | Bảng tên tối dưới marker. Nếu chạm marker khác hay nhãn khác thì lên trên marker; vẫn chạm thì ẩn. Ưu tiên: điểm không phải mỏ trước, rồi mỏ cấp cao trước cấp thấp. Nhãn ẩn hiện lại khi zoom gần hơn |
+| Bản đồ nhỏ | Góc trên phải, 128 × 80 dp: chấm đảo, sương mù và khung đang xem (trắng). Chạm để nhảy tới. Dưới là dòng tọa độ "Ô x, y · tên vùng" của tâm màn hình |
+| La bàn, thước | Góc dưới trái vùng bản đồ (§14.4) |
+| Danh sách đoàn | Cột trái 168 dp, thay dải đoàn ở Z2–Z3: mỗi ô đoàn một thẻ (phương thức đang dùng, điểm đến, tiến độ hoặc thời gian còn). Chạm "Đoàn n/m" để thu gọn còn một dòng. Ở Z1 vẫn dùng dải chip §7 |
+| Vùng an toàn | Danh sách đoàn, chú giải, bản đồ nhỏ và nút Về bến có nền đặc; tâm mặc định lệch phải để Bến Khởi Hành không nằm dưới danh sách đoàn |
 
 ## 2. 24 điểm, khoảng cách và thời gian đi
 
@@ -139,9 +141,9 @@ Vòng tồn kho (Z3): cung tròn quanh marker, đầy = `stock` tối đa. Số 
 
 | Kiểu | Điều kiện | Vẽ |
 |---|---|---|
-| Biển (`terrain = sea`) | 15 tuyến | Nét đứt trắng xanh 3 dp, sóng nhỏ hai bên ở Z3 |
+| Biển (`terrain = sea`) | 15 tuyến | **Luồng**: nét đứt trắng xanh 3 dp, hai cặp phao xanh/đỏ hai bên ở Z2–Z3, bến gỗ ở mỗi đầu cập đảo (§14.3) |
 | Đất (`terrain = land`) | 11 tuyến | Nét liền nâu 4 dp |
-| Đang xem trước | Đường do `UI_world_map_preview` trả về | Nét vàng 6 dp, mũi tên chạy theo chiều đi, các đoạn đổi phương tiện có biểu tượng (cánh, sóng, thuyền) |
+| Đang xem trước | Đường do `UI_world_map_preview` trả về | Nét vàng 6 dp, mũi tên chạy theo chiều đi, số chặng và biểu tượng phương thức ở giữa chặng dài (cánh, sóng, thuyền, chân); bảng chặng ở panel (§14.5, W81) |
 | Bị chặn | `ROUTE_BLOCKED` | Nét đỏ + ✕ ở đoạn lỗi |
 
 - Chỉ vẽ tuyến có **cả hai đầu** đã khám phá.
@@ -208,6 +210,76 @@ Cổng chung: P2 bật và HQ ≥ 3, không yêu cầu BLD_015. Deep link, previ
 
 Mất mạng: bản đồ chỉ đọc với dữ liệu cũ, nút **Gửi đoàn** khóa "Chờ mạng"; không xếp lệnh chờ để tự gửi khi có mạng (D15.35).
 
+## 14. Hải đồ: đi biển cho đúng
+
+Phần này lấy cách người đi biển thật đọc bản đồ và lập hải trình, rồi giữ lại những gì hợp với luật D15. Nguyên tắc: **mượn cách trình bày, không mượn cơ chế**. Sóng, gió, thủy triều chỉ là cảnh (D15.37); đường đi theo đồ thị tuyến (D15.13); không có tàu phải mua (D15.12).
+
+### 14.1 Kiến thức tham khảo và cách áp dụng
+
+| Ngoài đời | Dùng trong Dravio | Lý do |
+|---|---|---|
+| Hải đồ tô nước theo độ sâu: nông màu nhạt, sâu màu đậm, có đường đẳng sâu (Chart No. 1 của NOAA) | Ba dải nước quanh mỗi đảo: nông (xanh ngọc), vừa, sâu (nền). Một đường chấm mờ ở mép dải vừa | Người chơi nhận ra ngay đâu là đảo, đâu là biển khơi. Chỉ là hình, không ảnh hưởng tốc độ |
+| Hải đồ ghi rạn, bãi cạn, xác tàu là chướng ngại | Rạn nhỏ rải trên mặt nước, **không nằm trên luồng**, chú giải ghi "chỉ cảnh" | Có chất biển mà không tạo nguy hiểm ngẫu nhiên (D15.37). Nguy hiểm thật chỉ là điểm có biểu tượng rõ |
+| Luồng tàu có phao hai bên (xanh và đỏ) và cập bến ở cầu tàu | Tuyến biển vẽ như luồng có phao; đầu tuyến cập đảo có bến gỗ nhỏ | Cho thấy đoàn chỉ đi theo luồng cố định, không lái tự do |
+| Hải đồ có la bàn, lưới kinh vĩ độ và thước tỉ lệ | La bàn chỉ Bắc lệch theo góc camera; tọa độ "Ô x, y"; thước 2 ô kèm thời gian bay và bơi | Góc nhìn nghiêng làm hướng khó đoán; thước bằng thời gian dễ hiểu hơn bằng ô |
+| Lập hải trình (route planning): chia chặng qua các điểm, mỗi chặng có độ dài, tốc độ, thời gian, cộng dồn và giờ tới (ETA) | Panel xem trước có bảng chặng: điểm đầu → cuối, đất hay biển, phương thức, ô, phút; dòng tổng ô và giờ tới theo giờ máy | Người chơi thấy vì sao mất 23 phút, và chặng nào phải đi thuyền |
+| Phần mềm hải đồ tô đỏ chặng có dòng chảy mạnh hay nơi không an toàn | Chặng lỗi (`ROUTE_BLOCKED`) tô đỏ trong bảng chặng và trên bản đồ | Giữ thói quen đọc "đỏ là có vấn đề" |
+| Bản đồ chiến thuật vẽ vòng tầm xa quanh tàu | Vòng thời gian 15 và 30 phút quanh Bến Khởi Hành theo tốc độ của đoàn đang chọn | Biết ngay điểm nào đi về nhanh. Vòng tính theo đường thẳng nên ghi "ước lượng", giờ tới thật lấy từ bảng chặng |
+| Vùng chưa khảo sát để trống, ghi "chưa có số liệu" | Ngoài ranh khám phá phủ màu giấy cũ, chữ nghiêng "Chưa có hải đồ" | Giống sương mù (§6) nhưng hợp chất biển hơn |
+
+### 14.2 Đảo và bến
+
+- Dữ liệu cho 15 đảo: 9 đảo một điểm (Bến Khởi Hành, Đảo Đá Trắng, Di tích Cổng Lam, Đài Quan Sát Cổ, Đảo Hội Ngộ và 4 bãi mỏ của Vịnh Khởi Hành) và 6 đảo dài nhiều điểm nối bằng đường bộ (ví dụ Rừng Gió Nhẹ – Vườn quả Mây – Mỏ tinh thể Lam).
+- Cách dựng hình mỗi đảo: lõi cỏ màu theo vùng, viền cát, dải nước nông. Đảo dài là chuỗi lõi nối theo tuyến đất.
+- Bến gỗ đặt ở chỗ tuyến biển cập đảo. Đây là nơi đoàn đổi phương thức (lên hoặc xuống thuyền, xuống nước, cất cánh).
+
+### 14.3 Phương thức theo từng chặng
+
+Dữ liệu: mỗi tuyến có `allowed_modes` (biển: bay, bơi, thuyền NPC; đất: đi bộ, bay, thuyền NPC), tốc độ ở `travel_speed_tiles_per_hour` (bay 30, bơi 24, thuyền 24, bộ 18 ô/giờ) và luật `team_speed` (đi theo rồng chậm nhất, nếu không cùng phương thức thì dùng vận chuyển NPC).
+
+| Đoàn | Chặng biển | Chặng đất |
+|---|---|---|
+| Cả đoàn bay | 🕊 Bay, 30 | 🕊 Bay, 30 |
+| Có rồng chỉ bơi, còn lại bay hoặc bơi | 🌊 Bơi, 24 | Theo máy chủ |
+| Có rồng không bơi, không bay | ⛵ Thuyền NPC, 24 | 🐾 Đi bộ, 18 |
+
+- Bảng chặng hiện phương thức máy chủ trả về cho từng chặng, không để client tự đoán.
+- Thẻ đoàn trong panel tô vàng rồng khiến cả đoàn phải đổi phương thức, kèm dòng "→ Chặng biển đi thuyền NPC, 24 ô/giờ".
+- Trên bản đồ, biểu tượng đoàn đổi theo chặng đang đi (cánh, sóng, thuyền, chân); danh sách đoàn bên trái dùng đúng biểu tượng đó.
+
+### 14.4 La bàn và thước
+
+- La bàn 64 dp: Bắc (đỏ) là chiều y giảm, trên màn hình chỉ chéo lên phải vì lưới đã xoay 45°. Không xoay theo camera vì camera không xoay.
+- Thước là đoạn 2 ô dọc trục x, ghi "2 ô · bay 4 phút · bơi, thuyền 5 phút". Thước co giãn theo zoom, chữ giữ cỡ.
+
+### 14.5 Xem trước hải trình (W81)
+
+| Vùng | Nội dung |
+|---|---|
+| Đầu panel | Biểu tượng, tên, cấp mỏ, vùng, ô, tồn kho gần nhất (D15.42) |
+| Thẻ đoàn | Số rồng, phương thức của từng rồng, rồng khiến đoàn đổi phương thức |
+| Bảng chặng | Số chặng · điểm đầu → cuối · đất/biển · phương thức · ô · phút. Chặng lỗi tô đỏ |
+| Tổng | Tổng ô, tổng phút, giờ tới theo giờ máy (ví dụ "23 phút · tới lúc 22:08") |
+| Ghi chú | "Đường cố định khi đã gửi. Sóng, gió chỉ là cảnh." (D15.13, D15.37) |
+| Nút | Đổi đoàn · **Gửi đoàn** |
+| Trên bản đồ | Đường vàng, số chặng, biểu tượng phương thức, vòng 15/30 phút quanh bến |
+
+Ví dụ trong W81, đường tới Rừng Gió Nhẹ là 3 chặng biển (6 + 1 + 2,2 ô = 9,2 ô). Đoàn có một rồng chỉ đi bộ nên cả 3 chặng đi thuyền NPC ở 24 ô/giờ, tổng 23 phút, khớp bảng §2.
+
+### 14.6 Không làm
+
+- Không cho lái tự do hay vẽ đường tùy ý (D15.13: đường do máy chủ chọn).
+- Không cho gió, dòng chảy, thủy triều hay bão đổi giờ tới hoặc làm mất rồng (D15.37).
+- Không có tàu để mua hay nâng cấp (D15.12).
+- Không hiện tàu hay đoàn của người lạ trên biển (D15.05).
+
+### 14.7 Nguồn
+
+- NOAA, [Nautical chart tutorial: chart information](https://oceanservice.noaa.gov/education/tutorial_nautical_charts/nautical_charts02_information.html).
+- NOAA, [U.S. Chart No. 1: symbols, abbreviations and terms](https://www.nauticalcharts.noaa.gov/publications/docs/us-chart-1/ChartNo1.pdf).
+- TimeZero, [Route detail and simulation](https://userguide.mytimezero.com/tz-navigator/Route_Detail_Simulation.htm) (bảng chặng, ETA, tô đỏ chặng nguy hiểm).
+- Atlantic '41 devlog, [Tactical chart deep dive](https://stephanrewind.itch.io/atlantic-41/devlog/647244/tactical-chart-deep-dive) (vòng tầm xa, một lớp phủ mỗi lúc, vùng ngoài tầm nhìn tối lại).
+
 ## 12. Điểm lệch cần chốt
 
 1. **Đã đồng bộ baseline mở bản đồ:** P2 bật và Nhà chính ≥ 3; `require_bench_building = false`. BLD_015 vẫn mở HQ5 P2 nhưng không là điều kiện truy cập/gửi đoàn; không tự thêm buff/slot hoặc xác định vai trò mới. Số đoàn theo `slots_by_hq`. P2 hiện tắt.
@@ -222,3 +294,6 @@ Mất mạng: bản đồ chỉ đọc với dữ liệu cũ, nút **Gửi đoà
 4. Không vẽ đoàn và đảo của người lạ.
 5. Ở Z2 không có hai tên điểm chồng nhau với dữ liệu hiện tại.
 6. Kéo và zoom giữ 30 khung hình/giây trên máy hạng thấp với 60 marker.
+7. Nhìn bản đồ thấy rõ nền là biển: mọi điểm nằm trên đảo có viền cát, không có mảng đất lớn giữa các đảo.
+8. Bảng chặng có tổng phút khớp bảng §2 với cùng phương thức; chặng nào đổi phương thức đều ghi rõ.
+9. Không có yếu tố thời tiết nào làm đổi giờ tới.
