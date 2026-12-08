@@ -59,7 +59,7 @@ Sáu biểu tượng khác hình rõ (ART_BIBLE §4): Vàng (đồng xu tròn), 
 | Mythic | Đỏ hồng `#FF6F91` | "Thần thoại" |
 | Primordial | Vàng ánh `#F2C94C` + hiệu ứng viền động (tắt khi giảm chuyển động) | "Nguyên thủy" |
 
-Độ hiếm luôn có nhãn chữ trên thẻ chi tiết; viền màu chỉ là tín hiệu phụ. Tên hiển thị chốt trong [LOCALIZATION](../04-Business-LiveOps/LOCALIZATION.md).
+Độ hiếm luôn có nhãn chữ trên thẻ chi tiết; viền màu chỉ là tín hiệu phụ. Ngoại hình theo độ hiếm trên đảo, thẻ và lúc nở (chỉ để nhìn, có hạ cấp cho máy yếu): [EMOTIONAL_REWARD_V1 §5](EMOTIONAL-REWARD-P1.md). Tên hiển thị chốt trong [LOCALIZATION](../04-Business-LiveOps/LOCALIZATION.md).
 
 ### 1.5 Chữ
 

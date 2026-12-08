@@ -23,6 +23,9 @@ Sắp xếp mặc định: sức mạnh giảm dần; lọc nguyên tố. Rồng
 ## 5. Thẻ kẻ địch và khắc chế
 Danh sách kẻ địch (biểu tượng, tên, cấp, nguyên tố). Dưới mỗi rồng trong đội, chip so sánh nguyên tố với kẻ địch chính: "Mạnh hơn ▲" / "Yếu hơn ▼" / "Ngang" — chữ + mũi tên, không chỉ màu. Không có "điểm sức mạnh đề xuất" hay nút "tự xếp đội tối ưu".
 
+## 5b. Phản ứng nguyên tố (phần thưởng cảm xúc)
+Khi một cặp trong đội có thể tạo phản ứng (`element_rules.reactions`), nối hai ô bằng dải sáng mảnh hai màu, giữa có icon phản ứng; tối đa 2 thẻ gợi ý có nhãn **"Có thể"**. Khi vừa mở ra phản ứng mới lúc kéo rồng vào ô: dải sáng chạy 300 ms kèm âm "khớp". Điều kiện hiển thị theo [Game Feel §5](../GAME_FEEL_SPECS.md); trình bày theo [EMOTIONAL_REWARD_V1 §3](../EMOTIONAL-REWARD-P1.md). Không dự báo thắng, không tự xếp đội.
+
 ## 6. Chiến thuật
 Menu "Mục tiêu: Gần nhất ▾" áp cho cả đội (mặc định), mở rộng "Từng rồng" để đặt riêng. Lựa chọn và giải thích một dòng:
 | Mã | Nhãn | Giải thích |
