@@ -23,4 +23,5 @@ jobs:
       - run: node --test Backend/vs1/tests/mutation-wire.test.mjs Backend/vs1/tests/slice-contract.test.mjs Backend/vs1/tests/read-model.test.mjs
       - run: node --check Backend/vs1/tests/race-local.mjs && node --check Backend/vs1/tests/auth-local.mjs && node --check Backend/vs1/tests/restore-local.mjs && node --check Backend/vs1/tests/hatch-race-local.mjs
       - run: node Backend/vs1/lib/founder-rules.mjs >/dev/null
+      - run: node Backend/vs1/lib/tutorial-farm-rules.mjs >/dev/null
       - run: bash -n Backend/vs1/run-local.sh

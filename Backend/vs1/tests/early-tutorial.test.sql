@@ -76,6 +76,38 @@ select is((select count(*)::integer from game.reward_claims where claim_key='tut
 select is(game.local_idle_satiety(now(),now()+interval '900 seconds'),99750,'short idle exact absolute math');
 select throws_ok($q$select game.local_idle_satiety(now(),now()+interval '901 seconds')$q$,'P0001',null,'long idle gap fails closed');
 select ok(not has_function_privilege('authenticated','game.settle_local_founder(uuid,uuid,bigint)','EXECUTE'),'no public founder settlement');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000021','tutorial.feed',(select revision from game.accounts),jsonb_build_object('dragon_id',dragon_id))->>'error_code','REQ_MISSING','feed cannot skip farm') from game.local_starter_dragons;
+create temp table farm_receipt as select pg_temp.step('37000000-0000-4000-8000-000000000022','tutorial.build_farm',(select revision from game.accounts),'{}') receipt;
+select is(receipt->'result'->>'def_id','BLD_004','first farm created') from farm_receipt;
+select is((select buffer_amount from game.local_tutorial_farms),200::bigint,'initial 200 food in farm, not wallet');
+select is((select amount from game.balances where resource='gold'),1500::bigint,'first farm free');
+select is((select amount from game.balances where resource='food'),500::bigint,'no food minted to wallet on build');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000022','tutorial.build_farm',(select (receipt->>'revision')::bigint-1 from farm_receipt),'{}'),receipt,'farm exact retry') from farm_receipt;
+-- Advance the persisted fixture production clock by 220 seconds to exercise
+-- 11 extra food from the actual pinned rate without slowing down CI.
+update game.local_tutorial_farms set created_at=created_at-interval '220 seconds';
+select is(pg_temp.step('37000000-0000-4000-8000-000000000023','building.collect',(select revision from game.accounts),'{"building_id":"foreign"}')->>'error_code','NOT_OWNED','wrong farm denied');
+create temp table harvest_receipt as select pg_temp.step('37000000-0000-4000-8000-000000000024','building.collect',(select revision from game.accounts),jsonb_build_object('building_id',building_id)) receipt from game.local_tutorial_farms;
+select is(receipt->'result'->'entries'->0->>'collected','200','exact first harvest transfer') from harvest_receipt;
+select is((select amount from game.balances where resource='food'),700::bigint,'wallet receives 200');
+select ok((select buffer_amount>=11 from game.local_tutorial_farms),'extra production remains in buffer');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000024','building.collect',(select (receipt->>'revision')::bigint-1 from harvest_receipt),jsonb_build_object('building_id',building_id)),(select receipt from harvest_receipt),'harvest exact retry') from game.local_tutorial_farms;
+select is(pg_temp.step('37000000-0000-4000-8000-000000000025','building.collect',(select revision from game.accounts),jsonb_build_object('building_id',building_id))->>'status','blocked','no general harvest through tutorial route') from game.local_tutorial_farms;
+select is(pg_temp.step('37000000-0000-4000-8000-000000000026','tutorial.feed',(select revision from game.accounts),'{"dragon_id":"foreign"}')->>'error_code','NOT_OWNED','foreign feed denied');
+create temp table feed_receipt as select pg_temp.step('37000000-0000-4000-8000-000000000027','tutorial.feed',(select revision from game.accounts),jsonb_build_object('dragon_id',dragon_id)) receipt from game.local_starter_dragons;
+select is(receipt->'result'->>'consumed_food','50','first feed costs 50') from feed_receipt;
+select is((select amount from game.balances where resource='food'),650::bigint,'final food 650');
+select is((select level from game.local_starter_dragons),2,'level two');
+select is((select snapshot->'active_dragons'->0->>'age' from game.read_projections),'baby','biological age unchanged');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000027','tutorial.feed',(select (receipt->>'revision')::bigint-1 from feed_receipt),jsonb_build_object('dragon_id',dragon_id)),(select receipt from feed_receipt),'feed exact retry') from game.local_starter_dragons;
+select is(pg_temp.step('37000000-0000-4000-8000-000000000028','tutorial.complete',(select revision from game.accounts),'{}')->'result'->>'tutorial_done','true','tutorial completion');
+select is((select completed::integer from game.local_tutorial),11,'all eleven steps');
+select is((select count(*)::integer from game.reward_claims where claim_key like 'tutorial:%'),11,'one claim each');
+select is((select sum(delta) from game.ledger_entries where resource='food'),650::numeric,'food ledger reconciles');
+select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
+select is((select level from game.local_starter_dragons),2,'reconnect keeps level');
+select throws_ok($q$select game.catch_up_local_founder('17000000-0000-4000-8000-000000000001',1)$q$,'P0001',null,'old idle worker cannot overwrite feed');
+select ok(not has_function_privilege('authenticated','game.run_local_tutorial(uuid,uuid,bigint,uuid,text,text,bigint,bigint,jsonb)','EXECUTE'),'tutorial route private');
 set constraints all immediate;
 select * from finish();
 rollback;
