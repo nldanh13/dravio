@@ -41,7 +41,7 @@ Các phần dưới đây đã có tài liệu nhưng thuộc giai đoạn sau. 
 | Chợ, giao thương | P3 | [D17](GDD-2.0/01-Gameplay/D17-Trade.md) |
 | Chat và bạn bè | P3 | [08-Chat](GDD-2.0/08-Chat/README.md) |
 | Giải xếp hạng (League) | P3 | [League](GDD-2.0/04-Business-LiveOps/DRAVIO-LEAGUE-V1.md) |
-| Trang trí đảo (Island Skin), sự kiện lớn | P4 | [D18](GDD-2.0/01-Gameplay/D18-IslandSkin.md), [LiveOps](GDD-2.0/04-Business-LiveOps/LIVEOPS.md). Ngoại lệ 2026-12-08: được viết vòng 4 sự kiện 28 ngày và lễ hội quay lại theo mùa, chỉ thưởng mỹ phẩm |
+| Trang trí đảo (Island Skin), sự kiện lớn | P4 | [D18](GDD-2.0/01-Gameplay/D18-IslandSkin.md), [LiveOps](GDD-2.0/04-Business-LiveOps/LIVEOPS.md). Ngoại lệ 2026-12-08: được viết vòng 4 sự kiện 28 ngày, lễ hội mùa, ngày lễ theo lịch và chào mừng trở lại, chỉ thưởng mỹ phẩm |
 | Bán hàng bằng tiền thật | Sau soft launch | [Kinh doanh](GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md) |
 
 ## 5. Muốn làm việc gì thì đọc gì
