@@ -255,7 +255,7 @@
     },
     {
       "path": "Docs/GDD-2.0/04-Business-LiveOps/LIVEOPS.md",
-      "git_blob_sha": "e78d1c8865335493495ea39e40805646d10877b2"
+      "git_blob_sha": "87cd7abb11f6d4b8bbc9c9e1d99cbfd738bf558e"
     },
     {
       "path": "Docs/GDD-2.0/04-Business-LiveOps/LOCALIZATION-MULTILINGUAL.md",
@@ -319,7 +319,7 @@
     },
     {
       "path": "GameData/design/liveops-28d-v1.json",
-      "git_blob_sha": "a943c9b7313290a4a87092d547498e3463c1d6f0"
+      "git_blob_sha": "e3767149044fdc1dde1103dc046a1acaaf46115e"
     },
     {
       "path": "GameData/design/p1-wire-v4.schema.json",

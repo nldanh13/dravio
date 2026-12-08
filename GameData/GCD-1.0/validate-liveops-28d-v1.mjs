@@ -38,11 +38,34 @@ console.log(JSON.stringify({checks:n,templates:4,status:'design_only',runtime_en
 {const f=c.returning_festivals;let k=0;const tt=(x,m)=>{assert.ok(x,m);k++;};
 tt(f.enabled===false&&f.manual_operation_required===false,'festival locked, automatic');
 tt(f.cycles_per_year*c.cycle.days===364,'13 cycles = 364 days');
-const idx=[...Array(f.cycles_per_year).keys()].filter(i=>i%f.festival_every_n_cycles===0&&i<f.cycles_per_year-1);
-tt(JSON.stringify(idx)===JSON.stringify(f.festival_cycle_indexes),'festival cycles');
+const idx=f.festival_cycle_indexes;
+tt(idx.every((x,i)=>Number.isInteger(x)&&x>=0&&x<f.cycles_per_year&&(!i||x>idx[i-1])),'festival cycles');
 tt(f.festivals.length===idx.length&&f.festivals.every((x,i)=>x.slot===i),'one festival per slot');
 const fest=cycle=>{const y=cycle%f.cycles_per_year,s=f.festival_cycle_indexes.indexOf(y);return s<0?null:f.festivals[s].id;};
 for(const x of f.festivals){const at=[];for(let cy=0;cy<f.cycles_per_year*3;cy++)if(fest(cy)===x.id)at.push(cy);tt(at.length===3&&at[1]-at[0]===f.return_policy.returns_every_cycles&&at[2]-at[1]===13,'returns yearly '+x.id);}
 tt(Math.abs((365.25-364)-f.calendar_drift_days_per_year)<1e-9,'drift');
 const rp2=f.return_policy;tt(rp2.past_free_pieces_claimable_again&&rp2.past_paid_pieces_back_in_store&&rp2.duplicate_grant==='skip_no_conversion'&&rp2.progress_carry_over===false,'no FOMO, no conversion');
 console.log(JSON.stringify({festival_checks:k}));}
+// Welcome back
+{const w=c.welcome_back;let k=0;const tt=(x,m)=>{assert.ok(x,m);k++;};
+tt(w.enabled===false&&w.source_rule==='D20.44','locked, anchored to D20.44');
+const e=w.eligibility;tt(e.min_absence_days>=c.cycle.days&&e.cooldown_days_between_activations>=e.min_absence_days*3&&e.one_active_at_a_time,'eligibility');
+tt(w.duration_days===7&&w.milestones_days.every((d,i)=>d<=5&&(!i||d>w.milestones_days[i-1])),'no grind');
+tt(w.claim_key.includes('activation_id')&&w.rewards.map(r=>r.milestone_days).join()===w.milestones_days.join(),'claims');
+const kinds=new Set([...mon.phase_ready_kinds,'missed_free_set_piece']);tt(w.rewards.every(r=>kinds.has(r.kind)),'cosmetic kinds');
+for(const f of ['resource_catch_up','speedup','diamond','paid_offer_on_return','countdown','extra_push_notifications'])tt(w.forbidden.includes(f),'forbidden '+f);
+// Activation simulation: absence and cooldown
+const DAY=86400000,act=[];const login=(t,last)=>{const prev=act.at(-1);if(t-last<e.min_absence_days*DAY)return false;if(prev!==undefined&&t-prev<e.cooldown_days_between_activations*DAY)return false;act.push(t);return true;};
+tt(!login(29*DAY,0)&&login(30*DAY,0)&&!login(70*DAY,35*DAY)&&login(130*DAY,90*DAY),'absence + cooldown');
+console.log(JSON.stringify({welcome_back_checks:k}));}
+// Year schedule
+{const y=c.year_schedule,f=c.returning_festivals;let k=0;const tt=(x,m)=>{assert.ok(x,m);k++;};
+const DAY=86400000,ep=Date.parse(y.example_epoch_utc+'T00:00:00Z');
+tt(new Date(ep).getUTCDay()===1,'epoch Monday');
+tt(y.cycles.length===f.cycles_per_year&&JSON.stringify(y.weeks)===JSON.stringify(c.templates.map(t=>t.id)),'13 cycles, 4 weekly templates');
+for(const [i,cy] of y.cycles.entries()){
+ tt(cy.cycle===i+1&&Date.parse(cy.example_start_utc+'T00:00:00Z')===ep+i*28*DAY&&Date.parse(cy.example_end_utc_exclusive+'T00:00:00Z')===ep+(i+1)*28*DAY,'contiguous '+cy.cycle);
+ const fi=f.festival_cycle_indexes.indexOf(i);tt(cy.festival_id===(fi<0?null:f.festivals[fi].id),'festival slot '+cy.cycle);
+}
+tt(new Set(y.cycles.map(x=>x.theme_vi)).size===y.cycles.length,'unique themes');
+console.log(JSON.stringify({schedule_checks:k}));}

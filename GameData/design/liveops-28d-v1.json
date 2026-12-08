@@ -182,12 +182,11 @@
     "id": "RETURNING_FESTIVALS_V1",
     "enabled": false,
     "cycles_per_year": 13,
-    "festival_every_n_cycles": 3,
     "festival_cycle_indexes": [
       0,
-      3,
-      6,
-      9
+      5,
+      8,
+      11
     ],
     "epoch": "first PASS_JOURNEY_28D cycle start (UTC Monday)",
     "calendar_drift_days_per_year": 1.25,
@@ -226,6 +225,160 @@
     "reward_policy": "same as reward_policy (cosmetic_only)",
     "gated_rewards": {
       "EVT_WINTER/SKIN_005": "island skin, D18 paused"
-    }
+    },
+    "spacing_note": "non-uniform (5/3/3/2 cycles) so festivals sit in their real season when cycle 1 starts on the Monday on or before ~3 weeks before Tết"
+  },
+  "welcome_back": {
+    "id": "WELCOME_BACK_V1",
+    "enabled": false,
+    "source_rule": "D20.44",
+    "eligibility": {
+      "min_absence_days": 30,
+      "absence_measured": "server: last committed session to now",
+      "cooldown_days_between_activations": 90,
+      "tutorial_done": true,
+      "one_active_at_a_time": true
+    },
+    "activation": "on first login after absence, server creates activation_id",
+    "duration_days": 7,
+    "scoring": "same as scoring (distinct UTC days with any qualifying event), retroactive false",
+    "milestones_days": [
+      1,
+      3,
+      5
+    ],
+    "claim_key": "uid:WELCOME_BACK_V1:activation_id:milestone",
+    "rewards": [
+      {
+        "milestone_days": 1,
+        "kind": "showcase_badge"
+      },
+      {
+        "milestone_days": 3,
+        "kind": "missed_free_set_piece",
+        "max": 1
+      },
+      {
+        "milestone_days": 5,
+        "kind": "missed_free_set_piece",
+        "max": 1
+      }
+    ],
+    "missed_free_set_piece_rule": "only free pieces of cycles the player missed while absent, newest first; owned pieces skipped; nothing to grant → showcase_badge",
+    "return_summary_card": "D20.44: shows state of jobs, dragons (incl. preserved), buffers and rewards already eligible; one card, dismissible",
+    "forbidden": [
+      "resource_catch_up",
+      "speedup",
+      "diamond",
+      "paid_offer_on_return",
+      "countdown",
+      "extra_push_notifications",
+      "fake_production"
+    ],
+    "push_policy": "no dedicated comeback push; existing D11.49 limits only"
+  },
+  "year_schedule": {
+    "example_epoch_utc": "2027-01-25",
+    "epoch_rule": "cycle 1 starts at 00:00 UTC on a Monday about 2 weeks before Tết; re-anchor with a config version and one rest week when drift exceeds 14 days (~every 11 years)",
+    "weeks": [
+      "EVT_BUILD_FESTIVAL",
+      "EVT_NURTURE_SEASON",
+      "EVT_FAMILY_TRIAL",
+      "EVT_SEASON_FAIR"
+    ],
+    "cycles": [
+      {
+        "cycle": 1,
+        "theme_vi": "Xuân Rồng",
+        "festival_id": "FEST_SPRING_DRAGON",
+        "example_start_utc": "2027-01-25",
+        "example_end_utc_exclusive": "2027-02-22"
+      },
+      {
+        "cycle": 2,
+        "theme_vi": "Hoa Anh Đào",
+        "festival_id": null,
+        "example_start_utc": "2027-02-22",
+        "example_end_utc_exclusive": "2027-03-22"
+      },
+      {
+        "cycle": 3,
+        "theme_vi": "Mưa Rừng",
+        "festival_id": null,
+        "example_start_utc": "2027-03-22",
+        "example_end_utc_exclusive": "2027-04-19"
+      },
+      {
+        "cycle": 4,
+        "theme_vi": "Đảo San Hô",
+        "festival_id": null,
+        "example_start_utc": "2027-04-19",
+        "example_end_utc_exclusive": "2027-05-17"
+      },
+      {
+        "cycle": 5,
+        "theme_vi": "Gió Biển",
+        "festival_id": null,
+        "example_start_utc": "2027-05-17",
+        "example_end_utc_exclusive": "2027-06-14"
+      },
+      {
+        "cycle": 6,
+        "theme_vi": "Hè San Hô",
+        "festival_id": "FEST_SUMMER_CORAL",
+        "example_start_utc": "2027-06-14",
+        "example_end_utc_exclusive": "2027-07-12"
+      },
+      {
+        "cycle": 7,
+        "theme_vi": "Rừng Đom Đóm",
+        "festival_id": null,
+        "example_start_utc": "2027-07-12",
+        "example_end_utc_exclusive": "2027-08-09"
+      },
+      {
+        "cycle": 8,
+        "theme_vi": "Mùa Gặt",
+        "festival_id": null,
+        "example_start_utc": "2027-08-09",
+        "example_end_utc_exclusive": "2027-09-06"
+      },
+      {
+        "cycle": 9,
+        "theme_vi": "Đêm Trăng Thu",
+        "festival_id": "FEST_AUTUMN_MOON",
+        "example_start_utc": "2027-09-06",
+        "example_end_utc_exclusive": "2027-10-04"
+      },
+      {
+        "cycle": 10,
+        "theme_vi": "Lá Phong",
+        "festival_id": null,
+        "example_start_utc": "2027-10-04",
+        "example_end_utc_exclusive": "2027-11-01"
+      },
+      {
+        "cycle": 11,
+        "theme_vi": "Sương Núi",
+        "festival_id": null,
+        "example_start_utc": "2027-11-01",
+        "example_end_utc_exclusive": "2027-11-29"
+      },
+      {
+        "cycle": 12,
+        "theme_vi": "Đông Cực Quang",
+        "festival_id": "FEST_WINTER_AURORA",
+        "example_start_utc": "2027-11-29",
+        "example_end_utc_exclusive": "2027-12-27"
+      },
+      {
+        "cycle": 13,
+        "theme_vi": "Tuyết Đầu Mùa",
+        "festival_id": null,
+        "example_start_utc": "2027-12-27",
+        "example_end_utc_exclusive": "2028-01-24"
+      }
+    ],
+    "welcome_back": "per player, any time, overlays the calendar"
   }
 }
