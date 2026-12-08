@@ -71,7 +71,7 @@ Mỹ phẩm được thiết kế theo bộ chủ đề 4–5 món thay vì món
 
 | Nguồn món trong bộ | Số món | Ghi chú |
 |---|---|---|
-| Miễn phí | ít nhất 2 | Từ nhánh miễn phí của Sổ Hành Trình hoặc kênh thành tựu có sẵn. Sự kiện LiveOps còn tạm dừng (P4) nên chưa dùng làm nguồn |
+| Miễn phí | ít nhất 2 | Từ vòng sự kiện 28 ngày ([LIVEOPS](LIVEOPS.md), tuần 2 và tuần 4), nhánh miễn phí của Sổ Hành Trình hoặc kênh thành tựu có sẵn |
 | Sổ Hành Trình | 1 | Nhánh trả phí |
 | Bán lẻ | tối đa 2 | Giá cố định, xem trước miễn phí |
 

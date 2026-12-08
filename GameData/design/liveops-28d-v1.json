@@ -1,0 +1,181 @@
+{
+  "id": "LIVEOPS_28D_V1",
+  "status": "design_candidate_not_runtime",
+  "feature": "P4",
+  "enabled": false,
+  "production_allowed": false,
+  "source": "Docs/GDD-2.0/04-Business-LiveOps/LIVEOPS.md",
+  "cycle": {
+    "days": 28,
+    "weeks": 4,
+    "start": "UTC Monday 00:00, same as PASS_JOURNEY_28D",
+    "interval": "half_open_utc_week",
+    "manual_operation_required": false
+  },
+  "scoring": {
+    "unit": "distinct_utc_days_with_qualifying_event",
+    "event_source": "progress_event_rules committed server events; triggers marked needs_progress_rule exist in D20 trigger catalog but need a progress rule before runtime",
+    "dedupe": "server event_id",
+    "retroactive": false,
+    "count_only_events_inside_week": true,
+    "new_action_types": false,
+    "milestones_days": [
+      2,
+      4,
+      5
+    ],
+    "max_days_needed_per_week": 5
+  },
+  "claim_key": "uid:event_template_id:utc_cycle:milestone",
+  "reward_policy": {
+    "grants": "cosmetic_only",
+    "resource_grants": false,
+    "skill_book_grants": false,
+    "food_grants": false,
+    "speedup_or_time_discount": false,
+    "gold_exchange": false,
+    "free_set_pieces_per_cycle": 2,
+    "unclaimed_after_week": "auto_grant_on_next_login"
+  },
+  "templates": [
+    {
+      "id": "EVT_BUILD_FESTIVAL",
+      "week": 1,
+      "name_vi": "Lễ hội Kiến Thiết",
+      "triggers": [
+        "build_steps",
+        "collect_gold",
+        "collect_food",
+        "collect_wood",
+        "collect_stone"
+      ],
+      "rewards": [
+        {
+          "milestone_days": 2,
+          "kind": "showcase_badge"
+        },
+        {
+          "milestone_days": 4,
+          "kind": "showcase_frame"
+        },
+        {
+          "milestone_days": 5,
+          "kind": "showcase_badge"
+        }
+      ]
+    },
+    {
+      "id": "EVT_NURTURE_SEASON",
+      "week": 2,
+      "name_vi": "Mùa Sinh Sôi",
+      "triggers": [
+        "feed_food",
+        "hatch_eggs",
+        "breed_eggs"
+      ],
+      "excluded_triggers": [
+        "evolve_success"
+      ],
+      "rewards": [
+        {
+          "milestone_days": 2,
+          "kind": "showcase_badge"
+        },
+        {
+          "milestone_days": 4,
+          "kind": "showcase_badge"
+        },
+        {
+          "milestone_days": 5,
+          "kind": "set_piece_free"
+        }
+      ]
+    },
+    {
+      "id": "EVT_FAMILY_TRIAL",
+      "week": 3,
+      "name_vi": "Thử Thách Họ Rồng",
+      "triggers": [
+        "rewarded_pve_wins_with_family"
+      ],
+      "rotation": "2 families per cycle from families.json, any element",
+      "rewards": [
+        {
+          "milestone_days": 2,
+          "kind": "showcase_badge"
+        },
+        {
+          "milestone_days": 4,
+          "kind": "showcase_badge"
+        },
+        {
+          "milestone_days": 5,
+          "kind": "showcase_badge"
+        }
+      ],
+      "needs_progress_rule": [
+        "rewarded_pve_wins_with_family"
+      ]
+    },
+    {
+      "id": "EVT_SEASON_FAIR",
+      "week": 4,
+      "name_vi": "Hội Chợ Mùa",
+      "triggers": [
+        "daily_complete",
+        "collect_gold",
+        "collect_food",
+        "collect_wood",
+        "collect_stone"
+      ],
+      "excluded": [
+        "gold_exchange",
+        "island_visit",
+        "likes"
+      ],
+      "rewards": [
+        {
+          "milestone_days": 2,
+          "kind": "showcase_badge"
+        },
+        {
+          "milestone_days": 4,
+          "kind": "showcase_badge"
+        },
+        {
+          "milestone_days": 5,
+          "kind": "set_piece_free"
+        }
+      ],
+      "needs_progress_rule": [
+        "daily_complete"
+      ]
+    }
+  ],
+  "deferred_from_user_proposal": [
+    {
+      "id": "week2_food_and_skill_books",
+      "reason": "new resource source; CURRENT freeze forbids new sources without simulation and decision"
+    },
+    {
+      "id": "week2_evolution",
+      "reason": "all evolution tiers off"
+    },
+    {
+      "id": "week3_element_filter",
+      "reason": "no progress rule for element-filtered wins; family filter already exists"
+    },
+    {
+      "id": "week4_gold_exchange",
+      "reason": "CURRENT §3 D24.08 and GCD1.6–1.7 reject experimental gold sinks; ending gold in current budget sim is ~21.4–22.3M, not 66–68M (those are regression ceilings)"
+    },
+    {
+      "id": "week4_island_visit_likes",
+      "reason": "cross-UID, paused P3 (user decision 2026-12-08)"
+    },
+    {
+      "id": "event_resource_budget_5_8_pct",
+      "reason": "only relevant if resource rewards are approved; needs budget simulation and HQ25 ≥180 check"
+    }
+  ]
+}

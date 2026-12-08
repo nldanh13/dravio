@@ -255,7 +255,7 @@
     },
     {
       "path": "Docs/GDD-2.0/04-Business-LiveOps/LIVEOPS.md",
-      "git_blob_sha": "d58071c75ae1d964e944a0ae12f45e9e9b0f4e57"
+      "git_blob_sha": "a0b764d6b4f0c0709ed1a2188cd153eff83634de"
     },
     {
       "path": "Docs/GDD-2.0/04-Business-LiveOps/LOCALIZATION-MULTILINGUAL.md",
@@ -267,7 +267,7 @@
     },
     {
       "path": "Docs/GDD-2.0/04-Business-LiveOps/MONETIZATION-V2.md",
-      "git_blob_sha": "1c860965bb3a9d2845a6005076ce79c90dfcb935"
+      "git_blob_sha": "6e2c378041a8ef45ccbf1f93d82ffebb3ac57038"
     },
     {
       "path": "Docs/GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md",
@@ -318,12 +318,16 @@
       "git_blob_sha": "7747dc65b928e749b234045ce477cedf9ad0bcab"
     },
     {
+      "path": "GameData/design/liveops-28d-v1.json",
+      "git_blob_sha": "60af889e983f82bed283104fa1aba8d553834078"
+    },
+    {
       "path": "GameData/design/p1-wire-v4.schema.json",
       "git_blob_sha": "065c1dd08794d97cee6f11929300dfeff859dd37"
     },
     {
       "path": "GameData/implementation-profile.json",
-      "git_blob_sha": "4ef7e37f72102baf4a68ab18c07e52bcf3e1598f"
+      "git_blob_sha": "f2f11d4863dd4b509b58d758c74ccd261003cf9e"
     },
     {
       "path": "GameData/localization/core-vi-en-v1.json",

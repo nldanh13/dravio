@@ -796,7 +796,9 @@
       "island_visit_enabled": false,
       "island_vote_enabled": false,
       "web_shop_enabled": false,
-      "alliance_cosmetics_enabled": false
+      "alliance_cosmetics_enabled": false,
+      "liveops_28d_enabled": false,
+      "liveops_source": "GameData/design/liveops-28d-v1.json"
     }
   },
   "battle_transaction_policy": {
