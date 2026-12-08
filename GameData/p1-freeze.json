@@ -15,7 +15,7 @@
     },
     {
       "path": "Docs/CURRENT.md",
-      "git_blob_sha": "61d371713db8ea29e66e847ef1ed5ea4255644f7"
+      "git_blob_sha": "7af8aa6147c6eaf3427ae7cdfcaa603211e8dab9"
     },
     {
       "path": "Docs/GBD-1.0/README.md",
@@ -270,6 +270,10 @@
       "git_blob_sha": "43196b0ca17c4b4061a3b8e86dfcd0422f6b7494"
     },
     {
+      "path": "Docs/GDD-2.0/05-Production/PRODUCTION_PLAN.md",
+      "git_blob_sha": "565a97499f9baa15ce56cde606ec50acefaae946"
+    },
+    {
       "path": "Docs/GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md",
       "git_blob_sha": "8a422fc4581685eeec8e14ab2dbcc22bd608094d"
     },
@@ -314,16 +318,24 @@
       "git_blob_sha": "c98a73cce4644f5fa599520446ee80c5e318dd86"
     },
     {
-      "path": "GameData/design/monetization-v2.json",
-      "git_blob_sha": "7747dc65b928e749b234045ce477cedf9ad0bcab"
-    },
-    {
       "path": "GameData/design/liveops-28d-v1.json",
       "git_blob_sha": "b97b87edd819b90c988f94624a4e345ff828d036"
     },
     {
+      "path": "GameData/design/monetization-v2.json",
+      "git_blob_sha": "7747dc65b928e749b234045ce477cedf9ad0bcab"
+    },
+    {
       "path": "GameData/design/p1-wire-v4.schema.json",
       "git_blob_sha": "065c1dd08794d97cee6f11929300dfeff859dd37"
+    },
+    {
+      "path": "GameData/design/vertical-slice-wire-v1.json",
+      "git_blob_sha": "eb79d00a72f9f70865025e60be3b5183a34a4a2a"
+    },
+    {
+      "path": "GameData/generate-vertical-slice-dtos.mjs",
+      "git_blob_sha": "21d3e2c00b3f0ae182d208b550c8f882fd66dc4b"
     },
     {
       "path": "GameData/implementation-profile.json",
