@@ -12,7 +12,7 @@ Assets/_Project/Core (bootstrap/DI/clock/flags), Network (ApiClient, Idempotency
 
 ## 3. Asset và cache
 
-Addressables group candidate CoreUI, IslandCommon, DragonFamilies_P1; only approved assets. Mỗi handle/instance có owner và release đúng API (ReleaseInstance với InstantiateAsync, Release handle với LoadAssetAsync), idempotent, không release shared asset đang dùng. Preserved không 3D; rời scene/pool release theo lifetime. No paid vendor/CDN tự động.
+Addressables group theo [H08 §3](../06-UX-UI/handoff/H08-Cross-Cutting.md) và [AN10](../07-Animation/AN10-Skeleton-Contract-Appearance.md): `ui_core` (luôn có), `island`, `dragons_<family>` (một nhóm mỗi họ có trong P1), `combat`, `forms` (mesh hình thái tiến hóa); only approved assets. Tên cũ CoreUI/IslandCommon/DragonFamilies_P1 bỏ, tương ứng ui_core/island/dragons_<family>. Mỗi handle/instance có owner và release đúng API (ReleaseInstance với InstantiateAsync, Release handle với LoadAssetAsync), idempotent, không release shared asset đang dùng. Preserved không 3D; rời scene/pool release theo lifetime. No paid vendor/CDN tự động.
 
 Bootstrap gửi app_version/config_version/locale qua contract được duyệt. Verify decoded SHA, schema/version, keys/vi/en cùng bundle_id; atomic replace khi đủ, giữ last-known-good nếu download lỗi, không mix locale. Không tải private server catalogs/experiments. UI strings không bật feature. Locale pack schema4 chỉ là offline projection, chưa runtime/CDN. Gate pin config/version khi action submit.
 
@@ -46,7 +46,7 @@ Mục tiêu: P0/P1 chỉ build Android, nhưng khi bật iOS chỉ thêm impleme
 - Trách nhiệm: lấy bằng chứng danh tính từ nền tảng (sign-in khách ẩn danh, Google, sau này Sign in with Apple, Email OTP dự phòng, xác thực số điện thoại cho hồ sơ `vn` theo D01-Detail §2–3) và trả về một `ProviderCredential` trung lập (`provider_id`, `proof`, `expires_at`). Không tạo UID, không quyết định link/conflict; UID, `account.link` và `IDENTITY_IN_USE` do server và luồng D01 quyết định.
 - Nhiều provider đăng ký song song; UI liệt kê theo `IsAvailable` của từng provider trên nền tảng hiện tại. Bật iOS = thêm `AppleAuthProvider` + đăng ký nó, màn hình liên kết tự hiện thêm lựa chọn.
 - Đối chiếu: D01-Detail §2.1 đã ghi iOS cần Apple + Google và lưu ý quy định đăng nhập App Store (guideline 4.8: khi có đăng nhập bên thứ ba thì phải có thêm lựa chọn đăng nhập tương đương về quyền riêng tư; Sign in with Apple đáp ứng). Khi bật iOS, rà lại guideline hiện hành, không suy từ ghi chú này.
-- Chưa chốt: D01-Detail nêu cả Unity Authentication và Supabase Auth; `account.link` proof vẫn là 1 trong 8 trường wire chưa phân giải (P1-WIRE-V3). Interface giữ trung lập để không phụ thuộc lựa chọn backend auth; không tự chọn backend ở đây.
+- Backend auth là Supabase Auth (D23.01 giữ Supabase; D01-Detail §2.1 và H06 dùng Supabase Auth cho khách ẩn danh và link identity). Unity Authentication trong D01-Detail §1 chỉ là tham khảo về mô hình khách → liên kết, không phải backend. `IAuthProvider` lấy token từ Google/Apple/OTP rồi chuyển cho Supabase Auth qua lớp Network. Còn mở: `account.link` proof là 1 trong 8 trường wire chưa phân giải (P1-WIRE-V3).
 
 ### 7.3 `ISecureStorage`
 
@@ -77,11 +77,11 @@ Mục tiêu: P0/P1 chỉ build Android, nhưng khi bật iOS chỉ thêm impleme
 | 2 | `link.xml` + `[Preserve]` cho DTO mạng | Đặt DTO của 34 action P1, envelope/receipt/error và replay codec vào asmdef riêng (ví dụ `Dravio.Network.Dto`) và preserve cả assembly trong `link.xml`; `[Preserve]` cho type ngoài assembly đó. Nếu dùng serializer dựa reflection (ví dụ Newtonsoft), cần đăng ký AOT cho generic collection. Test smoke trên build IL2CPP Android: round-trip các wire fixture dương/âm (P1-WIRE-V3) và một replay mẫu ≤65536 byte; EditMode không bắt được lỗi stripping. Chưa generate DTO từ shape chưa promote (§2). |
 | 3 | `SafeArea` từ Canvas gốc | Thực thi D21.04/D21.47: một component áp `Screen.safeArea` cho panel gốc của mọi màn ngang, cập nhật khi safe area hoặc orientation đổi (LandscapeLeft ↔ LandscapeRight hoán vị cạnh tai thỏ/Dynamic Island); thanh Home iOS chiếm cạnh dưới. Android bật hiển thị vào vùng cutout để safe area có giá trị đúng. Nền và ảnh minh họa vẫn tràn viền; chỉ nút/chữ nằm trong safe area. |
 | 4 | URP + Shader Graph/HLSL chuẩn URP + ASTC | Đã chốt trong TECH_ART_UNITY §1–2 (URP Mobile, ASTC 6x6 ứng viên). Thêm: không viết GLSL hay mã chỉ một graphics API; Android Vulkan + OpenGL ES3 dự phòng, iOS Metal; chạy shader variant stripping và warmup trên cả hai khi bật iOS. Định dạng cache ảnh runtime ([UX10](../06-UX-UI/UX10-Camera-2.5D.md): WebP/ETC2) đi qua cấu hình nền tảng, không hardcode. |
-| 5 | Addressables tách theo nền tảng | Build path và load path dùng biến `[BuildTarget]` trong profile để mỗi nền tảng có bundle và catalog riêng; code chỉ tải bằng address/label, không chứa đường dẫn theo OS. Quy tắc handle/release giữ như §3. Không tự bật CDN trả phí. Tên nhóm: xem §9. |
+| 5 | Addressables tách theo nền tảng | Build path và load path dùng biến `[BuildTarget]` trong profile để mỗi nền tảng có bundle và catalog riêng; code chỉ tải bằng address/label, không chứa đường dẫn theo OS. Quy tắc handle/release giữ như §3. Không tự bật CDN trả phí. Tên nhóm theo §3. |
 
-## 9. Mâu thuẫn còn mở (không tự phân giải)
+## 9. Mâu thuẫn đã phân giải
 
-| ID | Nguồn | Mâu thuẫn | Tác động |
+| ID | Nguồn | Mâu thuẫn | Phân giải |
 |---|---|---|---|
-| CA-OPEN-01 | §3 và [H08 §3](../06-UX-UI/handoff/H08-Cross-Cutting.md), [AN10](../07-Animation/AN10-Skeleton-Contract-Appearance.md) | Nhóm Addressables: §3 dùng `CoreUI`, `IslandCommon`, `DragonFamilies_P1`; H08 dùng `ui_core`, `island`, `dragons_<family>`, `combat`; AN10 thêm `forms` | Chọn một bộ tên trước khi tạo group trong Unity; cấu hình 5 ở §8 không phụ thuộc tên nhưng label/address trong code thì có |
-| CA-OPEN-02 | [D01-Detail §1, §2.1](../01-Gameplay/D01-Account-Detail.md) | Backend auth: Unity Authentication hay Supabase Auth | Chỉ ảnh hưởng implementation `IAuthProvider` và phần server; interface §7.2 giữ trung lập |
+| CA-RES-01 | §3, [H08 §3](../06-UX-UI/handoff/H08-Cross-Cutting.md), [AN10](../07-Animation/AN10-Skeleton-Contract-Appearance.md) | Nhóm Addressables: §3 cũ dùng `CoreUI`/`IslandCommon`/`DragonFamilies_P1`; H08 dùng `ui_core`/`island`/`dragons_<family>`/`combat`; AN10 thêm `forms` | Dùng bộ tên của H08 + `forms` của AN10 (handoff UI và animation đã tham chiếu), sửa §3 |
+| CA-RES-02 | [D01-Detail §1, §2.1](../01-Gameplay/D01-Account-Detail.md), [H06](../06-UX-UI/handoff/H06-Bind-System-Account.md), D23.01 | Backend auth: Unity Authentication hay Supabase Auth | Supabase Auth, theo D23.01 và H06; Unity Authentication chỉ là tham khảo, ghi ở §7.2 |
