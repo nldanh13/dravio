@@ -69,3 +69,17 @@ for(const [i,cy] of y.cycles.entries()){
 }
 tt(new Set(y.cycles.map(x=>x.theme_vi)).size===y.cycles.length,'unique themes');
 console.log(JSON.stringify({schedule_checks:k}));}
+// Holidays and classification
+{const h=c.holidays,DAY=86400000;let k=0;const tt=(x,m)=>{assert.ok(x,m);k++;};
+tt(h.enabled===false&&h.claim_key==='uid:holiday_id:year:milestone','holiday locked');
+const fests=new Set(c.returning_festivals.festivals.map(x=>x.id));
+for(const x of h.list){tt(['solar','lunar','launch_date'].includes(x.calendar)&&x.days_before>=1&&x.days_after>=1&&x.days_before+x.days_after+1<=7,'window '+x.id);if(x.festival_link)tt(fests.has(x.festival_link),'festival link '+x.id);if(x.calendar==='lunar')tt(h.lunar_table[x.anchor]&&Object.keys(h.lunar_table[x.anchor]).length>=2,'lunar table '+x.id);}
+// No overlapping solar/lunar windows in table years; holiday sits inside its linked festival cycle in the example year.
+const ep=Date.parse(c.year_schedule.example_epoch_utc+'T00:00:00Z'),cycOf=t=>Math.floor((t-ep)/(28*DAY));
+const win=(x,y)=>{let a;if(x.calendar==='solar')a=Date.parse(y+'-'+x.anchor+'T00:00:00Z');else if(x.calendar==='lunar'){const v=h.lunar_table[x.anchor][y];if(!v)return null;a=Date.parse(v+'T00:00:00Z');}else return null;return [a-(x.days_before+1)*DAY,a+(x.days_after+2)*DAY];};
+for(const y of ['2027','2028']){const ws=h.list.map(x=>[x.id,win(x,y)]).filter(([,w])=>w).sort((a,b)=>a[1][0]-b[1][0]);for(let i=1;i<ws.length;i++)tt(ws[i][1][0]>=ws[i-1][1][1],'no overlap '+y+' '+ws[i-1][0]+'/'+ws[i][0]);}
+for(const x of h.list.filter(x=>x.festival_link)){const w=win(x,'2027'),anchor=w[0]+(x.days_before+1)*DAY,ci=cycOf(anchor),f=c.year_schedule.cycles[ci];tt(f&&f.festival_id===x.festival_link,'2027 '+x.id+' inside '+x.festival_link);}
+const all=c.classification.flatMap(x=>x.items);tt(new Set(all).size===all.length,'no item in two classes');
+for(const id of [...c.templates.map(t=>t.id),...fests,...h.list.map(x=>x.id),'WELCOME_BACK_V1'])tt(all.includes(id),'classified '+id);
+const cat=j('event_catalog.json').data.map(x=>x.id);for(const id of cat)tt(all.includes(id),'catalog event classified '+id);
+console.log(JSON.stringify({holiday_checks:k}));}

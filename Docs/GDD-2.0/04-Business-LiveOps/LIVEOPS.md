@@ -4,7 +4,7 @@
 
 ## Vòng sự kiện tự động 28 ngày (LIVEOPS_28D_V1)
 
-**Phạm vi:** ứng viên P4, mọi cờ tắt, chưa có runtime. Người dùng gỡ tạm dừng hẹp ngày 2026-12-08 chỉ cho phần này: 4 mẫu sự kiện, lễ hội quay lại theo mùa và chào mừng trở lại, chỉ thưởng mỹ phẩm. Dữ liệu ở [liveops-28d-v1.json](../../../GameData/design/liveops-28d-v1.json), kiểm bằng `validate-liveops-28d-v1.mjs`. Phần còn lại của LiveOps (sự kiện lớn, sự kiện thủ công) vẫn tạm dừng.
+**Phạm vi:** ứng viên P4, mọi cờ tắt, chưa có runtime. Người dùng gỡ tạm dừng hẹp ngày 2026-12-08 chỉ cho phần này: 4 mẫu sự kiện, lễ hội mùa, ngày lễ theo lịch và chào mừng trở lại, chỉ thưởng mỹ phẩm. Dữ liệu ở [liveops-28d-v1.json](../../../GameData/design/liveops-28d-v1.json), kiểm bằng `validate-liveops-28d-v1.mjs`. Phần còn lại của LiveOps (sự kiện lớn, sự kiện thủ công) vẫn tạm dừng.
 
 Bốn mẫu cố định xoay vòng tự động, khớp tuyệt đối với [Sổ Hành Trình 28 ngày](MONETIZATION-V2.md) §2: bắt đầu 00:00 UTC thứ Hai, mỗi tuần một mẫu, không cần người vận hành bấm tay.
 
@@ -91,22 +91,57 @@ Lịch dưới đây được sinh từ [liveops-28d-v1.json](../../../GameData/
 
 **Cả năm (13 vòng):**
 
-| Vòng | Bắt đầu (ví dụ, UTC) | Chủ đề mùa |
-|---|---|---|
-| 1 | 25/01/2027 | **Lễ hội Xuân Rồng** |
-| 2 | 22/02/2027 | Hoa Anh Đào |
-| 3 | 22/03/2027 | Mưa Rừng |
-| 4 | 19/04/2027 | Đảo San Hô |
-| 5 | 17/05/2027 | Gió Biển |
-| 6 | 14/06/2027 | **Hè San Hô** |
-| 7 | 12/07/2027 | Rừng Đom Đóm |
-| 8 | 09/08/2027 | Mùa Gặt |
-| 9 | 06/09/2027 | **Đêm Trăng Thu** |
-| 10 | 04/10/2027 | Lá Phong |
-| 11 | 01/11/2027 | Sương Núi |
-| 12 | 29/11/2027 | **Đông Cực Quang** |
-| 13 | 27/12/2027 | Tuyết Đầu Mùa |
+| Vòng | Bắt đầu (ví dụ, UTC) | Chủ đề mùa | Ngày lễ trong vòng |
+|---|---|---|---|
+| 1 | 25/01/2027 | **Lễ hội Xuân Rồng** | Tết Nguyên Đán 06/02, Rồng Đôi (Lễ Tình Nhân) 14/02 |
+| 2 | 22/02/2027 | Hoa Anh Đào | — |
+| 3 | 22/03/2027 | Mưa Rừng | — |
+| 4 | 19/04/2027 | Đảo San Hô | — |
+| 5 | 17/05/2027 | Gió Biển | — |
+| 6 | 14/06/2027 | **Hè San Hô** | — |
+| 7 | 12/07/2027 | Rừng Đom Đóm | — |
+| 8 | 09/08/2027 | Mùa Gặt | — |
+| 9 | 06/09/2027 | **Đêm Trăng Thu** | Trung Thu 15/09 |
+| 10 | 04/10/2027 | Lá Phong | Đêm Hội Ma Rồng (Halloween) 31/10 |
+| 11 | 01/11/2027 | Sương Núi | — |
+| 12 | 29/11/2027 | **Đông Cực Quang** | Giáng Sinh 25/12 |
+| 13 | 27/12/2027 | Tuyết Đầu Mùa | Năm Mới 01/01 |
+| — | ngày ra mắt | — | Sinh nhật Dravio (theo ngày soft launch) |
 
 Chào mừng trở lại không nằm trên lịch: nó bật riêng cho từng người chơi khi họ quay lại và chạy song song với vòng đang diễn ra.
+
+## Ngày lễ theo lịch (HOLIDAY_OVERLAYS_V1)
+
+Người dùng yêu cầu ngày 2026-12-08: các ngày lễ lớn có sự kiện riêng, đúng ngày thật. Ứng viên P4, cờ tắt, chỉ thưởng mỹ phẩm.
+
+| Ngày lễ | Ngày | Dài | Nằm trong lễ hội mùa |
+|---|---|---|---|
+| Năm Mới | 01/01 | 3 ngày | — |
+| Tết Nguyên Đán | Âm lịch 1/1 | 6 ngày | Lễ hội Xuân Rồng |
+| Rồng Đôi (Lễ Tình Nhân) | 14/02 | 3 ngày | — |
+| Trung Thu | Âm lịch 15/8 | 5 ngày | Đêm Trăng Thu |
+| Đêm Hội Ma Rồng (Halloween) | 31/10 | 7 ngày | — |
+| Giáng Sinh | 25/12 | 7 ngày | Đông Cực Quang |
+| Sinh nhật Dravio | Ngày ra mắt | 7 ngày | — |
+
+- **Chạy chồng lên sự kiện tuần**, không đổi cách tính điểm tuần. Mỗi lúc tối đa một ngày lễ; validator kiểm không trùng nhau ở 2027 và 2028.
+- **Giờ:** tính theo ngày UTC, mở sớm 1 ngày và đóng muộn 1 ngày để mọi múi giờ đều có trọn ngày lễ.
+- **Thưởng:** vào game ở nửa số ngày của dịp lễ (làm tròn lên) thì nhận 1 huy hiệu và 1 món mỹ phẩm của dịp lễ. Khóa nhận quà `uid:holiday_id:year:milestone`. Cửa hàng có tối đa 1 món của dịp lễ, không đếm ngược, năm sau quay lại.
+- **Trang trí đảo miễn phí theo lễ** (đèn lồng Trung Thu, tuyết Giáng Sinh) chờ mở D18.
+- **Tết và Trung Thu theo âm lịch:** ngày lấy từ bảng cấu hình, thêm từng năm, không tự tính lúc chạy. Đã kiểm 2026-12-08: Tết 06/02/2027 và 26/01/2028; Trung Thu 15/09/2027, 03/10/2028 và 22/09/2029 ([ngaydep 2027](https://ngaydep.com/ngay-le-am-lich-va-duong-lich-nam-2027.html), [ngaydep 2028](https://ngaydep.com/xem-lich-nam-2028.html), [studycli 2028](https://studycli.org/vi/chinese-holidays/2028/), [holidayfyi 2029](https://holidayfyi.com/vi/holiday/mid-autumn-festival/2029/)). Tết 2029 trở đi cần thêm và kiểm trước khi chạy.
+- **Không làm:** ngày lễ chính trị, quốc gia (nhạy cảm với người chơi quốc tế) và Quốc tế Thiếu nhi (không nhắm thương mại vào trẻ vị thành niên).
+
+## Phân loại sự kiện
+
+| Loại | Gồm | Khi nào chạy | Tự động | Trạng thái |
+|---|---|---|---|---|
+| Sự kiện tuần xoay vòng | Kiến Thiết, Sinh Sôi, Thử Thách Họ Rồng, Hội Chợ Mùa | Mỗi tuần UTC | Có | Ứng viên, tắt |
+| Lễ hội mùa | Xuân Rồng, Hè San Hô, Đêm Trăng Thu, Đông Cực Quang | Vòng 1, 6, 9, 12 mỗi năm | Có | Ứng viên, tắt |
+| Ngày lễ theo lịch | Năm Mới, Tết, Rồng Đôi, Trung Thu, Halloween, Giáng Sinh, Sinh nhật Dravio | Theo bảng ngày | Có | Ứng viên, tắt |
+| Sự kiện cá nhân | Chào mừng trở lại | Khi người chơi quay lại sau ≥30 ngày | Có | Ứng viên, tắt |
+| Sự kiện thủ công cũ | `EVT_HARVEST`, `EVT_CARE`, `EVT_WINTER` | Mở tay | Không | Giữ trong catalog, không xếp lịch; đã thay bằng sự kiện tuần và lễ hội |
+| Khóa theo phase | `EVT_RESEARCH_WEEKEND` (P2), mùa giải League (P3), boss liên minh (P3) | Sau gate phase | Không | Tạm dừng |
+
+Mọi loại dùng chung luật: chỉ thưởng mỹ phẩm, không hồi tố, khóa nhận quà theo kỳ, không đếm ngược, không mời mua theo thất bại.
 
 Trước lần bật đầu và mỗi lần đổi mẫu, thử ranh giới kỳ, reconnect, nhận thưởng lặp và ảnh hưởng kinh tế trên staging. Khi lỗi, tắt mẫu và đối soát giao dịch đã ghi. Chỉ bổ sung sự kiện thủ công hoặc nội dung P2/P3 sau khi có nguồn lực và đạt gate trong [kế hoạch sản xuất](../05-Production/PRODUCTION_PLAN.md).

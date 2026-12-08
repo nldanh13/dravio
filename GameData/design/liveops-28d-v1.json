@@ -380,5 +380,181 @@
       }
     ],
     "welcome_back": "per player, any time, overlays the calendar"
-  }
+  },
+  "holidays": {
+    "id": "HOLIDAY_OVERLAYS_V1",
+    "enabled": false,
+    "window_rule": "UTC dates, padded 1 day before and after so every time zone gets the full holiday",
+    "overlay": "runs alongside the weekly template; does not change weekly scoring; at most one holiday overlay at a time",
+    "scoring": "distinct UTC days active inside the window; retroactive false",
+    "claim_key": "uid:holiday_id:year:milestone",
+    "milestone_days": "ceil(window_days/2)",
+    "rewards": [
+      "showcase_badge",
+      "holiday cosmetic from phase_ready_kinds"
+    ],
+    "store": "at most 1 holiday cosmetic, no countdown, returns every year",
+    "ambient_visual": "free island ambience (lanterns, snow) gated on D18",
+    "excluded": [
+      {
+        "id": "political_national_days",
+        "reason": "sensitive for an international audience"
+      },
+      {
+        "id": "children_day",
+        "reason": "do not target minors with commerce"
+      }
+    ],
+    "list": [
+      {
+        "id": "HOL_NEW_YEAR",
+        "name_vi": "Năm Mới",
+        "calendar": "solar",
+        "anchor": "01-01",
+        "days_before": 1,
+        "days_after": 1
+      },
+      {
+        "id": "HOL_TET",
+        "name_vi": "Tết Nguyên Đán",
+        "calendar": "lunar",
+        "anchor": "1/1",
+        "days_before": 2,
+        "days_after": 3,
+        "festival_link": "FEST_SPRING_DRAGON"
+      },
+      {
+        "id": "HOL_VALENTINE",
+        "name_vi": "Rồng Đôi (Lễ Tình Nhân)",
+        "calendar": "solar",
+        "anchor": "02-14",
+        "days_before": 1,
+        "days_after": 1
+      },
+      {
+        "id": "HOL_MID_AUTUMN",
+        "name_vi": "Trung Thu",
+        "calendar": "lunar",
+        "anchor": "15/8",
+        "days_before": 2,
+        "days_after": 2,
+        "festival_link": "FEST_AUTUMN_MOON"
+      },
+      {
+        "id": "HOL_HALLOWEEN",
+        "name_vi": "Đêm Hội Ma Rồng (Halloween)",
+        "calendar": "solar",
+        "anchor": "10-31",
+        "days_before": 4,
+        "days_after": 2
+      },
+      {
+        "id": "HOL_CHRISTMAS",
+        "name_vi": "Giáng Sinh",
+        "calendar": "solar",
+        "anchor": "12-25",
+        "days_before": 3,
+        "days_after": 3,
+        "festival_link": "FEST_WINTER_AURORA"
+      },
+      {
+        "id": "HOL_ANNIVERSARY",
+        "name_vi": "Sinh nhật Dravio",
+        "calendar": "launch_date",
+        "anchor": "launch",
+        "days_before": 3,
+        "days_after": 3
+      }
+    ],
+    "lunar_table": {
+      "source": "ngaydep.com, studycli.org, holidayfyi.com (checked 2026-12-08); add each year by config, never compute at runtime",
+      "1/1": {
+        "2027": "2027-02-06",
+        "2028": "2028-01-26"
+      },
+      "15/8": {
+        "2027": "2027-09-15",
+        "2028": "2028-10-03",
+        "2029": "2029-09-22"
+      }
+    }
+  },
+  "classification": [
+    {
+      "id": "weekly_rotation",
+      "name_vi": "Sự kiện tuần xoay vòng",
+      "items": [
+        "EVT_BUILD_FESTIVAL",
+        "EVT_NURTURE_SEASON",
+        "EVT_FAMILY_TRIAL",
+        "EVT_SEASON_FAIR"
+      ],
+      "trigger": "every UTC week",
+      "automatic": true,
+      "status": "candidate_off"
+    },
+    {
+      "id": "seasonal_festival",
+      "name_vi": "Lễ hội mùa",
+      "items": [
+        "FEST_SPRING_DRAGON",
+        "FEST_SUMMER_CORAL",
+        "FEST_AUTUMN_MOON",
+        "FEST_WINTER_AURORA"
+      ],
+      "trigger": "cycles 1/6/9/12 each year",
+      "automatic": true,
+      "status": "candidate_off"
+    },
+    {
+      "id": "holiday",
+      "name_vi": "Ngày lễ theo lịch",
+      "items": [
+        "HOL_NEW_YEAR",
+        "HOL_TET",
+        "HOL_VALENTINE",
+        "HOL_MID_AUTUMN",
+        "HOL_HALLOWEEN",
+        "HOL_CHRISTMAS",
+        "HOL_ANNIVERSARY"
+      ],
+      "trigger": "date table",
+      "automatic": true,
+      "status": "candidate_off"
+    },
+    {
+      "id": "personal",
+      "name_vi": "Sự kiện cá nhân",
+      "items": [
+        "WELCOME_BACK_V1"
+      ],
+      "trigger": "per player",
+      "automatic": true,
+      "status": "candidate_off"
+    },
+    {
+      "id": "legacy_manual",
+      "name_vi": "Sự kiện thủ công cũ",
+      "items": [
+        "EVT_HARVEST",
+        "EVT_CARE",
+        "EVT_WINTER"
+      ],
+      "trigger": "manual window",
+      "automatic": false,
+      "status": "kept_in_catalog_not_scheduled; replaced by weekly rotation and festivals"
+    },
+    {
+      "id": "phase_locked",
+      "name_vi": "Khóa theo phase",
+      "items": [
+        "EVT_RESEARCH_WEEKEND",
+        "DRAVIO_LEAGUE_V1 season",
+        "alliance boss events"
+      ],
+      "trigger": "P2/P3 gates",
+      "automatic": false,
+      "status": "paused"
+    }
+  ]
 }
