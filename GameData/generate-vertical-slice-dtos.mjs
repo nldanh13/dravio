@@ -6,8 +6,9 @@ import {resolve,dirname} from 'node:path';
 import assert from 'node:assert/strict';
 function project(plan,v4){
  const endpoints=JSON.parse(JSON.stringify(plan.p0));
- for(const key of plan.p1_core){
-  const e=JSON.parse(JSON.stringify(v4.endpoints[key]));
+ Object.assign(endpoints,JSON.parse(JSON.stringify(plan.tutorial)));
+ for(const key of [...plan.p1_core,...plan.p1_companion_existing,...plan.p1_companion_proposals]){
+  const e=JSON.parse(JSON.stringify(v4.endpoints[key]??v4.proposed_actions[key]));
   function normalize(s){
    if(s&&typeof s==="object"){
     if(s.pattern==="^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")s.pattern="^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
@@ -19,7 +20,7 @@ function project(plan,v4){
   if(key==="battle.resolve")e.request.properties.payload.properties.stage_id={enum:["PVE_001","PVE_002","PVE_003","PVE_004"]};
   endpoints[key]=e;
  }
- return {id:plan.id,status:plan.status,production_allowed:false,endpoints};
+ return {id:plan.id,status:plan.status,production_allowed:false,scope:{core:[...Object.keys(plan.p0),...Object.keys(plan.tutorial),...plan.p1_core],companion:[...plan.p1_companion_existing,...plan.p1_companion_proposals]},endpoints};
 }
 function generate(spec){
  const names=s=>s.split(/[^a-zA-Z0-9]+/).filter(Boolean).map(p=>p[0].toUpperCase()+p.slice(1)).join("");
@@ -74,6 +75,6 @@ export {generate};
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const dir=resolve(root,'contracts/vertical-slice-v1'),files=generate(loadSlice());
  if(process.argv[2]==='--write'){mkdirSync(dir,{recursive:true});for(const [name,content] of Object.entries(files))writeFileSync(resolve(dir,name),content);}
- else if(process.argv[2]==='--check'){for(const [name,content] of Object.entries(files))assert.equal(readFileSync(resolve(dir,name),'utf8'),content,'generated drift '+name);console.log('PASS 14 operation DTO projections (not cross-language compilation)');}
+ else if(process.argv[2]==='--check'){for(const [name,content] of Object.entries(files))assert.equal(readFileSync(resolve(dir,name),'utf8'),content,'generated drift '+name);console.log('PASS 30 operation DTO projections (not cross-language compilation)');}
  else throw Error('Use --write or --check');
 }
