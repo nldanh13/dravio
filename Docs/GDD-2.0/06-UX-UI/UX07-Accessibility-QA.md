@@ -64,6 +64,27 @@ Dùng khi vẽ wireframe và khi kiểm thử:
 
 ---
 
+### 3.1 Kiểm thử tràn chữ vi/en trên nút 48 dp (TEXT_FIT_V1)
+
+Mục tiêu: không nút nào bị cắt chữ, mất dấu hay hiện "…" trên màn ngang hẹp, ở cả tiếng Việt và tiếng Anh.
+
+**Ma trận:**
+- Ngôn ngữ: `vi`, `en`, cộng một bản giả kéo dài chuỗi 40% (pseudo-locale) để bắt lỗi sớm trước khi có bản dịch thật.
+- Khung hình ngang hẹp: 640×360 dp (16:9 nhỏ), 800×360 dp (20:9), 846×360 dp (21:9). Khung tham chiếu 960×540 vẫn kiểm như bình thường.
+- Cỡ chữ hệ thống: 100%, 130%, 200%.
+- Đối tượng: mọi nút cao 48 dp (C-01b, nút phụ trong hộp thoại, nút thanh trên, nút trong hàng) và nút chính 64 dp.
+- Chuỗi: toàn bộ khóa UI trong bộ bản địa hóa hiện hành, cộng các chuỗi thử ở §3.
+
+**Luật khi chữ dài hơn chỗ, theo thứ tự:**
+1. Nút giãn ngang tới bề rộng tối đa mà bố cục cho phép.
+2. Giảm cỡ chữ, nhưng không dưới 16 sp ở cỡ 100%.
+3. Chỉ nút 64 dp được xuống 2 dòng. Nút 48 dp luôn 1 dòng.
+4. Vẫn không vừa thì **lỗi kiểm thử**: dùng biến thể ngắn của khóa (`.short`) do LQA duyệt, không cắt chữ, không "…".
+
+**Cách chạy:** test tự động trong Unity (EditMode) nạp từng prefab nút với từng khóa và từng tổ hợp ma trận, đo bề rộng chữ bằng font thật, xuất danh sách khóa lỗi kèm ảnh chụp. Chạy mỗi khi đổi bộ bản địa hóa hoặc prefab nút. Ở cỡ 200%, chấp nhận nút giãn theo luật 1–3 nhưng không chồng lên nút khác (giữ khoảng cách 8 dp).
+
+**Chấp nhận:** 0 khóa lỗi ở `vi` và `en` trên cả ba khung hẹp ở cỡ 100% và 130%. Ở cỡ 200%, mọi lỗi phải có biến thể `.short` đã duyệt.
+
 ## 4. Đo tương phản
 
 Tỷ lệ trong UX05 tính theo công thức WCAG 2.x:

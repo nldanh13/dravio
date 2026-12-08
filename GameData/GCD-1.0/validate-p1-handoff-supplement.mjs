@@ -17,13 +17,16 @@ for(const x of v.data){
  for(const field of ['kind','effect','target','cast_seconds','feature'])assert.equal(x[field],k[field]);
  for(const field of ['audio_key','visual_key'])assert.equal(x[field],f[field]);
  assert.equal(x.id,'VFX_'+k.id);assert.ok(x.sync_note.includes('authoritative'));
- assert.ok(['socket_mouth','socket_chest','self_root'].includes(x.vfx_socket));
- const alias=v.socket_aliases[x.vfx_socket];
- assert(rigs.filter(r=>r.kind==='dragon').every(r=>r.sockets.includes(alias)),'socket '+alias);
+ assert.ok(['sk_mouth','sk_chest','sk_ground'].includes(x.vfx_socket),'canonical sk_* socket '+x.id);
+ assert(Object.values(v.socket_aliases).includes(x.vfx_socket)||x.vfx_socket==='sk_ground','legacy alias map covers '+x.vfx_socket);
+ assert(rigs.filter(r=>r.kind==='dragon').every(r=>r.sockets.includes(x.vfx_socket)),'socket '+x.vfx_socket);
  assert(x.particle_budget.low<=120&&x.particle_budget.low<=x.particle_budget.mid&&x.particle_budget.mid<=x.particle_budget.high);
  assert(x.windup_seconds>=0&&x.impact_seconds>=0&&x.hitstop_ms<=40);
+ for(const f of ['windup_seconds','impact_seconds'])assert(Math.abs(x[f]*10-Math.round(x[f]*10))<1e-9,'0.1 s marker quantum '+x.id+' '+f);
 }
-assert.equal(v.global_limits.low_tier_max_active_particles,120);
+// Scene-wide particle ceilings must equal animation_specs tiers (AN04 §4.3, UX10 §6).
+assert.deepEqual([v.global_limits.low_tier_max_active_particles,v.global_limits.mid_tier_max_active_particles,v.global_limits.high_tier_max_active_particles],[300,600,1000]);
+assert.equal(v.global_limits.marker_quantum_s,0.1);
 const a=raw('combat_spatial_ai');
 assert.equal(a.enabled,false);assert.equal(a.production_allowed,false);
 assert.equal(manifest.catalogs.find(x=>x.path.endsWith('/combat_spatial_ai.json')).role,'experiment');

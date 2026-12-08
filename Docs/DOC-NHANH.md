@@ -50,7 +50,7 @@ Các phần dưới đây đã có tài liệu nhưng thuộc giai đoạn sau. 
 |---|---|---|
 | Hiểu toàn bộ game | Trang này, [ONE_PAGER](GDD-2.0/00-Product/ONE_PAGER.md) | [MASTER_GDD](GDD-2.0/MASTER_GDD.md) |
 | Lập trình hoặc kiểm thử P1 | [CURRENT](CURRENT.md) mục 2 đến 4 | Đặc tả nhóm D tương ứng, lấy số liệu qua resolver |
-| Thiết kế giao diện | [UX/UI](GDD-2.0/06-UX-UI/README.md) | [Hiển thị rồng](GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md), [Animation](GDD-2.0/07-Animation/README.md) |
+| Thiết kế giao diện, art | [UX/UI](GDD-2.0/06-UX-UI/README.md), [Phần thưởng cảm xúc](GDD-2.0/06-UX-UI/EMOTIONAL-REWARD-P1.md) | [Hiển thị rồng](GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md), [Animation](GDD-2.0/07-Animation/README.md) |
 | Sửa số liệu cân bằng | [CURRENT](CURRENT.md) mục 3 và 5 | [GCD](GCD-1.0/README.md), [GBD](GBD-1.0/README.md) |
 | Tra một từ lạ | Mục 6 bên dưới | [Bảng thuật ngữ](GDD-2.0/00-Product/GLOSSARY.md) |
 

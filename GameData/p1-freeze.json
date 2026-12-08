@@ -215,7 +215,7 @@
     },
     {
       "path": "Docs/GDD-2.0/02-World-Art-Audio/TECH_ART_UNITY.md",
-      "git_blob_sha": "8d0598b177213f69e5c28b8651567b2337bc2041"
+      "git_blob_sha": "511518ec5094f51008f9f6324030f65a1c3364ac"
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md",
@@ -303,7 +303,7 @@
     },
     {
       "path": "Docs/GSD-1.0/README.md",
-      "git_blob_sha": "091951ae07698bb810e6b72398a6c8a4ccc0eac0"
+      "git_blob_sha": "abe285bf6e8f390f3e1b16be49fad8ad239545e4"
     },
     {
       "path": "GameData/design/dravio-league-v1.json",
@@ -315,7 +315,7 @@
     },
     {
       "path": "GameData/implementation-profile.json",
-      "git_blob_sha": "1fd0a7db9d7941a180e3e19b2593222b09b2ec9d"
+      "git_blob_sha": "01b657c6d878a4cd165ab80918350695f5124b0b"
     },
     {
       "path": "GameData/localization/core-vi-en-v1.json",

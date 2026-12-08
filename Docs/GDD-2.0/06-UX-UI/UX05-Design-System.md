@@ -25,6 +25,8 @@ Tên token theo dạng `nhóm.vai_trò.biến_thể`. Khi dựng, token gom về
 | `color.state.warning` | `#FFD166` | Banner mất mạng, sắp hết giờ | Chữ tối trên nó 10,15:1 |
 | `color.state.info` | `#5BB8F5` | Thông tin, link | 6,71:1 |
 
+**Panel vào ban đêm:** chu kỳ ngày đêm 120 phút (ART_BIBLE) làm nền đảo và biển chuyển xanh đậm, gần màu `color.bg.panel`. Khi ánh sáng cảnh ở pha chạng vạng hoặc đêm, mọi panel L2, màn L3 và hộp L4 thêm viền ngoài `stroke.panel.night`: 1 dp `#B8C2C9` alpha 0,45. Viền hiện và tắt mờ dần theo cùng thời gian chuyển ánh sáng, không chớp. Ban ngày không có viền. Chế độ tương phản cao vẫn dùng viền 2 dp như dưới đây và thắng luật này. Chấp nhận: trên ảnh chụp cảnh đêm tham chiếu, viền đạt ≥ 3:1 so với nền cảnh ngay ngoài panel; nếu không đạt, tăng alpha, không đổi màu nền panel.
+
 Tương phản tính bằng công thức WCAG (script trong UX07 §4). Chế độ tương phản cao: nền panel alpha 1,0, chữ phụ đổi thành `color.text.primary`, viền 2 dp quanh mọi nút; mục tiêu ≥ 7:1 (D21-Detail §4).
 
 ### 1.2 Màu nguyên tố
@@ -59,7 +61,7 @@ Sáu biểu tượng khác hình rõ (ART_BIBLE §4): Vàng (đồng xu tròn), 
 | Mythic | Đỏ hồng `#FF6F91` | "Thần thoại" |
 | Primordial | Vàng ánh `#F2C94C` + hiệu ứng viền động (tắt khi giảm chuyển động) | "Nguyên thủy" |
 
-Độ hiếm luôn có nhãn chữ trên thẻ chi tiết; viền màu chỉ là tín hiệu phụ. Tên hiển thị chốt trong [LOCALIZATION](../04-Business-LiveOps/LOCALIZATION.md).
+Độ hiếm luôn có nhãn chữ trên thẻ chi tiết; viền màu chỉ là tín hiệu phụ. Ngoại hình theo độ hiếm trên đảo, thẻ và lúc nở (chỉ để nhìn, có hạ cấp cho máy yếu): [EMOTIONAL_REWARD_V1 §5](EMOTIONAL-REWARD-P1.md). Tên hiển thị chốt trong [LOCALIZATION](../04-Business-LiveOps/LOCALIZATION.md).
 
 ### 1.5 Chữ
 
@@ -90,6 +92,7 @@ Phóng chữ 100/125/150/200% áp lên mọi token trừ `type.display`. Ô ch�
 | `size.panel.side_width` | 560 dp | Panel bên (Việc cần làm) |
 | `radius.s / m / l / pill` | 6 / 12 / 20 / 999 dp | Ô nhỏ / thẻ / panel / chip |
 | `stroke.focus` | 2 dp `color.brand.primary` | Viền chọn |
+| `stroke.panel.night` | 1 dp `#B8C2C9` alpha 0,45 | Viền ngoài panel, màn, hộp thoại khi cảnh ở pha chạng vạng hoặc đêm (§1.1) |
 
 ### 1.7 Chuyển động
 

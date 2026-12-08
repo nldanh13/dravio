@@ -9,7 +9,7 @@
 | L0 | `Layer0_Scene` | Cảnh đảo 3D, camera | — | — |
 | L1 | `Layer1_HUD` | HUD đảo, chế độ đặt (`placement`), lớp hướng dẫn | Chỉ vùng có nút | Hộp thoát |
 | L2 | `Layer2_Panel` | Panel ngữ cảnh đáy màn (`building`, `dragon_panel`, `todo`) | Chỉ vùng panel; chạm cảnh đóng panel | Đóng panel |
-| L3 | `Layer3_Screen` | Màn toàn phần (ngăn xếp, tối đa 4 màn) | Có | Pop một màn |
+| L3 | `Layer3_Screen` | Màn toàn phần (ngăn xếp, tối đa 2 màn; màn thứ 3 thay màn trên cùng, [UX01 §2.1](../UX01-Principles-IA.md#21-chuỗi-rồng--trận-nav_shallow_v1)) | Có | Pop một màn |
 | L4 | `Layer4_Dialog` | Hộp thoại, toast, C-18 | Có (nền mờ 60%) | Đóng hộp (trừ C-15 đang giữ) |
 | L5 | `Layer5_System` | Banner mạng, màn hệ thống | Màn hệ thống: có; banner: không | Không làm gì |
 

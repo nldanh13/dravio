@@ -39,6 +39,22 @@ tools/blender/
 
 Quy tắc: keyframe ở 30 fps; mọi marker làm tròn về bội số 0,1 s; clip lặp phải có khung đầu = khung cuối (sai lệch góc < 0,5°); không curve scale; `root` không có chuyển động tịnh tiến (in-place).
 
+### 2.1 Chống chuyển động cứng (ORGANIC_MOTION_V1)
+
+Chuyển động sinh thuần từ công thức dễ đều đặn như máy. Mọi clip sinh bằng `motion.py` phải qua các luật sau:
+
+**Trễ pha bất đối xứng (follow-through).** Thêm hàm `follow_through(chain, lag_per_bone, decay, overshoot)`: mỗi xương xa gốc hơn (cổ, cánh, đuôi) đi trễ hơn xương trước nó và vượt quá một chút rồi lắng lại. Pha lên và pha xuống không dài bằng nhau (gợi ý 40/60). `sway_chain` và `strike` gọi hàm này cho chuỗi đi kèm, không để cả chuỗi xoay cùng lúc.
+
+**Khác biệt theo họ:**
+- Xà long (`SRP`): sóng luôn chạy từ đầu về đuôi, độ trễ tăng dần dọc thân, biên độ lớn nhất ở 1/3 cuối. Đầu giữ tương đối ổn định khi trườn.
+- Dực long (`QWG`) khi bay hoặc vỗ cánh: nhịp đập xuống nhanh hơn nhịp nâng lên (khoảng 40/60), đầu cánh trễ sau gốc cánh, thân nhấp ngược pha với cánh.
+
+**Bớt đều đặn:** mỗi loài có seed riêng thêm nhiễu nhỏ (chu kỳ thở ±8%, biên độ ±10%). Nhiễu phải khép vòng để clip lặp vẫn có khung đầu bằng khung cuối.
+
+**Chỉnh tay tối thiểu.** Với **mỗi rig**, 3 clip lõi `idle`, `attack` và `skill` phải được chỉnh tay (polish) sau khi sinh. Phần chỉnh lưu thành lớp riêng (`anim/<MÃ>/<clip>.polish.json`, độ lệch curve) để sinh lại không xóa mất. Gate A1 và A3 (§6) chỉ đạt khi rig có đủ 3 file polish này.
+
+**Biên độ theo góc camera 50°.** Camera đảo nhìn xuống 50° (UX10 §2), nên động tác chỉ nhún theo trục Y rất khó đọc. `strike()` và mọi clip `skill` nhận tham số `plane_bias` (mặc định 0,7): ít nhất 70% quãng dịch chuyển của tư thế chính nằm trên mặt phẳng ngang XZ, như giang cánh, lao đầu tới trước, quất đuôi ngang. Nhún theo Y chỉ là phụ.
+
 `anim_manifest.json` do `export.py` sinh ra liệt kê số xương, độ dài, marker của từng clip để CI so với `animation_specs.json`.
 
 ## 3. Import Unity
@@ -90,17 +106,21 @@ Cài đặt có công tắc **Tự điều chỉnh hiệu năng** (mặc định
 | Xương từng LOD ≤ giới hạn D21; mọi địch có rig | `validate-animation.mjs` |
 | `anim_manifest.json` khớp `animation_specs.json` | CI khi có pipeline Blender |
 | Phát lại nhật ký mẫu ở 1×/2×/4×: mọi `ev_contact` lệch tick sự kiện ≤ 1 khung | Test Unity PlayMode |
+| Mỗi rig có đủ `idle`, `attack`, `skill` `.polish.json` (§2.1) | CI khi có pipeline Blender |
+| Tư thế chính của `attack`/`skill`: ≥ 70% quãng dịch chuyển trên mặt phẳng XZ (`plane_bias`) | CI khi có pipeline Blender |
 
 ### 5.2 Thủ công (trên máy hạng thấp)
 - Mỗi clip: GIF 3 góc + bảng khung (contact sheet) đính trong PR để Duy Anh duyệt cảm giác.
 - Silhouette: nhận ra họ ở zoom xa nhất khi đang `walk` và `sleep` (ART_BIBLE §1).
+- Đòn và kỹ năng ở góc 50°, zoom vừa: ảnh tư thế chính phải khác rõ hình bóng so với `idle` (mục tiêu thiết kế: diện tích bóng đổi ≥ 15%), chụp từ góc camera thật chứ không chỉ góc ngang.
+- So cạnh nhau một Xà long trườn và một Dực long bay: người duyệt phải nói được ngay đâu là con nào chỉ nhờ nhịp chuyển động.
 - Đảo 40 rồng 30 phút: khung hình đạt D21, không trượt chân thấy được, không rồng kẹt ở trạng thái sai sau khi đóng/mở app.
 - Giảm chuyển động bật: telegraph vẫn đọc được, không chớp sáng.
 
 ## 6. Thứ tự sản xuất và gate
 | Bước | Phạm vi | Gate để đi tiếp |
 |---|---|---|
-| A0 | Thư viện `motion.py`, rig `QWL`, 10 clip lõi cho Rồng Mộc (tiền sản xuất, PRODUCTION_PLAN §2) | Duy Anh duyệt cảm giác; cảnh mẫu đạt ngân sách trên máy thấp |
+| A0 | Thư viện `motion.py` (gồm `follow_through`, `plane_bias`, §2.1), rig `QWL`, 10 clip lõi cho Rồng Mộc (tiền sản xuất, PRODUCTION_PLAN §2) | Duy Anh duyệt cảm giác; `idle`/`attack`/`skill` đã chỉnh tay; cảnh mẫu đạt ngân sách trên máy thấp |
 | A1 | 5 rig rồng còn lại + 10 clip lõi | Silhouette và tiếp đất đúng cả 6 họ |
 | A2 | Clip mở rộng (AN.Q2 đã chốt), state machine đảo, lớp procedural, rig `HUM` + thủ lĩnh + thợ xây, tương tác cặp (AN06) | Đảo 40 rồng 30 phút đạt D21 |
 | A3 | 3 rig địch (AN.Q1 đã chốt), clip chiến đấu, telegraph boss, VFX theo mẫu | Phát lại 20 màn PvE đúng tick ở 1×/2×/4× |
