@@ -331,7 +331,7 @@
     },
     {
       "path": "GameData/design/vertical-slice-wire-v1.json",
-      "git_blob_sha": "dcfd0fdd15532fb57099541049040143b9ce5695"
+      "git_blob_sha": "5cc86dfd6e8a63b1897e46329e20a25f39bd3f54"
     },
     {
       "path": "GameData/generate-vertical-slice-dtos.mjs",

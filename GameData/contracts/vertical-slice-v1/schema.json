@@ -4521,7 +4521,9 @@
                   },
                   "age": {
                     "enum": [
-                      "baby"
+                      "baby",
+                      "juvenile",
+                      "adult"
                     ]
                   }
                 },

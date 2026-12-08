@@ -884,7 +884,7 @@ export interface TutorialFeedResponseCommittedResult {
   "dragon_id": string;
   "consumed_food": 50;
   "level": 2;
-  "age": "baby";
+  "age": "baby" | "juvenile" | "adult";
 }
 
 export interface TutorialFeedResponseCommitted {

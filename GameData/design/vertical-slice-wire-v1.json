@@ -3009,7 +3009,8 @@
     "P0 takeover receipt bound to authenticated provider session; exact retry before expected epoch check, no increment twice; never return a receipt to replaced or different provider session. Hash special takeover request protocol/version+expected epoch+confirm, authenticated binding server-scoped. Refresh alone never changes epoch.",
     "P1 selected shape projection from frozen V4, nonzero UUID, transport 400 malformed input rather than unpinned INVALID_REQUEST gameplay code. No DTO for gated remainder. Runtime admission, RLS, raw JSON and cross-language conformance still required.",
     "Tutorial state uses prefix of TUT001–011; every successful transition, assets and receipt are atomic under UID lock. Region profile confirm reads only server-verified eligibility; test fixtures provision it outside public API. Intro complete/skip earliest 15/3 seconds after server intro start (set at region commit); visual timing not security proof. Starter egg, job, dragon and farm IDs bound to account, no client reward/cost/level/placement. Place starts exactly 7-second server hatch with owned-slot reservation; scheduler/lazy settle or claim use same unique hatch event; if already auto-settled, hatch_complete returns existing ID without grant. TUT009 building.collect transfers exactly 200 existing tutorial food once, remaining ordinary production retained. TUT010 tutorial.feed consumes 50 exactly, level 2 once, age unchanged; normal actions cannot bypass mandatory sequence. TUT011 no reward. Other core gameplay actions require tutorial_done unless their exact tutorial exception is mapped.",
-    "Four companion proposals plus two commits generated for review only, not admitted in first slice or pinned screen_actions. Preview no mutation, token scoped to verified session/UID/config/revision/action/payload/expiry, exact retry before expiry check; queued cancellation releases reservation no credit, started floor50%; ITM087 quantity1; ITM007/009 evolution gated; templates save does not equip, apply revalidates known skills and slots, no cooldown reset."
+    "Four companion proposals plus two commits generated for review only, not admitted in first slice or pinned screen_actions. Preview no mutation, token scoped to verified session/UID/config/revision/action/payload/expiry, exact retry before expiry check; queued cancellation releases reservation no credit, started floor50%; ITM087 quantity1; ITM007/009 evolution gated; templates save does not equip, apply revalidates known skills and slots, no cooldown reset.",
+    "First feed response age is the settled biological age, not forced baby: do not revert age after long disconnect. Validate it matches pre-feed age at the same settled server timestamp. First hatch starts baby."
   ],
   "tutorial": {
     "region.profile_confirm": {
@@ -4540,7 +4541,9 @@
                   },
                   "age": {
                     "enum": [
-                      "baby"
+                      "baby",
+                      "juvenile",
+                      "adult"
                     ]
                   }
                 },

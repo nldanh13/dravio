@@ -98,6 +98,7 @@ for(const name of ['region.profile_confirm','tutorial.find_egg','tutorial.build_
 const feed=spec.endpoints['tutorial.feed'];const first=sample(feed.response.oneOf[0]);
 test(first.result.consumed_food===50&&first.result.level===2&&first.result.age==='baby','fixed first feed');
 test(!valid(feed.response,{...first,result:{...first.result,level:3}}),'no extra level');
+test(valid(feed.response,{...first,result:{...first.result,age:'juvenile'}}),'settled age is not forced back to baby');
 test(!valid(feed.request,{...sample(feed.request),payload:{dragon_id:'d',food_qty:0}}),'no client first feed quantity');
 test(spec.endpoints['tutorial.hatch_complete'].response.oneOf[0].properties.result.properties.species_id.enum[0]==='DRG_001','fixed hatch species');
 test(spec.endpoints['tutorial.build_farm'].response.oneOf[0].properties.result.properties.initial_buffer_food.enum[0]===200,'fixed farm buffer');
