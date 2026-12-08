@@ -23,8 +23,9 @@ namespace Dravio.UI.Dev
         {
             if (!Debug.isDebugBuild) return null;
             var safe = ctx.Root.SafeLayer(UiRoot.Layer.System, "DevSafe");
+            // Đặt dưới hàng tài nguyên và banner mạng, tránh ô thợ (DT) và nút tròn (DP) của HUD.
             var bar = Ui.Node("DevOverlay", safe);
-            Ui.Place(bar, Ui.BottomCenter, new Vector2(-40, Tokens.Space2), new Vector2(10, 48));
+            Ui.Place(bar, Ui.TopCenter, new Vector2(0, -(Tokens.HudMargin + 40 + Tokens.Space2 + 40 + Tokens.Space2)), new Vector2(10, 48));
             Ui.Row(bar, Tokens.Space1, TextAnchor.MiddleCenter);
             var fit = bar.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>();
             fit.horizontalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
@@ -37,6 +38,18 @@ namespace Dravio.UI.Dev
             o._probe = o.Add(bar, "dev.overflow", () => o.StartCoroutine(o.ProbeBothLanguages()));
             o.Relabel();
             Loc.Changed += _ => o.Relabel();
+
+            // Nút "Dev" dưới avatar để ẩn/hiện thanh khi cần chụp màn hình sạch.
+            var toggle = Ui.Button(safe, ButtonKind.Secondary, "Dev", "dev.toggle", new Vector2(64, 48));
+            Ui.Place((RectTransform)toggle.transform, Ui.TopLeft, new Vector2(Tokens.HudMargin, -(Tokens.HudMargin + 64 + Tokens.Space5)), new Vector2(64, 48));
+            toggle.Label.fontSize = DisplaySettings.Sp(Tokens.TypeCaption);
+            toggle.SetSelected(true);
+            toggle.Clicked += () =>
+            {
+                bool show = !bar.gameObject.activeSelf;
+                bar.gameObject.SetActive(show);
+                toggle.SetSelected(show);
+            };
             return o;
         }
 
