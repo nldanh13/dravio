@@ -45,4 +45,5 @@ if [[ "${1:-}" == "--race" ]]; then
   command -v psql >/dev/null || { echo 'psql is required for race tests.' >&2; exit 1; }
   node "$source_dir/tests/race-local.mjs"
   node "$source_dir/tests/auth-local.mjs"
+  node "$source_dir/tests/restore-local.mjs"
 fi
