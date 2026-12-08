@@ -28,7 +28,7 @@ namespace Dravio.Tests
         public IEnumerator SetUp()
         {
             Loc.SetLang(Lang.Vi);
-            if (Object.FindFirstObjectByType<EventSystem>() == null)
+            if (Object.FindAnyObjectByType<EventSystem>() == null)
                 _eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             _services = new GameObject("Services");
             long now = 1_800_000_000;
