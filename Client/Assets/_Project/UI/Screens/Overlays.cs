@@ -201,7 +201,8 @@ namespace Dravio.UI.Screens
     public static class SceneBackdrop
     {
         /// <param name="onTapScene">Chạm cảnh: đóng panel L2 đang mở (H01 §1).</param>
-        public static void Build(RectTransform layer, Action onTapScene)
+        /// <returns>Nút đảo, nơi IslandScene đặt công trình (dưới lớp phủ đêm).</returns>
+        public static RectTransform Build(RectTransform layer, Action onTapScene)
         {
             var sea = Ui.Image(layer, "Sea", Tokens.Hex("#1B5E8A"), 0, raycast: true);
             Ui.Stretch(sea.rectTransform);
@@ -215,6 +216,7 @@ namespace Dravio.UI.Screens
             var night = Ui.Image(layer, "NightTint", Tokens.Hex("#0B1A2A", 0f));
             Ui.Stretch(night.rectTransform);
             night.gameObject.AddComponent<NightTint>();
+            return island.rectTransform;
         }
     }
 

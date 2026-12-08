@@ -30,6 +30,7 @@ namespace Dravio.UI.Navigation
         static readonly Dictionary<string, Type> Panels = new Dictionary<string, Type>
         {
             { "todo", typeof(TodoPanel) },
+            { "building", typeof(BuildingPanel) },
         };
 
         static readonly Dictionary<string, Func<GameContext, DialogSpec>> Dialogs = new Dictionary<string, Func<GameContext, DialogSpec>>
@@ -45,6 +46,8 @@ namespace Dravio.UI.Navigation
 
         GameContext _ctx;
         IslandHud _hud;
+        IslandScene _scene;
+        RectTransform _island;
         ViewBase _panel;
         DialogView _dialogView;
         NetworkBanner _banner;
@@ -54,6 +57,7 @@ namespace Dravio.UI.Navigation
         public int StackDepth => _stack.Count;
         public IReadOnlyList<DeepLink> Stack => _stack.Items;
         public string OpenPanelId => _panel != null ? _panel.Link.ScreenId : null;
+        public DeepLink OpenPanelLink => _panel != null ? _panel.Link : null;
         public DialogSpec CurrentDialog => _dialogs.Current;
 
         public static UiRoot Create(GameContext ctx)
@@ -79,6 +83,7 @@ namespace Dravio.UI.Navigation
                 if (!string.IsNullOrEmpty(reason)) root.Toast(reason, ToastKind.Info);
             };
             root.BuildLayers();
+            root.BuildScene();
             root.BuildHud();
             ctx.State.Changed += root.OnStateChanged;
             Loc.Changed += root.OnLangChanged;
@@ -100,8 +105,15 @@ namespace Dravio.UI.Navigation
                 Ui.Stretch(layer);
                 _layers[i] = layer;
             }
-            SceneBackdrop.Build(_layers[(int)Layer.Scene], ClosePanel);
+            _island = SceneBackdrop.Build(_layers[(int)Layer.Scene], ClosePanel);
             _banner = NetworkBanner.Create(_layers[(int)Layer.System]);
+        }
+
+        void BuildScene()
+        {
+            _scene = _island.gameObject.AddComponent<IslandScene>();
+            _scene.Attach(_island);
+            _scene.Init(_ctx, DeepLink.Parse("island"));
         }
 
         void BuildHud()
@@ -179,6 +191,7 @@ namespace Dravio.UI.Navigation
             var host = SafeLayer(Layer.Panel, "Panel_" + link.ScreenId);
             _panel = (ViewBase)host.gameObject.AddComponent(type);
             _panel.Init(_ctx, link);
+            if (_scene != null) _scene.Refresh(); // viền chọn công trình đang mở
         }
 
         public void ClosePanel()
@@ -186,6 +199,7 @@ namespace Dravio.UI.Navigation
             if (_panel == null) return;
             Destroy(_panel.gameObject);
             _panel = null;
+            if (_scene != null) _scene.Refresh();
         }
 
         /// <summary>Back hệ thống theo H01 §1: L5 không làm gì; L4 đóng hộp; L3 pop; L2 đóng; L1 hỏi thoát.</summary>
@@ -286,6 +300,7 @@ namespace Dravio.UI.Navigation
             _tickTimer += Time.unscaledDeltaTime;
             if (_tickTimer < 1f) return;
             _tickTimer = 0f;
+            if (_scene != null) _scene.Tick();
             if (_hud != null && _hud.isActiveAndEnabled) _hud.Tick();
             if (_panel != null) _panel.Tick();
             if (_stack.Top != null && _screenViews.TryGetValue(_stack.Top, out var top)) top.Tick();
@@ -294,6 +309,7 @@ namespace Dravio.UI.Navigation
         void OnStateChanged()
         {
             _banner.SetOnline(_ctx.State.Online);
+            if (_scene != null) _scene.Refresh();
             if (_hud != null) _hud.Refresh();
             if (_panel != null) _panel.Refresh();
             foreach (var v in _screenViews.Values) v.Refresh();
@@ -311,6 +327,7 @@ namespace Dravio.UI.Navigation
             ClosePanel();
             while (_dialogs.Current != null) CloseDialog();
             if (_hud != null) Destroy(_hud.gameObject);
+            if (_scene != null) _scene.Rebuild();
             BuildHud();
             if (panel != null) Open(panel);
             foreach (var l in links) Open(l);

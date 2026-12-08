@@ -1,0 +1,272 @@
+using System;
+using System.Collections.Generic;
+using Dravio.Core.Text;
+using Dravio.Domain.State;
+using Dravio.Domain.ViewModels;
+
+namespace Dravio.Domain.Presenters
+{
+    /// <summary>Công trình trên cảnh và panel công trình (H03 §1 cảnh, §5 panel; H02 §4.1 đệm).</summary>
+    public static class BuildingPresenter
+    {
+        public const string CollectEndpoint = "UI_building_collect";
+        public const string UpgradeEndpoint = "UI_building_upgrade";
+
+        // ── Đệm sản xuất (H02 §4.1) ──────────────────────────────────────────────
+
+        static long AccruedMilli(BuildingState b, long now) =>
+            b.CarryMilli + b.RatePerHourMilli * Math.Max(0, now - b.LastSettledAt) / 3600;
+
+        /// <summary>buffer_now = min(cap, floor((carry + rate × Δt / 3600) / 1000)).</summary>
+        public static long BufferNow(BuildingState b, long now)
+        {
+            if (b.RatePerHourMilli <= 0 || b.BufferCap <= 0) return 0;
+            return Math.Min(b.BufferCap, AccruedMilli(b, now) / 1000);
+        }
+
+        /// <summary>Thời điểm đệm đầy (giây unix), hoặc now nếu đã đầy.</summary>
+        public static long FullAt(BuildingState b, long now)
+        {
+            if (b.RatePerHourMilli <= 0) return long.MaxValue;
+            long missing = b.BufferCap * 1000 - AccruedMilli(b, now);
+            if (missing <= 0) return now;
+            return now + (missing * 3600 + b.RatePerHourMilli - 1) / b.RatePerHourMilli;
+        }
+
+        public static bool IsProducer(BuildingState b) => b.RatePerHourMilli > 0 && b.BufferCap > 0;
+
+        /// <summary>Số công trình có đệm ≥ 1 (dòng todo.row.harvest, H03 §3).</summary>
+        public static int CountReady(IslandState s, long now)
+        {
+            int n = 0;
+            foreach (var b in s.Buildings) if (BufferNow(b, now) >= 1) n++;
+            return n;
+        }
+
+        /// <summary>Thời điểm công trình sớm nhất đầy đệm, cho câu todo.empty.</summary>
+        public static long NextFullAt(IslandState s, long now)
+        {
+            long best = long.MaxValue;
+            foreach (var b in s.Buildings) if (IsProducer(b)) best = Math.Min(best, FullAt(b, now));
+            return best;
+        }
+
+        public static int FreeBuilders(IslandState s) => Math.Max(0, s.Account.BuildersOwned - s.BuildJobCount);
+
+        // ── Luật nâng cấp (chỉ để hiển thị; máy chủ kiểm lại) ──────────────────────
+
+        /// <summary>Cấp kế mà bậc kế thuộc về, null ở cấp tối đa.</summary>
+        public static BuildingLevelDef NextLevel(BuildingState b, BuildingCatalog cat)
+        {
+            var def = cat.Get(b.TypeId);
+            if (def == null || b.Level >= def.MaxLevel) return null;
+            return def.Level(b.Level + 1);
+        }
+
+        static int HqLevel(IslandState s) => s.Account.HqLevel;
+
+        /// <summary>
+        /// Lý do khóa nút nâng theo thứ tự H03 §5: tối đa, đang nâng, nhà chính thấp, không thợ, thiếu tài nguyên.
+        /// Trả về null khi nâng được.
+        /// </summary>
+        public static string UpgradeBlock(IslandState s, BuildingState b, BuildingCatalog cat, Lang lang)
+        {
+            var next = NextLevel(b, cat);
+            if (next == null) return Loc.Get("ui.reason.max_level", lang);
+            if (s.BuildJobOn(b.Id) != null) return Loc.Get("ui.reason.upgrading", lang);
+            if (HqLevel(s) < next.MinHq) return Loc.Format("ui.reason.hq", lang, ("n", next.MinHq.ToString()));
+            if (FreeBuilders(s) < 1) return Loc.Get("error.NO_BUILDER", lang);
+            foreach (var (res, amount) in next.CostEachStep)
+                if (s.Balance(res) < amount) return Loc.Get("error.INSUFFICIENT", lang);
+            return null;
+        }
+
+        /// <summary>Công trình đầu tiên nâng được ngay (dòng todo.row.builder), null nếu không có.</summary>
+        public static BuildingState FirstUpgradable(IslandState s, BuildingCatalog cat)
+        {
+            if (FreeBuilders(s) < 1) return null;
+            foreach (var b in s.Buildings)
+                if (UpgradeBlock(s, b, cat, Lang.Vi) == null) return b;
+            return null;
+        }
+
+        public static string Name(BuildingState b, BuildingCatalog cat, Lang lang)
+        {
+            var def = cat.Get(b.TypeId);
+            return def != null ? def.Name.Get(lang) : b.TypeId;
+        }
+
+        // ── Cảnh ─────────────────────────────────────────────────────────────────
+
+        public static List<SceneBuildingVM> Scene(IslandState s, long now, Lang lang, BuildingCatalog cat)
+        {
+            var list = new List<SceneBuildingVM>();
+            foreach (var b in s.Buildings)
+            {
+                var def = cat.Get(b.TypeId);
+                var vm = new SceneBuildingVM
+                {
+                    BuildingId = b.Id,
+                    TypeId = b.TypeId,
+                    NameText = Name(b, cat, lang),
+                    LevelText = b.Level.ToString(),
+                    X = b.X,
+                    Y = b.Y,
+                };
+                var job = s.BuildJobOn(b.Id);
+                if (job != null)
+                {
+                    vm.Busy = true;
+                    long total = Math.Max(1, job.EndAt - job.StartAt);
+                    vm.Job01 = 1f - (float)Math.Max(0, job.EndAt - now) / total;
+                }
+                if (IsProducer(b))
+                {
+                    long buf = BufferNow(b, now);
+                    vm.Bubble = buf * 2 >= b.BufferCap;
+                    vm.BubbleFull = buf >= b.BufferCap;
+                    vm.BubbleResource = def?.Produces;
+                    vm.BubblePending = s.Pending.Contains("collect:" + b.Id) || s.Pending.Contains("harvest_all");
+                }
+                list.Add(vm);
+            }
+            return list;
+        }
+
+        // ── Panel ────────────────────────────────────────────────────────────────
+
+        public static BuildingPanelVM Panel(IslandState s, string buildingId, long now, Lang lang, BuildingCatalog cat)
+        {
+            var b = s.Building(buildingId);
+            if (b == null) return null;
+            var def = cat.Get(b.TypeId);
+            var cur = def?.Level(b.Level);
+            var next = NextLevel(b, cat);
+            string name = Name(b, cat, lang);
+            var vm = new BuildingPanelVM
+            {
+                BuildingId = b.Id,
+                TypeId = b.TypeId,
+                TitleText = Loc.Format("ui.bld.title", lang, ("name", name), ("n", b.Level.ToString())),
+                Initial = name.Substring(0, 1),
+                MaxLevel = next == null,
+            };
+
+            BuildCompare(vm, b, cur, next, lang);
+            vm.EffectText = vm.Compare.Count == 0 ? Loc.Get("ui.bld.hq_unlocks", lang) : EffectLine(vm.Compare[0], lang);
+            if (b.TypeId != BuildingCatalog.Hq && vm.Compare.Count == 0) vm.EffectText = "";
+
+            if (IsProducer(b))
+            {
+                long buf = BufferNow(b, now);
+                vm.HasBuffer = true;
+                vm.Buffer01 = (float)buf / b.BufferCap;
+                string have = Fmt.Number(buf, NumberStyle.Full, lang), capText = Fmt.Number(b.BufferCap, NumberStyle.Full, lang);
+                if (buf >= b.BufferCap)
+                    vm.BufferText = Loc.Format("ui.bld.buffer_full", lang, ("have", have), ("cap", capText));
+                else
+                {
+                    var at = DateTimeOffset.FromUnixTimeSeconds(FullAt(b, now)).ToLocalTime().DateTime;
+                    vm.BufferText = Loc.Format("ui.bld.buffer", lang, ("have", have), ("cap", capText), ("time", Fmt.ClockTime(at)));
+                }
+                if (buf >= 1)
+                {
+                    vm.Collect = DragonPresenter.WriteAction(s, lang, "bld.info.collect", CollectEndpoint,
+                        Loc.Format("ui.bld.collect", lang, ("n", Fmt.Number(buf, NumberStyle.Full, lang))),
+                        "collect:" + b.Id, null);
+                    vm.Collect.TargetId = b.Id;
+                }
+            }
+
+            var job = s.BuildJobOn(b.Id);
+            if (job != null)
+            {
+                long remaining = Math.Max(0, job.EndAt - now);
+                long total = Math.Max(1, job.EndAt - job.StartAt);
+                vm.Job = new JobSlotVM
+                {
+                    UxId = "bld.info.job",
+                    JobId = job.Id,
+                    State = remaining == 0 ? SlotState.Done : SlotState.Running,
+                    TitleText = name,
+                    DetailText = remaining == 0
+                        ? Loc.Get("ui.bld.job_done", lang)
+                        : Loc.Format("ui.bld.job", lang, ("n", job.TargetLevel.ToString()), ("t", Fmt.Countdown(remaining, lang))),
+                    RemainingSeconds = remaining,
+                    Progress01 = 1f - (float)remaining / total,
+                };
+            }
+
+            // Bậc và giá của bậc kế.
+            if (next != null)
+            {
+                if (next.Steps > 1)
+                    vm.StepsText = Loc.Format("ui.bld.steps", lang, ("k", (b.Step + 1).ToString()), ("n", next.Steps.ToString()));
+                foreach (var (res, amount) in next.CostEachStep)
+                {
+                    long have = s.Balance(res);
+                    vm.Cost.Add(new CostLineVM
+                    {
+                        ResourceId = res,
+                        NameText = Loc.Get("res." + res, lang),
+                        Need = amount,
+                        Have = have,
+                        NeedText = Fmt.Number(amount, NumberStyle.Full, lang),
+                        HaveText = Fmt.Number(have, NumberStyle.Hud, lang),
+                        IsShort = have < amount,
+                    });
+                }
+                vm.TimeText = Loc.Format("ui.bld.time", lang, ("t", Fmt.Duration(next.SecondsEachStep, lang)));
+                vm.ReqMet = HqLevel(s) >= next.MinHq;
+                vm.ReqText = (vm.ReqMet ? "√ " : "× ") + Loc.Format("ui.bld.req_hq", lang, ("n", next.MinHq.ToString()));
+            }
+
+            string label = next != null && next.Steps > 1
+                ? Loc.Format("ui.bld.upgrade_step", lang, ("k", (b.Step + 1).ToString()))
+                : Loc.Get("ui.btn.upgrade", lang);
+            vm.Upgrade = UpgradeAction(s, b, cat, lang, "bld.up.primary", label);
+            vm.Primary = job != null
+                ? new ActionVM { UxId = "bld.info.primary", LabelText = Loc.Get("ui.bld.progress", lang), Target = $"building?id={b.Id}&tab=up" }
+                : UpgradeAction(s, b, cat, lang, "bld.info.primary", label);
+            return vm;
+        }
+
+        static ActionVM UpgradeAction(IslandState s, BuildingState b, BuildingCatalog cat, Lang lang, string uxId, string label)
+        {
+            var a = DragonPresenter.WriteAction(s, lang, uxId, UpgradeEndpoint, label, "upgrade:" + b.Id, null);
+            a.TargetId = b.Id;
+            string block = UpgradeBlock(s, b, cat, lang);
+            if (a.Enabled && block != null)
+            {
+                a.Enabled = false;
+                a.DisabledReasonText = block;
+            }
+            return a;
+        }
+
+        static void BuildCompare(BuildingPanelVM vm, BuildingState b, BuildingLevelDef cur, BuildingLevelDef next, Lang lang)
+        {
+            if (cur == null) return;
+            void Row(string key, double now, double? nxt, Func<double, string> fmt)
+            {
+                vm.Compare.Add(new CompareRowVM
+                {
+                    LabelText = Loc.Get(key, lang),
+                    CurrentText = fmt(now),
+                    NextText = nxt.HasValue ? fmt(nxt.Value) : null,
+                    Up = nxt.HasValue && nxt.Value > now,
+                });
+            }
+            string Num(double v) => Fmt.Number((long)Math.Round(v), NumberStyle.Full, lang);
+            string Rate(double v) => Loc.Format("ui.bld.rate_value", lang, ("n", Num(v)));
+
+            if (cur.RatePerHour > 0) Row("ui.bld.rate", cur.RatePerHour, next?.RatePerHour, Rate);
+            if (cur.Capacity > 0) Row("ui.bld.capacity", cur.Capacity, next?.Capacity, Num);
+            if (cur.Protection > 0) Row("ui.bld.protection", cur.Protection, next?.Protection, Num);
+        }
+
+        static string EffectLine(CompareRowVM r, Lang lang) => r.NextText == null
+            ? Loc.Format("ui.bld.effect_max", lang, ("label", r.LabelText), ("now", r.CurrentText))
+            : Loc.Format("ui.bld.effect", lang, ("label", r.LabelText), ("now", r.CurrentText), ("next", r.NextText));
+    }
+}

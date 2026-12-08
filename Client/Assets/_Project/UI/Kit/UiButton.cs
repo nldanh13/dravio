@@ -47,6 +47,7 @@ namespace Dravio.UI.Kit
         Coroutine _spin;
 
         public bool Interactable => _enabled && !_pending;
+        public string DisabledReason => _enabled ? null : _reason;
 
         public void SetLabel(string text)
         {

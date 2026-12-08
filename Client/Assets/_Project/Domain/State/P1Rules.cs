@@ -29,6 +29,9 @@ namespace Dravio.Domain.State
         public int FoodPerPoint(AgeStage age) =>
             age == AgeStage.Baby ? FoodPerPointBaby : age == AgeStage.Juvenile ? FoodPerPointJuvenile : FoodPerPointAdult;
 
+        /// <summary>Catalog công trình P1 (cấp, giá, sản lượng) cho panel công trình.</summary>
+        public BuildingCatalog Buildings = BuildingCatalog.P1;
+
         public static readonly P1Rules Default = new P1Rules();
     }
 }

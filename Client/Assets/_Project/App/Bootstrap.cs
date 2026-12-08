@@ -63,7 +63,7 @@ namespace Dravio.App
                 Uid = "fake-uid",
             };
             ctx.Bus = services.AddComponent<CommandBus>();
-            ctx.Bus.Init(ctx, new FakeServer(state, rules));
+            ctx.Bus.Init(ctx, new FakeServer(state, rules, () => clock.NowSeconds));
             ctx.Portraits = services.AddComponent<PortraitService>();
             ctx.Portraits.Init(new PngCodec(), Path.Combine(Application.persistentDataPath, "portraits"));
 

@@ -13,7 +13,6 @@ namespace Dravio.Domain.Fixtures
             var s = new IslandState
             {
                 ActiveCap = 8,
-                BuildingsFull = 2,
                 StoredEggs = 1,
                 FreeNests = 1,
                 UnclaimedMail = 3,
@@ -39,9 +38,19 @@ namespace Dravio.Domain.Fixtures
             s.Balances["crystal"] = 0;
             s.Balances["diamond"] = 120;
 
+            // Công trình P1: cấp và vị trí giả; sản lượng, sức chứa lấy từ catalog (BuildingCatalog.P1).
+            var cat = BuildingCatalog.P1;
+            s.Buildings.Add(Building(cat, "B_HQ", BuildingCatalog.Hq, 4, 0.50f, 0.60f, now, 0));
+            s.Buildings.Add(Building(cat, "B_FARM", "BLD_004", 5, 0.22f, 0.28f, now, 12 * 3600));
+            s.Buildings.Add(Building(cat, "B_LUMBER", "BLD_005", 4, 0.22f, 0.75f, now, 2 * 3600));
+            s.Buildings.Add(Building(cat, "B_QUARRY", "BLD_006", 3, 0.78f, 0.75f, now, 5 * 3600));
+            s.Buildings.Add(Building(cat, "B_GOLD", "BLD_007", 4, 0.78f, 0.28f, now, 6 * 3600));
+            s.Buildings.Add(Building(cat, "B_STORE", BuildingCatalog.Warehouse, 3, 0.50f, 0.18f, now, 0));
+            s.Buildings.Add(Building(cat, "B_NEST", "BLD_003", 2, 0.50f, 0.90f, now, 0));
+
             s.Jobs.Add(new JobState
             {
-                Id = "JOB_1", Kind = JobKind.Upgrade, BuildingName = new Text2("Nhà chính", "Headquarters"),
+                Id = "JOB_1", Kind = JobKind.Upgrade, TargetId = "B_HQ", BuildingName = new Text2("Nhà chính", "Main Hall"),
                 TargetLevel = 5, StartAt = now - 1800, EndAt = now + 4 * 3600 + 12 * 60,
             });
             s.Jobs.Add(new JobState
@@ -53,7 +62,7 @@ namespace Dravio.Domain.Fixtures
             s.Dragons.Add(Dragon("DRG_A1", "DRG_001", "Rồng Mộc", "Wood Dragon", "Common", 12, AgeStage.Adult, "wood",
                 satiety: 82, energy: 64, health: 95, now, task: new DragonTask
                 {
-                    Kind = "build", BuildingName = new Text2("Nhà chính", "Headquarters"), EndAt = now + 3 * 60 + 12,
+                    Kind = "build", BuildingName = new Text2("Nhà chính", "Main Hall"), EndAt = now + 3 * 60 + 12,
                 }, nickname: "Lá Non"));
             s.Dragons.Add(Dragon("DRG_A2", "DRG_006", "Rồng Lửa", "Fire Dragon", "Rare", 9, AgeStage.Juvenile, "fire",
                 satiety: 18, energy: 70, health: 88, now));
@@ -66,6 +75,19 @@ namespace Dravio.Domain.Fixtures
             s.Dragons.Add(Dragon("DRG_A6", "DRG_010", "Rồng Hoàng Hôn", "Dusk Dragon", "Legendary", 20, AgeStage.Adult, "dark",
                 satiety: 7, energy: 30, health: 90, now, secondary: new[] { "fire" }));
             return s;
+        }
+
+        static BuildingState Building(BuildingCatalog cat, string id, string type, int level, float x, float y, long now,
+            long producedSeconds)
+        {
+            var def = cat.Get(type).Level(level);
+            return new BuildingState
+            {
+                Id = id, TypeId = type, Level = level, X = x, Y = y,
+                RatePerHourMilli = (long)System.Math.Round(def.RatePerHour * 1000),
+                BufferCap = def.Capacity,
+                LastSettledAt = now - producedSeconds,
+            };
         }
 
         static DragonState Dragon(string id, string species, string vi, string en, string rarity, int level, AgeStage age,

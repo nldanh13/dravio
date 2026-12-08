@@ -96,6 +96,17 @@ namespace Dravio.Core.Text
             return $"{m:00}:{s:00}";
         }
 
+        /// <summary>Thời lượng của một việc chưa bắt đầu (giá nâng cấp): "2g 30p", "5p", "45s".</summary>
+        public static string Duration(long seconds, Lang lang)
+        {
+            if (seconds <= 0) return lang == Lang.Vi ? "Ngay" : "Instant";
+            if (seconds >= 3_600) return Countdown(seconds, lang);
+            long m = seconds / 60, s = seconds % 60;
+            if (m == 0) return $"{s}s";
+            string unit = lang == Lang.Vi ? "p" : "m";
+            return s == 0 ? $"{m}{unit}" : $"{m}{unit} {s}s";
+        }
+
         /// <summary>Giờ đồng hồ 24 giờ, giờ máy người chơi (H08 §1.2).</summary>
         public static string ClockTime(DateTime local)
         {

@@ -17,6 +17,7 @@ namespace Dravio.UI.Navigation
 
         GameContext _ctx;
         FakeServer _server;
+        float _advanceTimer;
 
         public void Init(GameContext ctx, FakeServer server)
         {
@@ -38,6 +39,21 @@ namespace Dravio.UI.Navigation
             s.NotifyChanged();
             StartCoroutine(Resolve(Guid.NewGuid().ToString("N"), endpoint, targetId, pendingKey, onDone));
             return true;
+        }
+
+        void Update()
+        {
+            if (_ctx == null || _server == null) return;
+            _advanceTimer += Time.unscaledDeltaTime;
+            if (_advanceTimer < 1f) return;
+            _advanceTimer = 0f;
+            // Giả delta máy chủ: việc nâng cấp tới giờ thì máy chủ chốt, client chỉ nhận kết quả.
+            var done = _server.AdvanceTo(_ctx.Now);
+            if (done.Count == 0) return;
+            _ctx.State.NotifyChanged();
+            foreach (var c in done)
+                _ctx.Root.Toast(Loc.Format("ui.toast.upgrade_done", ("building", c.BuildingName.Get(Loc.Current)), ("n", c.Level.ToString())),
+                    ToastKind.Success);
         }
 
         IEnumerator Resolve(string requestId, string endpoint, string targetId, string pendingKey, Action<FakeReceipt> onDone)
