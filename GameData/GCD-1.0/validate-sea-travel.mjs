@@ -24,4 +24,5 @@ const html=read('Docs/GDD-2.0/06-UX-UI/wireframes/wireframes.html');
 ok(html.includes('18 phút · tới lúc 22:03')&&!html.includes('Dòng Ấm')&&!html.includes('🛶'),'W81 lệch luật cả đoàn bay');
 const doc=read('Docs/GDD-2.0/01-Gameplay/D15-Sea-Travel.md');
 ok(doc.includes('từ 91 xuống 73 phút')&&Math.round(eta(HOME,'POI_024'))===73,'§4 lệch Đảo Hội Ngộ');
+const an11=read('Docs/GDD-2.0/07-Animation/AN11-Extended-Clips.md');for(const c of ['glide_takeoff','glide_loop','glide_land'])ok(an11.includes('#### `'+c+'`'),'AN11 thiếu clip '+c);
 if(fails.length){console.error(fails.join('\n'));process.exitCode=1;}else console.log('PASS SEA_TRAVEL_V1');

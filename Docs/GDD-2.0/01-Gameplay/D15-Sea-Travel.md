@@ -42,7 +42,7 @@
 
 ### 2.4 Hình ảnh cho rồng không cánh
 
-20 loài không có cánh trong dữ liệu (`anatomy.wings = 0`). Đề xuất art: rồng thân rắn và rồng biển lượn trên không như rồng phương Đông, có vệt mây hoặc gợn nước dưới thân; rồng bốn chân không cánh bay nhờ vầng sáng nguyên tố dưới chân. Hiện [AN11](../07-Animation/AN11-Extended-Clips.md) chỉ có `fly_takeoff`, `fly_loop`, `fly_land` cho rig có cánh, nên cần thêm clip bay cho các rig còn lại trước khi P2 mở (§7).
+20 loài không có cánh trong dữ liệu (`anatomy.wings = 0`, họ QWL, HQD, SRP, AQD) bay theo kiểu **rồng phương Đông** (người dùng duyệt 2026-12-09): không vỗ cánh, thân uốn sóng từ ngực ra đuôi, chân thu sát bụng, vệt mây mỏng dưới thân (rồng biển: vệt gợn nước sáng). Đặc tả keyframe ba clip `glide_takeoff`, `glide_loop`, `glide_land` ở [AN11](../07-Animation/AN11-Extended-Clips.md#glide_takeoff-glide_loop-glide_land--lượn-bay-cho-rồng-không-cánh-d1511-người-dùng-duyệt-2026-12-09). Rồng có cánh (QWG, FBP) giữ `fly_*`. **Chưa có ba clip này trong game thì chưa mở bản đồ P2.**
 
 ## 3. Các yếu tố biển và tác động tới game
 
@@ -85,9 +85,9 @@
 2. Mọi đoàn tới cùng một điểm có cùng thời gian đi khi không có bonus; tổng phút khớp cột Bay ở bảng §2 của S72.
 3. Không yếu tố biển hay thời tiết nào làm đổi giờ tới.
 4. Thu hồi giữa biển: đoàn quay về từ vị trí đang có, giữ hàng.
-5. Mọi rig rồng có clip bay trên bản đồ trước khi P2 mở.
+5. Mọi rig rồng có clip bay trên bản đồ (`fly_*` hoặc `glide_*`) trước khi P2 mở.
 
 ## 8. Điểm cần chốt
 
-1. Hình bay của 20 loài không cánh (§2.4) là đề xuất art, cần clip mới ở AN11.
+1. Ba clip `glide_*` đã có đặc tả ở AN11 nhưng chưa nhập vào `animation_specs`/`animation_keyframes` và chưa có VFX vệt mây; làm cùng đợt art P2.
 2. `dragon_profiles.movement_mode` giữ nguyên cho dáng đi trên đảo; nếu muốn mọi rồng bay cả trên đảo thì là thay đổi catalog P1 riêng.
