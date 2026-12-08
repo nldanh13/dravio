@@ -280,6 +280,7 @@ namespace Dravio.UI.Navigation
 
         void Update()
         {
+            if (_ctx == null) return; // Domain vừa nạp lại khi đang Play; BootstrapHost sẽ dựng lại UI.
             if (Input.GetKeyDown(KeyCode.Escape)) Back(); // Nút Back Android = Escape.
 
             _tickTimer += Time.unscaledDeltaTime;
