@@ -33,3 +33,22 @@ jobs:
           print('\n'.join(bad) or 'Không có liên kết hỏng')
           sys.exit(1 if bad else 0)
           PY
+
+  slice-dto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Verify deterministic DTO projection and make fixtures
+        run: |
+          node GameData/generate-vertical-slice-dtos.mjs --check
+          node GameData/GCD-1.0/validate-vertical-slice-wire.mjs --fixtures /tmp/dravio-slice-fixtures.json
+      - name: Compile TypeScript contracts
+        run: npm exec --yes --package=typescript@5.9.3 -- tsc --noEmit --strict GameData/contracts/vertical-slice-v1/dravio-slice-dtos.ts
+      - name: Compile C# and deserialize shared positive fixtures
+        run: dotnet run --project GameData/contracts/vertical-slice-v1/tests/SliceDto.Tests.csproj --configuration Release -- /tmp/dravio-slice-fixtures.json
