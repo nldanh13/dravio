@@ -212,7 +212,7 @@ Mất mạng: bản đồ chỉ đọc với dữ liệu cũ, nút **Gửi đoà
 
 ## 14. Hải đồ: đi biển cho đúng
 
-Phần này lấy cách người đi biển thật đọc bản đồ và lập hải trình, rồi giữ lại những gì hợp với luật D15. Nguyên tắc: **mượn cách trình bày, không mượn cơ chế**. Sóng, gió, thủy triều chỉ là cảnh (D15.37); đường đi theo đồ thị tuyến (D15.13); không có tàu phải mua (D15.12).
+Phần này lấy cách người đi biển thật đọc bản đồ và lập hải trình, rồi giữ lại những gì hợp với luật D15. Nguyên tắc: **mượn cách trình bày, không mượn cơ chế**. Sóng, gió, thủy triều chỉ là cảnh (D15.37); đường đi theo đồ thị tuyến (D15.13); không có tàu phải mua (D15.12). Luật di chuyển trên biển và tác động của từng yếu tố biển ở [D15 — Di chuyển trên biển](../../01-Gameplay/D15-Sea-Travel.md).
 
 ### 14.1 Kiến thức tham khảo và cách áp dụng
 
@@ -269,7 +269,7 @@ Ví dụ trong W81, đường tới Rừng Gió Nhẹ là 3 chặng biển (6 + 
 ### 14.6 Không làm
 
 - Không cho lái tự do hay vẽ đường tùy ý (D15.13: đường do máy chủ chọn).
-- Không cho gió, dòng chảy, thủy triều hay bão đổi giờ tới hoặc làm mất rồng (D15.37).
+- Không cho gió, sóng, thủy triều hay bão đổi giờ tới hoặc làm mất rồng (D15.37). Hải lưu cố định theo tuyến là đề xuất chờ duyệt ([SEA_CURRENT_V1](../../01-Gameplay/D15-Sea-Travel.md#4-hải-lưu-sea_current_v1-đề-xuất-chờ-duyệt)); khi chưa duyệt, dòng chảy cũng chỉ là cảnh.
 - Không có tàu để mua hay nâng cấp (D15.12).
 - Không hiện tàu hay đoàn của người lạ trên biển (D15.05).
 
