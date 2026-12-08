@@ -83,3 +83,8 @@ const all=c.classification.flatMap(x=>x.items);tt(new Set(all).size===all.length
 for(const id of [...c.templates.map(t=>t.id),...fests,...h.list.map(x=>x.id),'WELCOME_BACK_V1'])tt(all.includes(id),'classified '+id);
 const cat=j('event_catalog.json').data.map(x=>x.id);for(const id of cat)tt(all.includes(id),'catalog event classified '+id);
 console.log(JSON.stringify({holiday_checks:k}));}
+// Detail doc covers every classified event
+{const doc=readFileSync(new URL('../../Docs/GDD-2.0/04-Business-LiveOps/LIVEOPS-EVENTS-DETAIL.md',import.meta.url),'utf8');let k=0;
+for(const id of c.classification.flatMap(x=>x.items).filter(x=>/^[A-Z_0-9]+$/.test(x))){assert.ok(doc.includes(id),'detail doc missing '+id);k++;}
+for(const f of c.returning_festivals.festivals){assert.ok(doc.includes(f.name_vi),'festival name '+f.id);k++;}
+console.log(JSON.stringify({detail_doc_checks:k}));}
