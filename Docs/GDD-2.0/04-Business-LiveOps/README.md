@@ -6,6 +6,7 @@ Alpha/beta không bán bằng tiền thật; thiết kế IAP cosmetic trước 
 |---|---|
 | [Nguyên tắc kiếm tiền](MONETIZATION_PRINCIPLES.md) (cosmetic-first; giá/SKU chưa duyệt) | Đề xuất, cần duyệt |
 | [BUS 1.0 — IAP sớm và xã hội tinh gọn](MONETIZATION-SOCIAL-ROADMAP.md) | Hướng thiết kế cập nhật; tất cả gate tắt |
+| [Mô hình kiếm tiền V2](MONETIZATION-V2.md) (Sổ Hành Trình, Quản Gia Đảo, Gói Đỡ Đầu, "0 quảng cáo, 0 P2W") | Ứng viên, tất cả cờ tắt |
 | [LiveOps](LIVEOPS.md) (nhịp, loại sự kiện, lịch 6 tháng, công cụ) | Đề xuất, cần duyệt |
 | [Kế hoạch phát hành](LAUNCH_PLAN.md) (giai đoạn, cộng đồng, cửa hàng) | Đề xuất, cần duyệt |
 | [Pháp lý và tuân thủ](LEGAL_COMPLIANCE.md) (Việt Nam, Google Play, chính sách, điều khoản) | Đề xuất, cần luật sư xác nhận |

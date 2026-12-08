@@ -63,7 +63,7 @@ Bảng trên chỉ cố định **phạm vi P1**. Nó không có nghĩa là đã
 | Skill, gear, vật phẩm, quest | D05, D10, D19–20, D24 | `skill_learning_rules`, `equipment_rules`, items, recipes, `reward_tables`, `screen_actions`. Chặn action nào thiếu contract. |
 | PvE và giao dịch trận | D13, D23–24 | [BATTLE_TX_V1](GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md), `mutation_contract`, `pve_stages`. Game Feel §5 (combo, đóng góp) còn là ứng viên. `combat_spatial_ai` là thử nghiệm, không overlay sân hay AI. |
 | Client UI, art, audio | D21–22 | [UX](GDD-2.0/06-UX-UI/README.md), [disclosure](GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md), [showcase](GDD-2.0/06-UX-UI/SHOWCASE-P1.md), [Animation](GDD-2.0/07-Animation/README.md), [L10N](GDD-2.0/04-Business-LiveOps/LOCALIZATION-MULTILINGUAL.md), [Technical Art](GDD-2.0/02-World-Art-Audio/TECH_ART_UNITY.md), [Game Feel](GDD-2.0/06-UX-UI/GAME_FEEL_SPECS.md). `vfx_specs` chỉ là contract. Có spec asset không có nghĩa là asset đã được duyệt. |
-| Kinh doanh và gate | D01, D24 | [BUS](GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md), [FEASIBILITY](GDD-2.0/00-Product/FEASIBILITY-V1.md), [READINESS](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md), [LIVEOPS](GDD-2.0/04-Business-LiveOps/LIVEOPS.md). Không kích hoạt gì. |
+| Kinh doanh và gate | D01, D24 | [BUS](GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md), [FEASIBILITY](GDD-2.0/00-Product/FEASIBILITY-V1.md), [READINESS](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md), [LIVEOPS](GDD-2.0/04-Business-LiveOps/LIVEOPS.md), [mô hình kiếm tiền V2](GDD-2.0/04-Business-LiveOps/MONETIZATION-V2.md). Không kích hoạt gì. |
 
 <details>
 <summary>Domain index D01–D24 (D12/D14–18 là thiết kế phase sau)</summary>

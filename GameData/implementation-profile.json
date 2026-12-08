@@ -782,6 +782,21 @@
       ],
       "read_only_visit": "P3_candidate_separate_gate",
       "runtime_tests": "specified_not_run"
+    },
+    "monetization_v2": {
+      "id": "MONETIZATION_V2",
+      "source": "GameData/design/monetization-v2.json",
+      "doc": "Docs/GDD-2.0/04-Business-LiveOps/MONETIZATION-V2.md",
+      "runtime_enabled": false,
+      "season_pass_enabled": false,
+      "steward_enabled": false,
+      "supporter_packs_enabled": false,
+      "ads_enabled": false,
+      "rewarded_ads_enabled": false,
+      "island_visit_enabled": false,
+      "island_vote_enabled": false,
+      "web_shop_enabled": false,
+      "alliance_cosmetics_enabled": false
     }
   },
   "battle_transaction_policy": {

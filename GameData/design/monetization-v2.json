@@ -1,0 +1,450 @@
+{
+  "id": "MONETIZATION_V2",
+  "status": "design_candidate_not_runtime",
+  "source": "Docs/GDD-2.0/04-Business-LiveOps/MONETIZATION-V2.md",
+  "enabled": false,
+  "production_allowed": false,
+  "earliest_phase": "soft_launch_after_G2",
+  "price_source": "platform_price_tier_no_self_conversion",
+  "reference_prices_usd_not_catalog": true,
+  "positioning": {
+    "id": "NO_ADS_NO_P2W",
+    "message_vi": "Dự án độc lập. Không quảng cáo. Không bán sức mạnh.",
+    "ads_sdk": false,
+    "rewarded_ads": false,
+    "paid_power": false,
+    "paid_resources": false,
+    "paid_random": false,
+    "paid_diamond": false,
+    "claim_requires": [
+      "no_ads_sdk_in_build",
+      "no_paid_power",
+      "no_paid_resources",
+      "no_paid_random",
+      "store_iap_label_present"
+    ]
+  },
+  "invariants": {
+    "hq25_f2p_min_days": 180,
+    "paired_f2p_state_equal": true,
+    "power_ceiling_unchanged": true,
+    "grants_forbidden": [
+      "stat",
+      "xp",
+      "resource",
+      "diamond",
+      "item_consumable",
+      "skill_book",
+      "food",
+      "egg",
+      "dragon",
+      "slot_gameplay",
+      "speedup",
+      "builder",
+      "cap",
+      "gen",
+      "rarity",
+      "salvage_value",
+      "tradeable"
+    ],
+    "auto_renew": false,
+    "adult_eligible_only": true,
+    "owned_forever": true,
+    "no_fake_timer": true,
+    "no_upsell_on_failure_hunger_wait": true,
+    "cosmetic_keeps_species_element_cue_hitbox": true
+  },
+  "retail_reference_usd": {
+    "source": "FEASIBILITY_V1 §1 ranges; VFX reskin is a new assumption",
+    "dragon_style": [
+      2.99,
+      4.99
+    ],
+    "leader_style": [
+      2.99,
+      2.99
+    ],
+    "skill_vfx_reskin": [
+      1.99,
+      2.99
+    ],
+    "decor_set_3": [
+      1.99,
+      2.99
+    ],
+    "island_skin": [
+      4.99,
+      9.99
+    ],
+    "showcase_frame": [
+      0.99,
+      0.99
+    ],
+    "island_music": [
+      1.99,
+      1.99
+    ],
+    "showcase_badge": [
+      0.0,
+      0.0
+    ]
+  },
+  "season_pass": {
+    "id": "PASS_JOURNEY_28D",
+    "name_vi": "Sổ Hành Trình",
+    "days": 28,
+    "start": "UTC Monday 00:00",
+    "price_usd_candidates": [
+      4.99,
+      7.99
+    ],
+    "price_usd_default": 4.99,
+    "tiers": 20,
+    "progress": "one stamp per UTC day with daily_complete; no grind, no paid skip",
+    "stamps_to_complete": 20,
+    "retroactive_on_late_purchase": true,
+    "paid_tier_skip": false,
+    "unclaimed_after_end": "auto_grant_on_next_login",
+    "free_track": {
+      "new_sources": false,
+      "mirrors_existing_rewards": [
+        "WEEKLY",
+        "WEEKLY_MATERIALS",
+        "WEEKLY_PVE_BOOKS"
+      ],
+      "same_entitlement_keys_no_double_grant": true,
+      "free_cosmetics_per_season": 1
+    },
+    "paid_track_grants": "cosmetic_only",
+    "past_season_items": "return_to_store_individually_after_2_seasons",
+    "variants": [
+      {
+        "id": "PASS_V_PAUSE_COMPATIBLE",
+        "use_while": "D18 and decorations paused (user decision 2026-12-08)",
+        "contents": [
+          {
+            "kind": "dragon_style",
+            "qty": 2
+          },
+          {
+            "kind": "skill_vfx_reskin",
+            "qty": 1
+          },
+          {
+            "kind": "leader_style",
+            "qty": 1
+          },
+          {
+            "kind": "showcase_frame",
+            "qty": 1
+          }
+        ],
+        "gated_kinds": []
+      },
+      {
+        "id": "PASS_V_USER_PROPOSAL",
+        "use_while": "after D18 island skin and P4 decorations are moved to a sellable phase by a separate decision",
+        "contents": [
+          {
+            "kind": "island_skin",
+            "qty": 1
+          },
+          {
+            "kind": "dragon_style",
+            "qty": 1
+          },
+          {
+            "kind": "skill_vfx_reskin",
+            "qty": 1
+          },
+          {
+            "kind": "decor_set_3",
+            "qty": 1.6667
+          }
+        ],
+        "gated_kinds": [
+          "island_skin",
+          "decor_set_3"
+        ]
+      }
+    ]
+  },
+  "steward": {
+    "id": "STEWARD_30D",
+    "name_vi": "Quản Gia Đảo",
+    "days": 30,
+    "auto_renew": false,
+    "price_usd_candidates": [
+      3.99,
+      4.99
+    ],
+    "status": "user_chose_clean_contents_2026-12-08",
+    "proposal_features": [
+      {
+        "id": "auto_harvest_when_full",
+        "verdict": "reject",
+        "reason": "sells production; D11 'không tạo dịch vụ trả phí'; simulate-steward-convenience-365 shows +11–46% production and 1–17 days faster HQ25 for players who miss sessions"
+      },
+      {
+        "id": "auto_feed_rest_rotation",
+        "verdict": "already_free",
+        "reason": "D06.05 auto feed by threshold and D11 auto rotation (biology_rules.auto_rotation_min_energy) are F2P; selling them would remove a free path"
+      },
+      {
+        "id": "extra_skill_preset_slots",
+        "verdict": "reject",
+        "reason": "BUS §2 forbids paid slots; skill template API is not approved in P1 (CURRENT §3 D10)"
+      },
+      {
+        "id": "extra_island_layout_presets",
+        "verdict": "keep_if_feature_specified",
+        "reason": "visual arrangement only; layout preset feature has no spec yet"
+      }
+    ],
+    "recommended_contents": [
+      {
+        "kind": "steward_companion_visual",
+        "qty": 1
+      },
+      {
+        "kind": "island_layout_preset_slot",
+        "qty": 2
+      },
+      {
+        "kind": "weekly_cosmetic_gift",
+        "qty": 4,
+        "pool": "phase_ready_kinds_only"
+      }
+    ]
+  },
+  "supporter_packs": [
+    {
+      "id": "SUPPORTER_14",
+      "name_vi": "Gói Đỡ Đầu",
+      "price_usd": 14.99,
+      "one_time_per_edition": true,
+      "available_whole_edition_no_countdown": true,
+      "contents": [
+        {
+          "kind": "dragon_style",
+          "qty": 2
+        },
+        {
+          "kind": "skill_vfx_reskin",
+          "qty": 1
+        },
+        {
+          "kind": "founder_statue_decor",
+          "qty": 1,
+          "gated": "P4 decorations"
+        },
+        {
+          "kind": "showcase_frame",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "SUPPORTER_29",
+      "name_vi": "Gói Đỡ Đầu Thượng Hạng",
+      "price_usd": 29.99,
+      "one_time_per_edition": true,
+      "available_whole_edition_no_countdown": true,
+      "includes": "SUPPORTER_14",
+      "contents": [
+        {
+          "kind": "dragon_style",
+          "qty": 2
+        },
+        {
+          "kind": "skill_vfx_reskin",
+          "qty": 2
+        },
+        {
+          "kind": "island_skin",
+          "qty": 1,
+          "gated": "D18 paused"
+        },
+        {
+          "kind": "weather_effect",
+          "qty": 2,
+          "gated": "D18 paused"
+        }
+      ]
+    }
+  ],
+  "price_ladder_usd": [
+    0.99,
+    1.99,
+    2.99,
+    3.99,
+    4.99,
+    7.99,
+    9.99,
+    14.99,
+    29.99
+  ],
+  "levers": [
+    {
+      "id": "S87_READ_ONLY_VISIT",
+      "status": "candidate_p3_paused",
+      "decision": "keep_pause_2026-12-08",
+      "blocked_by": [
+        "cross_uid_interaction_through_p2=false",
+        "BUS G4 legal",
+        "pause PR #94"
+      ]
+    },
+    {
+      "id": "WEEKLY_ISLAND_VOTE",
+      "status": "candidate_p3_paused",
+      "decision": "keep_pause_2026-12-08",
+      "blocked_by": [
+        "cross_uid_competition_through_p2",
+        "vote fraud and alt accounts",
+        "name/layout moderation",
+        "BUS G4 legal"
+      ]
+    },
+    {
+      "id": "NO_ADS_NO_P2W_MESSAGE",
+      "status": "adopted_for_store_copy_after_G2",
+      "blocked_by": [
+        "store listing review",
+        "claim stays true only while positioning flags hold"
+      ]
+    },
+    {
+      "id": "ALLIANCE_COLLECTIVE_COSMETICS",
+      "status": "candidate_p3_paused",
+      "decision": "record_only_no_D16_doc_2026-12-08",
+      "blocked_by": [
+        "P3 alliance paused (PR #94)",
+        "cross_uid_interaction_through_p2=false",
+        "BUS G4 legal",
+        "gifting/shared ownership and refund rules not designed"
+      ],
+      "ideas": [
+        "alliance banner frame",
+        "ALB_001 arena skin visible to members",
+        "boss defeat fireworks/commemorative frame"
+      ]
+    }
+  ],
+  "sensitivity": {
+    "note": "assumption, not forecast; MAU 5000, platform fee 15%, refund 5%, cost 1100 USD/month (marketing 1000 + ops 100), before tax",
+    "mau": 5000,
+    "fee": 0.15,
+    "refund": 0.05,
+    "monthly_cost_usd": 1100,
+    "scenarios": [
+      {
+        "id": "low",
+        "payer_rate": 0.01,
+        "arppu": 6
+      },
+      {
+        "id": "mid",
+        "payer_rate": 0.025,
+        "arppu": 8
+      },
+      {
+        "id": "high",
+        "payer_rate": 0.04,
+        "arppu": 10
+      }
+    ]
+  },
+  "phase_ready_kinds": [
+    "dragon_style",
+    "leader_style",
+    "skill_vfx_reskin",
+    "showcase_frame",
+    "steward_companion_visual",
+    "island_layout_preset_slot",
+    "weekly_cosmetic_gift",
+    "island_music",
+    "showcase_badge"
+  ],
+  "gated_kinds": {
+    "island_skin": "D18 paused (P4)",
+    "decor_set_3": "decorations.json P4",
+    "founder_statue_decor": "decorations.json P4",
+    "weather_effect": "D18 paused (P4)"
+  },
+  "set_completion": {
+    "id": "COSMETIC_SET_COMPLETION",
+    "pieces_per_set": [
+      4,
+      5
+    ],
+    "deterministic": true,
+    "piece_sources": {
+      "free": "pass free track or existing achievement channel; LiveOps events stay paused (P4)",
+      "pass": "PASS_JOURNEY_28D paid track",
+      "retail": "individual store SKU"
+    },
+    "min_free_pieces": 2,
+    "max_retail_pieces": 2,
+    "every_piece_purchasable_or_free_after_season": true,
+    "last_piece_never_only_in_higher_bundle": true,
+    "completion_reward_grants": "cosmetic_only",
+    "completion_reward_kinds_phase_ready": [
+      "island_music",
+      "showcase_badge"
+    ],
+    "completion_reward_kinds_gated": [
+      "weather_effect"
+    ],
+    "progress_shown": "owned count and every source of each missing piece, with price",
+    "example": {
+      "id": "SET_EXAMPLE_FOREST_DAWN",
+      "pieces": [
+        {
+          "kind": "leader_style",
+          "source": "free"
+        },
+        {
+          "kind": "showcase_frame",
+          "source": "free"
+        },
+        {
+          "kind": "dragon_style",
+          "source": "pass"
+        },
+        {
+          "kind": "skill_vfx_reskin",
+          "source": "retail"
+        }
+      ],
+      "completion_reward": {
+        "kind": "island_music"
+      }
+    }
+  },
+  "web_shop": {
+    "id": "WEB_SHOP_LINKED_ACCOUNT",
+    "status": "candidate_blocked",
+    "earliest": "after soft launch with stable community and separate legal/billing review",
+    "products": [
+      "PASS_JOURNEY_28D",
+      "SUPPORTER_14",
+      "SUPPORTER_29"
+    ],
+    "bonus": "one small cosmetic, same item obtainable in app",
+    "requires": [
+      "account.link",
+      "Play billing choice / external offers enrollment per region",
+      "in-app Play Billing still offered",
+      "entitlement ledger shared with IAP, idempotent grant",
+      "refund, support, order history",
+      "tax/VAT per region",
+      "VN licensed payment provider"
+    ],
+    "fee_note": "Play billing choice (checked 2026-12-08): UK/EEA from 2026-06-30, AU/JP from 2026-09-30, US own programs; Vietnam not listed. Link-out purchases still pay a Play service fee (10% on first 1M USD, 20% standard new installs); saving vs 15% Play billing is mainly the 5% billing fee, not 10–12%.",
+    "assumed_margin_gain_pct_points": [
+      0,
+      5
+    ]
+  }
+}
