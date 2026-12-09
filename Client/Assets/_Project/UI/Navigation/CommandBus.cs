@@ -34,16 +34,20 @@ namespace Dravio.UI.Navigation
         {
             public string RequestId, Endpoint, TargetId, Payload, PendingKey;
             public Action<FakeReceipt> OnDone;
+            public bool PendingShown;
         }
 
         Unresolved _unresolved;
         bool _wasOnline = true;
 
         /// <param name="pendingKey">Mục tiêu đang chờ, ví dụ "feed:DRG_A2"; cùng khóa thì không gửi lần hai.</param>
-        public bool Send(string endpoint, string targetId, string pendingKey, Action<FakeReceipt> onDone = null, string payload = null)
+        /// <param name="force">Chỉ session.takeover: gửi cả khi đang chặn ghi vì phiên (vẫn cần mạng).</param>
+        public bool Send(string endpoint, string targetId, string pendingKey, Action<FakeReceipt> onDone = null, string payload = null,
+            bool force = false)
         {
             var s = _ctx.State;
             string block = SystemPresenter.MutationBlock(s, pendingKey);
+            if (force && block != "error.OFFLINE" && block != "") block = null;
             if (block != null)
             {
                 // Chạm lúc mất mạng: báo "chưa gửi", không xếp hàng để gửi sau (MOBILE_RECONNECT_V1 §4).
@@ -122,6 +126,15 @@ namespace Dravio.UI.Navigation
                 yield break;
             }
             var receipt = _server.Resolve(u.RequestId, u.Endpoint, u.TargetId, u.Payload);
+            if (receipt.Pending)
+            {
+                // Trận chưa xong: không phải kết quả cuối. Giữ trạng thái chờ, gửi lại đúng request_id sau retry_after_ms.
+                if (!u.PendingShown) _ctx.Root.Toast(Loc.Get("ui.battle.pending"), ToastKind.Info);
+                u.PendingShown = true;
+                yield return new WaitForSecondsRealtime(Mathf.Max(0f, receipt.RetryAfterMs / 1000f - FakeLatencySeconds));
+                StartCoroutine(Resolve(u));
+                yield break;
+            }
             FakeServer.Apply(_ctx.State, receipt);
             _ctx.State.Pending.Remove(u.PendingKey);
             _ctx.State.NotifyChanged();

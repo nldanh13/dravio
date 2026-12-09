@@ -67,7 +67,8 @@ namespace Dravio.App
                 Uid = "fake-uid",
             };
             ctx.Bus = services.AddComponent<CommandBus>();
-            ctx.Bus.Init(ctx, new FakeServer(state, rules, () => clock.NowSeconds));
+            // Trận trả pending một lần (giả lease worker, BATTLE_TX_V1) để thấy trạng thái "đang xử lý trận".
+            ctx.Bus.Init(ctx, new FakeServer(state, rules, () => clock.NowSeconds) { BattlePendingPolls = 1 });
             ctx.Portraits = services.AddComponent<PortraitService>();
             ctx.Portraits.Init(new PngCodec(), Path.Combine(Application.persistentDataPath, "portraits"));
 

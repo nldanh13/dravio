@@ -67,5 +67,49 @@ namespace Dravio.Tests
             StringAssert.Contains("Không mất lượt", Loc.Get("error.BATTLE_ABORTED", Lang.Vi));
             Assert.AreEqual("Battle not completed", Loc.Get("ui.sync_error.title.BATTLE_ABORTED", Lang.En));
         }
+
+        [Test]
+        public void Pending_battle_is_not_terminal_and_blocks_another()
+        {
+            var s = FakeIsland.Create(Now);
+            var server = new FakeServer(s, R, () => Now) { BattlePendingPolls = 1 };
+            string pay = PvePresenter.Payload("PVE_001", new[] { "DRG_A2", "DRG_A3" }, "nearest", R);
+            long gold = s.Balance("gold");
+            var p = server.Resolve("b1", PvePresenter.ResolveEndpoint, "PVE_001", pay);
+            Assert.IsTrue(p.Pending);
+            Assert.AreEqual(1000, p.RetryAfterMs);
+            Assert.IsNull(p.Battle, "pending không có kết quả, thưởng hay nhật ký");
+            FakeServer.Apply(s, p);
+            Assert.AreEqual(gold, s.Balance("gold"));
+            Assert.AreEqual("BATTLE_BUSY", server.Resolve("b2", PvePresenter.ResolveEndpoint, "PVE_001", pay).ErrorCode);
+
+            var done = server.Resolve("b1", PvePresenter.ResolveEndpoint, "PVE_001", pay);
+            Assert.IsFalse(done.Pending);
+            Assert.IsTrue(done.Accepted, done.ErrorCode);
+            Assert.IsNotNull(done.Battle);
+            Assert.AreSame(done, server.Resolve("b1", PvePresenter.ResolveEndpoint, "PVE_001", pay), "kết quả cuối được giữ cho lần gửi lại");
+        }
+
+        [Test]
+        public void Takeover_needs_explicit_confirm_and_previous_epoch()
+        {
+            var s = FakeIsland.Create(Now);
+            var server = new FakeServer(s, R, () => Now);
+            var vm = SystemPresenter.View(SystemKind.TakeoverRequired, 0, Lang.Vi, t => "", false);
+            Assert.AreEqual("Tài khoản đang mở ở máy khác", vm.TitleText);
+            Assert.AreEqual("Tiếp tục trên máy này", vm.Primary.LabelText);
+            Assert.AreEqual("Thoát", vm.Secondary.LabelText);
+            Assert.AreEqual("takeover_required", vm.ScreenId);
+            Assert.IsNull(SystemPresenter.View(SystemKind.SessionReplaced, 0, Lang.Vi, t => "", false).Secondary);
+
+            Assert.AreEqual("SESSION_REPLACED", server.Resolve("t0", SystemPresenter.TakeoverEndpoint, null,
+                SystemPresenter.TakeoverPayload(7)).ErrorCode, "epoch cũ sai");
+            Assert.AreEqual("REQUEST_CONFLICT", server.Resolve("t1", SystemPresenter.TakeoverEndpoint, null,
+                "expected_previous_epoch=1").ErrorCode, "thiếu confirm");
+            var r = server.Resolve("t2", SystemPresenter.TakeoverEndpoint, null, SystemPresenter.TakeoverPayload(s.SessionEpoch));
+            Assert.IsTrue(r.Accepted, r.ErrorCode);
+            FakeServer.Apply(s, r);
+            Assert.AreEqual(2, s.SessionEpoch);
+        }
     }
 }

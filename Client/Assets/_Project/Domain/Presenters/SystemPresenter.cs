@@ -7,7 +7,7 @@ using Dravio.Domain.ViewModels;
 namespace Dravio.Domain.Presenters
 {
     /// <summary>Màn hệ thống L5 trong P1 (S01-system §2). <c>playtime_limit</c> (S12) chưa làm: PLAYTIME_LIMIT là P3.</summary>
-    public enum SystemKind { ForceUpdate, Maintenance, SessionReplaced, OfflineFull }
+    public enum SystemKind { ForceUpdate, Maintenance, SessionReplaced, OfflineFull, TakeoverRequired }
 
     public sealed class SystemScreenVM
     {
@@ -18,6 +18,8 @@ namespace Dravio.Domain.Presenters
         public string TitleText;
         public string BodyText;
         public ActionVM Primary;
+        /// <summary>Nút phụ (chỉ takeover_required: Thoát).</summary>
+        public ActionVM Secondary;
     }
 
     public sealed class WelcomeBackVM
@@ -46,7 +48,14 @@ namespace Dravio.Domain.Presenters
             { "maintenance", SystemKind.Maintenance },
             { "session_replaced", SystemKind.SessionReplaced },
             { "offline_full", SystemKind.OfflineFull },
+            { "takeover_required", SystemKind.TakeoverRequired },
         };
+
+        public const string TakeoverEndpoint = "session.takeover";
+
+        /// <summary>session.takeover: xác nhận tường minh + epoch phiên trước (bootstrap takeover_required.expected_previous_epoch).</summary>
+        public static string TakeoverPayload(long expectedPreviousEpoch) =>
+            "expected_previous_epoch=" + expectedPreviousEpoch + "&confirm=true";
 
         public static string Id(SystemKind k)
         {
@@ -102,6 +111,13 @@ namespace Dravio.Domain.Presenters
                     btn = "ui.btn.retry";
                     string eta = maintenanceEndAt > 0 ? localTime(maintenanceEndAt) : Loc.Get("ui.sys.eta_unknown", lang);
                     vm.BodyText = Loc.Format("ui.sys.maintenance_body", lang, ("eta_local", eta));
+                    break;
+                case SystemKind.TakeoverRequired:
+                    // bootstrap trả takeover_required: không tự tiếp quản, người chơi phải xác nhận (D23.06, F-17).
+                    vm.IconText = "⇄";
+                    btn = "ui.sys.btn.takeover";
+                    vm.BodyText = Loc.Get("ui.sys.takeover_required_body", lang);
+                    vm.Secondary = new ActionVM { UxId = "sys.secondary", LabelText = Loc.Get("ui.btn.quit", lang) };
                     break;
                 case SystemKind.SessionReplaced:
                     vm.IconText = "⇄";
