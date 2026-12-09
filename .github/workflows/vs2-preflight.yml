@@ -1,0 +1,21 @@
+name: VS2 local PvE preflight
+on:
+  pull_request:
+    paths:
+      - 'Backend/vs2/**'
+      - 'Backend/vs1/lib/**'
+      - 'GameData/**'
+      - '.github/workflows/vs2-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test Backend/vs2/tests/pve-preflight.test.mjs
+      - run: node GameData/check-all.mjs
