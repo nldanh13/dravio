@@ -224,6 +224,16 @@ namespace Dravio.UI.Navigation
                 if (SystemPresenter.IsSyncModal(link.Arg("code"))) ShowSyncError(link.Arg("code"));
                 return;
             }
+            // island?focus=building:BLD_008 | job:<id> | dragon:<id>: về đảo rồi mở panel của đích (H01 §6).
+            if (link.ScreenId == "island")
+            {
+                CloseAllScreens();
+                ClosePanel();
+                string target = IslandPresenter.FocusLink(_ctx.State, link.Arg("focus"));
+                if (target == null) Toast(Loc.Get("ui.toast.focus_missing"), ToastKind.Info);
+                else if (target.Length > 0) Open(target);
+                return;
+            }
             if (Dialogs.TryGetValue(link.ScreenId, out var dialog))
             {
                 ShowDialog(dialog(_ctx));

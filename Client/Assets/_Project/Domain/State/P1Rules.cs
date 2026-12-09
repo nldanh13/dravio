@@ -10,6 +10,13 @@ namespace Dravio.Domain.State
         /// <summary>Thứ tự ô tài nguyên HUD (UX08 B1).</summary>
         public string[] ResourceOrder = { "gold", "food", "wood", "stone", "crystal", "diamond" };
         public int CrystalVisibleFromHq = 10;
+        /// <summary>resources.json protection_base: ngưỡng bảo vệ gốc mỗi tài nguyên (kim cương protected_all, không có dòng).</summary>
+        public System.Collections.Generic.Dictionary<string, long> ProtectionBase = new System.Collections.Generic.Dictionary<string, long>
+        {
+            { "gold", 1000 }, { "food", 1000 }, { "wood", 1000 }, { "stone", 1000 }, { "crystal", 100 },
+        };
+        /// <summary>Tài nguyên mà Kho cơ bản (BLD_008) bảo vệ; tinh thể thuộc Kho tinh thể (BLD_011, ngoài P1).</summary>
+        public string[] WarehouseResources = { "gold", "food", "wood", "stone" };
         public int MailBagVisibleFromHq = 2;
         public int CodexVisibleFromHq = 3;
         public int PveVisibleFromHq = 3;

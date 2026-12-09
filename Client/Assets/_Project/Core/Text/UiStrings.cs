@@ -472,6 +472,15 @@ namespace Dravio.Core.Text
             add("ui.skills.fx.attack_speed_pct", "+{v}% tốc đánh", "+{v}% attack speed");
             add("ui.toast.skill_learned", "Đã học {skill}", "Learned {skill}");
             add("ui.toast.skill_up", "{skill} lên cấp {n}", "{skill} reached Lv {n}");
+            add("ui.ledger.protect_hint", "Ngưỡng bảo vệ xem ở Kho", "See protection limits at the Warehouse");
+            add("ui.ledger.to_storage", "Tới Kho", "Warehouse");
+            add("ui.toast.focus_missing", "Chưa có trên đảo", "Not on your island yet");
+            add("ui.bld.nest_active", "Đàn hoạt động {a}/{b}", "Active dragons {a}/{b}");
+            add("ui.bld.storage_res", "Tài nguyên", "Resource");
+            add("ui.bld.storage_balance", "Số dư", "Balance");
+            add("ui.bld.storage_protected", "Ngưỡng bảo vệ", "Protected");
+            add("ui.bld.storage_breakdown", "Ngưỡng = {base} gốc + {store} từ kho", "Threshold = {base} base + {store} from storage");
+            add("ui.bld.storage_note", "Tài nguyên trong ngưỡng không bao giờ bị mất", "Resources within the threshold are never lost");
             add("ui.dev.skin", "Skin: {id}", "Skin: {id}");
             add("ui.dev.slots", "Slot", "Slots");
             add("ui.dev.skin_loaded", "Skin {id} · {n} ảnh chưa duyệt, dùng hình tạm", "Skin {id} · {n} unapproved images, using placeholders");

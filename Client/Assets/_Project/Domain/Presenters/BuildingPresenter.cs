@@ -278,9 +278,60 @@ namespace Dravio.Domain.Presenters
             vm.Primary = job != null
                 ? new ActionVM { UxId = "bld.info.primary", LabelText = Loc.Get("ui.bld.progress", lang), Target = $"building?id={b.Id}&tab=up" }
                 : UpgradeAction(s, b, cat, lang, "bld.info.primary", label);
+            if (b.TypeId == BuildingCatalog.Warehouse) BuildStorage(vm, s, cat, lang);
+            if (b.TypeId == "BLD_003")
+            {
+                vm.InfoLines.Add(Loc.Format("ui.bld.nest_active", lang, ("a", s.Dragons.Count.ToString()), ("b", s.ActiveCap.ToString())));
+                vm.InfoLines.Add(Loc.Format("ui.hatch.storage", lang, ("c", s.StoredEggs.ToString()), ("d", SpeciesCatalog.EggCap(s.NestLevel).ToString())));
+                vm.Hatch = new ActionVM { UxId = "bld.info.hatch", LabelText = Loc.Get("ui.hatch.title", lang), Target = "hatch" };
+            }
             if (b.Level > 0 && P1Rules.Default.Craft.All.Exists(r => r.Station == b.TypeId))
                 vm.Craft = new ActionVM { UxId = "bld.info.craft", LabelText = Loc.Get("ui.craft.title", lang), Target = "craft?station=" + b.TypeId };
             return vm;
+        }
+
+        /// <summary>Phần ngưỡng đến từ các Kho cơ bản đã xây (protection_each_resource theo cấp).</summary>
+        public static long WarehouseProtection(IslandState s, BuildingCatalog cat)
+        {
+            long sum = 0;
+            var def = cat.Get(BuildingCatalog.Warehouse);
+            if (def == null) return 0;
+            foreach (var b in s.Buildings)
+                if (b.TypeId == BuildingCatalog.Warehouse && b.Level > 0) sum += def.Level(b.Level)?.Protection ?? 0;
+            return sum;
+        }
+
+        /// <summary>
+        /// Ngưỡng bảo vệ một tài nguyên = protection_base + Kho cơ bản. Phần từ Nhà chính (D11-Detail §5.1) chưa có cột trong
+        /// GameData (hq_levels_release không có protection), nên chưa cộng.
+        /// </summary>
+        public static long Protection(IslandState s, string res, BuildingCatalog cat, P1Rules rules = null)
+        {
+            rules = rules ?? P1Rules.Default;
+            long baseP = rules.ProtectionBase.TryGetValue(res, out var v) ? v : 0;
+            return baseP + (Array.IndexOf(rules.WarehouseResources, res) >= 0 ? WarehouseProtection(s, cat) : 0);
+        }
+
+        static void BuildStorage(BuildingPanelVM vm, IslandState s, BuildingCatalog cat, Lang lang)
+        {
+            var rules = P1Rules.Default;
+            foreach (var res in rules.WarehouseResources)
+            {
+                long bal = s.Balance(res), prot = Protection(s, res, cat, rules);
+                vm.Storage.Add(new StorageRowVM
+                {
+                    ResourceId = res,
+                    NameText = Loc.Get("res." + res, lang),
+                    BalanceText = Fmt.Number(bal, NumberStyle.Full, lang),
+                    ProtectedText = Fmt.Number(prot, NumberStyle.Full, lang),
+                    Safe = bal <= prot,
+                });
+            }
+            long basic = rules.ProtectionBase.TryGetValue("gold", out var g) ? g : 0;
+            vm.StorageBreakdownText = Loc.Format("ui.bld.storage_breakdown", lang,
+                ("base", Fmt.Number(basic, NumberStyle.Full, lang)), ("store", Fmt.Number(WarehouseProtection(s, cat), NumberStyle.Full, lang)));
+            vm.StorageNoteText = Loc.Get("ui.bld.storage_note", lang);
+            vm.EffectText = "";
         }
 
         static ActionVM UpgradeAction(IslandState s, BuildingState b, BuildingCatalog cat, Lang lang, string uxId, string label)

@@ -217,6 +217,33 @@ namespace Dravio.Domain.Presenters
             return vm;
         }
 
+        /// <summary>
+        /// Đích của deeplink <c>island?focus=…</c>: <c>building:&lt;id hoặc mã loại&gt;</c>, <c>job:&lt;job_id&gt;</c>,
+        /// <c>dragon:&lt;id&gt;</c>. Trả link panel L2 cần mở, "" khi chỉ về đảo, null khi đích không có trên đảo.
+        /// </summary>
+        public static string FocusLink(IslandState s, string focus)
+        {
+            if (string.IsNullOrEmpty(focus)) return "";
+            int i = focus.IndexOf(':');
+            if (i <= 0) return null;
+            string kind = focus.Substring(0, i), id = focus.Substring(i + 1);
+            switch (kind)
+            {
+                case "building":
+                    var b = s.Building(id) ?? s.Buildings.Find(x => x.TypeId == id && x.Level > 0) ?? s.Buildings.Find(x => x.TypeId == id);
+                    return b != null ? "building?id=" + b.Id : null;
+                case "job":
+                    var j = s.Jobs.Find(x => x.Id == id);
+                    if (j == null) return null;
+                    if (j.TargetId != null && s.Building(j.TargetId) != null) return "building?id=" + j.TargetId;
+                    return j.Kind == JobKind.Incubate ? "hatch" : j.Kind == JobKind.Breed ? "breed" : null;
+                case "dragon":
+                    return s.Dragon(id) != null ? "dragon_panel?id=" + id : null;
+                default:
+                    return null;
+            }
+        }
+
         public static System.Collections.Generic.List<ResourceChipVM> Ledger(IslandState s, Lang lang, P1Rules rules)
         {
             var rows = new System.Collections.Generic.List<ResourceChipVM>();

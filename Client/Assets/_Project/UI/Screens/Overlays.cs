@@ -259,13 +259,16 @@ namespace Dravio.UI.Screens
             Id = "resource_ledger",
             Title = Loc.Get("ui.ledger.title"),
             AnchorTopRight = true,
+            // UX09 §1.1: một dòng "Ngưỡng bảo vệ xem ở Kho" + Tới Kho; không có sản lượng/giờ hay biểu đồ.
+            PrimaryLabel = Loc.Get("ui.ledger.to_storage"),
+            OnPrimary = () => ctx.Root.Open("island?focus=building:" + Domain.State.BuildingCatalog.Warehouse),
             BuildBody = (body, c) =>
             {
                 foreach (var row in Domain.Presenters.IslandPresenter.Ledger(c.State, Loc.Current, c.Rules))
                 {
                     var r = Ui.Node("Row_" + row.ResourceId, body);
                     Ui.Row(r, Tokens.Space2);
-                    Ui.Size(r, null, 40);
+                    Ui.Size(r, null, 32);
                     UxId.Tag(r.gameObject, row.UxId);
                     var icon = ResourceIcon.Create(r, row.ResourceId, 24);
                     Ui.Size(icon, 24, 24);
@@ -274,6 +277,9 @@ namespace Dravio.UI.Screens
                     var amount = Ui.Text(r, "Amount", row.AmountText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
                     Ui.Size(amount, null, null, 0);
                 }
+                var hint = Ui.Text(body, "ProtectHint", Loc.Get("ui.ledger.protect_hint"), Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
+                UxId.Tag(hint.gameObject, "ledger.protect_hint");
+                Ui.Size(hint, null, 20);
             },
         };
     }

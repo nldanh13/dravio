@@ -203,6 +203,16 @@ namespace Dravio.Domain.ViewModels
         public bool IsShort;
     }
 
+    public sealed class StorageRowVM
+    {
+        public string ResourceId;
+        public string NameText;
+        public string BalanceText;
+        public string ProtectedText;
+        /// <summary>Số dư đang nằm trọn trong ngưỡng.</summary>
+        public bool Safe;
+    }
+
     public sealed class CompareRowVM
     {
         public string LabelText;
@@ -252,6 +262,15 @@ namespace Dravio.Domain.ViewModels
         /// <summary>Nút "Chế tạo" ở công trình là trạm chế tạo (S28 §1); null khi không phải trạm.</summary>
         public ActionVM Craft;
         public ActionVM Primary;
+        /// <summary>Kho cơ bản: bảng Số dư · Ngưỡng bảo vệ (UX09 §1.2); rỗng với công trình khác.</summary>
+        public readonly List<StorageRowVM> Storage = new List<StorageRowVM>();
+        /// <summary>"Ngưỡng = {gốc} gốc + {kho} từ kho".</summary>
+        public string StorageBreakdownText;
+        public string StorageNoteText;
+        /// <summary>Dòng tình trạng theo loại (S23 §4), ví dụ Tổ rồng: "Đàn hoạt động 7/10", "Kho trứng 4/8".</summary>
+        public readonly List<string> InfoLines = new List<string>();
+        /// <summary>Tổ rồng: nút "Ấp trứng" → hatch; null với công trình khác.</summary>
+        public ActionVM Hatch;
 
         // Nâng cấp
         public bool MaxLevel;
