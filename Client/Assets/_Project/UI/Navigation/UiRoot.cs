@@ -34,6 +34,7 @@ namespace Dravio.UI.Navigation
             { "todo", typeof(TodoPanel) },
             { "building", typeof(BuildingPanel) },
             { "placement", typeof(PlacementView) },
+            { "dragon_panel", typeof(DragonPanel) },
         };
 
         static readonly Dictionary<string, Func<GameContext, DialogSpec>> Dialogs = new Dictionary<string, Func<GameContext, DialogSpec>>
@@ -125,12 +126,23 @@ namespace Dravio.UI.Navigation
         }
 
         /// <summary>
-        /// Chạm cảnh (UX10 §2, H03 §1): chạm công trình mở panel (không gọi mạng); chạm nền ở mức toàn đảo thì zoom
-        /// vào vùng đó; chạm nền ở mức vừa/gần thì đóng panel L2 (H01 §1).
+        /// Chạm cảnh (UX10 §2, H03 §1, H04 §2): chạm rồng mở panel rồng (không xét ở mức toàn đảo); chạm công trình
+        /// mở panel công trình (không gọi mạng); chạm nền ở mức toàn đảo thì zoom vào vùng đó; chạm nền ở mức vừa/gần
+        /// thì đóng panel L2 (H01 §1). Đang đặt công trình thì cảnh thuộc về chế độ đặt.
         /// </summary>
         void OnSceneTap(Vector2 screen)
         {
             if (_stack.Count > 0 || _dialogs.Current != null) return;
+            if (OpenPanelId == "placement") return;
+            if (!_world.Camera.Overview)
+            {
+                string dragon = _world.PickDragon(screen);
+                if (dragon != null)
+                {
+                    Open("dragon_panel?id=" + dragon);
+                    return;
+                }
+            }
             string id = _world.Pick(screen);
             if (id != null)
             {
@@ -224,6 +236,7 @@ namespace Dravio.UI.Navigation
             _panel.Init(_ctx, link);
             if (_scene != null) _scene.Refresh(); // viền chọn công trình đang mở
             if (link.ScreenId == "building" && _world != null) _world.Focus(link.Arg("id"));
+            if (link.ScreenId == "dragon_panel" && _world != null) _world.FocusDragon(link.Arg("id"));
         }
 
         public void ClosePanel()

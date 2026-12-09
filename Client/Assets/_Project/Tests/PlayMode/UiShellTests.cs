@@ -184,5 +184,37 @@ namespace Dravio.Tests
             Assert.IsNull(_root.OpenPanelId, "đặt xong thì thoát chế độ đặt");
             Assert.IsTrue(Exists("island.main.todo"));
         }
+
+        [UnityTest]
+        public IEnumerator Dragon_on_island_opens_dragon_panel()
+        {
+            yield return null;
+            var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
+            Assert.IsTrue(Exists("island.scene.dragon_icon"), "rồng đói/ốm có huy hiệu trên cảnh");
+            var screen = world.DragonScreen("DRG_A2");
+            Assert.IsTrue(screen.HasValue, "rồng nằm trong khung ở mức vừa");
+            Assert.AreEqual("DRG_A2", world.PickDragon(screen.Value));
+
+            _root.Open("dragon_panel?id=DRG_A2");
+            yield return null;
+            Assert.AreEqual("dragon_panel", _root.OpenPanelId);
+            Assert.IsTrue(Exists("dpanel.bio"));
+            Assert.IsTrue(Exists("dpanel.task"));
+            var assign = UxId.Find(_root.transform, "dpanel.assign").GetComponent<UiButton>();
+            Assert.IsFalse(assign.Interactable);
+            Assert.AreEqual("Đang đói", assign.DisabledReason);
+
+            int before = _ctx.State.Dragon("DRG_A2").Satiety;
+            var feed = UxId.Find(_root.transform, "dpanel.feed").GetComponent<UiButton>();
+            Assert.IsTrue(feed.Interactable, feed.DisabledReason);
+            feed.SimulateClick();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.Greater(_ctx.State.Dragon("DRG_A2").Satiety, before);
+
+            UxId.Find(_root.transform, "dpanel.profile").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsNull(_root.OpenPanelId, "mở hồ sơ L3 thì đóng panel rồng");
+            Assert.AreEqual("dragon_profile", _root.Stack[0].ScreenId);
+        }
     }
 }

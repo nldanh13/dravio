@@ -40,6 +40,8 @@ namespace Dravio.UI.Screens
         }
 
         readonly Dictionary<string, Item> _items = new Dictionary<string, Item>();
+        readonly Dictionary<string, (RectTransform root, Image bg, Text text)> _dragonBadges =
+            new Dictionary<string, (RectTransform, Image, Text)>();
         IslandWorld _world;
         RectTransform _rect;
         float _bubbleTimer;
@@ -70,6 +72,8 @@ namespace Dravio.UI.Screens
         {
             foreach (var it in _items.Values) if (it.Root != null) Destroy(it.Root.gameObject);
             _items.Clear();
+            foreach (var b in _dragonBadges.Values) if (b.root != null) Destroy(b.root.gameObject);
+            _dragonBadges.Clear();
             Refresh();
         }
 
@@ -88,6 +92,32 @@ namespace Dravio.UI.Screens
                     _items[vm.BuildingId] = it;
                 }
                 Bind(it, vm);
+            }
+
+            var dragons = DragonPresenter.Scene(Ctx.State, Ctx.Now, Loc.Current, Ctx.Rules);
+            string dragonSel = link != null && link.ScreenId == "dragon_panel" ? link.Arg("id") : null;
+            _world.SyncDragons(dragons, dragonSel);
+            var seen = new HashSet<string>();
+            foreach (var d in dragons)
+            {
+                seen.Add(d.DragonId);
+                if (!_dragonBadges.TryGetValue(d.DragonId, out var b))
+                {
+                    b = CreateBadge(d.DragonId);
+                    _dragonBadges[d.DragonId] = b;
+                }
+                b.root.gameObject.SetActive(d.BadgeText != null);
+                if (d.BadgeText == null) continue;
+                b.text.text = d.BadgeText;
+                b.bg.color = d.Badge == DragonBadge.Done || d.Badge == DragonBadge.Evolving ? Tokens.SuccessBg : Tokens.DangerBg;
+                b.bg.rectTransform.sizeDelta = new Vector2(Mathf.Max(40, b.text.preferredWidth + 16), 24);
+            }
+            var gone = new List<string>();
+            foreach (var k in _dragonBadges.Keys) if (!seen.Contains(k)) gone.Add(k);
+            foreach (var k in gone)
+            {
+                Destroy(_dragonBadges[k].root.gameObject);
+                _dragonBadges.Remove(k);
             }
             _overview = !_overview; // ép LateUpdate áp lại trạng thái ẩn/hiện tên cho nhãn mới
             LateUpdate();
@@ -111,7 +141,36 @@ namespace Dravio.UI.Screens
                 it.Root.anchoredPosition = local;
                 if (changed) it.Name.gameObject.SetActive(!overview);
             }
+            foreach (var kv in _dragonBadges)
+            {
+                if (!kv.Value.root.gameObject.activeSelf) continue;
+                var top = _world.DragonTop(kv.Key);
+                if (!top.HasValue) continue;
+                var sp = cam.WorldToScreenPoint(top.Value);
+                if (sp.z <= 0) continue;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, sp, null, out var local);
+                kv.Value.root.anchoredPosition = local;
+            }
             _overview = overview;
+        }
+
+        /// <summary>
+        /// Huy hiệu rồng C-21 (island.scene.dragon_icon): một trạng thái ưu tiên, chữ ngắn trên nền màu (chưa có
+        /// icon art). Không nhận chạm: chạm rồng do camera bắt qua <see cref="IslandWorld.PickDragon"/>.
+        /// </summary>
+        (RectTransform, Image, Text) CreateBadge(string dragonId)
+        {
+            var root = Ui.Node("Drg_" + dragonId, _rect);
+            root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
+            root.pivot = new Vector2(0.5f, 0f);
+            root.sizeDelta = new Vector2(10, 10);
+            root.SetAsFirstSibling(); // nằm dưới nhãn công trình và bong bóng
+            UxId.Tag(root.gameObject, "island.scene.dragon_icon");
+            var bg = Ui.Image(root, "Bg", Tokens.DangerBg, 12);
+            Ui.Place(bg.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(40, 24));
+            var t = Ui.Text(bg.rectTransform, "Text", "", Tokens.TypeCaption, Color.white, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            Ui.Stretch(t.rectTransform);
+            return (root, bg, t);
         }
 
         Item Create(SceneBuildingVM vm)

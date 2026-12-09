@@ -156,6 +156,99 @@ namespace Dravio.Domain.Presenters
             return vm;
         }
 
+        // ── Đảo ─────────────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Rồng trên cảnh: rồng có việc đứng cạnh công trình của việc; rồng nghỉ ở các ô trống quanh Nhà chính
+        /// (vị trí giả ổn định theo id, chưa có pathing). Huy hiệu một biểu tượng theo ưu tiên H04 §1.
+        /// </summary>
+        public static List<SceneDragonVM> Scene(IslandState s, long now, Lang lang, P1Rules rules)
+        {
+            var list = new List<SceneDragonVM>();
+            var cat = rules.Buildings;
+            int restIndex = 0;
+            foreach (var d in s.Dragons)
+            {
+                var badge = Badge(d, now, rules);
+                var vm = new SceneDragonVM
+                {
+                    DragonId = d.Id,
+                    ElementId = d.ElementPrimary,
+                    Size = d.Age == AgeStage.Baby ? AgeSize.Small : d.Age == AgeStage.Juvenile ? AgeSize.Medium : AgeSize.Large,
+                    Badge = badge,
+                    BadgeText = BadgeKey(badge) != null ? Loc.Get(BadgeKey(badge), lang) : null,
+                    Working = d.Task != null && d.Task.EndAt > now,
+                };
+                BuildingState at = null;
+                if (d.Task != null && d.Task.BuildingId != null) at = s.Building(d.Task.BuildingId);
+                if (at != null)
+                {
+                    int f = cat.Get(at.TypeId)?.Footprint ?? 3;
+                    vm.X = at.X + f + 0.6f;
+                    vm.Z = at.Y + 0.6f;
+                }
+                else
+                {
+                    // Vòng nghỉ quanh Nhà chính, bỏ qua điểm rơi vào chân công trình khác.
+                    var hq = s.Buildings.Find(b => b.TypeId == BuildingCatalog.Hq);
+                    int hqF = hq != null ? cat.Get(hq.TypeId)?.Footprint ?? 5 : 5;
+                    float cx = hq != null ? hq.X + hqF / 2f : 32f, cz = hq != null ? hq.Y + hqF / 2f : 32f;
+                    for (int tries = 0; tries < 24; tries++, restIndex++)
+                    {
+                        double a = restIndex * 2.4 + 0.6;
+                        float r = hqF / 2f + 2.2f + (restIndex % 2) * 1.4f;
+                        vm.X = cx + (float)Math.Cos(a) * r;
+                        vm.Z = cz + (float)Math.Sin(a) * r;
+                        if (!OnBuilding(s, cat, vm.X, vm.Z)) break;
+                    }
+                    restIndex++;
+                }
+                list.Add(vm);
+            }
+            return list;
+        }
+
+        static bool OnBuilding(IslandState s, BuildingCatalog cat, float x, float z)
+        {
+            foreach (var b in s.Buildings)
+            {
+                int f = cat.Get(b.TypeId)?.Footprint ?? 3;
+                if (x > b.X - 0.6f && x < b.X + f + 0.6f && z > b.Y - 0.6f && z < b.Y + f + 0.6f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Panel rồng K2: tên + cấp, 3 chỉ số sinh học, việc, Giao việc · Hồ sơ · Cho ăn (H04 §2).</summary>
+        public static DragonPanelVM Panel(IslandState s, string dragonId, long now, Lang lang, P1Rules rules)
+        {
+            var d = s.Dragon(dragonId);
+            if (d == null) return null;
+            var profile = Profile(s, d, now, lang, rules);
+            var vm = new DragonPanelVM
+            {
+                DragonId = d.Id,
+                Card = profile.Card,
+                TitleText = profile.Card.NameText + " · " + profile.Card.LevelText,
+                BioStatusText = profile.BioStatusText,
+                TaskText = profile.TaskText,
+                Feed = profile.Feed,
+                Profile = new ActionVM { UxId = "dpanel.profile", LabelText = Loc.Get("ui.dpanel.profile", lang), Target = "dragon_profile?id=" + d.Id },
+            };
+            vm.Feed.UxId = "dpanel.feed";
+            vm.Bio.AddRange(profile.Bio);
+
+            // Giao việc: khóa khi đói (hunger_bands new_job = false) hoặc đang bận (H04 §2 dpanel.assign).
+            // Hợp đồng P1 chưa có lệnh giao việc (screen_actions không có UI_dragon_assign) nên chưa gửi được.
+            string reason = d.Satiety < rules.HungerNormalMin ? Loc.Get("ui.reason.hungry", lang)
+                : d.Task != null && d.Task.EndAt > now ? Loc.Get("ui.reason.busy", lang)
+                : Loc.Get("ui.reason.no_assign_action", lang);
+            vm.Assign = new ActionVM
+            {
+                UxId = "dpanel.assign", LabelText = Loc.Get("ui.dpanel.assign", lang), Enabled = false, DisabledReasonText = reason,
+            };
+            return vm;
+        }
+
         static string BioStatus(DragonState d, Lang lang, P1Rules rules)
         {
             if (d.Health < rules.HealthLowBelow) return Loc.Get("ui.bio.sick", lang);

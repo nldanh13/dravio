@@ -62,6 +62,22 @@ namespace Dravio.UI.World
             return go;
         }
 
+        /// <summary>Khối cầu dẹt không collider (thân, đầu rồng giữ chỗ).</summary>
+        public static GameObject Blob(string name, Transform parent, Vector3 pos, Vector3 size, Color color)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = name;
+            Object.Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localScale = size;
+            var r = go.GetComponent<Renderer>();
+            r.sharedMaterial = SolidMaterial(color);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return go;
+        }
+
         /// <summary>Mặt phẳng nằm ngang không collider (bóng đĩa, lưới, tấm chọn), cạnh size (m).</summary>
         public static GameObject Flat(string name, Transform parent, Vector3 pos, float size, Color tint, Texture2D tex, int tiles = 1)
         {

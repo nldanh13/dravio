@@ -44,6 +44,8 @@ namespace Dravio.Domain.State
     public sealed class DragonTask
     {
         public string Kind; // "build" | "production"
+        /// <summary>Công trình nơi rồng làm việc (S:dragon_tasks.building_id).</summary>
+        public string BuildingId;
         public Text2 BuildingName;
         public long EndAt;
     }
