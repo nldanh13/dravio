@@ -90,6 +90,8 @@ namespace Dravio.Core.Skin
             Add("bg.screen", SlotKind.Background, 768, 432, 0, "Nền chung màn L3");
             foreach (var s in Screens) Add("bg.screen." + s, SlotKind.Background, 768, 432, 0, "Nền riêng màn " + s);
             foreach (var s in SystemScreens) Add("illus.sys." + s, SlotKind.Illustration, 120, 120, 0, "Minh họa màn hệ thống " + s);
+            Add("bg.boot", SlotKind.Background, 768, 432, 0, "Nền tĩnh màn khởi động (boot)");
+            Add("logo.dravio", SlotKind.Illustration, 320, 160, 0, "Logo Dravio cao 160 trên màn khởi động");
             Add("portrait.leader.m", SlotKind.Portrait, 248, 312, 0, "Thủ lĩnh mẫu nam");
             Add("portrait.leader.f", SlotKind.Portrait, 248, 312, 0, "Thủ lĩnh mẫu nữ");
         }
@@ -113,7 +115,7 @@ namespace Dravio.Core.Skin
                 "success.bg", "success.text", "danger.bg", "danger.text", "warning", "info",
                 // Màu phụ của hình tạm (chip, ô chọn, khung xương, cảnh trận, sắc đêm…)
                 "placeholder", "selected", "reward", "waiting", "skeleton", "unknown", "npc", "night", "down",
-                "battle.bg", "battle.enemy",
+                "battle.bg", "battle.enemy", "boot.bg",
             }) yield return "color." + k;
             foreach (var k in QuestKinds) yield return "color.quest." + k;
             foreach (var k in ItemKinds) yield return "color.item." + k;

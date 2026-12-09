@@ -19,7 +19,7 @@ namespace Dravio.UI.Dev
         public const string FreshIslandKey = "dravio.dev.fresh_island";
 
         GameContext _ctx;
-        UiButton _night, _lang, _scale, _offline, _probe, _fresh, _skin, _slots;
+        UiButton _night, _lang, _scale, _offline, _probe, _fresh, _skin, _slots, _boot;
         Coroutine _fade;
 
         public static DevOverlay Create(GameContext ctx)
@@ -42,6 +42,7 @@ namespace Dravio.UI.Dev
             o._fresh = o.Add(bar, "dev.fresh", o.ToggleFresh);
             o._skin = o.Add(bar, "dev.skin", o.CycleSkin);
             o._slots = o.Add(bar, "dev.slots", o.ToggleSlots);
+            o._boot = o.Add(bar, "dev.boot", () => ctx.Root.Open("boot"));
             o.Relabel();
             Loc.Changed += _ => o.Relabel();
 
@@ -82,7 +83,8 @@ namespace Dravio.UI.Dev
             _skin.SetLabel(Loc.Format("ui.dev.skin", ("id", Skin.Id)));
             _slots.SetLabel(Loc.Get("ui.dev.slots"));
             _slots.SetSelected(Skin.ShowSlotNames);
-            foreach (var b in new[] { _night, _lang, _scale, _offline, _probe, _fresh, _skin, _slots }) Ui.FitWidth(b, 72);
+            _boot.SetLabel(Loc.Get("ui.dev.boot"));
+            foreach (var b in new[] { _night, _lang, _scale, _offline, _probe, _fresh, _skin, _slots, _boot }) Ui.FitWidth(b, 72);
         }
 
         /// <summary>Đổi sang skin kế trong Resources/Skins/index.txt rồi dựng lại giao diện; báo số ảnh bị từ chối.</summary>

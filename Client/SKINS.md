@@ -48,6 +48,7 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 - `color.down`
 - `color.battle.bg`
 - `color.battle.enemy`
+- `color.boot.bg`
 - `color.quest.collect`
 - `color.quest.build`
 - `color.quest.dragon`
@@ -189,6 +190,8 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 | `illus.sys.session_replaced` | Illustration | 120 × 120 | — | Minh họa màn hệ thống session_replaced |
 | `illus.sys.offline_full` | Illustration | 120 × 120 | — | Minh họa màn hệ thống offline_full |
 | `illus.sys.takeover_required` | Illustration | 120 × 120 | — | Minh họa màn hệ thống takeover_required |
+| `bg.boot` | Background | 768 × 432 | — | Nền tĩnh màn khởi động (boot) |
+| `logo.dravio` | Illustration | 320 × 160 | — | Logo Dravio cao 160 trên màn khởi động |
 | `portrait.leader.m` | Portrait | 248 × 312 | — | Thủ lĩnh mẫu nam |
 | `portrait.leader.f` | Portrait | 248 × 312 | — | Thủ lĩnh mẫu nữ |
 | `portrait.species.{species_id}` | Portrait | 256 × 256 | — | Chân dung loài rồng (DRG_001…) |
