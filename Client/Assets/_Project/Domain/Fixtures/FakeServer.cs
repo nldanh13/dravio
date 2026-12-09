@@ -60,6 +60,15 @@ namespace Dravio.Domain.Fixtures
         public BattleOutcome Battle;
         public string Tactics;
         public readonly Dictionary<string, long> DragonXp = new Dictionary<string, long>(StringComparer.Ordinal);
+        /// <summary>gear.equip/unequip/preset_apply: gear_id → rồng mặc mới ("" = về túi); bộ vừa áp dụng.</summary>
+        public readonly Dictionary<string, string> GearOwner = new Dictionary<string, string>(StringComparer.Ordinal);
+        public string GearPresetDragon;
+        public int GearPresetIndex;
+        public string[] GearPresetIds;
+        /// <summary>gear.enhance: món, thành công hay trượt, cấp và số lần trượt sau lệnh.</summary>
+        public string GearEnhanced;
+        public bool GearEnhanceOk;
+        public int GearLevel, GearFails;
     }
 
     /// <summary>Việc xây/nâng máy chủ vừa chốt xong (delta), để UI báo toast.</summary>
@@ -171,6 +180,15 @@ namespace Dravio.Domain.Fixtures
                 case SkillsPresenter.UpgradeEndpoint:
                 {
                     string err = SkillAction(r, endpoint, payload);
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case GearPresenter.EquipEndpoint:
+                case GearPresenter.UnequipEndpoint:
+                case GearPresenter.PresetEndpoint:
+                case GearPresenter.EnhanceEndpoint:
+                {
+                    string err = GearAction(r, endpoint, payload);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
@@ -627,6 +645,87 @@ namespace Dravio.Domain.Fixtures
             return null;
         }
 
+        /// <summary>gear.equip · unequip · preset_apply · enhance (S35 §4): một món một rồng; trượt không mất cấp, bảo hộ tuyến tính.</summary>
+        string GearAction(FakeReceipt r, string endpoint, string payload)
+        {
+            var cat = _rules.Gear;
+            r.SettledAt = _now();
+            if (endpoint == GearPresenter.EnhanceEndpoint)
+            {
+                var g = _s.GearById(Arg(payload, "gear_id"));
+                var def = cat.Get(g?.DefId);
+                if (def == null) return "NOT_OWNED";
+                int.TryParse(Arg(payload, "target_level"), out int target);
+                if (target != g.Enhance + 1 || target > GearCatalog.MaxEnhance) return "LEVEL_INVALID";
+                if (Arg(payload, "preview_id") != GearPresenter.LocalPreviewId) return "PREVIEW_EXPIRED";
+                long gold = GearPresenter.GoldCost(target);
+                int stones = GearCatalog.Stones[target - 1];
+                if (_s.Balance("gold") < gold) return "INSUFFICIENT";
+                if ((_s.Inventory.TryGetValue(GearCatalog.StoneItem, out var n) ? n : 0) < stones) return "ITEM_MISSING";
+                r.BalanceDelta["gold"] = -gold;
+                r.ItemDelta[GearCatalog.StoneItem] = -stones;
+                int chance = GearCatalog.Chance(target, g.Fails);
+                r.GearEnhanced = g.Id;
+                r.GearEnhanceOk = new Random(r.RequestId.GetHashCode()).Next(100) < chance;
+                r.GearLevel = r.GearEnhanceOk ? target : g.Enhance;
+                r.GearFails = r.GearEnhanceOk ? 0 : g.Fails + 1;
+                return null;
+            }
+            var d = _s.Dragon(Arg(payload, "dragon_id"));
+            if (d == null) return "NOT_OWNED";
+            if (d.Evolving) return "BUSY";
+            if (endpoint == GearPresenter.UnequipEndpoint)
+            {
+                var g = GearPresenter.Worn(_s, d.Id, Arg(payload, "slot"), cat);
+                if (g == null) return "GEAR_NOT_EQUIPPED";
+                r.GearOwner[g.Id] = "";
+                return null;
+            }
+            if (endpoint == GearPresenter.EquipEndpoint)
+            {
+                var g = _s.GearById(Arg(payload, "gear_id"));
+                var def = cat.Get(g?.DefId);
+                if (def == null) return "NOT_OWNED";
+                if (def.Slot != Arg(payload, "slot")) return "GEAR_INCOMPATIBLE";
+                string err = EquipCheck(d, def);
+                if (err != null) return err;
+                if (g.DragonId == d.Id) return "GEAR_ALREADY_EQUIPPED";
+                var old = GearPresenter.Worn(_s, d.Id, def.Slot, cat);
+                if (old != null) r.GearOwner[old.Id] = "";
+                r.GearOwner[g.Id] = d.Id;
+                return null;
+            }
+            int.TryParse(Arg(payload, "preset_index"), out int index);
+            if (index < 0 || index >= GearCatalog.PresetsPerDragon) return "LEVEL_INVALID";
+            var ids = (Arg(payload, "gear_ids") ?? "").Split(',');
+            var next = new string[GearCatalog.Slots.Length];
+            for (int i = 0; i < next.Length && i < ids.Length; i++)
+            {
+                if (ids[i].Length == 0) continue;
+                var g = _s.GearById(ids[i]);
+                var def = cat.Get(g?.DefId);
+                if (def == null) continue; // món đã mất: ô trống, không lỗi.
+                if (def.Slot != GearCatalog.Slots[i]) return "GEAR_INCOMPATIBLE";
+                if (g.DragonId != null && g.DragonId != d.Id) return "GEAR_ALREADY_EQUIPPED";
+                string err = EquipCheck(d, def);
+                if (err != null) return err;
+                next[i] = g.Id;
+            }
+            foreach (var g in _s.Gear) if (g.DragonId == d.Id && Array.IndexOf(next, g.Id) < 0) r.GearOwner[g.Id] = "";
+            foreach (var id in next) if (id != null) r.GearOwner[id] = d.Id;
+            r.GearPresetDragon = d.Id;
+            r.GearPresetIndex = index;
+            r.GearPresetIds = next;
+            return null;
+        }
+
+        static string EquipCheck(DragonState d, GearDef def)
+        {
+            if (d.Level < GearCatalog.SlotUnlockLevel[GearCatalog.SlotIndex(def.Slot)] || d.Level < def.MinLevel) return "LEVEL_INVALID";
+            if (Array.IndexOf(def.Families, SpeciesCatalog.P1.Get(d.SpeciesId)?.FamilyId) < 0) return "GEAR_INCOMPATIBLE";
+            return null;
+        }
+
         static string Pick(Random rnd, (string species, int bp)[] weights)
         {
             int roll = rnd.Next(10000), acc = 0;
@@ -713,6 +812,40 @@ namespace Dravio.Domain.Fixtures
                 {
                     var k = sd.Skills.Find(x => x.Id == r.SkillUpgraded);
                     if (k != null) k.Level = r.SkillLevel;
+                }
+            }
+            if (r.GearEnhanced != null)
+            {
+                var g = s.GearById(r.GearEnhanced);
+                if (g != null) { g.Enhance = r.GearLevel; g.Fails = r.GearFails; }
+            }
+            if (r.GearPresetDragon != null)
+            {
+                var pd = s.Dragon(r.GearPresetDragon);
+                if (pd != null)
+                {
+                    pd.ActivePreset = r.GearPresetIndex;
+                    Array.Copy(r.GearPresetIds, pd.GearPresets[r.GearPresetIndex], r.GearPresetIds.Length);
+                }
+            }
+            if (r.GearOwner.Count > 0)
+            {
+                var touched = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var kv in r.GearOwner)
+                {
+                    var g = s.GearById(kv.Key);
+                    if (g == null) continue;
+                    if (g.DragonId != null) touched.Add(g.DragonId);
+                    g.DragonId = kv.Value.Length == 0 ? null : kv.Value;
+                    if (g.DragonId != null) touched.Add(g.DragonId);
+                }
+                // Bộ đang dùng phản chiếu món đang mặc.
+                foreach (var id in touched)
+                {
+                    var td = s.Dragon(id);
+                    if (td == null) continue;
+                    var set = td.GearPresets[td.ActivePreset];
+                    for (int i = 0; i < set.Length; i++) set[i] = GearPresenter.Worn(s, id, GearCatalog.Slots[i], GearCatalog.P1)?.Id;
                 }
             }
             if (r.BreedParents != null && r.StartedJob != null)

@@ -84,6 +84,24 @@ namespace Dravio.Domain.Fixtures
             a6.Skills.Add(new DragonSkill { Id = "SKL_001", Level = 4, Slot = 2 });
             a6.Skills.Add(new DragonSkill { Id = "SKL_023", Level = 1, Slot = 3 });
             a6.Skills.Add(new DragonSkill { Id = "SKL_036", Level = 1 });
+            // Trang bị: A6 mặc Nanh Gỗ I +3; A4 mặc Nanh Mây I +6 (đã trượt 0) và Giáp Đá I +5; túi có 4 món.
+            // Bộ 2 của A4 giữ một món đã mất (G_X) để thử ô trống không lỗi.
+            void Gear(string id, string def, int enh, string on)
+            {
+                s.Gear.Add(new GearState { Id = id, DefId = def, Enhance = enh, DragonId = on });
+                var od = on != null ? s.Dragon(on) : null;
+                if (od != null) od.GearPresets[0][GearCatalog.SlotIndex(GearCatalog.P1.Get(def).Slot)] = id;
+            }
+            Gear("G_1", "GEA_001", 3, "DRG_A6");
+            Gear("G_2", "GEA_007", 6, "DRG_A4");
+            Gear("G_3", "GEA_002", 5, "DRG_A4");
+            Gear("G_4", "GEA_004", 0, null);
+            Gear("G_5", "GEA_010", 1, null);
+            Gear("G_6", "GEA_005", 0, null);
+            Gear("G_7", "GEA_003", 0, null);
+            var a4 = s.Dragon("DRG_A4");
+            a4.GearPresets[1][0] = "G_5";
+            a4.GearPresets[1][1] = "G_X";
             // Kho trứng: 3 trứng (PvE, nhiệm vụ, lai chưa rõ loài); ô ấp duy nhất đang có trứng đã nở chờ nhận.
             s.Eggs.Add(new EggState { Id = "EGG_1", SpeciesId = "DRG_005", Rarity = "Common", Source = "pve", ReceivedAt = now - 86400 });
             s.Eggs.Add(new EggState { Id = "EGG_2", SpeciesId = "DRG_022", Rarity = "Uncommon", Source = "quest", ReceivedAt = now - 3600 });
