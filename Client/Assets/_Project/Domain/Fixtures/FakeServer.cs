@@ -73,6 +73,8 @@ namespace Dravio.Domain.Fixtures
         public string CraftRecipe;
         public int CraftQty;
         public readonly List<GearState> NewGear = new List<GearState>();
+        /// <summary>account.link: nhà cung cấp và email vừa gắn vào UID hiện tại.</summary>
+        public string LinkedProvider, LinkedEmail;
     }
 
     /// <summary>Việc xây/nâng máy chủ vừa chốt xong (delta), để UI báo toast.</summary>
@@ -171,6 +173,17 @@ namespace Dravio.Domain.Fixtures
                 {
                     string err = ClaimQuest(r, targetId, payload);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case AccountPresenter.LinkEndpoint:
+                {
+                    // account.link: bản giả coi tài khoản đích chưa có dữ liệu (không có xung đột).
+                    string provider = Arg(payload, "provider");
+                    string err = _s.Account.LinkedProvider != null ? "NOT_READY"
+                        : System.Array.IndexOf(AccountPresenter.Providers, provider) < 0 || Arg(payload, "proof") != AccountPresenter.FakeProof ? "FEATURE_LOCKED" : null;
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; break; }
+                    r.LinkedProvider = provider;
+                    r.LinkedEmail = provider == "google" ? "nguoichoi@gmail.com" : "nguoichoi@example.com";
                     break;
                 }
                 case StoryCatalog.ClaimEndpoint:
@@ -861,6 +874,11 @@ namespace Dravio.Domain.Fixtures
                 }
             }
             s.Gear.AddRange(r.NewGear);
+            if (r.LinkedProvider != null)
+            {
+                s.Account.LinkedProvider = r.LinkedProvider;
+                s.Account.LinkedEmail = r.LinkedEmail;
+            }
             if (r.GearEnhanced != null)
             {
                 var g = s.GearById(r.GearEnhanced);

@@ -22,6 +22,8 @@ namespace Dravio.Domain.State
         public bool PushEconomy = true, PushHatch = true, PushEvolve = true, PushQuest = true, PushResearch, PushEvent = true;
         /// <summary>vi · en; rỗng = theo máy.</summary>
         public string Lang = "";
+        /// <summary>Thẻ nhắc liên kết (S59): ngày (UTC) đã hiện gần nhất và hạn "Để sau 7 ngày" (giây unix).</summary>
+        public long LinkReminderDay = -1, LinkReminderSnoozeUntil;
 
         public SettingsValues Clone() => (SettingsValues)MemberwiseClone();
     }

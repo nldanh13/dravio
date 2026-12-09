@@ -39,6 +39,7 @@ namespace Dravio.UI.Screens
                 if (r.SkillUpgraded != null)
                     ctx.Root.Toast(Loc.Format("ui.toast.skill_up", ("skill", ctx.Rules.Skills.Get(r.SkillUpgraded)?.Name.Get(Loc.Current) ?? r.SkillUpgraded),
                         ("n", r.SkillLevel.ToString())), ToastKind.Success);
+                if (r.LinkedProvider != null) ctx.Root.Toast(Loc.Get("ui.acc.linked"), ToastKind.Success);
                 if (r.CraftRecipe != null)
                 {
                     var rec = ctx.Rules.Craft.Get(r.CraftRecipe);

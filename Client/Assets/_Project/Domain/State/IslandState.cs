@@ -34,6 +34,10 @@ namespace Dravio.Domain.State
         /// <summary>Thành tựu đã nhận (titles_owned [ĐX]) và danh hiệu đang đeo (equipped_title_id, null = ẩn).</summary>
         public readonly HashSet<string> TitlesOwned = new HashSet<string>(StringComparer.Ordinal);
         public string EquippedTitle;
+        /// <summary>accounts.linked: nhà cung cấp đã liên kết (google · email · apple), null = khách; email hiển thị đã che.</summary>
+        public string LinkedProvider, LinkedEmail;
+        /// <summary>region_profile (chỉ đọc; đổi qua hỗ trợ).</summary>
+        public string Region = "vn";
     }
 
     public sealed class JobState
