@@ -35,6 +35,8 @@ namespace Dravio.Domain.State
         public QuestCatalog Quests = QuestCatalog.P1;
         /// <summary>Vật phẩm P1 cho túi đồ.</summary>
         public ItemCatalog Items = ItemCatalog.P1;
+        /// <summary>Phiên bản dữ liệu hiện ở chân Cài đặt (gói GameData đã pin).</summary>
+        public string DataVersion = "GCD-1.0";
 
         public static readonly P1Rules Default = new P1Rules();
     }

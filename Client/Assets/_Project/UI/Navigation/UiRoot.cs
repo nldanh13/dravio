@@ -30,6 +30,7 @@ namespace Dravio.UI.Navigation
             { "quest", typeof(QuestScreen) },
             { "mail", typeof(MailScreen) },
             { "bag", typeof(BagScreen) },
+            { "settings", typeof(SettingsScreen) },
         };
 
         static readonly Dictionary<string, Type> Panels = new Dictionary<string, Type>

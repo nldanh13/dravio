@@ -280,5 +280,32 @@ namespace Dravio.Tests
             Assert.AreEqual(end - 60, job.EndAt, "1 × tăng tốc 1 phút");
             Assert.AreEqual(4, _ctx.State.Inventory["ITM_002"]);
         }
+
+        [UnityTest]
+        public IEnumerator Settings_apply_immediately_and_keep_screen_on_rebuild()
+        {
+            var saved = SettingsStore.Current;
+            _root.Open("settings");
+            yield return null;
+            Assert.IsTrue(Exists("settings.tabs"));
+            Assert.IsTrue(Exists("settings.audio.music"));
+            UxId.Find(_root.transform, "settings.audio.mute_all.toggle").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.AreEqual(0f, AudioListener.volume);
+            Assert.IsFalse(UxId.Find(_root.transform, "settings.audio.music.plus").GetComponent<UiButton>().Interactable);
+
+            UxId.Find(_root.transform, "settings.tab.access").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            UxId.Find(_root.transform, "settings.access.text_scale.150").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.AreEqual(1.5f, Dravio.UI.Theme.DisplaySettings.TextScale, 0.001f);
+            Assert.AreEqual("settings", _root.Stack[0].ScreenId, "dựng lại vẫn giữ màn Cài đặt");
+            Assert.IsTrue(Exists("settings.access.text_scale"), "và giữ tab đang mở");
+
+            SettingsStore.Set(new Dravio.Domain.State.SettingsValues());
+            _root.RebuildAll();
+            Assert.AreEqual(1f, Dravio.UI.Theme.DisplaySettings.TextScale, 0.001f);
+            if (saved != null) SettingsStore.Set(saved);
+        }
     }
 }
