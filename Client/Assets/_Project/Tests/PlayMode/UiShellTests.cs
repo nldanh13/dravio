@@ -416,5 +416,20 @@ namespace Dravio.Tests
             yield return null;
             Assert.IsTrue(Exists("codex.family_header"));
         }
-    }
+    
+        [UnityTest]
+        public IEnumerator Gear_unequip_after_receipt()
+        {
+            _root.Open("gear?id=DRG_A4");
+            yield return null;
+            Assert.IsTrue(Exists("gear.slot.attack"));
+            Assert.IsTrue(Exists("gear.list.card"));
+            Assert.IsTrue(Exists("gear.compare.delta"));
+            var primary = UxId.Find(_root.transform, "gear.unequip").GetComponent<UiButton>();
+            primary.SimulateClick();
+            Assert.AreEqual("DRG_A4", _ctx.State.GearById("G_2").DragonId, "chưa có biên nhận thì chưa tháo");
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.IsNull(_ctx.State.GearById("G_2").DragonId);
+        }
+}
 }

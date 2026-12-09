@@ -69,6 +69,18 @@ namespace Dravio.Domain.State
         public bool Innate;
     }
 
+    /// <summary>Một món trang bị (S:gear [ĐX] GearStore): một món chỉ ở một rồng; bảo hộ đếm số lần trượt ở cấp kế.</summary>
+    public sealed class GearState
+    {
+        public string Id;
+        public string DefId;
+        public int Enhance;
+        /// <summary>Số lần trượt liên tiếp khi cường hóa lên cấp kế (enhance_pity).</summary>
+        public int Fails;
+        /// <summary>equipped_dragon_id; null khi ở túi.</summary>
+        public string DragonId;
+    }
+
     public sealed class DragonTask
     {
         public string Kind; // "build" | "production"
@@ -112,6 +124,9 @@ namespace Dravio.Domain.State
         public long BreedReadyAt;
         /// <summary>Kỹ năng đã học (tối đa 8, tính cả bẩm sinh); Slot 1–5 khi đang trang bị, 0 khi không.</summary>
         public readonly List<DragonSkill> Skills = new List<DragonSkill>();
+        /// <summary>3 bộ trang bị, mỗi bộ 3 ô (tấn công, phòng thủ, hỗ trợ) chứa gear_id hoặc null; bộ đang dùng phản chiếu món đang mặc.</summary>
+        public readonly string[][] GearPresets = { new string[3], new string[3], new string[3] };
+        public int ActivePreset;
     }
 
     /// <summary>
@@ -216,6 +231,9 @@ namespace Dravio.Domain.State
         /// <summary>Túi đồ: item_id → số lượng (S:inventory).</summary>
         public readonly Dictionary<string, long> Inventory = new Dictionary<string, long>(StringComparer.Ordinal);
         public int CodexClaimable;
+        /// <summary>Kho trang bị (GearStore [ĐX]): cả món đang mặc lẫn món trong túi.</summary>
+        public readonly List<GearState> Gear = new List<GearState>();
+        public GearState GearById(string id) => Gear.Find(g => g.Id == id);
         /// <summary>Vật phẩm đã xem trong túi (L:seen_items, cục bộ) cho chấm "Mới".</summary>
         public readonly HashSet<string> SeenItems = new HashSet<string>(StringComparer.Ordinal);
         public bool RecommendedUpdate;

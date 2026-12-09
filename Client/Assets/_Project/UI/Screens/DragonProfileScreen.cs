@@ -230,16 +230,16 @@ namespace Dravio.UI.Screens
                 var note = Ui.Text(list, "Skeleton", Loc.Get("ui.dprof.tab_skeleton"), Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
                 UxId.Tag(note.gameObject, "dprof." + _tab);
                 // Lối vào các màn đã dựng: Kỹ năng (S34) từ tab Kỹ năng, Lai tạo (S37) từ tab Gen (dprof.gen.breed).
-                if (_tab == "skills" || _tab == "genes")
+                if (_tab == "skills" || _tab == "genes" || _tab == "gear")
                 {
                     var d = Ctx.State.Dragon(_dragonId);
-                    bool skills = _tab == "skills";
-                    var go = Ui.Button(list, ButtonKind.Secondary, Loc.Get(skills ? "ui.skills.open" : "ui.dprof.breed"),
-                        skills ? "dprof.sk.open" : "dprof.gen.breed");
+                    bool skills = _tab == "skills", gear = _tab == "gear";
+                    var go = Ui.Button(list, ButtonKind.Secondary, Loc.Get(gear ? "ui.gear.open" : skills ? "ui.skills.open" : "ui.dprof.breed"),
+                        gear ? "dprof.gear.open" : skills ? "dprof.sk.open" : "dprof.gen.breed");
                     Ui.Size(go, 200, Tokens.TouchMin);
-                    string reason = skills || d == null ? null : BreedPresenter.Reason(d, Ctx.Now, Loc.Current);
+                    string reason = skills || gear || d == null ? null : BreedPresenter.Reason(d, Ctx.Now, Loc.Current);
                     go.SetEnabled(reason == null, reason);
-                    string target = skills ? "skills?id=" + _dragonId : "breed?a=" + _dragonId;
+                    string target = gear ? "gear?id=" + _dragonId : skills ? "skills?id=" + _dragonId : "breed?a=" + _dragonId;
                     go.Clicked += () => Ctx.Root.Open(target);
                 }
                 return;

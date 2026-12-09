@@ -840,4 +840,80 @@ namespace Dravio.Domain.ViewModels
         public string EmptyText;
         public CodexDetailVM Detail;
     }
+
+    public sealed class GearSlotVM
+    {
+        public int Index;
+        public string Slot;
+        public string LabelText;
+        public bool Locked;
+        public string LockText;
+        public string GearId;
+        public string NameText;
+        public string RarityId;
+        public string LevelText;
+        public string StatText;
+        public bool Selected;
+    }
+
+    public sealed class GearItemVM
+    {
+        public string GearId;
+        public string NameText;
+        public string RarityId;
+        public string RarityText;
+        public string LevelText;
+        public string StatText;
+        /// <summary>"Đang mặc: {rồng}" khi món ở rồng khác; "Đang mặc" khi ở rồng này.</summary>
+        public string WornText;
+        public bool OnThis;
+        public bool Selected;
+    }
+
+    public sealed class GearColumnVM
+    {
+        public string HeadText;
+        /// <summary>"Trống" khi ô chưa có món.</summary>
+        public string EmptyText;
+        public string NameText;
+        public string RarityText;
+        public string StatText;
+    }
+
+    public sealed class GearEnhanceVM
+    {
+        public string TitleText;
+        public string BeforeText, AfterText;
+        public string GoldText, StoneText;
+        public string BalanceText;
+        public string ChanceText;
+        /// <summary>null khi tỷ lệ 100%.</summary>
+        public string PityText;
+        public ActionVM Confirm;
+    }
+
+    public sealed class GearScreenVM
+    {
+        public string TitleText;
+        public readonly List<ActionVM> Presets = new List<ActionVM>();
+        public int ActivePreset;
+        public readonly List<GearSlotVM> Slots = new List<GearSlotVM>();
+        public int SelectedSlot;
+        public string ListTitleText;
+        public readonly List<GearItemVM> Items = new List<GearItemVM>();
+        public string ListEmptyText;
+        /// <summary>C-25: rồng chưa có món nào và kho trống → "Trang bị kiếm từ PvE" + Tới PvE.</summary>
+        public bool Empty;
+        public ActionVM GoPve;
+        public string SelectedGearId;
+        public GearColumnVM Current, Chosen;
+        public string DeltaText;
+        /// <summary>1 tăng, −1 giảm, 0 không đổi.</summary>
+        public int DeltaSign;
+        public ActionVM Primary;
+        /// <summary>Món đang ở rồng khác: hỏi trước khi gửi.</summary>
+        public string MoveConfirmText;
+        public ActionVM Enhance;
+        public GearEnhanceVM EnhanceDialog;
+    }
 }
