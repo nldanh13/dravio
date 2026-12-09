@@ -147,20 +147,24 @@ namespace Dravio.UI.Kit
 
             b.Outline = Ring(bgRt, "Outline", Tokens.TextSecondary, kind == ButtonKind.Round ? 64 : radius, 2f);
 
-            if (kind == ButtonKind.Round)
+            bool hudSide = kind == ButtonKind.Icon && uxId != null && uxId.StartsWith("island.side.", System.StringComparison.Ordinal);
+            if (kind == ButtonKind.Round || hudSide)
             {
-                // Icon HUD từ skin (icon.hud.<tên>) nếu đã duyệt; không thì ký hiệu chữ tạm.
                 string hud = uxId == null ? null : uxId.Substring(uxId.LastIndexOf('.') + 1);
-                var iconSprite = Skin.Sprite("icon.hud." + hud);
+                var iconSprite = Skin.Sprite("icon.hud." + hud) ?? SpriteFactory.HudIcon(hud);
                 if (Skin.ShowSlotNames && hud != null) SlotLabel.Attach(bgRt, "icon.hud." + hud);
                 if (iconSprite != null)
                 {
                     var icon = Image(bgRt, "IconArt", Color.white);
                     icon.sprite = iconSprite;
                     icon.preserveAspect = true;
-                    Place(icon.rectTransform, Center, Vector2.zero, new Vector2(32, 32));
+                    float iconSize = hudSide ? 26 : 32;
+                    Place(icon.rectTransform, Center, Vector2.zero, new Vector2(iconSize, iconSize));
                     b.IconArt = icon;
                 }
+            }
+            if (kind == ButtonKind.Round)
+            {
                 // Biểu tượng 32 dp trong vòng tròn + nhãn 12 sp bên dưới (C-01c).
                 b.Label = Text(bgRt, "Icon", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Stretch(b.Label.rectTransform);
@@ -176,7 +180,7 @@ namespace Dravio.UI.Kit
                     kind == ButtonKind.Primary ? FontStyle.Bold : FontStyle.Normal);
                 Stretch(b.Label.rectTransform, 12, 12, 0, 0);
             }
-            b.SetLabel(kind == ButtonKind.Round ? (b.IconArt != null ? "" : IconGlyph(uxId)) : label);
+            b.SetLabel(b.IconArt != null ? "" : kind == ButtonKind.Round ? IconGlyph(uxId) : label);
             UxId.Tag(rt.gameObject, uxId);
             b.SetEnabled(true);
             return b;

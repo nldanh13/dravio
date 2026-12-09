@@ -1,6 +1,6 @@
 // Integration-only HTTP fixture, bound to loopback and never started by a
 // production entrypoint. Uses disposable privileged psql, NOT a deployed role.
-import { createServer } from 'node:http';
+import { startLoopbackHttp,isLocalSyncRoute } from '../lib/loopback-http.mjs';
 import { spawn,execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createInterface } from 'node:readline';
@@ -10,10 +10,6 @@ import { localAuthConfig,verifyLocalAccessToken } from '../lib/local-auth.mjs';
 import { decodeSyncCommand,decodeSliceRequest,decodeSliceResponse } from '../lib/slice-contract.mjs';
 import { decodeReadResponse } from '../lib/read-model.mjs';
 const exec=promisify(execFile);
-const sync=new Set(['region.profile_confirm','intro.complete_or_skip','leader.create','tutorial.find_egg',
- 'tutorial.place_egg','tutorial.hatch_complete','tutorial.dragon_seen','tutorial.build_farm',
- 'building.collect','tutorial.feed','tutorial.complete']);
-const sessions=new Set(['session.bootstrap','session.delta','session.takeover']);
 const MAX=1048576;
 const fail=(status,code)=>Object.assign(new Error(code),{httpStatus:status,publicCode:code});
 export const literal=s=>"E'"+String(s).replaceAll("\\","\\\\").replaceAll("'","''")+"'";
@@ -72,7 +68,7 @@ export async function disposableDatabase(){
 }
 export function localCommandSql(identity,endpoint,raw){
  const u=literal(identity.uid),s=literal(identity.sessionId);
- if(sync.has(endpoint)){
+ if(isLocalSyncRoute(endpoint)){
    const {envelope:e,payloadHash}=decodeSyncCommand(endpoint,raw);
    return {statement:"select game.run_local_tutorial("+[u,s,e.session_epoch,literal(e.request_id),literal(endpoint),literal(payloadHash),
     e.config_version,e.expected_revision??'null',literal(JSON.stringify(e.payload))+'::jsonb'].join(',')+")",
@@ -95,38 +91,5 @@ export function localCommandSql(identity,endpoint,raw){
  throw fail(404,'FIXTURE_ROUTE_DISABLED');
 }
 export async function startLocalHttp({auth,transact}){
- let active=0;
- const server=createServer({requestTimeout:15000,headersTimeout:10000,maxHeaderSize:65536},async(req,res)=>{
-   let counted=false;
-   const send=(status,value)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(value));};
-   try{
-     if(req.socket.remoteAddress!=='127.0.0.1')throw fail(403,'FIXTURE_LOOPBACK_ONLY');
-     if(req.method!=='POST')throw fail(405,'FIXTURE_METHOD');
-     const endpoint=req.url?.slice(1);
-     if(!sync.has(endpoint)&&!sessions.has(endpoint))throw fail(404,'FIXTURE_ROUTE_DISABLED');
-     if(req.headers['content-type']!=='application/json')throw fail(415,'FIXTURE_CONTENT_TYPE');
-     if(active>=8)throw fail(503,'FIXTURE_BUSY');
-     active++;counted=true;
-     const token=/^Bearer ([-_.A-Za-z0-9]+)$/.exec(req.headers.authorization||'')?.[1];
-     if(!token)throw fail(401,'FIXTURE_AUTH');
-     const chunks=[];let size=0;
-     for await(const chunk of req){
-       size+=chunk.length;if(size>MAX)throw fail(413,'FIXTURE_BODY_LIMIT');chunks.push(chunk);
-     }
-     const raw=Buffer.concat(chunks);
-     let identity;
-     try{identity=await verifyLocalAccessToken(auth,token);}catch{throw fail(401,'FIXTURE_AUTH');}
-     let plan;
-     try{plan=localCommandSql(identity,endpoint,raw);}catch(e){if(e instanceof TypeError)throw fail(400,'FIXTURE_MALFORMED');throw e;}
-     const result=await transact(plan.statement,plan.validate);
-     send(200,result);
-   }catch(e){
-     // Never expose SQL, token, server secrets, payload or stack.
-     if(!res.headersSent)send(e.httpStatus||500,{error:e.publicCode||'FIXTURE_INTERNAL'});
-     else res.destroy();
-   }finally{if(counted)active--;}
- });
- await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
- return {base:'http://127.0.0.1:'+server.address().port,
-   close:()=>new Promise((resolve,reject)=>server.close(e=>e?reject(e):resolve()))};
+ return startLoopbackHttp({verify:token=>verifyLocalAccessToken(auth,token),plan:localCommandSql,transact});
 }

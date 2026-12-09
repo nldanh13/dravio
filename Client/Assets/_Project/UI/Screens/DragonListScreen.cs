@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.ViewModels;
@@ -22,17 +21,26 @@ namespace Dravio.UI.Screens
 
         ScreenChrome _chrome;
         RectTransform _grid;
-        ScrollRect _scroll;
         RectTransform _pager;
         UiButton _prevPage, _nextPage;
         Text _pageText;
-        const int PageSize = 24; // local fixture paging; server cursor integration remains separate.
+        const int PageSize = 24;
         int _page;
         UiButton _feedAll;
         RectTransform _empty;
         Text _emptyText;
         UiButton _emptyHatch;
-        string _signature;
+        sealed class CardEntry
+        {
+            public RectTransform Root;
+            public DragonCardVM Model;
+            public string SpeciesId;
+            public bool Representative;
+        }
+        readonly Dictionary<string, CardEntry> _cards = new Dictionary<string, CardEntry>();
+        readonly HashSet<string> _visibleIds = new HashSet<string>();
+        readonly List<string> _removedIds = new List<string>();
+        ScrollRect _scroll;
         DragonListVM _vm;
         /// <summary>Tab S30 đang chọn (all | active | preserved), giữ trong phiên.</summary>
         static string _filter = "active";
@@ -59,7 +67,15 @@ namespace Dravio.UI.Screens
                 var b = Ui.Button(_tabs, ButtonKind.Flat, "", "dlist.tab." + id, new Vector2(160, Tokens.TabHeight));
                 Ui.Size(b, 160, Tokens.TabHeight);
                 string f = id;
-                b.Clicked += () => { _filter = f; _page = 0; _signature = null; Refresh(); };
+                b.Clicked += () =>
+                {
+                    if (_filter == f) return;
+                    _filter = f;
+                    _page = 0;
+                    Refresh();
+                    _scroll.StopMovement();
+                    _scroll.verticalNormalizedPosition = 1f;
+                };
                 _tabButtons.Add(b);
             }
 
@@ -115,7 +131,6 @@ namespace Dravio.UI.Screens
         void ChangePage(int delta)
         {
             _page += delta;
-            _signature = null;
             Refresh();
             _scroll.StopMovement();
             Canvas.ForceUpdateCanvases();
@@ -153,39 +168,59 @@ namespace Dravio.UI.Screens
             _pageText.text = Fmt.Number(_page + 1, NumberStyle.Full, Loc.Current) + " / " + Fmt.Number(pages, NumberStyle.Full, Loc.Current);
             _prevPage.gameObject.SetActive(_page > 0);
             _nextPage.gameObject.SetActive(_page + 1 < pages);
-            // The profile's previous/next order spans all locally available pages.
-            SessionOrder.Clear();
-            foreach (var c in _vm.Cards) SessionOrder.Add(c.DragonId);
-            var sig = new StringBuilder(_filter).Append('#').Append(_page).Append('#')
-                .Append(DragonPresenter.RepresentativeOf(Ctx.State)).Append('#');
             int start = _page * PageSize;
             int end = Mathf.Min(start + PageSize, _vm.Cards.Count);
-            for (int i = start; i < end; i++)
-            {
-                var c = _vm.Cards[i];
-                sig.Append(c.DragonId).Append('|').Append(c.NameText).Append('|').Append(c.LevelText).Append('|')
-                    .Append(c.BadgeText).Append('|').Append(c.PreservedText).Append('|').Append(c.Rarity).Append('|')
-                    .Append(c.ElementIds[0]).Append('|').Append(Ctx.State.AnyDragon(c.DragonId)?.SpeciesId).Append(';');
-            }
-            if (sig.ToString() == _signature) return;
-            _signature = sig.ToString();
+            // Preserve profile navigation across all pages and reuse unchanged visible cards.
+            SessionOrder.Clear();
+            foreach (var card in _vm.Cards) SessionOrder.Add(card.DragonId);
+            _visibleIds.Clear();
+            for (int i = start; i < end; i++) _visibleIds.Add(_vm.Cards[i].DragonId);
+            _removedIds.Clear();
+            foreach (var id in _cards.Keys)
+                if (!_visibleIds.Contains(id)) _removedIds.Add(id);
+            foreach (var id in _removedIds) RemoveCard(id);
 
-            for (int i = _grid.childCount - 1; i >= 0; i--)
-            {
-                var child = _grid.GetChild(i).gameObject;
-                child.SetActive(false);
-                Destroy(child);
-            }
+            int index = 0;
+            string representative = DragonPresenter.RepresentativeOf(Ctx.State);
             for (int i = start; i < end; i++)
             {
                 var card = _vm.Cards[i];
-                var d = Ctx.State.AnyDragon(card.DragonId);
-                var rt = DragonCard.Create(_grid, card, Ctx, d?.SpeciesId);
-                var btn = rt.gameObject.AddComponent<Button>();
-                btn.transition = Selectable.Transition.None;
                 string id = card.DragonId;
-                btn.onClick.AddListener(() => Ctx.Root.Open("dragon_profile?id=" + id));
+                string species = Ctx.State.AnyDragon(id)?.SpeciesId;
+                bool isRepresentative = representative == id && card.PreservedText == null;
+                if (!_cards.TryGetValue(id, out var entry) ||
+                    entry.SpeciesId != species || entry.Representative != isRepresentative || !SameVisual(entry.Model, card))
+                {
+                    RemoveCard(id);
+                    var rt = DragonCard.Create(_grid, card, Ctx, species);
+                    var btn = rt.gameObject.AddComponent<Button>();
+                    btn.transition = Selectable.Transition.None;
+                    btn.onClick.AddListener(() => Ctx.Root.Open("dragon_profile?id=" + id));
+                    entry = new CardEntry { Root = rt, Model = card, SpeciesId = species, Representative = isRepresentative };
+                    _cards[id] = entry;
+                }
+                if (entry.Root.GetSiblingIndex() != index) entry.Root.SetSiblingIndex(index);
+                index++;
             }
+        }
+
+        void RemoveCard(string id)
+        {
+            if (!_cards.TryGetValue(id, out var entry)) return;
+            entry.Root.gameObject.SetActive(false);
+            Destroy(entry.Root.gameObject);
+            _cards.Remove(id);
+        }
+
+        static bool SameVisual(DragonCardVM a, DragonCardVM b)
+        {
+            if (a.NameText != b.NameText || a.LevelText != b.LevelText ||
+                a.Rarity != b.Rarity || a.Badge != b.Badge || a.BadgeText != b.BadgeText ||
+                a.PreservedText != b.PreservedText || a.ElementIds.Length != b.ElementIds.Length)
+                return false;
+            for (int i = 0; i < a.ElementIds.Length; i++)
+                if (a.ElementIds[i] != b.ElementIds[i]) return false;
+            return true;
         }
     }
 }

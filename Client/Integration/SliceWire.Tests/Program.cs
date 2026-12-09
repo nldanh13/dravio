@@ -1,0 +1,126 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Dravio.Integration.SliceWire;
+using Dravio.Core.Network;
+using System.Net;
+using System.Net.Sockets;
+
+static void Check(bool ok,string label){if(!ok)throw new Exception(label);}
+static byte[] Raw(string s)=>Encoding.UTF8.GetBytes(s);
+static byte[] Bytes(object o)=>JsonSerializer.SerializeToUtf8Bytes(o);
+static void Reject(Action f){try{f();}catch(FormatException){return;}throw new Exception("Expected rejection");}
+var codec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")));
+using(var vectors=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"wire-vectors.json"))))
+{
+    foreach(var v in vectors.RootElement.GetProperty("raw").EnumerateArray())
+    {
+        var bytes=v.TryGetProperty("hex",out var hex)?Convert.FromHexString(hex.GetString()!):Raw(v.GetProperty("raw").GetString()!);
+        if(v.GetProperty("accept").GetBoolean())
+        {
+            var parsed=SliceCodec.Raw(bytes);
+            if(v.TryGetProperty("number",out var n))Check(parsed.GetProperty("n").GetInt64()==n.GetInt64(),v.GetProperty("id").GetString()!);
+        }
+        else Reject(()=>SliceCodec.Raw(bytes));
+    }
+    foreach(var v in vectors.RootElement.GetProperty("request").EnumerateArray())
+    {
+        var endpoint=v.GetProperty("endpoint").GetString()!;
+        var bytes=Raw(v.GetProperty("raw").GetString()!);
+        if(v.GetProperty("accept").GetBoolean())_=codec.Request(endpoint,bytes);
+        else Reject(()=>codec.Request(endpoint,bytes));
+    }
+    Console.WriteLine("PASS 32 shared raw vectors and 6 shared request vectors");
+}
+var boot="session.bootstrap";
+Check(codec.Request(boot,Raw("{\"protocol_version\":1.0,\"app_version\":\"test\"}")).GetProperty("protocol_version").GetInt64()==1,"exact integer normalization");
+foreach(var invalid in new[]{
+ "{\"protocol_version\":1,\"protocol_version\":1,\"app_version\":\"test\"}",
+ "{\"protocol_version\":1,\"\\u0070rotocol_version\":1,\"app_version\":\"test\"}",
+ "{\"protocol_version\":1.00000000000000001,\"app_version\":\"test\"}",
+ "{\"protocol_version\":9007199254740992,\"app_version\":\"test\"}",
+ "{\"protocol_version\":1,\"app_version\":\"\\u0000\"}",
+ "{\"protocol_version\":1,\"app_version\":\"\\ud800\"}",
+ "{\"protocol_version\":1,\"app_version\":\"test\",\"extra\":false}",
+ "{\"protocol_version\":1,\"app_version\":null}"})Reject(()=>codec.Request(boot,Raw(invalid)));
+Reject(()=>codec.Request(boot,new byte[]{0xef,0xbb,0xbf,123,125}));
+Reject(()=>codec.Request(boot,new byte[]{123,34,0xff,34,58,49,125}));
+Reject(()=>codec.ValidatePayload("tutorial.feed",Raw("{\"dragon_id\":\"d\",\"uid\":\"other\"}")));
+Reject(()=>codec.ValidatePayload("dragon.feed",Raw("{}")));
+codec.ValidatePayload("tutorial.feed",Raw("{\"dragon_id\":\"d\"}"));
+var wallet=new[]{"gold","food","wood","stone","crystal","diamond"}.Select(resource_id=>new{resource_id,amount=100,reserved=0}).ToArray();
+var tutorial=new {leader=(object?)null,intro_started_at=(string?)null,starter_egg_id=(string?)null,starter_hatch_job_id=(string?)null,starter_dragon_id=(string?)null,starter_farm_id=(string?)null};
+var empty=Array.Empty<object>();
+const string at="2026-12-08T00:00:00.000Z",server="2026-12-08T00:00:01.000Z";
+var snap=new{revision=0,as_of=at,tutorial_completed=Array.Empty<string>(),hq_level=1,wallet,buildings=empty,active_dragons=empty,
+ owned_count=0,preserved_count=0,eggs=empty,jobs=empty,quests=empty,tutorial_state=tutorial};
+var ready=Bytes(new{status="ready",server_time=server,session_epoch=1,config_version=1,revision=0,snapshot=snap});
+var checkpoint=ReadCheckpoint.Accept(codec,"a",boot,ready,1);
+Check(checkpoint.Ready&&checkpoint.Revision==0,"bootstrap");
+var changedConfig=JsonNode.Parse(ready)!;changedConfig["config_version"]=2;
+Reject(()=>ReadCheckpoint.Accept(codec,"a",boot,Raw(changedConfig.ToJsonString()),1,prior:checkpoint));
+var bad=JsonNode.Parse(ready)!;bad["snapshot"]!["wallet"]![0]!["reserved"]=101;
+Reject(()=>ReadCheckpoint.Accept(codec,"a",boot,Raw(bad.ToJsonString()),1));
+bad=JsonNode.Parse(ready)!;bad["snapshot"]!["owned_count"]=1;
+Reject(()=>ReadCheckpoint.Accept(codec,"a",boot,Raw(bad.ToJsonString()),1));
+bad=JsonNode.Parse(ready)!;bad["snapshot"]!["tutorial_completed"]=new JsonArray("TUT_002");
+Reject(()=>ReadCheckpoint.Accept(codec,"a",boot,Raw(bad.ToJsonString()),1));
+var change=new{revision=1,as_of=server,hq_level=1,tutorial_completed=new[]{"TUT_001"},wallet,owned_count=0,preserved_count=0,
+ buildings_upsert=empty,buildings_removed=empty,dragons_upsert=empty,dragons_removed=empty,eggs_upsert=empty,eggs_removed=empty,
+ jobs_upsert=empty,jobs_removed=empty,quests_upsert=empty,quests_removed=empty,tutorial_state=tutorial};
+var delta=Bytes(new{status="delta",server_time=server,session_epoch=1,config_version=1,revision=1,from_revision=0,changes=new[]{change}});
+var next=ReadCheckpoint.Accept(codec,"a","session.delta",delta,1,1,checkpoint);
+Check(next.Revision==1&&checkpoint.Revision==0,"atomic update");
+Reject(()=>ReadCheckpoint.Accept(codec,"b","session.delta",delta,1,1,checkpoint));
+Reject(()=>ReadCheckpoint.Accept(codec,"a","session.delta",delta,2,1,checkpoint));
+Reject(()=>ReadCheckpoint.Accept(codec,"a","session.delta",delta,1,2,checkpoint));
+Reject(()=>ReadCheckpoint.Accept(codec,"a","session.delta",delta,1,1,next));
+bad=JsonNode.Parse(delta)!;bad["revision"]=2;
+Reject(()=>ReadCheckpoint.Accept(codec,"a","session.delta",Raw(bad.ToJsonString()),1,1,checkpoint));
+bad=JsonNode.Parse(delta)!;bad["changes"]![0]!["eggs_removed"]=new JsonArray("nonexistent");
+Reject(()=>ReadCheckpoint.Accept(codec,"a","session.delta",Raw(bad.ToJsonString()),1,1,checkpoint));
+// Transport smoke via a real ephemeral loopback listener, not Supabase.
+var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();
+var port=((IPEndPoint)listener.LocalEndpoint).Port;
+var serve=Task.Run(async()=>{
+ using var socket=await listener.AcceptTcpClientAsync();
+ using var stream=socket.GetStream();
+ using var reader=new StreamReader(stream,Encoding.UTF8,false,1024,true);
+ var first=await reader.ReadLineAsync();
+ Check(first=="POST /session.bootstrap HTTP/1.1","route");
+ string? line;bool bearer=false;int len=0;
+ while(!string.IsNullOrEmpty(line=await reader.ReadLineAsync())){
+  if(line.Equals("Authorization: Bearer local.test.token",StringComparison.OrdinalIgnoreCase))bearer=true;
+  if(line.StartsWith("Content-Length:",StringComparison.OrdinalIgnoreCase))len=int.Parse(line.Split(':')[1]);
+ }
+ Check(bearer&&len>0,"request headers");
+ var body=new char[len];await reader.ReadBlockAsync(body,0,len);
+ codec.Request(boot,Raw(new string(body)));
+ await stream.WriteAsync(Raw("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "+ready.Length+"\r\nConnection: close\r\n\r\n"));
+ await stream.WriteAsync(ready);
+});
+try{
+ using var http=new LocalSliceHttp(new Uri("http://127.0.0.1:"+port+"/"),codec);
+ var response=await http.Send(boot,Raw("{\"protocol_version\":1,\"app_version\":\"test\"}"),"local.test.token");
+ Check(response.GetProperty("status").GetString()=="ready","HTTP");
+ await serve;
+}finally{listener.Stop();}
+Console.WriteLine("PASS slice codec, strict raw JSON, snapshot/delta atomic guards and loopback HTTP");
+
+// Constructor boundary: refuse remote hosts, non-Auth paths, and secret keys.
+// Actual login is covered by TutorialE2E against pinned local Auth.
+static void RejectAuth(Uri uri,string key){
+    try{using var a=new LocalPasswordAuth(uri,key);}
+    catch(ArgumentException){return;}
+    throw new Exception("Unsafe Auth configuration accepted");
+}
+RejectAuth(new Uri("https://example.invalid/auth/v1"),"sb_publishable_test");
+RejectAuth(new Uri("http://127.0.0.1:54321/other"),"sb_publishable_test");
+RejectAuth(new Uri("http://127.0.0.1:54321/auth/v1?x=1"),"sb_publishable_test");
+RejectAuth(new Uri("http://127.0.0.1:54321/auth/v1"),"sb_secret_test");
+RejectAuth(new Uri("http://127.0.0.1:54321/auth/v1"),"e30.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.fake");
+using(var auth=new LocalPasswordAuth(new Uri("http://127.0.0.1:54321/auth/v1"),"sb_publishable_test")){
+    try{await auth.Login("real@example.com","password");throw new Exception("Non-fixture account accepted");}
+    catch(ArgumentException){}
+}
+Console.WriteLine("PASS local Auth configuration guards");

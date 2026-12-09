@@ -52,12 +52,12 @@ namespace Dravio.UI.Screens
             Ui.Row(chips, Tokens.Space1);
             // S30: only the primary element on a collection card; secondary elements remain in the profile.
             string e = vm.ElementIds[0];
-            var chip = Ui.Image(chips, "PrimaryElement", Tokens.Element(e), Tokens.RadiusM);
-            var element = Ui.Text(chip.rectTransform, "Text", Loc.Get("element." + e), Tokens.TypeCaption,
+            var primaryChip = Ui.Image(chips, "PrimaryElement", Tokens.Element(e), Tokens.RadiusM);
+            var element = Ui.Text(primaryChip.rectTransform, "Text", Loc.Get("element." + e), Tokens.TypeCaption,
                 Tokens.ElementGlyph(e), TextAnchor.MiddleCenter);
-            Ui.Size(chip, Mathf.Min(140 * s, element.preferredWidth + 16), 24 * s);
+            Ui.Size(primaryChip, Mathf.Min(140 * s, element.preferredWidth + 16), 24 * s);
             Ui.Stretch(element.rectTransform, 8, 8);
-            if (Tokens.ElementNeedsOutline(e)) Ui.Ring(chip.rectTransform, "Outline", Tokens.DarkElementOutline, 12, 2);
+            if (Tokens.ElementNeedsOutline(e)) Ui.Ring(primaryChip.rectTransform, "Outline", Tokens.DarkElementOutline, 12, 2);
             Ellipsize(element, 140 * s - 16);
 
             if (Dravio.Domain.Presenters.DragonPresenter.RepresentativeOf(ctx.State) == vm.DragonId && vm.PreservedText == null)

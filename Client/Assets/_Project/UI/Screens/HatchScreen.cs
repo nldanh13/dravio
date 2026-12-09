@@ -1,11 +1,13 @@
 using System;
 using System.Text;
+using System.Collections.Generic;
 using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Kit;
+using Dravio.UI.Media;
 using Dravio.UI.Navigation;
 using Dravio.UI.Theme;
 using UnityEngine;
@@ -27,7 +29,12 @@ namespace Dravio.UI.Screens
         Text _caps, _storage;
         RectTransform _slots, _eggs, _card;
         UiButton _sort, _start;
-        string _selected, _sortId = HatchPresenter.Sorts[0], _signature;
+        string _selected, _sortId = HatchPresenter.Sorts[0];
+        string _slotsSignature, _eggsSignature, _detailSignature;
+        readonly List<(Text time, ProgressBar bar, UiButton claim)> _slotBindings =
+            new List<(Text, ProgressBar, UiButton)>();
+        readonly Dictionary<string, (Image cell, Image ring)> _eggBindings =
+            new Dictionary<string, (Image, Image)>();
         HatchScreenVM _vm;
 
         protected override void Build()
@@ -91,21 +98,45 @@ namespace Dravio.UI.Screens
             ActionBinder.Apply(_start, _vm.Start);
             _selected = _vm.Detail?.EggId;
 
-            var sb = new StringBuilder(_vm.SortText);
-            foreach (var s in _vm.Slots) sb.Append('|').Append(s.JobId).Append(s.State).Append(s.TimeText).Append(s.Claim?.Pending);
-            foreach (var e in _vm.Eggs) sb.Append('|').Append(e.EggId).Append(e.Selected);
-            sb.Append(_vm.CapFullText).Append(_vm.ActiveFullText);
-            string sig = sb.ToString();
-            if (sig == _signature) return;
-            _signature = sig;
-            BuildSlots();
-            BuildEggs();
-            BuildCard();
+            // Countdown, pending state and selection are bindings, not reasons to destroy the whole screen.
+            var slots = new StringBuilder();
+            foreach (var s in _vm.Slots)
+                slots.Append(s.JobId).Append('|').Append(s.State).Append('|').Append(s.EggText).Append('|').Append(s.ElementId).Append(';');
+            string sig = slots.ToString();
+            if (_slotsSignature != sig) { _slotsSignature = sig; BuildSlots(); }
+            for (int i = 0; i < _slotBindings.Count; i++)
+            {
+                var b = _slotBindings[i];
+                var s = _vm.Slots[i];
+                if (b.time != null) b.time.text = s.TimeText;
+                if (b.bar != null) b.bar.Set(s.Progress01);
+                if (b.claim != null) ActionBinder.Apply(b.claim, s.Claim);
+            }
+
+            var eggs = new StringBuilder(_vm.SortText).Append('|').Append(_vm.EmptyText);
+            foreach (var e in _vm.Eggs)
+                eggs.Append(e.EggId).Append('|').Append(e.SpeciesText).Append('|').Append(e.ElementId)
+                    .Append('|').Append(e.RarityId).Append('|').Append(e.TimeText).Append(';');
+            sig = eggs.ToString();
+            if (_eggsSignature != sig) { _eggsSignature = sig; BuildEggs(); }
+            foreach (var e in _vm.Eggs)
+                if (_eggBindings.TryGetValue(e.EggId, out var b))
+                {
+                    b.cell.color = e.Selected ? Tokens.BgRaised : Tokens.BgPanel;
+                    b.ring.enabled = e.Selected || DisplaySettings.HighContrast;
+                    b.ring.color = e.Selected ? Tokens.BrandPrimary : Tokens.TextSecondary;
+                }
+
+            var d = _vm.Detail;
+            sig = string.Join("|", d?.EggId, d?.TitleText, d?.RarityId, d?.RarityText, d?.ElementId, d?.ElementText,
+                d?.SizeText, d?.FamilyText, d?.TimeText, d?.SourceText, _vm.CapFullText, _vm.ActiveFullText);
+            if (_detailSignature != sig) { _detailSignature = sig; BuildCard(); }
         }
 
         void BuildSlots()
         {
             Pve.Clear(_slots);
+            _slotBindings.Clear();
             for (int i = 0; i < _vm.Slots.Count; i++)
             {
                 var vm = _vm.Slots[i];
@@ -118,9 +149,10 @@ namespace Dravio.UI.Screens
                     Ui.Ring(rt, "Dashed", Tokens.TextTertiary, Tokens.RadiusM, 2);
                     var t = Ui.Text(rt, "Empty", vm.EggText, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter);
                     Ui.Stretch(t.rectTransform);
+                    _slotBindings.Add((null, null, null));
                     continue;
                 }
-                var egg = Ui.Image(rt, "Egg", vm.ElementId != null ? Tokens.Element(vm.ElementId) : Tokens.TextTertiary, 14);
+                var egg = EggArt(rt, "Egg", vm.ElementId);
                 Ui.Place(egg.rectTransform, Ui.TopLeft, new Vector2(10, -10), new Vector2(28, 36));
                 var name = Ui.Text(rt, "Name", vm.EggText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
                 Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(44, -8), new Vector2(SlotW - 50, 34));
@@ -129,8 +161,13 @@ namespace Dravio.UI.Screens
                     var claim = Ui.Button(rt, ButtonKind.Primary, vm.Claim.LabelText, "hatch.claim", new Vector2(SlotW - 16, Tokens.TouchMin));
                     ActionBinder.Apply(claim, vm.Claim);
                     Ui.Place((RectTransform)claim.transform, Ui.BottomCenter, new Vector2(0, 6), new Vector2(SlotW - 16, Tokens.TouchMin));
-                    var a = vm.Claim;
-                    claim.Clicked += () => Claim(a);
+                    int slotIndex = i;
+                    claim.Clicked += () =>
+                    {
+                        if (_vm != null && slotIndex < _vm.Slots.Count)
+                            Claim(_vm.Slots[slotIndex].Claim);
+                    };
+                    _slotBindings.Add((null, null, claim));
                 }
                 else
                 {
@@ -139,13 +176,35 @@ namespace Dravio.UI.Screens
                     var bar = Ui.Bar(rt, "Progress", Tokens.BrandPrimary, 8);
                     Ui.Place((RectTransform)bar.transform, Ui.BottomCenter, new Vector2(0, 10), new Vector2(SlotW - 20, 8));
                     bar.Set(vm.Progress01);
+                    _slotBindings.Add((time, bar, null));
                 }
             }
+        }
+
+        // Procedural placeholder only; unknown crossbreed eggs stay neutral.
+        static Image EggArt(Transform parent, string name, string element)
+        {
+            var image = Ui.Image(parent, name, element != null ? Tokens.Element(element) : Tokens.TextTertiary);
+            image.sprite = SpriteFactory.Circle();
+            image.type = Image.Type.Simple;
+            var gleam = Ui.Image(image.rectTransform, "Gleam", new Color(1, 1, 1, 0.22f));
+            gleam.sprite = SpriteFactory.Circle();
+            gleam.type = Image.Type.Simple;
+            gleam.rectTransform.anchorMin = new Vector2(0.19f, 0.53f);
+            gleam.rectTransform.anchorMax = new Vector2(0.42f, 0.83f);
+            gleam.rectTransform.offsetMin = gleam.rectTransform.offsetMax = Vector2.zero;
+            if (element == null)
+            {
+                var q = Ui.Text(image.rectTransform, "Unknown", "?", Tokens.TypeHeading, Tokens.TextOnBrand, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                Ui.Stretch(q.rectTransform);
+            }
+            return image;
         }
 
         void BuildEggs()
         {
             Pve.Clear(_eggs);
+            _eggBindings.Clear();
             if (_vm.EmptyText != null)
             {
                 var t = Ui.Text(_eggs, "Empty", _vm.EmptyText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
@@ -175,16 +234,12 @@ namespace Dravio.UI.Screens
             Ui.Size(cell, EggW, EggH);
             UxId.Tag(cell.gameObject, "hatch.egg");
             var rt = cell.rectTransform;
-            if (e.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
-            var egg = Ui.Image(rt, "Shape", e.ElementId != null ? Tokens.Element(e.ElementId) : Tokens.TextTertiary, 16);
+            var ring = Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
+            _eggBindings[e.EggId] = (cell, ring);
+            var egg = EggArt(rt, "Shape", e.ElementId);
             Ui.Place(egg.rectTransform, Ui.TopCenter, new Vector2(0, -6), new Vector2(32, 40));
             var rarity = Ui.Image(egg.rectTransform, "Rarity", Tokens.Rarity(e.RarityId), 3);
             Ui.Place(rarity.rectTransform, Ui.BottomCenter, new Vector2(0, -2), new Vector2(24, 6));
-            if (e.ElementId == null)
-            {
-                var q = Ui.Text(egg.rectTransform, "Unknown", "?", Tokens.TypeHeading, Tokens.TextOnBrand, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                Ui.Stretch(q.rectTransform);
-            }
             var name = Ui.Text(rt, "Name", e.SpeciesText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter);
             name.horizontalOverflow = HorizontalWrapMode.Wrap;
             name.verticalOverflow = VerticalWrapMode.Truncate;
@@ -209,7 +264,13 @@ namespace Dravio.UI.Screens
             var d = _vm.Detail;
             if (d != null)
             {
-                var title = Ui.Text(_card, "Title", d.TitleText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                var header = Ui.Node("EggHeader", _card);
+                Ui.Row(header, Tokens.Space3);
+                Ui.Size(header, null, Mathf.Max(64, 48 * DisplaySettings.TextScale));
+                var art = EggArt(header, "EggArt", d.ElementId);
+                Ui.Size(art, 44, 56);
+                var title = Ui.Text(header, "Title", d.TitleText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                Ui.Size(title, null, Mathf.Max(64, 48 * DisplaySettings.TextScale), 1);
                 UxId.Tag(title.gameObject, "hatch.preview.title");
                 var chips = Ui.Node("Chips", _card);
                 Ui.Row(chips, Tokens.Space2);
@@ -243,7 +304,7 @@ namespace Dravio.UI.Screens
 
         void Claim(ActionVM a)
         {
-            if (a == null || !a.Enabled) return;
+            if (a == null || !a.Enabled || a.Pending) return;
             Ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey, r =>
             {
                 if (!r.Accepted || r.NewDragon == null) return;
@@ -265,8 +326,17 @@ namespace Dravio.UI.Screens
                 Width = 360,
                 BuildBody = (body, c) =>
                 {
-                    var egg = Ui.Image(body, "Dragon", Tokens.Element(vm.ElementId), 32);
-                    Ui.Size(egg, 64, 64);
+                    var frame = Ui.Image(body, "DragonFrame", Tokens.BgRaised, Tokens.RadiusM);
+                    Ui.Size(frame, 88, 88);
+                    var art = Ui.Image(frame.rectTransform, "Dragon", Color.clear);
+                    Ui.Place(art.rectTransform, Ui.Center, Vector2.zero, new Vector2(80, 80));
+                    art.preserveAspect = true;
+                    UxId.Tag(art.gameObject, "reveal.portrait");
+                    // Only the committed receipt identifies the newly hatched dragon.
+                    c.Portraits?.Request(new PortraitRecipe
+                    {
+                        SpeciesId = r.NewDragon.SpeciesId, Element = vm.ElementId, Rarity = vm.RarityId, SizePx = 160,
+                    }, art, urgent: true);
                     var name = Ui.Text(body, "Name", vm.NameText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                     UxId.Tag(name.gameObject, "reveal.card");
                     var chips = Ui.Node("Chips", body);

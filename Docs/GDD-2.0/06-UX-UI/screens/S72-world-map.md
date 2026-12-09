@@ -11,7 +11,7 @@ Thiết kế chính tấm bản đồ (không gian, vùng cảnh, 3 mức zoom, 
 | Số đoàn | NC 3: 1 · 8: 2 · 13: 3 · 18: 4 · 23: 5 |
 | Rồng mỗi đoàn | NC 3: 2 · NC 10: 3 (đoàn chiến đấu tối đa 5) |
 | Điều kiện rồng | ≥ Thiếu niên, sức khỏe ≥ 40, năng lượng ≥ 40 để xuất phát; tốn 8 năng lượng/giờ |
-| Tốc độ | Bay 30 · bơi 24 · đi bộ 18 · thuyền NPC 24 ô/giờ; đoàn đi theo rồng chậm nhất |
+| Tốc độ | Mọi rồng bay 30 ô/giờ, cả trên biển lẫn trên đất ([D15 — Di chuyển trên biển](../../01-Gameplay/D15-Sea-Travel.md)) |
 | Sức tải | 40/60/80/100/120 mỗi cấp theo sao khai thác; tốc độ khai thác ×1–1,6 |
 | Thời gian làm tối đa | 8 giờ |
 | Dừng | Đầy hàng, hết mỏ, giữ năng lượng về, hết giờ, thu hồi, mất quyền vào |
@@ -23,12 +23,12 @@ Toàn màn, pan/zoom (2 ngón), sương mù theo tài khoản. Trên: ← · "Qu
 Đảo của bạn bè và thành viên cùng hội cũng hiện trên bản đồ; chạm vào mở thẻ đảo [S88 `map_island_card`](S87-island-visit.md#1-s88-map_island_card--chạm-một-đảo-trên-bản-đồ-quần-đảo). Đảo người lạ không hiện.
 
 ## 3. Màn chuẩn bị đoàn (`expedition`, bước 1)
-Chọn loại: **Khai thác** · **Do thám** (1 rồng) · **Chiến đấu** (tới 5 rồng) · Dịch vụ (P3, ẩn). Ô rồng theo giới hạn; danh sách rồng mờ kèm lý do (đói, mệt, đang bận, chưa đủ tuổi, sức khỏe < 40). Chọn xong tự gọi `UI_world_map_preview` → khối xem trước: đường đi trên bản đồ (nét đứt), phương thức (bay/bơi/thuyền NPC), **ETA đi**, thời gian làm dự kiến, sức tải, năng lượng dùng và giữ để về, lý do dừng dự kiến. **Xuất phát** → `confirm_cost` (dù không tốn tài nguyên, xác nhận vì rồng bị khóa nhiều giờ) → `UI_expedition_start`.
+Chọn loại: **Khai thác** · **Do thám** (1 rồng) · **Chiến đấu** (tới 5 rồng) · Dịch vụ (P3, ẩn). Ô rồng theo giới hạn; danh sách rồng mờ kèm lý do (đói, mệt, đang bận, chưa đủ tuổi, sức khỏe < 40). Chọn xong tự gọi `UI_world_map_preview` → khối xem trước: đường đi trên bản đồ (nét đứt), **ETA đi** (cả đoàn bay), thời gian làm dự kiến, sức tải, năng lượng dùng và giữ để về, lý do dừng dự kiến. **Xuất phát** → `confirm_cost` (dù không tốn tài nguyên, xác nhận vì rồng bị khóa nhiều giờ) → `UI_expedition_start`.
 
 ## 4. Theo dõi và kết thúc
 | Trạng thái | Chip đoàn | Panel đoàn |
 |---|---|---|
-| Đang đi | ⛵ + ETA | Đường, vị trí, **Thu hồi** |
+| Đang đi | 🕊 + ETA | Đường, vị trí, **Thu hồi** |
 | Đang làm | ⛏ + "{hàng}/{tải}" | Tiến độ, lý do sẽ dừng, **Thu hồi** |
 | Gặp chuyện | ⚠ | Mô tả sự kiện, kết quả do server tính |
 | Đang về | ↩ + ETA | Hàng đang chở |

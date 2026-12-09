@@ -1,0 +1,51 @@
+# Local integration bridge (candidate)
+
+SessionBarrier is an engine-independent main-thread state machine in Dravio.Core.
+It does not replace FakeServer, CommandBus or Bootstrap. The demo stays explicitly fake.
+No new Unity package, API activation or production client.
+
+- Read/ready before new mutations or retries. One unresolved command per active UID.
+- Save immutable endpoint/request_id/config/expected_revision/payload BEFORE dispatch.
+- Transport epoch is supplied separately after verified binding/explicit takeover.
+- Unknown transport result invalidates local generation. No automatic new ID.
+- Validated terminal receipt requires a fresh coherent read before pending deletion.
+- Callback fencing by UID/generation/epoch and attempt, revision non-regression.
+- Storage failures fail closed; IPendingCommandStore is a boundary, not a secure implementation.
+- No client-side asset grant or receipt arithmetic. No provider, HTTP codec, raw response validator,
+  actual encrypted Android/iOS store, Unity adapter, background lifecycle wiring or IL2CPP evidence.
+- Adapter must verify response identity, serialize all operations on main thread, discard stale
+  read callbacks before applying read model, use strict generated contract codec and explicit
+  takeover. No pending is erased by switching UID or signing out. This local tutorial-only allowlist
+  does not authorize general building.collect outside TUT009; backend remains authoritative.
+
+Run: dotnet run --project Client/Integration/SessionBarrier.Tests/SessionBarrier.Tests.csproj
+
+The in-memory test store is only a test double. Production must use platform secure storage,
+never PlayerPrefs or raw JSON. No Unity runtime compilation is claimed by .NET CI.
+
+## Slice wire + HTTP candidate
+
+`SliceWire` uses System.Text.Json and the existing generated local-only schema, rejects duplicate decoded keys, invalid UTF-8/strings, unsafe/nonintegral numbers, unknown fields, invalid enums and unapproved endpoints. `ReadCheckpoint` checks UID/epoch/config, revisions, absolute wallet, roster counts, tutorial prefix, entity uniqueness, removal overlap and cumulative snapshot schema; returns a new immutable state only after success. `LocalSliceHttp` permits only exact IPv4 loopback, no redirects/proxy/cookies, bounded request/response and deadlines; transport failures are not terminal receipts. Pending payload is validated before start and reconstructed with current transport epoch only. Caller still owns verified auth, generation/attempt fences, secure storage and atomic main-thread application. .NET 8 fixture lives outside Unity Assets intentionally; no STJ package/AOT integration or actual Unity runtime proof. Tests use a real ephemeral TCP HTTP listener, not the backend fixture (cross-language backend E2E still needed). Run `dotnet run --project Client/Integration/SliceWire.Tests/SliceWire.Tests.csproj`.
+
+## Cross-language tutorial E2E candidate
+
+`TutorialE2E` exercises the actual tested backend commit `0248e89c962e054d8454487ab996561ae792c191` (PR #112) without merging/editing it. CI makes a separate pinned checkout, builds .NET 8, archives that commit into a disposable temp directory and adds only an integration hook to its runner copy. No hosted project or grants. Node provisions a synthetic account; C# performs both password logins itself and verifies UID via local Auth /user. Synthetic credentials passed privately over stdin, not JWTs. C# verifies all eleven steps, exact receipts, absolute snapshot/delta, unknown feed acknowledgement followed by explicit takeover, reconstructed barrier and exact retry; old session must be denied. Node reconciles actual ledger, one farm/dragon, one committed feed. The unknown acknowledgement is deliberately discarded after server commit, not a real network fault or device restart. Test store is in-memory; Unity, secure storage, provider/production acceptance remain blocked. CI reruns of prior head failed before job logs were retrievable (GitHub BlobNotFound); no code failure diagnosed. Do not assert this new test passed until logs exist. Backend baseline remains 165 pgTAP + Node HTTP tutorial verified. No backend schema or pinned catalog edits.
+
+## Encrypted pending envelope (local .NET candidate)
+
+`EncryptedPendingStore` implements `IPendingCommandStore` using AES-256-GCM, fresh 96-bit random nonce, 128-bit tag, versioned bounded binary framing, and verified canonical UID as associated data. Exact raw payload, request ID, endpoint, config and expected revision are encrypted; no JWT/session epoch. Revalidates the existing schema on load/save; transient key/plaintext buffers are cleared. The caller must supply `IAccountPendingKey` (existing account-bound key, no silent replacement) and `IAtomicPendingBlobStore` (durable atomic create-if-absent, compare-delete, genuine absence only). No actual platform key vault or durable filesystem implementation is provided, and AEAD does not prevent rollback of an entire previously valid ciphertext by a compromised storage layer. Test doubles exercise tampering, cross-UID substitution even with identical key, truncation, lost key, duplicate create, wrong receipt deletion, exact retry after new binding, storage failure and fresh nonce. They do not prove process/device persistence. No PlayerPrefs or plaintext fallback. Outside Unity Assets pending STJ/AES-GCM IL2CPP and secure storage integration. New CI required; prior jobs failed without logs; local environment lacks dotnet/Docker. No production or spec changes.
+
+## Shared wire conformance and CI blocker (2026-12-09)
+
+Independent local Node 22.16.0 verification used the exact PR #112 mutation decoder blob `dd0a0a5d734cafe02b4a6e2cb79ea850e803910f` and existing mutation test blob `cb175a744e4ad5e4a8566c1c0489698271da7074`: 4/4 original test groups passed. New `Conformance/wire-oracle.mjs` passed 32 raw vectors, 6 request vectors and 4096 seeded BigInt exact-integer oracle cases (19 accepted, 4077 rejected). Run `node Client/Integration/Conformance/wire-oracle.mjs /path/to/verified-backend-checkout`; the script verifies source Git blob SHA before import. C# tests now consume the same 38 vectors; adjust maximum parser container depth to 65 with explicit value depth <=64, and require whole-string anchored regex match (JS UUID final-LF rejected). .NET changes are not yet verified. No SDK or Docker in current sandbox; SDK download DNS unavailable. GitHub latest ten main runs and client runs fail in 2–4s, with null steps and missing log blobs; no confirmed cause, no additional blind reruns. Backend 0248e89 evidence remains valid; no merge or deployment. Do not treat this Node oracle as C# or Unity evidence.
+
+## Run C# directly against the foreground Editor bridge (#167)
+
+This is a .NET 8 integration harness, not Unity runtime. No new UI, production provider or package. With #167 checked out separately and its disposable bridge running (`bash Backend/vs1/run-local.sh --serve`), run from the #114 checkout, replacing the input path with the private descriptor printed by that runner:
+
+```sh
+dotnet build Client/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
+dotnet Client/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll --editor-bridge < /path/to/editor-connection.json
+```
+
+Use a fresh disposable account each time. This command consumes all eleven tutorial steps and changes the fixture state; it is not an account-reset tool. Stop/restart the disposable runner to reset. Only local Auth and exact IPv4 loopback game HTTP; synthetic email addresses, public Auth key only, no redirects/proxies/cookies, bounded input and response, redacted errors. C# logs in through password grant, resolves UID through /user, then uses existing game bootstrap and explicit takeover. No raw JWTs passed to the harness; no refresh or platform secure token storage. In Editor mode initial wallet baseline is read from revision-zero snapshot, not independently queried from DB; the automated pinned E2E still reconciles the ledger separately. The descriptor is sensitive test credentials, never copy into Assets or send in chat. Do not run against hosted or real user accounts. New C# code and tests authored but not built or executed here (no .NET SDK or Docker); do not merge until real test results. No Unity/device or production acceptance.

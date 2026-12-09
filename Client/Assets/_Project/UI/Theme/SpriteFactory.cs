@@ -25,6 +25,59 @@ namespace Dravio.UI.Theme
 
         public static Sprite CircleRing(float strokeDp) => Build("ring", 64f, strokeDp);
 
+        // Temporary original line icons. Approved skin assets always take precedence.
+        // Coordinates are on a 24-unit square, with Y down; textures are cached per icon.
+        public static Sprite HudIcon(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            string key = "hud:" + id;
+            if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
+            float[][] paths;
+            switch (id)
+            {
+                case "quest": paths = new[] { new float[] {7,3,17,3,19,6,19,21,5,21,5,6,7,3}, new float[] {9,8,15,8}, new float[] {9,12,15,12}, new float[] {9,16,13,16} }; break;
+                case "mail": paths = new[] { new float[] {3,6,21,6,21,18,3,18,3,6}, new float[] {3,6,12,13,21,6} }; break;
+                case "bag": paths = new[] { new float[] {4,8,20,8,21,21,3,21,4,8}, new float[] {8,8,8,5,10,3,14,3,16,5,16,8}, new float[] {8,13,16,13,16,17,8,17,8,13} }; break;
+                case "codex": paths = new[] { new float[] {12,6,8,3,3,4,3,19,8,18,12,21,16,18,21,19,21,4,16,3,12,6,12,21}, new float[] {6,8,9,9}, new float[] {15,9,18,8} }; break;
+                case "settings": paths = new[] { new float[] {10,2,14,2,15,5,18,6,21,5,23,9,20,11,20,13,23,15,21,19,18,18,15,19,14,22,10,22,9,19,6,18,3,19,1,15,4,13,4,11,1,9,3,5,6,6,9,5,10,2}, new float[] {12,8,15,9,16,12,15,15,12,16,9,15,8,12,9,9,12,8} }; break;
+                case "build": paths = new[] { new float[] {3,6,9,2,14,4,13,8,21,16,17,20,9,12,5,13,3,6}, new float[] {9,12,13,8} }; break;
+                case "pve": paths = new[] { new float[] {4,3,9,5,20,16,17,19,6,8,4,3}, new float[] {3,17,7,21}, new float[] {5,19,3,21}, new float[] {20,3,15,5,12,8}, new float[] {11,15,7,19}, new float[] {17,21,21,17}, new float[] {19,19,21,21} }; break;
+                case "dragons": paths = new[] { new float[] {4,20,6,15,4,11,9,13,7,4,13,8,17,6,16,10,21,12,21,16,15,17,13,20,4,20}, new float[] {13,12,14,12}, new float[] {17,15,21,15} }; break;
+                case "todo": paths = new[] { new float[] {7,4,17,4,20,7,20,21,4,21,4,7,7,4}, new float[] {8,3,16,3,16,7,8,7,8,3}, new float[] {7,13,10,16,16,10} }; break;
+                default: return null;
+            }
+            const int size = 96;
+            const float halfStroke = 0.9f;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear,
+                name = "dravio_" + key,
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                var p = new Vector2((x + 0.5f) * 24f / size, 24f - (y + 0.5f) * 24f / size);
+                float dist = float.MaxValue;
+                foreach (var path in paths)
+                for (int i = 0; i + 3 < path.Length; i += 2)
+                {
+                    var a = new Vector2(path[i], path[i + 1]);
+                    var delta = new Vector2(path[i + 2], path[i + 3]) - a;
+                    float t = Mathf.Clamp01(Vector2.Dot(p - a, delta) / Mathf.Max(delta.sqrMagnitude, 0.0001f));
+                    dist = Mathf.Min(dist, (p - a - t * delta).magnitude);
+                }
+                float alpha = Mathf.Clamp01((halfStroke - dist) * size / 24f + 0.5f);
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255));
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            var result = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), ReferencePpu);
+            result.name = tex.name;
+            Cache[key] = result;
+            return result;
+        }
+
         static Sprite Build(string kind, float radiusDp, float strokeDp)
         {
             radiusDp = Mathf.Clamp(radiusDp, 1f, 64f);
