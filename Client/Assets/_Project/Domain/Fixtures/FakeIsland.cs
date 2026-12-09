@@ -111,6 +111,10 @@ namespace Dravio.Domain.Fixtures
                 satiety: 100, energy: 100, health: 100, now));
             s.Dragons.Add(Dragon("DRG_A6", "DRG_010", "Rồng Hoàng Hôn", "Dusk Dragon", "Legendary", 20, AgeStage.Adult, "dark",
                 satiety: 7, energy: 30, health: 90, now, secondary: new[] { "fire" }));
+            // Khu bảo tồn (ROSTER_V1): một rồng nghỉ, sinh học đóng băng; Rồng Sét là đại diện.
+            s.Preserved.Add(Dragon("DRG_P1", "DRG_005", "Rồng Cổ Thụ", "Ancient Oak Dragon", "Common", 7, AgeStage.Juvenile, "wood",
+                satiety: 70, energy: 80, health: 100, now));
+            s.Account.RepresentativeDragonId = "DRG_A4";
             // Kỹ năng: bẩm sinh ở ô 1; vài rồng có thêm kỹ năng học từ cuộn.
             var innate = new Dictionary<string, string>
             {

@@ -105,6 +105,8 @@ namespace Dravio.Domain.ViewModels
         public DragonBadge Badge;
         public string BadgeText;
         public string TaskText;
+        /// <summary>Chip "Bảo tồn" trên thẻ rồng ở Khu bảo tồn (S30 §9); null với rồng hoạt động.</summary>
+        public string PreservedText;
     }
 
     public sealed class BioRowVM
@@ -137,6 +139,12 @@ namespace Dravio.Domain.ViewModels
         public List<StatVM> Combat;
         public string TaskText;
         public ActionVM Feed;
+        /// <summary>Hồ sơ chỉ đọc của rồng bảo tồn: không cho ăn, không tab chỉnh sửa (ROSTER_V1 §2).</summary>
+        public bool Preserved;
+        public string PreservedNoteText;
+        /// <summary>dragon.roster_move: Chuyển vào Khu bảo tồn / Đưa ra đảo. NeedsSwap = đàn đầy, mở bảng chọn rồng đổi chỗ.</summary>
+        public ActionVM RosterMove;
+        public bool NeedsSwap;
     }
 
     public sealed class DragonListVM
@@ -145,6 +153,16 @@ namespace Dravio.Domain.ViewModels
         public readonly List<DragonCardVM> Cards = new List<DragonCardVM>();
         public ActionVM FeedAll;
         public string EmptyText;
+        /// <summary>Tab S30: all · active · preserved (Yêu thích chưa có dữ liệu P1).</summary>
+        public string Filter;
+        public readonly List<(string Id, string Label)> Tabs = new List<(string, string)>();
+    }
+
+    /// <summary>Bảng chọn rồng hoạt động để đổi chỗ khi đàn đầy (atomic swap, ROSTER_V1 §2).</summary>
+    public sealed class RosterSwapVM
+    {
+        public string TitleText, BodyText;
+        public readonly List<(DragonCardVM Card, ActionVM Pick)> Options = new List<(DragonCardVM, ActionVM)>();
     }
 
     /// <summary>Một dòng giá (H02 §5 CostLineVM): cần / có / sau; thiếu thì đỏ + ✕ (C-16).</summary>

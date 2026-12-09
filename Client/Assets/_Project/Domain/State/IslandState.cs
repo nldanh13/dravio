@@ -42,6 +42,8 @@ namespace Dravio.Domain.State
         public string LinkedProvider, LinkedEmail;
         /// <summary>region_profile (chỉ đọc; đổi qua hỗ trợ).</summary>
         public string Region = "vn";
+        /// <summary>Rồng đại diện (game.dragons.is_representative, H02 §3): luôn ở đàn hoạt động; null = chưa chọn.</summary>
+        public string RepresentativeDragonId;
     }
 
     public sealed class JobState
@@ -164,6 +166,8 @@ namespace Dravio.Domain.State
         public readonly List<ElementStat> ElementStats = new List<ElementStat>();
         public readonly string[][] GearPresets = { new string[3], new string[3], new string[3] };
         public int ActivePreset;
+        /// <summary>last_roster_move_at (ROSTER_V1 §4, giây unix); 0 = chưa chuyển. Chờ 300 s mỗi rồng.</summary>
+        public long LastRosterMoveAt;
     }
 
     /// <summary>
@@ -256,7 +260,9 @@ namespace Dravio.Domain.State
         public int IncubatingCount => Jobs.FindAll(j => j.Kind == JobKind.Incubate).Count;
         public int FreeNests => Math.Max(0, HatchSlots - IncubatingCount);
         /// <summary>Rồng trong khu bảo tồn (preserved): tính vào sở hữu, không vào hoạt động.</summary>
-        public int PreservedCount;
+        /// <summary>Rồng ở Khu bảo tồn (roster_mode = preserved): sinh học đóng băng, không vào cảnh 3D.</summary>
+        public readonly List<DragonState> Preserved = new List<DragonState>();
+        public int PreservedCount => Preserved.Count;
         public int OwnedCount => Dragons.Count + PreservedCount;
         /// <summary>Loài đã từng sở hữu (Codex) cho chip "Mới trong Codex" khi nở.</summary>
         public readonly HashSet<string> CodexSpecies = new HashSet<string>(StringComparer.Ordinal);
@@ -290,7 +296,13 @@ namespace Dravio.Domain.State
 
         public long Balance(string id) => Balances.TryGetValue(id, out var v) ? v : 0;
 
+        /// <summary>Rồng đang hoạt động (trên đảo). Rồng bảo tồn chỉ đọc qua <see cref="AnyDragon"/>.</summary>
         public DragonState Dragon(string id) => Dragons.Find(d => d.Id == id);
+
+        /// <summary>Rồng sở hữu, hoạt động hoặc bảo tồn (hồ sơ chỉ đọc).</summary>
+        public DragonState AnyDragon(string id) => Dragon(id) ?? Preserved.Find(d => d.Id == id);
+
+        public bool IsPreserved(string id) => Preserved.Exists(d => d.Id == id);
 
         public BuildingState Building(string id) => Buildings.Find(b => b.Id == id);
 
