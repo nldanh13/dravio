@@ -422,6 +422,9 @@ namespace Dravio.UI.Navigation
         public void ShowBoot(Action onDone)
         {
             if (_boot != null) return;
+            // S01 xử lý lỗi mạng ngay trên màn; S11 chỉ dành cho phiên đã vào game.
+            if (_system != null && _system.Kind == SystemKind.OfflineFull) HideSystem();
+            _offlineSince = -1;
             _boot = BootScreen.Create(_layers[(int)Layer.System], _ctx, () =>
             {
                 _boot = null;
@@ -523,8 +526,12 @@ namespace Dravio.UI.Navigation
             }
             else
             {
-                if (_offlineSince < 0) _offlineSince = _ctx.Now;
-                if (_system == null && SystemPresenter.ShouldShowOffline(false, _offlineSince, _ctx.Now)) ShowSystem(SystemKind.OfflineFull);
+                if (Booting) _offlineSince = -1;
+                else
+                {
+                    if (_offlineSince < 0) _offlineSince = _ctx.Now;
+                    if (_system == null && SystemPresenter.ShouldShowOffline(false, _offlineSince, _ctx.Now)) ShowSystem(SystemKind.OfflineFull);
+                }
             }
             _lastSeenTimer += 1f;
             if (_lastSeenTimer >= 30f)
@@ -583,8 +590,8 @@ namespace Dravio.UI.Navigation
 
         public void Toast(string text, ToastKind kind)
         {
-            // Có màn hệ thống thì toast nổi lên L5 để vẫn đọc được (vd. "chưa có đường dẫn cửa hàng").
-            var go = ToastView.Create(_layers[(int)(_system != null ? Layer.System : Layer.Dialog)], text, kind);
+            // Toast trên L5 phải nổi trên cả màn boot (vd. sao chép mã người chơi) và màn hệ thống.
+            var go = ToastView.Create(_layers[(int)(_system != null || Booting ? Layer.System : Layer.Dialog)], text, kind);
             var evicted = _toasts.Add(go);
             if (evicted != null)
             {
@@ -659,7 +666,7 @@ namespace Dravio.UI.Navigation
         public void RebuildAll()
         {
             var links = new List<DeepLink>(_stack.Items);
-            DeepLink panel = OpenPanelLink;
+            var panel = _panel != null ? _panel.RebuildLink : null;
             CloseAllScreens();
             ClosePanel();
             while (_dialogs.Current != null) CloseDialog();

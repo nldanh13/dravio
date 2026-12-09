@@ -11,6 +11,8 @@ namespace Dravio.UI.Navigation
     {
         protected GameContext Ctx { get; private set; }
         public DeepLink Link { get; private set; }
+        /// <summary>Đích cục bộ khi dựng lại UI; view có thể giữ tab đã chọn mà không đổi ngăn xếp.</summary>
+        public virtual DeepLink RebuildLink => Link;
 
         public void Init(GameContext ctx, DeepLink link)
         {

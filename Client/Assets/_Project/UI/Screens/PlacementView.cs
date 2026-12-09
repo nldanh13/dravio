@@ -24,6 +24,7 @@ namespace Dravio.UI.Screens
         string _type;
         int _x, _y, _rotation;
         int _footprint;
+        bool _ownsPlacement;
 
         Text _name, _cost, _time, _hint, _reason;
         RectTransform _reasonChip;
@@ -60,6 +61,7 @@ namespace Dravio.UI.Screens
             }
             cam.MoveTo(new Vector3(_x + _footprint / 2f, 0, _y + _footprint / 2f), Mathf.Min(cam.Distance, IslandCamera.MidDistance));
             cam.PointerOverride = OnPointer;
+            _ownsPlacement = true;
             _world.SetGridEmphasis(true);
 
             BuildInfoCard();
@@ -67,8 +69,12 @@ namespace Dravio.UI.Screens
             BuildReasonChip();
         }
 
-        void OnDestroy()
+        // ClosePanel vô hiệu hóa ngay, còn Destroy chạy cuối frame. Dọn ngay để panel mới
+        // dựng trong cùng frame không bị callback của panel cũ xóa mất điều khiển camera.
+        void OnDisable()
         {
+            if (!_ownsPlacement) return;
+            _ownsPlacement = false;
             if (_world == null) return;
             if (_world.Camera != null) _world.Camera.PointerOverride = null;
             _world.HideGhost();

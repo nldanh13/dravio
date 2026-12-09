@@ -138,6 +138,7 @@ namespace Dravio.UI.Screens
             _bar.Set(_step == BootStep.Done ? 1f : vm.Progress01);
             _tipText.text = vm.TipText;
             _status.text = vm.StatusText ?? "";
+            _retry.SetLabel(Loc.Get("ui.btn.retry"));
             _retry.gameObject.SetActive(vm.ShowRetry);
             _version.text = vm.VersionText;
         }
