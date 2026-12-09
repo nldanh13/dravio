@@ -1,12 +1,14 @@
 // Local integration harness only. NOT BattleInput, battle.resolve, approved
 // engine, replay or reward evidence. PVE_001 synthetic neutral-only duel:
-// deliberately excludes actual elemental basic attacks, enemy passive,
-// age/gear/skills/statuses/crit and all gameplay admission.
+// basic default excludes actual elemental attacks, enemy passive, skills,
+// age/gear/statuses/crit and admission. Explicit skill fixture adds only
+// SKL_004 and SKL_002 without changing the default diagnostic.
 // Reuses merged movement, targeting, health and base damage primitives.
 import { stepStraightMovement } from './straight-movement.mjs';
-import { chooseOpponent,chebyshevMilli } from './target-selection.mjs';
-import { initialHealth,advanceHealth,absorbResolvedDamage } from './health-effects.mjs';
+import { chooseOpponent,chooseAlly,chebyshevMilli } from './target-selection.mjs';
+import { initialHealth,advanceHealth,absorbResolvedDamage,applyHealthSkill } from './health-effects.mjs';
 import { baseDamage,durationTicks } from './combat-math.mjs';
+import { initialCastClock,stepCastClock } from './cast-clock.mjs';
 const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
 const need=(ok,label)=>{if(!ok)throw new TypeError('Invalid basic duel fixture: '+label);};
 function freeze(x){if(x&&typeof x==='object'){for(const v of Object.values(x))freeze(v);Object.freeze(x);}return x;}
@@ -36,9 +38,31 @@ export function compileBasicDuelRules(m,load,movement,target,health){
  function stats(row){return Object.fromEntries(['hp','atk','def','speed'].map(k=>{need(int(row.base_stats[k],1,100000),'base stats');return [k+'_milli',row.base_stats[k]*1000];}));}
  return freeze({max_ticks:1800,field,player:{stats:stats(d),attack:timing(a)},enemy:{stats:stats(e),attack:timing(e.basic_attack)},movement,target,health});
 }
+// Explicit skill fixture: no learned/equipped state is inferred for actual
+// users or enemies. Enemy skill level is not pinned; tests choose it.
+export function compileSkillDuelRules(m,load,basic,clock){
+ need(m.profile==='release_candidate'&&m.production_ready===false&&m.deployment_allowed===false,'profile');
+ const d=load('dragons').data.find(x=>x.id==='DRG_001'),e=load('enemies').data.find(x=>x.id==='ENM_001');
+ const skills=load('skills').data,specs=load('skill_effect_specs').data;
+ const heal=skills.find(x=>x.id==='SKL_004'),passive=skills.find(x=>x.id==='SKL_002');
+ const hs=specs.find(x=>x.id==='SKL_004'),ps=specs.find(x=>x.id==='SKL_002');
+ need(d?.innate_skill_id===heal?.id&&e?.skill_ids?.length===1&&e.skill_ids[0]===passive?.id,'fixture skill references');
+ need(heal?.feature==='P1'&&passive?.feature==='P1'&&m.feature_flags.P1===true&&heal.kind==='active'&&heal.effect==='heal_max_hp_pct'&&heal.target==='lowest_hp_ally'&&heal.range_tiles===5&&heal.activation_guard==='target_hp_fraction<=0.8'&&heal.max_targets===1&&heal.element_component===false&&hs?.target_selection===heal.target&&hs.activation_guard===heal.activation_guard,'heal rule');
+ need(passive.kind==='passive'&&passive.effect==='defense_pct'&&passive.target==='self'&&passive.activation_guard==='always'&&passive.duration_seconds===0&&ps?.unit==='percent'&&ps.stack_rule==='sum_then_global_cap'&&ps.secondary_effect===null&&passive.values_by_level.length===5&&passive.values_by_level.every((x,i)=>int(x,0,100)&&x===ps.level_values[i]),'passive rule');
+ need(clock.max_ticks===basic.max_ticks&&clock.active.some(x=>x.id===heal.id)&&basic.health.effects.some(x=>x.id===heal.id&&x.kind==='heal'),'module alignment');
+ return freeze({...basic,clock,fixture_skills:{heal_id:heal.id,heal_range_milli:milli(heal.range_tiles),passive_id:passive.id,defense_pct:[...passive.values_by_level]}});
+}
 // Fixture overrides are intentionally separate from any public API. All
 // stats are synthetic base components, no actual character progression.
 export function simulateBasicDuel(r,fixture={}){
+ return simulateDuel(r,fixture,null);
+}
+export function simulateSkillDuel(r,fixture){
+ need(r.fixture_skills&&fixture&&int(fixture.heal_level,1,5)&&int(fixture.passive_level,1,5),'explicit fixture skill levels');
+ const {heal_level,passive_level,...base}=fixture;
+ return simulateDuel(r,base,{...r.fixture_skills,heal_level,passive_level});
+}
+function simulateDuel(r,fixture,skills){
  need(fixture&&Object.keys(fixture).every(k=>['player_stats','enemy_stats','stationary','reverse_input'].includes(k)),'fixture fields');
  need(fixture.stationary===undefined||typeof fixture.stationary==='boolean','stationary');
  need(fixture.reverse_input===undefined||typeof fixture.reverse_input==='boolean','reverse input');
@@ -54,16 +78,41 @@ export function simulateBasicDuel(r,fixture={}){
  // of input array order. No external hooks or random state.
  const actors=(fixture.reverse_input?[e,p]:[p,e]).sort((a,b)=>a.side==='player'?-1:b.side==='player'?1:0);
  const events=[];let ticks=0,outcome='loss',reason='timeout';
+ let clock=skills?initialCastClock(r.clock,[{id:skills.heal_id,level:skills.heal_level}]):null;
  const emit=(kind,tick,a,extra={})=>{events.push({kind,tick,entity_id:a.entity_id,...extra});};
  const find=id=>actors.find(a=>a.entity_id===id);
  const view=()=>actors.map(a=>({entity_id:a.entity_id,side:a.side,position:a.position,x_milli:a.x_milli,y_milli:a.y_milli,
   max_hp_milli:a.health.max_hp_milli,hp_milli:a.health.hp_milli,atk_milli:a.atk_milli,target_id:a.target_id}));
+ if(skills){
+  const before=e.def_milli,pct=skills.defense_pct[skills.passive_level-1];
+  // Single positive passive only; round half up to milli (fixture choice).
+  // Never infer a generic passive stacking/cap formula from this case.
+  e.def_milli=Number((BigInt(before)*BigInt(100+pct)+50n)/100n);
+  emit('passive',0,e,{skill_id:skills.passive_id,level:skills.passive_level,base_def_milli:before,def_milli:e.def_milli});
+ }
+ const healGuard=()=>p.health.hp_milli>0&&BigInt(p.health.hp_milli)*5n<=BigInt(p.health.max_hp_milli)*4n&&chooseAlly(r.target,r.field,view(),p.entity_id,'lowest_hp_ally',skills.heal_range_milli).entity_id===p.entity_id;
  for(let t=0;t<r.max_ticks;t++){
   ticks=t+1;
   for(const a of actors)a.health=advanceHealth(r.health,a.health,t);
-  // Target and action phases. No skills, RNG, status or other branches.
+  // Active skill has priority only when the basic execution has ended.
+  // Since the sole ally is self, movement cannot invalidate its range.
+  // Player-first commit and no earlier phase HP effects mean the guard
+  // observed here is identical at actual player commit in this fixture.
+  let pendingHeal=false;
+  if(skills){
+   const guard=healGuard(),atCommit=clock.cast?.commit_tick===t;
+   const step=stepCastClock(r.clock,clock,{tick:t,alive:p.health.hp_milli>0,hard_cc:false,
+    valid_start_ids:guard&&!p.cast&&t>=p.ready_tick?[skills.heal_id]:[],commit_valid:atCommit?guard:null});
+   need(step.kind==='advanced','skill clock');
+   clock=step.state;
+   for(const ev of step.events){
+    if(ev.kind==='effect_intent'){pendingHeal=true;continue;}
+    emit('skill_'+ev.kind,t,p,{...ev,kind:'skill_'+ev.kind,target_id:p.entity_id});
+   }
+  }
+  // Target and basic action phases; no RNG or elemental statuses.
   for(const a of actors){
-   if(!a.health.hp_milli||a.cast)continue;
+   if(!a.health.hp_milli||a.cast||(a===p&&clock?.cast))continue;
    const selected=chooseOpponent(r.target,r.field,view(),a.entity_id,'nearest');
    a.target_id=selected.entity_id;
    const b=find(a.target_id);
@@ -78,26 +127,32 @@ export function simulateBasicDuel(r,fixture={}){
   const mv=stepStraightMovement(r.movement,'PVE_001',t,actors.map(a=>({
    entity_id:a.entity_id,side:a.side,position:a.position,x_milli:a.x_milli,y_milli:a.y_milli,
    alive:a.health.hp_milli>0,speed_milli:a.speed_milli,move_remainder:a.move_remainder,
-   may_move:!fixture.stationary&&!a.cast&&t>=a.ready_tick,range_milli:a.attack.range_milli,target_id:a.target_id
+   may_move:!fixture.stationary&&!a.cast&&!(a===p&&clock?.cast)&&t>=a.ready_tick,range_milli:a.attack.range_milli,target_id:a.target_id
   })));
   for(const x of mv.actors){const a=find(x.entity_id);a.x_milli=x.x_milli;a.y_milli=x.y_milli;a.move_remainder=x.move_remainder;}
   for(const x of mv.events)if(x.kind==='moved')events.push({...x});
   // Local candidate: resolve commit sequentially; if earlier hit defeats
   // later actor, cancel its pending attack. Recheck locked target range.
   for(const a of actors){
+   if(a===p&&pendingHeal){
+    need(!a.cast&&healGuard(),'commit guard changed');
+    const heal=applyHealthSkill(r.health,a.health,t,skills.heal_id,skills.heal_level);
+    need(heal.kind==='heal','heal effect');a.health=heal.state;
+    emit('heal',t,a,{skill_id:skills.heal_id,level:skills.heal_level,target_id:a.entity_id,amount_milli:heal.applied_milli,target_hp_milli:a.health.hp_milli});
+   }
    if(!a.health.hp_milli||a.cast?.commit_tick!==t)continue;
    const b=find(a.cast.target_id);a.cast=null;
    if(!b?.health.hp_milli||chebyshevMilli(a,b)>a.attack.range_milli){emit('skip',t,a,{target_id:b?.entity_id??null});continue;}
    const damage=baseDamage(a.atk_milli,b.def_milli,a.attack.coefficient_milli)*1000;
    const hit=absorbResolvedDamage(r.health,b.health,t,damage);b.health=hit.state;
    emit('hit',t,a,{target_id:b.entity_id,damage_milli:damage,hp_lost_milli:hit.hp_lost_milli,target_hp_milli:b.health.hp_milli});
-   if(hit.defeated){b.cast=null;emit('defeat',t,b);}
+   if(hit.defeated){b.cast=null;emit('defeat',t,b);if(b===p&&clock?.cast)emit('skill_cancel_dead',t,b,{skill_id:clock.cast.id});}
   }
   if(!e.health.hp_milli){outcome='win';reason='objective_complete';break;}
   if(!p.health.hp_milli){reason='team_defeated';break;}
  }
  // Diagnostic event list only, not a compressed wire replay. At most two
  // movement events, two starts, two hits and two defeats per tick.
- need(events.length<=8*r.max_ticks,'diagnostic bound');
- return freeze({kind:'basic_duel_fixture_only',ticks,outcome,reason,final:view(),events});
+ need(events.length<=10*r.max_ticks,'diagnostic bound');
+ return freeze({kind:skills?'skill_duel_fixture_only':'basic_duel_fixture_only',ticks,outcome,reason,final:view(),events});
 }
