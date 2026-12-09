@@ -338,6 +338,51 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Rebuild_preserves_building_id_selected_tab_and_dragon_id()
+        {
+            _root.Open("building?id=B_FARM");
+            yield return null;
+            UxId.Find(_root.transform, "bld.tabs.up").GetComponent<UiButton>().SimulateClick();
+            Loc.SetLang(Lang.En);
+            yield return null;
+            Assert.AreEqual("building", _root.OpenPanelId);
+            Assert.AreEqual("B_FARM", _root.OpenPanelLink.Arg("id"));
+            Assert.AreEqual("up", _root.OpenPanelLink.Arg("tab"));
+            Assert.IsTrue(Exists("bld.title"));
+
+            _root.Open("dragon_panel?id=DRG_A2");
+            yield return null;
+            _root.RebuildAll();
+            yield return null;
+            Assert.AreEqual("dragon_panel", _root.OpenPanelId);
+            Assert.AreEqual("DRG_A2", _root.OpenPanelLink.Arg("id"));
+            Assert.IsTrue(Exists("dpanel.bio"));
+        }
+
+        [UnityTest]
+        public IEnumerator Rebuild_placement_retains_type_and_camera_input()
+        {
+            _ctx.State.Buildings.RemoveAll(b => b.TypeId == "BLD_005");
+            _root.Open("placement?type=BLD_005");
+            yield return null;
+            Assert.IsNotNull(_root.World.Camera.PointerOverride);
+
+            _root.RebuildAll();
+            yield return null; // panel cũ đã Destroy: không được xóa callback của panel mới.
+            Assert.AreEqual("placement", _root.OpenPanelId);
+            Assert.AreEqual("BLD_005", _root.OpenPanelLink.Arg("type"));
+            Assert.IsNotNull(_root.World.Camera.PointerOverride);
+            Assert.IsTrue(_root.World.GhostTop.HasValue);
+            Assert.IsFalse(Exists("island.main.todo"));
+            Assert.AreEqual(0, _ctx.State.Buildings.FindAll(b => b.TypeId == "BLD_005").Count);
+
+            _root.ClosePanel();
+            Assert.IsNull(_root.World.Camera.PointerOverride);
+            Assert.IsFalse(_root.World.GhostTop.HasValue);
+            Assert.IsTrue(Exists("island.main.todo"));
+        }
+
+        [UnityTest]
         public IEnumerator Pve_map_prep_fight_and_result()
         {
             _root.Open("pve");
