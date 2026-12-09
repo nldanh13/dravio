@@ -1055,5 +1055,23 @@ namespace Dravio.Tests
             yield return new WaitForSecondsRealtime(0.2f);
             Assert.IsNull(_ctx.State.Jobs.Find(j => j.Id == "JOB_1"));
         }
+
+        [UnityTest]
+        public IEnumerator Prep_shows_reaction_link_and_hint_for_team_pair()
+        {
+            var s = _ctx.State;
+            s.Dragon("DRG_A4").Health = 90; // Lôi
+            for (int i = 0; i < s.Pve.LastLineup.Length; i++) s.Pve.LastLineup[i] = null;
+            s.Pve.LastLineup[0] = "DRG_A4";
+            s.Pve.LastLineup[1] = "DRG_A3"; // Thủy
+            _root.Open("pve_prep?stage=PVE_004");
+            yield return null;
+            Assert.IsTrue(Exists("prep.reaction.0"), "thẻ gợi ý Điện giật");
+            Assert.IsTrue(Exists("prep.reaction_link.0"), "dải nối hai ô");
+            Assert.IsFalse(Exists("prep.reaction.1"));
+            Assert.IsTrue(Exists("prep.reaction_unsupported"), "máy chủ giả chưa áp phản ứng: phải ghi rõ");
+            Assert.AreEqual(Vector3.one, UxId.Find(_root.transform, "prep.reaction_link.0").transform.localScale,
+                "đội mở sẵn khi vào màn: không chạy hiệu ứng");
+        }
 }
 }

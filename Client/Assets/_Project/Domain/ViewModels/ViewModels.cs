@@ -639,6 +639,25 @@ namespace Dravio.Domain.ViewModels
         public int Match;
     }
 
+    /// <summary>
+    /// Một gợi ý phản ứng nguyên tố trong đội (EMOTIONAL_REWARD_V1 §3, GAME_FEEL_SPECS §5): luôn là "có thể",
+    /// không bảo đảm kích hoạt, không dự báo thắng.
+    /// </summary>
+    public sealed class ReactionHintVM
+    {
+        public string ReactionId;
+        /// <summary>Ô gây trạng thái và ô kích hoạt (0–4), để nối dải sáng.</summary>
+        public int FromSlot, ToSlot;
+        public string FromElementId, ToElementId;
+        /// <summary>"Đóng băng (Thủy → Băng)".</summary>
+        public string TitleText;
+        /// <summary>"Đóng băng kẻ địch 1 giây".</summary>
+        public string EffectText;
+        /// <summary>"Thủy gây Ướt, rồi Băng đánh trúng".</summary>
+        public string ConditionText;
+        public string TagText;
+    }
+
     public sealed class PrepScreenVM
     {
         public string StageId;
@@ -652,6 +671,15 @@ namespace Dravio.Domain.ViewModels
         public string FewerText;
         public ActionVM AutoFill;
         public ActionVM Fight;
+        /// <summary>Tối đa 2 gợi ý; rỗng khi đội chưa có cặp nào.</summary>
+        public readonly List<ReactionHintVM> Reactions = new List<ReactionHintVM>();
+        public string ReactionsHeader;
+        /// <summary>"+n phản ứng khác" khi đội có hơn 2; null nếu không.</summary>
+        public string MoreReactionsText;
+        /// <summary>Câu điều kiện chung: không bảo đảm kích hoạt.</summary>
+        public string ReactionsNote;
+        /// <summary>Engine chưa áp phản ứng thật: ghi rõ, không hiện như hiệu ứng đã chạy. Null khi đã hỗ trợ.</summary>
+        public string ReactionsUnsupportedText;
     }
 
     /// <summary>Kết quả trận (S43): hộp L4.</summary>

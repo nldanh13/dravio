@@ -248,8 +248,93 @@ namespace Dravio.Domain.Presenters
                 if (a != s.Pve.LastLineup[i]) same = false;
             }
             bool hasLast = Array.Exists(s.Pve.LastLineup, x => x != null);
+            Reactions(vm, lang, rules);
             if (!same && hasLast) vm.AutoFill = new ActionVM { UxId = "prep.auto_fill", LabelText = Loc.Get("ui.prep.auto_fill", lang) };
             return vm;
+        }
+
+        public const int ReactionHintMax = 2;
+
+        /// <summary>
+        /// Gợi ý phản ứng cho đội đang xếp (S41, EMOTIONAL_REWARD_V1 §3). Chỉ tính rồng hợp lệ trong ô; nguồn nguyên tố là
+        /// đòn đánh thường (basic_attacks.element_component = true, mang nguyên tố chính của rồng), không suy từ gen ẩn
+        /// hay kỹ năng chưa trang bị. Mỗi phản ứng hiện một lần, theo thứ tự REA, tối đa 2.
+        /// </summary>
+        public static void Reactions(PrepScreenVM vm, Lang lang, P1Rules rules)
+        {
+            var cat = rules.Pve;
+            int found = 0;
+            foreach (var r in cat.Reactions)
+            {
+                int from = -1, to = -1;
+                for (int i = 0; i < PveCatalog.TeamMax && from < 0; i++)
+                {
+                    var a = vm.Slots[i];
+                    if (a == null || a.ReasonText != null || a.ElementId != r.Applier) continue;
+                    for (int j = 0; j < PveCatalog.TeamMax; j++)
+                    {
+                        var b = vm.Slots[j];
+                        if (j == i || b == null || b.ReasonText != null || b.ElementId != r.Trigger) continue;
+                        from = i;
+                        to = j;
+                        break;
+                    }
+                }
+                if (from < 0) continue;
+                found++;
+                if (vm.Reactions.Count >= ReactionHintMax) continue;
+                vm.Reactions.Add(new ReactionHintVM
+                {
+                    ReactionId = r.Id,
+                    FromSlot = from,
+                    ToSlot = to,
+                    FromElementId = r.Applier,
+                    ToElementId = r.Trigger,
+                    TitleText = Loc.Get("ui.battle.reaction." + r.Id, lang),
+                    EffectText = ReactionEffect(r, lang),
+                    ConditionText = Loc.Format("ui.prep.reaction.condition", lang,
+                        ("a", Loc.Get("element." + r.Applier, lang)),
+                        ("status", Loc.Get("status." + r.TargetStatus, lang)),
+                        ("b", Loc.Get("element." + r.Trigger, lang))),
+                    TagText = Loc.Get("ui.prep.reaction.maybe", lang),
+                });
+            }
+            if (found == 0) return;
+            vm.ReactionsHeader = Loc.Get("ui.battle.combo_possible", lang);
+            vm.ReactionsNote = Loc.Get("ui.battle.combo_condition", lang);
+            if (found > vm.Reactions.Count)
+                vm.MoreReactionsText = Loc.Format("ui.prep.reaction.more", lang, ("n", (found - vm.Reactions.Count).ToString()));
+            if (!cat.ReactionsSupported) vm.ReactionsUnsupportedText = Loc.Get("ui.battle.combo_unsupported", lang);
+        }
+
+        static string Decimal(float v, Lang lang)
+        {
+            string s = v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            return lang == Lang.Vi ? s.Replace('.', ',') : s;
+        }
+
+        public static string ReactionEffect(ReactionDef r, Lang lang)
+        {
+            string status = Loc.Get("status." + r.TargetStatus, lang);
+            string text;
+            switch (r.Effect)
+            {
+                case "freeze":
+                    text = Loc.Format("ui.prep.reaction.effect.freeze", lang, ("s", Decimal(r.Value, lang)));
+                    break;
+                case "spread_burn":
+                    text = Loc.Format("ui.prep.reaction.effect.spread", lang, ("status", status), ("n", Decimal(r.Value, lang)));
+                    break;
+                case "extend_status":
+                    text = Loc.Format("ui.prep.reaction.effect.extend", lang, ("status", status), ("s", Decimal(r.Value, lang)));
+                    break;
+                default:
+                    text = Loc.Format("ui.prep.reaction.effect.multiplier", lang, ("v", Decimal(r.Value, lang)));
+                    break;
+            }
+            // Đóng băng đã tự nói trạng thái bị dùng hết; các phản ứng khác ghi thêm khi gỡ trạng thái.
+            if (r.Consume && r.Effect != "freeze") text += Loc.Format("ui.prep.reaction.consume", lang, ("status", status));
+            return text;
         }
 
         public static string Payload(string stageId, string[] lineup, string tactics, P1Rules rules)
