@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
+using Dravio.Domain.Presenters;
 using UnityEngine;
 
 namespace Dravio.UI.Navigation
@@ -67,7 +68,12 @@ namespace Dravio.UI.Navigation
             _ctx.State.Pending.Remove(pendingKey);
             _ctx.State.NotifyChanged();
             if (!receipt.Accepted)
-                _ctx.Root.Toast(Loc.Get("error." + receipt.ErrorCode), ToastKind.Error);
+            {
+                // H06 §1: SESSION_REPLACED/MAINTENANCE mở màn hệ thống L5 thay cho toast.
+                var sys = SystemPresenter.FromError(receipt.ErrorCode);
+                if (sys != null) _ctx.Root.ShowSystem(sys.Value);
+                else _ctx.Root.Toast(Loc.Get("error." + receipt.ErrorCode), ToastKind.Error);
+            }
             onDone?.Invoke(receipt);
         }
     }

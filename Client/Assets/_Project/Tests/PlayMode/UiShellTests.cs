@@ -513,5 +513,39 @@ namespace Dravio.Tests
             yield return null;
             Assert.IsFalse(Exists("gtree.expand"), "đã tải hết đời trước");
         }
+
+        [UnityTest]
+        public IEnumerator System_overlay_blocks_back_and_retries()
+        {
+            _root.Open("system?kind=maintenance&end=1800000000");
+            yield return null;
+            Assert.AreEqual(Dravio.Domain.Presenters.SystemKind.Maintenance, _root.SystemShown);
+            Assert.IsTrue(Exists("sys.title"));
+            _root.Back();
+            Assert.IsNull(_root.CurrentDialog, "L5: Back không làm gì, không hỏi thoát");
+            Assert.IsNotNull(_root.SystemShown);
+            UxId.Find(_root.transform, "sys.primary").GetComponent<UiButton>().SimulateClick();
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.IsNull(_root.SystemShown);
+
+            _ctx.State.Online = false;
+            _root.ShowSystem(Dravio.Domain.Presenters.SystemKind.OfflineFull);
+            _ctx.State.Online = true;
+            yield return new WaitForSecondsRealtime(1.2f);
+            Assert.IsNull(_root.SystemShown, "mạng về thì màn mất kết nối tự đóng");
+        }
+
+        [UnityTest]
+        public IEnumerator Welcome_back_after_5h_harvests_all()
+        {
+            Assert.IsTrue(_root.ShowWelcomeBack(_ctx.Now - 5 * 3600));
+            yield return null;
+            Assert.AreEqual("welcome_back", _root.CurrentDialog.Id);
+            Assert.IsTrue(Exists("wb.line[1]"));
+            UxId.Find(_root.transform, "welcome_back.primary").GetComponent<UiButton>().SimulateClick();
+            Assert.IsNull(_root.CurrentDialog);
+            Assert.IsTrue(_ctx.State.Pending.Contains("harvest_all"));
+            Assert.IsFalse(_root.ShowWelcomeBack(_ctx.Now - 3600), "vắng 1 giờ không hiện");
+        }
 }
 }
