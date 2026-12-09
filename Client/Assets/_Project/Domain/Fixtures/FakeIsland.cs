@@ -40,13 +40,14 @@ namespace Dravio.Domain.Fixtures
 
             // Công trình P1: cấp và vị trí giả; sản lượng, sức chứa lấy từ catalog (BuildingCatalog.P1).
             var cat = BuildingCatalog.P1;
-            s.Buildings.Add(Building(cat, "B_HQ", BuildingCatalog.Hq, 4, 0.50f, 0.60f, now, 0));
-            s.Buildings.Add(Building(cat, "B_FARM", "BLD_004", 5, 0.22f, 0.28f, now, 12 * 3600));
-            s.Buildings.Add(Building(cat, "B_LUMBER", "BLD_005", 4, 0.22f, 0.75f, now, 2 * 3600));
-            s.Buildings.Add(Building(cat, "B_QUARRY", "BLD_006", 3, 0.78f, 0.75f, now, 5 * 3600));
-            s.Buildings.Add(Building(cat, "B_GOLD", "BLD_007", 4, 0.78f, 0.28f, now, 6 * 3600));
-            s.Buildings.Add(Building(cat, "B_STORE", BuildingCatalog.Warehouse, 3, 0.50f, 0.18f, now, 0));
-            s.Buildings.Add(Building(cat, "B_NEST", "BLD_003", 2, 0.50f, 0.90f, now, 0));
+            // Vùng đã mở 32 × 32 ở giữa đảo 64 × 64 (ô 16–47); Nhà chính 5 × 5 ở tâm.
+            s.Buildings.Add(Building(cat, "B_HQ", BuildingCatalog.Hq, 4, 30, 30, now, 0));
+            s.Buildings.Add(Building(cat, "B_FARM", "BLD_004", 5, 21, 23, now, 12 * 3600));
+            s.Buildings.Add(Building(cat, "B_LUMBER", "BLD_005", 4, 21, 38, now, 2 * 3600));
+            s.Buildings.Add(Building(cat, "B_QUARRY", "BLD_006", 3, 38, 38, now, 5 * 3600));
+            s.Buildings.Add(Building(cat, "B_GOLD", "BLD_007", 4, 38, 23, now, 6 * 3600));
+            s.Buildings.Add(Building(cat, "B_STORE", BuildingCatalog.Warehouse, 3, 31, 22, now, 0));
+            s.Buildings.Add(Building(cat, "B_NEST", "BLD_003", 2, 31, 39, now, 0));
 
             s.Jobs.Add(new JobState
             {
@@ -77,7 +78,7 @@ namespace Dravio.Domain.Fixtures
             return s;
         }
 
-        static BuildingState Building(BuildingCatalog cat, string id, string type, int level, float x, float y, long now,
+        static BuildingState Building(BuildingCatalog cat, string id, string type, int level, int x, int y, long now,
             long producedSeconds)
         {
             var def = cat.Get(type).Level(level);

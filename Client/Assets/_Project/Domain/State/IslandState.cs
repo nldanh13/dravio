@@ -89,8 +89,8 @@ namespace Dravio.Domain.State
         public int Level;
         /// <summary>Bậc đã xong trong cấp kế (0 khi chưa nâng bậc nào).</summary>
         public int Step;
-        /// <summary>Ô lưới trên đảo giữ chỗ (0–1 theo chiều ngang/dọc của đảo).</summary>
-        public float X, Y;
+        /// <summary>Ô góc dưới trái trên lưới đảo (S:buildings.x, y); công trình chiếm footprint × footprint ô.</summary>
+        public int X, Y;
         public long RatePerHourMilli;
         public long BufferCap;
         public long LastSettledAt;

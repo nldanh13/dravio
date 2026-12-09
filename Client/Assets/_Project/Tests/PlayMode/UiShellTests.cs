@@ -146,5 +146,20 @@ namespace Dravio.Tests
             _root.Open("dragon_list");
             Assert.IsNull(_root.OpenPanelId, "mở màn L3 thì đóng panel công trình");
         }
+
+        [UnityTest]
+        public IEnumerator Island_camera_matches_ux10_and_picks_buildings()
+        {
+            var cam = Object.FindAnyObjectByType<Dravio.UI.World.IslandCamera>();
+            Assert.IsNotNull(cam, "camera đảo 2.5D");
+            Assert.AreEqual(20f, cam.Cam.fieldOfView, 0.01f);
+            Assert.AreEqual(50f, cam.transform.eulerAngles.x, 0.5f, "nghiêng 50° so với mặt đất");
+            Assert.AreEqual(45f, cam.transform.eulerAngles.y, 0.5f, "lưới thoi xoay 45°");
+            yield return null;
+            var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
+            var hq = world.TopOf("B_HQ").Value;
+            var screen = cam.Cam.WorldToScreenPoint(hq + Vector3.down * 1.5f);
+            Assert.AreEqual("B_HQ", world.Pick(screen));
+        }
     }
 }

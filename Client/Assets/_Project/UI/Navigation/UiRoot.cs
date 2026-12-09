@@ -5,6 +5,7 @@ using Dravio.Core.Navigation;
 using Dravio.Core.Text;
 using Dravio.UI.Kit;
 using Dravio.UI.Screens;
+using Dravio.UI.World;
 using Dravio.UI.Theme;
 using UnityEngine;
 using UnityEngine.UI;
@@ -47,7 +48,8 @@ namespace Dravio.UI.Navigation
         GameContext _ctx;
         IslandHud _hud;
         IslandScene _scene;
-        RectTransform _island;
+        RectTransform _sceneOverlay;
+        IslandWorld _world;
         ViewBase _panel;
         DialogView _dialogView;
         NetworkBanner _banner;
@@ -92,6 +94,7 @@ namespace Dravio.UI.Navigation
 
         void OnDestroy()
         {
+            if (_world != null) Destroy(_world.gameObject);
             if (_ctx != null) _ctx.State.Changed -= OnStateChanged;
             Loc.Changed -= OnLangChanged;
         }
@@ -105,15 +108,38 @@ namespace Dravio.UI.Navigation
                 Ui.Stretch(layer);
                 _layers[i] = layer;
             }
-            _island = SceneBackdrop.Build(_layers[(int)Layer.Scene], ClosePanel);
+            _sceneOverlay = SceneBackdrop.Build(_layers[(int)Layer.Scene]);
             _banner = NetworkBanner.Create(_layers[(int)Layer.System]);
         }
 
         void BuildScene()
         {
-            _scene = _island.gameObject.AddComponent<IslandScene>();
-            _scene.Attach(_island);
+            _world = IslandWorld.Create();
+            _world.Camera.Tapped += OnSceneTap;
+            _scene = _sceneOverlay.gameObject.AddComponent<IslandScene>();
+            _scene.Attach(_world);
             _scene.Init(_ctx, DeepLink.Parse("island"));
+        }
+
+        /// <summary>
+        /// Chạm cảnh (UX10 §2, H03 §1): chạm công trình mở panel (không gọi mạng); chạm nền ở mức toàn đảo thì zoom
+        /// vào vùng đó; chạm nền ở mức vừa/gần thì đóng panel L2 (H01 §1).
+        /// </summary>
+        void OnSceneTap(Vector2 screen)
+        {
+            if (_stack.Count > 0 || _dialogs.Current != null) return;
+            string id = _world.Pick(screen);
+            if (id != null)
+            {
+                Open("building?id=" + id);
+                return;
+            }
+            if (_world.Camera.Overview && _world.Camera.Ground(screen, out var p))
+            {
+                _world.Camera.MoveTo(p, IslandCamera.MidDistance);
+                return;
+            }
+            ClosePanel();
         }
 
         void BuildHud()
@@ -192,6 +218,7 @@ namespace Dravio.UI.Navigation
             _panel = (ViewBase)host.gameObject.AddComponent(type);
             _panel.Init(_ctx, link);
             if (_scene != null) _scene.Refresh(); // viền chọn công trình đang mở
+            if (link.ScreenId == "building" && _world != null) _world.Focus(link.Arg("id"));
         }
 
         public void ClosePanel()
