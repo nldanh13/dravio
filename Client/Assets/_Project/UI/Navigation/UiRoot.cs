@@ -575,7 +575,7 @@ namespace Dravio.UI.Navigation
         public void RebuildAll()
         {
             var links = new List<DeepLink>(_stack.Items);
-            string panel = OpenPanelId;
+            var panel = _panel != null ? _panel.RebuildLink : null;
             CloseAllScreens();
             ClosePanel();
             while (_dialogs.Current != null) CloseDialog();
