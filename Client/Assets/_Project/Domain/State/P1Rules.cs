@@ -45,6 +45,8 @@ namespace Dravio.Domain.State
         public SkillCatalog Skills = SkillCatalog.P1;
         /// <summary>Trang bị P1 và luật cường hóa.</summary>
         public GearCatalog Gear = GearCatalog.P1;
+        /// <summary>Công thức chế tạo P1.</summary>
+        public CraftCatalog Craft = CraftCatalog.P1;
         /// <summary>ROSTER_V1 ownership_cap_by_hq (progression_rules.dragon_roster_policy), chỉ số = cấp Nhà chính.</summary>
         public int[] OwnedCapByHq = { 12, 12, 12, 24, 24, 50, 50, 50, 80, 80, 120, 120, 120, 180, 180, 250, 250, 250, 400, 400, 550, 550, 550, 750, 750, 1000 };
 

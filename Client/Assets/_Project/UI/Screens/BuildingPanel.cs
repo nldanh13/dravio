@@ -206,6 +206,14 @@ namespace Dravio.UI.Screens
                 var a = vm.Collect;
                 collect.Clicked += () => ActionBinder.Run(Ctx, a);
             }
+            if (vm.Craft != null)
+            {
+                var craft = Ui.Button(right, ButtonKind.Secondary, vm.Craft.LabelText, vm.Craft.UxId);
+                Ui.FitWidth(craft, 160);
+                Ui.Place((RectTransform)craft.transform, Ui.TopRight, Vector2.zero, ((RectTransform)craft.transform).sizeDelta);
+                var a = vm.Craft;
+                craft.Clicked += () => ActionBinder.Run(Ctx, a);
+            }
             AddPrimary(right, vm.Primary);
         }
 

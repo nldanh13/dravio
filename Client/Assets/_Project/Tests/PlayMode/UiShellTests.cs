@@ -431,5 +431,21 @@ namespace Dravio.Tests
             yield return new WaitForSecondsRealtime(0.2f);
             Assert.IsNull(_ctx.State.GearById("G_2").DragonId);
         }
+
+        [UnityTest]
+        public IEnumerator Craft_confirm_spends_after_receipt()
+        {
+            _root.Open("craft?recipe=REC_002");
+            yield return null;
+            Assert.IsTrue(Exists("craft.row"));
+            Assert.IsTrue(Exists("craft.output.sub"));
+            UxId.Find(_root.transform, "craft.confirm").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            int gear = _ctx.State.Gear.Count;
+            UxId.Find(_root.transform, "craft_confirm.primary").GetComponent<UiButton>().SimulateClick();
+            Assert.AreEqual(gear, _ctx.State.Gear.Count, "chưa có biên nhận thì chưa có món mới");
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(gear + 1, _ctx.State.Gear.Count);
+        }
 }
 }

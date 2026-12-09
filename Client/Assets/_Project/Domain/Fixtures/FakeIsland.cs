@@ -130,7 +130,7 @@ namespace Dravio.Domain.Fixtures
                 q.Weekly[ev] = v;
             q.Claimed["WKL_01@" + q.WeekId] = now - 86400;
 
-            foreach (var (item, n) in new[] { ("ITM_001", 3L), ("ITM_002", 5L), ("ITM_003", 2L), ("ITM_006", 4L), ("ITM_010", 12L),
+            foreach (var (item, n) in new[] { ("ITM_001", 3L), ("ITM_002", 5L), ("ITM_003", 2L), ("ITM_006", 4L), ("ITM_010", 12L), ("ITM_011", 3L), ("ITM_012", 1L),
                          ("ITM_087", 2L), ("ITM_088", 1500L), ("ITM_071", 1L), ("ITM_072", 2L), ("ITM_030", 1L) })
                 s.Inventory[item] = n;
             // Đã xem: sách kỹ năng, tăng tốc 5 phút, quặng; còn lại có chấm "Mới".
