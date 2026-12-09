@@ -1,4 +1,6 @@
 using System.Text;
+using System.Collections.Generic;
+using Dravio.Core.Navigation;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.ViewModels;
@@ -25,6 +27,9 @@ namespace Dravio.UI.Screens
         string _id;
         string _tab = "info";
         string _structure;
+
+        public override DeepLink RebuildLink => new DeepLink(Link.ScreenId,
+            new Dictionary<string, string> { { "id", _id }, { "tab", _tab } });
 
         // Phần tử đổi mỗi giây, gắn lại mà không dựng lại cây node.
         Text _bufferText, _jobText;
