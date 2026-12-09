@@ -22,3 +22,7 @@ Run: dotnet run --project Client/Integration/SessionBarrier.Tests/SessionBarrier
 
 The in-memory test store is only a test double. Production must use platform secure storage,
 never PlayerPrefs or raw JSON. No Unity runtime compilation is claimed by .NET CI.
+
+## Slice wire + HTTP candidate
+
+`SliceWire` uses System.Text.Json and the existing generated local-only schema, rejects duplicate decoded keys, invalid UTF-8/strings, unsafe/nonintegral numbers, unknown fields, invalid enums and unapproved endpoints. `ReadCheckpoint` checks UID/epoch/config, revisions, absolute wallet, roster counts, tutorial prefix, entity uniqueness, removal overlap and cumulative snapshot schema; returns a new immutable state only after success. `LocalSliceHttp` permits only exact IPv4 loopback, no redirects/proxy/cookies, bounded request/response and deadlines; transport failures are not terminal receipts. Pending payload is validated before start and reconstructed with current transport epoch only. Caller still owns verified auth, generation/attempt fences, secure storage and atomic main-thread application. .NET 8 fixture lives outside Unity Assets intentionally; no STJ package/AOT integration or actual Unity runtime proof. Tests use a real ephemeral TCP HTTP listener, not the backend fixture (cross-language backend E2E still needed). Run `dotnet run --project Client/Integration/SliceWire.Tests/SliceWire.Tests.csproj`.
