@@ -310,9 +310,10 @@ namespace Dravio.UI.Navigation
                 Id = "exit_confirm",
                 Title = Loc.Get("ui.exit.title"),
                 Body = Loc.Get("ui.exit.body"),
-                PrimaryLabel = Loc.Get("ui.btn.quit"),
-                SecondaryLabel = Loc.Get("ui.btn.cancel"),
-                OnPrimary = Application.Quit,
+                // S63: Ở lại là nút chính (64), Thoát là nút phụ (48).
+                PrimaryLabel = Loc.Get("ui.btn.stay"),
+                SecondaryLabel = Loc.Get("ui.btn.quit"),
+                OnSecondary = Application.Quit,
             });
         }
 

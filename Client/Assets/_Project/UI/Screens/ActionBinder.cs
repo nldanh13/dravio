@@ -30,9 +30,8 @@ namespace Dravio.UI.Screens
             ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey ?? a.Endpoint, r =>
             {
                 if (!r.Accepted) return;
-                if (r.QuestRewards != null)
-                    ctx.Root.Toast(Loc.Format("ui.toast.quest_claimed",
-                        ("rewards", QuestPresenter.RewardSummary(r.QuestRewards, Loc.Current, ctx.Rules.Quests))), ToastKind.Success);
+                if (r.QuestRewards != null && r.QuestRewards.Length > 0)
+                    ctx.Root.ShowDialog(RewardPopup.Spec(RewardPresenter.Popup(ctx.State, r.QuestRewards, Loc.Current, ctx.Rules.Quests)));
                 if (r.SkillLearned != null)
                     ctx.Root.Toast(Loc.Format("ui.toast.skill_learned", ("skill", ctx.Rules.Skills.Get(r.SkillLearned)?.Name.Get(Loc.Current) ?? r.SkillLearned)),
                         ToastKind.Success);

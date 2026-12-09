@@ -19,6 +19,7 @@ namespace Dravio.UI.Screens
         public string PrimaryLabel;
         public string SecondaryLabel;
         public Action OnPrimary;
+        public Action OnSecondary;
         public bool Closable = true;
         /// <summary>Hộp neo dưới thanh tài nguyên thay vì giữa màn (resource_ledger).</summary>
         public bool AnchorTopRight;
@@ -91,7 +92,11 @@ namespace Dravio.UI.Screens
                 {
                     var b = Ui.Button(row, ButtonKind.Secondary, spec.SecondaryLabel, spec.Id + ".secondary");
                     Ui.FitWidth(b, 96);
-                    b.Clicked += root.CloseDialog;
+                    b.Clicked += () =>
+                    {
+                        root.CloseDialog();
+                        spec.OnSecondary?.Invoke();
+                    };
                 }
                 if (spec.PrimaryLabel != null)
                 {

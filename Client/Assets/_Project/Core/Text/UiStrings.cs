@@ -472,6 +472,9 @@ namespace Dravio.Core.Text
             add("ui.skills.fx.attack_speed_pct", "+{v}% tốc đánh", "+{v}% attack speed");
             add("ui.toast.skill_learned", "Đã học {skill}", "Learned {skill}");
             add("ui.toast.skill_up", "{skill} lên cấp {n}", "{skill} reached Lv {n}");
+            add("ui.btn.stay", "Ở lại", "Stay");
+            add("ui.reward.title", "Phần thưởng", "Rewards");
+            add("ui.reward.new", "Mới", "New");
             add("ui.sys.offline_title", "Mất kết nối mạng", "Connection Lost");
             add("ui.sys.offline_body", "Dravio cần kết nối internet. Đang thử kết nối lại với máy chủ...", "Dravio requires an internet connection. Reconnecting to server...");
             add("ui.sys.session_replaced_title", "Phiên đăng nhập đã thay đổi", "Session Replaced");
@@ -738,7 +741,7 @@ namespace Dravio.Core.Text
             add("ui.task.production", "Làm ở {building} · còn {t}", "Working at {building} · {t} left");
 
             add("ui.exit.title", "Thoát Dravio?", "Quit Dravio?");
-            add("ui.exit.body", "Tiến trình đã lưu trên máy chủ.", "Your progress is saved on the server.");
+            add("ui.exit.body", "Việc đang chạy vẫn tiếp tục.", "Running jobs keep going.");
 
             add("ui.toast.not_built", "Màn {screen} chưa có trong bản khung UI", "{screen} isn't in this UI skeleton yet");
             add("ui.toast.fed", "{name} đã no", "{name} is full");

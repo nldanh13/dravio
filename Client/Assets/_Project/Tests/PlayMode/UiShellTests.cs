@@ -228,6 +228,10 @@ namespace Dravio.Tests
             UxId.Find(_root.transform, "quest.row.claim").GetComponent<UiButton>().SimulateClick();
             yield return new WaitForSecondsRealtime(0.2f);
             Assert.AreEqual(gold + 100, _ctx.State.Balance("gold"), "QST_003: +100 vàng qua biên nhận");
+            Assert.AreEqual("reward_popup", _root.CurrentDialog.Id, "S62: nhận thưởng mở hộp phần thưởng");
+            Assert.IsTrue(Exists("reward.grid[1]"));
+            UxId.Find(_root.transform, "reward_popup.primary").GetComponent<UiButton>().SimulateClick();
+            Assert.IsNull(_root.CurrentDialog);
 
             UxId.Find(_root.transform, "quest.tab.daily").GetComponent<UiButton>().SimulateClick();
             yield return null;
@@ -546,6 +550,18 @@ namespace Dravio.Tests
             Assert.IsNull(_root.CurrentDialog);
             Assert.IsTrue(_ctx.State.Pending.Contains("harvest_all"));
             Assert.IsFalse(_root.ShowWelcomeBack(_ctx.Now - 3600), "vắng 1 giờ không hiện");
+        }
+
+        [UnityTest]
+        public IEnumerator Back_on_island_asks_exit_with_stay_primary()
+        {
+            _root.Back();
+            yield return null;
+            Assert.AreEqual("exit_confirm", _root.CurrentDialog.Id);
+            var stay = UxId.Find(_root.transform, "exit_confirm.primary").GetComponent<UiButton>();
+            Assert.AreEqual(Loc.Get("ui.btn.stay"), stay.Label.text);
+            stay.SimulateClick();
+            Assert.IsNull(_root.CurrentDialog);
         }
 }
 }
