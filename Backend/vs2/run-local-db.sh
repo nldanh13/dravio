@@ -39,3 +39,7 @@ supabase test db --help >/dev/null
 supabase test db
 supabase db lint --help >/dev/null
 supabase db lint --local --level warning --fail-on warning
+# Run actual concurrent psql clients only after the private-schema pgTAP/lint suite.
+command -v node >/dev/null || { echo 'Node 22 required for race tests' >&2; exit 1; }
+command -v psql >/dev/null || { echo 'psql required for race tests' >&2; exit 1; }
+DRAVIO_VS2_DISPOSABLE="$work" node "$source_dir/tests/battle-race-local.mjs"
