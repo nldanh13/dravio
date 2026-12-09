@@ -57,7 +57,7 @@ public sealed class ReadCheckpoint
         if(status is not ("ready" or "syncing" or "delta"))throw Invalid();
         long epoch=r.GetProperty("session_epoch").GetInt64(),config=r.GetProperty("config_version").GetInt64(),revision=r.GetProperty("revision").GetInt64();
         if(epoch!=expectedEpoch||(expectedConfig.HasValue&&config!=expectedConfig.Value))throw Invalid();
-        if(prior!=null&&(prior.Uid!=uid||prior.Epoch!=epoch||revision<prior.Revision))throw Invalid();
+        if(prior!=null&&(prior.Uid!=uid||prior.Epoch!=epoch||prior.Config!=config||revision<prior.Revision))throw Invalid();
         var server=SliceCodec.Time(r.GetProperty("server_time"));
         if(status is "ready" or "syncing")
         {

@@ -36,6 +36,8 @@ var snap=new{revision=0,as_of=at,tutorial_completed=Array.Empty<string>(),hq_lev
 var ready=Bytes(new{status="ready",server_time=server,session_epoch=1,config_version=1,revision=0,snapshot=snap});
 var checkpoint=ReadCheckpoint.Accept(codec,"a",boot,ready,1);
 Check(checkpoint.Ready&&checkpoint.Revision==0,"bootstrap");
+var changedConfig=JsonNode.Parse(ready)!;changedConfig["config_version"]=2;
+Reject(()=>ReadCheckpoint.Accept(codec,"a",boot,Raw(changedConfig.ToJsonString()),1,prior:checkpoint));
 var bad=JsonNode.Parse(ready)!;bad["snapshot"]!["wallet"]![0]!["reserved"]=101;
 Reject(()=>ReadCheckpoint.Accept(codec,"a",boot,Raw(bad.ToJsonString()),1));
 bad=JsonNode.Parse(ready)!;bad["snapshot"]!["owned_count"]=1;
