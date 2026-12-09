@@ -17,5 +17,7 @@ namespace Dravio.UI.Navigation
         public string Uid;
 
         public long Now => Clock.NowSeconds;
+        /// <summary>Đầu phiên (giây unix), đặt ở lần HUD đầu tiên; thẻ nhắc liên kết không hiện trong 60 giây đầu.</summary>
+        public long SessionStart = -1;
     }
 }

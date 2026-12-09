@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
@@ -32,6 +33,39 @@ namespace Dravio.UI.Screens
             BuildSide(root);
             BuildBuilders(root);
             BuildMain(root);
+            BuildReminder(root);
+        }
+
+        RectTransform _reminder;
+
+        /// <summary>link_reminder (S59 §4): thẻ 320 × 120 không chặn, góc trái giữa; Liên kết · Để sau 7 ngày.</summary>
+        void BuildReminder(RectTransform root)
+        {
+            var card = Ui.Panel(root, "LinkReminder", Tokens.RadiusL);
+            _reminder = card.rectTransform;
+            Ui.Place(_reminder, Ui.MiddleLeft, new Vector2(Tokens.HudMargin, 0), new Vector2(320, 120));
+            UxId.Tag(card.gameObject, "link_reminder");
+            var body = Ui.Text(_reminder, "Body", Loc.Get("ui.remind.body"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
+            Ui.Stretch(body.rectTransform, 12, 12, 10, 64);
+            var later = Ui.Button(_reminder, ButtonKind.Flat, Loc.Get("ui.remind.later"), "link_reminder.later");
+            Ui.Place((RectTransform)later.transform, Ui.BottomLeft, new Vector2(8, 8), new Vector2(148, Tokens.TouchMin));
+            later.Clicked += () =>
+            {
+                var v = SettingsStore.Current.Clone();
+                v.LinkReminderSnoozeUntil = Ctx.Now + AccountPresenter.ReminderSnoozeSeconds;
+                SettingsStore.Set(v);
+                Refresh();
+            };
+            var link = Ui.Button(_reminder, ButtonKind.Primary, Loc.Get("ui.remind.link"), "link_reminder.link");
+            Ui.Place((RectTransform)link.transform, Ui.BottomRight, new Vector2(-8, 8), new Vector2(148, Tokens.TouchMin));
+            link.Clicked += () =>
+            {
+                var v = SettingsStore.Current.Clone();
+                v.LinkReminderDay = QuestProgress.Day(Ctx.Now);
+                SettingsStore.Set(v);
+                Ctx.Root.Open("account_view");
+            };
+            card.gameObject.SetActive(false);
         }
 
         void BuildAvatar(RectTransform root)
@@ -190,6 +224,11 @@ namespace Dravio.UI.Screens
             foreach (var b in _vm.Side) ApplyButton(b);
             foreach (var b in _vm.Main) ApplyButton(b);
             for (int i = 0; i < _builders.Count && i < _vm.Builders.Count; i++) _builders[i].Bind(_vm.Builders[i]);
+
+            if (Ctx.SessionStart < 0) Ctx.SessionStart = Ctx.Now;
+            var set = SettingsStore.Current;
+            _reminder.gameObject.SetActive(AccountPresenter.ShowReminder(Ctx.State, Ctx.Now, Ctx.SessionStart, Ctx.Root.CurrentDialog != null,
+                set.LinkReminderDay, set.LinkReminderSnoozeUntil));
         }
 
         void ApplyButton(HudButtonVM vm)

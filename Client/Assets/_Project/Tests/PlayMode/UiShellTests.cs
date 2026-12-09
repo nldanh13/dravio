@@ -481,5 +481,20 @@ namespace Dravio.Tests
             Assert.IsTrue(Exists("leader.title.owned"));
             Assert.IsTrue(Exists("leader.title.ready"));
         }
+
+        [UnityTest]
+        public IEnumerator Account_link_with_provider_after_receipt()
+        {
+            _root.Open("account_view");
+            yield return null;
+            Assert.IsTrue(Exists("acc.status"));
+            UxId.Find(_root.transform, "acc.link").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            UxId.Find(_root.transform, "link.provider.google").GetComponent<UiButton>().SimulateClick();
+            Assert.IsNull(_ctx.State.Account.LinkedProvider, "chưa có biên nhận thì chưa liên kết");
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual("google", _ctx.State.Account.LinkedProvider);
+            Assert.IsFalse(Exists("acc.link"));
+        }
 }
 }

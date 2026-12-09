@@ -40,6 +40,7 @@ namespace Dravio.UI.Navigation
             { "craft", typeof(CraftScreen) },
             { "story", typeof(StoryScreen) },
             { "leader_profile", typeof(LeaderProfileScreen) },
+            { "account_view", typeof(AccountScreen) },
             { "codex", typeof(CodexScreen) },
         };
 

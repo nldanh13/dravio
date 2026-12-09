@@ -1035,4 +1035,15 @@ namespace Dravio.Domain.ViewModels
         public readonly List<TitleCellVM> Titles = new List<TitleCellVM>();
         public string HistoryEmptyText;
     }
+
+    public sealed class AccountVM
+    {
+        public bool Guest;
+        public string StatusText;
+        public string Uid, UidText;
+        public string RegionText, NoteText;
+        /// <summary>Khách: mở bước chọn nhà cung cấp; null khi đã liên kết.</summary>
+        public ActionVM Link;
+        public readonly List<ActionVM> ProviderOptions = new List<ActionVM>();
+    }
 }
