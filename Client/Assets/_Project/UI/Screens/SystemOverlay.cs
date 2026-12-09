@@ -51,6 +51,8 @@ namespace Dravio.UI.Screens
             UxId.Tag(ring.gameObject, "sys.icon");
             o._icon = Ui.Text(ring.rectTransform, "Glyph", "", Tokens.TypeDisplay, Tokens.TextPrimary, TextAnchor.MiddleCenter);
             Ui.Stretch(o._icon.rectTransform);
+            // Minh họa 120 dp từ skin (đã duyệt) thay vòng + ký hiệu tạm.
+            if (Skin.Apply(ring, "illus.sys." + SystemPresenter.Id(kind))) o._icon.gameObject.SetActive(false);
 
             o._title = Ui.Text(col, "Title", "", Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
             UxId.Tag(o._title.gameObject, "sys.title");

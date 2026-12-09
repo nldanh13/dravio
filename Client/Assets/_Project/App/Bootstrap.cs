@@ -47,6 +47,7 @@ namespace Dravio.App
                 new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
             SettingsStore.ApplyStartup(); // cài đặt cục bộ (S55) trước khi dựng UI
+            Dravio.UI.Theme.Skin.Init(); // skin đã chọn (hình tạm nếu chưa có art duyệt)
 
             var services = new GameObject("Services");
             Object.DontDestroyOnLoad(services);

@@ -472,6 +472,9 @@ namespace Dravio.Core.Text
             add("ui.skills.fx.attack_speed_pct", "+{v}% tốc đánh", "+{v}% attack speed");
             add("ui.toast.skill_learned", "Đã học {skill}", "Learned {skill}");
             add("ui.toast.skill_up", "{skill} lên cấp {n}", "{skill} reached Lv {n}");
+            add("ui.dev.skin", "Skin: {id}", "Skin: {id}");
+            add("ui.dev.slots", "Slot", "Slots");
+            add("ui.dev.skin_loaded", "Skin {id} · {n} ảnh chưa duyệt, dùng hình tạm", "Skin {id} · {n} unapproved images, using placeholders");
             add("ui.sys.takeover_required_title", "Tài khoản đang mở ở máy khác", "Account open on another device");
             add("ui.sys.takeover_required_body", "Tiếp tục ở máy này thì phiên trên máy kia sẽ dừng. Công việc và trận đang chờ không bị mất.", "Continuing here ends the session on the other device. Running jobs and pending battles are kept.");
             add("ui.sys.btn.takeover", "Tiếp tục trên máy này", "Continue on this device");

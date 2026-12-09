@@ -17,6 +17,7 @@ namespace Dravio.UI.Kit
             _bg.type = Image.Type.Sliced;
             _bg.color = Tokens.DangerBg;
             _bg.raycastTarget = false;
+            Skin.Apply(_bg, "frame.badge");
             _text = Ui.Text(transform, "Count", "", Tokens.TypeCaption, Color.white, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(_text.rectTransform);
             Set(0, false);
@@ -50,9 +51,11 @@ namespace Dravio.UI.Kit
 
         public void Build(Color fill)
         {
-            var bg = Ui.Image(transform, "Track", Tokens.BgRaised, Tokens.RadiusS);
+            var bg = Ui.Skinned(transform, "Track", "bar.track", Tokens.BgRaised, Tokens.RadiusS);
             Ui.Stretch(bg.rectTransform);
             _fill = Ui.Image(bg.rectTransform, "Fill", fill, Tokens.RadiusS);
+            // Phần đầy từ skin nên là ảnh trắng: game vẫn tô màu trạng thái (đủ/thiếu, sinh học).
+            if (Skin.Apply(_fill, "bar.fill")) _fill.color = fill;
             _fill.rectTransform.anchorMin = Vector2.zero;
             _fill.rectTransform.anchorMax = new Vector2(0, 1);
             _fill.rectTransform.pivot = new Vector2(0, 0.5f);

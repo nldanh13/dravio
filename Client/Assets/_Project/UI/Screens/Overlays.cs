@@ -295,6 +295,15 @@ namespace Dravio.UI.Screens
         {
             var holder = Ui.Node("Icon_" + id, parent);
             holder.sizeDelta = new Vector2(size, size);
+            // Icon từ skin (đã duyệt) thay hình khối tạm.
+            if (Skin.Sprite("icon.res." + id) != null)
+            {
+                var art = Ui.Image(holder, "Art", Color.white);
+                Ui.Stretch(art.rectTransform);
+                Skin.Apply(art, "icon.res." + id);
+                return holder;
+            }
+            if (Skin.ShowSlotNames) SlotLabel.Attach(holder, "icon.res." + id);
             var s = Shapes.TryGetValue(id, out var v) ? v : ("#FFFFFF", 4, 0);
             var img = Ui.Image(holder, "Shape", Tokens.Hex(s.Item1), s.Item2);
             float inner = s.Item3 != 0 ? size * 0.7f : size * 0.85f;

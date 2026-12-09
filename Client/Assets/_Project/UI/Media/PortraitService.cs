@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Dravio.Core.Media;
+using Dravio.Core.Skin;
 using Dravio.UI.Theme;
 using UnityEngine;
 using UnityEngine.UI;
@@ -84,6 +85,12 @@ namespace Dravio.UI.Media
         /// <summary>Xin ảnh cho một Image. Có sẵn trong bộ nhớ thì gán ngay; không thì xếp hàng.</summary>
         public void Request(PortraitRecipe recipe, Image target, bool urgent = false)
         {
+            // Chân dung loài từ skin (đã duyệt) thắng ảnh vẽ thủ tục; không cache đĩa vì đã là asset.
+            if (recipe.SpeciesId != null && Skin.Apply(target, SkinCatalog.SpeciesPortraitPrefix + recipe.SpeciesId))
+            {
+                target.preserveAspect = true;
+                return;
+            }
             string key = recipe.Key;
             if (_memory.TryGetValue(key, out var sprite) && sprite != null)
             {
