@@ -26,25 +26,77 @@ namespace Dravio.UI.Navigation
             _server = server;
         }
 
+        /// <summary>Thời gian giả của session.delta sau khi có mạng lại (trạng thái syncing → ready).</summary>
+        public float FakeSyncSeconds = 1.2f;
+
+        /// <summary>Lệnh đã gửi nhưng chưa rõ kết quả (mất mạng giữa chừng): chỉ gửi lại đúng request_id này.</summary>
+        sealed class Unresolved
+        {
+            public string RequestId, Endpoint, TargetId, Payload, PendingKey;
+            public Action<FakeReceipt> OnDone;
+        }
+
+        Unresolved _unresolved;
+        bool _wasOnline = true;
+
         /// <param name="pendingKey">Mục tiêu đang chờ, ví dụ "feed:DRG_A2"; cùng khóa thì không gửi lần hai.</param>
         public bool Send(string endpoint, string targetId, string pendingKey, Action<FakeReceipt> onDone = null, string payload = null)
         {
             var s = _ctx.State;
-            if (!s.Online)
+            string block = SystemPresenter.MutationBlock(s, pendingKey);
+            if (block != null)
             {
-                _ctx.Root.Toast(Loc.Get("error.OFFLINE"), ToastKind.Error);
+                // Chạm lúc mất mạng: báo "chưa gửi", không xếp hàng để gửi sau (MOBILE_RECONNECT_V1 §4).
+                if (block.Length > 0) _ctx.Root.Toast(Loc.Get(block), block == "error.OFFLINE" ? ToastKind.Error : ToastKind.Info);
                 return false;
             }
-            if (s.Pending.Contains(pendingKey)) return false;
             s.Pending.Add(pendingKey);
             s.NotifyChanged();
-            StartCoroutine(Resolve(Guid.NewGuid().ToString("N"), endpoint, targetId, payload, pendingKey, onDone));
+            StartCoroutine(Resolve(new Unresolved
+            {
+                RequestId = Guid.NewGuid().ToString("N"), Endpoint = endpoint, TargetId = targetId, Payload = payload,
+                PendingKey = pendingKey, OnDone = onDone,
+            }));
             return true;
+        }
+
+        /// <summary>
+        /// Có mạng lại: phiên ở trạng thái syncing (khóa ghi), giả session.delta, rồi ready; sau đó gửi lại lệnh chưa rõ
+        /// kết quả với đúng request_id cũ. Máy chủ trả lại biên nhận cũ nếu đã ghi, không cộng hai lần.
+        /// </summary>
+        IEnumerator Reconnect()
+        {
+            _ctx.State.Syncing = true;
+            _ctx.State.NotifyChanged();
+            yield return new WaitForSecondsRealtime(FakeSyncSeconds);
+            if (!_ctx.State.Online) yield break;
+            _ctx.State.Syncing = false;
+            _ctx.State.NotifyChanged();
+            var u = _unresolved;
+            _unresolved = null;
+            if (u != null) StartCoroutine(Resolve(u));
+        }
+
+        /// <summary>Nút "Đồng bộ lại" của hộp lỗi trận: làm mới trạng thái như khi vừa có mạng lại.</summary>
+        public void Resync()
+        {
+            if (_ctx.State.Online && !_ctx.State.Syncing) StartCoroutine(Reconnect());
         }
 
         void Update()
         {
             if (_ctx == null || _server == null) return;
+            bool online = _ctx.State.Online;
+            if (online != _wasOnline)
+            {
+                _wasOnline = online;
+                if (online) StartCoroutine(Reconnect());
+                else if (_ctx.State.Syncing)
+                {
+                    _ctx.State.Syncing = false;
+                    _ctx.State.NotifyChanged();
+                }
+            }
             _advanceTimer += Time.unscaledDeltaTime;
             if (_advanceTimer < 1f) return;
             _advanceTimer = 0f;
@@ -60,21 +112,28 @@ namespace Dravio.UI.Navigation
             }
         }
 
-        IEnumerator Resolve(string requestId, string endpoint, string targetId, string payload, string pendingKey, Action<FakeReceipt> onDone)
+        IEnumerator Resolve(Unresolved u)
         {
             yield return new WaitForSecondsRealtime(FakeLatencySeconds);
-            var receipt = _server.Resolve(requestId, endpoint, targetId, payload);
+            if (!_ctx.State.Online)
+            {
+                // Không biết lệnh đã tới máy chủ chưa: giữ trạng thái chờ, không coi là bị từ chối, không tạo ID mới.
+                _unresolved = u;
+                yield break;
+            }
+            var receipt = _server.Resolve(u.RequestId, u.Endpoint, u.TargetId, u.Payload);
             FakeServer.Apply(_ctx.State, receipt);
-            _ctx.State.Pending.Remove(pendingKey);
+            _ctx.State.Pending.Remove(u.PendingKey);
             _ctx.State.NotifyChanged();
             if (!receipt.Accepted)
             {
                 // H06 §1: SESSION_REPLACED/MAINTENANCE mở màn hệ thống L5 thay cho toast.
                 var sys = SystemPresenter.FromError(receipt.ErrorCode);
                 if (sys != null) _ctx.Root.ShowSystem(sys.Value);
+                else if (SystemPresenter.IsSyncModal(receipt.ErrorCode)) _ctx.Root.ShowSyncError(receipt.ErrorCode);
                 else _ctx.Root.Toast(Loc.Get("error." + receipt.ErrorCode), ToastKind.Error);
             }
-            onDone?.Invoke(receipt);
+            u.OnDone?.Invoke(receipt);
         }
     }
 }

@@ -218,6 +218,12 @@ namespace Dravio.UI.Navigation
                     ShowSystem(kind, long.TryParse(link.Arg("end"), out var end) ? end : 0);
                 return;
             }
+            // Dev: hộp lỗi trận sync_error?code=BATTLE_ABORTED | BATTLE_BUSY.
+            if (link.ScreenId == "sync_error")
+            {
+                if (SystemPresenter.IsSyncModal(link.Arg("code"))) ShowSyncError(link.Arg("code"));
+                return;
+            }
             if (Dialogs.TryGetValue(link.ScreenId, out var dialog))
             {
                 ShowDialog(dialog(_ctx));
@@ -341,6 +347,21 @@ namespace Dravio.UI.Navigation
             // Thanh dev (bật/tắt mạng giả) phải nổi trên màn hệ thống, nếu không sẽ kẹt ở màn mất kết nối.
             var dev = _layers[(int)Layer.System].Find("DevSafe");
             if (dev != null) dev.SetAsLastSibling();
+        }
+
+        /// <summary>BATTLE_BUSY / BATTLE_ABORTED (error_catalog modal_confirm): hộp một nút "Đồng bộ lại", khác hộp thua trận.</summary>
+        public void ShowSyncError(string code)
+        {
+            var ctx = _ctx;
+            ShowDialog(new DialogSpec
+            {
+                Id = "sync_error",
+                Title = Loc.Get("ui.sync_error.title." + code),
+                Body = Loc.Get("error." + code),
+                PrimaryLabel = Loc.Get("error." + code + ".cta"),
+                OnPrimary = () => ctx.Bus.Resync(),
+                Closable = false,
+            });
         }
 
         public void HideSystem()
@@ -497,7 +518,7 @@ namespace Dravio.UI.Navigation
 
         void OnStateChanged()
         {
-            _banner.SetOnline(_ctx.State.Online);
+            _banner.Set(_ctx.State.Online, _ctx.State.Syncing);
             if (_scene != null) _scene.Refresh();
             if (_hud != null) _hud.Refresh();
             if (_panel != null) _panel.Refresh();

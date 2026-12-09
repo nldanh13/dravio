@@ -176,25 +176,37 @@ namespace Dravio.UI.Screens
             return b;
         }
 
-        public void SetOnline(bool online)
+        bool _syncing;
+
+        /// <summary>Vàng "Mất kết nối…" → xanh dương "Đang đồng bộ…" (khóa ghi) → xanh lá "Đã kết nối" 2 giây (UX04 F-16).</summary>
+        public void Set(bool online, bool syncing)
         {
-            if (online == _online) return;
+            if (online == _online && syncing == _syncing) return;
+            bool wasOnline = _online;
             _online = online;
-            gameObject.SetActive(true);
+            _syncing = syncing;
             if (_hide != null) StopCoroutine(_hide);
+            gameObject.SetActive(true);
             if (!online)
             {
                 _bg.color = Tokens.Warning;
                 _text.color = Tokens.TextOnBrand;
                 _text.text = Loc.Get("ui.banner.offline");
             }
-            else
+            else if (syncing)
+            {
+                _bg.color = Tokens.Info;
+                _text.color = Tokens.TextOnBrand;
+                _text.text = Loc.Get("ui.banner.syncing");
+            }
+            else if (!wasOnline || _bg.color == Tokens.Info)
             {
                 _bg.color = Tokens.SuccessBg;
                 _text.color = Tokens.TextPrimary;
                 _text.text = Loc.Get("ui.banner.online");
                 _hide = StartCoroutine(HideAfter(2f));
             }
+            else gameObject.SetActive(false);
         }
 
         IEnumerator HideAfter(float s)

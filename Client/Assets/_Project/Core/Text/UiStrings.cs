@@ -472,6 +472,15 @@ namespace Dravio.Core.Text
             add("ui.skills.fx.attack_speed_pct", "+{v}% tốc đánh", "+{v}% attack speed");
             add("ui.toast.skill_learned", "Đã học {skill}", "Learned {skill}");
             add("ui.toast.skill_up", "{skill} lên cấp {n}", "{skill} reached Lv {n}");
+            add("ui.banner.syncing", "Đang đồng bộ…", "Syncing…");
+            add("ui.reason.syncing", "Đang đồng bộ", "Syncing");
+            add("ui.toast.wait_previous", "Đang chờ kết quả thao tác trước", "Waiting for the previous action");
+            add("error.BATTLE_BUSY", "Đang xử lý một trận khác. Hãy đợi kết quả trước khi đánh tiếp.", "Another battle is being processed. Wait for its result before starting another.");
+            add("error.BATTLE_BUSY.cta", "Đồng bộ lại", "Sync State");
+            add("error.BATTLE_ABORTED", "Không thể hoàn tất trận do lỗi hệ thống. Không mất lượt hay phần thưởng đã sở hữu.", "The battle could not finish due to a system error. No attempt or previously owned reward was lost.");
+            add("error.BATTLE_ABORTED.cta", "Đồng bộ lại", "Sync State");
+            add("ui.sync_error.title.BATTLE_BUSY", "Trận đang xử lý", "Battle in progress");
+            add("ui.sync_error.title.BATTLE_ABORTED", "Trận chưa hoàn tất", "Battle not completed");
             add("ui.progress.title", "Tiến trình", "Progress");
             add("ui.progress.current", "Nhà chính cấp {n}", "Main Hall Lv {n}");
             add("ui.progress.next", "Mốc kế tiếp: Nhà chính cấp {n}", "Next milestone: Main Hall Lv {n}");
