@@ -143,6 +143,12 @@ namespace Dravio.UI.Navigation
             {
                 var layer = Ui.Node("Layer" + i + "_" + (Layer)i, rt);
                 Ui.Stretch(layer);
+                // Canvas độc lập: thay đổi HUD/toast không rebuild batch của các lớp khác.
+                // Thứ tự vẽ và raycast đồng nhất với L0–L5, không phụ thuộc sibling.
+                var canvas = layer.gameObject.AddComponent<Canvas>();
+                canvas.overrideSorting = true;
+                canvas.sortingOrder = 10 + i;
+                layer.gameObject.AddComponent<GraphicRaycaster>();
                 _layers[i] = layer;
             }
             _sceneOverlay = SceneBackdrop.Build(_layers[(int)Layer.Scene]);

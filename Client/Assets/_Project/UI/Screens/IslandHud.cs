@@ -21,6 +21,7 @@ namespace Dravio.UI.Screens
         Text _level;
         Text _leaderName;
         readonly Dictionary<string, (RectTransform go, Text amount)> _res = new Dictionary<string, (RectTransform, Text)>();
+        readonly HashSet<string> _seenResources = new HashSet<string>();
         RectTransform _resRow;
         readonly Dictionary<string, (UiButton btn, Badge badge)> _buttons = new Dictionary<string, (UiButton, Badge)>();
         readonly List<BuilderSlotView> _builders = new List<BuilderSlotView>();
@@ -266,19 +267,34 @@ namespace Dravio.UI.Screens
             _leaderName.text = string.IsNullOrEmpty(_vm.LeaderName) ? "?" : _vm.LeaderName.Substring(0, 1);
             _xpFill.fillAmount = _vm.Xp01;
 
-            var seen = new HashSet<string>();
+            _seenResources.Clear();
+            bool orderChanged = false;
             foreach (var chip in _vm.Resources)
             {
-                seen.Add(chip.ResourceId);
-                if (!_res.ContainsKey(chip.ResourceId)) ResourceChip(chip.ResourceId);
+                _seenResources.Add(chip.ResourceId);
+                if (!_res.ContainsKey(chip.ResourceId))
+                {
+                    ResourceChip(chip.ResourceId);
+                    orderChanged = true;
+                }
                 var (go, amount) = _res[chip.ResourceId];
                 go.gameObject.SetActive(true);
                 amount.text = chip.AmountText;
             }
-            foreach (var kv in _res) if (!seen.Contains(kv.Key)) kv.Value.go.gameObject.SetActive(false);
-            // Giữ đúng thứ tự UX08 kể cả khi ô tinh thể được thêm muộn.
-            for (int i = 0; i < Ctx.Rules.ResourceOrder.Length; i++)
-                if (_res.TryGetValue(Ctx.Rules.ResourceOrder[i], out var r)) r.go.SetSiblingIndex(i);
+            foreach (var kv in _res)
+                if (!_seenResources.Contains(kv.Key) && kv.Value.go.gameObject.activeSelf)
+                    kv.Value.go.gameObject.SetActive(false);
+            // Chỉ đổi thứ tự layout khi có ô mới; không làm dirty cả hàng mỗi giây.
+            if (orderChanged)
+            {
+                int index = 0;
+                foreach (var id in Ctx.Rules.ResourceOrder)
+                    if (_res.TryGetValue(id, out var r))
+                    {
+                        if (r.go.GetSiblingIndex() != index) r.go.SetSiblingIndex(index);
+                        index++;
+                    }
+            }
 
             foreach (var b in _vm.Side) ApplyButton(b);
             foreach (var b in _vm.Main) ApplyButton(b);
