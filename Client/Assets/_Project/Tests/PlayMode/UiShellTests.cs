@@ -93,6 +93,48 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Screen_motion_finishes_and_back_reveals_previous_screen()
+        {
+            bool old = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                _root.Open("dragon_list");
+                var first = _root.LayerRoot(UiRoot.Layer.Screen).Find("Screen_dragon_list");
+                var alpha = first.GetComponent<CanvasGroup>();
+                Assert.IsNotNull(alpha);
+                Assert.AreEqual(0f, alpha.alpha);
+                Assert.AreEqual(1, _root.StackDepth, "Router cập nhật ngay, không đợi animation");
+                _root.Open("dragon_profile?id=DRG_A2");
+                Assert.IsFalse(first.gameObject.activeSelf);
+                _root.Back();
+                Assert.IsTrue(first.gameObject.activeSelf);
+                Assert.AreEqual(0f, alpha.alpha);
+                yield return new WaitForSecondsRealtime(0.35f);
+                Assert.AreEqual(1f, alpha.alpha, 0.001f);
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = old; }
+        }
+
+        [UnityTest]
+        public IEnumerator Reduced_motion_button_keeps_scale_and_click()
+        {
+            bool old = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                var button = UxId.Find(_root.transform, "island.main.todo").GetComponent<UiButton>();
+                button.OnPointerDown(null);
+                Assert.AreEqual(Vector3.one, button.transform.localScale);
+                button.OnPointerUp(null);
+                button.SimulateClick();
+                Assert.AreEqual("todo", _root.OpenPanelId);
+                yield return null;
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = old; }
+        }
+
+        [UnityTest]
         public IEnumerator Feed_waits_for_receipt_and_offline_locks_write()
         {
             _root.Open("dragon_profile?id=DRG_A2");

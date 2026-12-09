@@ -271,18 +271,28 @@ namespace Dravio.UI.Navigation
             var view = (ViewBase)host.gameObject.AddComponent(type);
             _screenViews[link] = view;
             view.Init(_ctx, link);
+            FadeIn(view, Tokens.MotionScreen);
         }
 
         void DestroyScreen(DeepLink link)
         {
-            if (_screenViews.TryGetValue(link, out var v) && v != null) Destroy(v.gameObject);
+            if (_screenViews.TryGetValue(link, out var v) && v != null)
+            {
+                v.gameObject.SetActive(false); // Ngừng input ngay, không đợi Destroy cuối frame.
+                Destroy(v.gameObject);
+            }
             _screenViews.Remove(link);
         }
 
         void ShowOnlyTopScreen()
         {
             foreach (var kv in _screenViews)
-                kv.Value.gameObject.SetActive(kv.Key == _stack.Top);
+            {
+                bool show = kv.Key == _stack.Top;
+                bool wasActive = kv.Value.gameObject.activeSelf;
+                kv.Value.gameObject.SetActive(show);
+                if (show && !wasActive) FadeIn(kv.Value, Tokens.MotionScreen);
+            }
             // Camera 3D/HUD phía sau màn toàn phần không cần vẽ (C-06).
             _layers[(int)Layer.Hud].gameObject.SetActive(_stack.Count == 0);
         }
@@ -488,7 +498,11 @@ namespace Dravio.UI.Navigation
 
         public void CloseDialog()
         {
-            if (_dialogView != null) Destroy(_dialogView.gameObject);
+            if (_dialogView != null)
+            {
+                _dialogView.gameObject.SetActive(false);
+                Destroy(_dialogView.gameObject);
+            }
             _dialogView = null;
             var next = _dialogs.CloseCurrent();
             if (next != null) PresentDialog(next);
@@ -497,6 +511,7 @@ namespace Dravio.UI.Navigation
         void PresentDialog(DialogSpec spec)
         {
             _dialogView = DialogView.Create(_layers[(int)Layer.Dialog], spec, this, _ctx);
+            FadeIn(_dialogView, Tokens.MotionPanel);
         }
 
         public void Toast(string text, ToastKind kind)
@@ -504,18 +519,59 @@ namespace Dravio.UI.Navigation
             // Có màn hệ thống thì toast nổi lên L5 để vẫn đọc được (vd. "chưa có đường dẫn cửa hàng").
             var go = ToastView.Create(_layers[(int)(_system != null ? Layer.System : Layer.Dialog)], text, kind);
             var evicted = _toasts.Add(go);
-            if (evicted != null) Destroy(evicted);
+            if (evicted != null)
+            {
+                evicted.SetActive(false);
+                Destroy(evicted);
+            }
             LayoutToasts();
             StartCoroutine(ExpireToast(go));
         }
 
         IEnumerator ExpireToast(GameObject go)
         {
-            yield return new WaitForSecondsRealtime(Tokens.ToastIn + Tokens.ToastHold + Tokens.ToastOut);
-            if (go == null) yield break;
+            var group = go.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            yield return Fade(group, 0f, 1f, Tokens.ToastIn);
+            if (go == null || !go.activeSelf) yield break;
+            yield return new WaitForSecondsRealtime(Tokens.ToastHold);
+            if (go == null || !go.activeSelf) yield break;
+            yield return Fade(group, 1f, 0f, Tokens.ToastOut);
+            if (go == null || !go.activeSelf) yield break;
             _toasts.Remove(go);
+            go.SetActive(false);
             Destroy(go);
             LayoutToasts();
+        }
+
+        // UX05 §1.7: motion thuần trình bày, không chặn input, không trì hoãn router/receipt.
+        // Coroutine chạy trên view: khi view bị ẩn/hủy, animation tự dừng.
+        static void FadeIn(MonoBehaviour view, float seconds)
+        {
+            if (view == null || !view.isActiveAndEnabled) return;
+            var group = view.GetComponent<CanvasGroup>();
+            if (group == null) group = view.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            view.StartCoroutine(Fade(group, 0f, 1f, seconds));
+        }
+
+        static IEnumerator Fade(CanvasGroup group, float from, float to, float seconds)
+        {
+            if (group == null) yield break;
+            // Giảm chuyển động: chuyển màn > 200 ms chỉ fade 100 ms.
+            float duration = DisplaySettings.ReducedMotion && seconds > Tokens.MotionPanel ? 0.1f : seconds;
+            group.alpha = from;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                yield return null;
+                if (group == null || !group.gameObject.activeInHierarchy) yield break;
+                if (DisplaySettings.ReducedMotion && seconds > Tokens.MotionPanel)
+                    duration = Mathf.Min(duration, 0.1f);
+                elapsed += Time.unscaledDeltaTime;
+                group.alpha = Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, elapsed / duration));
+            }
+            group.alpha = to;
         }
 
         void LayoutToasts()
