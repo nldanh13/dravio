@@ -411,6 +411,47 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Dragon_list_reuses_unchanged_cards_when_one_dragon_changes()
+        {
+            _root.Open("dragon_list?tab=all");
+            yield return null;
+            var grid = UxId.Find(_root.transform, "dlist.card").transform.parent;
+            var first = grid.Find("Card_DRG_A1");
+            var second = grid.Find("Card_DRG_A2");
+            Assert.IsNotNull(first);
+            Assert.IsNotNull(second);
+            _ctx.State.Dragon("DRG_A2").Nickname = "New name";
+            _ctx.State.NotifyChanged();
+            Assert.IsTrue(first.gameObject.activeSelf);
+            Assert.IsFalse(second.gameObject.activeSelf);
+            yield return null;
+            Assert.AreSame(first, grid.Find("Card_DRG_A1"));
+            var updated = grid.Find("Card_DRG_A2");
+            Assert.IsNotNull(updated);
+            Assert.AreEqual("New name", updated.Find("Name").GetComponent<UnityEngine.UI.Text>().text);
+        }
+
+        [UnityTest]
+        public IEnumerator Bag_reuses_cell_and_tab_when_inventory_quantity_changes()
+        {
+            _root.Open("bag?tab=speedup");
+            yield return null;
+            var cell = UxId.Find(_root.transform, "bag.cell");
+            var grid = cell.transform.parent;
+            var item = grid.Find("Cell_ITM_002");
+            var tab = UxId.Find(_root.transform, "bag.tab.speedup");
+            Assert.IsNotNull(item);
+            var qty = item.Find("Qty").GetComponent<UnityEngine.UI.Text>();
+            string before = qty.text;
+            _ctx.State.Inventory["ITM_002"] += 1;
+            _ctx.State.NotifyChanged();
+            yield return null;
+            Assert.AreSame(item, grid.Find("Cell_ITM_002"));
+            Assert.AreSame(tab, UxId.Find(_root.transform, "bag.tab.speedup"));
+            Assert.AreNotEqual(before, qty.text);
+        }
+
+        [UnityTest]
         public IEnumerator Bag_uses_speedup_on_running_job()
         {
             _root.Open("bag?tab=speedup");
