@@ -14,7 +14,6 @@ namespace Dravio.Domain.Fixtures
             var s = new IslandState
             {
                 ActiveCap = 8,
-                CodexClaimable = 1,
                 NextEventAt = now + 2 * 3600,
             };
             s.Account = new AccountState
@@ -90,6 +89,9 @@ namespace Dravio.Domain.Fixtures
             s.Eggs.Add(new EggState { Id = "EGG_2", SpeciesId = "DRG_022", Rarity = "Uncommon", Source = "quest", ReceivedAt = now - 3600 });
             s.Eggs.Add(new EggState { Id = "EGG_3", SpeciesId = null, Rarity = "Rare", Source = "breed", ReceivedAt = now - 7200 });
             foreach (var d in s.Dragons) s.CodexSpecies.Add(d.SpeciesId);
+            // Codex: đã từng sở hữu Rồng Gai Lá (đã thả); đã thấy loài của trứng trong kho.
+            s.CodexSpecies.Add("DRG_002");
+            foreach (var e in s.Eggs) if (e.SpeciesId != null) s.CodexSeen.Add(e.SpeciesId);
             // Nhiệm vụ: 2 chính + 2 ngày + 1 tuần nhận được, có việc đang làm và một dòng đã nhận gần đây.
             var q = s.Quests;
             q.Roll(now);

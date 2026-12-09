@@ -478,6 +478,26 @@ namespace Dravio.Core.Text
             add("error.SKILL_NOT_LEARNED", "Rồng chưa học kỹ năng.", "The dragon has not learned this skill.");
             add("error.SLOT_CAP", "Không đủ ô kỹ năng.", "Not enough skill slots.");
             add("error.DUPLICATE_SKILL", "Kỹ năng bị trùng.", "Duplicate skill.");
+            add("ui.codex.title", "Codex", "Codex");
+            add("ui.codex.progress", "Đã mở {a}/{b} loài", "Discovered {a}/{b} species");
+            add("ui.codex.filter.family", "Họ: {f}", "Family: {f}");
+            add("ui.codex.filter.element", "Nguyên tố: {e}", "Element: {e}");
+            add("ui.codex.filter.all", "Tất cả", "All");
+            add("ui.codex.unknown", "???", "???");
+            add("ui.codex.unknown_detail", "Chưa gặp loài này.", "You haven't met this species yet.");
+            add("ui.codex.released", "Đã thả", "Released");
+            add("ui.codex.count", "×{n}", "×{n}");
+            add("ui.codex.state.seen", "Đã thấy", "Seen");
+            add("ui.codex.state.owned_before", "Từng sở hữu", "Owned before");
+            add("ui.codex.state.owned", "Đang có {n}", "You have {n}");
+            add("ui.codex.where", "Nơi gặp: {w}", "Found: {w}");
+            add("ui.codex.hint", "Gợi ý: {w}", "Hint: {w}");
+            add("ui.codex.src.tutorial", "Hướng dẫn đầu game", "Opening tutorial");
+            add("ui.codex.src.pve", "Thắng màn {n} lần đầu", "First win on stage {n}");
+            add("ui.codex.src.quest", "Nhiệm vụ chính", "Main quests");
+            add("ui.codex.niche", "Sở trường: {t}", "Specialty: {t}");
+            add("ui.codex.view_dragons", "Xem rồng", "View dragons");
+            add("ui.codex.empty", "Không có loài nào khớp bộ lọc", "No species match the filter");
 
             add("ui.quest.title", "Nhiệm vụ", "Quests");
             add("ui.quest.tab.main", "Chính", "Main");

@@ -206,6 +206,8 @@ namespace Dravio.Domain.State
         public int OwnedCount => Dragons.Count + PreservedCount;
         /// <summary>Loài đã từng sở hữu (Codex) cho chip "Mới trong Codex" khi nở.</summary>
         public readonly HashSet<string> CodexSpecies = new HashSet<string>(StringComparer.Ordinal);
+        /// <summary>Loài đã thấy nhưng chưa sở hữu (trứng biết loài, thưởng đã xem) — codex_entries.state = seen.</summary>
+        public readonly HashSet<string> CodexSeen = new HashSet<string>(StringComparer.Ordinal);
         public EggState Egg(string id) => Eggs.Find(e => e.Id == id);
         public int NestLevel => Buildings.Find(b => b.TypeId == "BLD_003")?.Level ?? 0;
         public readonly List<MailState> Mail = new List<MailState>();

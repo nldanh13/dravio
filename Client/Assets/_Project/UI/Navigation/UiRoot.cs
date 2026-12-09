@@ -36,6 +36,7 @@ namespace Dravio.UI.Navigation
             { "hatch", typeof(HatchScreen) },
             { "breed", typeof(BreedScreen) },
             { "skills", typeof(SkillsScreen) },
+            { "codex", typeof(CodexScreen) },
         };
 
         static readonly Dictionary<string, Type> Panels = new Dictionary<string, Type>

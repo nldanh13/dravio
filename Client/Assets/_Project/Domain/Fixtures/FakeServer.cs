@@ -727,6 +727,7 @@ namespace Dravio.Domain.Fixtures
             foreach (var kv in r.ItemDelta) s.Inventory[kv.Key] = (s.Inventory.TryGetValue(kv.Key, out var n) ? n : 0) + kv.Value;
             s.Account.LeaderExp += r.LeaderXp;
             s.Eggs.AddRange(r.NewEggs);
+            foreach (var e in r.NewEggs) if (e.SpeciesId != null) s.CodexSeen.Add(e.SpeciesId);
             if (r.EggConsumed != null) s.Eggs.RemoveAll(e => e.Id == r.EggConsumed);
             if (r.ClaimedJobId != null) s.Jobs.RemoveAll(j => j.Id == r.ClaimedJobId);
             if (r.NewDragon != null)
