@@ -4,5 +4,6 @@
     <Compile Include="../SliceWire/*.cs" />
     <Compile Include="../../Assets/_Project/Core/Network/SessionBarrier.cs" Link="SessionBarrier.cs" />
     <None Include="../../../GameData/contracts/vertical-slice-v1/schema.json" Link="schema.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Conformance/wire-vectors.json" Link="wire-vectors.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

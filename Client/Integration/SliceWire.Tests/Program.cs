@@ -11,6 +11,27 @@ static byte[] Raw(string s)=>Encoding.UTF8.GetBytes(s);
 static byte[] Bytes(object o)=>JsonSerializer.SerializeToUtf8Bytes(o);
 static void Reject(Action f){try{f();}catch(FormatException){return;}throw new Exception("Expected rejection");}
 var codec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")));
+using(var vectors=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"wire-vectors.json"))))
+{
+    foreach(var v in vectors.RootElement.GetProperty("raw").EnumerateArray())
+    {
+        var bytes=v.TryGetProperty("hex",out var hex)?Convert.FromHexString(hex.GetString()!):Raw(v.GetProperty("raw").GetString()!);
+        if(v.GetProperty("accept").GetBoolean())
+        {
+            var parsed=SliceCodec.Raw(bytes);
+            if(v.TryGetProperty("number",out var n))Check(parsed.GetProperty("n").GetInt64()==n.GetInt64(),v.GetProperty("id").GetString()!);
+        }
+        else Reject(()=>SliceCodec.Raw(bytes));
+    }
+    foreach(var v in vectors.RootElement.GetProperty("request").EnumerateArray())
+    {
+        var endpoint=v.GetProperty("endpoint").GetString()!;
+        var bytes=Raw(v.GetProperty("raw").GetString()!);
+        if(v.GetProperty("accept").GetBoolean())_=codec.Request(endpoint,bytes);
+        else Reject(()=>codec.Request(endpoint,bytes));
+    }
+    Console.WriteLine("PASS 32 shared raw vectors and 6 shared request vectors");
+}
 var boot="session.bootstrap";
 Check(codec.Request(boot,Raw("{\"protocol_version\":1.0,\"app_version\":\"test\"}")).GetProperty("protocol_version").GetInt64()==1,"exact integer normalization");
 foreach(var invalid in new[]{

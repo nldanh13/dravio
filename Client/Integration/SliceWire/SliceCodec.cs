@@ -16,7 +16,7 @@ public sealed class SliceCodec
 {
     public const int MaxBytes = 1048576;
     static readonly UTF8Encoding Utf8 = new(false, true);
-    static readonly JsonDocumentOptions Options = new() { MaxDepth = 64, AllowTrailingCommas = false, CommentHandling = JsonCommentHandling.Disallow };
+    static readonly JsonDocumentOptions Options = new() { MaxDepth = 65, AllowTrailingCommas = false, CommentHandling = JsonCommentHandling.Disallow };
     static readonly Regex Number = new(@"^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
     static readonly HashSet<string> Keywords = new(StringComparer.Ordinal) {
         "type","properties","required","additionalProperties","enum","minLength","maxLength",
@@ -64,8 +64,10 @@ public sealed class SliceCodec
             value < -SessionBarrier.MaxWireInteger || value > SessionBarrier.MaxWireInteger) throw Invalid();
         return value;
     }
-    static void WriteChecked(Utf8JsonWriter w, JsonElement e)
+    // Backend depth counts root value as zero, including a final empty container.
+    static void WriteChecked(Utf8JsonWriter w, JsonElement e, int depth = 0)
     {
+        if(depth>64)throw Invalid();
         switch(e.ValueKind)
         {
             case JsonValueKind.Object:
@@ -74,11 +76,11 @@ public sealed class SliceCodec
                 foreach(var p in e.EnumerateObject())
                 {
                     CheckString(p.Name); if(!names.Add(p.Name)) throw Invalid();
-                    w.WritePropertyName(p.Name); WriteChecked(w,p.Value);
+                    w.WritePropertyName(p.Name); WriteChecked(w,p.Value,depth+1);
                 }
                 w.WriteEndObject(); break;
             case JsonValueKind.Array:
-                w.WriteStartArray(); foreach(var item in e.EnumerateArray()) WriteChecked(w,item); w.WriteEndArray();break;
+                w.WriteStartArray(); foreach(var item in e.EnumerateArray()) WriteChecked(w,item,depth+1); w.WriteEndArray();break;
             case JsonValueKind.String:
                 var s=e.GetString()!;CheckString(s);w.WriteStringValue(s);break;
             case JsonValueKind.Number:w.WriteNumberValue(Integer(e.GetRawText()));break;
@@ -161,7 +163,15 @@ public sealed class SliceCodec
                 if(v.ValueKind!=JsonValueKind.String)return false;
                 var str=v.GetString()!;int count=str.EnumerateRunes().Count();
                 if(count<Bound("minLength",0)||count>Bound("maxLength",long.MaxValue))return false;
-                if(s.TryGetProperty("pattern",out var pattern)&&!Regex.IsMatch(str,pattern.GetString()!,RegexOptions.CultureInvariant,TimeSpan.FromSeconds(1)))return false;
+                if(s.TryGetProperty("pattern",out var pattern))
+                {
+                    var rule=pattern.GetString()!;
+                    // The pinned schema has an anchored UUID pattern. JS '$'
+                    // rejects a trailing LF; .NET '$' may match before it.
+                    if(!rule.StartsWith("^",StringComparison.Ordinal)||!rule.EndsWith("$",StringComparison.Ordinal))throw Invalid();
+                    var match=Regex.Match(str,rule,RegexOptions.CultureInvariant,TimeSpan.FromSeconds(1));
+                    if(!match.Success||match.Index!=0||match.Length!=str.Length)return false;
+                }
                 if(s.TryGetProperty("format",out _)){try{_=Time(v);}catch(FormatException){return false;}}
                 return true;
             case "null":return v.ValueKind==JsonValueKind.Null;

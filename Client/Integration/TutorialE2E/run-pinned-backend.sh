@@ -11,6 +11,7 @@ archive="$(mktemp -d "${TMPDIR:-/tmp}/dravio-client-e2e.XXXXXXXX")"
 trap 'rm -rf -- "$archive"' EXIT
 # Exact git archive, never edit the backend checkout or original PR.
 git -C "$backend" archive "$expected" | tar -xf - -C "$archive"
+node "$here/../Conformance/wire-oracle.mjs" "$archive"
 cp "$here/orchestrate.mjs" "$archive/Backend/vs1/tests/csharp-tutorial-local.mjs"
 # The pinned runner owns its disposable local project and cleanup trap. Append
 # only the test hook to the archive copy; no new migration or grant.
