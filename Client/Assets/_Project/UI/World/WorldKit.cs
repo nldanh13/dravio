@@ -13,6 +13,9 @@ namespace Dravio.UI.World
         static readonly Dictionary<Color, Material> Solid = new Dictionary<Color, Material>();
         static readonly Dictionary<string, Texture2D> Textures = new Dictionary<string, Texture2D>();
 
+        /// <summary>Màu cảnh đảo qua bảng màu skin (<c>color.world.&lt;key&gt;</c>); hex là mặc định bản tạm.</summary>
+        public static Color Pal(string key, string hex, float alpha = 1f) => Dravio.UI.Theme.Tokens.Pal("world." + key, hex, alpha);
+
         public static Color Hex(string hex, float alpha = 1f)
         {
             ColorUtility.TryParseHtmlString(hex, out var c);
