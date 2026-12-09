@@ -3,9 +3,10 @@ using System.Text.Json;
 using Dravio.Core.Network;
 using Dravio.Integration.SliceWire;
 
-// Disposable integration harness. Tokens arrive only via stdin, not argv,
-// environment, disk or logs. The store is a test double, not secure storage.
-try { await Run(); }
+// Disposable integration harness. Synthetic credentials arrive via stdin;
+// C# obtains and verifies tokens from real local Auth. No token persistence.
+// The store is a test double, not secure storage.
+try { await Run(args); }
 catch(Exception e)
 {
     // Deliberately omit message, stack, response body and credentials.
@@ -28,12 +29,40 @@ static async Task ExpectStatus(Func<Task<JsonElement>> send,HttpStatusCode statu
     catch(HttpRequestException e) when(e.StatusCode==status){return;}
     throw new InvalidOperationException("Expected transport denial");
 }
-static async Task Run()
+static async Task<JsonElement> ReadInput()
 {
-    var input=SliceCodec.Raw(System.Text.Encoding.UTF8.GetBytes(await Console.In.ReadToEndAsync()));
-    var token=Text(input,"token_a");var tokenB=Text(input,"token_b");var uid=Text(input,"uid");
+    using var stdin=Console.OpenStandardInput();
+    using var memory=new MemoryStream();
+    var buf=new byte[4096];
+    int n;
+    try{
+        while((n=await stdin.ReadAsync(buf.AsMemory()))!=0){
+            Check(memory.Length+n<=65536,"input bound");memory.Write(buf,0,n);
+        }
+        var raw=memory.ToArray();
+        try{return SliceCodec.Raw(raw);}
+        finally{System.Security.Cryptography.CryptographicOperations.ZeroMemory(raw);}
+    }finally{
+        System.Security.Cryptography.CryptographicOperations.ZeroMemory(buf);
+        if(memory.TryGetBuffer(out var data))System.Security.Cryptography.CryptographicOperations.ZeroMemory(data.AsSpan());
+    }
+}
+static async Task Run(string[] arguments)
+{
+    bool editor=arguments.Length==1&&arguments[0]=="--editor-bridge";
+    Check(editor||arguments.Length==0,"mode");
+    var input=await ReadInput();
+    if(editor){
+        Check(Text(input,"scope")=="disposable_editor_only"&&Text(input,"approved_name")=="Moc Long"&&
+            Number(input,"protocol_version")==1&&Number(input,"config_version")==1,"descriptor");
+    }
     var codec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")));
-    using var http=new LocalSliceHttp(new Uri(Text(input,"origin")),codec);
+    using var http=new LocalSliceHttp(new Uri(Text(input,editor?"api_base":"origin")),codec);
+    using var auth=new LocalPasswordAuth(new Uri(Text(input,"auth_base")),Text(input,"auth_public_key"));
+    var email=Text(input,"email");var password=Text(input,"password");
+    var login=await auth.Login(email,password);
+    var token=login.AccessToken;var uid=login.Uid;
+    if(!editor)Check(uid==Text(input,"uid"),"verified uid");
     var store=new TestStore();var gate=new SessionBarrier(store);
     var boot=Bytes(new{protocol_version=1,app_version="csharp-local-test"});
     var first=await http.Send("session.bootstrap",boot,token);
@@ -42,7 +71,7 @@ static async Task Run()
     var stamp=gate.InstallVerifiedBinding(uid,epoch);
     var state=ReadCheckpoint.Accept(codec,uid,"session.bootstrap",Raw(first),epoch,1);
     Check(gate.AcceptRead(stamp,state.Config,state.Revision,state.Ready)&&gate.CanStart,"initial ready");
-    var initial=Number(input,"initial_food");Check(Food(state)==initial&&Steps(state)==0,"initial state");
+    var initial=editor?Food(state):Number(input,"initial_food");Check(Food(state)==initial&&Steps(state)==0&&state.Revision==0,"fresh initial state");
     int retries=0;
     async Task Refresh()
     {
@@ -94,7 +123,9 @@ static async Task Run()
     Check(Text(lost,"status")=="committed","feed committed");
     Check(gate.TransportUnknown(feeding)&&store.Load(uid)!=null,"unknown retained");
     var oldToken=token;
-    token=tokenB;
+    var secondLogin=await auth.Login(email,password);
+    Check(secondLogin.Uid==uid&&secondLogin.AccessToken!=token,"second verified login");
+    token=secondLogin.AccessToken;
     var challenge=await http.Send("session.bootstrap",boot,token);
     Check(Text(challenge,"status")=="takeover_required"&&!challenge.TryGetProperty("snapshot",out _),"explicit challenge");
     var takeover=Bytes(new{protocol_version=1,request_id=Guid.NewGuid().ToString("D"),expected_previous_epoch=epoch,confirm=true});
@@ -125,7 +156,7 @@ static async Task Run()
     Check(state.Snapshot.GetProperty("buildings").EnumerateArray().Count(b=>Text(b,"def_id")=="BLD_004")==1,"one farm");
     Check(retries==11&&Food(state)==initial+150&&Steps(state)==11,"final");
     Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",csharp_tutorial=new{steps=11,exact_retries=retries,epoch,
-        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,old_session_denied=true},
+        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
         limits="Disposable backend + .NET 8; in-process test store and reconstructed barrier, not process/device restart or Unity"}));
 }
 sealed class TestStore:IPendingCommandStore

@@ -106,3 +106,21 @@ try{
  await serve;
 }finally{listener.Stop();}
 Console.WriteLine("PASS slice codec, strict raw JSON, snapshot/delta atomic guards and loopback HTTP");
+
+// Constructor boundary: refuse remote hosts, non-Auth paths, and secret keys.
+// Actual login is covered by TutorialE2E against pinned local Auth.
+static void RejectAuth(Uri uri,string key){
+    try{using var a=new LocalPasswordAuth(uri,key);}
+    catch(ArgumentException){return;}
+    throw new Exception("Unsafe Auth configuration accepted");
+}
+RejectAuth(new Uri("https://example.invalid/auth/v1"),"sb_publishable_test");
+RejectAuth(new Uri("http://127.0.0.1:54321/other"),"sb_publishable_test");
+RejectAuth(new Uri("http://127.0.0.1:54321/auth/v1?x=1"),"sb_publishable_test");
+RejectAuth(new Uri("http://127.0.0.1:54321/auth/v1"),"sb_secret_test");
+RejectAuth(new Uri("http://127.0.0.1:54321/auth/v1"),"e30.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.fake");
+using(var auth=new LocalPasswordAuth(new Uri("http://127.0.0.1:54321/auth/v1"),"sb_publishable_test")){
+    try{await auth.Login("real@example.com","password");throw new Exception("Non-fixture account accepted");}
+    catch(ArgumentException){}
+}
+Console.WriteLine("PASS local Auth configuration guards");

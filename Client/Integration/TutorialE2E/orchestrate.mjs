@@ -11,10 +11,7 @@ assert.ok(dll?.endsWith('/TutorialE2E.dll'));
 const db=await disposableDatabase();
 const credentials={email:'csharp-'+randomUUID()+'@example.invalid',password:randomBytes(24).toString('base64url')+'Aa1!'};
 const a=await authCall(db.auth,'/signup',{body:credentials});
-const b=await authCall(db.auth,'/token?grant_type=password',{body:credentials});
 const idA=await verifyLocalAccessToken(db.auth,a.access_token);
-const idB=await verifyLocalAccessToken(db.auth,b.access_token);
-assert.equal(idA.uid,idB.uid);assert.notEqual(idA.sessionId,idB.sessionId);
 const uid=literal(idA.uid);
 const layout=['BLD_001','BLD_002','BLD_003'].map((def_id,i)=>({building_id:'tutorial-'+i,def_id,level:1,x:-6+6*i,y:0,rotation:0,buffer_amount:0,buffer_resource:null}));
 const opening=openingWallet();
@@ -22,13 +19,15 @@ await db.sql("begin;insert into game.accounts(uid) values("+uid+");select game.i
 const server=await startLocalHttp(db);
 try{
  await new Promise((resolve,reject)=>{
-  // No token in command-line arguments, environment or a file.
+  // Synthetic credentials via stdin only; C# logs in twice itself.
+  // No JWT or password in arguments, environment or a file.
   const child=spawn('dotnet',[dll],{stdio:['pipe','inherit','inherit']});
   const timer=setTimeout(()=>{child.kill();},180000);
   child.on('error',()=>{clearTimeout(timer);reject(Error('Cannot start C# fixture'));});
   child.on('close',code=>{clearTimeout(timer);code===0?resolve():reject(Error('C# fixture failed'));});
   child.stdin.on('error',()=>{child.kill();});
-  child.stdin.end(JSON.stringify({origin:server.base+'/',uid:idA.uid,token_a:a.access_token,token_b:b.access_token,initial_food:opening.food}));
+  child.stdin.end(JSON.stringify({origin:server.base+'/',auth_base:db.auth.base,auth_public_key:db.auth.apiKey,
+   email:credentials.email,password:credentials.password,uid:idA.uid,initial_food:opening.food}));
  });
  const state=JSON.parse(await db.sql("select jsonb_build_object('claims',(select count(*) from game.reward_claims where uid="+uid+" and claim_key like 'tutorial:%'),'food',(select sum(delta) from game.ledger_entries where uid="+uid+" and resource='food'),'dragons',(select count(*) from game.local_starter_dragons where uid="+uid+"),'farms',(select count(*) from game.local_tutorial_farms where uid="+uid+"),'feed_receipts',(select count(*) from game.request_registry where uid="+uid+" and endpoint='tutorial.feed' and state='committed'))"));
  assert.deepEqual(state,{claims:11,food:opening.food+150,dragons:1,farms:1,feed_receipts:1});
