@@ -58,6 +58,13 @@ namespace Dravio.Domain.State
         /// <summary>Phiên bản dữ liệu hiện ở chân Cài đặt (gói GameData đã pin).</summary>
         public string DataVersion = "GCD-1.0";
 
+        /// <summary>Hồ sơ release_candidate tắt mọi content_subflags evolution_*: tab/nút Tiến hóa ẩn.</summary>
+        public bool EvolutionEnabled = false;
+        /// <summary>element_rules: kháng nguyên tố chủ/phụ (%).</summary>
+        public int PrimaryResistPct = 15, SecondaryResistPct = 10;
+        /// <summary>genetics.json: 23 gen; số gen đã biết so với tổng.</summary>
+        public int GeneCount = 23;
+
         public static readonly P1Rules Default = new P1Rules();
     }
 }

@@ -1046,4 +1046,80 @@ namespace Dravio.Domain.ViewModels
         public ActionVM Link;
         public readonly List<ActionVM> ProviderOptions = new List<ActionVM>();
     }
+
+    public sealed class GeneChipVM
+    {
+        public string GeneId;
+        public string NameText;
+        public string ValueText;
+        public string DescText;
+    }
+
+    public sealed class ParentCardVM
+    {
+        public string DragonId;
+        public string NameText;
+        public string SpeciesText;
+        public string ElementId;
+        /// <summary>"Đã thả" hoặc "Hoang dã"; null khi còn trong đàn.</summary>
+        public string TagText;
+        /// <summary>Mở hồ sơ khi còn trong đàn; null khi đã thả/hoang dã.</summary>
+        public string Target;
+    }
+
+    public sealed class ElementRowVM
+    {
+        public string ElementId;
+        public string NameText;
+        public bool Primary;
+        public string AffinityText, MasteryText, ResistText;
+    }
+
+    public sealed class DragonGenesVM
+    {
+        public string KnownHeadText;
+        public readonly List<GeneChipVM> Genes = new List<GeneChipVM>();
+        /// <summary>Số gen chưa biết, hiện thành các chip "?".</summary>
+        public int UnknownCount;
+        public readonly List<ParentCardVM> Parents = new List<ParentCardVM>();
+        public ActionVM Tree;
+        public readonly List<ElementRowVM> Elements = new List<ElementRowVM>();
+        public ActionVM Breed;
+    }
+
+    public sealed class DragonSkillsTabVM
+    {
+        public readonly List<SkillSlotVM> Slots = new List<SkillSlotVM>();
+        public string KnownText;
+        public ActionVM Manage;
+    }
+
+    public sealed class DragonGearTabVM
+    {
+        public readonly List<CraftTabVM> Presets = new List<CraftTabVM>();
+        public readonly List<GearSlotVM> Slots = new List<GearSlotVM>();
+        public string TotalText;
+        public ActionVM Manage;
+    }
+
+    public sealed class PedigreeNodeVM
+    {
+        public string DragonId;
+        public int Generation;
+        /// <summary>Vị trí trong đời (0 … 2^gen − 1), để dựng cây ngang.</summary>
+        public int Slot;
+        public string NameText, SpeciesText, ElementId;
+        public bool Released, Wild, Owned;
+        /// <summary>Có đời trước chưa tải: hiện nút "+".</summary>
+        public bool CanExpand;
+    }
+
+    public sealed class PedigreeVM
+    {
+        public string TitleText;
+        public int Depth;
+        public readonly List<PedigreeNodeVM> Nodes = new List<PedigreeNodeVM>();
+        public ActionVM Expand;
+        public string LegendText;
+    }
 }
