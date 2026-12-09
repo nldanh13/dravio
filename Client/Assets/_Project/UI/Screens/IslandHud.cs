@@ -23,6 +23,27 @@ namespace Dravio.UI.Screens
         readonly Dictionary<string, (RectTransform go, Text amount)> _res = new Dictionary<string, (RectTransform, Text)>();
         readonly HashSet<string> _seenResources = new HashSet<string>();
         RectTransform _resRow;
+
+        // Presentation only: targets come from the confirmed HUD VM, never from predicted rewards.
+        sealed class BalanceMotion
+        {
+            public Text Label;
+            public long Current, Start, Target;
+            public float Elapsed;
+            public Lang Language;
+        }
+
+        sealed class HarvestFlight
+        {
+            public RectTransform Node, Destination;
+            public CanvasGroup Group;
+            public Vector2 Start;
+            public float Elapsed;
+        }
+
+        readonly Dictionary<string, BalanceMotion> _balances = new Dictionary<string, BalanceMotion>();
+        readonly List<HarvestFlight> _flights = new List<HarvestFlight>();
+        const int MaxFlights = 6;
         readonly Dictionary<string, (UiButton btn, Badge badge)> _buttons = new Dictionary<string, (UiButton, Badge)>();
         readonly List<BuilderSlotView> _builders = new List<BuilderSlotView>();
 
@@ -299,13 +320,17 @@ namespace Dravio.UI.Screens
                     orderChanged = true;
                 }
                 var (go, amount) = _res[chip.ResourceId];
-                go.gameObject.SetActive(true);
-                amount.text = chip.AmountText;
+                bool wasVisible = go.gameObject.activeInHierarchy;
+                if (!go.gameObject.activeSelf) go.gameObject.SetActive(true);
+                BindBalance(chip, amount, wasVisible);
             }
             foreach (var kv in _res)
-                if (!_seenResources.Contains(kv.Key) && kv.Value.go.gameObject.activeSelf)
-                    kv.Value.go.gameObject.SetActive(false);
-            // Chỉ đổi thứ tự layout khi có ô mới; không làm dirty cả hàng mỗi giây.
+                if (!_seenResources.Contains(kv.Key))
+                {
+                    if (kv.Value.go.gameObject.activeSelf) kv.Value.go.gameObject.SetActive(false);
+                    _balances.Remove(kv.Key);
+                }
+            // Only mutate layout order when a resource chip is newly created.
             if (orderChanged)
             {
                 int index = 0;
@@ -331,6 +356,108 @@ namespace Dravio.UI.Screens
             _avatar.gameObject.SetActive(!_vm.TutorialMode);
             _buildersCol.gameObject.SetActive(!_vm.TutorialMode);
             RefreshJourney(_reminder.gameObject.activeSelf);
+        }
+
+        void BindBalance(ResourceChipVM chip, Text label, bool wasVisible)
+        {
+            if (!_balances.TryGetValue(chip.ResourceId, out var motion))
+            {
+                motion = new BalanceMotion { Label = label };
+                _balances.Add(chip.ResourceId, motion);
+                wasVisible = false;
+            }
+            if (!wasVisible || !isActiveAndEnabled || DisplaySettings.ReducedMotion || motion.Language != Loc.Current)
+            {
+                motion.Current = motion.Start = motion.Target = chip.AmountExact;
+                motion.Elapsed = Tokens.MotionNumber;
+                motion.Language = Loc.Current;
+                label.text = chip.AmountText;
+                return;
+            }
+            if (motion.Target == chip.AmountExact) return; // A refresh/tick must not restart an in-flight number.
+            motion.Start = motion.Current;
+            motion.Target = chip.AmountExact;
+            motion.Elapsed = 0f;
+        }
+
+        void Update()
+        {
+            foreach (var motion in _balances.Values)
+            {
+                if (motion.Elapsed >= Tokens.MotionNumber) continue;
+                motion.Elapsed = DisplaySettings.ReducedMotion ? Tokens.MotionNumber
+                    : Mathf.Min(Tokens.MotionNumber, motion.Elapsed + Time.unscaledDeltaTime);
+                // Use decimal for interpolation so large integer balances do not lose precision as floats.
+                decimal t = (decimal)(motion.Elapsed / Tokens.MotionNumber);
+                long next = motion.Elapsed >= Tokens.MotionNumber ? motion.Target
+                    : (long)((decimal)motion.Start + ((decimal)motion.Target - motion.Start) * t);
+                if (next == motion.Current) continue;
+                motion.Current = next;
+                string text = Fmt.Number(next, NumberStyle.Hud, motion.Language);
+                if (motion.Label.text != text) motion.Label.text = text;
+            }
+
+            for (int i = _flights.Count - 1; i >= 0; i--)
+            {
+                var flight = _flights[i];
+                if (DisplaySettings.ReducedMotion || flight.Destination == null || !flight.Destination.gameObject.activeInHierarchy)
+                {
+                    RemoveFlight(i);
+                    continue;
+                }
+                flight.Elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(flight.Elapsed / Tokens.MotionHarvest);
+                var end = (Vector2)transform.InverseTransformPoint(flight.Destination.TransformPoint(flight.Destination.rect.center));
+                // A short arc in canvas space; layout changes move the target, not the camera.
+                flight.Node.anchoredPosition = Vector2.Lerp(flight.Start, end, t) + Vector2.up * (48f * 4f * t * (1f - t));
+                flight.Group.alpha = 1f - Mathf.InverseLerp(0.75f, 1f, t);
+                if (t >= 1f) RemoveFlight(i);
+            }
+        }
+
+        /// <summary>C-20: a confirmed positive collection flies to its visible resource chip; never receives input.</summary>
+        public void PlayHarvest(Vector2 screenPoint, string resourceId, long amount)
+        {
+            if (amount <= 0 || !isActiveAndEnabled || DisplaySettings.ReducedMotion || _flights.Count >= MaxFlights) return;
+            if (!_res.TryGetValue(resourceId, out var chip) || !chip.go.gameObject.activeInHierarchy) return;
+            var root = (RectTransform)transform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screenPoint, null, out var start)) return;
+            var node = Ui.Node("HarvestFlight", root);
+            Ui.Place(node, Ui.Center, start, new Vector2(112, 32));
+            UxId.Tag(node.gameObject, "island.fx.harvest");
+            var group = node.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            var icon = ResourceIcon.Create(node, resourceId, 26);
+            Ui.Place(icon, Ui.MiddleLeft, Vector2.zero, new Vector2(26, 26));
+            var label = Ui.Text(node, "Gain", "+" + Fmt.Number(amount, NumberStyle.Full, Loc.Current),
+                Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            Ui.Stretch(label.rectTransform, 30, 0, 0, 0);
+            _flights.Add(new HarvestFlight { Node = node, Destination = chip.go, Group = group, Start = start });
+        }
+
+        void RemoveFlight(int index)
+        {
+            var node = _flights[index].Node;
+            if (node != null)
+            {
+                node.gameObject.SetActive(false);
+                Destroy(node.gameObject);
+            }
+            _flights.RemoveAt(index);
+        }
+
+        void OnDisable()
+        {
+            // A hidden HUD must not resume stale numbers or leave orphaned flights on return.
+            foreach (var motion in _balances.Values)
+            {
+                motion.Current = motion.Start = motion.Target;
+                motion.Elapsed = Tokens.MotionNumber;
+                if (motion.Label != null)
+                    motion.Label.text = Fmt.Number(motion.Target, NumberStyle.Hud, motion.Language);
+            }
+            for (int i = _flights.Count - 1; i >= 0; i--) RemoveFlight(i);
         }
 
         void ApplyButton(HudButtonVM vm)

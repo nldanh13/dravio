@@ -30,6 +30,13 @@ namespace Dravio.UI.Screens
             ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey ?? a.Endpoint, r =>
             {
                 if (!r.Accepted) return;
+                // Only animate confirmed collected amounts, including harvest-all; no predicted buffer values.
+                foreach (var collected in r.CollectedMilli)
+                {
+                    var building = ctx.State.Building(collected.Key);
+                    var resource = building == null ? null : ctx.Rules.Buildings.Get(building.TypeId)?.Produces;
+                    if (resource != null) ctx.Root.PlayHarvest(collected.Key, resource, collected.Value / 1000);
+                }
                 if (r.QuestRewards != null && r.QuestRewards.Length > 0)
                     ctx.Root.ShowDialog(RewardPopup.Spec(RewardPresenter.Popup(ctx.State, r.QuestRewards, Loc.Current, ctx.Rules.Quests)));
                 if (r.SkillLearned != null)

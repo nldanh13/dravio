@@ -569,6 +569,18 @@ namespace Dravio.UI.Navigation
             FadeIn(_dialogView.gameObject, Tokens.MotionPanel, 0.55f);
         }
 
+        /// <summary>Visual feedback only, invoked after the authoritative collection receipt is applied.</summary>
+        public void PlayHarvest(string buildingId, string resourceId, long amount)
+        {
+            if (_hud == null || !_hud.isActiveAndEnabled || _world == null || _system != null || _boot != null ||
+                DisplaySettings.ReducedMotion || _world.Camera == null || _world.Camera.Cam == null) return;
+            var top = _world.TopOf(buildingId);
+            if (!top.HasValue) return;
+            var point = _world.Camera.Cam.WorldToScreenPoint(top.Value);
+            if (point.z <= 0 || point.x < 0 || point.x > Screen.width || point.y < 0 || point.y > Screen.height) return;
+            _hud.PlayHarvest(point, resourceId, amount);
+        }
+
         public void Toast(string text, ToastKind kind)
         {
             // Có màn hệ thống thì toast nổi lên L5 để vẫn đọc được (vd. "chưa có đường dẫn cửa hàng").

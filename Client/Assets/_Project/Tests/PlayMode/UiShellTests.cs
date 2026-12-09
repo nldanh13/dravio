@@ -293,6 +293,50 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Harvest_motion_waits_for_receipt_and_finishes_at_exact_balance()
+        {
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                _root.Open("building?id=B_FARM");
+                yield return null;
+                var amount = UxId.Find(_root.transform, "island.hud.res.food").transform.Find("Amount").GetComponent<UnityEngine.UI.Text>();
+                long before = _ctx.State.Balance("food");
+                string initial = Fmt.Number(before, NumberStyle.Hud, Loc.Current);
+                Assert.AreEqual(initial, amount.text);
+                var collect = UxId.Find(_root.transform, "bld.info.collect").GetComponent<UiButton>();
+                collect.SimulateClick();
+                Assert.AreEqual(before, _ctx.State.Balance("food"));
+                Assert.AreEqual(initial, amount.text);
+                Assert.IsFalse(Exists("island.fx.harvest"));
+                yield return new WaitForSecondsRealtime(0.65f);
+                Assert.AreEqual(before + 3340, _ctx.State.Balance("food"));
+                Assert.AreEqual(Fmt.Number(before + 3340, NumberStyle.Hud, Loc.Current), amount.text);
+                Assert.IsFalse(Exists("island.fx.harvest"), "Flight must clean up after motion");
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
+        }
+
+        [UnityTest]
+        public IEnumerator Reduced_motion_harvest_updates_balance_without_flight()
+        {
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                _root.Open("building?id=B_FARM");
+                yield return null;
+                var amount = UxId.Find(_root.transform, "island.hud.res.food").transform.Find("Amount").GetComponent<UnityEngine.UI.Text>();
+                UxId.Find(_root.transform, "bld.info.collect").GetComponent<UiButton>().SimulateClick();
+                yield return new WaitForSecondsRealtime(0.2f);
+                Assert.AreEqual(Fmt.Number(_ctx.State.Balance("food"), NumberStyle.Hud, Loc.Current), amount.text);
+                Assert.IsFalse(Exists("island.fx.harvest"));
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
+        }
+
+        [UnityTest]
         public IEnumerator Island_camera_matches_ux10_and_picks_buildings()
         {
             var cam = Object.FindAnyObjectByType<Dravio.UI.World.IslandCamera>();
