@@ -71,7 +71,9 @@ namespace Dravio.App
 
             var root = UiRoot.Create(ctx);
             Object.DontDestroyOnLoad(root.gameObject);
-            root.CheckWelcomeBack();
+            // H06 §1 bước 6: chưa có tên thủ lĩnh → leader_create; còn lại → đảo (+ welcome_back).
+            if (string.IsNullOrEmpty(ctx.State.Account.LeaderName)) root.Open("leader_create");
+            else root.CheckWelcomeBack();
             DevOverlay.Create(ctx);
         }
     }

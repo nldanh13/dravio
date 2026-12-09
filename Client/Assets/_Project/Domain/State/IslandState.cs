@@ -20,6 +20,8 @@ namespace Dravio.Domain.State
     public sealed class AccountState
     {
         public string LeaderName;
+        /// <summary>Mẫu thủ lĩnh (leader.create template: m | f).</summary>
+        public string LeaderModel;
         public int LeaderLevel;
         public long LeaderExp;
         /// <summary>XP cần cho cấp kế; null khi đã tối đa.</summary>

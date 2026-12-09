@@ -563,5 +563,26 @@ namespace Dravio.Tests
             stay.SimulateClick();
             Assert.IsNull(_root.CurrentDialog);
         }
+
+        [UnityTest]
+        public IEnumerator Leader_create_requires_model_and_name()
+        {
+            _ctx.State.Account.LeaderName = null;
+            _root.Open("leader_create");
+            yield return null;
+            Assert.IsFalse(Exists("leader_create.top.close"), "bước bắt buộc: không có ×");
+            _root.Back();
+            Assert.AreEqual(1, _root.StackDepth, "Back không rời màn");
+            var confirm = UxId.Find(_root.transform, "leader.confirm").GetComponent<UiButton>();
+            Assert.IsFalse(confirm.Interactable);
+            UxId.Find(_root.transform, "leader.model_b").GetComponent<UiButton>().SimulateClick();
+            UxId.Find(_root.transform, "leader.name").GetComponent<UnityEngine.UI.InputField>().text = "Bảo Ngọc";
+            yield return null;
+            Assert.IsTrue(confirm.Interactable);
+            confirm.SimulateClick();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual("Bảo Ngọc", _ctx.State.Account.LeaderName);
+            Assert.AreEqual(0, _root.StackDepth);
+        }
 }
 }
