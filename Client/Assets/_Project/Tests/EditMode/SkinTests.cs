@@ -24,6 +24,26 @@ namespace Dravio.Tests
             return null;
         }
 
+        /// <summary>Màn không gõ mã màu: mọi màu đi qua Tokens; mọi khoá Tokens.Pal("…") có trong bảng màu skin.</summary>
+        [Test]
+        public void Screens_use_palette_keys_not_raw_hex()
+        {
+            var client = ClientDir();
+            if (client == null) Assert.Ignore("không thấy thư mục Client");
+            var ui = Path.Combine(client, "Assets", "_Project", "UI");
+            var bad = new System.Collections.Generic.List<string>();
+            foreach (var f in Directory.GetFiles(ui, "*.cs", SearchOption.AllDirectories))
+            {
+                if (f.Replace('\\', '/').Contains("/Theme/") || f.Replace('\\', '/').Contains("/World/")) continue;
+                var src = File.ReadAllText(f);
+                if (src.Contains("Tokens.Hex(")) bad.Add(Path.GetFileName(f) + ": Tokens.Hex");
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(src, "Tokens\\.Pal\\(\"([a-z._]+)\"(?!\\s*\\+)"))
+                    if (!SkinCatalog.IsPaletteKey("color." + m.Groups[1].Value)) bad.Add(Path.GetFileName(f) + ": " + m.Groups[1].Value);
+            }
+            foreach (var k in SkinCatalog.QuestKinds) Assert.IsTrue(SkinCatalog.IsPaletteKey("color.quest." + k));
+            CollectionAssert.IsEmpty(bad);
+        }
+
         [Test]
         public void Catalog_covers_every_resource_element_rarity_species_and_screen()
         {

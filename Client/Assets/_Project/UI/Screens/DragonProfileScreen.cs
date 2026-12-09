@@ -505,7 +505,7 @@ namespace Dravio.UI.Screens
                 _statsSkeleton = Ui.Node("Skeleton", grid);
                 _statsSkeleton.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
                 Ui.Stretch(_statsSkeleton);
-                var sk = Ui.Image(_statsSkeleton, "Block", Tokens.Hex("#3A4A57"), Tokens.RadiusS);
+                var sk = Ui.Image(_statsSkeleton, "Block", Tokens.Pal("skeleton", "#3A4A57"), Tokens.RadiusS);
                 Ui.Stretch(sk.rectTransform);
             }
         }

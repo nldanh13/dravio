@@ -164,11 +164,11 @@ namespace Dravio.UI.Screens
         {
             switch (BagPresenter.TabOf(category))
             {
-                case "skill": return Tokens.Hex("#7E5BB5");
-                case "evolution": return Tokens.Hex("#C0563B");
-                case "material": return Tokens.Hex("#6F7A83");
-                case "speedup": return Tokens.Hex("#2E86DE");
-                default: return Tokens.Hex("#4F7C93");
+                case "skill": return Tokens.Pal("item.skill", "#7E5BB5");
+                case "evolution": return Tokens.Pal("item.evolution", "#C0563B");
+                case "material": return Tokens.Pal("item.material", "#6F7A83");
+                case "speedup": return Tokens.Pal("item.speedup", "#2E86DE");
+                default: return Tokens.Pal("item.other", "#4F7C93");
             }
         }
 

@@ -25,7 +25,8 @@ namespace Dravio.UI.Screens
             { "BLD_006", "#6F7A83" }, { "BLD_007", "#D9A93A" }, { "BLD_008", "#4F7C93" },
         };
 
-        public static Color ColorOf(string typeId) => Tokens.Hex(Colors.TryGetValue(typeId, out var hex) ? hex : "#7A7A7A");
+        public static Color ColorOf(string typeId) =>
+            Colors.TryGetValue(typeId, out var hex) ? Tokens.Pal("building." + typeId, hex) : Tokens.Pal("building.other", "#7A7A7A");
 
         sealed class Item
         {

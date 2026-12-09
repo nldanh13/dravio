@@ -33,7 +33,7 @@ namespace Dravio.UI.Screens
         protected override void Build()
         {
             var root = (RectTransform)transform;
-            var bg = Ui.Image(root, "Background", Tokens.Hex("#14202A"), 0, raycast: true);
+            var bg = Ui.Image(root, "Background", Tokens.Pal("battle.bg", "#14202A"), 0, raycast: true);
             Ui.Stretch(bg.rectTransform);
             UxId.Tag(bg.gameObject, "battle_replay");
             _safe = Ui.Node("Safe", root);
@@ -66,7 +66,7 @@ namespace Dravio.UI.Screens
 
             _field = Ui.Node("Field", _safe);
             Ui.Stretch(_field, Tokens.HudMargin, Tokens.HudMargin, 84, CardH + 2 * Tokens.HudMargin);
-            var enemy = Ui.Image(_field, "EnemyBody", Tokens.Hex("#3A4B57"), Tokens.RadiusPill);
+            var enemy = Ui.Image(_field, "EnemyBody", Tokens.Pal("battle.enemy", "#3A4B57"), Tokens.RadiusPill);
             _enemy = enemy.rectTransform;
             Ui.Place(_enemy, Ui.Center, new Vector2(0, 8), new Vector2(120, 120));
 
@@ -120,7 +120,7 @@ namespace Dravio.UI.Screens
                 }
                 var hp = Ui.Bar(rt, "Hp", Tokens.SuccessText, 8);
                 Ui.Place((RectTransform)hp.transform, Ui.BottomLeft, new Vector2(8, 10), new Vector2(CardW - 16, 8));
-                var cross = Ui.Image(rt, "Down", Tokens.Hex("#000000", 0.55f), Tokens.RadiusM);
+                var cross = Ui.Image(rt, "Down", Tokens.Pal("down", "#000000", 0.55f), Tokens.RadiusM);
                 Ui.Stretch(cross.rectTransform);
                 var x = Ui.Text(cross.rectTransform, "X", "✕ " + Loc.Get("ui.replay.defeated"), Tokens.TypeLabel, Tokens.DangerText, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Ui.Stretch(x.rectTransform);

@@ -16,6 +16,12 @@ namespace Dravio.UI.Theme
             return c;
         }
 
+        /// <summary>Màu phụ đi qua bảng màu skin (<c>color.&lt;key&gt;</c>, danh sách trong SkinCatalog.PaletteKeys); hex là mặc định của bản tạm.</summary>
+        public static Color Pal(string key, string hex, float alpha = 1f) => Skin.Palette("color." + key, Hex(hex, alpha));
+
+        /// <summary>Màu chip/ô hình tạm chung.</summary>
+        public static Color Placeholder => Pal("placeholder", "#4F7C93");
+
         // 1.1 Nền và chữ
         static readonly Color _bgPanel = Hex("#1E2A33", 0.92f);
         public static Color BgPanel => Skin.Palette("color.bg.panel", _bgPanel);
