@@ -170,7 +170,8 @@ namespace Dravio.Domain.ViewModels
         public string TypeId;
         public string NameText;
         public string LevelText;
-        public float X, Y;
+        /// <summary>Ô góc và cạnh footprint trên lưới đảo.</summary>
+        public int X, Y, Footprint;
         public bool Busy;
         public float Job01;
         /// <summary>Bong bóng thu hoạch: hiện khi đệm ≥ 50% sức chứa (H02 §4.1).</summary>

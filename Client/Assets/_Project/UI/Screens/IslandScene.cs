@@ -5,51 +5,53 @@ using Dravio.Domain.ViewModels;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
 using Dravio.UI.Theme;
+using Dravio.UI.World;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Dravio.UI.Screens
 {
     /// <summary>
-    /// Công trình giữ chỗ trên cảnh đảo (H03 §1 <c>island.scene.building</c>, <c>island.scene.bubble</c>) khi chưa có
-    /// cảnh 2.5D: khối màu có tên và cấp, giàn giáo khi đang nâng, bong bóng thu hoạch khi đệm ≥ 50%.
-    /// Chạm công trình chỉ mở panel (không gọi mạng); chạm bong bóng gửi <c>UI_building_collect</c>.
+    /// Lớp UI bám cảnh 3D (L0): mỗi công trình có nhãn tên + cấp và thanh tiến độ khi đang nâng, bong bóng thu hoạch
+    /// khi đệm ≥ 50% (H03 §1, UX08 B1, C-20). Vị trí chiếu từ nóc công trình trong <see cref="IslandWorld"/> mỗi frame.
+    /// Ở mức toàn đảo chỉ giữ cấp và bong bóng để không rối. Chạm bong bóng gửi <c>UI_building_collect</c>;
+    /// chạm công trình do camera đảo bắt (UiRoot), không qua lớp này.
     /// </summary>
     public sealed class IslandScene : ViewBase
     {
         static readonly Dictionary<string, string> Colors = new Dictionary<string, string>
         {
-            { "BLD_001", "#C98B4B" }, { "BLD_003", "#8E6FB5" }, { "BLD_004", "#9CBF4E" }, { "BLD_005", "#8A6239" },
-            { "BLD_006", "#8B98A3" }, { "BLD_007", "#D9A93A" }, { "BLD_008", "#6F8796" },
+            { "BLD_001", "#C0563B" }, { "BLD_003", "#7E5BB5" }, { "BLD_004", "#9CBF4E" }, { "BLD_005", "#6E4A2A" },
+            { "BLD_006", "#6F7A83" }, { "BLD_007", "#D9A93A" }, { "BLD_008", "#4F7C93" },
         };
 
         public static Color ColorOf(string typeId) => Tokens.Hex(Colors.TryGetValue(typeId, out var hex) ? hex : "#7A7A7A");
 
         sealed class Item
         {
+            public string Id;
             public RectTransform Root;
-            public Image Select;
+            public Text Name;
             public Text Level;
-            public RectTransform Scaffold;
             public ProgressBar JobBar;
             public RectTransform Bubble;
             public Image BubbleBg;
-            public Text BubbleMark;
-            public string BubbleResource;
+            public GameObject FullMark;
         }
 
         readonly Dictionary<string, Item> _items = new Dictionary<string, Item>();
-        RectTransform _island;
+        IslandWorld _world;
+        RectTransform _rect;
         float _bubbleTimer;
+        bool _overview;
 
-        /// <summary>Dựng trên nút đảo của SceneBackdrop; chỗ đặt theo tỉ lệ (0–1) trong khung đảo.</summary>
-        public void Attach(RectTransform island) => _island = island;
+        public void Attach(IslandWorld world) => _world = world;
 
-        protected override void Build() { }
+        protected override void Build() => _rect = (RectTransform)transform;
 
         public override void Tick()
         {
-            // Bong bóng không cần cập nhật mỗi giây (H03 §1: mỗi 5 giây); giàn giáo theo tiến độ thì cập nhật luôn.
+            // Bong bóng đổi chậm (H03 §1: mỗi 5 giây); khi có việc đang chạy thì cập nhật thanh mỗi giây.
             _bubbleTimer += 1f;
             if (_bubbleTimer < 5f && !AnyBusy()) return;
             _bubbleTimer = 0f;
@@ -73,10 +75,11 @@ namespace Dravio.UI.Screens
 
         public override void Refresh()
         {
-            if (_island == null) return;
+            if (_world == null) return;
             var vms = BuildingPresenter.Scene(Ctx.State, Ctx.Now, Loc.Current, Ctx.Rules.Buildings);
             var link = Ctx.Root.OpenPanelLink;
             string selected = link != null && link.ScreenId == "building" ? link.Arg("id") : null;
+            _world.Sync(vms, selected);
             foreach (var vm in vms)
             {
                 if (!_items.TryGetValue(vm.BuildingId, out var it))
@@ -84,72 +87,84 @@ namespace Dravio.UI.Screens
                     it = Create(vm);
                     _items[vm.BuildingId] = it;
                 }
-                Bind(it, vm, vm.BuildingId == selected);
+                Bind(it, vm);
             }
+            _overview = !_overview; // ép LateUpdate áp lại trạng thái ẩn/hiện tên cho nhãn mới
+            LateUpdate();
+        }
+
+        void LateUpdate()
+        {
+            if (_world == null || _world.Camera == null || _world.Camera.Cam == null || _rect == null) return;
+            var cam = _world.Camera.Cam;
+            bool overview = _world.Camera.Overview;
+            bool changed = overview != _overview;
+            foreach (var it in _items.Values)
+            {
+                var top = _world.TopOf(it.Id);
+                if (!top.HasValue) continue;
+                var sp = cam.WorldToScreenPoint(top.Value);
+                bool visible = sp.z > 0;
+                if (it.Root.gameObject.activeSelf != visible) it.Root.gameObject.SetActive(visible);
+                if (!visible) continue;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, sp, null, out var local);
+                it.Root.anchoredPosition = local;
+                if (changed) it.Name.gameObject.SetActive(!overview);
+            }
+            _overview = overview;
         }
 
         Item Create(SceneBuildingVM vm)
         {
-            bool hq = vm.TypeId == "BLD_001";
-            var size = hq ? new Vector2(96, 72) : new Vector2(72, 56);
-            var it = new Item();
-            var color = ColorOf(vm.TypeId);
-            var body = Ui.Image(_island, "Bld_" + vm.BuildingId, color, Tokens.RadiusM, raycast: true);
-            it.Root = body.rectTransform;
-            var anchor = new Vector2(vm.X, vm.Y);
-            it.Root.anchorMin = it.Root.anchorMax = anchor;
-            it.Root.pivot = new Vector2(0.5f, 0.5f);
-            it.Root.anchoredPosition = Vector2.zero;
-            it.Root.sizeDelta = size;
-            UxId.Tag(body.gameObject, "island.scene.building");
-            var id = vm.BuildingId;
-            var tap = body.gameObject.AddComponent<Button>();
-            tap.transition = Selectable.Transition.None;
-            tap.onClick.AddListener(() => Ctx.Root.Open("building?id=" + id));
+            var it = new Item { Id = vm.BuildingId };
+            it.Root = Ui.Node("Bld_" + vm.BuildingId, _rect);
+            it.Root.anchorMin = it.Root.anchorMax = new Vector2(0.5f, 0.5f);
+            it.Root.pivot = new Vector2(0.5f, 0f);
+            it.Root.sizeDelta = new Vector2(10, 10);
+            UxId.Tag(it.Root.gameObject, "island.scene.building");
 
-            it.Select = Ui.Ring(it.Root, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 3);
-            it.Select.raycastTarget = false;
-
-            var name = Ui.Text(it.Root, "Name", vm.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
-            Ui.Stretch(name.rectTransform, 4, 4, 4, 18);
-            var shadow = name.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0, 0, 0, 0.6f);
-
-            var chip = Ui.Image(it.Root, "LevelChip", Tokens.BgPanelOpaque, 9);
-            Ui.Place(chip.rectTransform, Ui.BottomCenter, new Vector2(0, 2), new Vector2(28, 16));
-            it.Level = Ui.Text(chip.rectTransform, "Level", vm.LevelText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter);
+            // Nhãn: chip cấp màu theo loại + tên trên nền tối (không nhận chạm để không che công trình).
+            var pill = Ui.Image(it.Root, "Pill", Tokens.BgPanel, 11);
+            Ui.Place(pill.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(10, 22));
+            var row = Ui.Row(pill.rectTransform, 4, TextAnchor.MiddleCenter);
+            row.padding = new RectOffset(3, 8, 3, 3);
+            var fit = pill.gameObject.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var chip = Ui.Image(pill.rectTransform, "LevelChip", ColorOf(vm.TypeId), 8);
+            Ui.Size(chip, 22, 16);
+            it.Level = Ui.Text(chip.rectTransform, "Level", vm.LevelText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(it.Level.rectTransform);
+            it.Name = Ui.Text(pill.rectTransform, "Name", vm.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft);
+            Ui.Size(it.Name, it.Name.preferredWidth, 16);
 
-            // Giàn giáo: khung sọc vàng + thanh tiến độ dưới đáy.
-            it.Scaffold = Ui.Node("Scaffold", it.Root);
-            Ui.Stretch(it.Scaffold);
-            var frame = Ui.Ring(it.Scaffold, "Frame", Tokens.Hex("#F2C94C", 0.9f), Tokens.RadiusM, 2);
-            frame.raycastTarget = false;
-            it.JobBar = Ui.Bar(it.Scaffold, "Job", Tokens.BrandPrimary, 4);
-            Ui.Place((RectTransform)it.JobBar.transform, Ui.TopCenter, new Vector2(0, 6), new Vector2(size.x - 8, 4));
+            it.JobBar = Ui.Bar(it.Root, "Job", Tokens.BrandPrimary, 5);
+            Ui.Place((RectTransform)it.JobBar.transform, Ui.TopCenter, new Vector2(0, -3), new Vector2(56, 5));
 
-            // Bong bóng C-20: 40 dp, vùng chạm 48.
+            // Bong bóng C-20: 40 dp, vùng chạm 48, nằm trên nhãn.
             it.Bubble = Ui.Node("Bubble", it.Root);
-            Ui.Place(it.Bubble, Ui.TopCenter, new Vector2(0, 50), new Vector2(48, 48));
+            Ui.Place(it.Bubble, Ui.BottomCenter, new Vector2(0, 24), new Vector2(48, 48));
             var hit = Ui.Image(it.Bubble, "Hit", new Color(0, 0, 0, 0), 0, raycast: true);
             Ui.Stretch(hit.rectTransform);
             it.BubbleBg = Ui.Image(it.Bubble, "Bg", Tokens.TextPrimary, 20);
             Ui.Place(it.BubbleBg.rectTransform, Ui.Center, Vector2.zero, new Vector2(40, 40));
-            it.BubbleResource = vm.BubbleResource;
+            var shadow = it.BubbleBg.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0, 0, 0, 0.35f);
+            shadow.effectDistance = new Vector2(0, -2);
             if (vm.BubbleResource != null)
             {
                 var icon = ResourceIcon.Create(it.BubbleBg.rectTransform, vm.BubbleResource, 26);
                 Ui.Place(icon, Ui.Center, Vector2.zero, new Vector2(26, 26));
             }
-            it.BubbleMark = Ui.Text(it.Bubble, "Full", "!", Tokens.TypeCaption, Tokens.TextOnBrand, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             var markBg = Ui.Image(it.Bubble, "FullBg", Tokens.BrandPrimary, 9);
             Ui.Place(markBg.rectTransform, Ui.TopRight, new Vector2(-2, -2), new Vector2(18, 18));
-            it.BubbleMark.transform.SetParent(markBg.transform, false);
-            Ui.Stretch(it.BubbleMark.rectTransform);
+            var mark = Ui.Text(markBg.rectTransform, "Full", "!", Tokens.TypeCaption, Tokens.TextOnBrand, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            Ui.Stretch(mark.rectTransform);
+            it.FullMark = markBg.gameObject;
             UxId.Tag(it.Bubble.gameObject, "island.scene.bubble");
-            var bubbleTap = hit.gameObject.AddComponent<Button>();
-            bubbleTap.transition = Selectable.Transition.None;
-            bubbleTap.onClick.AddListener(() =>
+            var id = vm.BuildingId;
+            var tap = hit.gameObject.AddComponent<Button>();
+            tap.transition = Selectable.Transition.None;
+            tap.onClick.AddListener(() =>
             {
                 var a = new ActionVM { Endpoint = BuildingPresenter.CollectEndpoint, TargetId = id, PendingKey = "collect:" + id };
                 ActionBinder.Run(Ctx, a);
@@ -157,17 +172,16 @@ namespace Dravio.UI.Screens
             return it;
         }
 
-        static void Bind(Item it, SceneBuildingVM vm, bool selected)
+        static void Bind(Item it, SceneBuildingVM vm)
         {
             it.Level.text = vm.LevelText;
-            it.Select.gameObject.SetActive(selected);
-            it.Scaffold.gameObject.SetActive(vm.Busy);
+            it.JobBar.gameObject.SetActive(vm.Busy);
             if (vm.Busy) it.JobBar.Set(vm.Job01);
             it.Bubble.gameObject.SetActive(vm.Bubble);
             if (!vm.Bubble) return;
             it.BubbleBg.color = vm.BubblePending ? Tokens.TextDisabled : Tokens.TextPrimary;
             // Đầy: thêm dấu, không đổi sang màu cảnh báo (D11.47).
-            it.BubbleMark.transform.parent.gameObject.SetActive(vm.BubbleFull);
+            it.FullMark.SetActive(vm.BubbleFull);
         }
     }
 }

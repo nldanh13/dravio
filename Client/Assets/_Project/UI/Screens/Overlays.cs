@@ -198,25 +198,21 @@ namespace Dravio.UI.Screens
     /// Giữ chỗ cho L0 (cảnh đảo 3D). Chỉ là nền biển và một hòn đảo phẳng để thấy HUD trên cảnh;
     /// cảnh thật (camera, lưới, rồng) dựng ở Features/Island.
     /// </summary>
+    /// <summary>
+    /// Lớp L0 trên Canvas: chỉ còn phủ màu đêm (không nhận chạm). Cảnh đảo là 3D (<c>IslandWorld</c>), chạm cảnh
+    /// do camera đảo bắt. Trả về nút chứa lớp UI bám cảnh (nhãn, bong bóng), nằm dưới lớp phủ đêm.
+    /// </summary>
     public static class SceneBackdrop
     {
-        /// <param name="onTapScene">Chạm cảnh: đóng panel L2 đang mở (H01 §1).</param>
-        /// <returns>Nút đảo, nơi IslandScene đặt công trình (dưới lớp phủ đêm).</returns>
-        public static RectTransform Build(RectTransform layer, Action onTapScene)
+        public static RectTransform Build(RectTransform layer)
         {
-            var sea = Ui.Image(layer, "Sea", Tokens.Hex("#1B5E8A"), 0, raycast: true);
-            Ui.Stretch(sea.rectTransform);
-            var tap = sea.gameObject.AddComponent<Button>();
-            tap.transition = Selectable.Transition.None;
-            tap.onClick.AddListener(() => onTapScene?.Invoke());
-            var island = Ui.Image(layer, "Island", Tokens.Hex("#5BA84A"), 64);
-            Ui.Place(island.rectTransform, Ui.Center, new Vector2(0, -8), new Vector2(420, 240));
-            var sand = Ui.Ring(island.rectTransform, "Shore", Tokens.Hex("#E8D9A8"), 64, 10);
-            sand.raycastTarget = false;
+            var overlay = Ui.Node("SceneOverlay", layer);
+            Ui.Stretch(overlay);
             var night = Ui.Image(layer, "NightTint", Tokens.Hex("#0B1A2A", 0f));
             Ui.Stretch(night.rectTransform);
+            night.raycastTarget = false;
             night.gameObject.AddComponent<NightTint>();
-            return island.rectTransform;
+            return overlay;
         }
     }
 

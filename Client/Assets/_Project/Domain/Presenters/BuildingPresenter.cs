@@ -112,6 +112,7 @@ namespace Dravio.Domain.Presenters
                     LevelText = b.Level.ToString(),
                     X = b.X,
                     Y = b.Y,
+                    Footprint = def?.Footprint ?? 3,
                 };
                 var job = s.BuildJobOn(b.Id);
                 if (job != null)

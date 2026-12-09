@@ -1,0 +1,226 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace Dravio.UI.World
+{
+    /// <summary>
+    /// Camera đảo 2.5D theo UX10 §2: phối cảnh FOV 20°, nghiêng 50° so với mặt đất, hướng cố định xoay 45° để lưới
+    /// đảo thành hình thoi, không xoay. Kéo để trượt (giới hạn trong đảo), cuộn chuột / chụm hai ngón để zoom liên tục
+    /// giữa ba mức xa (cả đảo) · vừa (mặc định) · gần (nhà 5 × 5 chiếm ~40% màn). Chạm thì báo điểm màn hình;
+    /// chạm đè lên UI thì bỏ qua (HUD nhận chạm trước cảnh). Kết thúc chụm thì bỏ tap của cùng cử chỉ.
+    /// Các số là điểm xuất phát UX10, chốt trong ux_specs.json sau khi thử máy thật.
+    /// </summary>
+    [RequireComponent(typeof(Camera))]
+    public sealed class IslandCamera : MonoBehaviour
+    {
+        public const float FieldOfView = 20f;
+        public const float Pitch = 50f;
+        public const float Yaw = 45f;
+        /// <summary>Khoảng cách camera tới điểm nhìn (m = 1 ô lưới) ở ba mức zoom.</summary>
+        public const float NearDistance = 28f, MidDistance = 115f, FarDistance = 240f;
+        /// <summary>Hai ngưỡng vào/ra chế độ toàn đảo để không đổi qua lại ở ranh giới (UX10 §2).</summary>
+        public const float OverviewEnter = 190f, OverviewExit = 170f;
+        const float TapSlopDp = 10f;
+
+        public Camera Cam { get; private set; }
+        public Vector3 Focus { get; private set; }
+        public float Distance { get; private set; } = MidDistance;
+        public bool Overview { get; private set; }
+
+        /// <summary>Chạm (không kéo, không chụm) vào cảnh tại điểm màn hình.</summary>
+        public event Action<Vector2> Tapped;
+
+        Rect _bounds;
+        Vector3 _focusTarget;
+        float _distanceTarget = MidDistance;
+        bool _animating;
+
+        // Trạng thái cử chỉ.
+        bool _down;
+        bool _dragging;
+        bool _gestureCancelled;
+        Vector2 _downPos;
+        Vector2 _lastPos;
+        float _lastPinch;
+
+        public void Init(Rect worldBoundsXZ, Vector3 focus)
+        {
+            Cam = GetComponent<Camera>();
+            Cam.orthographic = false;
+            Cam.fieldOfView = FieldOfView;
+            Cam.nearClipPlane = 1f;
+            Cam.farClipPlane = 600f;
+            _bounds = worldBoundsXZ;
+            Focus = _focusTarget = Clamp(focus);
+            Apply();
+        }
+
+        /// <summary>Đưa camera về một điểm và mức zoom, có chuyển mượt (giảm chuyển động thì nhảy ngay).</summary>
+        public void MoveTo(Vector3 focus, float distance, bool instant = false)
+        {
+            _focusTarget = Clamp(focus);
+            _distanceTarget = Mathf.Clamp(distance, NearDistance, FarDistance);
+            _animating = !instant;
+            if (instant)
+            {
+                Focus = _focusTarget;
+                Distance = _distanceTarget;
+                Apply();
+            }
+        }
+
+        Vector3 Clamp(Vector3 p) =>
+            new Vector3(Mathf.Clamp(p.x, _bounds.xMin, _bounds.xMax), 0f, Mathf.Clamp(p.z, _bounds.yMin, _bounds.yMax));
+
+        void Apply()
+        {
+            var rot = Quaternion.Euler(Pitch, Yaw, 0f);
+            transform.rotation = rot;
+            transform.position = Focus - rot * Vector3.forward * Distance;
+            if (!Overview && Distance > OverviewEnter) Overview = true;
+            else if (Overview && Distance < OverviewExit) Overview = false;
+        }
+
+        float DpToPx => Screen.height / Theme.Tokens.ReferenceDp.y;
+
+        void Update()
+        {
+            if (Cam == null) return;
+            if (Input.touchCount > 0) HandleTouches();
+            else HandleMouse();
+
+            if (_animating)
+            {
+                float k = 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime);
+                Focus = Vector3.Lerp(Focus, _focusTarget, k);
+                Distance = Mathf.Lerp(Distance, _distanceTarget, k);
+                if ((Focus - _focusTarget).sqrMagnitude < 0.0004f && Mathf.Abs(Distance - _distanceTarget) < 0.05f)
+                {
+                    Focus = _focusTarget;
+                    Distance = _distanceTarget;
+                    _animating = false;
+                }
+            }
+            Apply();
+        }
+
+        static bool OverUi(int pointerId = -1)
+        {
+            var es = EventSystem.current;
+            return es != null && es.IsPointerOverGameObject(pointerId);
+        }
+
+        void HandleMouse()
+        {
+            float scroll = Input.mouseScrollDelta.y;
+            if (Mathf.Abs(scroll) > 0.01f && !OverUi()) ZoomAt(Input.mousePosition, Mathf.Pow(0.88f, scroll));
+
+            if (Input.GetMouseButtonDown(0))
+            {
+                if (OverUi()) return;
+                Begin(Input.mousePosition);
+            }
+            else if (_down && Input.GetMouseButton(0)) Move(Input.mousePosition);
+            else if (_down && Input.GetMouseButtonUp(0)) End();
+        }
+
+        void HandleTouches()
+        {
+            if (Input.touchCount >= 2)
+            {
+                // Chụm: zoom quanh trung điểm, hủy tap của cả cử chỉ này.
+                var a = Input.GetTouch(0);
+                var b = Input.GetTouch(1);
+                float d = Vector2.Distance(a.position, b.position);
+                Vector2 mid = (a.position + b.position) * 0.5f;
+                if (!_gestureCancelled || a.phase == TouchPhase.Began || b.phase == TouchPhase.Began)
+                {
+                    _gestureCancelled = true;
+                    _down = true;
+                    _dragging = true;
+                    _lastPinch = d;
+                    _lastPos = mid;
+                    return;
+                }
+                if (_lastPinch > 1f) ZoomAt(mid, _lastPinch / Mathf.Max(1f, d));
+                Pan(_lastPos, mid);
+                _lastPinch = d;
+                _lastPos = mid;
+                return;
+            }
+
+            var t = Input.GetTouch(0);
+            switch (t.phase)
+            {
+                case TouchPhase.Began:
+                    if (OverUi(t.fingerId)) return;
+                    _gestureCancelled = false;
+                    Begin(t.position);
+                    break;
+                case TouchPhase.Moved:
+                case TouchPhase.Stationary:
+                    if (_down) Move(t.position);
+                    break;
+                case TouchPhase.Ended:
+                case TouchPhase.Canceled:
+                    if (_down) End();
+                    _gestureCancelled = false;
+                    break;
+            }
+        }
+
+        void Begin(Vector2 pos)
+        {
+            _down = true;
+            _dragging = false;
+            _downPos = _lastPos = pos;
+        }
+
+        void Move(Vector2 pos)
+        {
+            if (!_dragging && (pos - _downPos).magnitude > TapSlopDp * DpToPx) _dragging = true;
+            if (_dragging) Pan(_lastPos, pos);
+            _lastPos = pos;
+        }
+
+        void End()
+        {
+            bool tap = _down && !_dragging && !_gestureCancelled;
+            _down = _dragging = false;
+            if (tap) Tapped?.Invoke(_downPos);
+        }
+
+        /// <summary>Kéo: điểm mặt đất dưới ngón tay đi theo ngón tay.</summary>
+        void Pan(Vector2 from, Vector2 to)
+        {
+            if (!Ground(from, out var a) || !Ground(to, out var b)) return;
+            _animating = false;
+            Focus = _focusTarget = Clamp(Focus + (a - b));
+            Apply();
+        }
+
+        void ZoomAt(Vector2 screen, float factor)
+        {
+            _animating = false;
+            Ground(screen, out var before);
+            Distance = _distanceTarget = Mathf.Clamp(Distance * factor, NearDistance, FarDistance);
+            Apply();
+            // Giữ điểm dưới con trỏ đứng yên khi zoom.
+            if (Ground(screen, out var after)) Focus = _focusTarget = Clamp(Focus + (before - after));
+            Apply();
+        }
+
+        /// <summary>Giao tia từ điểm màn hình với mặt đất y = 0.</summary>
+        public bool Ground(Vector2 screen, out Vector3 point)
+        {
+            var ray = Cam.ScreenPointToRay(screen);
+            point = default;
+            if (Mathf.Abs(ray.direction.y) < 1e-4f) return false;
+            float t = -ray.origin.y / ray.direction.y;
+            if (t < 0) return false;
+            point = ray.origin + ray.direction * t;
+            return true;
+        }
+    }
+}

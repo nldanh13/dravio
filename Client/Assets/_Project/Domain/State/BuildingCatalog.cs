@@ -24,10 +24,13 @@ namespace Dravio.Domain.State
         /// <summary>Tài nguyên sản xuất, null nếu không sản xuất.</summary>
         public readonly string Produces;
         public readonly int MaxLevel;
+        /// <summary>buildings.footprint (vuông, số ô mỗi cạnh).</summary>
+        public readonly int Footprint;
         readonly BuildingLevelDef[] _levels;
 
-        public BuildingDef(string typeId, Text2 name, string produces, int maxLevel, BuildingLevelDef[] levels)
+        public BuildingDef(string typeId, Text2 name, string produces, int maxLevel, int footprint, BuildingLevelDef[] levels)
         {
+            Footprint = footprint;
             TypeId = typeId;
             Name = name;
             Produces = produces;
@@ -48,6 +51,10 @@ namespace Dravio.Domain.State
     {
         public const string Hq = "BLD_001";
         public const string Warehouse = "BLD_008";
+
+        /// <summary>Cạnh lưới đảo và vùng đã mở ở Nhà chính 1–4 (hq_levels.max_unlock_grid = 32), đặt giữa đảo.</summary>
+        public const int IslandSize = 64;
+        public const int UnlockedGrid = 32;
 
         readonly Dictionary<string, BuildingDef> _byType = new Dictionary<string, BuildingDef>(StringComparer.Ordinal);
 
@@ -75,7 +82,7 @@ namespace Dravio.Domain.State
 
         void Fill()
         {
-            Add(new BuildingDef("BLD_001", new Text2("Nhà chính", "Main Hall"), null, 25, new[]
+            Add(new BuildingDef("BLD_001", new Text2("Nhà chính", "Main Hall"), null, 25, 5, new[]
             {
                 L(1, 1, 1, C(), 0, 0, 0, 0),
                 L(2, 1, 1, C(("gold", 400), ("wood", 320)), 300, 0, 0, 0),
@@ -90,7 +97,7 @@ namespace Dravio.Domain.State
                 L(11, 10, 1, C(("gold", 4870), ("wood", 3890), ("stone", 2920), ("crystal", 97)), 86400, 0, 0, 0),
                 L(12, 11, 1, C(("gold", 6420), ("wood", 5140), ("stone", 3850), ("crystal", 128)), 172800, 0, 0, 0),
             }));
-            Add(new BuildingDef("BLD_003", new Text2("Tổ rồng", "Dragon Nest"), null, 25, new[]
+            Add(new BuildingDef("BLD_003", new Text2("Tổ rồng", "Dragon Nest"), null, 25, 3, new[]
             {
                 L(1, 1, 1, C(("gold", 150), ("food", 150)), 120, 0, 0, 0),
                 L(2, 2, 1, C(("gold", 198), ("food", 198)), 150, 0, 0, 0),
@@ -105,7 +112,7 @@ namespace Dravio.Domain.State
                 L(11, 11, 1, C(("gold", 2410), ("food", 2410)), 1118, 0, 0, 0),
                 L(12, 12, 1, C(("gold", 3180), ("food", 3180)), 1397, 0, 0, 0),
             }));
-            Add(new BuildingDef("BLD_004", new Text2("Nông trại", "Farm"), "food", 25, new[]
+            Add(new BuildingDef("BLD_004", new Text2("Nông trại", "Farm"), "food", 25, 3, new[]
             {
                 L(1, 1, 1, C(("gold", 200)), 120, 180, 1440, 0),
                 L(2, 2, 1, C(("gold", 264)), 150, 212, 1780, 0),
@@ -120,7 +127,7 @@ namespace Dravio.Domain.State
                 L(11, 11, 1, C(("gold", 3210)), 1118, 942, 11304, 0),
                 L(12, 12, 1, C(("gold", 4240)), 1397, 1111, 13776, 0),
             }));
-            Add(new BuildingDef("BLD_005", new Text2("Xưởng gỗ", "Lumber Mill"), "wood", 25, new[]
+            Add(new BuildingDef("BLD_005", new Text2("Xưởng gỗ", "Lumber Mill"), "wood", 25, 3, new[]
             {
                 L(1, 1, 1, C(("gold", 150)), 120, 100, 800, 0),
                 L(2, 2, 1, C(("gold", 198)), 150, 118, 991, 0),
@@ -135,7 +142,7 @@ namespace Dravio.Domain.State
                 L(11, 11, 1, C(("gold", 2410)), 1118, 523, 6276, 0),
                 L(12, 12, 1, C(("gold", 3180)), 1397, 617, 7650, 0),
             }));
-            Add(new BuildingDef("BLD_006", new Text2("Mỏ đá", "Stone Quarry"), "stone", 25, new[]
+            Add(new BuildingDef("BLD_006", new Text2("Mỏ đá", "Stone Quarry"), "stone", 25, 3, new[]
             {
                 L(1, 1, 1, C(("gold", 180), ("wood", 50)), 120, 80, 640, 0),
                 L(2, 2, 1, C(("gold", 238), ("wood", 66)), 150, 94, 789, 0),
@@ -150,7 +157,7 @@ namespace Dravio.Domain.State
                 L(11, 11, 1, C(("gold", 2890), ("wood", 803)), 1118, 418, 5016, 0),
                 L(12, 12, 1, C(("gold", 3820), ("wood", 1060)), 1397, 494, 6125, 0),
             }));
-            Add(new BuildingDef("BLD_007", new Text2("Mỏ vàng", "Gold Mine"), "gold", 25, new[]
+            Add(new BuildingDef("BLD_007", new Text2("Mỏ vàng", "Gold Mine"), "gold", 25, 3, new[]
             {
                 L(1, 1, 1, C(("wood", 100), ("stone", 100)), 120, 120, 960, 0),
                 L(2, 2, 1, C(("wood", 132), ("stone", 132)), 150, 141, 1184, 0),
@@ -165,7 +172,7 @@ namespace Dravio.Domain.State
                 L(11, 11, 1, C(("wood", 1610), ("stone", 1610)), 1118, 628, 7536, 0),
                 L(12, 12, 1, C(("wood", 2120), ("stone", 2120)), 1397, 741, 9188, 0),
             }));
-            Add(new BuildingDef("BLD_008", new Text2("Kho cơ bản", "Warehouse"), null, 25, new[]
+            Add(new BuildingDef("BLD_008", new Text2("Kho cơ bản", "Warehouse"), null, 25, 3, new[]
             {
                 L(1, 1, 1, C(("wood", 200), ("stone", 150)), 180, 0, 0, 1000),
                 L(2, 2, 1, C(("wood", 264), ("stone", 198)), 225, 0, 0, 1350),

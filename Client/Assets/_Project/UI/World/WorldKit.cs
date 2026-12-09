@@ -1,0 +1,130 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Dravio.UI.World
+{
+    /// <summary>
+    /// Khối, mặt phẳng, vật liệu và texture vẽ bằng code cho cảnh giữ chỗ (chưa có art, chưa có URP).
+    /// Vật liệu khối dùng shader Standard của built-in pipeline; mặt phẳng trong suốt dùng Sprites/Default.
+    /// Khi build ra máy cần thêm hai shader này vào Always Included Shaders, hoặc thay bằng vật liệu thật.
+    /// </summary>
+    public static class WorldKit
+    {
+        static readonly Dictionary<Color, Material> Solid = new Dictionary<Color, Material>();
+        static readonly Dictionary<string, Texture2D> Textures = new Dictionary<string, Texture2D>();
+
+        public static Color Hex(string hex, float alpha = 1f)
+        {
+            ColorUtility.TryParseHtmlString(hex, out var c);
+            c.a = alpha;
+            return c;
+        }
+
+        static Shader Lit()
+        {
+            var s = Shader.Find("Standard");
+            if (s == null) s = Shader.Find("Legacy Shaders/Diffuse");
+            if (s == null) s = Shader.Find("Unlit/Color");
+            return s;
+        }
+
+        static Shader Transparent()
+        {
+            var s = Shader.Find("Sprites/Default");
+            if (s == null) s = Shader.Find("Unlit/Transparent");
+            return s;
+        }
+
+        public static Material SolidMaterial(Color c)
+        {
+            if (Solid.TryGetValue(c, out var m) && m != null) return m;
+            m = new Material(Lit()) { color = c, name = "dravio_solid_" + ColorUtility.ToHtmlStringRGB(c) };
+            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.08f);
+            Solid[c] = m;
+            return m;
+        }
+
+        /// <summary>Khối hộp có collider, tâm tại pos (local), kích thước size (m).</summary>
+        public static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 size, Color color)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localScale = size;
+            var r = go.GetComponent<Renderer>();
+            r.sharedMaterial = SolidMaterial(color);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return go;
+        }
+
+        /// <summary>Mặt phẳng nằm ngang không collider (bóng đĩa, lưới, tấm chọn), cạnh size (m).</summary>
+        public static GameObject Flat(string name, Transform parent, Vector3 pos, float size, Color tint, Texture2D tex, int tiles = 1)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            go.name = name;
+            Object.Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            go.transform.localScale = new Vector3(size, size, 1f);
+            var mat = new Material(Transparent()) { color = tint, name = "dravio_flat_" + name };
+            if (tex != null)
+            {
+                mat.mainTexture = tex;
+                mat.mainTextureScale = new Vector2(tiles, tiles);
+            }
+            var r = go.GetComponent<Renderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return go;
+        }
+
+        /// <summary>Đĩa mềm (alpha giảm dần ra mép) cho bóng dưới chân và vùng nước nông.</summary>
+        public static Texture2D SoftDisc() => Make("disc", 64, (u, v) =>
+        {
+            float d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
+            return Mathf.Clamp01(1f - Mathf.SmoothStep(0.55f, 1f, d));
+        });
+
+        /// <summary>Viền vuông bo (tấm chọn công trình, viền vàng UX08).</summary>
+        public static Texture2D RingTexture() => Make("ring", 64, (u, v) =>
+        {
+            float e = Mathf.Min(Mathf.Min(u, 1 - u), Mathf.Min(v, 1 - v));
+            return e < 0.09f ? 1f : e < 0.13f ? 0.35f : 0f;
+        });
+
+        /// <summary>Một ô lưới (lặp theo số ô): đường mảnh ở mép.</summary>
+        public static Texture2D GridTexture()
+        {
+            var t = Make("grid", 32, (u, v) => (u < 0.06f || v < 0.06f) ? 1f : 0f);
+            t.wrapMode = TextureWrapMode.Repeat;
+            return t;
+        }
+
+        static Texture2D Make(string key, int size, System.Func<float, float, float> alpha)
+        {
+            if (Textures.TryGetValue(key, out var t) && t != null) return t;
+            t = new Texture2D(size, size, TextureFormat.RGBA32, true)
+            {
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Trilinear,
+                anisoLevel = 4,
+                name = "dravio_world_" + key,
+            };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float a = alpha((x + 0.5f) / size, (y + 0.5f) / size);
+                px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(Mathf.Clamp01(a) * 255));
+            }
+            t.SetPixels32(px);
+            t.Apply(true, false);
+            Textures[key] = t;
+            return t;
+        }
+    }
+}

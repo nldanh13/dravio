@@ -5,7 +5,7 @@ Bước code đầu tiên của client: khung UI P1 cốt lõi chạy bằng **d
 ## Mở và chạy
 
 1. Unity Hub → **Add project from disk** → chọn thư mục `Client/` (thư mục chứa `Assets/`, `Packages/`, `ProjectSettings/`). `ProjectSettings/ProjectVersion.txt` ghi Unity 6.3 LTS (6000.3.0f1); máy cài bản 6000.3.x khác thì chọn bản đó trong Hub. Lần mở đầu Unity sinh thêm các file `ProjectSettings/*.asset` và `.meta`: hãy commit chúng.
-2. Mở scene trống bất kỳ rồi bấm **Play**. `Bootstrap` tự dựng camera, EventSystem, 6 lớp UI và nạp kho giả.
+2. Mở scene trống bất kỳ rồi bấm **Play**. `Bootstrap` tự dựng camera đảo, đèn, EventSystem, 6 lớp UI và nạp kho giả. Kéo chuột để trượt, cuộn chuột để zoom.
 3. Game view đặt khung ngang 1920 × 1080 (hoặc 2400 × 1080 để thử màn dài).
 
 Thanh công cụ dev ở trên giữa, dưới hàng tài nguyên (chỉ Editor và bản dev; nút **Dev** dưới avatar ẩn/hiện thanh): **Đêm** (viền panel 1 dp mờ dần), **EN/VI**, **Chữ 100–200%**, **Mất mạng**, **Kiểm tràn chữ** (chạy cả vi và en, ghi chi tiết vào Console). Phím Esc = nút Back Android.
@@ -17,14 +17,15 @@ Thanh công cụ dev ở trên giữa, dưới hàng tài nguyên (chỉ Editor 
 | Router 6 lớp L0–L5, `ScreenStack` tối đa 2 màn (màn thứ ba thay màn trên cùng, mở lại cùng màn thì pop về), một panel L2, `DialogQueue` một hộp mỗi lúc, toast tối đa 2, banner mạng | H01 §1, §6; UX01 §2.1 | Back: L4 đóng hộp → L3 pop → L2 đóng → hỏi thoát |
 | HUD đảo K1: avatar + vòng XP, ô tài nguyên (tinh thể ẩn tới NC10), cột 5 nút phụ, 3 ô thợ, 4 nút tròn | H03 §1, UX08 B1 | Nút chưa mở thì ẩn, không để nút chết |
 | Việc cần làm K2, sổ tài nguyên K6 | H03 §3–4, UX08 B3–B4 | Dòng theo thứ tự bảng, trống thì C-25 |
-| Công trình trên cảnh (khối giữ chỗ, giàn giáo khi nâng, bong bóng thu hoạch khi đệm ≥ 50%), panel công trình K2 tab Thông tin · Nâng cấp: đệm "có / sức chứa · Đầy lúc", Thu hoạch {n}, so sánh cấp, giá cần/có, yêu cầu Nhà chính, lý do khóa theo thứ tự NC thấp → không thợ → thiếu tài nguyên | H03 §1, §5; H02 §4.1; UX08 B1, B4 | 7 công trình P1, số cấp 1–12 chép từ `building_levels_release` / `hq_levels_release`; máy chủ giả chốt việc nâng khi tới giờ. Chưa có tab Chuyên môn, Di chuyển, Hủy việc |
+| Cảnh đảo 3D giữ chỗ với camera 2.5D: FOV 20°, nghiêng 50°, lưới thoi xoay 45°, không xoay; kéo để trượt, cuộn chuột / chụm hai ngón để zoom liên tục xa (cả đảo 64 × 64) · vừa (vùng đã mở 32 × 32, mặc định) · gần (Nhà chính ~40% màn); chạm nhà mở panel, chạm nền ở mức xa thì zoom vào | UX10 §2–3 | Khối màu thay mô hình, bóng đĩa, một đèn từ trên–trái; shader Standard + Sprites/Default của built-in pipeline |
+| Công trình trên cảnh (khối 3D theo footprint, giàn giáo khi nâng, nhãn cấp và bong bóng thu hoạch bám theo nhà), panel công trình K2 tab Thông tin · Nâng cấp: đệm "có / sức chứa · Đầy lúc", Thu hoạch {n}, so sánh cấp, giá cần/có, yêu cầu Nhà chính, lý do khóa theo thứ tự NC thấp → không thợ → thiếu tài nguyên | H03 §1, §5; H02 §4.1; UX08 B1, B4 | 7 công trình P1, số cấp 1–12 chép từ `building_levels_release` / `hq_levels_release`; máy chủ giả chốt việc nâng khi tới giờ. Chưa có tab Chuyên môn, Di chuyển, Hủy việc |
 | Đàn rồng K3 lưới, hồ sơ rồng K4 | H04 §2–3, S32, DRAGON_DISCLOSURE_V1 | Mặc định Đơn giản; "Chi tiết rồng" sau tutorial_done, 5 tab dọc (Tổng quan đã dựng, 4 tab còn lại để bước sau) |
 | Token màu/chữ/khoảng cách, panel `#1E2A33` α 0,92, viền đêm 1 dp `#B8C2C9` α 0,45 | UX05 §1 | Một chỗ duy nhất: `UI/Theme/Theme.cs` |
 | `CommandBus` + máy chủ giả: chờ biên nhận mới đổi số dư, cùng request_id trả cùng biên nhận, lỗi theo `error_catalog` | H01 quy tắc vàng 2 | Thay bằng ApiClient khi có Network |
 | Ảnh chân dung runtime: 1–2 ảnh/frame, cache LRU bộ nhớ + đĩa | Quyết định đã chốt; UX10 | Ảnh giữ chỗ; codec PNG tạm (UX10 chốt WebP/ETC2) |
 | `UxId` = mã UX08 trên node lá, kiểm tràn chữ vi/en trên nút ≥ 48 dp | H08 §10, UX07 | |
 
-Chưa làm (cố ý): mạng/Supabase Auth, catalog runtime, cảnh 3D L0, Addressables (`ui_core`, `island`, `dragons_<family>`, `combat`, `forms`), URP, các màn ngoài danh sách trên (mở sẽ hiện toast "chưa có trong bản khung"), mọi phần P2+.
+Chưa làm (cố ý): mạng/Supabase Auth, catalog runtime, mô hình và art cảnh 3D, Addressables (`ui_core`, `island`, `dragons_<family>`, `combat`, `forms`), URP, các màn ngoài danh sách trên (mở sẽ hiện toast "chưa có trong bản khung"), mọi phần P2+.
 
 ## Cấu trúc
 
