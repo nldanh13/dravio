@@ -160,33 +160,54 @@ namespace Dravio.UI.Screens
 
         void BuildResources(RectTransform root)
         {
-            // Hàng ô 112 × 40 từ TP sang trái; co tới 96 khi màn hẹp để không đè avatar.
+            // S20: hàng tài nguyên 84 × 36 dp; tăng theo chữ, xuống hai hàng khi cần.
             _resRow = Ui.Node("Resources", root);
             _resRow.anchorMin = new Vector2(0, 1);
             _resRow.anchorMax = new Vector2(1, 1);
             _resRow.pivot = new Vector2(1, 1);
-            _resRow.offsetMin = new Vector2(Tokens.HudMargin + 64 + Tokens.Space4, -Tokens.HudMargin - 40);
+            _resRow.offsetMin = new Vector2(104, -Tokens.HudMargin - 80);
             _resRow.offsetMax = new Vector2(-Tokens.HudMargin, -Tokens.HudMargin);
-            var h = Ui.Row(_resRow, Tokens.Space2, TextAnchor.UpperRight);
-            h.reverseArrangement = false;
         }
 
         RectTransform ResourceChip(string id)
         {
-            var bg = Ui.Image(_resRow, "Res_" + id, Tokens.BgPanel, 20, raycast: true);
-            var le = Ui.Size(bg, 112, 40);
-            le.minWidth = 96;
+            var bg = Ui.Panel(_resRow, "Res_" + id, 18, slot: "frame.chip");
             UxId.Tag(bg.gameObject, "island.hud.res." + id);
-            NightBorder.Attach(bg.rectTransform, 20);
             var icon = ResourceIcon.Create(bg.rectTransform, id, 32);
-            Ui.Place(icon, Ui.MiddleLeft, new Vector2(6, 0), new Vector2(28, 28));
+            Ui.Place(icon, Ui.MiddleLeft, new Vector2(4, 0), new Vector2(28, 28));
             var amount = Ui.Text(bg.rectTransform, "Amount", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
-            Ui.Stretch(amount.rectTransform, 38, 12, 0, 0);
+            Ui.Stretch(amount.rectTransform, 34, 6, 0, 0);
             var btn = bg.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
             btn.onClick.AddListener(() => Ctx.Root.Open("resource_ledger"));
             _res[id] = (bg.rectTransform, amount);
             return bg.rectTransform;
+        }
+
+        void LayoutResources()
+        {
+            if (_vm == null || _vm.Resources.Count == 0) return;
+            float available = _resRow.rect.width;
+            if (available <= 0) available = Tokens.ReferenceDp.x - 104 - Tokens.HudMargin;
+            float width = 84;
+            foreach (var chip in _vm.Resources)
+                width = Mathf.Max(width, _res[chip.ResourceId].amount.preferredWidth + 44);
+            int count = _vm.Resources.Count;
+            float gap = Tokens.Space2;
+            int columns = count;
+            // Second row stays clear of the side shortcuts (48 dp + 8 dp gap).
+            if (count > 3 && count * width + (count - 1) * gap > available)
+            {
+                columns = 3;
+                available -= Tokens.TouchMin + gap;
+            }
+            width = Mathf.Max(1, Mathf.Min(width, (available - (columns - 1) * gap) / columns));
+            for (int i = 0; i < count; i++)
+            {
+                var item = _res[_vm.Resources[i].ResourceId].go;
+                Ui.Place(item, Ui.TopLeft, new Vector2((i % columns) * (width + gap),
+                    -(i / columns) * (36 + gap)), new Vector2(width, 36));
+            }
         }
 
         void BuildSide(RectTransform root)
@@ -295,6 +316,8 @@ namespace Dravio.UI.Screens
                         index++;
                     }
             }
+
+            LayoutResources();
 
             foreach (var b in _vm.Side) ApplyButton(b);
             foreach (var b in _vm.Main) ApplyButton(b);
