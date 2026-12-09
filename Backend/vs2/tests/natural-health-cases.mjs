@@ -43,9 +43,9 @@ export function runHealthCases(assert,r,checkpoint,settle){
  // numerators. Split all four modes at a random millisecond, including clamps.
  let seed=278926;const rand=()=>seed=(Math.imul(seed,1664525)+1013904223)>>>0;
  const rates=[5,-1,0,0];
- let partition=0;
+ let partition=0;const modeCounts=[0,0,0,0];
  for(let i=0;i<1000;i++){
-  const init=30+rand()%71,duration=1+rand()%(200*H),mode=rand()%4,mid=at+rand()%duration,end=at+duration;
+  const init=30+rand()%71,duration=1+rand()%(200*H),mode=(rand()>>>16)%4,mid=at+rand()%duration,end=at+duration;
   const p=checkpoint(r,init,at),one=settle(r,p,[segment(at,end,modes[mode])],end);
   const start=mid===at?p:settle(r,p,[segment(at,mid,modes[mode])],mid).checkpoint;
   const two=settle(r,start,[segment(mid,end,modes[mode])],end);
@@ -53,7 +53,7 @@ export function runHealthCases(assert,r,checkpoint,settle){
   assert.equal(one.checkpoint.health_units,oracle);
   assert.equal(two.checkpoint.health_units,oracle);
   assert.equal(one.meets_combat_health,oracle>=40*H);
-  partition+=3;
+  partition+=3;modeCounts[mode]++;
  }
  // Mixed sequences, independent clamping after each interval.
  let mixedAssertions=0;
@@ -68,5 +68,6 @@ export function runHealthCases(assert,r,checkpoint,settle){
   assert.equal(projected.checkpoint.health_units,oracle);mixedAssertions++;
   assert.equal(projected.health_milli,Math.floor(oracle/3600));mixedAssertions++;
  }
- return {direct:n,partition_cases:1000,partition_assertions:partition,mixed_histories:200,mixed_assertions:mixedAssertions};
+ for(const count of modeCounts){assert.equal(count>0,true);n++;}
+ return {direct:n,partition_cases:1000,partition_assertions:partition,mode_counts:modeCounts,mixed_histories:200,mixed_assertions:mixedAssertions};
 }
