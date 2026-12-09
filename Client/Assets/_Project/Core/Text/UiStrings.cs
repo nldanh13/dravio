@@ -472,6 +472,16 @@ namespace Dravio.Core.Text
             add("ui.skills.fx.attack_speed_pct", "+{v}% tốc đánh", "+{v}% attack speed");
             add("ui.toast.skill_learned", "Đã học {skill}", "Learned {skill}");
             add("ui.toast.skill_up", "{skill} lên cấp {n}", "{skill} reached Lv {n}");
+            add("ui.lc.title", "Tạo thủ lĩnh", "Create your leader");
+            add("ui.lc.model.m", "Mẫu nam", "Male");
+            add("ui.lc.model.f", "Mẫu nữ", "Female");
+            add("ui.lc.name", "Tên thủ lĩnh", "Leader name");
+            add("ui.lc.name_hint", "{min}–{max} ký tự", "{min}–{max} characters");
+            add("ui.lc.err.length", "Tên cần 3–16 ký tự", "Name needs 3–16 characters");
+            add("error.NAME_REJECTED", "Tên không phù hợp quy tắc đặt tên.", "This name does not meet the naming rules.");
+            add("ui.lc.need_model", "Chọn một mẫu thủ lĩnh", "Pick a leader model");
+            add("ui.lc.need_name", "Nhập tên thủ lĩnh", "Enter a leader name");
+            add("ui.lc.need_fix", "Sửa tên theo dòng báo đỏ", "Fix the name as shown in red");
             add("ui.btn.stay", "Ở lại", "Stay");
             add("ui.reward.title", "Phần thưởng", "Rewards");
             add("ui.reward.new", "Mới", "New");

@@ -75,6 +75,7 @@ namespace Dravio.Domain.Fixtures
         public readonly List<GearState> NewGear = new List<GearState>();
         /// <summary>account.link: nhà cung cấp và email vừa gắn vào UID hiện tại.</summary>
         public string LinkedProvider, LinkedEmail;
+        public string LeaderCreatedName, LeaderCreatedModel;
     }
 
     /// <summary>Việc xây/nâng máy chủ vừa chốt xong (delta), để UI báo toast.</summary>
@@ -173,6 +174,18 @@ namespace Dravio.Domain.Fixtures
                 {
                     string err = ClaimQuest(r, targetId, payload);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case LeaderCreatePresenter.Endpoint:
+                {
+                    // leader.create (vertical-slice-wire-v1): kiểm lại tên; máy chủ thật còn lọc từ cấm và khóa một lần (uid:TUT_003).
+                    string name = LeaderCreatePresenter.Normalize(Arg(payload, "name"));
+                    string template = Arg(payload, "template");
+                    string err = System.Array.IndexOf(LeaderCreatePresenter.Templates, template) < 0 ? "REQ_MISSING"
+                        : LeaderCreatePresenter.Validate(name) != null ? "NAME_REJECTED" : null;
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; break; }
+                    r.LeaderCreatedName = name;
+                    r.LeaderCreatedModel = template;
                     break;
                 }
                 case AccountPresenter.LinkEndpoint:
@@ -874,6 +887,11 @@ namespace Dravio.Domain.Fixtures
                 }
             }
             s.Gear.AddRange(r.NewGear);
+            if (r.LeaderCreatedName != null)
+            {
+                s.Account.LeaderName = r.LeaderCreatedName;
+                s.Account.LeaderModel = r.LeaderCreatedModel;
+            }
             if (r.LinkedProvider != null)
             {
                 s.Account.LinkedProvider = r.LinkedProvider;

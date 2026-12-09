@@ -20,6 +20,7 @@ namespace Dravio.Domain.Fixtures
             s.Account = new AccountState
             {
                 LeaderName = "Thủ lĩnh",
+                LeaderModel = "m",
                 LeaderLevel = 7,
                 LeaderExp = 1240,
                 LeaderNextXp = 2277,
