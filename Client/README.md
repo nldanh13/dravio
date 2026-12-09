@@ -25,6 +25,7 @@ Thanh công cụ dev ở trên giữa, dưới hàng tài nguyên (chỉ Editor 
 | Hộp thư K3: tab Phần thưởng · Thông báo (số chưa đọc), danh sách trái 40% dòng 72 (chưa đọc đậm + chấm, "Còn {n} ngày" cảnh báo khi ≤ 3, "Chờ chỗ trống", đã nhận mờ cuối), chi tiết phải 60% với thưởng và Nhận 64; thư chờ chỗ khóa có lý do + "Tới Tổ rồng"; Nhận tất cả chỉ thư an toàn | S51, H06 §6, UX08 E3, UX09 §6 | Mở thư đánh dấu đọc ngay (mail.read). Ẩn tab Báo cáo (P3). Chưa có "Xóa thư đã nhận": `screen_actions` không có lệnh xóa |
 | Túi đồ K3: tab dọc Tất cả · Kỹ năng · Tiến hóa · Nguyên liệu · Tăng tốc (chấm "Mới"), lưới ô 96 (cuộn kỹ năng gom một nhóm), "Sắp xếp: Loại/Số lượng/Mới", thẻ chi tiết với nguồn kiếm "Đi tới" và nút theo `use_action`; hộp Sử dụng tăng tốc W39 (− n + Tối đa, chọn việc, xem trước, "Dư … sẽ mất" + "Chỉ dùng đủ") | S52, H06 §7, UX08 E4, UX09 §3 | 73 vật phẩm P1 sinh từ `item_details.json` + `items.json`. Thẻ chi tiết 280 thay 560 cho vừa khung 768. Chưa có ô tìm, tab Trang bị (chưa có kho trang bị), màn chế tạo |
 | Cài đặt K3: 8 tab dọc (Âm thanh · Hiển thị · Trợ năng · Thông báo · Ngôn ngữ · Tài khoản · Hỗ trợ · Pháp lý), dòng 72, đổi có hiệu lực ngay và lưu PlayerPrefs; cỡ chữ/tương phản dựng lại UI giữ màn; gửi báo lỗi `UI_settings_report_bug`; chân trang phiên bản app + dữ liệu | S55, H06 §8, UX08 E6 | Âm lượng chỉnh bằng −/+ bước 10 (chưa kéo thanh); chưa có màn Tài khoản (S56), FAQ/cộng đồng/trang pháp lý chưa có URL nên khóa có lý do; tùy chọn thông báo chưa đồng bộ máy chủ (`account.notification_prefs` chưa có lệnh) |
+| PvE K3: bản đồ 20 màn (đường rắn 5 × 4, nút 64, trạng thái đã thắng/kế tiếp/mở/khóa kèm lý do), thẻ màn 280 (kẻ địch, gợi ý không bắt buộc, điều kiện thắng, thưởng lần đầu/lặp 3 lượt/ngày, "thua không mất gì"); chuẩn bị 5 ô Trước/Sau, hàng chọn kèm một lý do không dùng được, khắc chế ▲▼, chiến thuật đổi vòng, Điền đội lần trước; kết quả là hộp L4 với nút theo trường hợp; gửi `UI_pve_resolve` | S40, S41, S43, UX08 D1/D2/D4 | Chưa có màn xem trận S42: biên nhận về là hiện kết quả như khi bấm Bỏ qua; máy chủ giả tính thắng thua bằng điểm cấp × khắc chế, không phải luật trận thật |
 | Đàn rồng K3 lưới, hồ sơ rồng K4 | H04 §2–3, S32, DRAGON_DISCLOSURE_V1 | Mặc định Đơn giản; "Chi tiết rồng" sau tutorial_done, 5 tab dọc (Tổng quan đã dựng, 4 tab còn lại để bước sau) |
 | Token màu/chữ/khoảng cách, panel `#1E2A33` α 0,92, viền đêm 1 dp `#B8C2C9` α 0,45 | UX05 §1 | Một chỗ duy nhất: `UI/Theme/Theme.cs` |
 | `CommandBus` + máy chủ giả: chờ biên nhận mới đổi số dư, cùng request_id trả cùng biên nhận, lỗi theo `error_catalog` | H01 quy tắc vàng 2 | Thay bằng ApiClient khi có Network |
@@ -58,7 +59,7 @@ Thành phần chỉ đọc view-model; không gọi mạng, không tự cộng t
 ## Kiểm tra
 
 ```bash
-cd Client/DotnetTests && dotnet test     # 78 test logic Core/Domain
+cd Client/DotnetTests && dotnet test     # 86 test logic Core/Domain
 ```
 
 Trong Unity: Window → General → Test Runner → EditMode và PlayMode. Chưa chạy trong Unity Editor hay trên máy Android; mới kiểm biên dịch với thư viện tham chiếu UnityEngine và chạy test logic bằng dotnet.

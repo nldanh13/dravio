@@ -271,7 +271,7 @@ namespace Dravio.UI.Screens
             Ui.Size(pt, 96, 16);
         }
 
-        static void AddReward(RectTransform parent, RewardVM w, bool dim)
+        internal static void AddReward(RectTransform parent, RewardVM w, bool dim)
         {
             var cell = Ui.Node("Reward_" + w.Id, parent);
             Ui.Size(cell, 56, 40);

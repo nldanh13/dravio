@@ -307,5 +307,30 @@ namespace Dravio.Tests
             Assert.AreEqual(1f, Dravio.UI.Theme.DisplaySettings.TextScale, 0.001f);
             if (saved != null) SettingsStore.Set(saved);
         }
+
+        [UnityTest]
+        public IEnumerator Pve_map_prep_fight_and_result()
+        {
+            _root.Open("pve");
+            yield return null;
+            Assert.IsTrue(Exists("pve.map"));
+            Assert.IsTrue(Exists("pve.node.PVE_020"));
+            Assert.IsTrue(Exists("pve.card.suggest"));
+            UxId.Find(_root.transform, "pve.prepare").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.AreEqual("pve_prep", _root.Stack[_root.StackDepth - 1].ScreenId);
+            Assert.IsTrue(Exists("prep.slot.0"));
+            var fight = UxId.Find(_root.transform, "prep.fight").GetComponent<UiButton>();
+            Assert.IsTrue(fight.Interactable, "mặc định điền đội lần trước");
+            fight.SimulateClick();
+            Assert.IsFalse(_ctx.State.Pve.FirstWins.Contains("PVE_004"), "chưa có biên nhận thì chưa thắng");
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.IsTrue(Exists("pve_result"));
+            UxId.Find(_root.transform, "result.next").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsFalse(Exists("pve_result"));
+            Assert.AreEqual("PVE_005", _root.Stack[_root.StackDepth - 1].Arg("stage"));
+            Assert.LessOrEqual(_root.StackDepth, 2);
+        }
     }
 }

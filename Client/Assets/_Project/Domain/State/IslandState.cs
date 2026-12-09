@@ -164,6 +164,7 @@ namespace Dravio.Domain.State
         public int FreeNests;
         public readonly List<MailState> Mail = new List<MailState>();
         public readonly QuestProgress Quests = new QuestProgress();
+        public readonly PveProgress Pve = new PveProgress();
         /// <summary>Túi đồ: item_id → số lượng (S:inventory).</summary>
         public readonly Dictionary<string, long> Inventory = new Dictionary<string, long>(StringComparer.Ordinal);
         public int CodexClaimable;

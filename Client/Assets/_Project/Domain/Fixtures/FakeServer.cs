@@ -41,6 +41,10 @@ namespace Dravio.Domain.Fixtures
         public readonly List<string> MailClaimed = new List<string>();
         public int MailSkipped;
         public readonly Dictionary<string, long> ProgressDelta = new Dictionary<string, long>(StringComparer.Ordinal);
+        /// <summary>Kết quả trận (battle.resolve) và đội/chiến thuật được lưu làm "đội lần trước".</summary>
+        public BattleOutcome Battle;
+        public string Tactics;
+        public readonly Dictionary<string, long> DragonXp = new Dictionary<string, long>(StringComparer.Ordinal);
     }
 
     /// <summary>Việc xây/nâng máy chủ vừa chốt xong (delta), để UI báo toast.</summary>
@@ -136,6 +140,12 @@ namespace Dravio.Domain.Fixtures
                 case QuestCatalog.ClaimEndpoint:
                 {
                     string err = ClaimQuest(r, targetId, payload);
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case PvePresenter.ResolveEndpoint:
+                {
+                    string err = ResolveBattle(r, payload);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
@@ -370,6 +380,58 @@ namespace Dravio.Domain.Fixtures
             return null;
         }
 
+        /// <summary>
+        /// battle.resolve (stage_id, lineup, tactics, config_version): máy chủ giả mô phỏng nhanh bằng điểm sức mạnh
+        /// Σ(cấp × hệ số khắc chế) so với gợi ý của màn. Không phải luật trận thật; chỉ để dựng UI kết quả.
+        /// </summary>
+        string ResolveBattle(FakeReceipt r, string payload)
+        {
+            var cat = _rules.Pve;
+            if (Arg(payload, "config_version") != _rules.DataVersion) return "VERSION_MISMATCH";
+            var st = cat.Get(Arg(payload, "stage_id"));
+            if (st == null || PvePresenter.LockReason(_s, st, Core.Text.Lang.Vi) != null) return "STAGE_LOCKED";
+            string tactics = Arg(payload, "tactics");
+            if (Array.IndexOf(PvePresenter.Tactics, tactics) < 0) return "TACTICS_INVALID";
+            var slots = (Arg(payload, "lineup") ?? "").Split(',');
+            if (slots.Length != PveCatalog.TeamMax) return "LINEUP_INVALID";
+            long now = _now();
+            var o = new BattleOutcome { StageId = st.Id };
+            var main = cat.Enemies[st.Enemies[0].enemyId];
+            foreach (var (id, _) in st.Enemies) if (cat.Enemies[id].Boss) main = cat.Enemies[id];
+            float power = 0;
+            foreach (var id in slots)
+            {
+                if (id.Length == 0) continue;
+                var d = _s.Dragon(id);
+                if (d == null || o.Team.Contains(id)) return "LINEUP_INVALID";
+                if (PvePresenter.Ineligible(d, now) != null) return "DRAGON_INELIGIBLE";
+                o.Team.Add(id);
+                power += d.Level * cat.Factor(d.ElementPrimary, main.Element);
+            }
+            if (o.Team.Count == 0) return "LINEUP_INVALID";
+            float score = power / (st.RecLevel * st.RecTeam);
+            o.Win = score >= 0.85f;
+            o.Seconds = o.Win ? (int)Math.Max(30, PveCatalog.TimeoutSeconds * Math.Min(1f, 0.9f / score)) : PveCatalog.TimeoutSeconds;
+            r.SettledAt = now;
+            if (o.Win)
+            {
+                bool first = !_s.Pve.FirstWins.Contains(st.Id);
+                o.FirstWin = first;
+                if (first) { o.Rewards = st.FirstWin; o.Xp = st.FirstXp; Progress(r, "pve_first_wins", 1); }
+                else if (_s.Pve.RepeatLeft(now) > 0) { o.Rewards = st.RepeatWin; o.Xp = st.RepeatXp; }
+                if (o.Rewards != null)
+                {
+                    Grant(r, o.Rewards);
+                    Progress(r, "rewarded_pve_wins", 1);
+                }
+                Progress(r, "build_steps_or_pve_win", 1);
+                foreach (var id in o.Team) if (o.Xp > 0) r.DragonXp[id] = o.Xp;
+            }
+            r.Battle = o;
+            r.Tactics = tactics;
+            return null;
+        }
+
         void ClaimMail(FakeReceipt r, MailState m)
         {
             r.MailClaimed.Add(m.Id);
@@ -442,6 +504,27 @@ namespace Dravio.Domain.Fixtures
                 if (m == null) continue;
                 m.ClaimedAt = r.SettledAt;
                 if (m.ReadAt == null) m.ReadAt = r.SettledAt;
+            }
+            foreach (var kv in r.DragonXp)
+            {
+                var d = s.Dragon(kv.Key);
+                if (d != null) d.Exp += kv.Value;
+            }
+            if (r.Battle != null)
+            {
+                var p = s.Pve;
+                var o = r.Battle;
+                if (o.Win && o.FirstWin) p.FirstWins.Add(o.StageId);
+                else if (o.Win && o.Rewards != null)
+                {
+                    long day = QuestProgress.Day(r.SettledAt);
+                    if (p.RepeatDay != day) { p.RepeatDay = day; p.RepeatUsed = 0; }
+                    p.RepeatUsed++;
+                }
+                p.LastStage = o.StageId;
+                p.LastLineup = new string[PveCatalog.TeamMax];
+                for (int i = 0; i < o.Team.Count; i++) p.LastLineup[i] = o.Team[i];
+                p.Tactics = r.Tactics;
             }
             foreach (var kv in r.ProgressDelta)
             {
