@@ -464,4 +464,44 @@ namespace Dravio.Domain.ViewModels
         public int EnoughQty;
         public ActionVM Use;
     }
+
+    public enum SettingKind { Slider, Toggle, Choice, Link, Info, Note, Button }
+
+    public sealed class SettingOptionVM
+    {
+        public string Id;
+        public string LabelText;
+        public bool Selected;
+    }
+
+    /// <summary>Một dòng cài đặt 72 dp: nhãn trái, điều khiển phải, mô tả phụ dưới nhãn (S55 §1).</summary>
+    public sealed class SettingRowVM
+    {
+        /// <summary>Mã UX08 E6: settings.&lt;tab&gt;.&lt;tên&gt;.</summary>
+        public string UxId;
+        public string Key;
+        public SettingKind Kind;
+        public string LabelText;
+        public string DescText;
+        public int Value;
+        public string ValueText;
+        public bool On;
+        /// <summary>Nhãn chữ trạng thái công tắc "Bật ✓ / Tắt".</summary>
+        public string StateText;
+        public readonly List<SettingOptionVM> Options = new List<SettingOptionVM>();
+        public bool Enabled = true;
+        public string DisabledReasonText;
+        public string WarningText;
+        public string Target;
+        public string ButtonText;
+    }
+
+    public sealed class SettingsScreenVM
+    {
+        public string Tab;
+        public readonly List<TabVM> Tabs = new List<TabVM>();
+        public readonly List<SettingRowVM> Rows = new List<SettingRowVM>();
+        public string FooterText;
+        public string UpdateText;
+    }
 }

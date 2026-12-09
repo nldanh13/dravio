@@ -46,6 +46,8 @@ namespace Dravio.App
             if (Object.FindAnyObjectByType<EventSystem>() == null)
                 new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
+            SettingsStore.ApplyStartup(); // cài đặt cục bộ (S55) trước khi dựng UI
+
             var services = new GameObject("Services");
             Object.DontDestroyOnLoad(services);
             services.AddComponent<BootstrapHost>().MarkAlive();

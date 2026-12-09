@@ -36,6 +36,8 @@ namespace Dravio.Domain.Fixtures
         /// <summary>Thư vừa nhận (mail.claim / mail.claim_all) và số thư bỏ qua vì cần mở riêng.</summary>
         /// <summary>job_id → giờ xong mới sau khi dùng tăng tốc (item.use).</summary>
         public readonly Dictionary<string, long> JobEndAt = new Dictionary<string, long>(StringComparer.Ordinal);
+        /// <summary>Mã phiếu báo lỗi (support.report).</summary>
+        public string TicketId;
         public readonly List<string> MailClaimed = new List<string>();
         public int MailSkipped;
         public readonly Dictionary<string, long> ProgressDelta = new Dictionary<string, long>(StringComparer.Ordinal);
@@ -95,6 +97,14 @@ namespace Dravio.Domain.Fixtures
                     foreach (var b in _s.Buildings) Collect(r, b);
                     if (r.BuildingsCollected > 0) Progress(r, "collect_any", 1);
                     break;
+                case SettingsPresenter.ReportEndpoint:
+                {
+                    // support.report: mô tả ≥ 10 ký tự; nhật ký đính kèm tùy chọn. Không đổi tài sản.
+                    string text = Uri.UnescapeDataString(Arg(payload, "description") ?? "");
+                    if (text.Trim().Length < SettingsPresenter.ReportMinChars) { r.Accepted = false; r.ErrorCode = "INVALID_QUANTITY"; }
+                    else r.TicketId = "T-" + (requestId.Length >= 6 ? requestId.Substring(0, 6).ToUpperInvariant() : requestId);
+                    break;
+                }
                 case BagPresenter.UseEndpoint:
                 {
                     string err = UseItem(r, payload);

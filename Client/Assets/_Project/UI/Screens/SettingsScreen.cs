@@ -1,0 +1,269 @@
+using Dravio.Core.Text;
+using Dravio.Domain.Presenters;
+using Dravio.Domain.ViewModels;
+using Dravio.UI.Kit;
+using Dravio.UI.Navigation;
+using Dravio.UI.Theme;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Dravio.UI.Screens
+{
+    /// <summary>
+    /// Cài đặt, mẫu K3 (S55, H06 §8, UX08 E6): cột 8 tab dọc 56 dp cuộn được, dòng 72 dp (nhãn trái, điều khiển phải,
+    /// mô tả phụ dưới nhãn), đổi có hiệu lực ngay, không nút Lưu. Chân trang: phiên bản app + dữ liệu.
+    /// Thanh trượt âm lượng dùng −/+ 48 dp bước 10 quanh thanh giá trị (chưa kéo được thanh).
+    /// </summary>
+    public sealed class SettingsScreen : ViewBase
+    {
+        const float RowH = 72, TabW = 160;
+
+        /// <summary>Giữ tab qua lần dựng lại UI (đổi cỡ chữ/tương phản/ngôn ngữ).</summary>
+        static string _lastTab = "audio";
+
+        ScreenChrome _chrome;
+        RectTransform _tabs, _rows;
+        Text _footer;
+        string _tab;
+
+        protected override void Build()
+        {
+            _tab = Link.Arg("tab") ?? _lastTab;
+            _chrome = ScreenChrome.Build((RectTransform)transform, "settings", Ctx.Root);
+            _chrome.Title.text = Loc.Get("ui.set.title");
+
+            var tabsArea = Ui.Node("TabsArea", _chrome.Body);
+            tabsArea.anchorMin = new Vector2(0, 0);
+            tabsArea.anchorMax = new Vector2(0, 1);
+            tabsArea.pivot = new Vector2(0, 0.5f);
+            tabsArea.offsetMin = new Vector2(0, 24);
+            tabsArea.offsetMax = new Vector2(TabW, 0);
+            _tabs = Ui.ScrollV(tabsArea, Tokens.Space1, out _);
+            UxId.Tag(tabsArea.gameObject, "settings.tabs");
+
+            var rowsArea = Ui.Node("RowsArea", _chrome.Body);
+            rowsArea.anchorMin = new Vector2(0, 0);
+            rowsArea.anchorMax = new Vector2(1, 1);
+            rowsArea.offsetMin = new Vector2(TabW + Tokens.Space3, 24);
+            rowsArea.offsetMax = Vector2.zero;
+            _rows = Ui.ScrollV(rowsArea, Tokens.Space2, out _);
+
+            _footer = Ui.Text(_chrome.Body, "Footer", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
+            Ui.Place(_footer.rectTransform, Ui.BottomRight, Vector2.zero, new Vector2(520, 20));
+            UxId.Tag(_footer.gameObject, "settings.footer");
+        }
+
+        public override void Tick() { }
+
+        public override void Refresh()
+        {
+            var vm = SettingsPresenter.Screen(SettingsStore.Current, _tab, Ctx.State, Ctx.Uid, Application.version,
+                Ctx.Rules.DataVersion, SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize < 4096, Loc.Current);
+            _tab = _lastTab = vm.Tab;
+            _footer.text = vm.UpdateText != null ? "● " + vm.UpdateText + " · " + vm.FooterText : vm.FooterText;
+
+            Clear(_tabs);
+            foreach (var t in vm.Tabs)
+            {
+                var b = Ui.Button(_tabs, ButtonKind.Flat, t.LabelText, "settings.tab." + t.Id);
+                Ui.Size(b, null, Tokens.TabHeight);
+                b.SetSelected(t.Selected);
+                string id = t.Id;
+                b.Clicked += () =>
+                {
+                    if (_tab == id) return;
+                    _tab = id;
+                    Refresh();
+                };
+            }
+
+            Clear(_rows);
+            foreach (var r in vm.Rows) AddRow(r);
+        }
+
+        static void Clear(RectTransform rt)
+        {
+            for (int i = rt.childCount - 1; i >= 0; i--)
+            {
+                var child = rt.GetChild(i).gameObject;
+                child.SetActive(false);
+                Destroy(child);
+            }
+        }
+
+        void Change(string key, string option = null, int delta = 0)
+        {
+            bool rebuild = SettingsStore.Set(SettingsPresenter.Apply(SettingsStore.Current, key, option, delta));
+            if (rebuild) Ctx.Root.RebuildAll(); // cỡ chữ / tương phản: dựng lại, giữ màn đang mở
+            else if (key != "lang") Refresh();
+        }
+
+        void AddRow(SettingRowVM r)
+        {
+            var row = Ui.Image(_rows, "Row_" + r.Key, Tokens.BgRaised, Tokens.RadiusM);
+            Ui.Size(row, null, r.Kind == SettingKind.Note ? 48 : RowH);
+            UxId.Tag(row.gameObject, r.UxId);
+            var rt = row.rectTransform;
+
+            float labelTop = r.DescText != null || r.WarningText != null ? -12 : 0;
+            var label = Ui.Text(rt, "Label", r.LabelText, r.Kind == SettingKind.Note ? Tokens.TypeCaption : Tokens.TypeBody,
+                r.Kind == SettingKind.Note ? Tokens.TextSecondary : Tokens.TextPrimary, TextAnchor.MiddleLeft, r.Kind == SettingKind.Note);
+            label.rectTransform.anchorMin = new Vector2(0, 0);
+            label.rectTransform.anchorMax = new Vector2(r.Kind == SettingKind.Note ? 1 : 0.42f, 1);
+            label.rectTransform.offsetMin = new Vector2(16, -labelTop);
+            label.rectTransform.offsetMax = new Vector2(-8, labelTop);
+            if (r.DescText != null || r.WarningText != null)
+            {
+                var desc = Ui.Text(rt, "Desc", r.WarningText ?? r.DescText, Tokens.TypeCaption, r.WarningText != null ? Tokens.Warning : Tokens.TextSecondary,
+                    TextAnchor.UpperLeft);
+                desc.rectTransform.anchorMin = new Vector2(0, 0);
+                desc.rectTransform.anchorMax = new Vector2(0.42f, 0.5f);
+                desc.rectTransform.offsetMin = new Vector2(16, 4);
+                desc.rectTransform.offsetMax = new Vector2(-8, -2);
+            }
+
+            var ctrl = Ui.Node("Control", rt);
+            ctrl.anchorMin = new Vector2(0.42f, 0);
+            ctrl.anchorMax = new Vector2(1, 1);
+            ctrl.offsetMin = new Vector2(0, 12);
+            ctrl.offsetMax = new Vector2(-12, -12);
+            Ui.Row(ctrl, Tokens.Space2, TextAnchor.MiddleRight).childForceExpandWidth = false;
+
+            switch (r.Kind)
+            {
+                case SettingKind.Slider:
+                {
+                    var minus = Ui.Button(ctrl, ButtonKind.Secondary, "−", r.UxId + ".minus");
+                    Ui.Size(minus, 48, 48);
+                    minus.SetEnabled(r.Enabled && r.Value > 0, r.DisabledReasonText);
+                    minus.Clicked += () => Change(r.Key, delta: -SettingsPresenter.SliderStep);
+                    var bar = Ui.Bar(ctrl, "Bar", r.Enabled ? Tokens.BrandPrimary : Tokens.TextDisabled, 12);
+                    Ui.Size(bar, 160, 12);
+                    bar.Set(r.Value / 100f);
+                    var v = Ui.Text(ctrl, "Value", r.ValueText, Tokens.TypeNumber, r.Enabled ? Tokens.TextPrimary : Tokens.TextDisabled, TextAnchor.MiddleCenter);
+                    Ui.Size(v, 44, 48);
+                    var plus = Ui.Button(ctrl, ButtonKind.Secondary, "+", r.UxId + ".plus");
+                    Ui.Size(plus, 48, 48);
+                    plus.SetEnabled(r.Enabled && r.Value < 100, r.DisabledReasonText);
+                    plus.Clicked += () => Change(r.Key, delta: SettingsPresenter.SliderStep);
+                    break;
+                }
+                case SettingKind.Toggle:
+                {
+                    var b = Ui.Button(ctrl, r.On ? ButtonKind.Primary : ButtonKind.Secondary, r.StateText, r.UxId + ".toggle");
+                    Ui.Size(b, 112, 48);
+                    b.SetEnabled(r.Enabled, r.DisabledReasonText);
+                    b.Clicked += () => Change(r.Key);
+                    break;
+                }
+                case SettingKind.Choice:
+                    foreach (var o in r.Options)
+                    {
+                        var b = Ui.Button(ctrl, ButtonKind.Flat, o.LabelText, r.UxId + "." + o.Id);
+                        Ui.FitWidth(b, 64);
+                        Ui.Size(b, ((RectTransform)b.transform).sizeDelta.x, 48);
+                        b.SetSelected(o.Selected);
+                        b.SetEnabled(r.Enabled, r.DisabledReasonText);
+                        string id = o.Id;
+                        b.Clicked += () => { if (!o.Selected) Change(r.Key, id); };
+                    }
+                    break;
+                case SettingKind.Link:
+                {
+                    var b = Ui.Button(ctrl, ButtonKind.Flat, "›", r.UxId + ".open");
+                    Ui.Size(b, 48, 48);
+                    b.SetEnabled(r.Enabled, r.DisabledReasonText);
+                    string target = r.Target;
+                    b.Clicked += () => { if (target != null) Ctx.Root.Open(target); };
+                    break;
+                }
+                case SettingKind.Info:
+                {
+                    var v = Ui.Text(ctrl, "Value", r.ValueText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
+                    Ui.Size(v, 180, 48);
+                    var b = Ui.Button(ctrl, ButtonKind.Secondary, r.ButtonText, r.UxId + ".copy");
+                    Ui.FitWidth(b, 112);
+                    string text = r.ValueText;
+                    b.Clicked += () =>
+                    {
+                        GUIUtility.systemCopyBuffer = text;
+                        Ctx.Root.Toast(Loc.Get("ui.set.copied"), ToastKind.Success);
+                    };
+                    break;
+                }
+                case SettingKind.Button:
+                {
+                    var b = Ui.Button(ctrl, ButtonKind.Secondary, r.ButtonText, r.UxId + ".open");
+                    Ui.FitWidth(b, 140);
+                    b.SetEnabled(r.Enabled, r.DisabledReasonText);
+                    b.Clicked += OpenReport;
+                    break;
+                }
+            }
+        }
+
+        // ── Gửi báo lỗi (UI_settings_report_bug → support.report) ─────────────
+
+        void OpenReport()
+        {
+            string text = "";
+            bool attach = true;
+            InputField field = null;
+            var spec = new DialogSpec
+            {
+                Id = "settings.report",
+                Title = Loc.Get("ui.set.report"),
+                PrimaryLabel = Loc.Get("ui.set.report.send"),
+                SecondaryLabel = Loc.Get("ui.btn.cancel"),
+                BuildBody = (body, ctx) =>
+                {
+                    if (field != null) text = field.text;
+                    field = Input(body, text);
+                    var t = Ui.Button(body, attach ? ButtonKind.Primary : ButtonKind.Secondary,
+                        Loc.Get("ui.set.report.attach") + " · " + Loc.Get(attach ? "ui.set.on" : "ui.set.off"), "settings.report.attach");
+                    Ui.Size(t, null, 48);
+                    t.Clicked += () =>
+                    {
+                        attach = !attach;
+                        t.SetLabel(Loc.Get("ui.set.report.attach") + " · " + Loc.Get(attach ? "ui.set.on" : "ui.set.off"));
+                    };
+                },
+                OnPrimary = () =>
+                {
+                    string desc = field != null ? field.text : text;
+                    if (desc.Trim().Length < SettingsPresenter.ReportMinChars)
+                    {
+                        Ctx.Root.Toast(Loc.Get("ui.set.report.short"), ToastKind.Info);
+                        return;
+                    }
+                    string payload = "description=" + System.Uri.EscapeDataString(desc) + "&attach_log=" + (attach ? "1" : "0")
+                        + "&app_version=" + System.Uri.EscapeDataString(Application.version);
+                    Ctx.Bus.Send(SettingsPresenter.ReportEndpoint, null, "report_bug", r =>
+                    {
+                        if (r.Accepted) Ctx.Root.Toast(Loc.Format("ui.set.report.sent", ("id", r.TicketId)), ToastKind.Success);
+                    }, payload);
+                },
+            };
+            Ctx.Root.ShowDialog(spec);
+        }
+
+        static InputField Input(RectTransform parent, string value)
+        {
+            var bg = Ui.Image(parent, "Input", Tokens.BgRaised, Tokens.RadiusM, raycast: true);
+            Ui.Size(bg, null, 96);
+            UxId.Tag(bg.gameObject, "settings.report.text");
+            var text = Ui.Text(bg.rectTransform, "Text", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
+            Ui.Stretch(text.rectTransform, 12, 12, 8, 8);
+            text.supportRichText = false;
+            var hint = Ui.Text(bg.rectTransform, "Placeholder", Loc.Get("ui.set.report.hint"), Tokens.TypeBody, Tokens.TextDisabled, TextAnchor.UpperLeft, true);
+            Ui.Stretch(hint.rectTransform, 12, 12, 8, 8);
+            var f = bg.gameObject.AddComponent<InputField>();
+            f.textComponent = text;
+            f.placeholder = hint;
+            f.lineType = InputField.LineType.MultiLineNewline;
+            f.characterLimit = 1000;
+            f.text = value;
+            return f;
+        }
+    }
+}
