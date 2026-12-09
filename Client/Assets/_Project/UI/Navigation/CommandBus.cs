@@ -52,8 +52,11 @@ namespace Dravio.UI.Navigation
             if (done.Count == 0) return;
             _ctx.State.NotifyChanged();
             foreach (var c in done)
-                _ctx.Root.Toast(Loc.Format("ui.toast.upgrade_done", ("building", c.BuildingName.Get(Loc.Current)), ("n", c.Level.ToString())),
+            {
+                if (c.Breed) _ctx.Root.Toast(Loc.Get("ui.toast.breed_done"), ToastKind.Success);
+                else _ctx.Root.Toast(Loc.Format("ui.toast.upgrade_done", ("building", c.BuildingName.Get(Loc.Current)), ("n", c.Level.ToString())),
                     ToastKind.Success);
+            }
         }
 
         IEnumerator Resolve(string requestId, string endpoint, string targetId, string payload, string pendingKey, Action<FakeReceipt> onDone)

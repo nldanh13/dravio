@@ -46,7 +46,7 @@ namespace Dravio.Domain.Presenters
         public static string TaskText(DragonState d, long now, Lang lang)
         {
             if (d.Task == null) return Loc.Get("ui.task.resting", lang);
-            string key = d.Task.Kind == "build" ? "ui.task.build" : "ui.task.production";
+            string key = d.Task.Kind == "build" ? "ui.task.build" : d.Task.Kind == "breed" ? "ui.task.breed" : "ui.task.production";
             return Loc.Format(key, lang,
                 ("building", d.Task.BuildingName.Get(lang)),
                 ("t", Fmt.Countdown(d.Task.EndAt - now, lang)));

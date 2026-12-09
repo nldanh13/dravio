@@ -675,4 +675,60 @@ namespace Dravio.Domain.ViewModels
         public ActionVM Primary;
         public ActionVM Profile;
     }
+
+    /// <summary>breed.parent_a/b (H04 §8).</summary>
+    public sealed class BreedParentVM
+    {
+        public string LabelText;
+        public string DragonId;
+        public string NameText;
+        public string LevelText;
+        public string ElementId;
+        public string ElementText;
+        public string RarityId;
+        public string RarityText;
+        public string EmptyText;
+    }
+
+    public sealed class BreedCandidateVM
+    {
+        public string DragonId;
+        public string NameText;
+        public string InfoText;
+        public string ElementId;
+        public bool Eligible;
+        public string ReasonText;
+        public bool Selected;
+    }
+
+    /// <summary>Một dòng phân bố: loài con, độ hiếm hoặc nguyên tố, với % (H08 §1.3).</summary>
+    public sealed class OddsRowVM
+    {
+        public string Id;
+        public string NameText;
+        public float Value01;
+        public string PercentText;
+        public string ElementId;
+    }
+
+    public sealed class BreedScreenVM
+    {
+        public string StorageText;
+        public BreedParentVM ParentA, ParentB;
+        public string FilterText;
+        public readonly List<BreedCandidateVM> Candidates = new List<BreedCandidateVM>();
+        /// <summary>Dự báo; rỗng khi chưa đủ cặp.</summary>
+        public readonly List<OddsRowVM> Outcomes = new List<OddsRowVM>();
+        public readonly List<OddsRowVM> Rarities = new List<OddsRowVM>();
+        public readonly List<OddsRowVM> Elements = new List<OddsRowVM>();
+        public string DisclaimerText;
+        public string SureEggText;
+        public readonly List<CostLineVM> Cost = new List<CostLineVM>();
+        public string TimeText;
+        public string RestText;
+        /// <summary>Việc lai đang chạy: "Đang lai · 3g 12p".</summary>
+        public readonly List<string> Running = new List<string>();
+        public string[] ConfirmLines;
+        public ActionVM Start;
+    }
 }

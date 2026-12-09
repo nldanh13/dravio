@@ -15,7 +15,7 @@ namespace Dravio.Domain.State
 
     public enum AgeStage { Baby, Juvenile, Adult }
 
-    public enum JobKind { Build, Upgrade, Incubate, Evolve }
+    public enum JobKind { Build, Upgrade, Incubate, Evolve, Breed }
 
     public sealed class AccountState
     {
@@ -39,6 +39,10 @@ namespace Dravio.Domain.State
         public int TargetLevel;
         /// <summary>Việc ấp: trứng đã đặt vào ô (đã rời kho), loài (null = trứng lai chưa rõ) và độ hiếm.</summary>
         public string EggId, SpeciesId, Rarity;
+        /// <summary>Loài do máy chủ khóa lúc bắt đầu lai (genome_server_only); client không hiện trước khi nở.</summary>
+        public string HiddenSpeciesId;
+        /// <summary>Việc lai: hai bố mẹ.</summary>
+        public string[] ParentIds;
         public long StartAt;
         public long EndAt;
     }
@@ -53,6 +57,8 @@ namespace Dravio.Domain.State
         /// <summary>pve · quest · mail · breed · tutorial.</summary>
         public string Source;
         public long ReceivedAt;
+        /// <summary>Loài thật của trứng lai (chỉ máy chủ biết); bản giả giữ để nở đúng loài.</summary>
+        public string HiddenSpeciesId;
     }
 
     public sealed class DragonTask
@@ -92,6 +98,10 @@ namespace Dravio.Domain.State
         /// <summary>Chỉ số chiến đấu do máy chủ trả (dragon.get.stats); null khi chưa tải.</summary>
         public CombatStats Stats;
         public long BornAt;
+        /// <summary>Bố mẹ (S:dragons.parent_ids) cho kiểm cận huyết; null với rồng gốc.</summary>
+        public string[] ParentIds;
+        /// <summary>Hết hồi phục sau lần lai trước (giây unix); 0 = chưa lai.</summary>
+        public long BreedReadyAt;
     }
 
     /// <summary>
