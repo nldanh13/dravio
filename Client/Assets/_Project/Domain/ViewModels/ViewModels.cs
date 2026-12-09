@@ -1001,4 +1001,38 @@ namespace Dravio.Domain.ViewModels
         public readonly List<string> Bubbles = new List<string>();
         public string BubbleSpeaker;
     }
+
+    public enum TitleState { Owned, Ready, Locked }
+
+    public sealed class LeaderStatVM
+    {
+        public string LabelText;
+        public string ValueText;
+    }
+
+    public sealed class TitleCellVM
+    {
+        public string AchievementId;
+        public string TitleText;
+        public TitleState State;
+        public bool Equipped;
+        public string ConditionText;
+        public string ProgressText;
+    }
+
+    public sealed class LeaderScreenVM
+    {
+        public string TitleText;
+        public string NameText;
+        public string EquippedTitleText;
+        public string LevelText;
+        public string XpText;
+        public float Xp01;
+        public readonly List<LeaderStatVM> Stats = new List<LeaderStatVM>();
+        public string UidShortText, Uid;
+        public string NoteText;
+        public string TitlesHeadText;
+        public readonly List<TitleCellVM> Titles = new List<TitleCellVM>();
+        public string HistoryEmptyText;
+    }
 }

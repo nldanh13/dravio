@@ -465,5 +465,21 @@ namespace Dravio.Tests
             yield return new WaitForSecondsRealtime(0.2f);
             Assert.IsTrue(_ctx.State.Quests.Claimed.ContainsKey("STQ_004"));
         }
+
+        [UnityTest]
+        public IEnumerator Leader_profile_tabs_and_public_view()
+        {
+            _root.Open("leader_profile");
+            yield return null;
+            Assert.IsTrue(Exists("leader.xp"));
+            Assert.IsTrue(Exists("leader.uid"));
+            UxId.Find(_root.transform, "leader.view_public").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsFalse(Exists("leader.uid"), "xem như người khác: không lộ mã và số liệu");
+            UxId.Find(_root.transform, "leader.tab.titles").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsTrue(Exists("leader.title.owned"));
+            Assert.IsTrue(Exists("leader.title.ready"));
+        }
 }
 }

@@ -21,11 +21,17 @@ namespace Dravio.Domain.Fixtures
                 LeaderName = "Thủ lĩnh",
                 LeaderLevel = 7,
                 LeaderExp = 1240,
-                LeaderNextXp = 3100,
+                LeaderNextXp = 2277,
+                Uid = "7F3A9C21-58D4-4B6E-A0C2-91E7D45B1F08",
+                CreatedAt = now - 12 * 86400 - 3600,
                 HqLevel = 4,
                 TutorialDone = true,
                 BuildersOwned = 2,
             };
+            // Danh hiệu: đã nhận "Nhà sưu tầm 1" và "Người bảo vệ đảo 1", đang đeo cái sau.
+            s.Account.TitlesOwned.Add("ACH_001");
+            s.Account.TitlesOwned.Add("ACH_041");
+            s.Account.EquippedTitle = "ACH_041";
             s.Balances["gold"] = 9850;
             s.Balances["food"] = 12450;
             s.Balances["wood"] = 1_240_000;
