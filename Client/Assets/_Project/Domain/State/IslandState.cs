@@ -290,6 +290,8 @@ namespace Dravio.Domain.State
         /// MOBILE_RECONNECT_V1 §4). Client không tự áp số từ biên nhận cũ.
         /// </summary>
         public bool Syncing;
+        /// <summary>session_epoch của phiên hiện hành; session.takeover tăng 1 (D23.06).</summary>
+        public long SessionEpoch = 1;
         /// <summary>Thời điểm việc kế tiếp xong hoặc đệm đầy, cho dòng todo.empty.</summary>
         public long NextEventAt;
 

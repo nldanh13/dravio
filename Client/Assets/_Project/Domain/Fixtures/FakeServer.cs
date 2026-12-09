@@ -41,6 +41,15 @@ namespace Dravio.Domain.Fixtures
         public string ClaimedJobId;
         public DragonState NewDragon;
         public bool HatchPreserved;
+        /// <summary>
+        /// battle.resolve chưa xong (BATTLE_TX_V1): không phải kết quả cuối, chỉ battle_id + retry_after_ms; client gửi lại
+        /// đúng request_id sau retry_after_ms. Không có số dư, thưởng hay nhật ký.
+        /// </summary>
+        public bool Pending;
+        public long RetryAfterMs;
+        public string BattleId;
+        /// <summary>session.takeover: epoch mới.</summary>
+        public long SessionEpoch;
         /// <summary>dragon.roster_move: rồng chuyển, đích (active | preserved) và rồng đổi chỗ (nếu có).</summary>
         public string RosterDragon, RosterDestination, RosterSwapDragon;
         public bool CodexFirst;
@@ -111,6 +120,12 @@ namespace Dravio.Domain.Fixtures
         readonly Func<long> _now;
         readonly Dictionary<string, FakeReceipt> _byRequest = new Dictionary<string, FakeReceipt>(StringComparer.Ordinal);
         int _jobSeq;
+        /// <summary>Số lần trả pending trước khi có kết quả trận (giả lease worker); 0 = trả ngay.</summary>
+        public int BattlePendingPolls;
+        public long BattleRetryAfterMs = 1000;
+        readonly Dictionary<string, int> _battlePolls = new Dictionary<string, int>(StringComparer.Ordinal);
+        /// <summary>Trận đang pending (một trận active mỗi UID); xóa khi trả kết quả cuối.</summary>
+        string _activeBattle;
 
         /// <param name="now">Giờ máy chủ (giây unix); mặc định giờ máy.</param>
         public FakeServer(IslandState state, P1Rules rules, Func<long> now = null)
@@ -125,6 +140,24 @@ namespace Dravio.Domain.Fixtures
         public FakeReceipt Resolve(string requestId, string endpoint, string targetId, string payload = null)
         {
             if (_byRequest.TryGetValue(requestId, out var done)) return done;
+            if (endpoint == PvePresenter.ResolveEndpoint)
+            {
+                // Một trận active mỗi UID: trận khác chưa có kết quả thì từ chối tạm thời, không ghi biên nhận cuối.
+                if (_activeBattle != null && _activeBattle != requestId)
+                    return new FakeReceipt { RequestId = requestId, Accepted = false, ErrorCode = "BATTLE_BUSY" };
+                _battlePolls.TryGetValue(requestId, out int polls);
+                _activeBattle = null;
+                if (polls < BattlePendingPolls)
+                {
+                    _activeBattle = requestId;
+                    _battlePolls[requestId] = polls + 1;
+                    return new FakeReceipt
+                    {
+                        RequestId = requestId, Accepted = true, Pending = true, RetryAfterMs = BattleRetryAfterMs,
+                        BattleId = "BTL_" + requestId.Substring(0, Math.Min(8, requestId.Length)),
+                    };
+                }
+            }
             var r = new FakeReceipt { RequestId = requestId, Accepted = true };
             switch (endpoint)
             {
@@ -139,6 +172,15 @@ namespace Dravio.Domain.Fixtures
                 {
                     string err = RosterMove(r, targetId, Arg(payload, "destination"), Arg(payload, "swap_dragon_id"), Arg(payload, "expected_revision"));
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case "session.takeover":
+                {
+                    // Xác nhận tường minh + epoch cũ đúng thì tăng epoch; lệnh của phiên cũ sau đó bị từ chối.
+                    if (Arg(payload, "confirm") != "true") { r.Accepted = false; r.ErrorCode = "REQUEST_CONFLICT"; break; }
+                    if (Arg(payload, "expected_previous_epoch") != _s.SessionEpoch.ToString()) { r.Accepted = false; r.ErrorCode = "SESSION_REPLACED"; break; }
+                    r.SessionEpoch = _s.SessionEpoch + 1;
+                    r.SettledAt = _now();
                     break;
                 }
                 case "UI_island_feed_all":
@@ -1135,7 +1177,8 @@ namespace Dravio.Domain.Fixtures
         /// <summary>Áp biên nhận vào kho đúng một lần.</summary>
         public static void Apply(IslandState s, FakeReceipt r)
         {
-            if (!r.Accepted) return;
+            if (!r.Accepted || r.Pending) return;
+            if (r.SessionEpoch > 0) s.SessionEpoch = r.SessionEpoch;
             foreach (var kv in r.BalanceDelta) s.Balances[kv.Key] = s.Balance(kv.Key) + kv.Value;
             foreach (var kv in r.SatietyAfter)
             {

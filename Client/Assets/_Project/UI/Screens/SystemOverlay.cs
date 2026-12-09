@@ -23,7 +23,7 @@ namespace Dravio.UI.Screens
         int _attempt;
         float _autoRetry;
         Text _icon, _title, _body;
-        UiButton _primary;
+        UiButton _primary, _secondary;
 
         public static SystemOverlay Create(RectTransform layer, GameContext ctx, SystemKind kind, long maintenanceEndAt)
         {
@@ -42,7 +42,7 @@ namespace Dravio.UI.Screens
             UxId.Tag(host.gameObject, SystemPresenter.Id(kind));
 
             var col = Ui.Node("Column", safe);
-            Ui.Place(col, Ui.Center, new Vector2(0, 0), new Vector2(480, 360));
+            Ui.Place(col, Ui.Center, new Vector2(0, 0), new Vector2(480, 416));
             var layout = Ui.Column(col, Tokens.Space4);
             layout.childAlignment = TextAnchor.MiddleCenter;
 
@@ -60,6 +60,9 @@ namespace Dravio.UI.Screens
             o._primary = Ui.Button(col, ButtonKind.Primary, "", "sys.primary", new Vector2(240, 64));
             Ui.Size(o._primary, 240, 64);
             o._primary.Clicked += o.OnPrimary;
+            o._secondary = Ui.Button(col, ButtonKind.Secondary, "", "sys.secondary", new Vector2(240, 48));
+            Ui.Size(o._secondary, 240, 48);
+            o._secondary.Clicked += Application.Quit;
             o.Refresh();
             return o;
         }
@@ -73,6 +76,8 @@ namespace Dravio.UI.Screens
             _body.text = vm.BodyText;
             ActionBinder.Apply(_primary, vm.Primary);
             Ui.FitWidth(_primary, 240);
+            _secondary.gameObject.SetActive(vm.Secondary != null);
+            if (vm.Secondary != null) ActionBinder.Apply(_secondary, vm.Secondary);
         }
 
         void Update()
@@ -91,9 +96,31 @@ namespace Dravio.UI.Screens
                     // Đường dẫn cửa hàng theo nền tảng chưa có nguồn (H06 §2): báo thay vì mở trang trống.
                     _ctx.Root.Toast(Loc.Get("ui.sys.store_missing"), ToastKind.Info);
                     break;
+                case SystemKind.TakeoverRequired:
+                    Takeover();
+                    break;
                 default:
                     StartCoroutine(Retry());
                     break;
+            }
+        }
+
+        /// <summary>session.takeover với xác nhận tường minh; xong thì đồng bộ lại (bootstrap ready), không mất việc đang chạy.</summary>
+        void Takeover()
+        {
+            _pending = true;
+            Refresh();
+            bool sent = _ctx.Bus.Send(SystemPresenter.TakeoverEndpoint, null, "session.takeover", r =>
+            {
+                _pending = false;
+                if (!r.Accepted) { Refresh(); return; }
+                _ctx.Root.HideSystem();
+                _ctx.Bus.Resync();
+            }, SystemPresenter.TakeoverPayload(_ctx.State.SessionEpoch), force: true);
+            if (!sent)
+            {
+                _pending = false;
+                Refresh();
             }
         }
 
@@ -109,6 +136,13 @@ namespace Dravio.UI.Screens
             _pending = false;
             _autoRetry = 0;
             _attempt++;
+            if (Kind == SystemKind.SessionReplaced)
+            {
+                // F-17: Vào lại trên máy này → bootstrap lại → máy chủ trả takeover_required → xác nhận tường minh.
+                _ctx.Root.HideSystem();
+                _ctx.Root.ShowSystem(SystemKind.TakeoverRequired);
+                yield break;
+            }
             if (Kind != SystemKind.OfflineFull || _ctx.State.Online)
             {
                 _ctx.Root.HideSystem();
