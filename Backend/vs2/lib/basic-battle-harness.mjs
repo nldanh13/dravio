@@ -3,12 +3,14 @@
 // basic default excludes actual elemental attacks, enemy passive, skills,
 // age/gear/statuses/crit and admission. Explicit skill fixture adds only
 // SKL_004 and SKL_002 without changing the default diagnostic.
+// Explicit elemental fixture additionally uses pinned primary elements.
 // Reuses merged movement, targeting, health and base damage primitives.
 import { stepStraightMovement } from './straight-movement.mjs';
 import { chooseOpponent,chooseAlly,chebyshevMilli } from './target-selection.mjs';
 import { initialHealth,advanceHealth,absorbResolvedDamage,applyHealthSkill } from './health-effects.mjs';
 import { baseDamage,durationTicks } from './combat-math.mjs';
 import { initialCastClock,stepCastClock } from './cast-clock.mjs';
+import { elementalDamageComponents } from './element-damage.mjs';
 const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
 const need=(ok,label)=>{if(!ok)throw new TypeError('Invalid basic duel fixture: '+label);};
 function freeze(x){if(x&&typeof x==='object'){for(const v of Object.values(x))freeze(v);Object.freeze(x);}return x;}
@@ -52,6 +54,31 @@ export function compileSkillDuelRules(m,load,basic,clock){
  need(clock.max_ticks===basic.max_ticks&&clock.active.some(x=>x.id===heal.id)&&basic.health.effects.some(x=>x.id===heal.id&&x.kind==='heal'),'module alignment');
  return freeze({...basic,clock,fixture_skills:{heal_id:heal.id,heal_range_milli:milli(heal.range_tiles),passive_id:passive.id,defense_pct:[...passive.values_by_level]}});
 }
+// Primary-only elemental fixture. Enemy elemental basic and mastery zero
+// are explicit local candidates; no assumed production resistance sources.
+// No proc, crit, reaction, secondary affinity, gear, synergy or status.
+export function compileElementalDuelRules(m,load,skill,elementRules){
+ need(m.profile==='release_candidate'&&m.production_ready===false&&m.deployment_allowed===false,'profile');
+ const d=load('dragons').data.find(x=>x.id==='DRG_001'),e=load('enemies').data.find(x=>x.id==='ENM_001');
+ const atk=load('basic_attacks').data.find(x=>x.id===d?.basic_attack_id);
+ need(d?.primary_element==='wood'&&d.founder_primary_affinity===80&&d.founder_secondary_elements?.length===0&&atk?.element_component===true,'founder elements');
+ need(e?.primary_element==='earth'&&e.element===e.primary_element&&e.element_affinity===80,'enemy elements');
+ need(skill.fixture_skills&&elementRules.elements.some(x=>x.id===d.primary_element)&&elementRules.elements.some(x=>x.id===e.primary_element),'module alignment');
+ return freeze({...skill,elementRules,fixture_elements:{player:{id:d.primary_element,affinity:d.founder_primary_affinity,mastery_level:0},
+  enemy:{id:e.primary_element,affinity:e.element_affinity,mastery_level:0}}});
+}
+// Local final rounding candidate: round total once to whole HP (half up),
+// minimum one for a hit, then convert to milli. Not a general hit pipeline.
+function elementalFixtureHit(r,base,a,b){
+ const p=r.fixture_elements[a.side],q=r.fixture_elements[b.side];
+ const parts=elementalDamageComponents(r.elementRules,{base_hp:base,elemental:true,owned:[p],eligible_secondary:[],
+  target_elements:[q.id],modifiers:[{id:p.id,extra_resistance_bp:0,penetration_bp:0,same_element_team_count:1}]});
+ need(parts.kind==='components_only'&&parts.components.length===1,'elemental components');
+ const total=parts.total_before_crit_status_reaction,n=BigInt(total.numerator),d=BigInt(total.denominator);
+ const rounded=(2n*n+d)/(2n*d),damage=(rounded<1n?1n:rounded)*1000n;
+ need(damage<=BigInt(Number.MAX_SAFE_INTEGER),'damage bound');
+ return {damage_milli:Number(damage),base_hp:base,element:p.id,components:parts};
+}
 // Fixture overrides are intentionally separate from any public API. All
 // stats are synthetic base components, no actual character progression.
 export function simulateBasicDuel(r,fixture={}){
@@ -62,7 +89,12 @@ export function simulateSkillDuel(r,fixture){
  const {heal_level,passive_level,...base}=fixture;
  return simulateDuel(r,base,{...r.fixture_skills,heal_level,passive_level});
 }
-function simulateDuel(r,fixture,skills){
+export function simulateElementalDuel(r,fixture){
+ need(r.fixture_elements&&r.elementRules&&r.fixture_skills&&fixture&&int(fixture.heal_level,1,5)&&int(fixture.passive_level,1,5),'explicit elemental fixture');
+ const {heal_level,passive_level,...base}=fixture;
+ return simulateDuel(r,base,{...r.fixture_skills,heal_level,passive_level},true);
+}
+function simulateDuel(r,fixture,skills,elemental=false){
  need(fixture&&Object.keys(fixture).every(k=>['player_stats','enemy_stats','stationary','reverse_input'].includes(k)),'fixture fields');
  need(fixture.stationary===undefined||typeof fixture.stationary==='boolean','stationary');
  need(fixture.reverse_input===undefined||typeof fixture.reverse_input==='boolean','reverse input');
@@ -143,9 +175,12 @@ function simulateDuel(r,fixture,skills){
    if(!a.health.hp_milli||a.cast?.commit_tick!==t)continue;
    const b=find(a.cast.target_id);a.cast=null;
    if(!b?.health.hp_milli||chebyshevMilli(a,b)>a.attack.range_milli){emit('skip',t,a,{target_id:b?.entity_id??null});continue;}
-   const damage=baseDamage(a.atk_milli,b.def_milli,a.attack.coefficient_milli)*1000;
+   const base=baseDamage(a.atk_milli,b.def_milli,a.attack.coefficient_milli);
+   const elementalHit=elemental?elementalFixtureHit(r,base,a,b):null;
+   const damage=elementalHit?.damage_milli??base*1000;
    const hit=absorbResolvedDamage(r.health,b.health,t,damage);b.health=hit.state;
-   emit('hit',t,a,{target_id:b.entity_id,damage_milli:damage,hp_lost_milli:hit.hp_lost_milli,target_hp_milli:b.health.hp_milli});
+   emit('hit',t,a,{target_id:b.entity_id,damage_milli:damage,hp_lost_milli:hit.hp_lost_milli,target_hp_milli:b.health.hp_milli,
+    ...(elementalHit?{base_hp:elementalHit.base_hp,element:elementalHit.element,components:elementalHit.components}:{})});
    if(hit.defeated){b.cast=null;emit('defeat',t,b);if(b===p&&clock?.cast)emit('skill_cancel_dead',t,b,{skill_id:clock.cast.id});}
   }
   if(!e.health.hp_milli){outcome='win';reason='objective_complete';break;}
@@ -154,5 +189,5 @@ function simulateDuel(r,fixture,skills){
  // Diagnostic event list only, not a compressed wire replay. At most two
  // movement events, two starts, two hits and two defeats per tick.
  need(events.length<=10*r.max_ticks,'diagnostic bound');
- return freeze({kind:skills?'skill_duel_fixture_only':'basic_duel_fixture_only',ticks,outcome,reason,final:view(),events});
+ return freeze({kind:elemental?'elemental_duel_fixture_only':skills?'skill_duel_fixture_only':'basic_duel_fixture_only',ticks,outcome,reason,final:view(),events});
 }
