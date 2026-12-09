@@ -34,6 +34,63 @@ namespace Dravio.UI.Screens
             BuildBuilders(root);
             BuildMain(root);
             BuildReminder(root);
+            BuildJourney(root);
+        }
+
+        RectTransform _avatar, _buildersCol, _journey, _journeyChip;
+        Text _journeyStep, _journeyReward, _journeyChipText;
+        UiButton _journeyGo;
+        bool _journeyCollapsed;
+        int _journeyNumber = -1;
+        JourneyCardVM _journeyVm;
+
+        /// <summary>
+        /// Thẻ "Hành trình đầu tiên" (S04 §5): 320 × 96 góc trái dưới, trên thanh thợ; "Bước n/10 · mục tiêu" + thưởng
+        /// + Đi tới; ˅ thu gọn thành chip "Hành trình n/10".
+        /// </summary>
+        void BuildJourney(RectTransform root)
+        {
+            float y = Tokens.HudMargin + 3 * 64 + 2 * Tokens.Space2 + Tokens.Space2;
+            var card = Ui.Panel(root, "Journey", Tokens.RadiusM);
+            _journey = card.rectTransform;
+            Ui.Place(_journey, Ui.BottomLeft, new Vector2(Tokens.HudMargin, y), new Vector2(320, 96));
+            UxId.Tag(card.gameObject, "journey.card");
+            _journeyStep = Ui.Text(_journey, "Step", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
+            Ui.Place(_journeyStep.rectTransform, Ui.TopLeft, new Vector2(12, -8), new Vector2(248, 40));
+            _journeyReward = Ui.Text(_journey, "Reward", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.LowerLeft, true);
+            Ui.Place(_journeyReward.rectTransform, Ui.BottomLeft, new Vector2(12, 8), new Vector2(180, 36));
+            _journeyGo = Ui.Button(_journey, ButtonKind.Primary, "", "journey.go");
+            Ui.Place((RectTransform)_journeyGo.transform, Ui.BottomRight, new Vector2(-8, 8), new Vector2(112, Tokens.TouchMin));
+            _journeyGo.Clicked += () => { if (_journeyVm?.Go != null) Ctx.Root.Open(_journeyVm.Go.Target); };
+            var collapse = Ui.Button(_journey, ButtonKind.Icon, "˅", "journey.collapse", new Vector2(48, 48));
+            Ui.Place((RectTransform)collapse.transform, Ui.TopRight, new Vector2(-4, -4), new Vector2(48, 48));
+            collapse.Clicked += () => { _journeyCollapsed = true; Refresh(); };
+
+            var chip = Ui.Button(root, ButtonKind.Secondary, "", "journey.chip", new Vector2(160, 48));
+            _journeyChip = (RectTransform)chip.transform;
+            Ui.Place(_journeyChip, Ui.BottomLeft, new Vector2(Tokens.HudMargin, y), new Vector2(160, 48));
+            _journeyChipText = chip.Label;
+            chip.Clicked += () => { _journeyCollapsed = false; Refresh(); };
+            _journey.gameObject.SetActive(false);
+            _journeyChip.gameObject.SetActive(false);
+        }
+
+        void RefreshJourney(bool reminderShown)
+        {
+            _journeyVm = JourneyPresenter.Card(Ctx.State, Loc.Current, Ctx.Rules.Quests);
+            if (_journeyVm != null && _journeyNumber > 0 && _journeyVm.Number > _journeyNumber)
+                Ctx.Root.Toast(Loc.Format("ui.journey.done", ("goal", JourneyPresenter.Goal(JourneyCatalog.Steps[_journeyNumber - 1], Loc.Current))), ToastKind.Success);
+            _journeyNumber = _journeyVm?.Number ?? -1;
+            // Thẻ nhắc liên kết (tạm thời, hiếm) cùng vùng trái nên được ưu tiên.
+            bool show = _journeyVm != null && !reminderShown;
+            _journey.gameObject.SetActive(show && !_journeyCollapsed);
+            _journeyChip.gameObject.SetActive(show && _journeyCollapsed);
+            if (!show) return;
+            _journeyStep.text = _journeyVm.StepText;
+            _journeyReward.text = _journeyVm.RewardText;
+            _journeyChipText.text = _journeyVm.ChipText;
+            _journeyGo.gameObject.SetActive(_journeyVm.Go != null);
+            if (_journeyVm.Go != null) _journeyGo.SetLabel(_journeyVm.Go.LabelText);
         }
 
         RectTransform _reminder;
@@ -71,6 +128,7 @@ namespace Dravio.UI.Screens
         void BuildAvatar(RectTransform root)
         {
             var holder = Ui.Node("Avatar", root);
+            _avatar = holder;
             Ui.Place(holder, Ui.TopLeft, new Vector2(Tokens.HudMargin, -Tokens.HudMargin), new Vector2(64, 64));
             UxId.Tag(holder.gameObject, "island.hud.avatar");
             var bg = Ui.Image(holder, "Portrait", Tokens.BgPanel, 32, raycast: true);
@@ -168,6 +226,7 @@ namespace Dravio.UI.Screens
         void BuildBuilders(RectTransform root)
         {
             var col = Ui.Node("Builders", root);
+            _buildersCol = col;
             Ui.Place(col, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin), new Vector2(208, 3 * 64 + 2 * Tokens.Space2));
             var v = Ui.Column(col, Tokens.Space2, TextAnchor.LowerLeft);
             v.childForceExpandHeight = false;
@@ -229,6 +288,10 @@ namespace Dravio.UI.Screens
             var set = SettingsStore.Current;
             _reminder.gameObject.SetActive(AccountPresenter.ShowReminder(Ctx.State, Ctx.Now, Ctx.SessionStart, Ctx.Root.CurrentDialog != null,
                 set.LinkReminderDay, set.LinkReminderSnoozeUntil));
+            // UX01 §5: bước tân thủ chỉ có HUD vàng, thức ăn.
+            _avatar.gameObject.SetActive(!_vm.TutorialMode);
+            _buildersCol.gameObject.SetActive(!_vm.TutorialMode);
+            RefreshJourney(_reminder.gameObject.activeSelf);
         }
 
         void ApplyButton(HudButtonVM vm)

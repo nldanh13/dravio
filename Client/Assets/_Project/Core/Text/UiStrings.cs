@@ -472,6 +472,12 @@ namespace Dravio.Core.Text
             add("ui.skills.fx.attack_speed_pct", "+{v}% tốc đánh", "+{v}% attack speed");
             add("ui.toast.skill_learned", "Đã học {skill}", "Learned {skill}");
             add("ui.toast.skill_up", "{skill} lên cấp {n}", "{skill} reached Lv {n}");
+            add("ui.journey.step", "Bước {n}/{total} · {goal}", "Step {n}/{total} · {goal}");
+            add("ui.journey.chip", "Hành trình {n}/{total}", "Journey {n}/{total}");
+            add("ui.journey.hq", "Nâng Nhà chính lên cấp {n}", "Upgrade the Main Hall to level {n}");
+            add("ui.journey.egg", "1 trứng phổ thông", "1 common egg");
+            add("ui.journey.builder", "Thợ xây thứ {n}", "Builder #{n}");
+            add("ui.journey.done", "Hoàn thành: {goal}", "Done: {goal}");
             add("ui.tut.hello", "Chào! Tớ ngủ lâu quá… Đảo này giờ là nhà của chúng ta!", "Hi! I slept so long… This island is our home now!");
             add("ui.tut.build_farm", "Xây nông trại ở đây nhé, tớ phụ một tay!", "Let's build a farm here, I'll help!");
             add("ui.tut.harvest", "Có thức ăn rồi! Nông trại sẽ tự làm thêm khi cậu đi vắng.", "Food! The farm keeps working while you're away.");
