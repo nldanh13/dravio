@@ -54,6 +54,12 @@ namespace Dravio.Domain.State
         /// <summary>ROSTER_V1 ownership_cap_by_hq (progression_rules.dragon_roster_policy), chỉ số = cấp Nhà chính.</summary>
         public int[] OwnedCapByHq = { 12, 12, 12, 24, 24, 50, 50, 50, 80, 80, 120, 120, 120, 180, 180, 250, 250, 250, 400, 400, 550, 550, 550, 750, 750, 1000 };
 
+        /// <summary>hq_levels_release.dragon_cap = sức chứa đàn hoạt động (ROSTER_V1 §1), chỉ số = cấp Nhà chính.</summary>
+        public int[] ActiveCapByHq = { 4, 4, 4, 6, 6, 10, 10, 10, 13, 13, 16, 16, 16, 20, 20, 23, 23, 23, 28, 28, 31, 31, 31, 35, 35, 40 };
+        public int ActiveCapAt(int hq) => ActiveCapByHq[System.Math.Max(0, System.Math.Min(hq, ActiveCapByHq.Length - 1))];
+        /// <summary>island_expansions: cấp Nhà chính mở khóa → lưới đảo (cạnh ô).</summary>
+        public (int hq, int grid)[] Expansions = { (1, 32), (5, 40), (10, 48), (18, 56), (25, 64) };
+
         public int OwnedCap(int hq) => OwnedCapByHq[System.Math.Max(0, System.Math.Min(hq, OwnedCapByHq.Length - 1))];
         /// <summary>Phiên bản dữ liệu hiện ở chân Cài đặt (gói GameData đã pin).</summary>
         public string DataVersion = "GCD-1.0";
