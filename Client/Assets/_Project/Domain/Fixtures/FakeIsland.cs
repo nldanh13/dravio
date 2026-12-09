@@ -15,7 +15,6 @@ namespace Dravio.Domain.Fixtures
                 ActiveCap = 8,
                 StoredEggs = 1,
                 FreeNests = 1,
-                UnclaimedMail = 3,
                 CodexClaimable = 1,
                 BagHasNew = true,
                 NextEventAt = now + 2 * 3600,
@@ -96,6 +95,46 @@ namespace Dravio.Domain.Fixtures
 
             foreach (var (item, n) in new[] { ("ITM_001", 3L), ("ITM_002", 5L), ("ITM_003", 2L), ("ITM_006", 4L) })
                 s.Inventory[item] = n;
+            // Hộp thư: thưởng chưa đọc, thưởng sắp hết hạn, thư chờ chỗ trống, thông báo, một thư đã nhận.
+            QuestReward Res(string id, long n) => new QuestReward { Type = QuestReward.Kind.Resource, Id = id, Qty = n };
+            s.Mail.Add(new MailState
+            {
+                Id = "MAIL_1", Kind = "reward", CreatedAt = now - 5 * 3600, ExpiresAt = now + 6 * 86400 + 3600,
+                Title = new Text2("Việc ngày chưa nhận", "Unclaimed daily tasks"),
+                Body = new Text2("Phần thưởng việc ngày hôm qua bạn đã xong nhưng chưa nhận. Chúng tôi giữ lại ở đây.",
+                    "Rewards from yesterday's finished daily tasks you hadn't claimed. We kept them here."),
+                Rewards = new[] { Res("gold", 60) },
+            });
+            s.Mail.Add(new MailState
+            {
+                Id = "MAIL_2", Kind = "reward", CreatedAt = now - 2 * 86400, ExpiresAt = now + 2 * 86400, ReadAt = now - 86400,
+                Title = new Text2("Quà bù bảo trì", "Maintenance compensation"),
+                Body = new Text2("Cảm ơn bạn đã chờ trong lúc bảo trì máy chủ.", "Thanks for waiting during server maintenance."),
+                Rewards = new[] { Res("diamond", 50), new QuestReward { Type = QuestReward.Kind.Item, Id = "ITM_003", Qty = 2 } },
+            });
+            s.Mail.Add(new MailState
+            {
+                Id = "MAIL_3", Kind = "reward", CreatedAt = now - 3 * 86400, WaitingReason = "egg_storage_full",
+                Title = new Text2("Trứng chờ chỗ trống", "Egg waiting for space"),
+                Body = new Text2("Kho trứng đã đầy nên trứng thưởng được giữ ở đây, không mất và không hết hạn.",
+                    "Your egg storage was full, so this reward egg is kept here. It won't be lost or expire."),
+                Rewards = new[] { new QuestReward { Type = QuestReward.Kind.Egg, Id = "DRG_024", Qty = 1 } },
+            });
+            s.Mail.Add(new MailState
+            {
+                Id = "MAIL_4", Kind = "notice", CreatedAt = now - 8 * 3600,
+                Title = new Text2("Lịch bảo trì", "Maintenance schedule"),
+                Body = new Text2("Máy chủ bảo trì 30 phút vào 07:00 thứ Ba. Việc đang chạy vẫn tiếp tục.",
+                    "Servers will be down for 30 minutes at 07:00 on Tuesday. Running jobs continue."),
+            });
+            s.Mail.Add(new MailState
+            {
+                Id = "MAIL_5", Kind = "reward", CreatedAt = now - 4 * 86400, ExpiresAt = now + 26 * 86400,
+                ReadAt = now - 3 * 86400, ClaimedAt = now - 3 * 86400,
+                Title = new Text2("Chào mừng tới đảo", "Welcome to your island"),
+                Body = new Text2("Một ít vàng để bắt đầu.", "A little gold to get started."),
+                Rewards = new[] { Res("gold", 200) },
+            });
             return s;
         }
 
