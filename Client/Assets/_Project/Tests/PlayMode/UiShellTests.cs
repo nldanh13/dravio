@@ -447,5 +447,23 @@ namespace Dravio.Tests
             yield return new WaitForSecondsRealtime(0.2f);
             Assert.AreEqual(gear + 1, _ctx.State.Gear.Count);
         }
+
+        [UnityTest]
+        public IEnumerator Story_claim_and_skip_bubble()
+        {
+            _root.Open("quest");
+            yield return null;
+            UxId.Find(_root.transform, "quest.tab.story").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsTrue(Exists("story.chapter.done") || Exists("story.chapter.card"));
+            Assert.IsTrue(Exists("story.row.locked"));
+            var bubble = UxId.Find(_root.transform, "story.bubble");
+            Assert.IsTrue(bubble.gameObject.activeInHierarchy);
+            for (int i = 0; i < 5 && bubble.gameObject.activeInHierarchy; i++) bubble.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.IsFalse(bubble.gameObject.activeInHierarchy, "thoại bỏ qua được bằng chạm");
+            UxId.Find(_root.transform, "story.row.claim").GetComponent<UiButton>().SimulateClick();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.IsTrue(_ctx.State.Quests.Claimed.ContainsKey("STQ_004"));
+        }
 }
 }

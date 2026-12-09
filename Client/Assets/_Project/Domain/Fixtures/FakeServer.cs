@@ -173,6 +173,20 @@ namespace Dravio.Domain.Fixtures
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
+                case StoryCatalog.ClaimEndpoint:
+                {
+                    // story.claim: một lần theo id; tính cả việc đã làm trước. Không cần hộp xác nhận (S27 §5).
+                    var q = _rules.Story.Get(Arg(payload, "story_quest_id") ?? targetId);
+                    string err = q == null ? "NOT_OWNED"
+                        : _s.Quests.Claimed.ContainsKey(q.Id) ? "ALREADY_CLAIMED"
+                        : StoryPresenter.State(_s, q) != QuestRowState.Claimable ? "NOT_READY" : null;
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; break; }
+                    r.SettledAt = _now();
+                    r.QuestClaimKey = q.Id;
+                    r.QuestRewards = q.Rewards;
+                    Grant(r, q.Rewards, "story");
+                    break;
+                }
                 case PvePresenter.ResolveEndpoint:
                 {
                     string err = ResolveBattle(r, payload);

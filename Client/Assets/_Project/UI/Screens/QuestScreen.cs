@@ -115,6 +115,16 @@ namespace Dravio.UI.Screens
                     Refresh();
                 };
             }
+            // Tab thứ tư "Hành trình" mở màn story (S27 §1); chấm khi có nhiệm vụ hành trình nhận được.
+            var story = Ui.Button(_tabs, ButtonKind.Flat, Loc.Get("ui.quest.tab.story"), "quest.tab.story");
+            Ui.FitWidth(story, 96);
+            tabsW += ((RectTransform)story.transform).sizeDelta.x + Tokens.Space2;
+            if (StoryPresenter.ClaimableCount(Ctx.State, Ctx.Rules.Story) > 0)
+            {
+                var dot = Ui.Image(story.transform, "Dot", Tokens.BrandPrimary, 5);
+                Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-8, -8), new Vector2(10, 10));
+            }
+            story.Clicked += () => Ctx.Root.Open("story");
             Ui.Size(_tabs, tabsW, Tokens.TabHeight, 0);
 
             BuildPoints(_vm.Points);
