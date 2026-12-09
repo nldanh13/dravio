@@ -211,7 +211,7 @@ namespace Dravio.UI.Screens
             var rt = row.rectTransform;
 
             // Trái: biểu tượng loại (khối màu giữ chỗ).
-            var kind = KindColors.TryGetValue(r.Kind ?? "other", out var hex) ? Tokens.Hex(hex) : Tokens.BgPanelOpaque;
+            var kind = KindColors.TryGetValue(r.Kind ?? "other", out var hex) ? Tokens.Pal("quest." + (r.Kind ?? "other"), hex) : Tokens.BgPanelOpaque;
             var icon = Ui.Image(rt, "Kind", dim ? Color.Lerp(kind, Tokens.BgPanelOpaque, 0.6f) : kind, 12);
             Ui.Place(icon.rectTransform, Ui.MiddleLeft, new Vector2(12, 0), new Vector2(48, 48));
 
@@ -296,7 +296,7 @@ namespace Dravio.UI.Screens
             }
             else
             {
-                var chip = Ui.Image(cell, "Chip", dim ? Tokens.BgPanelOpaque : Tokens.Hex("#4F7C93"), 6);
+                var chip = Ui.Image(cell, "Chip", dim ? Tokens.BgPanelOpaque : Tokens.Placeholder, 6);
                 Ui.Place(chip.rectTransform, Ui.TopCenter, Vector2.zero, new Vector2(28, 22));
                 var t = Ui.Text(chip.rectTransform, "Initial", w.Initial ?? "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Ui.Stretch(t.rectTransform);

@@ -146,14 +146,14 @@ namespace Dravio.UI.Screens
         void AddRow(MailRowVM r)
         {
             bool dim = r.State == MailRowState.Claimed;
-            var row = Ui.Image(_list, "Row_" + r.MailId, r.Selected ? Tokens.Hex("#36485A") : Tokens.BgRaised, Tokens.RadiusM, raycast: true);
+            var row = Ui.Image(_list, "Row_" + r.MailId, r.Selected ? Tokens.Pal("selected", "#36485A") : Tokens.BgRaised, Tokens.RadiusM, raycast: true);
             Ui.Size(row, null, RowH);
             UxId.Tag(row.gameObject, "mail.row");
             var rt = row.rectTransform;
             if (r.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
 
             // Biểu tượng loại: quà hoặc thư; chấm chưa đọc ở góc.
-            var icon = Ui.Image(rt, "Kind", dim ? Tokens.BgPanelOpaque : r.HasRewards ? Tokens.Hex("#D9A93A") : Tokens.Hex("#4F7C93"), 10);
+            var icon = Ui.Image(rt, "Kind", dim ? Tokens.BgPanelOpaque : r.HasRewards ? Tokens.Pal("reward", "#D9A93A") : Tokens.Placeholder, 10);
             Ui.Place(icon.rectTransform, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(40, 40));
             if (r.Unread)
             {
@@ -169,7 +169,7 @@ namespace Dravio.UI.Screens
 
             string sub = r.State == MailRowState.Claimed ? r.AgeText + " · " + Loc.Get("ui.quest.claimed")
                 : r.WaitingText ?? (r.ExpiresText != null ? r.AgeText + " · " + r.ExpiresText : r.AgeText);
-            var color = r.WaitingText != null ? Tokens.Hex("#F2C94C") : r.ExpiresSoon ? Tokens.Warning : Tokens.TextSecondary;
+            var color = r.WaitingText != null ? Tokens.Pal("waiting", "#F2C94C") : r.ExpiresSoon ? Tokens.Warning : Tokens.TextSecondary;
             var meta = Ui.Text(rt, "Meta", sub, Tokens.TypeCaption, color, TextAnchor.MiddleLeft);
             Ui.Place(meta.rectTransform, Ui.BottomLeft, new Vector2(60, 10), new Vector2(0, 18));
             meta.rectTransform.anchorMax = new Vector2(1, 0);
@@ -257,7 +257,7 @@ namespace Dravio.UI.Screens
             }
             else
             {
-                var chip = Ui.Image(cell.rectTransform, "Chip", Tokens.Hex("#4F7C93"), 6);
+                var chip = Ui.Image(cell.rectTransform, "Chip", Tokens.Placeholder, 6);
                 Ui.Place(chip.rectTransform, Ui.MiddleLeft, new Vector2(8, 0), new Vector2(28, 24));
                 var t = Ui.Text(chip.rectTransform, "Initial", w.Initial ?? "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Ui.Stretch(t.rectTransform);

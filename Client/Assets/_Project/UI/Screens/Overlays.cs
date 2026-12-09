@@ -230,7 +230,7 @@ namespace Dravio.UI.Screens
         {
             var overlay = Ui.Node("SceneOverlay", layer);
             Ui.Stretch(overlay);
-            var night = Ui.Image(layer, "NightTint", Tokens.Hex("#0B1A2A", 0f));
+            var night = Ui.Image(layer, "NightTint", Tokens.Pal("night", "#0B1A2A", 0f));
             Ui.Stretch(night.rectTransform);
             night.raycastTarget = false;
             night.gameObject.AddComponent<NightTint>();
@@ -305,7 +305,7 @@ namespace Dravio.UI.Screens
             }
             if (Skin.ShowSlotNames) SlotLabel.Attach(holder, "icon.res." + id);
             var s = Shapes.TryGetValue(id, out var v) ? v : ("#FFFFFF", 4, 0);
-            var img = Ui.Image(holder, "Shape", Tokens.Hex(s.Item1), s.Item2);
+            var img = Ui.Image(holder, "Shape", Tokens.Pal("res." + id, s.Item1), s.Item2);
             float inner = s.Item3 != 0 ? size * 0.7f : size * 0.85f;
             Ui.Place(img.rectTransform, Ui.Center, Vector2.zero, new Vector2(inner, id == "wood" ? inner * 0.6f : inner));
             img.rectTransform.localRotation = Quaternion.Euler(0, 0, s.Item3);

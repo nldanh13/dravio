@@ -31,6 +31,9 @@ namespace Dravio.Core.Skin
 
         public static readonly string[] Resources = { "gold", "food", "wood", "stone", "crystal", "diamond" };
         public static readonly string[] Elements = { "fire", "wood", "earth", "lightning", "water", "ice", "wind", "light", "dark" };
+        public static readonly string[] QuestKinds = { "collect", "build", "dragon", "pve", "other" };
+        public static readonly string[] ItemKinds = { "skill", "evolution", "material", "speedup", "other" };
+        public static readonly string[] Buildings = { "BLD_001", "BLD_003", "BLD_004", "BLD_005", "BLD_006", "BLD_007", "BLD_008", "other" };
         public static readonly string[] Rarities = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Primordial" };
         public static readonly string[] HudIcons = { "todo", "dragons", "pve", "build", "quest", "mail", "bag", "settings", "codex", "leader" };
         public static readonly string[] ButtonKinds = { "primary", "secondary", "flat", "icon", "round", "danger" };
@@ -106,7 +109,14 @@ namespace Dravio.Core.Skin
             {
                 "bg.panel", "bg.raised", "bg.scrim", "text.primary", "text.secondary", "text.tertiary", "text.on_brand", "brand",
                 "success.bg", "success.text", "danger.bg", "danger.text", "warning", "info",
+                // Màu phụ của hình tạm (chip, ô chọn, khung xương, cảnh trận, sắc đêm…)
+                "placeholder", "selected", "reward", "waiting", "skeleton", "unknown", "npc", "night", "down",
+                "battle.bg", "battle.enemy",
             }) yield return "color." + k;
+            foreach (var k in QuestKinds) yield return "color.quest." + k;
+            foreach (var k in ItemKinds) yield return "color.item." + k;
+            foreach (var k in Resources) yield return "color.res." + k;
+            foreach (var k in Buildings) yield return "color.building." + k;
             foreach (var e in Elements) yield return "color.element." + e;
             foreach (var r in Rarities) yield return "color.rarity." + r;
         }

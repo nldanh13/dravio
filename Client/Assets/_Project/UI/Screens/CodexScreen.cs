@@ -129,7 +129,7 @@ namespace Dravio.UI.Screens
             var rt = cell.rectTransform;
             if (c.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
             // Chưa biết: bóng đen, không lộ màu nguyên tố hay tên.
-            var shape = Ui.Image(rt, "Shape", unknown ? Tokens.Hex("#0E1418") : Tokens.Element(c.ElementId), 26);
+            var shape = Ui.Image(rt, "Shape", unknown ? Tokens.Pal("unknown", "#0E1418") : Tokens.Element(c.ElementId), 26);
             Ui.Place(shape.rectTransform, Ui.TopCenter, new Vector2(0, -8), new Vector2(52, 52));
             if (c.State == CodexState.Seen) shape.color = Color.Lerp(shape.color, Tokens.BgPanelOpaque, 0.5f);
             var name = Ui.Text(rt, "Name", c.NameText, Tokens.TypeCaption, unknown ? Tokens.TextTertiary : Tokens.TextPrimary, TextAnchor.UpperCenter, true);

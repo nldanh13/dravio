@@ -143,7 +143,7 @@ namespace Dravio.UI.Screens
         void BuildHead()
         {
             Pve.Clear(_head);
-            var portrait = Ui.Image(_head, "Npc", Tokens.Hex("#4F7C93"), Tokens.RadiusL);
+            var portrait = Ui.Image(_head, "Npc", Tokens.Pal("npc", "#4F7C93"), Tokens.RadiusL);
             Ui.Place(portrait.rectTransform, Ui.MiddleLeft, Vector2.zero, new Vector2(96, 96));
             UxId.Tag(portrait.gameObject, "story.npc");
             var initial = Ui.Text(portrait.rectTransform, "Initial", _vm.NpcText.Substring(0, 1), Tokens.TypeDisplay, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);

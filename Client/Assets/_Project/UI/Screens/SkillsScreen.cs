@@ -130,7 +130,7 @@ namespace Dravio.UI.Screens
                     Ui.Stretch(t.rectTransform, 4, 4, 4, 4);
                     continue;
                 }
-                var icon = Ui.Image(rt, "Icon", Tokens.Hex("#4F7C93"), 8);
+                var icon = Ui.Image(rt, "Icon", Tokens.Placeholder, 8);
                 Ui.Place(icon.rectTransform, Ui.TopCenter, new Vector2(0, -6), new Vector2(32, 32));
                 var name = Ui.Text(rt, "Name", x.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperCenter, true);
                 name.verticalOverflow = VerticalWrapMode.Truncate;
@@ -203,7 +203,7 @@ namespace Dravio.UI.Screens
             Ui.Row(chips, Tokens.Space2);
             Ui.Size(chips, null, 24);
             Chip(chips, d.LevelText, Tokens.BgRaised);
-            Chip(chips, d.KindText, Tokens.Hex("#4F7C93"));
+            Chip(chips, d.KindText, Tokens.Placeholder);
             Chip(chips, d.ContextText, Tokens.BgPanelOpaque);
             Ui.Text(_detail, "Desc", d.DescText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
 

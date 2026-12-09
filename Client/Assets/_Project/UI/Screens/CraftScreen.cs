@@ -135,7 +135,7 @@ namespace Dravio.UI.Screens
                 UxId.Tag(row.gameObject, "craft.row");
                 var rt = row.rectTransform;
                 if (r.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
-                var icon = Ui.Image(rt, "Icon", r.RarityId != null ? Tokens.Rarity(r.RarityId) : Tokens.Hex("#4F7C93"), 8);
+                var icon = Ui.Image(rt, "Icon", r.RarityId != null ? Tokens.Rarity(r.RarityId) : Tokens.Placeholder, 8);
                 Ui.Place(icon.rectTransform, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(52, 52));
                 var name = Ui.Text(rt, "Name", r.NameText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
                 Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(72, -10), new Vector2(240, 24));
@@ -169,7 +169,7 @@ namespace Dravio.UI.Screens
             if (d == null) return;
             var head = Ui.Node("Output", _detail);
             Ui.Size(head, null, 96);
-            var box = Ui.Image(head, "Box", d.RarityId != null ? Tokens.Rarity(d.RarityId) : Tokens.Hex("#4F7C93"), Tokens.RadiusM);
+            var box = Ui.Image(head, "Box", d.RarityId != null ? Tokens.Rarity(d.RarityId) : Tokens.Placeholder, Tokens.RadiusM);
             Ui.Place(box.rectTransform, Ui.MiddleLeft, Vector2.zero, new Vector2(96, 96));
             UxId.Tag(box.gameObject, "craft.output");
             var info = Ui.Node("Info", head);

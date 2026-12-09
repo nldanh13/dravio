@@ -60,7 +60,7 @@ namespace Dravio.UI.Screens
             }
             else
             {
-                var chip = Ui.Image(cell.rectTransform, "Chip", Tokens.Hex("#4F7C93"), Tokens.RadiusS);
+                var chip = Ui.Image(cell.rectTransform, "Chip", Tokens.Placeholder, Tokens.RadiusS);
                 Ui.Place(chip.rectTransform, Ui.Center, new Vector2(0, 10), new Vector2(48, 40));
                 var t = Ui.Text(chip.rectTransform, "Initial", w.Initial ?? "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Ui.Stretch(t.rectTransform);
