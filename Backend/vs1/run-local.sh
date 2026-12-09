@@ -2,6 +2,8 @@
 # Run only in a fresh disposable directory. Never link or use a hosted project.
 set -euo pipefail
 source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+case "${1:-}" in ""|--race|--serve|--serve-smoke) ;; *) echo "Usage: run-local.sh [--race|--serve|--serve-smoke]" >&2; exit 2;; esac
+[[ $# -le 1 ]] || exit 2
 command -v supabase >/dev/null || { echo 'Install Supabase CLI first.' >&2; exit 1; }
 command -v docker >/dev/null || { echo 'Docker is required.' >&2; exit 1; }
 supabase --version
@@ -18,6 +20,10 @@ cleanup() {
 trap cleanup EXIT
 unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_ID
 cd "$work"
+work="$(pwd -P)"
+chmod 700 "$work"
+: > .dravio-vs1-disposable
+export DRAVIO_VS1_DISPOSABLE="$work"
 supabase init
 # pg_prove discovers the CLI's project-scoped network by name.
 project_id="$(sed -n 's/^project_id = "\([^"]*\)"$/\1/p' supabase/config.toml)"
@@ -50,4 +56,12 @@ if [[ "${1:-}" == "--race" ]]; then
   node "$source_dir/tests/hatch-race-local.mjs"
   node "$source_dir/tests/tutorial-http-local.mjs"
   node "$source_dir/tests/restore-local.mjs"
+  node "$source_dir/dev/serve-local.mjs" --smoke
+elif [[ "${1:-}" == "--serve" || "${1:-}" == "--serve-smoke" ]]; then
+  command -v psql >/dev/null || { echo "psql is required for the local Editor bridge." >&2; exit 1; }
+  if [[ "$1" == "--serve-smoke" ]]; then
+    node "$source_dir/dev/serve-local.mjs" --smoke
+  else
+    node "$source_dir/dev/serve-local.mjs"
+  fi
 fi

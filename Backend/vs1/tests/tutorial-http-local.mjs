@@ -1,21 +1,15 @@
 // End-to-end fixture: actual local Auth -> HTTP raw wire -> DB transaction ->
 // pre-commit response validator -> client read model. No external project.
 import assert from 'node:assert/strict';
-import { randomUUID,randomBytes } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { authCall,verifyLocalAccessToken } from '../lib/local-auth.mjs';
-import { openingWallet } from '../lib/opening-wallet.mjs';
+import { authCall } from '../lib/local-auth.mjs';
 import { decodeReadResponse,applyReadDelta } from '../lib/read-model.mjs';
 import { disposableDatabase,literal,startLocalHttp } from './local-http-fixture.mjs';
+import { provisionLocalTutorial } from './local-tutorial-account.mjs';
 const db=await disposableDatabase();
-const credentials={email:'tutorial-'+randomUUID()+'@example.invalid',password:randomBytes(24).toString('base64url')+'Aa1!'};
-const signup=await authCall(db.auth,'/signup',{body:credentials});
-assert.ok(signup.access_token);
-const identity=await verifyLocalAccessToken(db.auth,signup.access_token);
+const {credentials,signup,identity,opening}=await provisionLocalTutorial(db);
 const uid=literal(identity.uid);
-const layout=['BLD_001','BLD_002','BLD_003'].map((def_id,i)=>({building_id:'tutorial-'+i,def_id,level:1,x:-6+6*i,y:0,rotation:0,buffer_amount:0,buffer_resource:null}));
-const opening=openingWallet();
-await db.sql("begin;insert into game.accounts(uid) values("+uid+");select game.initialize_wallet("+uid+","+literal(randomUUID())+",1,"+literal(JSON.stringify(opening))+"::jsonb);select game.enroll_local_tutorial("+uid+",1,now()+interval '2 hours',"+literal(JSON.stringify(layout))+"::jsonb);insert into game.local_approved_names(uid,name,valid_until) values("+uid+",'Moc Long',now()+interval '2 hours');commit;");
 let rejectFarmResponse=false;
 const server=await startLocalHttp({auth:db.auth,transact:(statement,validate)=>db.transact(statement,raw=>{
  const result=validate(raw);

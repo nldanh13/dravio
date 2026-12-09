@@ -8,8 +8,8 @@ Game nuôi rồng và xây đảo trên Android, màn hình ngang. Người chơ
 
 ## 2. Dự án đang ở đâu
 
-- **Đã có:** bộ tài liệu thiết kế (GDD), dữ liệu game dạng JSON (GameData) và các script mô phỏng, kiểm tra số liệu.
-- **Chưa có:** bản game chạy được. Repo này không chứa code game. Chưa có asset hình ảnh nào được duyệt, chưa có người chơi thử thật.
+- **Đã có:** GDD, GameData JSON, mã Unity trong `Client/`, backend và kiểm thử cục bộ trong `Backend/`. Unity vẫn là demo dữ liệu giả; backend có fixture HTTP/Auth tutorial và các module PvE thử nghiệm.
+- **Chưa có:** bản game Alpha nối Unity với backend thật trên Android; chưa có bằng chứng playtest đầu-cuối hoặc bộ art đã duyệt. Mã và kiểm thử fixture không đồng nghĩa với sản phẩm đã sẵn sàng.
 - **Giai đoạn hiện tại:** phạm vi bản đầu tiên (P0 và P1) đã chốt ngày 07/12/2026. Việc cần làm tiếp theo là làm ra một bản chơi được nhỏ cho P1, không phải viết thêm thiết kế.
 
 ## 3. Bản đầu tiên có gì (P1)
