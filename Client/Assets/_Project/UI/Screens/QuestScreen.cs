@@ -322,19 +322,27 @@ namespace Dravio.UI.Screens
             var rows = new List<ActionVM>();
             foreach (var r in _vm.Rows) if (r.Claim != null && r.Claim.Enabled) rows.Add(r.Claim);
             if (_vm.Points?.Chest != null && _vm.Points.ChestState == QuestRowState.Claimable) rows.Add(_vm.Points.Chest);
-            int left = rows.Count, ok = 0, failed = 0;
-            foreach (var a in rows)
+            int ok = 0, failed = 0;
+            // Mỗi lúc chỉ một thao tác chưa có kết quả: gửi nối tiếp, dòng sau đi khi dòng trước có biên nhận.
+            void Next(int i)
             {
+                if (i >= rows.Count)
+                {
+                    if (ok + failed == 0) return;
+                    if (failed == 0) Ctx.Root.Toast(Loc.Format("ui.toast.quest_claimed_n", ("n", ok.ToString())), ToastKind.Success);
+                    else Ctx.Root.Toast(Loc.Format("ui.toast.quest_claimed_some", ("n", ok.ToString()), ("m", failed.ToString())), ToastKind.Info);
+                    return;
+                }
+                var a = rows[i];
                 bool sent = Ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey, r =>
                 {
                     if (r.Accepted) ok++;
                     else failed++;
-                    if (--left > 0) return;
-                    if (failed == 0) Ctx.Root.Toast(Loc.Format("ui.toast.quest_claimed_n", ("n", ok.ToString())), ToastKind.Success);
-                    else Ctx.Root.Toast(Loc.Format("ui.toast.quest_claimed_some", ("n", ok.ToString()), ("m", failed.ToString())), ToastKind.Info);
+                    Next(i + 1);
                 }, a.Payload);
-                if (!sent) left--;
+                if (!sent) Next(rows.Count);
             }
+            Next(0);
         }
     }
 }

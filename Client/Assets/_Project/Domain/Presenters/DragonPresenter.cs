@@ -220,7 +220,7 @@ namespace Dravio.Domain.Presenters
             var a = WriteAction(s, lang, "dprof.roster", RosterMoveEndpoint,
                 Loc.Get(destination == "preserved" ? "ui.btn.move_to_sanctuary" : "ui.btn.move_to_island", lang),
                 pendingKey: "roster:" + d.Id, blockedReasonKey: blockedKey);
-            if (blockedKey == "ui.reason.roster_cooldown" && s.Online)
+            if (blockedKey == "ui.reason.roster_cooldown" && s.Online && !s.Syncing)
                 a.DisabledReasonText = Loc.Format(blockedKey, lang, ("t", Fmt.Duration(Math.Max(1, wait), lang)));
             a.TargetId = d.Id;
             a.Payload = "dragon_id=" + d.Id + "&destination=" + destination + "&expected_revision=" + s.Revision;
@@ -375,10 +375,10 @@ namespace Dravio.Domain.Presenters
             string pendingKey, string blockedReasonKey)
         {
             var a = new ActionVM { UxId = uxId, Endpoint = endpoint, LabelText = label, PendingKey = pendingKey };
-            if (!s.Online)
+            if (!s.Online || s.Syncing)
             {
                 a.Enabled = false;
-                a.DisabledReasonText = Loc.Get("ui.reason.offline", lang);
+                a.DisabledReasonText = Loc.Get(s.Online ? "ui.reason.syncing" : "ui.reason.offline", lang);
                 a.LabelText = a.DisabledReasonText;
             }
             else if (blockedReasonKey != null)

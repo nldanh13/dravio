@@ -60,6 +60,22 @@ namespace Dravio.Domain.Presenters
             !online && offlineSince >= 0 && now - offlineSince >= OfflineFullAfterSeconds;
 
         /// <summary>Mã lỗi biên nhận dẫn tới màn hệ thống (H06 §1 bước 3); null = toast bình thường.</summary>
+        /// <summary>
+        /// Cổng gửi lệnh ghi (MOBILE_RECONNECT_V1 §4): mất mạng → không gửi (không có hàng đợi ngoại tuyến); đang đồng bộ →
+        /// chờ mốc ready; mỗi lúc chỉ một thao tác chưa có kết quả. Trả khóa chữ để báo, null khi được gửi.
+        /// </summary>
+        public static string MutationBlock(IslandState s, string pendingKey)
+        {
+            if (!s.Online) return "error.OFFLINE";
+            if (s.Syncing) return "ui.reason.syncing";
+            if (s.Pending.Contains(pendingKey)) return "";
+            if (s.Pending.Count > 0) return "ui.toast.wait_previous";
+            return null;
+        }
+
+        /// <summary>Lỗi trình bày dạng hộp "Đồng bộ lại" (error_catalog ui_presentation = modal_confirm) thay vì toast.</summary>
+        public static bool IsSyncModal(string code) => code == "BATTLE_BUSY" || code == "BATTLE_ABORTED";
+
         public static SystemKind? FromError(string code)
         {
             if (code == "SESSION_REPLACED") return SystemKind.SessionReplaced;

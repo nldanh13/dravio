@@ -113,6 +113,31 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Unknown_result_retries_same_request_after_sync()
+        {
+            _ctx.Bus.FakeSyncSeconds = 0.1f;
+            _root.Open("dragon_profile?id=DRG_A2");
+            yield return null;
+            var feed = UxId.Find(_root.transform, "dprof.ov.feed").GetComponent<UiButton>();
+            long food = _ctx.State.Balance("food");
+            feed.SimulateClick();
+            _ctx.State.Online = false; // mất mạng trước khi có phản hồi
+            _ctx.State.NotifyChanged();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(food, _ctx.State.Balance("food"), "chưa rõ kết quả: không đoán số dư");
+            Assert.IsTrue(_ctx.State.Pending.Contains("feed:DRG_A2"), "vẫn chờ, không coi là bị từ chối");
+            _ctx.State.Online = true;
+            _ctx.State.NotifyChanged();
+            yield return null;
+            Assert.IsTrue(_ctx.State.Syncing);
+            Assert.AreEqual("Đang đồng bộ", feed.Label.text);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.IsFalse(_ctx.State.Syncing);
+            Assert.IsFalse(_ctx.State.Pending.Contains("feed:DRG_A2"));
+            Assert.Less(_ctx.State.Balance("food"), food);
+        }
+
+        [UnityTest]
         public IEnumerator Todo_panel_closes_when_full_screen_opens()
         {
             _root.Open("todo");

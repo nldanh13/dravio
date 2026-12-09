@@ -285,6 +285,11 @@ namespace Dravio.Domain.State
         public readonly HashSet<string> SeenItems = new HashSet<string>(StringComparer.Ordinal);
         public bool RecommendedUpdate;
         public bool Online = true;
+        /// <summary>
+        /// session.bootstrap/delta trả <c>syncing</c>: đọc được, chưa được ghi cho tới mốc <c>ready</c> (CLIENT_HANDOFF,
+        /// MOBILE_RECONNECT_V1 §4). Client không tự áp số từ biên nhận cũ.
+        /// </summary>
+        public bool Syncing;
         /// <summary>Thời điểm việc kế tiếp xong hoặc đệm đầy, cho dòng todo.empty.</summary>
         public long NextEventAt;
 
