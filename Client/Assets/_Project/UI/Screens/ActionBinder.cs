@@ -41,6 +41,8 @@ namespace Dravio.UI.Screens
                         ToastKind.Success);
                 else if (r.BuildingsCollected > 0)
                     ctx.Root.Toast(Loc.Get("ui.toast.collected"), ToastKind.Success);
+                else if (r.StartedJob != null && r.StartedJob.Kind == JobKind.Breed)
+                    ctx.Root.Toast(Loc.Get("ui.toast.breed_started"), ToastKind.Success);
                 else if (r.StartedJob != null && r.StartedJob.Kind == JobKind.Incubate)
                     ctx.Root.Toast(Loc.Format("ui.toast.hatch_started",
                         ("species", HatchPresenter.EggName(r.StartedJob.SpeciesId, Loc.Current, ctx.Rules.Species))), ToastKind.Success);

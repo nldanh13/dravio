@@ -40,6 +40,9 @@ namespace Dravio.Domain.Fixtures
         public DragonState NewDragon;
         public bool HatchPreserved;
         public bool CodexFirst;
+        /// <summary>breed.start: bố mẹ bận tới khi xong và nghỉ tới BreedReadyAt.</summary>
+        public string[] BreedParents;
+        public readonly Dictionary<string, long> BreedReadyAt = new Dictionary<string, long>(StringComparer.Ordinal);
         /// <summary>Sự kiện tiến độ nhiệm vụ của lệnh (progress_event_id → lượng), cộng vào mọi bộ đếm.</summary>
         /// <summary>Thư vừa nhận (mail.claim / mail.claim_all) và số thư bỏ qua vì cần mở riêng.</summary>
         /// <summary>job_id → giờ xong mới sau khi dùng tăng tốc (item.use).</summary>
@@ -58,6 +61,8 @@ namespace Dravio.Domain.Fixtures
     /// <summary>Việc xây/nâng máy chủ vừa chốt xong (delta), để UI báo toast.</summary>
     public sealed class FakeCompletion
     {
+        /// <summary>true: việc lai vừa xong (trứng vào kho); false: xây/nâng.</summary>
+        public bool Breed;
         public string BuildingId;
         public Text2 BuildingName;
         public int Level;
@@ -154,6 +159,12 @@ namespace Dravio.Domain.Fixtures
                 case PvePresenter.ResolveEndpoint:
                 {
                     string err = ResolveBattle(r, payload);
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case BreedPresenter.ConfirmEndpoint:
+                {
+                    string err = StartBreed(r, payload);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
@@ -298,6 +309,27 @@ namespace Dravio.Domain.Fixtures
             for (int i = _s.Jobs.Count - 1; i >= 0; i--)
             {
                 var j = _s.Jobs[i];
+                if (j.Kind == JobKind.Breed && j.EndAt <= now)
+                {
+                    // Lai xong: trứng (chưa lộ loài) vào ô đã giữ, bố mẹ hết bận, tiến độ breed_eggs.
+                    _s.Jobs.RemoveAt(i);
+                    _s.Eggs.Add(new EggState
+                    {
+                        Id = "EGG_" + j.Id, SpeciesId = null, HiddenSpeciesId = j.HiddenSpeciesId, Rarity = j.Rarity, Source = "breed", ReceivedAt = j.EndAt,
+                    });
+                    foreach (var pid in j.ParentIds ?? new string[0])
+                    {
+                        var pd = _s.Dragon(pid);
+                        if (pd?.Task != null && pd.Task.Kind == "breed") pd.Task = null;
+                    }
+                    var qp = _s.Quests;
+                    qp.Roll(now);
+                    qp.Lifetime["breed_eggs"] = (qp.Lifetime.TryGetValue("breed_eggs", out var la) ? la : 0) + 1;
+                    qp.Daily["breed_eggs"] = (qp.Daily.TryGetValue("breed_eggs", out var ld) ? ld : 0) + 1;
+                    qp.Weekly["breed_eggs"] = (qp.Weekly.TryGetValue("breed_eggs", out var lw) ? lw : 0) + 1;
+                    done.Add(new FakeCompletion { Breed = true, BuildingName = j.BuildingName });
+                    continue;
+                }
                 if ((j.Kind != JobKind.Upgrade && j.Kind != JobKind.Build) || j.EndAt > now) continue;
                 var b = j.TargetId != null ? _s.Building(j.TargetId) : null;
                 _s.Jobs.RemoveAt(i);
@@ -470,7 +502,7 @@ namespace Dravio.Domain.Fixtures
             {
                 Id = "JOB_H" + (++_jobSeq), Kind = JobKind.Incubate, BuildingName = new Text2("Ổ ấp", "Nest"),
                 StartAt = now, EndAt = now + HatchPresenter.HatchSeconds(e, _rules),
-                EggId = e.Id, SpeciesId = e.SpeciesId, Rarity = e.Rarity,
+                EggId = e.Id, SpeciesId = e.SpeciesId, Rarity = e.Rarity, HiddenSpeciesId = e.HiddenSpeciesId,
             };
             return null;
         }
@@ -485,7 +517,7 @@ namespace Dravio.Domain.Fixtures
             if (j == null) return "NOT_OWNED";
             long now = _now();
             if (j.EndAt > now) return "NOT_READY";
-            var sp = _rules.Species.Get(j.SpeciesId) ?? _rules.Species.All[0];
+            var sp = _rules.Species.Get(j.SpeciesId ?? j.HiddenSpeciesId) ?? _rules.Species.All[0];
             r.SettledAt = now;
             r.ClaimedJobId = j.Id;
             r.HatchPreserved = _s.ActiveCap > 0 && _s.Dragons.Count >= _s.ActiveCap;
@@ -498,6 +530,48 @@ namespace Dravio.Domain.Fixtures
             };
             Progress(r, "hatch_eggs", 1);
             return null;
+        }
+
+        /// <summary>
+        /// breed.start (parent_a_id, parent_b_id, preview_id): kiểm lại mọi điều kiện, trừ giá, giữ 1 ô kho trứng, khóa loài con
+        /// và độ hiếm lúc bắt đầu (bản giả: chọn theo xác suất bằng hạt giống từ request_id).
+        /// </summary>
+        string StartBreed(FakeReceipt r, string payload)
+        {
+            long now = _now();
+            var a = _s.Dragon(Arg(payload, "parent_a_id"));
+            var b = _s.Dragon(Arg(payload, "parent_b_id"));
+            string err = BreedPresenter.PairError(_s, a, b, now, _rules);
+            if (err != null) return err;
+            if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
+            var (food, gold) = BreedPresenter.Cost(a, b, _s.Account.HqLevel);
+            if (_s.Balance("food") < food || _s.Balance("gold") < gold) return "INSUFFICIENT";
+            var rnd = new Random(r.RequestId.GetHashCode());
+            string child = Pick(rnd, _rules.Breed.Outcomes(a.SpeciesId, b.SpeciesId));
+            var rar = BreedPresenter.ChildRarity(a, b);
+            double roll = rnd.NextDouble(), acc = 0;
+            int ri = 0;
+            for (; ri < rar.Length - 1; ri++) { acc += rar[ri]; if (roll < acc) break; }
+            int sec = BreedPresenter.Seconds(a, b, _rules);
+            r.SettledAt = now;
+            r.BalanceDelta["food"] = -food;
+            r.BalanceDelta["gold"] = -gold;
+            r.StartedJob = new JobState
+            {
+                Id = "JOB_B" + (++_jobSeq), Kind = JobKind.Breed, BuildingName = new Text2("Tổ rồng", "Dragon Nest"),
+                StartAt = now, EndAt = now + sec, HiddenSpeciesId = child, Rarity = SpeciesCatalog.Rarities[ri], ParentIds = new[] { a.Id, b.Id },
+            };
+            r.BreedParents = new[] { a.Id, b.Id };
+            r.BreedReadyAt[a.Id] = now + sec + BreedPresenter.Rest(a, _rules);
+            r.BreedReadyAt[b.Id] = now + sec + BreedPresenter.Rest(b, _rules);
+            return null;
+        }
+
+        static string Pick(Random rnd, (string species, int bp)[] weights)
+        {
+            int roll = rnd.Next(10000), acc = 0;
+            foreach (var (id, bp) in weights) { acc += bp; if (roll < acc) return id; }
+            return weights[weights.Length - 1].species;
         }
 
         void ClaimMail(FakeReceipt r, MailState m)
@@ -562,6 +636,14 @@ namespace Dravio.Domain.Fixtures
                 b.CarryMilli = Math.Max(0, b.CarryMilli - kv.Value);
             }
             if (r.NewBuilding != null) s.Buildings.Add(r.NewBuilding);
+            if (r.BreedParents != null && r.StartedJob != null)
+                foreach (var id in r.BreedParents)
+                {
+                    var d = s.Dragon(id);
+                    if (d == null) continue;
+                    d.Task = new DragonTask { Kind = "breed", BuildingId = s.Buildings.Find(x => x.TypeId == "BLD_003")?.Id, BuildingName = r.StartedJob.BuildingName, EndAt = r.StartedJob.EndAt };
+                    d.BreedReadyAt = r.BreedReadyAt[id];
+                }
             if (r.StartedJob != null) s.Jobs.Add(r.StartedJob);
             foreach (var kv in r.ItemDelta) s.Inventory[kv.Key] = (s.Inventory.TryGetValue(kv.Key, out var n) ? n : 0) + kv.Value;
             s.Account.LeaderExp += r.LeaderXp;

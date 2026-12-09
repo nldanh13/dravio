@@ -39,6 +39,8 @@ namespace Dravio.Domain.State
         public PveCatalog Pve = PveCatalog.P1;
         /// <summary>Loài rồng P1, thời gian ấp, kho trứng.</summary>
         public SpeciesCatalog Species = SpeciesCatalog.P1;
+        /// <summary>Luật lai tạo và bảng loài con.</summary>
+        public BreedCatalog Breed = BreedCatalog.P1;
         /// <summary>ROSTER_V1 ownership_cap_by_hq (progression_rules.dragon_roster_policy), chỉ số = cấp Nhà chính.</summary>
         public int[] OwnedCapByHq = { 12, 12, 12, 24, 24, 50, 50, 50, 80, 80, 120, 120, 120, 180, 180, 250, 250, 250, 400, 400, 550, 550, 550, 750, 750, 1000 };
 

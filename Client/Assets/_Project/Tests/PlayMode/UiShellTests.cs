@@ -361,5 +361,30 @@ namespace Dravio.Tests
             Assert.AreEqual(eggs - 1, _ctx.State.StoredEggs);
             Assert.IsFalse(UxId.Find(_root.transform, "hatch.start").GetComponent<UiButton>().Interactable, "ô ấp duy nhất đã có trứng");
         }
+
+        [UnityTest]
+        public IEnumerator Breed_confirms_cost_and_starts_job()
+        {
+            var a4 = _ctx.State.Dragon("DRG_A4");
+            a4.Health = 90;
+            a4.Satiety = 80;
+            var a6 = _ctx.State.Dragon("DRG_A6");
+            a6.Satiety = 80;
+            a6.Energy = 60;
+            _root.Open("breed?a=DRG_A4&b=DRG_A6");
+            yield return null;
+            Assert.IsTrue(Exists("breed.parent_a"));
+            Assert.IsTrue(Exists("breed.disclaimer"));
+            var start = UxId.Find(_root.transform, "breed.confirm").GetComponent<UiButton>();
+            Assert.IsTrue(start.Interactable);
+            start.SimulateClick();
+            yield return null;
+            Assert.IsTrue(Exists("breed_confirm"), "có hộp xác nhận giá");
+            long gold = _ctx.State.Balance("gold");
+            UxId.Find(_root.transform, "breed_confirm.primary").GetComponent<UiButton>().SimulateClick();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.Less(_ctx.State.Balance("gold"), gold);
+            Assert.IsTrue(_ctx.State.Jobs.Exists(j => j.Kind == Dravio.Domain.State.JobKind.Breed));
+        }
     }
 }
