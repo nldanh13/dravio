@@ -222,6 +222,8 @@ namespace Dravio.Domain.ViewModels
         public bool Selected;
         /// <summary>Chấm báo có cái nhận được (quest.tabs).</summary>
         public bool Dot;
+        /// <summary>Huy hiệu số (mail.tabs: thư chưa đọc); 0 thì ẩn.</summary>
+        public int Count;
     }
 
     public enum CatalogCardState { Open, Locked, Full, Owned }
@@ -351,6 +353,50 @@ namespace Dravio.Domain.ViewModels
         public QuestPointsVM Points;
         public ActionVM ClaimAll;
         public readonly List<QuestRowVM> Rows = new List<QuestRowVM>();
+        public string EmptyText;
+    }
+
+    public enum MailRowState { Unread, Read, Claimed, Waiting }
+
+    /// <summary>mail.row (H06 §6, S51 §3).</summary>
+    public sealed class MailRowVM
+    {
+        public string MailId;
+        public MailRowState State;
+        public bool Unread;
+        public bool HasRewards;
+        public string TitleText;
+        public string AgeText;
+        /// <summary>"Còn {n} ngày"; null khi không hết hạn.</summary>
+        public string ExpiresText;
+        /// <summary>≤ 3 ngày: màu cảnh báo + đồng hồ.</summary>
+        public bool ExpiresSoon;
+        public string WaitingText;
+        public bool Selected;
+    }
+
+    /// <summary>mail.detail + mail.claim.</summary>
+    public sealed class MailDetailVM
+    {
+        public string MailId;
+        public string TitleText;
+        public string MetaText;
+        public string BodyText;
+        public readonly List<RewardVM> Rewards = new List<RewardVM>();
+        /// <summary>Null khi thư không có thưởng hoặc đã nhận.</summary>
+        public ActionVM Claim;
+        /// <summary>"Tới Tổ rồng" khi thư chờ chỗ trống.</summary>
+        public ActionVM GoFree;
+        public string ClaimedText;
+    }
+
+    public sealed class MailScreenVM
+    {
+        public string Tab;
+        public readonly List<TabVM> Tabs = new List<TabVM>();
+        public readonly List<MailRowVM> Rows = new List<MailRowVM>();
+        public MailDetailVM Detail;
+        public ActionVM ClaimAll;
         public string EmptyText;
     }
 }

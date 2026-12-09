@@ -33,6 +33,9 @@ namespace Dravio.Domain.Fixtures
         public long LeaderXp;
         public int Eggs;
         /// <summary>Sự kiện tiến độ nhiệm vụ của lệnh (progress_event_id → lượng), cộng vào mọi bộ đếm.</summary>
+        /// <summary>Thư vừa nhận (mail.claim / mail.claim_all) và số thư bỏ qua vì cần mở riêng.</summary>
+        public readonly List<string> MailClaimed = new List<string>();
+        public int MailSkipped;
         public readonly Dictionary<string, long> ProgressDelta = new Dictionary<string, long>(StringComparer.Ordinal);
     }
 
@@ -89,6 +92,28 @@ namespace Dravio.Domain.Fixtures
                     r.SettledAt = _now();
                     foreach (var b in _s.Buildings) Collect(r, b);
                     if (r.BuildingsCollected > 0) Progress(r, "collect_any", 1);
+                    break;
+                case MailPresenter.ClaimEndpoint:
+                {
+                    r.SettledAt = _now();
+                    var m = _s.MailById(targetId);
+                    string err = m == null || !m.HasRewards ? "NOT_OWNED"
+                        : m.ClaimedAt != null ? "ALREADY_CLAIMED"
+                        : m.WaitingReason != null || MailPresenter.Expired(m, r.SettledAt) ? "FEATURE_LOCKED" : null;
+                    if (err == null) ClaimMail(r, m);
+                    else { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case MailPresenter.ClaimAllEndpoint:
+                    // Theo từng thư: chỉ thư an toàn; thư chờ chỗ/cần chọn/đã nhận bỏ qua, không hủy cả lệnh.
+                    r.SettledAt = _now();
+                    foreach (var id in (Arg(payload, "entitlement_ids") ?? "").Split(','))
+                    {
+                        var m = _s.MailById(id);
+                        if (m == null) continue;
+                        if (MailPresenter.SafeToClaim(m, r.SettledAt)) ClaimMail(r, m);
+                        else if (m.ClaimedAt == null) r.MailSkipped++;
+                    }
                     break;
                 case QuestCatalog.ClaimEndpoint:
                 {
@@ -300,7 +325,23 @@ namespace Dravio.Domain.Fixtures
             r.QuestClaimKey = key;
             r.SettledAt = _now();
             r.QuestRewards = q.Rewards;
-            foreach (var rw in q.Rewards)
+            Grant(r, q.Rewards);
+            // Đủ 3 việc ngày là một ngày hoàn thành (daily_complete) cho mốc tuần.
+            if (q.Tab == QuestTab.Daily && q.Id != cat.DailyChestDef?.Id
+                && QuestPresenter.DailyClaimedCount(_s, cat) + 1 == cat.DailyChestDef?.Threshold)
+                Progress(r, "daily_complete", 1);
+            return null;
+        }
+
+        void ClaimMail(FakeReceipt r, MailState m)
+        {
+            r.MailClaimed.Add(m.Id);
+            Grant(r, m.Rewards);
+        }
+
+        static void Grant(FakeReceipt r, QuestReward[] rewards)
+        {
+            foreach (var rw in rewards)
             {
                 switch (rw.Type)
                 {
@@ -316,11 +357,6 @@ namespace Dravio.Domain.Fixtures
                         break;
                 }
             }
-            // Đủ 3 việc ngày là một ngày hoàn thành (daily_complete) cho mốc tuần.
-            if (q.Tab == QuestTab.Daily && q.Id != cat.DailyChestDef?.Id
-                && QuestPresenter.DailyClaimedCount(_s, cat) + 1 == cat.DailyChestDef?.Threshold)
-                Progress(r, "daily_complete", 1);
-            return null;
         }
 
         static string Arg(string payload, string key)
@@ -358,6 +394,13 @@ namespace Dravio.Domain.Fixtures
             s.StoredEggs += r.Eggs;
             var q = s.Quests;
             if (r.QuestClaimKey != null) q.Claimed[r.QuestClaimKey] = r.SettledAt;
+            foreach (var id in r.MailClaimed)
+            {
+                var m = s.MailById(id);
+                if (m == null) continue;
+                m.ClaimedAt = r.SettledAt;
+                if (m.ReadAt == null) m.ReadAt = r.SettledAt;
+            }
             foreach (var kv in r.ProgressDelta)
             {
                 q.Lifetime[kv.Key] = (q.Lifetime.TryGetValue(kv.Key, out var a) ? a : 0) + kv.Value;

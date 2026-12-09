@@ -129,6 +129,25 @@ namespace Dravio.Domain.State
         }
     }
 
+    /// <summary>Một thư (ĐX game.mail, H06 §6). Bản giả giữ sẵn chữ hai ngôn ngữ thay cho title_key/body_key + params.</summary>
+    public sealed class MailState
+    {
+        public string Id;
+        /// <summary>reward · report · notice.</summary>
+        public string Kind;
+        public Text2 Title, Body;
+        public long CreatedAt;
+        /// <summary>null: không hết hạn (thư chờ chỗ trống, thông báo).</summary>
+        public long? ExpiresAt;
+        public long? ReadAt, ClaimedAt;
+        /// <summary>Lý do chờ chỗ trống, ví dụ "egg_storage_full"; null nếu nhận được ngay.</summary>
+        public string WaitingReason;
+        /// <summary>Thư có lựa chọn phải mở riêng, không vào Nhận tất cả.</summary>
+        public bool NeedsChoice;
+        public QuestReward[] Rewards = Array.Empty<QuestReward>();
+        public bool HasRewards => Rewards.Length > 0;
+    }
+
     /// <summary>
     /// Kho trạng thái phía client cho khung UI (H02 §2). Bản này là dữ liệu giả; khi có Network thì
     /// snapshot/delta/biên nhận cập nhật kho, còn UI chỉ đọc view-model.
@@ -143,7 +162,7 @@ namespace Dravio.Domain.State
         public int ActiveCap;
         public int StoredEggs;
         public int FreeNests;
-        public int UnclaimedMail;
+        public readonly List<MailState> Mail = new List<MailState>();
         public readonly QuestProgress Quests = new QuestProgress();
         /// <summary>Túi đồ: item_id → số lượng (S:inventory).</summary>
         public readonly Dictionary<string, long> Inventory = new Dictionary<string, long>(StringComparer.Ordinal);
@@ -165,6 +184,8 @@ namespace Dravio.Domain.State
         public DragonState Dragon(string id) => Dragons.Find(d => d.Id == id);
 
         public BuildingState Building(string id) => Buildings.Find(b => b.Id == id);
+
+        public MailState MailById(string id) => Mail.Find(m => m.Id == id);
 
         /// <summary>Việc xây/nâng đang chạy hoặc chờ máy chủ chốt trên công trình này.</summary>
         public JobState BuildJobOn(string buildingId) =>

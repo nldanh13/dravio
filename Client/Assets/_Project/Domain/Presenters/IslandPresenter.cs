@@ -43,7 +43,7 @@ namespace Dravio.Domain.Presenters
             vm.Side.Add(new HudButtonVM
             {
                 UxId = "island.side.mail", LabelText = Loc.Get("ui.hud.side.mail", lang), Icon = "mail",
-                Visible = a.HqLevel >= rules.MailBagVisibleFromHq, BadgeCount = s.UnclaimedMail, Target = "mail",
+                Visible = a.HqLevel >= rules.MailBagVisibleFromHq, BadgeCount = MailPresenter.UnclaimedCount(s, now), Target = "mail",
             });
             vm.Side.Add(new HudButtonVM
             {
@@ -189,12 +189,12 @@ namespace Dravio.Domain.Presenters
                     Action = new ActionVM { UxId = "todo.row.hatch", LabelText = Loc.Get("ui.btn.hatch", lang), Target = "hatch" },
                 });
             }
-            if (s.UnclaimedMail > 0 && s.Account.HqLevel >= rules.MailBagVisibleFromHq)
+            if (MailPresenter.UnclaimedCount(s, now) > 0 && s.Account.HqLevel >= rules.MailBagVisibleFromHq)
             {
                 vm.Rows.Add(new TodoRowVM
                 {
                     UxId = "todo.row.mail",
-                    Text = Loc.Format("ui.todo.mail", lang, ("n", s.UnclaimedMail.ToString())),
+                    Text = Loc.Format("ui.todo.mail", lang, ("n", MailPresenter.UnclaimedCount(s, now).ToString())),
                     Action = new ActionVM { UxId = "todo.row.mail", LabelText = Loc.Get("ui.btn.open", lang), Target = "mail" },
                 });
             }

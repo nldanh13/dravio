@@ -131,6 +131,21 @@ namespace Dravio.Core.Text
             add("ui.dprof.tab.evo", "Tiến hóa", "Evolution");
             add("ui.dprof.mode.advanced", "Chi tiết rồng", "Dragon details");
             add("ui.dprof.mode.simple", "Đơn giản", "Simple");
+            add("ui.mail.title", "Hộp thư", "Mail");
+            add("ui.mail.tab.reward", "Phần thưởng", "Rewards");
+            add("ui.mail.tab.notice", "Thông báo", "Notices");
+            add("ui.mail.claim_all", "Nhận tất cả", "Claim all");
+            add("ui.mail.expires", "Còn {n} ngày", "{n} days left");
+            add("ui.mail.waiting", "Chờ chỗ trống", "Waiting for space");
+            add("ui.mail.wait.egg_storage_full", "Kho trứng đầy", "Egg storage is full");
+            add("ui.mail.go_nest", "Tới Tổ rồng", "Go to Dragon Nest");
+            add("ui.mail.claim_all_done", "Đã nhận {n} thư · {m} thư cần mở", "Claimed {n} mails · {m} need opening");
+            add("ui.mail.empty", "Hộp thư trống.", "Your mailbox is empty.");
+            add("ui.mail.ago", "{t} trước", "{t} ago");
+            add("ui.time.minutes", "{n} phút", "{n} min");
+            add("ui.time.hours", "{n} giờ", "{n} h");
+            add("ui.time.days", "{n} ngày", "{n} d");
+
             add("ui.quest.title", "Nhiệm vụ", "Quests");
             add("ui.quest.tab.main", "Chính", "Main");
             add("ui.quest.tab.daily", "Ngày", "Daily");

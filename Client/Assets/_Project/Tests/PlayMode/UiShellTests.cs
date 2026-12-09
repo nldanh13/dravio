@@ -244,5 +244,21 @@ namespace Dravio.Tests
             Assert.AreEqual(0, _root.StackDepth, "Đi tới công trình thì về đảo");
             Assert.AreEqual("building", _root.OpenPanelId);
         }
+
+        [UnityTest]
+        public IEnumerator Mail_screen_marks_read_and_claims()
+        {
+            _root.Open("mail");
+            yield return null;
+            Assert.IsTrue(Exists("mail.tabs"));
+            Assert.IsTrue(Exists("mail.detail"));
+            Assert.IsNotNull(_ctx.State.MailById("MAIL_1").ReadAt, "mở thư thì đánh dấu đọc");
+            long gold = _ctx.State.Balance("gold");
+            UxId.Find(_root.transform, "mail.claim").GetComponent<UiButton>().SimulateClick();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(gold + 60, _ctx.State.Balance("gold"));
+            Assert.IsNotNull(_ctx.State.MailById("MAIL_1").ClaimedAt);
+            Assert.IsTrue(Exists("mail.claim_all"), "còn MAIL_2 an toàn");
+        }
     }
 }
