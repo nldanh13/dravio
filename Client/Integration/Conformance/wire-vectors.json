@@ -1,0 +1,212 @@
+{
+  "raw": [
+    {
+      "id": "zero",
+      "raw": "{\"n\":0}",
+      "accept": true,
+      "number": 0
+    },
+    {
+      "id": "negative-zero",
+      "raw": "{\"n\":-0.0}",
+      "accept": true,
+      "number": 0
+    },
+    {
+      "id": "decimal",
+      "raw": "{\"n\":1.0}",
+      "accept": true,
+      "number": 1
+    },
+    {
+      "id": "exponent",
+      "raw": "{\"n\":5e2}",
+      "accept": true,
+      "number": 500
+    },
+    {
+      "id": "scaled",
+      "raw": "{\"n\":100000000000000000000e-20}",
+      "accept": true,
+      "number": 1
+    },
+    {
+      "id": "max",
+      "raw": "{\"n\":9007199254740991}",
+      "accept": true,
+      "number": 9007199254740991
+    },
+    {
+      "id": "min",
+      "raw": "{\"n\":-9007199254740991}",
+      "accept": true,
+      "number": -9007199254740991
+    },
+    {
+      "id": "overflow",
+      "raw": "{\"n\":9007199254740992}",
+      "accept": false
+    },
+    {
+      "id": "underflow",
+      "raw": "{\"n\":-9007199254740992}",
+      "accept": false
+    },
+    {
+      "id": "rounded-fraction",
+      "raw": "{\"n\":1.00000000000000001}",
+      "accept": false
+    },
+    {
+      "id": "tiny-fraction",
+      "raw": "{\"n\":1e-1000}",
+      "accept": false
+    },
+    {
+      "id": "exact-zero-exponent",
+      "raw": "{\"n\":0e999999999999999999999999999999}",
+      "accept": true,
+      "number": 0
+    },
+    {
+      "id": "leading-zero",
+      "raw": "{\"n\":01}",
+      "accept": false
+    },
+    {
+      "id": "large-exponent",
+      "raw": "{\"n\":1e99999999999999999999999}",
+      "accept": false
+    },
+    {
+      "id": "duplicate",
+      "raw": "{\"a\":1,\"a\":2}",
+      "accept": false
+    },
+    {
+      "id": "escaped-duplicate",
+      "raw": "{\"a\":1,\"\\u0061\":2}",
+      "accept": false
+    },
+    {
+      "id": "nested-duplicate",
+      "raw": "{\"a\":{\"x\":1,\"x\":2}}",
+      "accept": false
+    },
+    {
+      "id": "nul",
+      "raw": "{\"a\":\"\\u0000\"}",
+      "accept": false
+    },
+    {
+      "id": "unpaired-high",
+      "raw": "{\"a\":\"\\ud800\"}",
+      "accept": false
+    },
+    {
+      "id": "unpaired-low",
+      "raw": "{\"a\":\"\\udc00\"}",
+      "accept": false
+    },
+    {
+      "id": "paired-surrogate",
+      "raw": "{\"a\":\"\\ud83d\\ude00\"}",
+      "accept": true
+    },
+    {
+      "id": "unicode",
+      "raw": "{\"a\":\"Rồng Mộc\"}",
+      "accept": true
+    },
+    {
+      "id": "trailing-comma",
+      "raw": "{\"a\":1,}",
+      "accept": false
+    },
+    {
+      "id": "trailing-garbage",
+      "raw": "{} {}",
+      "accept": false
+    },
+    {
+      "id": "array-root",
+      "raw": "[]",
+      "accept": false
+    },
+    {
+      "id": "empty-object",
+      "raw": "{}",
+      "accept": true
+    },
+    {
+      "id": "depth-64-value",
+      "raw": "{\"a\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+      "accept": true
+    },
+    {
+      "id": "depth-64-empty",
+      "raw": "{\"a\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+      "accept": true
+    },
+    {
+      "id": "depth-65-value",
+      "raw": "{\"a\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+      "accept": false
+    },
+    {
+      "id": "depth-65-empty",
+      "raw": "{\"a\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+      "accept": false
+    },
+    {
+      "id": "bom",
+      "hex": "efbbbf7b7d",
+      "accept": false
+    },
+    {
+      "id": "invalid-utf8",
+      "hex": "7b2261223a22ff227d",
+      "accept": false
+    }
+  ],
+  "request": [
+    {
+      "id": "feed",
+      "endpoint": "tutorial.feed",
+      "raw": "{\"request_id\":\"30000000-0000-4000-8000-000000000001\",\"session_epoch\":1,\"config_version\":1,\"expected_revision\":9,\"payload\":{\"dragon_id\":\"d\"}}",
+      "accept": true,
+      "canonical": "{\"config_version\":1,\"endpoint\":\"tutorial.feed\",\"expected_revision\":9,\"payload\":{\"dragon_id\":\"d\"}}"
+    },
+    {
+      "id": "takeover-retry",
+      "endpoint": "tutorial.feed",
+      "raw": "{\"request_id\":\"30000000-0000-4000-8000-000000000001\",\"session_epoch\":2,\"config_version\":1,\"expected_revision\":9,\"payload\":{\"dragon_id\":\"d\"}}",
+      "accept": true,
+      "canonical": "{\"config_version\":1,\"endpoint\":\"tutorial.feed\",\"expected_revision\":9,\"payload\":{\"dragon_id\":\"d\"}}"
+    },
+    {
+      "id": "uuid-final-lf",
+      "endpoint": "tutorial.feed",
+      "raw": "{\"request_id\":\"30000000-0000-4000-8000-000000000001\\n\",\"session_epoch\":1,\"config_version\":1,\"expected_revision\":9,\"payload\":{\"dragon_id\":\"d\"}}",
+      "accept": false
+    },
+    {
+      "id": "uuid-zero",
+      "endpoint": "tutorial.feed",
+      "raw": "{\"request_id\":\"00000000-0000-0000-0000-000000000000\",\"session_epoch\":1,\"config_version\":1,\"expected_revision\":9,\"payload\":{\"dragon_id\":\"d\"}}",
+      "accept": false
+    },
+    {
+      "id": "uid-injection",
+      "endpoint": "tutorial.feed",
+      "raw": "{\"request_id\":\"30000000-0000-4000-8000-000000000001\",\"session_epoch\":1,\"config_version\":1,\"expected_revision\":9,\"payload\":{\"dragon_id\":\"d\"},\"uid\":\"other\"}",
+      "accept": false
+    },
+    {
+      "id": "missing-revision",
+      "endpoint": "tutorial.feed",
+      "raw": "{\"request_id\":\"30000000-0000-4000-8000-000000000001\",\"session_epoch\":1,\"config_version\":1,\"payload\":{\"dragon_id\":\"d\"}}",
+      "accept": false
+    }
+  ]
+}

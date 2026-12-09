@@ -1,4 +1,4 @@
-using System.Text;
+using System.Collections.Generic;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.ViewModels;
@@ -23,8 +23,22 @@ namespace Dravio.UI.Screens
         ScreenChrome _chrome;
         UiButton _sort;
         RectTransform _tabs, _grid, _detail;
-        string _tab, _group, _sortMode = "type", _selected, _signature;
+        string _tab, _group, _sortMode = "type", _selected;
         BagScreenVM _vm;
+        ScrollRect _scroll;
+        RectTransform _cellsRoot;
+        readonly Dictionary<string, CellView> _cells = new Dictionary<string, CellView>();
+        readonly Dictionary<string, (UiButton Button, Image Dot)> _tabViews = new Dictionary<string, (UiButton, Image)>();
+        readonly HashSet<string> _visible = new HashSet<string>();
+        readonly List<string> _removed = new List<string>();
+
+        sealed class CellView
+        {
+            public RectTransform Root;
+            public Image Icon, Selection, Dot;
+            public Text Initial, Qty;
+            public BagCellVM Model;
+        }
 
         protected override void Build()
         {
@@ -53,7 +67,7 @@ namespace Dravio.UI.Screens
             gridArea.anchorMax = new Vector2(1, 1);
             gridArea.offsetMin = new Vector2(TabW + Tokens.Space3, 0);
             gridArea.offsetMax = new Vector2(-(DetailW + Tokens.Space3), 0);
-            _grid = Ui.ScrollV(gridArea, Tokens.Space2, out _);
+            _grid = Ui.ScrollV(gridArea, Tokens.Space2, out _scroll);
 
             var detail = Ui.Panel(_chrome.Body, "Detail", Tokens.RadiusM);
             _detail = detail.rectTransform;
@@ -69,6 +83,7 @@ namespace Dravio.UI.Screens
 
         public override void Refresh()
         {
+            var previous = _vm;
             _vm = BagPresenter.Screen(Ctx.State, _tab, _group, _sortMode, _selected, Ctx.Now, Loc.Current, Ctx.Rules);
             _tab = _vm.Tab;
             _group = _vm.Group;
@@ -76,34 +91,78 @@ namespace Dravio.UI.Screens
             _sort.SetLabel(_vm.SortText);
             Ui.FitWidth(_sort, 140);
 
-            string sig = Signature(_vm);
-            if (sig == _signature) return;
-            _signature = sig;
-
-            Clear(_tabs);
-            foreach (var t in _vm.Tabs)
+            RefreshTabs();
+            bool scopeChanged = previous == null || previous.Tab != _vm.Tab || previous.Group != _vm.Group;
+            bool emptyChanged = previous == null || previous.EmptyText != _vm.EmptyText ||
+                previous.EmptyGo?.LabelText != _vm.EmptyGo?.LabelText || previous.EmptyGo?.Target != _vm.EmptyGo?.Target;
+            if (scopeChanged || emptyChanged)
             {
-                var b = Ui.Button(_tabs, ButtonKind.Flat, t.LabelText, "bag.tab." + t.Id);
-                Ui.Size(b, null, Tokens.TabHeight);
-                b.SetSelected(t.Selected);
-                if (t.Dot)
+                Clear(_grid);
+                _cells.Clear();
+                _cellsRoot = null;
+                BuildGrid();
+                if (scopeChanged)
                 {
-                    var dot = Ui.Image(b.transform, "New", Tokens.BrandPrimary, 5);
-                    Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-8, -8), new Vector2(10, 10));
+                    _scroll.StopMovement();
+                    _scroll.verticalNormalizedPosition = 1f;
                 }
-                string id = t.Id;
-                b.Clicked += () =>
-                {
-                    if (_tab == id && _group == null) return;
-                    _tab = id;
-                    _group = null;
-                    _selected = null;
-                    Refresh();
-                };
             }
 
-            Clear(_grid);
-            Clear(_detail);
+            if (_cellsRoot != null) RefreshCells();
+            if (!SameDetail(previous?.Detail, _vm.Detail))
+            {
+                Clear(_detail);
+                if (_vm.Detail != null) BuildDetail(_vm.Detail);
+            }
+            if (_vm.Detail != null && Ctx.State.SeenItems.Add(_vm.Detail.ItemId))
+                Ctx.State.NotifyChanged();
+        }
+
+        void RefreshTabs()
+        {
+            _visible.Clear();
+            int index = 0;
+            foreach (var t in _vm.Tabs)
+            {
+                _visible.Add(t.Id);
+                if (!_tabViews.TryGetValue(t.Id, out var view))
+                {
+                    var b = Ui.Button(_tabs, ButtonKind.Flat, t.LabelText, "bag.tab." + t.Id);
+                    Ui.Size(b, null, Tokens.TabHeight);
+                    var dot = Ui.Image(b.transform, "New", Tokens.BrandPrimary, 5);
+                    Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-8, -8), new Vector2(10, 10));
+                    string id = t.Id;
+                    b.Clicked += () =>
+                    {
+                        if (_tab == id && _group == null) return;
+                        _tab = id;
+                        _group = null;
+                        _selected = null;
+                        Refresh();
+                    };
+                    _tabViews[id] = view = (b, dot);
+                }
+                view.Button.SetLabel(t.LabelText);
+                view.Button.SetSelected(t.Selected);
+                view.Dot.gameObject.SetActive(t.Dot);
+                if (view.Button.transform.GetSiblingIndex() != index)
+                    view.Button.transform.SetSiblingIndex(index);
+                index++;
+            }
+            _removed.Clear();
+            foreach (var id in _tabViews.Keys)
+                if (!_visible.Contains(id)) _removed.Add(id);
+            foreach (var id in _removed)
+            {
+                var go = _tabViews[id].Button.gameObject;
+                go.SetActive(false);
+                Destroy(go);
+                _tabViews.Remove(id);
+            }
+        }
+
+        void BuildGrid()
+        {
             if (_vm.EmptyText != null)
             {
                 var empty = Ui.Text(_grid, "Empty", _vm.EmptyText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
@@ -111,43 +170,66 @@ namespace Dravio.UI.Screens
                 UxId.Tag(empty.gameObject, "bag.empty");
                 var go = Ui.Button(_grid, ButtonKind.Secondary, _vm.EmptyGo.LabelText, _vm.EmptyGo.UxId);
                 Ui.Size(go, null, 48);
-                string target = _vm.EmptyGo.Target;
-                go.Clicked += () => Ctx.Root.Open(target);
+                go.Clicked += () => Ctx.Root.Open(_vm.EmptyGo.Target);
                 return;
             }
-
             if (_vm.Group != null)
             {
                 var back = Ui.Button(_grid, ButtonKind.Flat, "‹ " + Loc.Get("ui.bag.back_group"), "bag.group.back");
                 Ui.Size(back, null, 48);
-                back.Clicked += () =>
-                {
-                    _group = null;
-                    Refresh();
-                };
+                back.Clicked += () => { _group = null; Refresh(); };
             }
-            var grid = Ui.Node("Grid", _grid);
-            var g = grid.gameObject.AddComponent<GridLayoutGroup>();
+            _cellsRoot = Ui.Node("Grid", _grid);
+            var g = _cellsRoot.gameObject.AddComponent<GridLayoutGroup>();
             g.cellSize = new Vector2(Cell, Cell);
             g.spacing = new Vector2(Tokens.Space2, Tokens.Space2);
             g.startCorner = GridLayoutGroup.Corner.UpperLeft;
-            foreach (var c in _vm.Cells) AddCell(grid, c);
-            if (_vm.Detail != null)
+        }
+
+        void RefreshCells()
+        {
+            _visible.Clear();
+            foreach (var c in _vm.Cells) _visible.Add(c.ItemId);
+            _removed.Clear();
+            foreach (var id in _cells.Keys)
+                if (!_visible.Contains(id)) _removed.Add(id);
+            foreach (var id in _removed)
             {
-                BuildDetail(_vm.Detail);
-                // Chấm "Mới" mất khi xem (L:seen_items, cục bộ, không đổi tài sản).
-                if (Ctx.State.SeenItems.Add(_vm.Detail.ItemId)) Ctx.State.NotifyChanged();
+                var go = _cells[id].Root.gameObject;
+                go.SetActive(false);
+                Destroy(go);
+                _cells.Remove(id);
+            }
+            int index = 0;
+            foreach (var c in _vm.Cells)
+            {
+                if (!_cells.TryGetValue(c.ItemId, out var view))
+                    _cells[c.ItemId] = view = AddCell(_cellsRoot, c);
+                view.Model = c;
+                view.Icon.color = CategoryColor(c.Category);
+                view.Initial.text = c.Initial;
+                view.Qty.text = c.QtyText;
+                view.Selection.gameObject.SetActive(c.Selected);
+                view.Dot.gameObject.SetActive(c.New);
+                if (view.Root.GetSiblingIndex() != index) view.Root.SetSiblingIndex(index);
+                index++;
             }
         }
 
-        static string Signature(BagScreenVM vm)
+        static bool SameDetail(BagDetailVM a, BagDetailVM b)
         {
-            var sb = new StringBuilder(vm.Tab).Append(vm.Group).Append(vm.SortText);
-            foreach (var t in vm.Tabs) sb.Append('|').Append(t.LabelText).Append(t.Dot);
-            foreach (var c in vm.Cells) sb.Append('|').Append(c.ItemId).Append(c.QtyText).Append(c.New).Append(c.Selected);
-            var d = vm.Detail;
-            if (d != null) sb.Append('|').Append(d.ItemId).Append(d.OwnedText).Append(d.Action.Enabled).Append(d.Action.LabelText);
-            return sb.ToString();
+            if (a == null || b == null) return a == b;
+            if (a.ItemId != b.ItemId || a.NameText != b.NameText || a.CategoryText != b.CategoryText ||
+                a.DescText != b.DescText || a.OwnedText != b.OwnedText || a.MoreSourcesText != b.MoreSourcesText ||
+                a.OpensUseDialog != b.OpensUseDialog || a.Sources.Count != b.Sources.Count) return false;
+            for (int i = 0; i < a.Sources.Count; i++)
+                if (a.Sources[i].Text != b.Sources[i].Text || a.Sources[i].Target != b.Sources[i].Target) return false;
+            var x = a.Action;
+            var y = b.Action;
+            if (x == null || y == null) return x == y;
+            return x.UxId == y.UxId && x.LabelText == y.LabelText && x.Enabled == y.Enabled &&
+                x.DisabledReasonText == y.DisabledReasonText && x.Pending == y.Pending && x.Target == y.Target &&
+                x.Endpoint == y.Endpoint && x.TargetId == y.TargetId && x.PendingKey == y.PendingKey && x.Payload == y.Payload;
         }
 
         static void Clear(RectTransform rt)
@@ -172,35 +254,32 @@ namespace Dravio.UI.Screens
             }
         }
 
-        void AddCell(RectTransform grid, BagCellVM c)
+        CellView AddCell(RectTransform grid, BagCellVM c)
         {
             var cell = Ui.Image(grid, "Cell_" + c.ItemId, Tokens.BgRaised, Tokens.RadiusM, raycast: true);
             UxId.Tag(cell.gameObject, c.IsGroup ? "bag.cell.group" : "bag.cell");
             var rt = cell.rectTransform;
-            if (c.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
-            // Biểu tượng giữ chỗ: khối màu theo loại + chữ đầu (chưa có icon_key art).
+            var selection = Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
             var icon = Ui.Image(rt, "Icon", CategoryColor(c.Category), 12);
             Ui.Place(icon.rectTransform, Ui.TopCenter, new Vector2(0, -10), new Vector2(56, 56));
             var initial = Ui.Text(icon.rectTransform, "Initial", c.Initial, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(initial.rectTransform);
             var qty = Ui.Text(rt, "Qty", c.QtyText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.LowerRight, false, FontStyle.Bold);
             Ui.Place(qty.rectTransform, Ui.BottomRight, new Vector2(-6, 4), new Vector2(Cell - 12, 20));
-            if (c.New)
-            {
-                var dot = Ui.Image(rt, "New", Tokens.BrandPrimary, 5);
-                Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-6, -6), new Vector2(10, 10));
-            }
+            var dot = Ui.Image(rt, "New", Tokens.BrandPrimary, 5);
+            Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-6, -6), new Vector2(10, 10));
+            var view = new CellView { Root = rt, Icon = icon, Initial = initial, Qty = qty, Selection = selection, Dot = dot, Model = c };
             var btn = cell.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
-            string id = c.ItemId;
-            bool isGroup = c.IsGroup;
             btn.onClick.AddListener(() =>
             {
-                // UI_bag_inspect / mở nhóm cuộn: cục bộ.
-                if (isGroup) { _group = id; _selected = null; }
-                else _selected = id;
+                var model = view.Model;
+                if (model.IsGroup) { _group = model.ItemId; _selected = null; }
+                else if (_selected == model.ItemId) return;
+                else _selected = model.ItemId;
                 Refresh();
             });
+            return view;
         }
 
         void BuildDetail(BagDetailVM d)
@@ -248,13 +327,12 @@ namespace Dravio.UI.Screens
             ActionBinder.Apply(action, d.Action);
             Ui.FitWidth(action, DetailW - 28);
             Ui.Place((RectTransform)action.transform, Ui.BottomCenter, new Vector2(0, 12), ((RectTransform)action.transform).sizeDelta);
-            var a = d.Action;
-            bool dialog = d.OpensUseDialog;
-            string itemId = d.ItemId;
             action.Clicked += () =>
             {
-                if (dialog) OpenUse(itemId);
-                else ActionBinder.Run(Ctx, a);
+                var current = _vm.Detail;
+                if (current == null || current.ItemId != d.ItemId) return;
+                if (current.OpensUseDialog) OpenUse(current.ItemId);
+                else ActionBinder.Run(Ctx, current.Action);
             };
         }
 

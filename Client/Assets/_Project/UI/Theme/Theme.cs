@@ -129,6 +129,8 @@ namespace Dravio.UI.Theme
         public const float MotionPress = 0.08f;
         public const float MotionPanel = 0.2f;
         public const float MotionScreen = 0.25f;
+        public const float MotionNumber = 0.3f; // UX05 §1.7, linear.
+        public const float MotionHarvest = 0.4f; // C-20 visual-only flight; skipped in reduced motion.
         public const float ToastIn = 0.15f, ToastHold = 2.5f, ToastOut = 0.15f;
 
         /// <summary>Khung tham chiếu H01: 768 × 432 dp.</summary>

@@ -61,6 +61,43 @@ namespace Dravio.Tests
         bool Exists(string id) => UxId.Find(_root.transform, id) != null && UxId.Find(_root.transform, id).gameObject.activeInHierarchy;
 
         [UnityTest]
+        public IEnumerator Navigation_layers_have_independent_canvases_and_topmost_raycast()
+        {
+            var rootCanvas = _root.GetComponent<Canvas>();
+            for (int i = 0; i < 6; i++)
+            {
+                var layer = _root.LayerRoot((UiRoot.Layer)i);
+                var canvas = layer.GetComponent<Canvas>();
+                Assert.IsNotNull(canvas);
+                Assert.AreNotSame(rootCanvas, canvas);
+                Assert.IsTrue(canvas.overrideSorting);
+                Assert.AreEqual(10 + i, canvas.sortingOrder);
+                Assert.IsNotNull(layer.GetComponent<UnityEngine.UI.GraphicRaycaster>());
+            }
+
+            // Hai lớp cùng vùng chạm: lớp hệ thống phải thắng hộp thoại.
+            var dialog = Ui.Image(_root.LayerRoot(UiRoot.Layer.Dialog), "TestDialogHit", Color.white, raycast: true);
+            var system = Ui.Image(_root.LayerRoot(UiRoot.Layer.System), "TestSystemHit", Color.white, raycast: true);
+            Ui.Stretch(dialog.rectTransform);
+            Ui.Stretch(system.rectTransform);
+            Canvas.ForceUpdateCanvases();
+            yield return null;
+            var e = new PointerEventData(EventSystem.current)
+            {
+                position = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f)
+            };
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            EventSystem.current.RaycastAll(e, hits);
+            Assert.IsNotEmpty(hits);
+            Assert.AreSame(system.gameObject, hits[0].gameObject);
+            system.gameObject.SetActive(false);
+            hits.Clear();
+            EventSystem.current.RaycastAll(e, hits);
+            Assert.IsNotEmpty(hits);
+            Assert.AreSame(dialog.gameObject, hits[0].gameObject);
+        }
+
+        [UnityTest]
         public IEnumerator Hud_shows_ux08_elements_for_hq4()
         {
             foreach (var id in new[]
@@ -77,6 +114,24 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Hud_uses_semantic_icons_and_preserves_navigation()
+        {
+            foreach (var id in new[] { "island.side.quest", "island.side.mail", "island.side.bag",
+                "island.side.codex", "island.side.settings", "island.main.todo", "island.main.dragons",
+                "island.main.pve", "island.main.build" })
+            {
+                var button = UxId.Find(_root.transform, id).GetComponent<UiButton>();
+                Assert.IsNotNull(button.IconArt, id);
+                Assert.IsNotNull(button.IconArt.sprite, id);
+                Assert.IsFalse(button.IconArt.raycastTarget, id);
+                Assert.IsEmpty(button.Label.text, id);
+            }
+            UxId.Find(_root.transform, "island.main.dragons").GetComponent<UiButton>().SimulateClick();
+            Assert.AreEqual("dragon_list", _root.Stack[0].ScreenId);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Stack_keeps_at_most_two_screens()
         {
             _root.Open("dragon_list");
@@ -90,6 +145,71 @@ namespace Dravio.Tests
             Assert.AreEqual(0, _root.StackDepth);
             yield return null;
             Assert.IsTrue(Exists("island.main.todo"), "về đảo thì HUD hiện lại");
+        }
+
+        [UnityTest]
+        public IEnumerator Repeated_destination_preserves_view_and_replaced_view_stops_receiving_input()
+        {
+            _root.Open("dragon_profile?id=DRG_A2");
+            var layer = _root.LayerRoot(UiRoot.Layer.Screen);
+            var original = layer.GetChild(0).gameObject;
+            _root.Open("dragon_profile?id=DRG_A2");
+            Assert.AreEqual(1, layer.childCount, "same destination must not recreate view");
+            Assert.AreSame(original, layer.GetChild(0).gameObject);
+            _root.Open("dragon_profile?id=DRG_A3");
+            Assert.IsFalse(original.activeSelf, "outgoing view must stop receiving input immediately");
+            Assert.AreEqual("DRG_A3", _root.Stack[0].Arg("id"));
+            yield return null;
+            Assert.AreEqual(1, layer.childCount);
+        }
+
+        [UnityTest]
+        public IEnumerator Reduced_motion_shortens_entrance_fade_and_skips_button_scale()
+        {
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                _root.Open("dragon_profile?id=DRG_A2");
+                var host = _root.LayerRoot(UiRoot.Layer.Screen).GetChild(0);
+                var group = host.GetComponent<CanvasGroup>();
+                Assert.IsNotNull(group);
+                Assert.AreEqual(0.75f, group.alpha, 0.001f);
+                var button = UxId.Find(_root.transform, "dprof.ov.feed").GetComponent<UiButton>();
+                button.OnPointerDown(null);
+                Assert.AreEqual(Vector3.one, button.transform.localScale);
+                button.OnPointerUp(null);
+                Assert.AreEqual(Vector3.one, button.transform.localScale);
+                yield return new WaitForSecondsRealtime(0.15f);
+                Assert.AreEqual(1f, group.alpha, 0.001f);
+            }
+            finally
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous;
+            }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Screen_motion_restarts_when_back_reveals_previous_screen()
+        {
+            bool old = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                _root.Open("dragon_list");
+                var first = _root.LayerRoot(UiRoot.Layer.Screen).Find("Screen_dragon_list");
+                var group = first.GetComponent<CanvasGroup>();
+                Assert.AreEqual(0.75f, group.alpha, 0.001f);
+                _root.Open("dragon_profile?id=DRG_A2");
+                Assert.IsFalse(first.gameObject.activeSelf);
+                _root.Back();
+                Assert.IsTrue(first.gameObject.activeSelf);
+                Assert.AreEqual(0.75f, group.alpha, 0.001f);
+                yield return new WaitForSecondsRealtime(0.35f);
+                Assert.AreEqual(1f, group.alpha, 0.001f);
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = old; }
         }
 
         [UnityTest]
@@ -170,6 +290,50 @@ namespace Dravio.Tests
 
             _root.Open("dragon_list");
             Assert.IsNull(_root.OpenPanelId, "mở màn L3 thì đóng panel công trình");
+        }
+
+        [UnityTest]
+        public IEnumerator Harvest_motion_waits_for_receipt_and_finishes_at_exact_balance()
+        {
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                _root.Open("building?id=B_FARM");
+                yield return null;
+                var amount = UxId.Find(_root.transform, "island.hud.res.food").transform.Find("Amount").GetComponent<UnityEngine.UI.Text>();
+                long before = _ctx.State.Balance("food");
+                string initial = Fmt.Number(before, NumberStyle.Hud, Loc.Current);
+                Assert.AreEqual(initial, amount.text);
+                var collect = UxId.Find(_root.transform, "bld.info.collect").GetComponent<UiButton>();
+                collect.SimulateClick();
+                Assert.AreEqual(before, _ctx.State.Balance("food"));
+                Assert.AreEqual(initial, amount.text);
+                Assert.IsFalse(Exists("island.fx.harvest"));
+                yield return new WaitForSecondsRealtime(0.65f);
+                Assert.AreEqual(before + 3340, _ctx.State.Balance("food"));
+                Assert.AreEqual(Fmt.Number(before + 3340, NumberStyle.Hud, Loc.Current), amount.text);
+                Assert.IsFalse(Exists("island.fx.harvest"), "Flight must clean up after motion");
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
+        }
+
+        [UnityTest]
+        public IEnumerator Reduced_motion_harvest_updates_balance_without_flight()
+        {
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                _root.Open("building?id=B_FARM");
+                yield return null;
+                var amount = UxId.Find(_root.transform, "island.hud.res.food").transform.Find("Amount").GetComponent<UnityEngine.UI.Text>();
+                UxId.Find(_root.transform, "bld.info.collect").GetComponent<UiButton>().SimulateClick();
+                yield return new WaitForSecondsRealtime(0.2f);
+                Assert.AreEqual(Fmt.Number(_ctx.State.Balance("food"), NumberStyle.Hud, Loc.Current), amount.text);
+                Assert.IsFalse(Exists("island.fx.harvest"));
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
         }
 
         [UnityTest]
@@ -288,6 +452,47 @@ namespace Dravio.Tests
             Assert.AreEqual(gold + 60, _ctx.State.Balance("gold"));
             Assert.IsNotNull(_ctx.State.MailById("MAIL_1").ClaimedAt);
             Assert.IsTrue(Exists("mail.claim_all"), "còn MAIL_2 an toàn");
+        }
+
+        [UnityTest]
+        public IEnumerator Dragon_list_reuses_unchanged_cards_when_one_dragon_changes()
+        {
+            _root.Open("dragon_list?tab=all");
+            yield return null;
+            var grid = UxId.Find(_root.transform, "dlist.card").transform.parent;
+            var first = grid.Find("Card_DRG_A1");
+            var second = grid.Find("Card_DRG_A2");
+            Assert.IsNotNull(first);
+            Assert.IsNotNull(second);
+            _ctx.State.Dragon("DRG_A2").Nickname = "New name";
+            _ctx.State.NotifyChanged();
+            Assert.IsTrue(first.gameObject.activeSelf);
+            Assert.IsFalse(second.gameObject.activeSelf);
+            yield return null;
+            Assert.AreSame(first, grid.Find("Card_DRG_A1"));
+            var updated = grid.Find("Card_DRG_A2");
+            Assert.IsNotNull(updated);
+            Assert.AreEqual("New name", updated.Find("Name").GetComponent<UnityEngine.UI.Text>().text);
+        }
+
+        [UnityTest]
+        public IEnumerator Bag_reuses_cell_and_tab_when_inventory_quantity_changes()
+        {
+            _root.Open("bag?tab=speedup");
+            yield return null;
+            var cell = UxId.Find(_root.transform, "bag.cell");
+            var grid = cell.transform.parent;
+            var item = grid.Find("Cell_ITM_002");
+            var tab = UxId.Find(_root.transform, "bag.tab.speedup");
+            Assert.IsNotNull(item);
+            var qty = item.Find("Qty").GetComponent<UnityEngine.UI.Text>();
+            string before = qty.text;
+            _ctx.State.Inventory["ITM_002"] += 1;
+            _ctx.State.NotifyChanged();
+            yield return null;
+            Assert.AreSame(item, grid.Find("Cell_ITM_002"));
+            Assert.AreSame(tab, UxId.Find(_root.transform, "bag.tab.speedup"));
+            Assert.AreNotEqual(before, qty.text);
         }
 
         [UnityTest]
@@ -415,6 +620,26 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Hatch_countdown_updates_without_rebuilding_egg_grid()
+        {
+            var job = _ctx.State.Jobs.Find(j => j.Kind == JobKind.Incubate);
+            job.EndAt = _ctx.Now + 120;
+            _root.Open("hatch");
+            yield return null;
+            var slot = UxId.Find(_root.transform, "hatch.slot.1");
+            var egg = UxId.Find(_root.transform, "hatch.egg");
+            var time = slot.transform.Find("Time").GetComponent<UnityEngine.UI.Text>();
+            string before = time.text;
+            ((FixedClock)_ctx.Clock).NowSeconds += 10;
+            slot.GetComponentInParent<Dravio.UI.Screens.HatchScreen>().Refresh();
+            yield return null;
+            Assert.AreSame(slot, UxId.Find(_root.transform, "hatch.slot.1"));
+            Assert.AreSame(egg, UxId.Find(_root.transform, "hatch.egg"));
+            Assert.AreNotEqual(before, time.text);
+            Assert.IsFalse(Exists("hatch.claim"));
+        }
+
+        [UnityTest]
         public IEnumerator Hatch_claims_dragon_then_starts_egg()
         {
             _root.Open("hatch");
@@ -428,6 +653,7 @@ namespace Dravio.Tests
             Assert.AreEqual(dragons + 1, _ctx.State.Dragons.Count);
             Assert.IsTrue(Exists("hatch_reveal"));
             Assert.IsTrue(Exists("reveal.new_codex"));
+            Assert.IsTrue(Exists("reveal.portrait"), "ảnh chỉ dựng từ rồng đã nhận");
             UxId.Find(_root.transform, "reveal.home").GetComponent<UiButton>().SimulateClick();
             yield return null;
             Assert.AreEqual(0, _root.StackDepth, "Về đảo đóng mọi màn");
@@ -441,6 +667,30 @@ namespace Dravio.Tests
             yield return new WaitForSecondsRealtime(0.2f);
             Assert.AreEqual(eggs - 1, _ctx.State.StoredEggs);
             Assert.IsFalse(UxId.Find(_root.transform, "hatch.start").GetComponent<UiButton>().Interactable, "ô ấp duy nhất đã có trứng");
+        }
+
+        [UnityTest]
+        public IEnumerator Breed_balance_changes_update_cost_without_rebuilding_parents()
+        {
+            _ctx.State.Dragon("DRG_A4").Health = 90;
+            _ctx.State.Dragon("DRG_A4").Satiety = 80;
+            _ctx.State.Dragon("DRG_A6").Satiety = 80;
+            _ctx.State.Dragon("DRG_A6").Energy = 60;
+            _root.Open("breed?a=DRG_A4&b=DRG_A6");
+            yield return null;
+            var parent = UxId.Find(_root.transform, "breed.parent_a");
+            var forecast = UxId.Find(_root.transform, "breed.forecast");
+            UnityEngine.UI.Text cost = null;
+            foreach (var t in forecast.GetComponentsInChildren<UnityEngine.UI.Text>())
+                if (t.transform.parent.name == "Cost_gold") cost = t;
+            Assert.IsNotNull(cost);
+            string before = cost.text;
+            _ctx.State.Balances["gold"] += 1000;
+            parent.GetComponentInParent<Dravio.UI.Screens.BreedScreen>().Refresh();
+            yield return null;
+            Assert.AreSame(parent, UxId.Find(_root.transform, "breed.parent_a"));
+            Assert.IsTrue(cost != null);
+            Assert.AreNotEqual(before, cost.text);
         }
 
         [UnityTest]
