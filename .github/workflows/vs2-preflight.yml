@@ -17,5 +17,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test Backend/vs2/tests/pve-preflight.test.mjs Backend/vs2/tests/founder-growth.test.mjs
+      - run: node --test Backend/vs2/tests/pve-preflight.test.mjs Backend/vs2/tests/founder-growth.test.mjs Backend/vs2/tests/battle-lifecycle.test.mjs Backend/vs2/tests/pve-reward.test.mjs
       - run: node GameData/check-all.mjs
