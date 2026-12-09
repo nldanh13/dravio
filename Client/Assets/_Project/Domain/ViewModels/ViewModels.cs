@@ -974,4 +974,31 @@ namespace Dravio.Domain.ViewModels
         public string EmptyText;
         public RecipeDetailVM Detail;
     }
+
+    public sealed class StoryChapterVM
+    {
+        public string ChapterId;
+        public string NumberText;
+        public string NameText;
+        public bool Done;
+        /// <summary>Nhà chính dưới mức gợi ý: mờ nhưng vẫn mở được.</summary>
+        public bool Dim;
+        public string SuggestText;
+        public bool Selected;
+        public bool Dot;
+    }
+
+    public sealed class StoryScreenVM
+    {
+        public string TitleText;
+        public string ChapterText;
+        public readonly List<StoryChapterVM> Chapters = new List<StoryChapterVM>();
+        public string ChapterId;
+        public string NpcText, ChapterNameText, SummaryText, SuggestText;
+        public readonly List<QuestRowVM> Rows = new List<QuestRowVM>();
+        public string SelectedQuestId;
+        /// <summary>Bong bóng thoại của nhiệm vụ đang chọn, cắt ≤ 60 ký tự mỗi bong bóng.</summary>
+        public readonly List<string> Bubbles = new List<string>();
+        public string BubbleSpeaker;
+    }
 }

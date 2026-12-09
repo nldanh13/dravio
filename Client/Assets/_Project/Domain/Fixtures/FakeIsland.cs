@@ -126,6 +126,8 @@ namespace Dravio.Domain.Fixtures
                          ("visit_dragon_profile", 1L) })
                 q.Daily[ev] = v;
             q.Claimed["DLY_03@" + q.DayId] = now - 3600;
+            // Hành trình: đã nhận 3 nhiệm vụ đầu chương 1; STQ_004 (2 màn thắng lần đầu) nhận được.
+            foreach (var id in new[] { "STQ_001", "STQ_002", "STQ_003" }) q.Claimed[id] = now - 86400;
             foreach (var (ev, v) in new[] { ("daily_complete", 2L), ("collect_any", 9L), ("feed_food", 300L), ("build_steps_or_pve_win", 5L) })
                 q.Weekly[ev] = v;
             q.Claimed["WKL_01@" + q.WeekId] = now - 86400;

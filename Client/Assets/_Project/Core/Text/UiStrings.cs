@@ -472,6 +472,13 @@ namespace Dravio.Core.Text
             add("ui.skills.fx.attack_speed_pct", "+{v}% tốc đánh", "+{v}% attack speed");
             add("ui.toast.skill_learned", "Đã học {skill}", "Learned {skill}");
             add("ui.toast.skill_up", "{skill} lên cấp {n}", "{skill} reached Lv {n}");
+            add("ui.story.title", "Hành trình đảo", "Island Journey");
+            add("ui.story.chapter", "Chương {n}/{max}", "Chapter {n}/{max}");
+            add("ui.story.chapter_n", "Chương {n}", "Chapter {n}");
+            add("ui.story.suggest_hq", "Gợi ý Nhà chính {n}", "Suggested Main Hall {n}");
+            add("ui.story.after", "Sau: {name}", "After: {name}");
+            add("ui.story.chapter_done", "Hết chương {n}", "Chapter {n} complete");
+            add("ui.quest.tab.story", "Hành trình", "Journey");
             add("ui.craft.title", "Chế tạo", "Craft");
             add("ui.craft.filter.all", "Tất cả", "All");
             add("ui.craft.filter.can", "Làm được", "Can make");

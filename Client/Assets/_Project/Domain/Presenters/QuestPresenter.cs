@@ -8,7 +8,7 @@ namespace Dravio.Domain.Presenters
 {
     /// <summary>
     /// Nhiệm vụ K3 (S50, H05 §5, UX08 E1): tab Chính · Ngày · Tuần, dòng 72 dp sắp nhận được → đang làm (tiến độ cao
-    /// trước) → khóa → đã nhận. Tab Hành trình chưa dựng (cần màn story S27) nên ẩn.
+    /// trước) → khóa → đã nhận. Tab Hành trình mở màn story (S27).
     /// </summary>
     public static class QuestPresenter
     {
