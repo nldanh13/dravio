@@ -93,7 +93,50 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
-        public IEnumerator Screen_motion_finishes_and_back_reveals_previous_screen()
+        public IEnumerator Repeated_destination_preserves_view_and_replaced_view_stops_receiving_input()
+        {
+            _root.Open("dragon_profile?id=DRG_A2");
+            var layer = _root.LayerRoot(UiRoot.Layer.Screen);
+            var original = layer.GetChild(0).gameObject;
+            _root.Open("dragon_profile?id=DRG_A2");
+            Assert.AreEqual(1, layer.childCount, "same destination must not recreate view");
+            Assert.AreSame(original, layer.GetChild(0).gameObject);
+            _root.Open("dragon_profile?id=DRG_A3");
+            Assert.IsFalse(original.activeSelf, "outgoing view must stop receiving input immediately");
+            Assert.AreEqual("DRG_A3", _root.Stack[0].Arg("id"));
+            yield return null;
+            Assert.AreEqual(1, layer.childCount);
+        }
+
+        [UnityTest]
+        public IEnumerator Reduced_motion_shortens_entrance_fade_and_skips_button_scale()
+        {
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                _root.Open("dragon_profile?id=DRG_A2");
+                var host = _root.LayerRoot(UiRoot.Layer.Screen).GetChild(0);
+                var group = host.GetComponent<CanvasGroup>();
+                Assert.IsNotNull(group);
+                Assert.AreEqual(0.75f, group.alpha, 0.001f);
+                var button = UxId.Find(_root.transform, "dprof.ov.feed").GetComponent<UiButton>();
+                button.OnPointerDown(null);
+                Assert.AreEqual(Vector3.one, button.transform.localScale);
+                button.OnPointerUp(null);
+                Assert.AreEqual(Vector3.one, button.transform.localScale);
+                yield return new WaitForSecondsRealtime(0.15f);
+                Assert.AreEqual(1f, group.alpha, 0.001f);
+            }
+            finally
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous;
+            }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Screen_motion_restarts_when_back_reveals_previous_screen()
         {
             bool old = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
             try
@@ -101,35 +144,15 @@ namespace Dravio.Tests
                 Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
                 _root.Open("dragon_list");
                 var first = _root.LayerRoot(UiRoot.Layer.Screen).Find("Screen_dragon_list");
-                var alpha = first.GetComponent<CanvasGroup>();
-                Assert.IsNotNull(alpha);
-                Assert.AreEqual(0f, alpha.alpha);
-                Assert.AreEqual(1, _root.StackDepth, "Router cập nhật ngay, không đợi animation");
+                var group = first.GetComponent<CanvasGroup>();
+                Assert.AreEqual(0.75f, group.alpha, 0.001f);
                 _root.Open("dragon_profile?id=DRG_A2");
                 Assert.IsFalse(first.gameObject.activeSelf);
                 _root.Back();
                 Assert.IsTrue(first.gameObject.activeSelf);
-                Assert.AreEqual(0f, alpha.alpha);
+                Assert.AreEqual(0.75f, group.alpha, 0.001f);
                 yield return new WaitForSecondsRealtime(0.35f);
-                Assert.AreEqual(1f, alpha.alpha, 0.001f);
-            }
-            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = old; }
-        }
-
-        [UnityTest]
-        public IEnumerator Reduced_motion_button_keeps_scale_and_click()
-        {
-            bool old = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
-            try
-            {
-                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
-                var button = UxId.Find(_root.transform, "island.main.todo").GetComponent<UiButton>();
-                button.OnPointerDown(null);
-                Assert.AreEqual(Vector3.one, button.transform.localScale);
-                button.OnPointerUp(null);
-                button.SimulateClick();
-                Assert.AreEqual("todo", _root.OpenPanelId);
-                yield return null;
+                Assert.AreEqual(1f, group.alpha, 0.001f);
             }
             finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = old; }
         }

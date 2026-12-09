@@ -148,7 +148,7 @@ namespace Dravio.UI.Kit
 
         public void OnPointerDown(PointerEventData e)
         {
-            if (_pending) return;
+            if (_pending || (e != null && e.button != PointerEventData.InputButton.Left)) return;
             Press(0.96f);
         }
 
@@ -157,7 +157,7 @@ namespace Dravio.UI.Kit
 
         public void OnPointerClick(PointerEventData e)
         {
-            if (_pending) return;
+            if (_pending || (e != null && e.button != PointerEventData.InputButton.Left)) return;
             if (!_enabled)
             {
                 ShowDisabledReason?.Invoke(_reason);
@@ -174,6 +174,7 @@ namespace Dravio.UI.Kit
             if (!isActiveAndEnabled) return;
             if (_pending || DisplaySettings.ReducedMotion) { ResetPress(); return; }
             if (_press != null) StopCoroutine(_press);
+            _press = null;
             _press = StartCoroutine(PressAnim(target));
         }
 
