@@ -50,20 +50,20 @@ namespace Dravio.UI.World
             var center = new Vector3(half, 0, half);
 
             // Biển: mặt phẳng lớn dưới mép đảo; nền camera cùng màu để không thấy chân trời.
-            var sea = WorldKit.Box("Sea", transform, new Vector3(half, -0.6f, half), new Vector3(900, 0.2f, 900), WorldKit.Hex("#2E7FB8"));
+            var sea = WorldKit.Box("Sea", transform, new Vector3(half, -0.6f, half), new Vector3(900, 0.2f, 900), WorldKit.Pal("sea", "#2E7FB8"));
             Destroy(sea.GetComponent<Collider>());
-            var shallow = WorldKit.Flat("Shallow", transform, new Vector3(half, -0.48f, half), size + 18, WorldKit.Hex("#5FB3D9", 0.55f),
+            var shallow = WorldKit.Flat("Shallow", transform, new Vector3(half, -0.48f, half), size + 18, WorldKit.Pal("shallow", "#5FB3D9", 0.55f),
                 WorldKit.SoftDisc());
             shallow.name = "Shallow";
 
             // Bờ cát và thân đảo (mặt trên ở y = 0 để tia chạm đất khớp).
-            var sand = WorldKit.Box("Sand", transform, new Vector3(half, -0.45f, half), new Vector3(size + 4, 0.7f, size + 4), WorldKit.Hex("#E8D9A8"));
+            var sand = WorldKit.Box("Sand", transform, new Vector3(half, -0.45f, half), new Vector3(size + 4, 0.7f, size + 4), WorldKit.Pal("sand", "#E8D9A8"));
             Destroy(sand.GetComponent<Collider>());
-            WorldKit.Box("Ground", transform, new Vector3(half, -0.25f, half), new Vector3(size, 0.5f, size), WorldKit.Hex("#5E9E4A"));
+            WorldKit.Box("Ground", transform, new Vector3(half, -0.25f, half), new Vector3(size, 0.5f, size), WorldKit.Pal("ground", "#5E9E4A"));
 
             // Vùng đã mở (Nhà chính 1–4: 32 × 32 ở giữa): cỏ sáng hơn + lưới ô.
             int open = BuildingCatalog.UnlockedGrid;
-            var lawn = WorldKit.Box("Lawn", transform, new Vector3(half, -0.015f, half), new Vector3(open, 0.07f, open), WorldKit.Hex("#7CC25E"));
+            var lawn = WorldKit.Box("Lawn", transform, new Vector3(half, -0.015f, half), new Vector3(open, 0.07f, open), WorldKit.Pal("lawn", "#7CC25E"));
             Destroy(lawn.GetComponent<Collider>());
             WorldKit.Flat("Grid", transform, new Vector3(half, 0.025f, half), open, new Color(1, 1, 1, 0.22f), WorldKit.GridTexture(), tiles: open);
 
@@ -91,10 +91,10 @@ namespace Dravio.UI.World
             // Từ trên–trái màn hình (camera nhìn theo hướng 45°), bóng thật tắt: dùng bóng đĩa (UX10 §3).
             sun.transform.rotation = Quaternion.Euler(55f, IslandCamera.Yaw - 55f, 0f);
             sun.intensity = 1.05f;
-            sun.color = WorldKit.Hex("#FFF4E0");
+            sun.color = WorldKit.Pal("sun", "#FFF4E0");
             sun.shadows = LightShadows.None;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = WorldKit.Hex("#9DB4C8");
+            RenderSettings.ambientLight = WorldKit.Pal("ambient", "#9DB4C8");
         }
 
         void SetupCamera(Vector3 center)
@@ -107,7 +107,7 @@ namespace Dravio.UI.World
                 _ownsCamera = true;
             }
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = WorldKit.Hex("#2E7FB8");
+            cam.backgroundColor = WorldKit.Pal("sky", "#2E7FB8");
             Camera = cam.GetComponent<IslandCamera>();
             if (Camera == null) Camera = cam.gameObject.AddComponent<IslandCamera>();
             // Trượt trong toàn đảo; mặc định nhìn giữa vùng đã mở ở mức vừa.
@@ -135,8 +135,11 @@ namespace Dravio.UI.World
                 seen.Add(vm.BuildingId);
                 if (!_buildings.TryGetValue(vm.BuildingId, out var wb))
                 {
-                    var look = Looks.TryGetValue(vm.TypeId, out var l) ? l : ("#CCCCCC", "#888888", 1.5f);
-                    wb = WorldBuilding.Create(_buildingRoot, vm, WorldKit.Hex(look.Item1), WorldKit.Hex(look.Item2), look.Item3);
+                    var known = Looks.TryGetValue(vm.TypeId, out var look);
+                    if (!known) look = ("#CCCCCC", "#888888", 1.5f);
+                    string key = known ? vm.TypeId : "other";
+                    wb = WorldBuilding.Create(_buildingRoot, vm, WorldKit.Pal("wall." + key, look.Item1),
+                        Tokens.Pal("building." + key, look.Item2), look.Item3);
                     _buildings[vm.BuildingId] = wb;
                 }
                 wb.Bind(vm, vm.BuildingId == selectedId);
@@ -260,7 +263,7 @@ namespace Dravio.UI.World
             }
             _ghost.transform.localPosition = new Vector3(x + footprint / 2f, 0, y + footprint / 2f);
             _ghost.transform.localRotation = Quaternion.Euler(0, rotation, 0);
-            var c = valid ? WorldKit.Hex("#6FD39A") : WorldKit.Hex("#FF8A73");
+            var c = valid ? WorldKit.Pal("place_ok", "#6FD39A") : WorldKit.Pal("place_bad", "#FF8A73");
             _ghostMat.color = new Color(c.r, c.g, c.b, 0.55f);
             _plateMat.color = new Color(c.r, c.g, c.b, 0.95f);
         }
@@ -308,9 +311,9 @@ namespace Dravio.UI.World
             _bush = new GameObject("TutorialBush");
             _bush.transform.SetParent(transform, false);
             _bush.transform.localPosition = pos;
-            WorldKit.Flat("Glow", _bush.transform, new Vector3(0, 0.03f, 0), 3.2f, WorldKit.Hex("#F2C94C", 0.6f), WorldKit.SoftDisc());
-            WorldKit.Blob("Leaves", _bush.transform, new Vector3(0, 0.7f, 0), new Vector3(1.8f, 1.4f, 1.8f), WorldKit.Hex("#4E8C3A"));
-            WorldKit.Blob("Egg", _bush.transform, new Vector3(0.5f, 0.5f, -0.6f), new Vector3(0.5f, 0.65f, 0.5f), WorldKit.Hex("#F4F1E8"));
+            WorldKit.Flat("Glow", _bush.transform, new Vector3(0, 0.03f, 0), 3.2f, WorldKit.Pal("glow", "#F2C94C", 0.6f), WorldKit.SoftDisc());
+            WorldKit.Blob("Leaves", _bush.transform, new Vector3(0, 0.7f, 0), new Vector3(1.8f, 1.4f, 1.8f), WorldKit.Pal("leaves", "#4E8C3A"));
+            WorldKit.Blob("Egg", _bush.transform, new Vector3(0.5f, 0.5f, -0.6f), new Vector3(0.5f, 0.65f, 0.5f), WorldKit.Pal("egg", "#F4F1E8"));
         }
 
         /// <summary>Đưa một công trình vào giữa khung ở mức vừa (khi mở panel từ ô thợ hoặc todo).</summary>
@@ -355,7 +358,7 @@ namespace Dravio.UI.World
 
             // Bóng đĩa rộng hơn chân một chút, lệch theo hướng nắng.
             WorldKit.Flat("Shadow", go.transform, new Vector3(0.35f, 0.02f, -0.35f), f * 1.25f, new Color(0, 0, 0, 0.35f), WorldKit.SoftDisc());
-            wb._select = WorldKit.Flat("Select", go.transform, new Vector3(0, 0.03f, 0), f + 0.6f, WorldKit.Hex("#F2C94C", 0.85f), WorldKit.RingTexture());
+            wb._select = WorldKit.Flat("Select", go.transform, new Vector3(0, 0.03f, 0), f + 0.6f, WorldKit.Pal("select", "#F2C94C", 0.85f), WorldKit.RingTexture());
 
             // Thân chừa 0,25 ô mỗi bên để thấy lưới; collider cả khối để chạm dễ (≥ 48 dp ở zoom xa).
             float inner = f - 0.5f;
@@ -368,7 +371,7 @@ namespace Dravio.UI.World
 
             wb._scaffold = new GameObject("Scaffold");
             wb._scaffold.transform.SetParent(go.transform, false);
-            var pole = WorldKit.Hex("#F2C94C");
+            var pole = WorldKit.Pal("pole", "#F2C94C");
             float e = inner / 2f + 0.25f;
             foreach (var (x, z) in new[] { (-e, -e), (e, -e), (-e, e), (e, e) })
             {
@@ -437,7 +440,7 @@ namespace Dravio.UI.World
             var belly = Color.Lerp(color, Color.white, 0.45f);
             float s = wd._scale;
             WorldKit.Flat("Shadow", go.transform, new Vector3(0.2f, 0.02f, -0.2f), 1.4f * s, new Color(0, 0, 0, 0.35f), WorldKit.SoftDisc());
-            wd._select = WorldKit.Flat("Select", go.transform, new Vector3(0, 0.03f, 0), 1.9f * s, WorldKit.Hex("#F2C94C", 0.85f), WorldKit.RingTexture());
+            wd._select = WorldKit.Flat("Select", go.transform, new Vector3(0, 0.03f, 0), 1.9f * s, WorldKit.Pal("select", "#F2C94C", 0.85f), WorldKit.RingTexture());
 
             wd._model = new GameObject("Model").transform;
             wd._model.SetParent(go.transform, false);

@@ -34,9 +34,12 @@ namespace Dravio.Tests
             var bad = new System.Collections.Generic.List<string>();
             foreach (var f in Directory.GetFiles(ui, "*.cs", SearchOption.AllDirectories))
             {
-                if (f.Replace('\\', '/').Contains("/Theme/") || f.Replace('\\', '/').Contains("/World/")) continue;
+                if (f.Replace('\\', '/').Contains("/Theme/")) continue;
                 var src = File.ReadAllText(f);
                 if (src.Contains("Tokens.Hex(")) bad.Add(Path.GetFileName(f) + ": Tokens.Hex");
+                if (src.Contains("WorldKit.Hex(")) bad.Add(Path.GetFileName(f) + ": WorldKit.Hex");
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(src, "WorldKit\\.Pal\\(\"([a-z._]+)\"(?!\\s*\\+)"))
+                    if (!SkinCatalog.IsPaletteKey("color.world." + m.Groups[1].Value)) bad.Add(Path.GetFileName(f) + ": world." + m.Groups[1].Value);
                 foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(src, "Tokens\\.Pal\\(\"([a-z._]+)\"(?!\\s*\\+)"))
                     if (!SkinCatalog.IsPaletteKey("color." + m.Groups[1].Value)) bad.Add(Path.GetFileName(f) + ": " + m.Groups[1].Value);
             }
