@@ -172,9 +172,9 @@ namespace Dravio.UI.Kit
         void Press(float target)
         {
             if (!isActiveAndEnabled) return;
+            if (_pending || DisplaySettings.ReducedMotion) { ResetPress(); return; }
             if (_press != null) StopCoroutine(_press);
             _press = null;
-            if (DisplaySettings.ReducedMotion) { transform.localScale = Vector3.one; return; }
             _press = StartCoroutine(PressAnim(target));
         }
 
@@ -184,6 +184,12 @@ namespace Dravio.UI.Kit
             float t = 0;
             while (t < Tokens.MotionPress)
             {
+                if (DisplaySettings.ReducedMotion)
+                {
+                    transform.localScale = Vector3.one;
+                    _press = null;
+                    yield break;
+                }
                 t += Time.unscaledDeltaTime;
                 float k = 1f - Mathf.Pow(1f - Mathf.Clamp01(t / Tokens.MotionPress), 2f);
                 transform.localScale = Vector3.one * Mathf.Lerp(start, target, k);

@@ -278,21 +278,32 @@ namespace Dravio.UI.Navigation
         // Fade không giữ input, không đổi vùng chạm và dùng thời gian thực (kể cả khi game pause).
         void FadeIn(GameObject host, float duration, float initialAlpha = 0f)
         {
-            if (DisplaySettings.ReducedMotion || duration <= 0f) return;
+            if (host == null || !host.activeInHierarchy || duration <= 0f) return;
+            if (DisplaySettings.ReducedMotion && duration <= Tokens.MotionPanel) return;
             var group = host.GetComponent<CanvasGroup>();
             if (group == null) group = host.AddComponent<CanvasGroup>();
-            StartCoroutine(Fade(group, initialAlpha, 1f, duration));
+            // Run screen/panel fades on their own view so hiding a view cancels its old fade.
+            var view = host.GetComponent<ViewBase>();
+            if (view != null) view.StartCoroutine(Fade(group, initialAlpha, 1f, duration));
+            else StartCoroutine(Fade(group, initialAlpha, 1f, duration));
         }
 
         IEnumerator Fade(CanvasGroup group, float from, float to, float duration)
         {
             if (group == null) yield break;
             group.alpha = from;
+            bool longMotion = duration > Tokens.MotionPanel;
+            if (DisplaySettings.ReducedMotion && longMotion) duration = 0.1f;
             float elapsed = 0f;
-            while (group != null && group.gameObject.activeInHierarchy && !DisplaySettings.ReducedMotion && elapsed < duration)
+            while (group != null && group.gameObject.activeInHierarchy && elapsed < duration)
             {
                 yield return null;
-                if (group == null) yield break;
+                if (group == null || !group.gameObject.activeInHierarchy) yield break;
+                if (DisplaySettings.ReducedMotion)
+                {
+                    if (!longMotion) break;
+                    duration = Mathf.Min(duration, 0.1f);
+                }
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(elapsed / duration);
                 group.alpha = Mathf.Lerp(from, to, t * (2f - t));
@@ -322,7 +333,12 @@ namespace Dravio.UI.Navigation
         void ShowOnlyTopScreen()
         {
             foreach (var kv in _screenViews)
-                kv.Value.gameObject.SetActive(kv.Key == _stack.Top);
+            {
+                bool show = kv.Key == _stack.Top;
+                bool wasActive = kv.Value.gameObject.activeSelf;
+                kv.Value.gameObject.SetActive(show);
+                if (show && !wasActive) FadeIn(kv.Value.gameObject, Tokens.MotionScreen, 0.75f);
+            }
             // Camera 3D/HUD phía sau màn toàn phần không cần vẽ (C-06).
             _layers[(int)Layer.Hud].gameObject.SetActive(_stack.Count == 0);
         }
@@ -337,6 +353,7 @@ namespace Dravio.UI.Navigation
             if (link.ScreenId == "placement") _layers[(int)Layer.Hud].gameObject.SetActive(false);
             _panel = (ViewBase)host.gameObject.AddComponent(type);
             _panel.Init(_ctx, link);
+            if (_panel == null) return; // Invalid target can close itself during Refresh.
             FadeIn(host.gameObject, Tokens.MotionPanel, 0.55f);
             if (_scene != null) _scene.Refresh(); // viền chọn công trình đang mở
             if (link.ScreenId == "building" && _world != null) _world.Focus(link.Arg("id"));

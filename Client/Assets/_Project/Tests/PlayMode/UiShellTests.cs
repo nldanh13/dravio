@@ -109,7 +109,7 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
-        public IEnumerator Reduced_motion_skips_entrance_fade_and_button_scale()
+        public IEnumerator Reduced_motion_shortens_entrance_fade_and_skips_button_scale()
         {
             bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
             try
@@ -118,18 +118,43 @@ namespace Dravio.Tests
                 _root.Open("dragon_profile?id=DRG_A2");
                 var host = _root.LayerRoot(UiRoot.Layer.Screen).GetChild(0);
                 var group = host.GetComponent<CanvasGroup>();
-                Assert.IsTrue(group == null || group.alpha == 1f);
+                Assert.IsNotNull(group);
+                Assert.AreEqual(0.75f, group.alpha, 0.001f);
                 var button = UxId.Find(_root.transform, "dprof.ov.feed").GetComponent<UiButton>();
                 button.OnPointerDown(null);
                 Assert.AreEqual(Vector3.one, button.transform.localScale);
                 button.OnPointerUp(null);
                 Assert.AreEqual(Vector3.one, button.transform.localScale);
+                yield return new WaitForSecondsRealtime(0.15f);
+                Assert.AreEqual(1f, group.alpha, 0.001f);
             }
             finally
             {
                 Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous;
             }
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Screen_motion_restarts_when_back_reveals_previous_screen()
+        {
+            bool old = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                _root.Open("dragon_list");
+                var first = _root.LayerRoot(UiRoot.Layer.Screen).Find("Screen_dragon_list");
+                var group = first.GetComponent<CanvasGroup>();
+                Assert.AreEqual(0.75f, group.alpha, 0.001f);
+                _root.Open("dragon_profile?id=DRG_A2");
+                Assert.IsFalse(first.gameObject.activeSelf);
+                _root.Back();
+                Assert.IsTrue(first.gameObject.activeSelf);
+                Assert.AreEqual(0.75f, group.alpha, 0.001f);
+                yield return new WaitForSecondsRealtime(0.35f);
+                Assert.AreEqual(1f, group.alpha, 0.001f);
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = old; }
         }
 
         [UnityTest]
