@@ -332,5 +332,34 @@ namespace Dravio.Tests
             Assert.AreEqual("PVE_005", _root.Stack[_root.StackDepth - 1].Arg("stage"));
             Assert.LessOrEqual(_root.StackDepth, 2);
         }
+
+        [UnityTest]
+        public IEnumerator Hatch_claims_dragon_then_starts_egg()
+        {
+            _root.Open("hatch");
+            yield return null;
+            Assert.IsTrue(Exists("hatch.caps"));
+            Assert.IsTrue(Exists("hatch.slot.1"));
+            int dragons = _ctx.State.Dragons.Count;
+            UxId.Find(_root.transform, "hatch.claim").GetComponent<UiButton>().SimulateClick();
+            Assert.AreEqual(dragons, _ctx.State.Dragons.Count, "chưa có biên nhận thì chưa có rồng");
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(dragons + 1, _ctx.State.Dragons.Count);
+            Assert.IsTrue(Exists("hatch_reveal"));
+            Assert.IsTrue(Exists("reveal.new_codex"));
+            UxId.Find(_root.transform, "reveal.home").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.AreEqual(0, _root.StackDepth, "Về đảo đóng mọi màn");
+
+            _root.Open("hatch");
+            yield return null;
+            var start = UxId.Find(_root.transform, "hatch.start").GetComponent<UiButton>();
+            Assert.IsTrue(start.Interactable);
+            int eggs = _ctx.State.StoredEggs;
+            start.SimulateClick();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(eggs - 1, _ctx.State.StoredEggs);
+            Assert.IsFalse(UxId.Find(_root.transform, "hatch.start").GetComponent<UiButton>().Interactable, "ô ấp duy nhất đã có trứng");
+        }
     }
 }

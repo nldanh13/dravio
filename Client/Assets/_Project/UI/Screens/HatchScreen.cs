@@ -1,0 +1,314 @@
+using System;
+using System.Text;
+using Dravio.Core.Text;
+using Dravio.Domain.Fixtures;
+using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
+using Dravio.Domain.ViewModels;
+using Dravio.UI.Kit;
+using Dravio.UI.Navigation;
+using Dravio.UI.Theme;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Dravio.UI.Screens
+{
+    /// <summary>
+    /// Ấp trứng, mẫu K5 (S36, H04 §7, UX09 §2, wireframe W09). Thanh trên: ‹ · "Ấp trứng" · Sở hữu · Hoạt động · Kho trứng · ×.
+    /// Trái trên: ô ấp 144 × 96 (P1 có 1 ô). Trái dưới: kho trứng (ô 64) + nút sắp xếp. Phải: thẻ trứng đang chọn 280 dp
+    /// và nút chính Ấp (64). Nhận rồng mở hộp rồng nở (S39, L4). Deeplink: <c>hatch</c>.
+    /// </summary>
+    public sealed class HatchScreen : ViewBase
+    {
+        const float CardW = 280, SlotW = 144, SlotH = 96, EggW = 64, EggH = 80;
+        const int EggsPerRow = 6;
+
+        ScreenChrome _chrome;
+        Text _caps, _storage;
+        RectTransform _slots, _eggs, _card;
+        UiButton _sort, _start;
+        string _selected, _sortId = HatchPresenter.Sorts[0], _signature;
+        HatchScreenVM _vm;
+
+        protected override void Build()
+        {
+            _chrome = ScreenChrome.Build((RectTransform)transform, "hatch", Ctx.Root);
+            _chrome.Title.text = Loc.Get("ui.hatch.title");
+            _caps = Ui.Text(_chrome.TopRight, "Caps", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
+            UxId.Tag(_caps.gameObject, "hatch.caps");
+            Ui.Size(_caps, 360, 48);
+
+            var left = Ui.Node("Left", _chrome.Body);
+            Ui.Stretch(left, 0, CardW + Tokens.Space3, 0, 0);
+
+            var slotsLabel = Ui.Text(left, "SlotsLabel", Loc.Get("ui.hatch.slots"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            Ui.Place(slotsLabel.rectTransform, Ui.TopLeft, Vector2.zero, new Vector2(200, 20));
+            _slots = Ui.Node("Slots", left);
+            Ui.Place(_slots, Ui.TopLeft, new Vector2(0, -24), new Vector2(3 * SlotW + 2 * Tokens.Space2, SlotH));
+            Ui.Row(_slots, Tokens.Space2);
+
+            float storageTop = 24 + SlotH + Tokens.Space3;
+            _storage = Ui.Text(left, "Storage", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            UxId.Tag(_storage.gameObject, "hatch.storage");
+            Ui.Place(_storage.rectTransform, Ui.TopLeft, new Vector2(0, -storageTop), new Vector2(200, Tokens.TouchMin));
+            _sort = Ui.Button(left, ButtonKind.Secondary, "", "hatch.sort");
+            Ui.Place((RectTransform)_sort.transform, Ui.TopRight, new Vector2(0, -storageTop), new Vector2(168, Tokens.TouchMin));
+            _sort.Clicked += () =>
+            {
+                int i = Array.IndexOf(HatchPresenter.Sorts, _sortId);
+                _sortId = HatchPresenter.Sorts[(i + 1) % HatchPresenter.Sorts.Length];
+                Refresh();
+            };
+
+            var area = Ui.Node("Eggs", left);
+            Ui.Stretch(area, 0, 0, storageTop + Tokens.TouchMin + Tokens.Space2, 0);
+            _eggs = Ui.ScrollV(area, Tokens.Space2, out _);
+            UxId.Tag(area.gameObject, "hatch.eggs");
+
+            var card = Ui.Panel(_chrome.Body, "Card", Tokens.RadiusL);
+            var crt = card.rectTransform;
+            crt.anchorMin = new Vector2(1, 0);
+            crt.anchorMax = new Vector2(1, 1);
+            crt.pivot = new Vector2(1, 0.5f);
+            crt.sizeDelta = new Vector2(CardW, 0);
+            crt.anchoredPosition = Vector2.zero;
+            UxId.Tag(card.gameObject, "hatch.preview");
+            var cardArea = Ui.Node("List", crt);
+            Ui.Stretch(cardArea, 12, 12, 12, 12 + Tokens.TouchPrimary + Tokens.Space2);
+            _card = Ui.ScrollV(cardArea, Tokens.Space2, out _);
+
+            _start = Ui.Button(crt, ButtonKind.Primary, "", "hatch.start");
+            Ui.Place((RectTransform)_start.transform, Ui.BottomCenter, new Vector2(0, 12), new Vector2(CardW - 24, Tokens.TouchPrimary));
+            _start.Clicked += () => ActionBinder.Run(Ctx, _vm?.Start);
+        }
+
+        public override void Refresh()
+        {
+            _vm = HatchPresenter.Screen(Ctx.State, _selected, _sortId, Ctx.Now, Loc.Current, Ctx.Rules);
+            _caps.text = _vm.CapsText;
+            _storage.text = _vm.StorageText;
+            _sort.SetLabel(_vm.SortText);
+            ActionBinder.Apply(_start, _vm.Start);
+            _selected = _vm.Detail?.EggId;
+
+            var sb = new StringBuilder(_vm.SortText);
+            foreach (var s in _vm.Slots) sb.Append('|').Append(s.JobId).Append(s.State).Append(s.TimeText).Append(s.Claim?.Pending);
+            foreach (var e in _vm.Eggs) sb.Append('|').Append(e.EggId).Append(e.Selected);
+            sb.Append(_vm.CapFullText).Append(_vm.ActiveFullText);
+            string sig = sb.ToString();
+            if (sig == _signature) return;
+            _signature = sig;
+            BuildSlots();
+            BuildEggs();
+            BuildCard();
+        }
+
+        void BuildSlots()
+        {
+            Pve.Clear(_slots);
+            for (int i = 0; i < _vm.Slots.Count; i++)
+            {
+                var vm = _vm.Slots[i];
+                var box = Ui.Image(_slots, "Slot" + i, vm.State == HatchSlotState.Empty ? Tokens.BgPanel : Tokens.BgRaised, Tokens.RadiusM);
+                Ui.Size(box, SlotW, SlotH);
+                UxId.Tag(box.gameObject, "hatch.slot." + (i + 1));
+                var rt = box.rectTransform;
+                if (vm.State == HatchSlotState.Empty)
+                {
+                    Ui.Ring(rt, "Dashed", Tokens.TextTertiary, Tokens.RadiusM, 2);
+                    var t = Ui.Text(rt, "Empty", vm.EggText, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter);
+                    Ui.Stretch(t.rectTransform);
+                    continue;
+                }
+                var egg = Ui.Image(rt, "Egg", vm.ElementId != null ? Tokens.Element(vm.ElementId) : Tokens.TextTertiary, 14);
+                Ui.Place(egg.rectTransform, Ui.TopLeft, new Vector2(10, -10), new Vector2(28, 36));
+                var name = Ui.Text(rt, "Name", vm.EggText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
+                Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(44, -8), new Vector2(SlotW - 50, 34));
+                if (vm.Claim != null)
+                {
+                    var claim = Ui.Button(rt, ButtonKind.Primary, vm.Claim.LabelText, "hatch.claim", new Vector2(SlotW - 16, Tokens.TouchMin));
+                    ActionBinder.Apply(claim, vm.Claim);
+                    Ui.Place((RectTransform)claim.transform, Ui.BottomCenter, new Vector2(0, 6), new Vector2(SlotW - 16, Tokens.TouchMin));
+                    var a = vm.Claim;
+                    claim.Clicked += () => Claim(a);
+                }
+                else
+                {
+                    var time = Ui.Text(rt, "Time", vm.TimeText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                    Ui.Place(time.rectTransform, Ui.BottomCenter, new Vector2(0, 22), new Vector2(SlotW - 16, 20));
+                    var bar = Ui.Bar(rt, "Progress", Tokens.BrandPrimary, 8);
+                    Ui.Place((RectTransform)bar.transform, Ui.BottomCenter, new Vector2(0, 10), new Vector2(SlotW - 20, 8));
+                    bar.Set(vm.Progress01);
+                }
+            }
+        }
+
+        void BuildEggs()
+        {
+            Pve.Clear(_eggs);
+            if (_vm.EmptyText != null)
+            {
+                var t = Ui.Text(_eggs, "Empty", _vm.EmptyText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                UxId.Tag(t.gameObject, "hatch.empty");
+                var go = Ui.Button(_eggs, ButtonKind.Secondary, _vm.EmptyGo.LabelText, _vm.EmptyGo.UxId);
+                Ui.Size(go, 160, Tokens.TouchMin);
+                var a = _vm.EmptyGo;
+                go.Clicked += () => ActionBinder.Run(Ctx, a);
+                return;
+            }
+            RectTransform row = null;
+            for (int i = 0; i < _vm.Eggs.Count; i++)
+            {
+                if (i % EggsPerRow == 0)
+                {
+                    row = Ui.Node("Row", _eggs);
+                    Ui.Row(row, Tokens.Space2);
+                    Ui.Size(row, null, EggH);
+                }
+                AddEgg(row, _vm.Eggs[i]);
+            }
+        }
+
+        void AddEgg(RectTransform row, EggCardVM e)
+        {
+            var cell = Ui.Image(row, "Egg_" + e.EggId, e.Selected ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
+            Ui.Size(cell, EggW, EggH);
+            UxId.Tag(cell.gameObject, "hatch.egg");
+            var rt = cell.rectTransform;
+            if (e.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
+            var egg = Ui.Image(rt, "Shape", e.ElementId != null ? Tokens.Element(e.ElementId) : Tokens.TextTertiary, 16);
+            Ui.Place(egg.rectTransform, Ui.TopCenter, new Vector2(0, -6), new Vector2(32, 40));
+            var rarity = Ui.Image(egg.rectTransform, "Rarity", Tokens.Rarity(e.RarityId), 3);
+            Ui.Place(rarity.rectTransform, Ui.BottomCenter, new Vector2(0, -2), new Vector2(24, 6));
+            if (e.ElementId == null)
+            {
+                var q = Ui.Text(egg.rectTransform, "Unknown", "?", Tokens.TypeHeading, Tokens.TextOnBrand, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                Ui.Stretch(q.rectTransform);
+            }
+            var name = Ui.Text(rt, "Name", e.SpeciesText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter);
+            name.horizontalOverflow = HorizontalWrapMode.Wrap;
+            name.verticalOverflow = VerticalWrapMode.Truncate;
+            Ui.Place(name.rectTransform, Ui.BottomCenter, new Vector2(0, 16), new Vector2(EggW - 4, 16));
+            var time = Ui.Text(rt, "Time", e.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter);
+            Ui.Place(time.rectTransform, Ui.BottomCenter, new Vector2(0, 2), new Vector2(EggW - 4, 14));
+
+            string id = e.EggId;
+            var btn = cell.gameObject.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.onClick.AddListener(() =>
+            {
+                if (_selected == id) return;
+                _selected = id;
+                Refresh();
+            });
+        }
+
+        void BuildCard()
+        {
+            Pve.Clear(_card);
+            var d = _vm.Detail;
+            if (d != null)
+            {
+                var title = Ui.Text(_card, "Title", d.TitleText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                UxId.Tag(title.gameObject, "hatch.preview.title");
+                var chips = Ui.Node("Chips", _card);
+                Ui.Row(chips, Tokens.Space2);
+                Ui.Size(chips, null, 24);
+                RarityChip(chips, d.RarityId, d.RarityText);
+                if (d.ElementId != null) Ui.ElementChip(chips, d.ElementId, d.ElementText);
+                foreach (var line in new[] { d.SizeText, d.FamilyText, d.TimeText, d.SourceText })
+                    if (line != null) Ui.Text(_card, "Line", line, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+            }
+            if (_vm.CapFullText != null)
+            {
+                var t = Ui.Text(_card, "CapFull", _vm.CapFullText, Tokens.TypeCaption, Tokens.Warning, TextAnchor.UpperLeft, true);
+                UxId.Tag(t.gameObject, "hatch.cap_full");
+            }
+            if (_vm.ActiveFullText != null)
+                Ui.Text(_card, "ActiveFull", _vm.ActiveFullText, Tokens.TypeCaption, Tokens.Info, TextAnchor.UpperLeft, true);
+        }
+
+        internal static void RarityChip(RectTransform parent, string rarityId, string text)
+        {
+            // Độ hiếm bằng chữ, viền màu (không chỉ dựa vào màu).
+            var bg = Ui.Image(parent, "Rarity", Tokens.BgPanelOpaque, 12);
+            Ui.Ring(bg.rectTransform, "Outline", Tokens.Rarity(rarityId), 12, 2);
+            var t = Ui.Text(bg.rectTransform, "Text", text, Tokens.TypeCaption, Tokens.Rarity(rarityId), TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            Ui.Stretch(t.rectTransform, 8, 8, 0, 0);
+            var le = Ui.Le(bg);
+            le.preferredWidth = t.preferredWidth + 16;
+            le.preferredHeight = 24;
+            bg.rectTransform.sizeDelta = new Vector2(le.preferredWidth, 24);
+        }
+
+        void Claim(ActionVM a)
+        {
+            if (a == null || !a.Enabled) return;
+            Ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey, r =>
+            {
+                if (!r.Accepted || r.NewDragon == null) return;
+                ShowReveal(Ctx, r);
+            }, a.Payload);
+        }
+
+        /// <summary>
+        /// Hộp rồng nở (S39). Chưa có art/hoạt cảnh nứt vỏ: hiện thẳng thẻ kết quả như khi bỏ qua hoạt cảnh.
+        /// Nút Đặt tên chưa có vì thiếu thao tác <c>UI_dragon_rename</c>.
+        /// </summary>
+        public static void ShowReveal(GameContext ctx, FakeReceipt r)
+        {
+            var vm = HatchPresenter.Reveal(r.NewDragon, r.HatchPreserved, r.CodexFirst, Loc.Current, ctx.Rules);
+            ctx.Root.ShowDialog(new DialogSpec
+            {
+                Id = "hatch_reveal",
+                Title = vm.TitleText,
+                Width = 360,
+                BuildBody = (body, c) =>
+                {
+                    var egg = Ui.Image(body, "Dragon", Tokens.Element(vm.ElementId), 32);
+                    Ui.Size(egg, 64, 64);
+                    var name = Ui.Text(body, "Name", vm.NameText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                    UxId.Tag(name.gameObject, "reveal.card");
+                    var chips = Ui.Node("Chips", body);
+                    Ui.Row(chips, Tokens.Space2);
+                    Ui.Size(chips, null, 24);
+                    RarityChip(chips, vm.RarityId, vm.RarityText);
+                    Ui.ElementChip(chips, vm.ElementId, vm.ElementText);
+                    if (vm.NewCodex)
+                    {
+                        var chip = Ui.Image(chips, "NewCodex", Tokens.SuccessBg, 12);
+                        var t = Ui.Text(chip.rectTransform, "Text", vm.NewCodexText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                        Ui.Stretch(t.rectTransform, 8, 8, 0, 0);
+                        var le = Ui.Le(chip);
+                        le.preferredWidth = t.preferredWidth + 16;
+                        le.preferredHeight = 24;
+                        UxId.Tag(chip.gameObject, "reveal.new_codex");
+                    }
+                    if (vm.FamilyText != null) Ui.Text(body, "Family", vm.FamilyText, Tokens.TypeCaption, Tokens.TextSecondary);
+                    if (vm.PreservedText != null)
+                    {
+                        var p = Ui.Text(body, "Preserved", vm.PreservedText, Tokens.TypeCaption, Tokens.Info, TextAnchor.UpperLeft, true);
+                        UxId.Tag(p.gameObject, "reveal.preserved");
+                    }
+                    var actions = Ui.Node("Actions", body);
+                    Ui.Row(actions, Tokens.TouchGap, TextAnchor.MiddleRight);
+                    Ui.Size(actions, null, Tokens.TouchPrimary);
+                    if (vm.Profile != null) AddAction(actions, c, vm.Profile, ButtonKind.Secondary);
+                    AddAction(actions, c, vm.Primary, ButtonKind.Primary);
+                },
+            });
+        }
+
+        static void AddAction(RectTransform row, GameContext ctx, ActionVM a, ButtonKind kind)
+        {
+            var b = Ui.Button(row, kind, a.LabelText, a.UxId);
+            Ui.FitWidth(b, kind == ButtonKind.Primary ? 120 : 96);
+            b.Clicked += () =>
+            {
+                ctx.Root.CloseDialog();
+                if (a.Target == "island") ctx.Root.CloseAllScreens();
+                else ctx.Root.Open(a.Target);
+            };
+        }
+    }
+}

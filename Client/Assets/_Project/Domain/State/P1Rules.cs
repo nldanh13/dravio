@@ -37,6 +37,12 @@ namespace Dravio.Domain.State
         public ItemCatalog Items = ItemCatalog.P1;
         /// <summary>20 màn PvE P1.</summary>
         public PveCatalog Pve = PveCatalog.P1;
+        /// <summary>Loài rồng P1, thời gian ấp, kho trứng.</summary>
+        public SpeciesCatalog Species = SpeciesCatalog.P1;
+        /// <summary>ROSTER_V1 ownership_cap_by_hq (progression_rules.dragon_roster_policy), chỉ số = cấp Nhà chính.</summary>
+        public int[] OwnedCapByHq = { 12, 12, 12, 24, 24, 50, 50, 50, 80, 80, 120, 120, 120, 180, 180, 250, 250, 250, 400, 400, 550, 550, 550, 750, 750, 1000 };
+
+        public int OwnedCap(int hq) => OwnedCapByHq[System.Math.Max(0, System.Math.Min(hq, OwnedCapByHq.Length - 1))];
         /// <summary>Phiên bản dữ liệu hiện ở chân Cài đặt (gói GameData đã pin).</summary>
         public string DataVersion = "GCD-1.0";
 

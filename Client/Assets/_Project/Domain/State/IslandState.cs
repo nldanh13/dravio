@@ -37,8 +37,22 @@ namespace Dravio.Domain.State
         public string TargetId;
         public Text2 BuildingName;
         public int TargetLevel;
+        /// <summary>Việc ấp: trứng đã đặt vào ô (đã rời kho), loài (null = trứng lai chưa rõ) và độ hiếm.</summary>
+        public string EggId, SpeciesId, Rarity;
         public long StartAt;
         public long EndAt;
+    }
+
+    /// <summary>Một trứng trong kho (egg_instance_fields; genome chỉ ở máy chủ).</summary>
+    public sealed class EggState
+    {
+        public string Id;
+        /// <summary>null = trứng lai chưa xác định loài ("?").</summary>
+        public string SpeciesId;
+        public string Rarity = "Common";
+        /// <summary>pve · quest · mail · breed · tutorial.</summary>
+        public string Source;
+        public long ReceivedAt;
     }
 
     public sealed class DragonTask
@@ -160,8 +174,20 @@ namespace Dravio.Domain.State
         public readonly List<DragonState> Dragons = new List<DragonState>();
         public readonly List<BuildingState> Buildings = new List<BuildingState>();
         public int ActiveCap;
-        public int StoredEggs;
-        public int FreeNests;
+        /// <summary>Kho trứng (S:eggs). Trứng không hết hạn.</summary>
+        public readonly List<EggState> Eggs = new List<EggState>();
+        public int StoredEggs => Eggs.Count;
+        /// <summary>Số ô ấp đã mở: P1 chỉ 1 (D05 roster: "chỉ có một hatch slot P1").</summary>
+        public int HatchSlots = SpeciesCatalog.HatchSlotsP1;
+        public int IncubatingCount => Jobs.FindAll(j => j.Kind == JobKind.Incubate).Count;
+        public int FreeNests => Math.Max(0, HatchSlots - IncubatingCount);
+        /// <summary>Rồng trong khu bảo tồn (preserved): tính vào sở hữu, không vào hoạt động.</summary>
+        public int PreservedCount;
+        public int OwnedCount => Dragons.Count + PreservedCount;
+        /// <summary>Loài đã từng sở hữu (Codex) cho chip "Mới trong Codex" khi nở.</summary>
+        public readonly HashSet<string> CodexSpecies = new HashSet<string>(StringComparer.Ordinal);
+        public EggState Egg(string id) => Eggs.Find(e => e.Id == id);
+        public int NestLevel => Buildings.Find(b => b.TypeId == "BLD_003")?.Level ?? 0;
         public readonly List<MailState> Mail = new List<MailState>();
         public readonly QuestProgress Quests = new QuestProgress();
         public readonly PveProgress Pve = new PveProgress();

@@ -13,8 +13,6 @@ namespace Dravio.Domain.Fixtures
             var s = new IslandState
             {
                 ActiveCap = 8,
-                StoredEggs = 1,
-                FreeNests = 1,
                 CodexClaimable = 1,
                 NextEventAt = now + 2 * 3600,
             };
@@ -54,7 +52,7 @@ namespace Dravio.Domain.Fixtures
             s.Jobs.Add(new JobState
             {
                 Id = "JOB_2", Kind = JobKind.Incubate, BuildingName = new Text2("Ổ ấp", "Nest"),
-                StartAt = now - 600, EndAt = now - 5,
+                StartAt = now - 1800, EndAt = now - 5, EggId = "EGG_0", SpeciesId = "DRG_021", Rarity = "Common",
             });
 
             s.Dragons.Add(Dragon("DRG_A1", "DRG_001", "Rồng Mộc", "Wood Dragon", "Common", 12, AgeStage.Adult, "wood",
@@ -72,6 +70,11 @@ namespace Dravio.Domain.Fixtures
                 satiety: 100, energy: 100, health: 100, now));
             s.Dragons.Add(Dragon("DRG_A6", "DRG_010", "Rồng Hoàng Hôn", "Dusk Dragon", "Legendary", 20, AgeStage.Adult, "dark",
                 satiety: 7, energy: 30, health: 90, now, secondary: new[] { "fire" }));
+            // Kho trứng: 3 trứng (PvE, nhiệm vụ, lai chưa rõ loài); ô ấp duy nhất đang có trứng đã nở chờ nhận.
+            s.Eggs.Add(new EggState { Id = "EGG_1", SpeciesId = "DRG_005", Rarity = "Common", Source = "pve", ReceivedAt = now - 86400 });
+            s.Eggs.Add(new EggState { Id = "EGG_2", SpeciesId = "DRG_022", Rarity = "Uncommon", Source = "quest", ReceivedAt = now - 3600 });
+            s.Eggs.Add(new EggState { Id = "EGG_3", SpeciesId = null, Rarity = "Rare", Source = "breed", ReceivedAt = now - 7200 });
+            foreach (var d in s.Dragons) s.CodexSpecies.Add(d.SpeciesId);
             // Nhiệm vụ: 2 chính + 2 ngày + 1 tuần nhận được, có việc đang làm và một dòng đã nhận gần đây.
             var q = s.Quests;
             q.Roll(now);
