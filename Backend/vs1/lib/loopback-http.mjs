@@ -1,0 +1,48 @@
+// Local-only transport. Identity, command planning and transaction execution
+// are injected by the trusted fixture adapter, never by a request.
+import { createServer } from 'node:http';
+export const isLocalSyncRoute=endpoint=>sync.has(endpoint);
+const sync=new Set(['region.profile_confirm','intro.complete_or_skip','leader.create','tutorial.find_egg',
+ 'tutorial.place_egg','tutorial.hatch_complete','tutorial.dragon_seen','tutorial.build_farm',
+ 'building.collect','tutorial.feed','tutorial.complete']);
+const sessions=new Set(['session.bootstrap','session.delta','session.takeover']);
+const MAX=1048576;
+const fail=(status,code)=>Object.assign(new Error(code),{httpStatus:status,publicCode:code});
+export async function startLoopbackHttp({verify,plan,transact}){
+ let active=0;
+ const server=createServer({requestTimeout:15000,headersTimeout:10000,maxHeaderSize:65536},async(req,res)=>{
+   let counted=false;
+   const send=(status,value)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(value));};
+   try{
+     if(req.socket.remoteAddress!=='127.0.0.1')throw fail(403,'FIXTURE_LOOPBACK_ONLY');
+     if(req.method!=='POST')throw fail(405,'FIXTURE_METHOD');
+     const endpoint=req.url?.slice(1);
+     if(!sync.has(endpoint)&&!sessions.has(endpoint))throw fail(404,'FIXTURE_ROUTE_DISABLED');
+     if(req.headers['content-type']!=='application/json')throw fail(415,'FIXTURE_CONTENT_TYPE');
+     if(active>=8)throw fail(503,'FIXTURE_BUSY');
+     active++;counted=true;
+     const token=/^Bearer ([-_.A-Za-z0-9]+)$/.exec(req.headers.authorization||'')?.[1];
+     if(!token||token.length>32768)throw fail(401,'FIXTURE_AUTH');
+     if(Number(req.headers['content-length'])>MAX)throw fail(413,'FIXTURE_BODY_LIMIT');
+     const chunks=[];let size=0;
+     for await(const chunk of req.iterator({destroyOnReturn:false})){
+       size+=chunk.length;if(size>MAX)throw fail(413,'FIXTURE_BODY_LIMIT');chunks.push(chunk);
+     }
+     const raw=Buffer.concat(chunks);
+     let identity;
+     try{identity=await verify(token);}catch{throw fail(401,'FIXTURE_AUTH');}
+     let command;
+     try{command=plan(identity,endpoint,raw);}catch(e){if(e instanceof TypeError)throw fail(400,'FIXTURE_MALFORMED');throw e;}
+     const result=await transact(command.statement,command.validate);
+     send(200,result);
+   }catch(e){
+     if(!res.headersSent){
+      if(!req.complete)res.setHeader('connection','close');
+      send(e.httpStatus||500,{error:e.publicCode||'FIXTURE_INTERNAL'});
+     }else res.destroy();
+   }finally{if(counted)active--;}
+ });
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+ return {base:'http://127.0.0.1:'+server.address().port,
+   close:()=>new Promise((resolve,reject)=>server.close(e=>e?reject(e):resolve()))};
+}
