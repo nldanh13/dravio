@@ -229,6 +229,8 @@ namespace Dravio.Domain.Presenters
             vm.Primary = job != null
                 ? new ActionVM { UxId = "bld.info.primary", LabelText = Loc.Get("ui.bld.progress", lang), Target = $"building?id={b.Id}&tab=up" }
                 : UpgradeAction(s, b, cat, lang, "bld.info.primary", label);
+            if (b.Level > 0 && P1Rules.Default.Craft.All.Exists(r => r.Station == b.TypeId))
+                vm.Craft = new ActionVM { UxId = "bld.info.craft", LabelText = Loc.Get("ui.craft.title", lang), Target = "craft?station=" + b.TypeId };
             return vm;
         }
 

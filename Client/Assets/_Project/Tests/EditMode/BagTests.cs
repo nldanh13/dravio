@@ -53,8 +53,7 @@ namespace Dravio.Tests
             Assert.AreEqual(3, book.Sources.Count);
             Assert.IsNotNull(book.MoreSourcesText);
             var ore = BagPresenter.Detail(s, "ITM_010", Now, Lang.Vi, R);
-            Assert.IsFalse(ore.Action.Enabled);
-            Assert.IsNotNull(ore.Action.DisabledReasonText);
+            Assert.AreEqual("craft?recipe=REC_002", ore.Action.Target, "nguyên liệu mở màn chế tạo");
             s.Jobs.Clear();
             Assert.AreEqual("Không có việc xây đang chạy", BagPresenter.Detail(s, "ITM_003", Now, Lang.Vi, R).Action.DisabledReasonText);
         }

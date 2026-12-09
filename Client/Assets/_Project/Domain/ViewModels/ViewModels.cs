@@ -201,6 +201,8 @@ namespace Dravio.Domain.ViewModels
         public JobSlotVM Job;
         /// <summary>"Thu hoạch {n}", null khi đệm &lt; 1 (ẩn nút).</summary>
         public ActionVM Collect;
+        /// <summary>Nút "Chế tạo" ở công trình là trạm chế tạo (S28 §1); null khi không phải trạm.</summary>
+        public ActionVM Craft;
         public ActionVM Primary;
 
         // Nâng cấp
@@ -915,5 +917,61 @@ namespace Dravio.Domain.ViewModels
         public string MoveConfirmText;
         public ActionVM Enhance;
         public GearEnhanceVM EnhanceDialog;
+    }
+
+    public sealed class CraftTabVM
+    {
+        public string Id;
+        public string LabelText;
+        public bool Selected;
+    }
+
+    public sealed class RecipeRowVM
+    {
+        public string RecipeId;
+        public string NameText;
+        public string KindText;
+        /// <summary>"Làm được ×n" khi đủ; null khi thiếu.</summary>
+        public string CanMakeText;
+        /// <summary>"Cần Nhà chính n" khi khóa.</summary>
+        public string LockText;
+        public string RarityId;
+        public bool Selected;
+    }
+
+    public sealed class CraftInputVM
+    {
+        public string ItemId;
+        public string Text;
+        public bool Short;
+        public string ShortText;
+        /// <summary>Nguồn kiếm đầu tiên (C-16) khi thiếu.</summary>
+        public string SourceTarget;
+    }
+
+    public sealed class RecipeDetailVM
+    {
+        public string RecipeId;
+        public string OutputText;
+        public string RarityId, RarityText;
+        public string StatText;
+        public string SubText;
+        public readonly List<CraftInputVM> Inputs = new List<CraftInputVM>();
+        public int Qty, MaxQty;
+        public string QtyText;
+        public string PreviewText;
+        public ActionVM Confirm;
+        /// <summary>Thân hộp confirm_cost: nguyên liệu trừ và đầu ra.</summary>
+        public string ConfirmBodyText;
+    }
+
+    public sealed class CraftScreenVM
+    {
+        public string TitleText;
+        public readonly List<CraftTabVM> Stations = new List<CraftTabVM>();
+        public readonly List<CraftTabVM> Filters = new List<CraftTabVM>();
+        public readonly List<RecipeRowVM> Rows = new List<RecipeRowVM>();
+        public string EmptyText;
+        public RecipeDetailVM Detail;
     }
 }

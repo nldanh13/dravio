@@ -169,8 +169,20 @@ namespace Dravio.Domain.Presenters
                     a.LabelText = Loc.Get("ui.bag.where_used", lang);
                     a.Target = "dragon_list";
                     break;
+                case "recipe.craft":
+                {
+                    var rec = CraftPresenter.UsingItem(d.Id, rules);
+                    a.LabelText = Loc.Get("ui.bag.use_craft", lang);
+                    if (rec != null) a.Target = "craft?recipe=" + rec.Id;
+                    else
+                    {
+                        a.Enabled = false;
+                        a.DisabledReasonText = Loc.Get("ui.bag.reason.no_screen", lang);
+                    }
+                    break;
+                }
                 default:
-                    // recipe.craft, gear.enhance: màn chế tạo / trang bị chưa có.
+                    // gear.enhance: cường hóa mở từ màn Trang bị của từng rồng.
                     a.LabelText = Loc.Get("ui.bag.where_used", lang);
                     a.Enabled = false;
                     a.DisabledReasonText = Loc.Get("ui.bag.reason.no_screen", lang);

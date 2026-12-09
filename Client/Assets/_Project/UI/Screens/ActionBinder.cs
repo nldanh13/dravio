@@ -39,6 +39,12 @@ namespace Dravio.UI.Screens
                 if (r.SkillUpgraded != null)
                     ctx.Root.Toast(Loc.Format("ui.toast.skill_up", ("skill", ctx.Rules.Skills.Get(r.SkillUpgraded)?.Name.Get(Loc.Current) ?? r.SkillUpgraded),
                         ("n", r.SkillLevel.ToString())), ToastKind.Success);
+                if (r.CraftRecipe != null)
+                {
+                    var rec = ctx.Rules.Craft.Get(r.CraftRecipe);
+                    ctx.Root.Toast(Loc.Format("ui.toast.crafted", ("item", CraftPresenter.OutputName(rec, ctx.Rules).Get(Loc.Current)),
+                        ("n", (rec.OutQty * r.CraftQty).ToString())), ToastKind.Success);
+                }
                 if (r.GearEnhanced != null)
                     ctx.Root.Toast(r.GearEnhanceOk ? Loc.Format("ui.toast.gear_enh_ok", ("n", r.GearLevel.ToString())) : Loc.Get("ui.toast.gear_enh_fail"),
                         r.GearEnhanceOk ? ToastKind.Success : ToastKind.Info);

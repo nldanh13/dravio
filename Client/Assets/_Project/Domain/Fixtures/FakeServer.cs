@@ -69,6 +69,10 @@ namespace Dravio.Domain.Fixtures
         public string GearEnhanced;
         public bool GearEnhanceOk;
         public int GearLevel, GearFails;
+        /// <summary>craft.commit: công thức, số lần, trang bị mới tạo (mỗi lần một món).</summary>
+        public string CraftRecipe;
+        public int CraftQty;
+        public readonly List<GearState> NewGear = new List<GearState>();
     }
 
     /// <summary>Việc xây/nâng máy chủ vừa chốt xong (delta), để UI báo toast.</summary>
@@ -189,6 +193,12 @@ namespace Dravio.Domain.Fixtures
                 case GearPresenter.EnhanceEndpoint:
                 {
                     string err = GearAction(r, endpoint, payload);
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case CraftPresenter.ConfirmEndpoint:
+                {
+                    string err = Craft(r, payload);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
@@ -719,6 +729,28 @@ namespace Dravio.Domain.Fixtures
             return null;
         }
 
+        /// <summary>craft.commit (S28 §4): tức thời, trừ đúng nguyên liệu và vàng × số lần, không quá batch_max.</summary>
+        string Craft(FakeReceipt r, string payload)
+        {
+            var rec = _rules.Craft.Get(Arg(payload, "recipe_id"));
+            if (rec == null || _s.Account.HqLevel < rec.RequiredHq) return "FEATURE_LOCKED";
+            if (!_s.Buildings.Exists(b => b.TypeId == rec.Station && b.Level > 0)) return "FEATURE_LOCKED";
+            if (Arg(payload, "preview_id") != CraftPresenter.LocalPreviewId) return "PREVIEW_EXPIRED";
+            int.TryParse(Arg(payload, "quantity"), out int qty);
+            if (qty < 1 || qty > rec.BatchMax) return "INVALID_QUANTITY";
+            if (CraftPresenter.Craftable(_s, rec) < qty) return "INSUFFICIENT";
+            r.SettledAt = _now();
+            foreach (var (id, need) in rec.Inputs) r.ItemDelta[id] = -(long)need * qty;
+            if (rec.Gold > 0) r.BalanceDelta["gold"] = -rec.Gold * qty;
+            if (rec.OutItem != null) r.ItemDelta[rec.OutItem] = (r.ItemDelta.TryGetValue(rec.OutItem, out var o) ? o : 0) + rec.OutQty * qty;
+            else
+                for (int i = 0; i < rec.OutQty * qty; i++)
+                    r.NewGear.Add(new GearState { Id = "G_" + r.RequestId + "_" + i, DefId = rec.OutGear });
+            r.CraftRecipe = rec.Id;
+            r.CraftQty = qty;
+            return null;
+        }
+
         static string EquipCheck(DragonState d, GearDef def)
         {
             if (d.Level < GearCatalog.SlotUnlockLevel[GearCatalog.SlotIndex(def.Slot)] || d.Level < def.MinLevel) return "LEVEL_INVALID";
@@ -814,6 +846,7 @@ namespace Dravio.Domain.Fixtures
                     if (k != null) k.Level = r.SkillLevel;
                 }
             }
+            s.Gear.AddRange(r.NewGear);
             if (r.GearEnhanced != null)
             {
                 var g = s.GearById(r.GearEnhanced);
