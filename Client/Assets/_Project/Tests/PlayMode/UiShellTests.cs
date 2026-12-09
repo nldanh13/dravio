@@ -93,6 +93,46 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Repeated_destination_preserves_view_and_replaced_view_stops_receiving_input()
+        {
+            _root.Open("dragon_profile?id=DRG_A2");
+            var layer = _root.LayerRoot(UiRoot.Layer.Screen);
+            var original = layer.GetChild(0).gameObject;
+            _root.Open("dragon_profile?id=DRG_A2");
+            Assert.AreEqual(1, layer.childCount, "same destination must not recreate view");
+            Assert.AreSame(original, layer.GetChild(0).gameObject);
+            _root.Open("dragon_profile?id=DRG_A3");
+            Assert.IsFalse(original.activeSelf, "outgoing view must stop receiving input immediately");
+            Assert.AreEqual("DRG_A3", _root.Stack[0].Arg("id"));
+            yield return null;
+            Assert.AreEqual(1, layer.childCount);
+        }
+
+        [UnityTest]
+        public IEnumerator Reduced_motion_skips_entrance_fade_and_button_scale()
+        {
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                _root.Open("dragon_profile?id=DRG_A2");
+                var host = _root.LayerRoot(UiRoot.Layer.Screen).GetChild(0);
+                var group = host.GetComponent<CanvasGroup>();
+                Assert.IsTrue(group == null || group.alpha == 1f);
+                var button = UxId.Find(_root.transform, "dprof.ov.feed").GetComponent<UiButton>();
+                button.OnPointerDown(null);
+                Assert.AreEqual(Vector3.one, button.transform.localScale);
+                button.OnPointerUp(null);
+                Assert.AreEqual(Vector3.one, button.transform.localScale);
+            }
+            finally
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous;
+            }
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Feed_waits_for_receipt_and_offline_locks_write()
         {
             _root.Open("dragon_profile?id=DRG_A2");

@@ -72,6 +72,7 @@ namespace Dravio.UI.Kit
         {
             if (_pending == pending) return;
             _pending = pending;
+            if (pending) ResetPress();
             if (_spin != null) StopCoroutine(_spin);
             _spin = null;
             if (pending && isActiveAndEnabled) _spin = StartCoroutine(Spin());
@@ -147,7 +148,7 @@ namespace Dravio.UI.Kit
 
         public void OnPointerDown(PointerEventData e)
         {
-            if (_pending) return;
+            if (_pending || (e != null && e.button != PointerEventData.InputButton.Left)) return;
             Press(0.96f);
         }
 
@@ -156,7 +157,7 @@ namespace Dravio.UI.Kit
 
         public void OnPointerClick(PointerEventData e)
         {
-            if (_pending) return;
+            if (_pending || (e != null && e.button != PointerEventData.InputButton.Left)) return;
             if (!_enabled)
             {
                 ShowDisabledReason?.Invoke(_reason);
@@ -172,7 +173,8 @@ namespace Dravio.UI.Kit
         {
             if (!isActiveAndEnabled) return;
             if (_press != null) StopCoroutine(_press);
-            if (DisplaySettings.ReducedMotion) { transform.localScale = Vector3.one * target; return; }
+            _press = null;
+            if (DisplaySettings.ReducedMotion) { transform.localScale = Vector3.one; return; }
             _press = StartCoroutine(PressAnim(target));
         }
 
@@ -188,6 +190,14 @@ namespace Dravio.UI.Kit
                 yield return null;
             }
             transform.localScale = Vector3.one * target;
+            _press = null;
+        }
+
+        void ResetPress()
+        {
+            if (_press != null) StopCoroutine(_press);
+            _press = null;
+            transform.localScale = Vector3.one;
         }
 
         void OnEnable()
@@ -198,9 +208,9 @@ namespace Dravio.UI.Kit
 
         void OnDisable()
         {
-            transform.localScale = Vector3.one;
+            ResetPress();
+            if (_spin != null) StopCoroutine(_spin);
             _spin = null;
-            _press = null;
         }
     }
 }
