@@ -33,6 +33,7 @@ namespace Dravio.UI.Navigation
             { "settings", typeof(SettingsScreen) },
             { "pve", typeof(PveScreen) },
             { "pve_prep", typeof(PvePrepScreen) },
+            { "hatch", typeof(HatchScreen) },
         };
 
         static readonly Dictionary<string, Type> Panels = new Dictionary<string, Type>

@@ -1,5 +1,6 @@
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
@@ -40,6 +41,9 @@ namespace Dravio.UI.Screens
                         ToastKind.Success);
                 else if (r.BuildingsCollected > 0)
                     ctx.Root.Toast(Loc.Get("ui.toast.collected"), ToastKind.Success);
+                else if (r.StartedJob != null && r.StartedJob.Kind == JobKind.Incubate)
+                    ctx.Root.Toast(Loc.Format("ui.toast.hatch_started",
+                        ("species", HatchPresenter.EggName(r.StartedJob.SpeciesId, Loc.Current, ctx.Rules.Species))), ToastKind.Success);
                 else if (r.StartedJob != null)
                     ctx.Root.Toast(Loc.Format("ui.toast.upgrade_started",
                         ("building", r.StartedJob.BuildingName.Get(Loc.Current)), ("n", r.StartedJob.TargetLevel.ToString())),

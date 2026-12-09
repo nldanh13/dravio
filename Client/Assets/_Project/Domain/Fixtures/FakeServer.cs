@@ -31,7 +31,15 @@ namespace Dravio.Domain.Fixtures
         public QuestReward[] QuestRewards;
         public readonly Dictionary<string, long> ItemDelta = new Dictionary<string, long>(StringComparer.Ordinal);
         public long LeaderXp;
-        public int Eggs;
+        /// <summary>Trứng vừa vào kho (thưởng nhiệm vụ/thư/PvE).</summary>
+        public readonly List<EggState> NewEggs = new List<EggState>();
+        /// <summary>egg.hatch_start: trứng rời kho vào ô ấp.</summary>
+        public string EggConsumed;
+        /// <summary>egg.hatch_claim: việc ấp đã nhận, rồng mới, đích (khu bảo tồn khi đàn hoạt động đầy), lần đầu trong Codex.</summary>
+        public string ClaimedJobId;
+        public DragonState NewDragon;
+        public bool HatchPreserved;
+        public bool CodexFirst;
         /// <summary>Sự kiện tiến độ nhiệm vụ của lệnh (progress_event_id → lượng), cộng vào mọi bộ đếm.</summary>
         /// <summary>Thư vừa nhận (mail.claim / mail.claim_all) và số thư bỏ qua vì cần mở riêng.</summary>
         /// <summary>job_id → giờ xong mới sau khi dùng tăng tốc (item.use).</summary>
@@ -146,6 +154,18 @@ namespace Dravio.Domain.Fixtures
                 case PvePresenter.ResolveEndpoint:
                 {
                     string err = ResolveBattle(r, payload);
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case HatchPresenter.StartEndpoint:
+                {
+                    string err = StartHatch(r, payload);
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case HatchPresenter.ClaimEndpoint:
+                {
+                    string err = ClaimHatch(r, Arg(payload, "job_id") ?? targetId);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
@@ -353,7 +373,7 @@ namespace Dravio.Domain.Fixtures
             r.QuestClaimKey = key;
             r.SettledAt = _now();
             r.QuestRewards = q.Rewards;
-            Grant(r, q.Rewards);
+            Grant(r, q.Rewards, "quest");
             // Đủ 3 việc ngày là một ngày hoàn thành (daily_complete) cho mốc tuần.
             if (q.Tab == QuestTab.Daily && q.Id != cat.DailyChestDef?.Id
                 && QuestPresenter.DailyClaimedCount(_s, cat) + 1 == cat.DailyChestDef?.Threshold)
@@ -421,7 +441,7 @@ namespace Dravio.Domain.Fixtures
                 else if (_s.Pve.RepeatLeft(now) > 0) { o.Rewards = st.RepeatWin; o.Xp = st.RepeatXp; }
                 if (o.Rewards != null)
                 {
-                    Grant(r, o.Rewards);
+                    Grant(r, o.Rewards, "pve");
                     Progress(r, "rewarded_pve_wins", 1);
                 }
                 Progress(r, "build_steps_or_pve_win", 1);
@@ -432,13 +452,61 @@ namespace Dravio.Domain.Fixtures
             return null;
         }
 
+        /// <summary>
+        /// egg.hatch_start (egg_id, slot_id, preview_id): trứng của mình, còn ô ấp, owned + đang ấp &lt; owned_cap
+        /// (giữ một suất sở hữu cùng việc ấp). Active đầy không chặn. Không tốn tài nguyên.
+        /// </summary>
+        string StartHatch(FakeReceipt r, string payload)
+        {
+            var e = _s.Egg(Arg(payload, "egg_id"));
+            if (e == null) return "NOT_OWNED";
+            if (_s.FreeNests == 0) return "HATCH_SLOT_FULL";
+            if (HatchPresenter.OwnedFull(_s, _rules)) return "DRAGON_CAP_FULL";
+            if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
+            long now = _now();
+            r.SettledAt = now;
+            r.EggConsumed = e.Id;
+            r.StartedJob = new JobState
+            {
+                Id = "JOB_H" + (++_jobSeq), Kind = JobKind.Incubate, BuildingName = new Text2("Ổ ấp", "Nest"),
+                StartAt = now, EndAt = now + HatchPresenter.HatchSeconds(e, _rules),
+                EggId = e.Id, SpeciesId = e.SpeciesId, Rarity = e.Rarity,
+            };
+            return null;
+        }
+
+        /// <summary>
+        /// egg.hatch_claim (job_id): việc xong, chưa nhận. Rồng vào đàn hoạt động nếu còn suất, không thì khu bảo tồn
+        /// (suất sở hữu đã giữ khi bắt đầu nên không chặn). Trứng lai chưa rõ loài: máy chủ quyết loài; bản giả lấy loài đầu.
+        /// </summary>
+        string ClaimHatch(FakeReceipt r, string jobId)
+        {
+            var j = _s.Jobs.Find(x => x.Id == jobId && x.Kind == JobKind.Incubate);
+            if (j == null) return "NOT_OWNED";
+            long now = _now();
+            if (j.EndAt > now) return "NOT_READY";
+            var sp = _rules.Species.Get(j.SpeciesId) ?? _rules.Species.All[0];
+            r.SettledAt = now;
+            r.ClaimedJobId = j.Id;
+            r.HatchPreserved = _s.ActiveCap > 0 && _s.Dragons.Count >= _s.ActiveCap;
+            r.CodexFirst = !_s.CodexSpecies.Contains(sp.Id);
+            r.NewDragon = new DragonState
+            {
+                Id = "DRG_N" + r.RequestId, SpeciesId = sp.Id, SpeciesName = sp.Name, Rarity = j.Rarity ?? sp.BaseRarity,
+                Level = 1, Exp = 0, NextXp = 100, Age = AgeStage.Baby, ElementPrimary = sp.Element,
+                Satiety = 100, Energy = 100, Health = 100, BornAt = now,
+            };
+            Progress(r, "hatch_eggs", 1);
+            return null;
+        }
+
         void ClaimMail(FakeReceipt r, MailState m)
         {
             r.MailClaimed.Add(m.Id);
-            Grant(r, m.Rewards);
+            Grant(r, m.Rewards, "mail");
         }
 
-        static void Grant(FakeReceipt r, QuestReward[] rewards)
+        void Grant(FakeReceipt r, QuestReward[] rewards, string source)
         {
             foreach (var rw in rewards)
             {
@@ -452,7 +520,14 @@ namespace Dravio.Domain.Fixtures
                         r.ItemDelta[rw.Id] = (r.ItemDelta.TryGetValue(rw.Id, out var i) ? i : 0) + rw.Qty;
                         break;
                     default:
-                        r.Eggs++;
+                        // Kho trứng đầy: máy chủ thật chuyển trứng vào hộp thư chờ (overflow_earned_egg_to_pending_entitlement);
+                        // bản giả vẫn cho vào kho.
+                        for (int n = 0; n < Math.Max(1, rw.Qty); n++)
+                            r.NewEggs.Add(new EggState
+                            {
+                                Id = "EGG_" + r.RequestId + "_" + r.NewEggs.Count, SpeciesId = rw.Id,
+                                Rarity = _rules.Species.Get(rw.Id)?.BaseRarity ?? "Common", Source = source, ReceivedAt = r.SettledAt,
+                            });
                         break;
                 }
             }
@@ -490,7 +565,15 @@ namespace Dravio.Domain.Fixtures
             if (r.StartedJob != null) s.Jobs.Add(r.StartedJob);
             foreach (var kv in r.ItemDelta) s.Inventory[kv.Key] = (s.Inventory.TryGetValue(kv.Key, out var n) ? n : 0) + kv.Value;
             s.Account.LeaderExp += r.LeaderXp;
-            s.StoredEggs += r.Eggs;
+            s.Eggs.AddRange(r.NewEggs);
+            if (r.EggConsumed != null) s.Eggs.RemoveAll(e => e.Id == r.EggConsumed);
+            if (r.ClaimedJobId != null) s.Jobs.RemoveAll(j => j.Id == r.ClaimedJobId);
+            if (r.NewDragon != null)
+            {
+                if (r.HatchPreserved) s.PreservedCount++;
+                else s.Dragons.Add(r.NewDragon);
+                s.CodexSpecies.Add(r.NewDragon.SpeciesId);
+            }
             var q = s.Quests;
             if (r.QuestClaimKey != null) q.Claimed[r.QuestClaimKey] = r.SettledAt;
             foreach (var kv in r.JobEndAt)

@@ -600,4 +600,79 @@ namespace Dravio.Domain.ViewModels
         public ActionVM Primary;
         public readonly List<ActionVM> Secondary = new List<ActionVM>();
     }
+
+    public enum HatchSlotState { Empty, Running, Ready }
+
+    /// <summary>hatch.slot (H04 §7, JobSlotVM).</summary>
+    public sealed class HatchSlotVM
+    {
+        public string JobId;
+        public HatchSlotState State;
+        public string EggText;
+        public string ElementId;
+        public string TimeText;
+        public float Progress01;
+        public ActionVM Claim;
+    }
+
+    /// <summary>hatch.egg (UX09 §2, C-08 biến thể trứng).</summary>
+    public sealed class EggCardVM
+    {
+        public string EggId;
+        public string SpeciesText;
+        public string ElementId;
+        public string RarityId;
+        public string RarityText;
+        public string TimeText;
+        public bool Selected;
+    }
+
+    /// <summary>hatch.preview: thẻ trứng đang chọn.</summary>
+    public sealed class EggDetailVM
+    {
+        public string EggId;
+        public string TitleText;
+        public string RarityId;
+        public string RarityText;
+        public string ElementId;
+        public string ElementText;
+        public string SizeText;
+        public string FamilyText;
+        public string TimeText;
+        public string SourceText;
+    }
+
+    public sealed class HatchScreenVM
+    {
+        public string CapsText;
+        public readonly List<HatchSlotVM> Slots = new List<HatchSlotVM>();
+        public string StorageText;
+        public string SortText;
+        public readonly List<EggCardVM> Eggs = new List<EggCardVM>();
+        public EggDetailVM Detail;
+        public string EmptyText;
+        public ActionVM EmptyGo;
+        /// <summary>Owned đầy: chặn Ấp, trứng vẫn an toàn.</summary>
+        public string CapFullText;
+        /// <summary>Active đầy: không chặn, chỉ báo rồng mới vào khu bảo tồn.</summary>
+        public string ActiveFullText;
+        public ActionVM Start;
+    }
+
+    /// <summary>hatch_reveal (S39): thẻ kết quả, độ hiếm bằng chữ.</summary>
+    public sealed class HatchRevealVM
+    {
+        public string TitleText;
+        public string NameText;
+        public string RarityId;
+        public string RarityText;
+        public string ElementId;
+        public string ElementText;
+        public string FamilyText;
+        public bool NewCodex;
+        public string NewCodexText;
+        public string PreservedText;
+        public ActionVM Primary;
+        public ActionVM Profile;
+    }
 }

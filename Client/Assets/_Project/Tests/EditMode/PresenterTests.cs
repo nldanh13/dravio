@@ -103,7 +103,12 @@ namespace Dravio.Tests
             var s = FakeIsland.Create(Now);
             var rows = IslandPresenter.Todo(s, Now, Lang.Vi, R).Rows.Select(r => r.UxId).ToArray();
             CollectionAssert.AreEqual(
-                new[] { "todo.row.harvest", "todo.row.feed", "todo.row.claim", "todo.row.builder", "todo.row.hatch", "todo.row.mail" }, rows);
+                new[] { "todo.row.harvest", "todo.row.feed", "todo.row.claim", "todo.row.builder", "todo.row.mail" }, rows);
+            // P1 có 1 ô ấp: trứng đã nở chưa nhận vẫn giữ ô, nên chưa có dòng "Ô ấp trống".
+            s.Jobs.RemoveAll(j => j.Kind == JobKind.Incubate);
+            rows = IslandPresenter.Todo(s, Now, Lang.Vi, R).Rows.Select(r => r.UxId).ToArray();
+            CollectionAssert.AreEqual(
+                new[] { "todo.row.harvest", "todo.row.feed", "todo.row.builder", "todo.row.hatch", "todo.row.mail" }, rows);
 
             var empty = new IslandState();
             empty.Account.HqLevel = 1;
