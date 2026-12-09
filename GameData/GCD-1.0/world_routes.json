@@ -11,11 +11,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -26,11 +24,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -41,11 +37,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -56,11 +50,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -71,11 +63,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -86,11 +76,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -101,11 +89,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -116,11 +102,9 @@
    "bidirectional": true,
    "terrain": "land",
    "allowed_modes": [
-    "walk",
-    "fly",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -131,11 +115,9 @@
    "bidirectional": true,
    "terrain": "land",
    "allowed_modes": [
-    "walk",
-    "fly",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -146,11 +128,9 @@
    "bidirectional": true,
    "terrain": "land",
    "allowed_modes": [
-    "walk",
-    "fly",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -161,11 +141,9 @@
    "bidirectional": true,
    "terrain": "land",
    "allowed_modes": [
-    "walk",
-    "fly",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -176,11 +154,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -191,11 +167,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -206,11 +180,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -221,11 +193,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -236,11 +206,9 @@
    "bidirectional": true,
    "terrain": "land",
    "allowed_modes": [
-    "walk",
-    "fly",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -251,11 +219,9 @@
    "bidirectional": true,
    "terrain": "land",
    "allowed_modes": [
-    "walk",
-    "fly",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -266,11 +232,9 @@
    "bidirectional": true,
    "terrain": "land",
    "allowed_modes": [
-    "walk",
-    "fly",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -281,11 +245,9 @@
    "bidirectional": true,
    "terrain": "land",
    "allowed_modes": [
-    "walk",
-    "fly",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -296,11 +258,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -311,11 +271,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -326,11 +284,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -341,11 +297,9 @@
    "bidirectional": true,
    "terrain": "land",
    "allowed_modes": [
-    "walk",
-    "fly",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -356,11 +310,9 @@
    "bidirectional": true,
    "terrain": "land",
    "allowed_modes": [
-    "walk",
-    "fly",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -371,11 +323,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   },
   {
@@ -386,11 +336,9 @@
    "bidirectional": true,
    "terrain": "sea",
    "allowed_modes": [
-    "fly",
-    "swim",
-    "npc_transport"
+    "fly"
    ],
-   "npc_transport_available": true,
+   "npc_transport_available": false,
    "feature": "P2"
   }
  ]
