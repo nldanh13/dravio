@@ -21,8 +21,10 @@ namespace Dravio.Domain.Fixtures
         /// <summary>Tài nguyên của lần thu (khi thu một công trình), cho toast "+{n} {res}".</summary>
         public string CollectedResource;
         public long CollectedAmount;
-        /// <summary>Việc nâng cấp máy chủ vừa tạo.</summary>
+        /// <summary>Việc nâng cấp/xây máy chủ vừa tạo.</summary>
         public JobState StartedJob;
+        /// <summary>Công trình mới (cấp 0, đang xây) khi lệnh là building.create.</summary>
+        public BuildingState NewBuilding;
     }
 
     /// <summary>Việc xây/nâng máy chủ vừa chốt xong (delta), để UI báo toast.</summary>
@@ -54,7 +56,8 @@ namespace Dravio.Domain.Fixtures
         }
 
         /// <summary>Gửi lại cùng request_id trả cùng biên nhận, không cộng lần hai.</summary>
-        public FakeReceipt Resolve(string requestId, string endpoint, string targetId)
+        /// <param name="payload">Tham số thêm dạng <c>k=v&amp;k2=v2</c> (ví dụ def_id, x, y, rotation của lệnh xây).</param>
+        public FakeReceipt Resolve(string requestId, string endpoint, string targetId, string payload = null)
         {
             if (_byRequest.TryGetValue(requestId, out var done)) return done;
             var r = new FakeReceipt { RequestId = requestId, Accepted = true };
@@ -87,6 +90,12 @@ namespace Dravio.Domain.Fixtures
                         r.CollectedResource = _rules.Buildings.Get(b.TypeId)?.Produces;
                         r.CollectedAmount = r.CollectedMilli[b.Id] / 1000;
                     }
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case CatalogPresenter.BuildEndpoint:
+                {
+                    string err = Build(r, payload);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
@@ -139,6 +148,51 @@ namespace Dravio.Domain.Fixtures
                 TargetLevel = b.Level + 1,
                 StartAt = now,
                 EndAt = now + next.SecondsEachStep,
+            };
+            return null;
+        }
+
+        /// <summary>Kiểm theo server_preconditions của UI_building_build; trả mã lỗi hoặc null.</summary>
+        string Build(FakeReceipt r, string payload)
+        {
+            var args = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var pair in (payload ?? "").Split('&'))
+            {
+                int eq = pair.IndexOf('=');
+                if (eq > 0) args[pair.Substring(0, eq)] = pair.Substring(eq + 1);
+            }
+            if (!args.TryGetValue("type", out var type)) return "LEVEL_INVALID";
+            var d = _rules.Buildings.Get(type);
+            if (d == null || d.Prebuilt) return "FEATURE_LOCKED";
+            int.TryParse(args.TryGetValue("x", out var xs) ? xs : "", out int x);
+            int.TryParse(args.TryGetValue("y", out var ys) ? ys : "", out int y);
+            int.TryParse(args.TryGetValue("rot", out var rs) ? rs : "0", out int rot);
+            int hq = _s.Account.HqLevel;
+            if (hq < d.UnlockHq) return "HQ_LOCKED";
+            if (CatalogPresenter.Count(_s, type) >= BuildingCatalog.MaxAt(d, hq))
+                return d.SecondInstanceHq > hq ? "HQ_LOCKED" : "FEATURE_LOCKED";
+            if (CatalogPresenter.PlaceBlock(_s, _rules.Buildings, d.Footprint, x, y, Dravio.Core.Text.Lang.Vi) != null) return "CELL_OCCUPIED";
+            if (BuildingPresenter.FreeBuilders(_s) < 1) return "NO_BUILDER";
+            var cost = CatalogPresenter.NextCost(_s, d);
+            foreach (var (res, amount) in cost)
+                if (_s.Balance(res) < amount) return "INSUFFICIENT";
+            foreach (var (res, amount) in cost)
+                r.BalanceDelta[res] = (r.BalanceDelta.TryGetValue(res, out var v) ? v : 0) - amount;
+            long now = _now();
+            string id = "B_NEW" + (++_jobSeq);
+            r.NewBuilding = new BuildingState
+            {
+                Id = id, TypeId = type, Level = 0, X = x, Y = y, Rotation = rot, LastSettledAt = now,
+            };
+            r.StartedJob = new JobState
+            {
+                Id = "JOB_F" + _jobSeq,
+                Kind = JobKind.Build,
+                TargetId = id,
+                BuildingName = d.Name,
+                TargetLevel = 1,
+                StartAt = now,
+                EndAt = now + (d.Level(1)?.SecondsEachStep ?? 0),
             };
             return null;
         }
@@ -212,6 +266,7 @@ namespace Dravio.Domain.Fixtures
                 Settle(b, r.SettledAt);
                 b.CarryMilli = Math.Max(0, b.CarryMilli - kv.Value);
             }
+            if (r.NewBuilding != null) s.Buildings.Add(r.NewBuilding);
             if (r.StartedJob != null) s.Jobs.Add(r.StartedJob);
         }
     }

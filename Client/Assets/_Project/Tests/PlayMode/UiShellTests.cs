@@ -161,5 +161,28 @@ namespace Dravio.Tests
             var screen = cam.Cam.WorldToScreenPoint(hq + Vector3.down * 1.5f);
             Assert.AreEqual("B_HQ", world.Pick(screen));
         }
+
+        [UnityTest]
+        public IEnumerator Build_catalog_opens_placement_and_builds()
+        {
+            _ctx.State.Buildings.RemoveAll(b => b.TypeId == "BLD_005");
+            _root.Open("build_catalog");
+            yield return null;
+            Assert.IsTrue(Exists("catalog.builders"));
+            Assert.IsTrue(Exists("catalog.card.BLD_005"));
+            _root.CloseAllScreens();
+            _root.Open("placement?type=BLD_005");
+            yield return null;
+            Assert.AreEqual("placement", _root.OpenPanelId);
+            Assert.IsFalse(Exists("island.main.todo"), "chế độ đặt ẩn HUD");
+            Assert.IsTrue(Exists("place.reason"));
+            var confirm = UxId.Find(_root.transform, "place.confirm").GetComponent<UiButton>();
+            Assert.IsTrue(confirm.Interactable, confirm.DisabledReason);
+            confirm.SimulateClick();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(1, _ctx.State.Buildings.FindAll(b => b.TypeId == "BLD_005").Count);
+            Assert.IsNull(_root.OpenPanelId, "đặt xong thì thoát chế độ đặt");
+            Assert.IsTrue(Exists("island.main.todo"));
+        }
     }
 }

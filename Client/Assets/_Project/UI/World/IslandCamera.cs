@@ -31,6 +31,12 @@ namespace Dravio.UI.World
         /// <summary>Chạm (không kéo, không chụm) vào cảnh tại điểm màn hình.</summary>
         public event Action<Vector2> Tapped;
 
+        /// <summary>
+        /// Khi khác null (chế độ đặt công trình), một ngón kéo/chạm trên cảnh đi vào đây thay vì trượt camera;
+        /// chụm hai ngón và cuộn chuột vẫn zoom. Gọi với điểm màn hình mỗi lần ngón di chuyển hoặc chạm.
+        /// </summary>
+        public Action<Vector2> PointerOverride;
+
         Rect _bounds;
         Vector3 _focusTarget;
         float _distanceTarget = MidDistance;
@@ -175,12 +181,17 @@ namespace Dravio.UI.World
             _down = true;
             _dragging = false;
             _downPos = _lastPos = pos;
+            PointerOverride?.Invoke(pos);
         }
 
         void Move(Vector2 pos)
         {
             if (!_dragging && (pos - _downPos).magnitude > TapSlopDp * DpToPx) _dragging = true;
-            if (_dragging) Pan(_lastPos, pos);
+            if (_dragging)
+            {
+                if (PointerOverride != null && !_gestureCancelled) PointerOverride(pos);
+                else Pan(_lastPos, pos);
+            }
             _lastPos = pos;
         }
 
@@ -188,7 +199,7 @@ namespace Dravio.UI.World
         {
             bool tap = _down && !_dragging && !_gestureCancelled;
             _down = _dragging = false;
-            if (tap) Tapped?.Invoke(_downPos);
+            if (tap && PointerOverride == null) Tapped?.Invoke(_downPos);
         }
 
         /// <summary>Kéo: điểm mặt đất dưới ngón tay đi theo ngón tay.</summary>
