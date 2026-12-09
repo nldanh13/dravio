@@ -410,6 +410,26 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Hatch_countdown_updates_without_rebuilding_egg_grid()
+        {
+            var job = _ctx.State.Jobs.Find(j => j.Kind == JobKind.Incubate);
+            job.EndAt = _ctx.Now + 120;
+            _root.Open("hatch");
+            yield return null;
+            var slot = UxId.Find(_root.transform, "hatch.slot.1");
+            var egg = UxId.Find(_root.transform, "hatch.egg");
+            var time = slot.transform.Find("Time").GetComponent<UnityEngine.UI.Text>();
+            string before = time.text;
+            ((FixedClock)_ctx.Clock).NowSeconds += 10;
+            slot.GetComponentInParent<Dravio.UI.Screens.HatchScreen>().Refresh();
+            yield return null;
+            Assert.AreSame(slot, UxId.Find(_root.transform, "hatch.slot.1"));
+            Assert.AreSame(egg, UxId.Find(_root.transform, "hatch.egg"));
+            Assert.AreNotEqual(before, time.text);
+            Assert.IsFalse(Exists("hatch.claim"));
+        }
+
+        [UnityTest]
         public IEnumerator Hatch_claims_dragon_then_starts_egg()
         {
             _root.Open("hatch");
@@ -423,6 +443,7 @@ namespace Dravio.Tests
             Assert.AreEqual(dragons + 1, _ctx.State.Dragons.Count);
             Assert.IsTrue(Exists("hatch_reveal"));
             Assert.IsTrue(Exists("reveal.new_codex"));
+            Assert.IsTrue(Exists("reveal.portrait"), "ảnh chỉ dựng từ rồng đã nhận");
             UxId.Find(_root.transform, "reveal.home").GetComponent<UiButton>().SimulateClick();
             yield return null;
             Assert.AreEqual(0, _root.StackDepth, "Về đảo đóng mọi màn");
@@ -436,6 +457,30 @@ namespace Dravio.Tests
             yield return new WaitForSecondsRealtime(0.2f);
             Assert.AreEqual(eggs - 1, _ctx.State.StoredEggs);
             Assert.IsFalse(UxId.Find(_root.transform, "hatch.start").GetComponent<UiButton>().Interactable, "ô ấp duy nhất đã có trứng");
+        }
+
+        [UnityTest]
+        public IEnumerator Breed_balance_changes_update_cost_without_rebuilding_parents()
+        {
+            _ctx.State.Dragon("DRG_A4").Health = 90;
+            _ctx.State.Dragon("DRG_A4").Satiety = 80;
+            _ctx.State.Dragon("DRG_A6").Satiety = 80;
+            _ctx.State.Dragon("DRG_A6").Energy = 60;
+            _root.Open("breed?a=DRG_A4&b=DRG_A6");
+            yield return null;
+            var parent = UxId.Find(_root.transform, "breed.parent_a");
+            var forecast = UxId.Find(_root.transform, "breed.forecast");
+            UnityEngine.UI.Text cost = null;
+            foreach (var t in forecast.GetComponentsInChildren<UnityEngine.UI.Text>())
+                if (t.transform.parent.name == "Cost_gold") cost = t;
+            Assert.IsNotNull(cost);
+            string before = cost.text;
+            _ctx.State.Balances["gold"] += 1000;
+            parent.GetComponentInParent<Dravio.UI.Screens.BreedScreen>().Refresh();
+            yield return null;
+            Assert.AreSame(parent, UxId.Find(_root.transform, "breed.parent_a"));
+            Assert.IsTrue(cost != null);
+            Assert.AreNotEqual(before, cost.text);
         }
 
         [UnityTest]
