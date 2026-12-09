@@ -87,10 +87,20 @@ namespace Dravio.UI.Kit
         }
 
         /// <summary>Nền panel/màn: #1E2A33 alpha 0,92 (1,0 khi tương phản cao) + viền đêm 1 dp.</summary>
-        public static Image Panel(Transform parent, string name, float radius = Tokens.RadiusL, bool raycast = true)
+        /// <param name="slot">Slot skin của nền (mặc định <c>frame.panel</c>); null = không thay art (người gọi tự gắn slot).</param>
+        public static Image Panel(Transform parent, string name, float radius = Tokens.RadiusL, bool raycast = true, string slot = "frame.panel")
         {
             var img = Image(parent, name, DisplaySettings.HighContrast ? Tokens.BgPanelOpaque : Tokens.BgPanel, radius, raycast);
+            if (slot != null) Skin.Apply(img, slot);
             NightBorder.Attach(img.rectTransform, radius);
+            return img;
+        }
+
+        /// <summary>Image theo slot skin; không có art thì là hình tạm màu <paramref name="placeholder"/> bo góc <paramref name="radius"/>.</summary>
+        public static Image Skinned(Transform parent, string name, string slot, Color placeholder, float radius = 0, bool raycast = false)
+        {
+            var img = Image(parent, name, placeholder, radius, raycast);
+            Skin.Apply(img, slot);
             return img;
         }
 
@@ -133,9 +143,26 @@ namespace Dravio.UI.Kit
             b.Background.sprite = kind == ButtonKind.Round ? SpriteFactory.Circle() : SpriteFactory.Rounded(radius);
             b.Background.type = UnityEngine.UI.Image.Type.Sliced;
             b.Background.raycastTarget = true;
+            b.Skinned = Skin.Apply(b.Background, "button." + kind.ToString().ToLowerInvariant());
 
             b.Outline = Ring(bgRt, "Outline", Tokens.TextSecondary, kind == ButtonKind.Round ? 64 : radius, 2f);
 
+            bool hudSide = kind == ButtonKind.Icon && uxId != null && uxId.StartsWith("island.side.", System.StringComparison.Ordinal);
+            if (kind == ButtonKind.Round || hudSide)
+            {
+                string hud = uxId == null ? null : uxId.Substring(uxId.LastIndexOf('.') + 1);
+                var iconSprite = Skin.Sprite("icon.hud." + hud) ?? SpriteFactory.HudIcon(hud);
+                if (Skin.ShowSlotNames && hud != null) SlotLabel.Attach(bgRt, "icon.hud." + hud);
+                if (iconSprite != null)
+                {
+                    var icon = Image(bgRt, "IconArt", Color.white);
+                    icon.sprite = iconSprite;
+                    icon.preserveAspect = true;
+                    float iconSize = hudSide ? 26 : 32;
+                    Place(icon.rectTransform, Center, Vector2.zero, new Vector2(iconSize, iconSize));
+                    b.IconArt = icon;
+                }
+            }
             if (kind == ButtonKind.Round)
             {
                 // Biểu tượng 32 dp trong vòng tròn + nhãn 12 sp bên dưới (C-01c).
@@ -153,7 +180,7 @@ namespace Dravio.UI.Kit
                     kind == ButtonKind.Primary ? FontStyle.Bold : FontStyle.Normal);
                 Stretch(b.Label.rectTransform, 12, 12, 0, 0);
             }
-            b.SetLabel(kind == ButtonKind.Round ? IconGlyph(uxId) : label);
+            b.SetLabel(b.IconArt != null ? "" : kind == ButtonKind.Round ? IconGlyph(uxId) : label);
             UxId.Tag(rt.gameObject, uxId);
             b.SetEnabled(true);
             return b;
@@ -214,6 +241,8 @@ namespace Dravio.UI.Kit
         public static RectTransform ElementChip(Transform parent, string elementId, string name)
         {
             var bg = Image(parent, "Chip_" + elementId, Tokens.Element(elementId), 12);
+            // Khung chip từ skin vẫn tô màu nguyên tố (màu là thông tin, D21.29).
+            if (Skin.Apply(bg, "frame.chip")) bg.color = Tokens.Element(elementId);
             var t = Text(bg.rectTransform, "Text", name, Tokens.TypeCaption, Tokens.ElementGlyph(elementId), TextAnchor.MiddleCenter);
             Stretch(t.rectTransform, 8, 8, 0, 0);
             if (Tokens.ElementNeedsOutline(elementId))

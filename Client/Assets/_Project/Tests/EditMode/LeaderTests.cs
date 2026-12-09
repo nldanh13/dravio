@@ -32,7 +32,7 @@ namespace Dravio.Tests
             Assert.AreEqual("Cấp 7", vm.LevelText);
             Assert.AreEqual("1.240/2.277", vm.XpText);
             CollectionAssert.AreEqual(new[] { "Số rồng", "Nhà chính", "Codex", "Ngày chơi" }, vm.Stats.Select(x => x.LabelText).ToArray());
-            Assert.AreEqual("6", vm.Stats[0].ValueText);
+            Assert.AreEqual("7", vm.Stats[0].ValueText, "tính cả rồng bảo tồn");
             Assert.AreEqual("13 ngày", vm.Stats[3].ValueText);
             Assert.AreEqual("Mã người chơi: 7F3A9C21…1F08", vm.UidShortText);
             StringAssert.Contains("không làm rồng mạnh hơn", vm.NoteText);

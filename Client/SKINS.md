@@ -1,0 +1,197 @@
+# Skin giao diện: slot, bảng màu và kiểm duyệt art
+
+Tệp này sinh từ `Core/Skin/SkinCatalog.cs`, đừng sửa tay. Chạy `DRAVIO_WRITE_SKIN_DOC=1 dotnet test` trong `Client/DotnetTests` để sinh lại.
+
+## Cách hoạt động
+
+- Màn chỉ gọi slot (ví dụ `button.primary`), không biết ảnh cụ thể. Thiếu art thì game vẽ hình tạm bằng code.
+- Một skin là thư mục `Client/Assets/_Project/Resources/Skins/<id>/` gồm `skin.txt` và các PNG đặt tên đúng mã slot (`icon.res.gold.png`).
+- Thêm id skin vào `Resources/Skins/index.txt` để hiện trong nút Skin của thanh Dev.
+- **Kiểm duyệt:** game chỉ dùng ảnh có dòng `approve` (người duyệt, ngày, kích thước khớp); ảnh chưa duyệt hoặc sai cỡ thì dùng hình tạm. `node Client/tools/check-skins.mjs` (chạy trong CI) còn so SHA-256: ảnh sửa sau khi duyệt hoặc chưa duyệt làm CI đỏ, nên art chưa duyệt không vào được main.
+- Quy trình duyệt: người làm art thêm PNG → người duyệt xem ảnh trong game (nút Skin) → chạy `node Client/tools/check-skins.mjs --suggest <tên>` để lấy dòng `approve` → dán vào `skin.txt` trong cùng PR.
+- Ảnh được phép ở 1×, 2× hoặc 3× kích thước slot. Khung 9-slice đặt border trong Sprite Editor đúng `border × hệ số`.
+- Thanh Dev có nút "Slot" hiện tên slot trên mọi chỗ thay được, và nút "Skin" đổi skin rồi dựng lại giao diện.
+
+## skin.txt
+
+```
+name = Tên skin
+color.brand = #F2C94C
+tint.button.primary = #FFFFFF
+approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-09
+```
+
+## Bảng màu
+
+- `color.bg.panel`
+- `color.bg.raised`
+- `color.bg.scrim`
+- `color.text.primary`
+- `color.text.secondary`
+- `color.text.tertiary`
+- `color.text.on_brand`
+- `color.brand`
+- `color.success.bg`
+- `color.success.text`
+- `color.danger.bg`
+- `color.danger.text`
+- `color.warning`
+- `color.info`
+- `color.placeholder`
+- `color.selected`
+- `color.reward`
+- `color.waiting`
+- `color.skeleton`
+- `color.unknown`
+- `color.npc`
+- `color.night`
+- `color.down`
+- `color.battle.bg`
+- `color.battle.enemy`
+- `color.boot.bg`
+- `color.quest.collect`
+- `color.quest.build`
+- `color.quest.dragon`
+- `color.quest.pve`
+- `color.quest.other`
+- `color.item.skill`
+- `color.item.evolution`
+- `color.item.material`
+- `color.item.speedup`
+- `color.item.other`
+- `color.res.gold`
+- `color.res.food`
+- `color.res.wood`
+- `color.res.stone`
+- `color.res.crystal`
+- `color.res.diamond`
+- `color.building.BLD_001`
+- `color.building.BLD_003`
+- `color.building.BLD_004`
+- `color.building.BLD_005`
+- `color.building.BLD_006`
+- `color.building.BLD_007`
+- `color.building.BLD_008`
+- `color.building.other`
+- `color.world.sea`
+- `color.world.shallow`
+- `color.world.sand`
+- `color.world.ground`
+- `color.world.lawn`
+- `color.world.sun`
+- `color.world.ambient`
+- `color.world.sky`
+- `color.world.place_ok`
+- `color.world.place_bad`
+- `color.world.glow`
+- `color.world.leaves`
+- `color.world.egg`
+- `color.world.select`
+- `color.world.pole`
+- `color.world.wall.BLD_001`
+- `color.world.wall.BLD_003`
+- `color.world.wall.BLD_004`
+- `color.world.wall.BLD_005`
+- `color.world.wall.BLD_006`
+- `color.world.wall.BLD_007`
+- `color.world.wall.BLD_008`
+- `color.world.wall.other`
+- `color.element.fire`
+- `color.element.wood`
+- `color.element.earth`
+- `color.element.lightning`
+- `color.element.water`
+- `color.element.ice`
+- `color.element.wind`
+- `color.element.light`
+- `color.element.dark`
+- `color.rarity.Common`
+- `color.rarity.Uncommon`
+- `color.rarity.Rare`
+- `color.rarity.Epic`
+- `color.rarity.Legendary`
+- `color.rarity.Mythic`
+- `color.rarity.Primordial`
+- `tint.<slot>`: màu nhân lên ảnh của slot (mặc định trắng)
+
+## Slot
+
+| Slot | Loại | Cỡ 1× (px) | Border 9-slice | Dùng cho |
+|---|---|---|---|---|
+| `frame.panel` | Frame9 | 64 × 64 | 20 | Nền panel, hộp thoại, thẻ lớn (#1E2A33 α 0,92 khi chưa có art) |
+| `frame.raised` | Frame9 | 48 × 48 | 12 | Thẻ/dòng nổi trên panel |
+| `frame.chip` | Frame9 | 48 × 24 | 12 | Chip nhỏ (nguyên tố, trạng thái) |
+| `frame.badge` | Frame9 | 20 × 20 | 10 | Huy hiệu số đỏ |
+| `bar.track` | Frame9 | 32 × 12 | 6 | Rãnh thanh tiến độ |
+| `bar.fill` | Frame9 | 32 × 12 | 6 | Phần đầy của thanh (nên trắng, game tô màu theo trạng thái) |
+| `button.primary` | Frame9 | 96 × 64 | 12 | Nền nút primary |
+| `button.secondary` | Frame9 | 96 × 48 | 12 | Nền nút secondary |
+| `button.flat` | Frame9 | 96 × 48 | 12 | Nền nút flat |
+| `button.icon` | Icon | 48 × 48 | — | Nền nút icon |
+| `button.round` | Icon | 64 × 64 | — | Nền nút round |
+| `button.danger` | Frame9 | 96 × 48 | 12 | Nền nút danger |
+| `icon.res.gold` | Icon | 32 × 32 | — | Icon tài nguyên gold |
+| `icon.res.food` | Icon | 32 × 32 | — | Icon tài nguyên food |
+| `icon.res.wood` | Icon | 32 × 32 | — | Icon tài nguyên wood |
+| `icon.res.stone` | Icon | 32 × 32 | — | Icon tài nguyên stone |
+| `icon.res.crystal` | Icon | 32 × 32 | — | Icon tài nguyên crystal |
+| `icon.res.diamond` | Icon | 32 × 32 | — | Icon tài nguyên diamond |
+| `icon.element.fire` | Icon | 24 × 24 | — | Icon nguyên tố fire |
+| `icon.element.wood` | Icon | 24 × 24 | — | Icon nguyên tố wood |
+| `icon.element.earth` | Icon | 24 × 24 | — | Icon nguyên tố earth |
+| `icon.element.lightning` | Icon | 24 × 24 | — | Icon nguyên tố lightning |
+| `icon.element.water` | Icon | 24 × 24 | — | Icon nguyên tố water |
+| `icon.element.ice` | Icon | 24 × 24 | — | Icon nguyên tố ice |
+| `icon.element.wind` | Icon | 24 × 24 | — | Icon nguyên tố wind |
+| `icon.element.light` | Icon | 24 × 24 | — | Icon nguyên tố light |
+| `icon.element.dark` | Icon | 24 × 24 | — | Icon nguyên tố dark |
+| `icon.hud.todo` | Icon | 32 × 32 | — | Icon nút HUD todo |
+| `icon.hud.dragons` | Icon | 32 × 32 | — | Icon nút HUD dragons |
+| `icon.hud.pve` | Icon | 32 × 32 | — | Icon nút HUD pve |
+| `icon.hud.build` | Icon | 32 × 32 | — | Icon nút HUD build |
+| `icon.hud.quest` | Icon | 32 × 32 | — | Icon nút HUD quest |
+| `icon.hud.mail` | Icon | 32 × 32 | — | Icon nút HUD mail |
+| `icon.hud.bag` | Icon | 32 × 32 | — | Icon nút HUD bag |
+| `icon.hud.settings` | Icon | 32 × 32 | — | Icon nút HUD settings |
+| `icon.hud.codex` | Icon | 32 × 32 | — | Icon nút HUD codex |
+| `icon.hud.leader` | Icon | 32 × 32 | — | Icon nút HUD leader |
+| `frame.rarity.Common` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Common |
+| `frame.rarity.Uncommon` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Uncommon |
+| `frame.rarity.Rare` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Rare |
+| `frame.rarity.Epic` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Epic |
+| `frame.rarity.Legendary` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Legendary |
+| `frame.rarity.Mythic` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Mythic |
+| `frame.rarity.Primordial` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Primordial |
+| `bg.screen` | Background | 768 × 432 | — | Nền chung màn L3 |
+| `bg.screen.dragon_list` | Background | 768 × 432 | — | Nền riêng màn dragon_list |
+| `bg.screen.dragon_profile` | Background | 768 × 432 | — | Nền riêng màn dragon_profile |
+| `bg.screen.build_catalog` | Background | 768 × 432 | — | Nền riêng màn build_catalog |
+| `bg.screen.quest` | Background | 768 × 432 | — | Nền riêng màn quest |
+| `bg.screen.mail` | Background | 768 × 432 | — | Nền riêng màn mail |
+| `bg.screen.bag` | Background | 768 × 432 | — | Nền riêng màn bag |
+| `bg.screen.settings` | Background | 768 × 432 | — | Nền riêng màn settings |
+| `bg.screen.pve` | Background | 768 × 432 | — | Nền riêng màn pve |
+| `bg.screen.pve_prep` | Background | 768 × 432 | — | Nền riêng màn pve_prep |
+| `bg.screen.hatch` | Background | 768 × 432 | — | Nền riêng màn hatch |
+| `bg.screen.breed` | Background | 768 × 432 | — | Nền riêng màn breed |
+| `bg.screen.skills` | Background | 768 × 432 | — | Nền riêng màn skills |
+| `bg.screen.gear` | Background | 768 × 432 | — | Nền riêng màn gear |
+| `bg.screen.genetics_view` | Background | 768 × 432 | — | Nền riêng màn genetics_view |
+| `bg.screen.craft` | Background | 768 × 432 | — | Nền riêng màn craft |
+| `bg.screen.story` | Background | 768 × 432 | — | Nền riêng màn story |
+| `bg.screen.leader_profile` | Background | 768 × 432 | — | Nền riêng màn leader_profile |
+| `bg.screen.account_view` | Background | 768 × 432 | — | Nền riêng màn account_view |
+| `bg.screen.leader_create` | Background | 768 × 432 | — | Nền riêng màn leader_create |
+| `bg.screen.battle_replay` | Background | 768 × 432 | — | Nền riêng màn battle_replay |
+| `bg.screen.codex` | Background | 768 × 432 | — | Nền riêng màn codex |
+| `bg.screen.progress` | Background | 768 × 432 | — | Nền riêng màn progress |
+| `illus.sys.force_update` | Illustration | 120 × 120 | — | Minh họa màn hệ thống force_update |
+| `illus.sys.maintenance` | Illustration | 120 × 120 | — | Minh họa màn hệ thống maintenance |
+| `illus.sys.session_replaced` | Illustration | 120 × 120 | — | Minh họa màn hệ thống session_replaced |
+| `illus.sys.offline_full` | Illustration | 120 × 120 | — | Minh họa màn hệ thống offline_full |
+| `illus.sys.takeover_required` | Illustration | 120 × 120 | — | Minh họa màn hệ thống takeover_required |
+| `bg.boot` | Background | 768 × 432 | — | Nền tĩnh màn khởi động (boot) |
+| `logo.dravio` | Illustration | 320 × 160 | — | Logo Dravio cao 160 trên màn khởi động |
+| `portrait.leader.m` | Portrait | 248 × 312 | — | Thủ lĩnh mẫu nam |
+| `portrait.leader.f` | Portrait | 248 × 312 | — | Thủ lĩnh mẫu nữ |
+| `portrait.species.{species_id}` | Portrait | 256 × 256 | — | Chân dung loài rồng (DRG_001…) |

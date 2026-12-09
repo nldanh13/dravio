@@ -11,6 +11,52 @@ namespace Dravio.Domain.Presenters
     {
         public const string CollectEndpoint = "UI_building_collect";
         public const string UpgradeEndpoint = "UI_building_upgrade";
+        /// <summary>building.cancel_job (job_id, preview_id); hoàn 50% làm tròn xuống (D04-Detail §3.4).</summary>
+        public const string CancelEndpoint = "UI_building_cancel";
+        public const int CancelRefundPct = 50;
+        /// <summary>Chưa có lệnh xem trước hủy: client tự tính số hoàn và gửi mã xem trước cục bộ.</summary>
+        public const string LocalPreviewId = "local";
+
+        /// <summary>Giá của việc (lưu lúc bắt đầu; dữ liệu cũ thì lấy giá bậc đang làm trong catalog).</summary>
+        public static System.Collections.Generic.IReadOnlyList<(string res, long amount)> JobCost(IslandState s, JobState j, BuildingCatalog cat)
+        {
+            if (j.Cost != null) return j.Cost;
+            var b = s.Building(j.TargetId);
+            var next = b != null ? NextLevel(b, cat) : null;
+            return next != null ? next.CostEachStep : System.Array.Empty<(string, long)>();
+        }
+
+        public static System.Collections.Generic.List<(string res, long amount)> Refund(IslandState s, JobState j, BuildingCatalog cat)
+        {
+            var list = new System.Collections.Generic.List<(string, long)>();
+            foreach (var (res, amount) in JobCost(s, j, cat)) list.Add((res, amount * CancelRefundPct / 100));
+            return list;
+        }
+
+        /// <summary>S61 confirm_irreversible cho Hủy: tiêu đề động từ + đối tượng, số hoàn từng tài nguyên, nút nguy hiểm.</summary>
+        public static CancelConfirmVM CancelConfirm(IslandState s, string jobId, Lang lang, BuildingCatalog cat)
+        {
+            var j = s.Jobs.Find(x => x.Id == jobId);
+            if (j == null) return null;
+            string name = j.BuildingName.Get(lang);
+            var vm = new CancelConfirmVM
+            {
+                TitleText = Loc.Format(j.Kind == JobKind.Build ? "ui.bld.cancel.title_build" : "ui.bld.cancel.title", lang, ("name", name)),
+                BodyText = Loc.Get("ui.bld.cancel.body", lang),
+                WarningText = Loc.Get("ui.dlg.irreversible", lang),
+            };
+            foreach (var (res, amount) in Refund(s, j, cat))
+                vm.Refund.Add(new CostLineVM
+                {
+                    ResourceId = res, NameText = Loc.Get("res." + res, lang), Need = amount,
+                    NeedText = "+" + Fmt.Number(amount, NumberStyle.Full, lang),
+                    HaveText = Loc.Format("ui.dlg.after", lang, ("n", Fmt.Number(s.Balance(res) + amount, NumberStyle.Full, lang))),
+                });
+            vm.Confirm = DragonPresenter.WriteAction(s, lang, "dlg.confirm", CancelEndpoint,
+                Loc.Get(j.Kind == JobKind.Build ? "ui.bld.cancel.confirm_build" : "ui.bld.cancel.confirm", lang), "cancel:" + j.Id, null);
+            vm.Confirm.Payload = "job_id=" + j.Id + "&preview_id=" + LocalPreviewId;
+            return vm;
+        }
 
         // ── Đệm sản xuất (H02 §4.1) ──────────────────────────────────────────────
 
@@ -196,6 +242,9 @@ namespace Dravio.Domain.Presenters
                     RemainingSeconds = remaining,
                     Progress01 = 1f - (float)remaining / total,
                 };
+                // Hủy nằm trong ⋯ (S23 §3); việc đã tới giờ thì không hủy được (JOB_FINISHED).
+                if (remaining > 0)
+                    vm.Cancel = new ActionVM { UxId = "bld.info.cancel", LabelText = Loc.Get("ui.bld.cancel", lang), Endpoint = CancelEndpoint, TargetId = job.Id };
             }
 
             // Bậc và giá của bậc kế.
@@ -229,9 +278,60 @@ namespace Dravio.Domain.Presenters
             vm.Primary = job != null
                 ? new ActionVM { UxId = "bld.info.primary", LabelText = Loc.Get("ui.bld.progress", lang), Target = $"building?id={b.Id}&tab=up" }
                 : UpgradeAction(s, b, cat, lang, "bld.info.primary", label);
+            if (b.TypeId == BuildingCatalog.Warehouse) BuildStorage(vm, s, cat, lang);
+            if (b.TypeId == "BLD_003")
+            {
+                vm.InfoLines.Add(Loc.Format("ui.bld.nest_active", lang, ("a", s.Dragons.Count.ToString()), ("b", s.ActiveCap.ToString())));
+                vm.InfoLines.Add(Loc.Format("ui.hatch.storage", lang, ("c", s.StoredEggs.ToString()), ("d", SpeciesCatalog.EggCap(s.NestLevel).ToString())));
+                vm.Hatch = new ActionVM { UxId = "bld.info.hatch", LabelText = Loc.Get("ui.hatch.title", lang), Target = "hatch" };
+            }
             if (b.Level > 0 && P1Rules.Default.Craft.All.Exists(r => r.Station == b.TypeId))
                 vm.Craft = new ActionVM { UxId = "bld.info.craft", LabelText = Loc.Get("ui.craft.title", lang), Target = "craft?station=" + b.TypeId };
             return vm;
+        }
+
+        /// <summary>Phần ngưỡng đến từ các Kho cơ bản đã xây (protection_each_resource theo cấp).</summary>
+        public static long WarehouseProtection(IslandState s, BuildingCatalog cat)
+        {
+            long sum = 0;
+            var def = cat.Get(BuildingCatalog.Warehouse);
+            if (def == null) return 0;
+            foreach (var b in s.Buildings)
+                if (b.TypeId == BuildingCatalog.Warehouse && b.Level > 0) sum += def.Level(b.Level)?.Protection ?? 0;
+            return sum;
+        }
+
+        /// <summary>
+        /// Ngưỡng bảo vệ một tài nguyên = protection_base + Kho cơ bản. Phần từ Nhà chính (D11-Detail §5.1) chưa có cột trong
+        /// GameData (hq_levels_release không có protection), nên chưa cộng.
+        /// </summary>
+        public static long Protection(IslandState s, string res, BuildingCatalog cat, P1Rules rules = null)
+        {
+            rules = rules ?? P1Rules.Default;
+            long baseP = rules.ProtectionBase.TryGetValue(res, out var v) ? v : 0;
+            return baseP + (Array.IndexOf(rules.WarehouseResources, res) >= 0 ? WarehouseProtection(s, cat) : 0);
+        }
+
+        static void BuildStorage(BuildingPanelVM vm, IslandState s, BuildingCatalog cat, Lang lang)
+        {
+            var rules = P1Rules.Default;
+            foreach (var res in rules.WarehouseResources)
+            {
+                long bal = s.Balance(res), prot = Protection(s, res, cat, rules);
+                vm.Storage.Add(new StorageRowVM
+                {
+                    ResourceId = res,
+                    NameText = Loc.Get("res." + res, lang),
+                    BalanceText = Fmt.Number(bal, NumberStyle.Full, lang),
+                    ProtectedText = Fmt.Number(prot, NumberStyle.Full, lang),
+                    Safe = bal <= prot,
+                });
+            }
+            long basic = rules.ProtectionBase.TryGetValue("gold", out var g) ? g : 0;
+            vm.StorageBreakdownText = Loc.Format("ui.bld.storage_breakdown", lang,
+                ("base", Fmt.Number(basic, NumberStyle.Full, lang)), ("store", Fmt.Number(WarehouseProtection(s, cat), NumberStyle.Full, lang)));
+            vm.StorageNoteText = Loc.Get("ui.bld.storage_note", lang);
+            vm.EffectText = "";
         }
 
         static ActionVM UpgradeAction(IslandState s, BuildingState b, BuildingCatalog cat, Lang lang, string uxId, string label)

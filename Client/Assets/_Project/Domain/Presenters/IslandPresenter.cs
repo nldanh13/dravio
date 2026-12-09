@@ -24,6 +24,7 @@ namespace Dravio.Domain.Presenters
             {
                 // Tinh thể ẩn tới Nhà chính 10; kim cương luôn hiện (H03 §1).
                 if (id == "crystal" && a.HqLevel < rules.CrystalVisibleFromHq) continue;
+                if (!a.TutorialDone && id != "gold" && id != "food") continue;
                 long amount = s.Balance(id);
                 vm.Resources.Add(new ResourceChipVM
                 {
@@ -82,6 +83,12 @@ namespace Dravio.Domain.Presenters
                 UxId = "island.main.todo", LabelText = Loc.Get("ui.hud.main.todo", lang), Icon = "todo",
                 BadgeCount = todo.Rows.Count, Target = "todo",
             });
+            if (!a.TutorialDone)
+            {
+                vm.TutorialMode = true;
+                foreach (var b in vm.Side) b.Visible = false;
+                foreach (var b in vm.Main) b.Visible = false;
+            }
             return vm;
         }
 
@@ -208,6 +215,33 @@ namespace Dravio.Domain.Presenters
                 vm.EmptyText = Loc.Format("ui.todo.empty", lang, ("time", Fmt.ClockTime(at)));
             }
             return vm;
+        }
+
+        /// <summary>
+        /// Đích của deeplink <c>island?focus=…</c>: <c>building:&lt;id hoặc mã loại&gt;</c>, <c>job:&lt;job_id&gt;</c>,
+        /// <c>dragon:&lt;id&gt;</c>. Trả link panel L2 cần mở, "" khi chỉ về đảo, null khi đích không có trên đảo.
+        /// </summary>
+        public static string FocusLink(IslandState s, string focus)
+        {
+            if (string.IsNullOrEmpty(focus)) return "";
+            int i = focus.IndexOf(':');
+            if (i <= 0) return null;
+            string kind = focus.Substring(0, i), id = focus.Substring(i + 1);
+            switch (kind)
+            {
+                case "building":
+                    var b = s.Building(id) ?? s.Buildings.Find(x => x.TypeId == id && x.Level > 0) ?? s.Buildings.Find(x => x.TypeId == id);
+                    return b != null ? "building?id=" + b.Id : null;
+                case "job":
+                    var j = s.Jobs.Find(x => x.Id == id);
+                    if (j == null) return null;
+                    if (j.TargetId != null && s.Building(j.TargetId) != null) return "building?id=" + j.TargetId;
+                    return j.Kind == JobKind.Incubate ? "hatch" : j.Kind == JobKind.Breed ? "breed" : null;
+                case "dragon":
+                    return s.Dragon(id) != null ? "dragon_panel?id=" + id : null;
+                default:
+                    return null;
+            }
         }
 
         public static System.Collections.Generic.List<ResourceChipVM> Ledger(IslandState s, Lang lang, P1Rules rules)

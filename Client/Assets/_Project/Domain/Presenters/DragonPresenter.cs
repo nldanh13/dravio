@@ -73,17 +73,38 @@ namespace Dravio.Domain.Presenters
             };
         }
 
-        public static DragonListVM List(IslandState s, long now, Lang lang, P1Rules rules)
+        public const string RosterMoveEndpoint = "UI_dragon_profile_roster_move";
+        public const long RosterCooldownSeconds = 300;
+
+        static DragonCardVM PreservedCard(DragonState d, long now, Lang lang, P1Rules rules)
         {
+            var c = Card(d, now, lang, rules);
+            c.PreservedText = Loc.Get("ui.dlist.chip.preserved", lang);
+            c.Badge = DragonBadge.None;
+            c.BadgeText = null;
+            c.TaskText = null;
+            return c;
+        }
+
+        /// <param name="filter">all | active | preserved (S30 §9). Mặc định active như trước.</param>
+        public static DragonListVM List(IslandState s, long now, Lang lang, P1Rules rules, string filter = "active")
+        {
+            if (filter != "all" && filter != "preserved") filter = "active";
             var vm = new DragonListVM
             {
+                Filter = filter,
                 CountText = Loc.Format("ui.dlist.title", lang,
                     ("n", s.Dragons.Count.ToString()), ("cap", s.ActiveCap.ToString())),
-                EmptyText = Loc.Get("ui.dlist.empty", lang),
+                EmptyText = Loc.Get(filter == "preserved" ? "ui.dlist.empty_preserved" : "ui.dlist.empty", lang),
             };
             if (s.ActiveCap > 0 && s.Dragons.Count >= s.ActiveCap)
                 vm.CountText += " · " + Loc.Get("ui.dlist.full", lang);
-            foreach (var d in s.Dragons) vm.Cards.Add(Card(d, now, lang, rules));
+            vm.Tabs.Add(("all", Loc.Format("ui.dlist.tab.all", lang, ("n", s.OwnedCount.ToString()),
+                ("cap", rules.OwnedCap(s.Account.HqLevel).ToString()))));
+            vm.Tabs.Add(("active", Loc.Format("ui.dlist.tab.active", lang, ("n", s.Dragons.Count.ToString()), ("cap", s.ActiveCap.ToString()))));
+            vm.Tabs.Add(("preserved", Loc.Format("ui.dlist.tab.preserved", lang, ("n", s.PreservedCount.ToString()))));
+            if (filter != "preserved") foreach (var d in s.Dragons) vm.Cards.Add(Card(d, now, lang, rules));
+            if (filter != "active") foreach (var d in s.Preserved) vm.Cards.Add(PreservedCard(d, now, lang, rules));
 
             long need = 0;
             int hungry = 0;
@@ -93,7 +114,7 @@ namespace Dravio.Domain.Presenters
                 hungry++;
                 need += FoodToFull(d, rules);
             }
-            if (hungry > 0)
+            if (hungry > 0 && filter != "preserved")
             {
                 vm.FeedAll = WriteAction(s, lang, "dlist.feed_all", "UI_island_feed_all",
                     Loc.Format("ui.dlist.feed_all", lang, ("food", Fmt.Number(need, NumberStyle.Full, lang))),
@@ -145,6 +166,27 @@ namespace Dravio.Domain.Presenters
                 };
             }
 
+            if (s.IsPreserved(d.Id))
+            {
+                // Hồ sơ chỉ đọc: không cho ăn, không việc; chỉ Đưa ra đảo (đàn đầy → chọn rồng đổi chỗ).
+                vm.Card = card = PreservedCard(d, now, lang, rules);
+                vm.TaskText = null;
+                vm.Preserved = true;
+                vm.PreservedNoteText = Loc.Get("ui.care.preserved", lang) + ". " + Loc.Get("ui.confirm.roster_move.body", lang);
+                long wait = d.LastRosterMoveAt + RosterCooldownSeconds - now;
+                vm.RosterMove = RosterAction(s, lang, d, "active", wait > 0 ? "ui.reason.roster_cooldown" : null, wait);
+                vm.NeedsSwap = s.ActiveCap > 0 && s.Dragons.Count >= s.ActiveCap;
+                return vm;
+            }
+            {
+                string code = RosterBlock(s, d, now);
+                string key = code == "DRAGON_BUSY" ? "ui.reason.roster_busy"
+                    : code == "ROSTER_MOVE_COOLDOWN" ? "ui.reason.roster_cooldown"
+                    : code == null ? null
+                    : RepresentativeOf(s) == d.Id ? "ui.reason.roster_rep" : "ui.reason.roster_last";
+                vm.RosterMove = RosterAction(s, lang, d, "preserved", key, d.LastRosterMoveAt + RosterCooldownSeconds - now);
+            }
+
             long food = FoodToFull(d, rules);
             string blocked = null;
             if (d.Satiety >= 100) blocked = "ui.reason.full";
@@ -153,6 +195,60 @@ namespace Dravio.Domain.Presenters
                 Loc.Get("ui.btn.feed", lang) + (food > 0 ? " · " + Fmt.Number(food, NumberStyle.Full, lang) : ""),
                 pendingKey: "feed:" + d.Id, blockedReasonKey: blocked);
             vm.Feed.TargetId = d.Id;
+            return vm;
+        }
+
+        /// <summary>Đại diện: rồng được chọn, hoặc rồng hoạt động đầu tiên khi chưa chọn (luôn có một đại diện trên đảo).</summary>
+        public static string RepresentativeOf(IslandState s) =>
+            s.Account.RepresentativeDragonId ?? (s.Dragons.Count > 0 ? s.Dragons[0].Id : null);
+
+        /// <summary>
+        /// Mã lỗi nếu rồng hoạt động chưa thể rời đảo (cất vào bảo tồn hoặc làm rồng đổi chỗ), null nếu được.
+        /// Đổi chỗ không giảm số hoạt động nên bỏ qua luật "rồng cuối cùng".
+        /// </summary>
+        public static string RosterBlock(IslandState s, DragonState d, long now, bool swapping = false)
+        {
+            if (d.Task != null || d.Evolving) return "DRAGON_BUSY";
+            if (RepresentativeOf(s) == d.Id) return "ROSTER_MOVE_BLOCKED";
+            if (!swapping && s.Dragons.Count <= 1) return "ROSTER_MOVE_BLOCKED";
+            if (now < d.LastRosterMoveAt + RosterCooldownSeconds) return "ROSTER_MOVE_COOLDOWN";
+            return null;
+        }
+
+        static ActionVM RosterAction(IslandState s, Lang lang, DragonState d, string destination, string blockedKey, long wait)
+        {
+            var a = WriteAction(s, lang, "dprof.roster", RosterMoveEndpoint,
+                Loc.Get(destination == "preserved" ? "ui.btn.move_to_sanctuary" : "ui.btn.move_to_island", lang),
+                pendingKey: "roster:" + d.Id, blockedReasonKey: blockedKey);
+            if (blockedKey == "ui.reason.roster_cooldown" && s.Online && !s.Syncing)
+                a.DisabledReasonText = Loc.Format(blockedKey, lang, ("t", Fmt.Duration(Math.Max(1, wait), lang)));
+            a.TargetId = d.Id;
+            a.Payload = "dragon_id=" + d.Id + "&destination=" + destination + "&expected_revision=" + s.Revision;
+            return a;
+        }
+
+        /// <summary>Đàn hoạt động đầy: chọn một rồng rảnh để đổi chỗ với rồng bảo tồn (một lệnh nguyên tử).</summary>
+        public static RosterSwapVM SwapPicker(IslandState s, string preservedId, long now, Lang lang, P1Rules rules)
+        {
+            var p = s.Preserved.Find(x => x.Id == preservedId);
+            if (p == null) return null;
+            var vm = new RosterSwapVM
+            {
+                TitleText = Loc.Get("ui.roster.swap.title", lang),
+                BodyText = Loc.Get("error.ACTIVE_ROSTER_FULL", lang),
+            };
+            foreach (var d in s.Dragons)
+            {
+                string code = RosterBlock(s, d, now, swapping: true);
+                string key = code == "DRAGON_BUSY" ? "ui.reason.roster_busy"
+                    : code == "ROSTER_MOVE_COOLDOWN" ? "ui.reason.roster_cooldown"
+                    : code == null ? null : "ui.reason.roster_rep";
+                var a = RosterAction(s, lang, p, "active", key, d.LastRosterMoveAt + RosterCooldownSeconds - now);
+                a.UxId = "roster_swap.pick";
+                a.LabelText = Loc.Get("ui.roster.swap.pick", lang);
+                a.Payload += "&swap_dragon_id=" + d.Id;
+                vm.Options.Add((Card(d, now, lang, rules), a));
+            }
             return vm;
         }
 
@@ -279,10 +375,10 @@ namespace Dravio.Domain.Presenters
             string pendingKey, string blockedReasonKey)
         {
             var a = new ActionVM { UxId = uxId, Endpoint = endpoint, LabelText = label, PendingKey = pendingKey };
-            if (!s.Online)
+            if (!s.Online || s.Syncing)
             {
                 a.Enabled = false;
-                a.DisabledReasonText = Loc.Get("ui.reason.offline", lang);
+                a.DisabledReasonText = Loc.Get(s.Online ? "ui.reason.syncing" : "ui.reason.offline", lang);
                 a.LabelText = a.DisabledReasonText;
             }
             else if (blockedReasonKey != null)

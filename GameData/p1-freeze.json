@@ -171,7 +171,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D15-WorldMap.md",
-      "git_blob_sha": "b8908278541df7152d40efb9682f374398e3cf26"
+      "git_blob_sha": "346e3b6223b719b2e4698b3426a3edc209e635aa"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D16-Alliance-Boss-Contract.md",
@@ -339,7 +339,7 @@
     },
     {
       "path": "GameData/implementation-profile.json",
-      "git_blob_sha": "f2f11d4863dd4b509b58d758c74ccd261003cf9e"
+      "git_blob_sha": "8b733be795e764f1f79dc613131ea5aada907411"
     },
     {
       "path": "GameData/localization/core-vi-en-v1.json",

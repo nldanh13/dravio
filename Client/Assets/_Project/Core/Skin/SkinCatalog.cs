@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
+namespace Dravio.Core.Skin
+{
+    /// <summary>Loại slot: khung 9-slice co giãn, icon vuông, chân dung, minh họa, nền màn.</summary>
+    public enum SlotKind { Frame9, Icon, Portrait, Illustration, Background }
+
+    /// <summary>
+    /// Một chỗ trong giao diện có thể thay art. Mã slot cố định; màn không biết ảnh nào đang dùng.
+    /// Kích thước tính bằng px ở 1× (dp); ảnh được phép 1×, 2× hoặc 3×. Border là lề 9-slice (px ở 1×).
+    /// </summary>
+    public sealed class SkinSlot
+    {
+        public string Id;
+        public SlotKind Kind;
+        public int Width, Height;
+        public int Border;
+        public string Purpose;
+    }
+
+    /// <summary>
+    /// Danh mục slot skin và khóa bảng màu: nguồn duy nhất cho loader Unity, tài liệu cho người làm art (SKINS.md)
+    /// và bộ kiểm tra CI (slots.json). Thêm slot mới ở đây rồi chạy test sinh tài liệu.
+    /// </summary>
+    public static class SkinCatalog
+    {
+        public const string Placeholder = "placeholder";
+
+        public static readonly string[] Resources = { "gold", "food", "wood", "stone", "crystal", "diamond" };
+        public static readonly string[] Elements = { "fire", "wood", "earth", "lightning", "water", "ice", "wind", "light", "dark" };
+        public static readonly string[] QuestKinds = { "collect", "build", "dragon", "pve", "other" };
+        public static readonly string[] ItemKinds = { "skill", "evolution", "material", "speedup", "other" };
+        public static readonly string[] Buildings = { "BLD_001", "BLD_003", "BLD_004", "BLD_005", "BLD_006", "BLD_007", "BLD_008", "other" };
+        /// <summary>Cảnh đảo 3D: biển, cát, cỏ, ánh sáng, vòng chọn, ô đặt hợp lệ/không, bụi trứng.</summary>
+        public static readonly string[] World = { "sea", "shallow", "sand", "ground", "lawn", "sun", "ambient", "sky", "place_ok", "place_bad", "glow", "leaves", "egg", "select", "pole" };
+        public static readonly string[] Rarities = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Primordial" };
+        public static readonly string[] HudIcons = { "todo", "dragons", "pve", "build", "quest", "mail", "bag", "settings", "codex", "leader" };
+        public static readonly string[] ButtonKinds = { "primary", "secondary", "flat", "icon", "round", "danger" };
+        public static readonly string[] Screens =
+        {
+            "dragon_list", "dragon_profile", "build_catalog", "quest", "mail", "bag", "settings", "pve", "pve_prep", "hatch", "breed",
+            "skills", "gear", "genetics_view", "craft", "story", "leader_profile", "account_view", "leader_create", "battle_replay",
+            "codex", "progress",
+        };
+        public static readonly string[] SystemScreens = { "force_update", "maintenance", "session_replaced", "offline_full", "takeover_required" };
+
+        /// <summary>Mẫu slot theo loài: <c>portrait.species.{species_id}</c> (DRG_001…); kiểm bằng tiền tố.</summary>
+        public const string SpeciesPortraitPrefix = "portrait.species.";
+
+        static List<SkinSlot> _all;
+        static Dictionary<string, SkinSlot> _byId;
+
+        public static IReadOnlyList<SkinSlot> All
+        {
+            get
+            {
+                if (_all == null) Build();
+                return _all;
+            }
+        }
+
+        static void Add(string id, SlotKind kind, int w, int h, int border, string purpose)
+        {
+            var s = new SkinSlot { Id = id, Kind = kind, Width = w, Height = h, Border = border, Purpose = purpose };
+            _all.Add(s);
+            _byId[id] = s;
+        }
+
+        static void Build()
+        {
+            _all = new List<SkinSlot>();
+            _byId = new Dictionary<string, SkinSlot>(StringComparer.Ordinal);
+            Add("frame.panel", SlotKind.Frame9, 64, 64, 20, "Nền panel, hộp thoại, thẻ lớn (#1E2A33 α 0,92 khi chưa có art)");
+            Add("frame.raised", SlotKind.Frame9, 48, 48, 12, "Thẻ/dòng nổi trên panel");
+            Add("frame.chip", SlotKind.Frame9, 48, 24, 12, "Chip nhỏ (nguyên tố, trạng thái)");
+            Add("frame.badge", SlotKind.Frame9, 20, 20, 10, "Huy hiệu số đỏ");
+            Add("bar.track", SlotKind.Frame9, 32, 12, 6, "Rãnh thanh tiến độ");
+            Add("bar.fill", SlotKind.Frame9, 32, 12, 6, "Phần đầy của thanh (nên trắng, game tô màu theo trạng thái)");
+            foreach (var k in ButtonKinds)
+                Add("button." + k, k == "round" || k == "icon" ? SlotKind.Icon : SlotKind.Frame9,
+                    k == "round" ? 64 : k == "icon" ? 48 : 96, k == "round" ? 64 : k == "primary" ? 64 : 48,
+                    k == "round" || k == "icon" ? 0 : 12, "Nền nút " + k);
+            foreach (var r in Resources) Add("icon.res." + r, SlotKind.Icon, 32, 32, 0, "Icon tài nguyên " + r);
+            foreach (var e in Elements) Add("icon.element." + e, SlotKind.Icon, 24, 24, 0, "Icon nguyên tố " + e);
+            foreach (var h in HudIcons) Add("icon.hud." + h, SlotKind.Icon, 32, 32, 0, "Icon nút HUD " + h);
+            foreach (var r in Rarities) Add("frame.rarity." + r, SlotKind.Frame9, 48, 48, 12, "Viền thẻ độ hiếm " + r);
+            Add("bg.screen", SlotKind.Background, 768, 432, 0, "Nền chung màn L3");
+            foreach (var s in Screens) Add("bg.screen." + s, SlotKind.Background, 768, 432, 0, "Nền riêng màn " + s);
+            foreach (var s in SystemScreens) Add("illus.sys." + s, SlotKind.Illustration, 120, 120, 0, "Minh họa màn hệ thống " + s);
+            Add("bg.boot", SlotKind.Background, 768, 432, 0, "Nền tĩnh màn khởi động (boot)");
+            Add("logo.dravio", SlotKind.Illustration, 320, 160, 0, "Logo Dravio cao 160 trên màn khởi động");
+            Add("portrait.leader.m", SlotKind.Portrait, 248, 312, 0, "Thủ lĩnh mẫu nam");
+            Add("portrait.leader.f", SlotKind.Portrait, 248, 312, 0, "Thủ lĩnh mẫu nữ");
+        }
+
+        /// <summary>Slot cố định hoặc mẫu theo loài (cỡ 256 × 256, chân dung).</summary>
+        public static SkinSlot Get(string id)
+        {
+            if (id == null) return null;
+            if (_byId == null) Build();
+            if (_byId.TryGetValue(id, out var s)) return s;
+            if (id.StartsWith(SpeciesPortraitPrefix, StringComparison.Ordinal) && id.Length > SpeciesPortraitPrefix.Length)
+                return new SkinSlot { Id = id, Kind = SlotKind.Portrait, Width = 256, Height = 256, Purpose = "Chân dung loài" };
+            return null;
+        }
+
+        public static IEnumerable<string> PaletteKeys()
+        {
+            foreach (var k in new[]
+            {
+                "bg.panel", "bg.raised", "bg.scrim", "text.primary", "text.secondary", "text.tertiary", "text.on_brand", "brand",
+                "success.bg", "success.text", "danger.bg", "danger.text", "warning", "info",
+                // Màu phụ của hình tạm (chip, ô chọn, khung xương, cảnh trận, sắc đêm…)
+                "placeholder", "selected", "reward", "waiting", "skeleton", "unknown", "npc", "night", "down",
+                "battle.bg", "battle.enemy", "boot.bg",
+            }) yield return "color." + k;
+            foreach (var k in QuestKinds) yield return "color.quest." + k;
+            foreach (var k in ItemKinds) yield return "color.item." + k;
+            foreach (var k in Resources) yield return "color.res." + k;
+            foreach (var k in Buildings) yield return "color.building." + k;
+            foreach (var k in World) yield return "color.world." + k;
+            foreach (var k in Buildings) yield return "color.world.wall." + k;
+            foreach (var e in Elements) yield return "color.element." + e;
+            foreach (var r in Rarities) yield return "color.rarity." + r;
+        }
+
+        public static bool IsPaletteKey(string key)
+        {
+            if (key.StartsWith("tint.", StringComparison.Ordinal)) return Get(key.Substring(5)) != null;
+            foreach (var k in PaletteKeys()) if (k == key) return true;
+            return false;
+        }
+
+        /// <summary>Tài liệu cho người làm art (Client/SKINS.md). Sinh từ danh mục, test kiểm lệch.</summary>
+        public static string Markdown()
+        {
+            var sb = new StringBuilder();
+            sb.Append("# Skin giao diện: slot, bảng màu và kiểm duyệt art\n\n");
+            sb.Append("Tệp này sinh từ `Core/Skin/SkinCatalog.cs`, đừng sửa tay. Chạy `DRAVIO_WRITE_SKIN_DOC=1 dotnet test` trong `Client/DotnetTests` để sinh lại.\n\n");
+            sb.Append("## Cách hoạt động\n\n");
+            sb.Append("- Màn chỉ gọi slot (ví dụ `button.primary`), không biết ảnh cụ thể. Thiếu art thì game vẽ hình tạm bằng code.\n");
+            sb.Append("- Một skin là thư mục `Client/Assets/_Project/Resources/Skins/<id>/` gồm `skin.txt` và các PNG đặt tên đúng mã slot (`icon.res.gold.png`).\n");
+            sb.Append("- Thêm id skin vào `Resources/Skins/index.txt` để hiện trong nút Skin của thanh Dev.\n");
+            sb.Append("- **Kiểm duyệt:** game chỉ dùng ảnh có dòng `approve` (người duyệt, ngày, kích thước khớp); ảnh chưa duyệt hoặc sai cỡ thì dùng hình tạm. `node Client/tools/check-skins.mjs` (chạy trong CI) còn so SHA-256: ảnh sửa sau khi duyệt hoặc chưa duyệt làm CI đỏ, nên art chưa duyệt không vào được main.\n");
+            sb.Append("- Quy trình duyệt: người làm art thêm PNG → người duyệt xem ảnh trong game (nút Skin) → chạy `node Client/tools/check-skins.mjs --suggest <tên>` để lấy dòng `approve` → dán vào `skin.txt` trong cùng PR.\n");
+            sb.Append("- Ảnh được phép ở 1×, 2× hoặc 3× kích thước slot. Khung 9-slice đặt border trong Sprite Editor đúng `border × hệ số`.\n");
+            sb.Append("- Thanh Dev có nút \"Slot\" hiện tên slot trên mọi chỗ thay được, và nút \"Skin\" đổi skin rồi dựng lại giao diện.\n\n");
+            sb.Append("## skin.txt\n\n```\nname = Tên skin\ncolor.brand = #F2C94C\ntint.button.primary = #FFFFFF\napprove icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-09\n```\n\n");
+            sb.Append("## Bảng màu\n\n");
+            foreach (var k in PaletteKeys()) sb.Append("- `").Append(k).Append("`\n");
+            sb.Append("- `tint.<slot>`: màu nhân lên ảnh của slot (mặc định trắng)\n\n");
+            sb.Append("## Slot\n\n| Slot | Loại | Cỡ 1× (px) | Border 9-slice | Dùng cho |\n|---|---|---|---|---|\n");
+            foreach (var s in All)
+                sb.Append("| `").Append(s.Id).Append("` | ").Append(s.Kind).Append(" | ").Append(s.Width).Append(" × ").Append(s.Height)
+                    .Append(" | ").Append(s.Border > 0 ? s.Border.ToString(CultureInfo.InvariantCulture) : "—").Append(" | ").Append(s.Purpose).Append(" |\n");
+            sb.Append("| `").Append(SpeciesPortraitPrefix).Append("{species_id}` | Portrait | 256 × 256 | — | Chân dung loài rồng (DRG_001…) |\n");
+            return sb.ToString();
+        }
+
+        /// <summary>Danh mục máy đọc cho bộ kiểm tra node (Client/tools/skin-slots.json).</summary>
+        public static string Json()
+        {
+            var sb = new StringBuilder("{\n  \"species_prefix\": \"").Append(SpeciesPortraitPrefix).Append("\",\n  \"species_size\": [256, 256],\n  \"palette\": [");
+            bool first = true;
+            foreach (var k in PaletteKeys())
+            {
+                sb.Append(first ? "" : ", ").Append('"').Append(k).Append('"');
+                first = false;
+            }
+            sb.Append("],\n  \"slots\": [\n");
+            for (int i = 0; i < All.Count; i++)
+            {
+                var s = All[i];
+                sb.Append("    {\"id\": \"").Append(s.Id).Append("\", \"kind\": \"").Append(s.Kind).Append("\", \"size\": [")
+                    .Append(s.Width).Append(", ").Append(s.Height).Append("], \"border\": ").Append(s.Border).Append('}')
+                    .Append(i + 1 < All.Count ? ",\n" : "\n");
+            }
+            sb.Append("  ]\n}\n");
+            return sb.ToString();
+        }
+    }
+}

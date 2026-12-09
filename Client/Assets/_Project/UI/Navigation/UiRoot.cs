@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Dravio.Core.Navigation;
 using Dravio.Core.Text;
+using Dravio.Domain.Presenters;
 using Dravio.UI.Kit;
 using Dravio.UI.Screens;
 using Dravio.UI.World;
@@ -44,7 +45,10 @@ namespace Dravio.UI.Navigation
             { "story", typeof(StoryScreen) },
             { "leader_profile", typeof(LeaderProfileScreen) },
             { "account_view", typeof(AccountScreen) },
+            { "leader_create", typeof(LeaderCreateScreen) },
+            { "battle_replay", typeof(BattleReplayScreen) },
             { "codex", typeof(CodexScreen) },
+            { "progress", typeof(ProgressScreen) },
         };
 
         static readonly Dictionary<string, Type> Panels = new Dictionary<string, Type>
@@ -70,11 +74,19 @@ namespace Dravio.UI.Navigation
         IslandHud _hud;
         IslandScene _scene;
         RectTransform _sceneOverlay;
+        BootScreen _boot;
         IslandWorld _world;
         ViewBase _panel;
         DialogView _dialogView;
         NetworkBanner _banner;
+        SystemOverlay _system;
+        TutorialOverlay _tutorial;
         float _tickTimer;
+        long _offlineSince = -1;
+        float _lastSeenTimer;
+        /// <summary>S13 §3: welcome_back không hiện quá 1 lần mỗi lần mở app.</summary>
+        static bool _welcomeChecked;
+        const string LastSeenKey = "dravio.last_seen.";
 
         public RectTransform LayerRoot(Layer l) => _layers[(int)l];
         public int StackDepth => _stack.Count;
@@ -83,6 +95,8 @@ namespace Dravio.UI.Navigation
         public DeepLink OpenPanelLink => _panel != null ? _panel.Link : null;
         public IslandWorld World => _world;
         public DialogSpec CurrentDialog => _dialogs.Current;
+        /// <summary>Màn hệ thống L5 đang phủ (null nếu không có).</summary>
+        public SystemKind? SystemShown => _system != null ? _system.Kind : (SystemKind?)null;
 
         public static UiRoot Create(GameContext ctx)
         {
@@ -109,6 +123,7 @@ namespace Dravio.UI.Navigation
             root.BuildLayers();
             root.BuildScene();
             root.BuildHud();
+            root._tutorial = TutorialOverlay.Create(root._layers[(int)Layer.Dialog], ctx);
             ctx.State.Changed += root.OnStateChanged;
             Loc.Changed += root.OnLangChanged;
             return root;
@@ -128,6 +143,12 @@ namespace Dravio.UI.Navigation
             {
                 var layer = Ui.Node("Layer" + i + "_" + (Layer)i, rt);
                 Ui.Stretch(layer);
+                // Canvas độc lập: thay đổi HUD/toast không rebuild batch của các lớp khác.
+                // Thứ tự vẽ và raycast đồng nhất với L0–L5, không phụ thuộc sibling.
+                var canvas = layer.gameObject.AddComponent<Canvas>();
+                canvas.overrideSorting = true;
+                canvas.sortingOrder = 10 + i;
+                layer.gameObject.AddComponent<GraphicRaycaster>();
                 _layers[i] = layer;
             }
             _sceneOverlay = SceneBackdrop.Build(_layers[(int)Layer.Scene]);
@@ -197,6 +218,35 @@ namespace Dravio.UI.Navigation
 
         public void Open(DeepLink link)
         {
+            // Mở thử màn hệ thống từ deeplink dev: system?kind=maintenance&end=<giây unix>.
+            if (link.ScreenId == "system")
+            {
+                if (link.Arg("kind") != null && SystemPresenter.Ids.TryGetValue(link.Arg("kind"), out var kind))
+                    ShowSystem(kind, long.TryParse(link.Arg("end"), out var end) ? end : 0);
+                return;
+            }
+            // Dev: chạy lại màn khởi động S01 (bước giả; tắt mạng giả để thấy Thử lại).
+            if (link.ScreenId == "boot")
+            {
+                ShowBoot(null);
+                return;
+            }
+            // Dev: hộp lỗi trận sync_error?code=BATTLE_ABORTED | BATTLE_BUSY.
+            if (link.ScreenId == "sync_error")
+            {
+                if (SystemPresenter.IsSyncModal(link.Arg("code"))) ShowSyncError(link.Arg("code"));
+                return;
+            }
+            // island?focus=building:BLD_008 | job:<id> | dragon:<id>: về đảo rồi mở panel của đích (H01 §6).
+            if (link.ScreenId == "island")
+            {
+                CloseAllScreens();
+                ClosePanel();
+                string target = IslandPresenter.FocusLink(_ctx.State, link.Arg("focus"));
+                if (target == null) Toast(Loc.Get("ui.toast.focus_missing"), ToastKind.Info);
+                else if (target.Length > 0) Open(target);
+                return;
+            }
             if (Dialogs.TryGetValue(link.ScreenId, out var dialog))
             {
                 ShowDialog(dialog(_ctx));
@@ -213,11 +263,58 @@ namespace Dravio.UI.Navigation
                 Toast(Loc.Format("ui.toast.not_built", ("screen", link.ScreenId)), ToastKind.Info);
                 return;
             }
+            // Chạm liên tiếp cùng đích không dựng lại màn hoặc làm mất vị trí cuộn.
+            if (SameDestination(_stack.Top, link)) return;
             ClosePanel(); // H01 §6 luật 3: mở màn L3 từ đảo thì đóng panel L2.
             var change = _stack.Open(link);
             foreach (var removed in change.Removed) DestroyScreen(removed);
             CreateScreen(change.Top, screenType);
             ShowOnlyTopScreen();
+            FadeIn(_screenViews[change.Top].gameObject, Tokens.MotionScreen, 0.75f);
+        }
+
+        static bool SameDestination(DeepLink a, DeepLink b)
+        {
+            if (a == null || b == null || a.ScreenId != b.ScreenId || a.Args.Count != b.Args.Count) return false;
+            foreach (var arg in a.Args)
+                if (!b.Args.TryGetValue(arg.Key, out var value) || value != arg.Value) return false;
+            return true;
+        }
+
+        // Fade không giữ input, không đổi vùng chạm và dùng thời gian thực (kể cả khi game pause).
+        void FadeIn(GameObject host, float duration, float initialAlpha = 0f)
+        {
+            if (host == null || !host.activeInHierarchy || duration <= 0f) return;
+            if (DisplaySettings.ReducedMotion && duration <= Tokens.MotionPanel) return;
+            var group = host.GetComponent<CanvasGroup>();
+            if (group == null) group = host.AddComponent<CanvasGroup>();
+            // Run screen/panel fades on their own view so hiding a view cancels its old fade.
+            var view = host.GetComponent<ViewBase>();
+            if (view != null) view.StartCoroutine(Fade(group, initialAlpha, 1f, duration));
+            else StartCoroutine(Fade(group, initialAlpha, 1f, duration));
+        }
+
+        IEnumerator Fade(CanvasGroup group, float from, float to, float duration)
+        {
+            if (group == null) yield break;
+            group.alpha = from;
+            bool longMotion = duration > Tokens.MotionPanel;
+            if (DisplaySettings.ReducedMotion && longMotion) duration = 0.1f;
+            float elapsed = 0f;
+            while (group != null && group.gameObject.activeInHierarchy && elapsed < duration)
+            {
+                yield return null;
+                if (group == null || !group.gameObject.activeInHierarchy) yield break;
+                if (DisplaySettings.ReducedMotion)
+                {
+                    if (!longMotion) break;
+                    duration = Mathf.Min(duration, 0.1f);
+                }
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                group.alpha = Mathf.Lerp(from, to, t * (2f - t));
+            }
+            if (group != null) group.alpha = to;
         }
 
         void CreateScreen(DeepLink link, Type type)
@@ -231,14 +328,23 @@ namespace Dravio.UI.Navigation
 
         void DestroyScreen(DeepLink link)
         {
-            if (_screenViews.TryGetValue(link, out var v) && v != null) Destroy(v.gameObject);
+            if (_screenViews.TryGetValue(link, out var v) && v != null)
+            {
+                v.gameObject.SetActive(false); // Destroy cuối frame: không để màn cũ nhận chạm.
+                Destroy(v.gameObject);
+            }
             _screenViews.Remove(link);
         }
 
         void ShowOnlyTopScreen()
         {
             foreach (var kv in _screenViews)
-                kv.Value.gameObject.SetActive(kv.Key == _stack.Top);
+            {
+                bool show = kv.Key == _stack.Top;
+                bool wasActive = kv.Value.gameObject.activeSelf;
+                kv.Value.gameObject.SetActive(show);
+                if (show && !wasActive) FadeIn(kv.Value.gameObject, Tokens.MotionScreen, 0.75f);
+            }
             // Camera 3D/HUD phía sau màn toàn phần không cần vẽ (C-06).
             _layers[(int)Layer.Hud].gameObject.SetActive(_stack.Count == 0);
         }
@@ -246,12 +352,15 @@ namespace Dravio.UI.Navigation
         void OpenPanel(DeepLink link, Type type)
         {
             if (_stack.Count > 0) return; // Panel L2 chỉ mở từ đảo.
+            if (link.ScreenId != "placement" && SameDestination(OpenPanelLink, link)) return;
             ClosePanel();
             var host = SafeLayer(Layer.Panel, "Panel_" + link.ScreenId);
             // Chế độ đặt đè lên L1: ẩn HUD (S24 §2.1).
             if (link.ScreenId == "placement") _layers[(int)Layer.Hud].gameObject.SetActive(false);
             _panel = (ViewBase)host.gameObject.AddComponent(type);
             _panel.Init(_ctx, link);
+            if (_panel == null) return; // Invalid target can close itself during Refresh.
+            FadeIn(host.gameObject, Tokens.MotionPanel, 0.55f);
             if (_scene != null) _scene.Refresh(); // viền chọn công trình đang mở
             if (link.ScreenId == "building" && _world != null) _world.Focus(link.Arg("id"));
             if (link.ScreenId == "dragon_panel" && _world != null) _world.FocusDragon(link.Arg("id"));
@@ -270,6 +379,7 @@ namespace Dravio.UI.Navigation
         /// <summary>Back hệ thống theo H01 §1: L5 không làm gì; L4 đóng hộp; L3 pop; L2 đóng; L1 hỏi thoát.</summary>
         public void Back()
         {
+            if (_system != null || _boot != null) return; // L5 và màn khởi động: Back không làm gì (S01-system §2).
             if (_dialogs.Current != null)
             {
                 if (_dialogs.Current.Closable) CloseDialog();
@@ -293,9 +403,10 @@ namespace Dravio.UI.Navigation
                 Id = "exit_confirm",
                 Title = Loc.Get("ui.exit.title"),
                 Body = Loc.Get("ui.exit.body"),
-                PrimaryLabel = Loc.Get("ui.btn.quit"),
-                SecondaryLabel = Loc.Get("ui.btn.cancel"),
-                OnPrimary = Application.Quit,
+                // S63: Ở lại là nút chính (64), Thoát là nút phụ (48).
+                PrimaryLabel = Loc.Get("ui.btn.stay"),
+                SecondaryLabel = Loc.Get("ui.btn.quit"),
+                OnSecondary = Application.Quit,
             });
         }
 
@@ -303,6 +414,134 @@ namespace Dravio.UI.Navigation
         {
             foreach (var l in _stack.Clear()) DestroyScreen(l);
             ShowOnlyTopScreen();
+        }
+
+        // ── Màn hệ thống và welcome_back ──────────────────────────────────────────
+
+        /// <summary>Màn khởi động S01 trên lớp hệ thống; xong thì mờ đi rồi gọi <paramref name="onDone"/>.</summary>
+        public void ShowBoot(Action onDone)
+        {
+            if (_boot != null) return;
+            _boot = BootScreen.Create(_layers[(int)Layer.System], _ctx, () =>
+            {
+                _boot = null;
+                onDone?.Invoke();
+            });
+            var dev = _layers[(int)Layer.System].Find("DevSafe");
+            if (dev != null) dev.SetAsLastSibling();
+        }
+
+        public bool Booting => _boot != null;
+
+        public void ShowSystem(SystemKind kind, long maintenanceEndAt = 0)
+        {
+            if (_system != null)
+            {
+                if (_system.Kind == kind) return;
+                Destroy(_system.gameObject);
+            }
+            _system = SystemOverlay.Create(_layers[(int)Layer.System], _ctx, kind, maintenanceEndAt);
+            // Thanh dev (bật/tắt mạng giả) phải nổi trên màn hệ thống, nếu không sẽ kẹt ở màn mất kết nối.
+            var dev = _layers[(int)Layer.System].Find("DevSafe");
+            if (dev != null) dev.SetAsLastSibling();
+        }
+
+        /// <summary>BATTLE_BUSY / BATTLE_ABORTED (error_catalog modal_confirm): hộp một nút "Đồng bộ lại", khác hộp thua trận.</summary>
+        public void ShowSyncError(string code)
+        {
+            var ctx = _ctx;
+            ShowDialog(new DialogSpec
+            {
+                Id = "sync_error",
+                Title = Loc.Get("ui.sync_error.title." + code),
+                Body = Loc.Get("error." + code),
+                PrimaryLabel = Loc.Get("error." + code + ".cta"),
+                OnPrimary = () => ctx.Bus.Resync(),
+                Closable = false,
+            });
+        }
+
+        public void HideSystem()
+        {
+            if (_system == null) return;
+            Destroy(_system.gameObject);
+            _system = null;
+            if (!_ctx.State.Online) _offlineSince = _ctx.Now; // Đóng tay khi vẫn mất mạng: đếm lại 30 giây.
+        }
+
+        long LastSeen
+        {
+            get => long.TryParse(PlayerPrefs.GetString(LastSeenKey + _ctx.Uid, ""), out var v) ? v : 0;
+            set { PlayerPrefs.SetString(LastSeenKey + _ctx.Uid, value.ToString()); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Gọi một lần sau khi đảo dựng xong (Bootstrap), trước thẻ nhắc liên kết.</summary>
+        public void CheckWelcomeBack()
+        {
+            if (_welcomeChecked) return;
+            _welcomeChecked = true;
+            long last = LastSeen;
+            LastSeen = _ctx.Now;
+            ShowWelcomeBack(last);
+        }
+
+        /// <summary>S13: hộp L4 rộng 520 dp; trả false khi vắng chưa đủ 4 giờ hoặc không có dòng nào.</summary>
+        public bool ShowWelcomeBack(long lastSeen)
+        {
+            var vm = SystemPresenter.WelcomeBack(_ctx.State, _ctx.Now, lastSeen, Loc.Current, _ctx.Rules);
+            if (vm == null) return false;
+            var ctx = _ctx;
+            ShowDialog(new DialogSpec
+            {
+                Id = "welcome_back",
+                Title = vm.TitleText,
+                Width = 520,
+                PrimaryLabel = vm.Primary.LabelText,
+                OnPrimary = () => ActionBinder.Run(ctx, vm.Primary),
+                BuildBody = (body, c) =>
+                {
+                    foreach (var line in vm.Lines)
+                    {
+                        var row = Ui.Panel(body, line.UxId, Tokens.RadiusM);
+                        row.color = Tokens.BgRaised;
+                        Ui.Size(row, null, 72);
+                        UxId.Tag(row.gameObject, line.UxId);
+                        var t = Ui.Text(row.rectTransform, "Text", line.Text, Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
+                        Ui.Stretch(t.rectTransform, 16, 16, 0, 0);
+                    }
+                },
+            });
+            return true;
+        }
+
+        void TrackSystem()
+        {
+            if (_ctx.State.Online)
+            {
+                _offlineSince = -1;
+                if (_system != null && _system.Kind == SystemKind.OfflineFull) HideSystem();
+            }
+            else
+            {
+                if (_offlineSince < 0) _offlineSince = _ctx.Now;
+                if (_system == null && SystemPresenter.ShouldShowOffline(false, _offlineSince, _ctx.Now)) ShowSystem(SystemKind.OfflineFull);
+            }
+            _lastSeenTimer += 1f;
+            if (_lastSeenTimer >= 30f)
+            {
+                _lastSeenTimer = 0;
+                LastSeen = _ctx.Now;
+            }
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused && _ctx != null) LastSeen = _ctx.Now;
+        }
+
+        void OnApplicationQuit()
+        {
+            if (_ctx != null) LastSeen = _ctx.Now;
         }
 
         // ── Hộp thoại và toast ────────────────────────────────────────────────────
@@ -314,7 +553,11 @@ namespace Dravio.UI.Navigation
 
         public void CloseDialog()
         {
-            if (_dialogView != null) Destroy(_dialogView.gameObject);
+            if (_dialogView != null)
+            {
+                _dialogView.gameObject.SetActive(false);
+                Destroy(_dialogView.gameObject);
+            }
             _dialogView = null;
             var next = _dialogs.CloseCurrent();
             if (next != null) PresentDialog(next);
@@ -323,21 +566,44 @@ namespace Dravio.UI.Navigation
         void PresentDialog(DialogSpec spec)
         {
             _dialogView = DialogView.Create(_layers[(int)Layer.Dialog], spec, this, _ctx);
+            FadeIn(_dialogView.gameObject, Tokens.MotionPanel, 0.55f);
+        }
+
+        /// <summary>Visual feedback only, invoked after the authoritative collection receipt is applied.</summary>
+        public void PlayHarvest(string buildingId, string resourceId, long amount)
+        {
+            if (_hud == null || !_hud.isActiveAndEnabled || _world == null || _system != null || _boot != null ||
+                DisplaySettings.ReducedMotion || _world.Camera == null || _world.Camera.Cam == null) return;
+            var top = _world.TopOf(buildingId);
+            if (!top.HasValue) return;
+            var point = _world.Camera.Cam.WorldToScreenPoint(top.Value);
+            if (point.z <= 0 || point.x < 0 || point.x > Screen.width || point.y < 0 || point.y > Screen.height) return;
+            _hud.PlayHarvest(point, resourceId, amount);
         }
 
         public void Toast(string text, ToastKind kind)
         {
-            var go = ToastView.Create(_layers[(int)Layer.Dialog], text, kind);
+            // Có màn hệ thống thì toast nổi lên L5 để vẫn đọc được (vd. "chưa có đường dẫn cửa hàng").
+            var go = ToastView.Create(_layers[(int)(_system != null ? Layer.System : Layer.Dialog)], text, kind);
             var evicted = _toasts.Add(go);
-            if (evicted != null) Destroy(evicted);
+            if (evicted != null)
+            {
+                evicted.SetActive(false);
+                Destroy(evicted);
+            }
+            FadeIn(go, Tokens.ToastIn);
             LayoutToasts();
             StartCoroutine(ExpireToast(go));
         }
 
         IEnumerator ExpireToast(GameObject go)
         {
-            yield return new WaitForSecondsRealtime(Tokens.ToastIn + Tokens.ToastHold + Tokens.ToastOut);
-            if (go == null) yield break;
+            yield return new WaitForSecondsRealtime(Tokens.ToastIn + Tokens.ToastHold);
+            if (go == null || !go.activeInHierarchy) yield break;
+            var group = go.GetComponent<CanvasGroup>();
+            if (!DisplaySettings.ReducedMotion && group != null)
+                yield return Fade(group, group.alpha, 0f, Tokens.ToastOut);
+            if (go == null || !go.activeInHierarchy) yield break;
             _toasts.Remove(go);
             Destroy(go);
             LayoutToasts();
@@ -365,6 +631,8 @@ namespace Dravio.UI.Navigation
             _tickTimer += Time.unscaledDeltaTime;
             if (_tickTimer < 1f) return;
             _tickTimer = 0f;
+            TrackSystem();
+            if (_system != null) _system.Refresh();
             if (_scene != null) _scene.Tick();
             if (_hud != null && _hud.isActiveAndEnabled) _hud.Tick();
             if (_panel != null) _panel.Tick();
@@ -373,7 +641,7 @@ namespace Dravio.UI.Navigation
 
         void OnStateChanged()
         {
-            _banner.SetOnline(_ctx.State.Online);
+            _banner.Set(_ctx.State.Online, _ctx.State.Syncing);
             if (_scene != null) _scene.Refresh();
             if (_hud != null) _hud.Refresh();
             if (_panel != null) _panel.Refresh();
@@ -381,17 +649,25 @@ namespace Dravio.UI.Navigation
             if (_dialogView != null) _dialogView.Refresh(_ctx);
         }
 
-        void OnLangChanged(Lang _) => RebuildAll();
+        void OnLangChanged(Lang _)
+        {
+            RebuildAll();
+            if (_system != null) _system.Refresh();
+        }
 
         /// <summary>Dựng lại toàn bộ (đổi ngôn ngữ, phóng chữ, tương phản cao); giữ ngăn xếp màn đang mở.</summary>
         public void RebuildAll()
         {
             var links = new List<DeepLink>(_stack.Items);
-            string panel = OpenPanelId;
+            DeepLink panel = OpenPanelLink;
             CloseAllScreens();
             ClosePanel();
             while (_dialogs.Current != null) CloseDialog();
-            if (_hud != null) Destroy(_hud.gameObject);
+            if (_hud != null)
+            {
+                _hud.gameObject.SetActive(false);
+                Destroy(_hud.gameObject);
+            }
             if (_scene != null) _scene.Rebuild();
             BuildHud();
             if (panel != null) Open(panel);

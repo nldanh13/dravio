@@ -29,6 +29,10 @@ namespace Dravio.UI.Kit
     {
         public ButtonKind Kind;
         public Image Background;
+        /// <summary>Nền nút lấy từ skin (đã duyệt): màu trạng thái thành tint trắng/xám, không vẽ viền tạm.</summary>
+        public bool Skinned;
+        /// <summary>Icon HUD từ skin (nút tròn), null khi dùng ký hiệu chữ tạm.</summary>
+        public Image IconArt;
         public Image Outline;
         public Text Label;
         public Text Caption;
@@ -68,6 +72,7 @@ namespace Dravio.UI.Kit
         {
             if (_pending == pending) return;
             _pending = pending;
+            if (pending) ResetPress();
             if (_spin != null) StopCoroutine(_spin);
             _spin = null;
             if (pending && isActiveAndEnabled) _spin = StartCoroutine(Spin());
@@ -81,6 +86,15 @@ namespace Dravio.UI.Kit
             ApplyVisual();
         }
 
+        bool _danger;
+
+        /// <summary>Nút nguy hiểm (C-15, S61): nền đỏ, chữ sáng.</summary>
+        public void SetDanger(bool danger)
+        {
+            _danger = danger;
+            ApplyVisual();
+        }
+
         void ApplyVisual()
         {
             bool live = _enabled && !_pending;
@@ -88,8 +102,8 @@ namespace Dravio.UI.Kit
             switch (Kind)
             {
                 case ButtonKind.Primary:
-                    bg = live || _pending ? Tokens.BrandPrimary : Tokens.BgRaised;
-                    fg = live || _pending ? Tokens.TextOnBrand : Tokens.TextDisabled;
+                    bg = live || _pending ? (_danger ? Tokens.DangerBg : Tokens.BrandPrimary) : Tokens.BgRaised;
+                    fg = live || _pending ? (_danger ? Tokens.TextPrimary : Tokens.TextOnBrand) : Tokens.TextDisabled;
                     break;
                 case ButtonKind.Flat:
                     bg = _selected ? Tokens.BgRaised : new Color(0, 0, 0, 0);
@@ -100,11 +114,22 @@ namespace Dravio.UI.Kit
                     fg = _enabled ? Tokens.TextPrimary : Tokens.TextDisabled;
                     break;
             }
+            if (Skinned)
+            {
+                // Art đã có màu: chỉ nhân tint. Tắt = xám; nút nguy hiểm dùng art button.danger nếu có, không thì tô đỏ.
+                var danger = _danger ? Skin.Sprite("button.danger") : null;
+                if (Kind == ButtonKind.Primary && _danger && danger != null) Background.sprite = danger;
+                else if (Kind == ButtonKind.Primary) Background.sprite = Skin.Sprite("button.primary");
+                bg = Kind == ButtonKind.Flat && !_selected ? new Color(1, 1, 1, 0)
+                    : !(live || _pending) ? new Color(0.55f, 0.55f, 0.55f, 1f)
+                    : _danger && danger == null ? Tokens.DangerBg : Color.white;
+            }
             if (Background != null) Background.color = bg;
             if (Label != null) Label.color = fg;
+            if (IconArt != null) IconArt.color = _enabled ? Color.white : new Color(1, 1, 1, 0.5f);
             if (Outline != null)
             {
-                Outline.enabled = Kind == ButtonKind.Secondary || _selected || DisplaySettings.HighContrast;
+                Outline.enabled = !Skinned && (Kind == ButtonKind.Secondary || _selected) || DisplaySettings.HighContrast;
                 Outline.color = _selected ? Tokens.BrandPrimary : (_enabled ? Tokens.TextSecondary : Tokens.TextDisabled);
             }
         }
@@ -123,7 +148,7 @@ namespace Dravio.UI.Kit
 
         public void OnPointerDown(PointerEventData e)
         {
-            if (_pending) return;
+            if (_pending || (e != null && e.button != PointerEventData.InputButton.Left)) return;
             Press(0.96f);
         }
 
@@ -132,7 +157,7 @@ namespace Dravio.UI.Kit
 
         public void OnPointerClick(PointerEventData e)
         {
-            if (_pending) return;
+            if (_pending || (e != null && e.button != PointerEventData.InputButton.Left)) return;
             if (!_enabled)
             {
                 ShowDisabledReason?.Invoke(_reason);
@@ -147,8 +172,9 @@ namespace Dravio.UI.Kit
         void Press(float target)
         {
             if (!isActiveAndEnabled) return;
+            if (_pending || DisplaySettings.ReducedMotion) { ResetPress(); return; }
             if (_press != null) StopCoroutine(_press);
-            if (DisplaySettings.ReducedMotion) { transform.localScale = Vector3.one * target; return; }
+            _press = null;
             _press = StartCoroutine(PressAnim(target));
         }
 
@@ -158,12 +184,26 @@ namespace Dravio.UI.Kit
             float t = 0;
             while (t < Tokens.MotionPress)
             {
+                if (DisplaySettings.ReducedMotion)
+                {
+                    transform.localScale = Vector3.one;
+                    _press = null;
+                    yield break;
+                }
                 t += Time.unscaledDeltaTime;
                 float k = 1f - Mathf.Pow(1f - Mathf.Clamp01(t / Tokens.MotionPress), 2f);
                 transform.localScale = Vector3.one * Mathf.Lerp(start, target, k);
                 yield return null;
             }
             transform.localScale = Vector3.one * target;
+            _press = null;
+        }
+
+        void ResetPress()
+        {
+            if (_press != null) StopCoroutine(_press);
+            _press = null;
+            transform.localScale = Vector3.one;
         }
 
         void OnEnable()
@@ -174,9 +214,9 @@ namespace Dravio.UI.Kit
 
         void OnDisable()
         {
-            transform.localScale = Vector3.one;
+            ResetPress();
+            if (_spin != null) StopCoroutine(_spin);
             _spin = null;
-            _press = null;
         }
     }
 }

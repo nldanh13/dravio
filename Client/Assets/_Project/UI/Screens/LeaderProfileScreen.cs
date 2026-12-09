@@ -32,8 +32,13 @@ namespace Dravio.UI.Screens
         {
             _tab = Link.Arg("tab") ?? "profile";
             _chrome = ScreenChrome.Build((RectTransform)transform, "leader", Ctx.Root);
+            // S54 Tiến trình Nhà chính (mở từ Nhiệm vụ và Hồ sơ thủ lĩnh, UX02).
+            var progress = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.progress.open"), "leader.progress");
+            Ui.FitWidth(progress, 96);
+            progress.Clicked += () => Ctx.Root.Open("progress");
 
-            var portrait = Ui.Image(_chrome.Body, "Portrait", Tokens.Hex("#4F7C93"), Tokens.RadiusL);
+            var portrait = Ui.Skinned(_chrome.Body, "Portrait", "portrait.leader." + (Ctx.State.Account.LeaderModel ?? "m"),
+                Tokens.Placeholder, Tokens.RadiusL);
             Ui.Place(portrait.rectTransform, Ui.TopLeft, Vector2.zero, new Vector2(PortraitW, PortraitH));
             UxId.Tag(portrait.gameObject, "leader.portrait");
 

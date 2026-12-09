@@ -19,6 +19,9 @@ namespace Dravio.UI.Screens
         public string PrimaryLabel;
         public string SecondaryLabel;
         public Action OnPrimary;
+        public Action OnSecondary;
+        /// <summary>S61 confirm_irreversible: nút chính kiểu nguy hiểm; không đóng bằng chạm nền.</summary>
+        public bool PrimaryDanger;
         public bool Closable = true;
         /// <summary>Hộp neo dưới thanh tài nguyên thay vì giữa màn (resource_ledger).</summary>
         public bool AnchorTopRight;
@@ -45,7 +48,7 @@ namespace Dravio.UI.Screens
             Ui.Stretch(scrim.rectTransform);
             var scrimBtn = scrim.gameObject.AddComponent<Button>();
             scrimBtn.transition = Selectable.Transition.None;
-            scrimBtn.onClick.AddListener(() => { if (spec.Closable) root.CloseDialog(); });
+            scrimBtn.onClick.AddListener(() => { if (spec.Closable && !spec.PrimaryDanger) root.CloseDialog(); });
 
             var safe = Ui.Node("Safe", host);
             Ui.Stretch(safe);
@@ -91,11 +94,16 @@ namespace Dravio.UI.Screens
                 {
                     var b = Ui.Button(row, ButtonKind.Secondary, spec.SecondaryLabel, spec.Id + ".secondary");
                     Ui.FitWidth(b, 96);
-                    b.Clicked += root.CloseDialog;
+                    b.Clicked += () =>
+                    {
+                        root.CloseDialog();
+                        spec.OnSecondary?.Invoke();
+                    };
                 }
                 if (spec.PrimaryLabel != null)
                 {
                     var b = Ui.Button(row, ButtonKind.Primary, spec.PrimaryLabel, spec.Id + ".primary");
+                    if (spec.PrimaryDanger) b.SetDanger(true);
                     Ui.FitWidth(b, 120);
                     b.Clicked += () =>
                     {
@@ -168,25 +176,37 @@ namespace Dravio.UI.Screens
             return b;
         }
 
-        public void SetOnline(bool online)
+        bool _syncing;
+
+        /// <summary>Vàng "Mất kết nối…" → xanh dương "Đang đồng bộ…" (khóa ghi) → xanh lá "Đã kết nối" 2 giây (UX04 F-16).</summary>
+        public void Set(bool online, bool syncing)
         {
-            if (online == _online) return;
+            if (online == _online && syncing == _syncing) return;
+            bool wasOnline = _online;
             _online = online;
-            gameObject.SetActive(true);
+            _syncing = syncing;
             if (_hide != null) StopCoroutine(_hide);
+            gameObject.SetActive(true);
             if (!online)
             {
                 _bg.color = Tokens.Warning;
                 _text.color = Tokens.TextOnBrand;
                 _text.text = Loc.Get("ui.banner.offline");
             }
-            else
+            else if (syncing)
+            {
+                _bg.color = Tokens.Info;
+                _text.color = Tokens.TextOnBrand;
+                _text.text = Loc.Get("ui.banner.syncing");
+            }
+            else if (!wasOnline || _bg.color == Tokens.Info)
             {
                 _bg.color = Tokens.SuccessBg;
                 _text.color = Tokens.TextPrimary;
                 _text.text = Loc.Get("ui.banner.online");
                 _hide = StartCoroutine(HideAfter(2f));
             }
+            else gameObject.SetActive(false);
         }
 
         IEnumerator HideAfter(float s)
@@ -210,7 +230,7 @@ namespace Dravio.UI.Screens
         {
             var overlay = Ui.Node("SceneOverlay", layer);
             Ui.Stretch(overlay);
-            var night = Ui.Image(layer, "NightTint", Tokens.Hex("#0B1A2A", 0f));
+            var night = Ui.Image(layer, "NightTint", Tokens.Pal("night", "#0B1A2A", 0f));
             Ui.Stretch(night.rectTransform);
             night.raycastTarget = false;
             night.gameObject.AddComponent<NightTint>();
@@ -239,13 +259,16 @@ namespace Dravio.UI.Screens
             Id = "resource_ledger",
             Title = Loc.Get("ui.ledger.title"),
             AnchorTopRight = true,
+            // UX09 §1.1: một dòng "Ngưỡng bảo vệ xem ở Kho" + Tới Kho; không có sản lượng/giờ hay biểu đồ.
+            PrimaryLabel = Loc.Get("ui.ledger.to_storage"),
+            OnPrimary = () => ctx.Root.Open("island?focus=building:" + Domain.State.BuildingCatalog.Warehouse),
             BuildBody = (body, c) =>
             {
                 foreach (var row in Domain.Presenters.IslandPresenter.Ledger(c.State, Loc.Current, c.Rules))
                 {
                     var r = Ui.Node("Row_" + row.ResourceId, body);
                     Ui.Row(r, Tokens.Space2);
-                    Ui.Size(r, null, 40);
+                    Ui.Size(r, null, 32);
                     UxId.Tag(r.gameObject, row.UxId);
                     var icon = ResourceIcon.Create(r, row.ResourceId, 24);
                     Ui.Size(icon, 24, 24);
@@ -254,6 +277,9 @@ namespace Dravio.UI.Screens
                     var amount = Ui.Text(r, "Amount", row.AmountText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
                     Ui.Size(amount, null, null, 0);
                 }
+                var hint = Ui.Text(body, "ProtectHint", Loc.Get("ui.ledger.protect_hint"), Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
+                UxId.Tag(hint.gameObject, "ledger.protect_hint");
+                Ui.Size(hint, null, 20);
             },
         };
     }
@@ -275,8 +301,17 @@ namespace Dravio.UI.Screens
         {
             var holder = Ui.Node("Icon_" + id, parent);
             holder.sizeDelta = new Vector2(size, size);
+            // Icon từ skin (đã duyệt) thay hình khối tạm.
+            if (Skin.Sprite("icon.res." + id) != null)
+            {
+                var art = Ui.Image(holder, "Art", Color.white);
+                Ui.Stretch(art.rectTransform);
+                Skin.Apply(art, "icon.res." + id);
+                return holder;
+            }
+            if (Skin.ShowSlotNames) SlotLabel.Attach(holder, "icon.res." + id);
             var s = Shapes.TryGetValue(id, out var v) ? v : ("#FFFFFF", 4, 0);
-            var img = Ui.Image(holder, "Shape", Tokens.Hex(s.Item1), s.Item2);
+            var img = Ui.Image(holder, "Shape", Tokens.Pal("res." + id, s.Item1), s.Item2);
             float inner = s.Item3 != 0 ? size * 0.7f : size * 0.85f;
             Ui.Place(img.rectTransform, Ui.Center, Vector2.zero, new Vector2(inner, id == "wood" ? inner * 0.6f : inner));
             img.rectTransform.localRotation = Quaternion.Euler(0, 0, s.Item3);

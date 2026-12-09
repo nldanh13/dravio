@@ -16,23 +16,43 @@ namespace Dravio.UI.Theme
             return c;
         }
 
+        /// <summary>Màu phụ đi qua bảng màu skin (<c>color.&lt;key&gt;</c>, danh sách trong SkinCatalog.PaletteKeys); hex là mặc định của bản tạm.</summary>
+        public static Color Pal(string key, string hex, float alpha = 1f) => Skin.Palette("color." + key, Hex(hex, alpha));
+
+        /// <summary>Màu chip/ô hình tạm chung.</summary>
+        public static Color Placeholder => Pal("placeholder", "#4F7C93");
+
         // 1.1 Nền và chữ
-        public static readonly Color BgPanel = Hex("#1E2A33", 0.92f);
-        public static readonly Color BgPanelOpaque = Hex("#1E2A33");
-        public static readonly Color BgRaised = Hex("#2B3A46");
-        public static readonly Color BgScrim = Hex("#141C22", 0.6f);
-        public static readonly Color TextPrimary = Hex("#F4F1E8");
-        public static readonly Color TextSecondary = Hex("#B8C2C9");
-        public static readonly Color TextTertiary = Hex("#8A96A0");
-        public static readonly Color TextDisabled = Hex("#8A96A0");
-        public static readonly Color TextOnBrand = Hex("#1E2A33");
-        public static readonly Color BrandPrimary = Hex("#F2C94C");
-        public static readonly Color SuccessBg = Hex("#226B44");
-        public static readonly Color SuccessText = Hex("#6FD39A");
-        public static readonly Color DangerBg = Hex("#C2412D");
-        public static readonly Color DangerText = Hex("#FF8A73");
-        public static readonly Color Warning = Hex("#FFD166");
-        public static readonly Color Info = Hex("#5BB8F5");
+        static readonly Color _bgPanel = Hex("#1E2A33", 0.92f);
+        public static Color BgPanel => Skin.Palette("color.bg.panel", _bgPanel);
+        public static Color BgPanelOpaque { get { var c = BgPanel; c.a = 1f; return c; } }
+        static readonly Color _bgRaised = Hex("#2B3A46");
+        public static Color BgRaised => Skin.Palette("color.bg.raised", _bgRaised);
+        static readonly Color _bgScrim = Hex("#141C22", 0.6f);
+        public static Color BgScrim => Skin.Palette("color.bg.scrim", _bgScrim);
+        static readonly Color _textPrimary = Hex("#F4F1E8");
+        public static Color TextPrimary => Skin.Palette("color.text.primary", _textPrimary);
+        static readonly Color _textSecondary = Hex("#B8C2C9");
+        public static Color TextSecondary => Skin.Palette("color.text.secondary", _textSecondary);
+        static readonly Color _textTertiary = Hex("#8A96A0");
+        public static Color TextTertiary => Skin.Palette("color.text.tertiary", _textTertiary);
+        public static Color TextDisabled => TextTertiary;
+        static readonly Color _textOnBrand = Hex("#1E2A33");
+        public static Color TextOnBrand => Skin.Palette("color.text.on_brand", _textOnBrand);
+        static readonly Color _brandPrimary = Hex("#F2C94C");
+        public static Color BrandPrimary => Skin.Palette("color.brand", _brandPrimary);
+        static readonly Color _successBg = Hex("#226B44");
+        public static Color SuccessBg => Skin.Palette("color.success.bg", _successBg);
+        static readonly Color _successText = Hex("#6FD39A");
+        public static Color SuccessText => Skin.Palette("color.success.text", _successText);
+        static readonly Color _dangerBg = Hex("#C2412D");
+        public static Color DangerBg => Skin.Palette("color.danger.bg", _dangerBg);
+        static readonly Color _dangerText = Hex("#FF8A73");
+        public static Color DangerText => Skin.Palette("color.danger.text", _dangerText);
+        static readonly Color _warning = Hex("#FFD166");
+        public static Color Warning => Skin.Palette("color.warning", _warning);
+        static readonly Color _info = Hex("#5BB8F5");
+        public static Color Info => Skin.Palette("color.info", _info);
 
         /// <summary>stroke.panel.night: 1 dp #B8C2C9 alpha 0,45 khi cảnh ở chạng vạng/đêm.</summary>
         public static readonly Color NightStroke = Hex("#B8C2C9", 0.45f);
@@ -40,7 +60,9 @@ namespace Dravio.UI.Theme
         public const float HighContrastStrokeWidth = 2f;
 
         // 1.2 Nguyên tố
-        public static Color Element(string id)
+        public static Color Element(string id) => Skin.Palette("color.element." + id, ElementDefault(id));
+
+        static Color ElementDefault(string id)
         {
             switch (id)
             {
@@ -66,7 +88,9 @@ namespace Dravio.UI.Theme
         public static readonly Color DarkElementOutline = Hex("#B05FA8");
 
         // 1.4 Độ hiếm
-        public static Color Rarity(string rarity)
+        public static Color Rarity(string rarity) => Skin.Palette("color.rarity." + rarity, RarityDefault(rarity));
+
+        static Color RarityDefault(string rarity)
         {
             switch (rarity)
             {
@@ -105,6 +129,8 @@ namespace Dravio.UI.Theme
         public const float MotionPress = 0.08f;
         public const float MotionPanel = 0.2f;
         public const float MotionScreen = 0.25f;
+        public const float MotionNumber = 0.3f; // UX05 §1.7, linear.
+        public const float MotionHarvest = 0.4f; // C-20 visual-only flight; skipped in reduced motion.
         public const float ToastIn = 0.15f, ToastHold = 2.5f, ToastOut = 0.15f;
 
         /// <summary>Khung tham chiếu H01: 768 × 432 dp.</summary>

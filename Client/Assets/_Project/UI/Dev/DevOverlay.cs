@@ -15,8 +15,11 @@ namespace Dravio.UI.Dev
     /// </summary>
     public sealed class DevOverlay : MonoBehaviour
     {
+        /// <summary>PlayerPrefs: 1 = lần mở sau dùng đảo mới (hướng dẫn S08).</summary>
+        public const string FreshIslandKey = "dravio.dev.fresh_island";
+
         GameContext _ctx;
-        UiButton _night, _lang, _scale, _offline, _probe;
+        UiButton _night, _lang, _scale, _offline, _probe, _fresh, _skin, _slots, _boot;
         Coroutine _fade;
 
         public static DevOverlay Create(GameContext ctx)
@@ -36,6 +39,10 @@ namespace Dravio.UI.Dev
             o._scale = o.Add(bar, "dev.text_scale", o.CycleScale);
             o._offline = o.Add(bar, "dev.offline", o.ToggleOffline);
             o._probe = o.Add(bar, "dev.overflow", () => o.StartCoroutine(o.ProbeBothLanguages()));
+            o._fresh = o.Add(bar, "dev.fresh", o.ToggleFresh);
+            o._skin = o.Add(bar, "dev.skin", o.CycleSkin);
+            o._slots = o.Add(bar, "dev.slots", o.ToggleSlots);
+            o._boot = o.Add(bar, "dev.boot", () => ctx.Root.Open("boot"));
             o.Relabel();
             Loc.Changed += _ => o.Relabel();
 
@@ -71,7 +78,42 @@ namespace Dravio.UI.Dev
             _offline.SetLabel(Loc.Get("ui.dev.offline"));
             _offline.SetSelected(!_ctx.State.Online);
             _probe.SetLabel(Loc.Get("ui.dev.overflow"));
-            foreach (var b in new[] { _night, _lang, _scale, _offline, _probe }) Ui.FitWidth(b, 72);
+            _fresh.SetLabel(Loc.Get("ui.dev.fresh"));
+            _fresh.SetSelected(PlayerPrefs.GetInt(FreshIslandKey, 0) == 1);
+            _skin.SetLabel(Loc.Format("ui.dev.skin", ("id", Skin.Id)));
+            _slots.SetLabel(Loc.Get("ui.dev.slots"));
+            _slots.SetSelected(Skin.ShowSlotNames);
+            _boot.SetLabel(Loc.Get("ui.dev.boot"));
+            foreach (var b in new[] { _night, _lang, _scale, _offline, _probe, _fresh, _skin, _slots, _boot }) Ui.FitWidth(b, 72);
+        }
+
+        /// <summary>Đổi sang skin kế trong Resources/Skins/index.txt rồi dựng lại giao diện; báo số ảnh bị từ chối.</summary>
+        void CycleSkin()
+        {
+            var list = Skin.Available();
+            int i = list.IndexOf(Skin.Id);
+            Skin.Load(list[(i + 1) % list.Count]);
+            _ctx.Root.RebuildAll();
+            Relabel();
+            string msg = Loc.Format("ui.dev.skin_loaded", ("id", Skin.Id), ("n", Skin.Rejected.Count.ToString()));
+            _ctx.Root.Toast(msg, Skin.Rejected.Count > 0 ? ToastKind.Error : ToastKind.Info);
+        }
+
+        /// <summary>Hiện/ẩn mã slot trên mọi chỗ thay được art (cho người làm art).</summary>
+        void ToggleSlots()
+        {
+            Skin.ShowSlotNames = !Skin.ShowSlotNames;
+            _ctx.Root.RebuildAll();
+            Relabel();
+        }
+
+        void ToggleFresh()
+        {
+            bool on = PlayerPrefs.GetInt(FreshIslandKey, 0) != 1;
+            PlayerPrefs.SetInt(FreshIslandKey, on ? 1 : 0);
+            PlayerPrefs.Save();
+            _fresh.SetSelected(on);
+            _ctx.Root.Toast(Loc.Get(on ? "ui.dev.fresh_on" : "ui.dev.fresh_off"), ToastKind.Info);
         }
 
         void ToggleNight()

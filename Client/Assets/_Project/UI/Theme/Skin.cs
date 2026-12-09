@@ -1,0 +1,162 @@
+using System.Collections.Generic;
+using Dravio.Core.Skin;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Dravio.UI.Theme
+{
+    /// <summary>
+    /// Lớp skin: màn và bộ dựng UI chỉ hỏi slot (<c>button.primary</c>, <c>icon.res.gold</c>…), không biết ảnh nào.
+    /// Skin <c>placeholder</c> = hình tạm vẽ bằng code. Skin khác đọc <c>Resources/Skins/&lt;id&gt;/skin.txt</c> + PNG theo tên slot;
+    /// chỉ ảnh đã duyệt (dòng <c>approve</c> khớp kích thước) mới được dùng, còn lại rơi về hình tạm và ghi vào <see cref="Rejected"/>.
+    /// Đổi skin: <see cref="Load"/> rồi UiRoot.RebuildAll. Danh mục slot: Core/Skin/SkinCatalog, tài liệu Client/SKINS.md.
+    /// </summary>
+    public static class Skin
+    {
+        public const string PrefKey = "dravio.skin";
+
+        public static string Id { get; private set; } = SkinCatalog.Placeholder;
+        public static SkinManifest Manifest { get; private set; } = new SkinManifest();
+        /// <summary>Hiện mã slot lên mọi chỗ thay được art (cho người làm art); áp khi dựng lại UI.</summary>
+        public static bool ShowSlotNames;
+        /// <summary>Ảnh có trong skin nhưng bị từ chối: "slot: lý do".</summary>
+        public static readonly List<string> Rejected = new List<string>();
+
+        static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
+        static readonly Dictionary<string, Color> Colors = new Dictionary<string, Color>();
+
+        public static bool IsPlaceholder => Id == SkinCatalog.Placeholder;
+
+        /// <summary>placeholder + các id trong Resources/Skins/index.txt.</summary>
+        public static List<string> Available()
+        {
+            var list = new List<string> { SkinCatalog.Placeholder };
+            var index = Resources.Load<TextAsset>("Skins/index");
+            if (index == null) return list;
+            foreach (var raw in index.text.Split('\n'))
+            {
+                string id = raw.Trim();
+                if (id.Length > 0 && id[0] != '#' && !list.Contains(id)) list.Add(id);
+            }
+            return list;
+        }
+
+        /// <summary>Gọi một lần lúc khởi động, trước khi dựng UI.</summary>
+        public static void Init() => Load(PlayerPrefs.GetString(PrefKey, SkinCatalog.Placeholder), save: false);
+
+        public static void Load(string id, bool save = true)
+        {
+            Sprites.Clear();
+            Colors.Clear();
+            Rejected.Clear();
+            Id = string.IsNullOrEmpty(id) ? SkinCatalog.Placeholder : id;
+            Manifest = new SkinManifest();
+            if (!IsPlaceholder)
+            {
+                var text = Resources.Load<TextAsset>("Skins/" + Id + "/skin");
+                if (text == null)
+                {
+                    Debug.LogWarning("[Skin] Không có Skins/" + Id + "/skin.txt, dùng hình tạm.");
+                    Id = SkinCatalog.Placeholder;
+                }
+                else
+                {
+                    Manifest = SkinManifest.Parse(text.text);
+                    foreach (var e in Manifest.Errors) Debug.LogWarning("[Skin " + Id + "] skin.txt dòng " + e);
+                }
+            }
+            if (save)
+            {
+                PlayerPrefs.SetString(PrefKey, Id);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>Ảnh đã duyệt của slot, hoặc null (dùng hình tạm).</summary>
+        public static Sprite Sprite(string slot)
+        {
+            if (IsPlaceholder || slot == null) return null;
+            if (Sprites.TryGetValue(slot, out var cached)) return cached;
+            var sp = Resources.Load<Sprite>("Skins/" + Id + "/" + slot);
+            if (sp != null)
+            {
+                string why = Manifest.Review(slot, (int)sp.rect.width, (int)sp.rect.height);
+                if (why != null)
+                {
+                    Rejected.Add(slot + ": " + why);
+                    Debug.LogWarning("[Skin " + Id + "] Bỏ " + slot + " (" + why + "), dùng hình tạm.");
+                    sp = null;
+                }
+            }
+            Sprites[slot] = sp;
+            return sp;
+        }
+
+        /// <summary>Màu trong bảng màu của skin (<c>color.*</c>, <c>tint.*</c>), hoặc mặc định của bản tạm.</summary>
+        public static Color Palette(string key, Color fallback)
+        {
+            if (IsPlaceholder) return fallback;
+            if (Colors.TryGetValue(key, out var c)) return c;
+            c = Manifest.Palette.TryGetValue(key, out var hex) && ColorUtility.TryParseHtmlString(hex, out var parsed) ? parsed : fallback;
+            Colors[key] = c;
+            return c;
+        }
+
+        /// <summary>
+        /// Gắn ảnh của slot vào Image nếu skin có (9-slice khi có border, giữ tỉ lệ với icon/chân dung), tô theo
+        /// <c>tint.&lt;slot&gt;</c>. Trả false khi dùng hình tạm (người gọi giữ hình vẽ bằng code).
+        /// </summary>
+        public static bool Apply(Image img, string slot)
+        {
+            if (img == null) return false;
+            if (ShowSlotNames) SlotLabel.Attach(img.rectTransform, slot);
+            var sp = Sprite(slot);
+            if (sp == null) return false;
+            img.sprite = sp;
+            bool sliced = sp.border != Vector4.zero;
+            img.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
+            var kind = SkinCatalog.Get(slot)?.Kind;
+            img.preserveAspect = !sliced && kind != SlotKind.Background;
+            img.color = Palette("tint." + slot, Color.white);
+            return true;
+        }
+    }
+
+    /// <summary>Nhãn mã slot (chế độ "Slot" của thanh Dev): chữ nhỏ vàng trên nền đen, không chặn chạm, không chiếm layout.</summary>
+    public sealed class SlotLabel : MonoBehaviour
+    {
+        public string Slot;
+
+        public static void Attach(RectTransform target, string slot)
+        {
+            if (target.Find("SkinSlot") != null) return;
+            var go = new GameObject("SkinSlot", typeof(RectTransform));
+            go.layer = 5;
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(target, false);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
+            rt.anchoredPosition = Vector2.zero;
+            go.AddComponent<LayoutElement>().ignoreLayout = true;
+            go.AddComponent<SlotLabel>().Slot = slot;
+            var bg = go.AddComponent<Image>();
+            bg.color = new Color(0, 0, 0, 0.75f);
+            bg.raycastTarget = false;
+            var tgo = new GameObject("Text", typeof(RectTransform));
+            tgo.layer = 5;
+            var trt = (RectTransform)tgo.transform;
+            trt.SetParent(rt, false);
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(2, 0);
+            trt.offsetMax = new Vector2(-2, 0);
+            var t = tgo.AddComponent<Text>();
+            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.fontSize = 9;
+            t.color = new Color(1f, 0.87f, 0.3f);
+            t.text = slot;
+            t.raycastTarget = false;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            rt.sizeDelta = new Vector2(t.preferredWidth + 4, 12);
+        }
+    }
+}

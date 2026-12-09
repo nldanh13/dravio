@@ -200,14 +200,95 @@ for frame, value, ease in track["keys"]:
 | `leg_hl_upper` | rot | X | 0: −25 · 18: 25 · 36: −25 |
 | `leg_hr_upper` | rot | X | 0: 25 · 18: −25 · 36: 25 |
 
-**Cách hiện trên bản đồ (P2):** đoàn hiện bằng mô hình LOD2 của rồng dẫn đầu, scale bản đồ 0,25. Hình thái di chuyển theo D15.11: có cánh (QWG, FBP) dùng `fly_*`; Hải long, Xà long trên nước dùng `swim_loop`; còn lại dùng `walk`, vượt biển bằng thuyền NPC (rồng phát `idle` trên thuyền).
+### `glide_takeoff`, `glide_loop`, `glide_land` — Lượn bay cho rồng không cánh (D15.11, người dùng duyệt 2026-12-09)
+
+Mọi rồng bay trên bản đồ ([D15-Sea-Travel](../01-Gameplay/D15-Sea-Travel.md)). 20 loài không cánh (họ QWL, HQD, SRP, AQD) bay theo kiểu **rồng phương Đông**: không vỗ cánh, thân uốn sóng chạy từ ngực ra đuôi, chân thu sát bụng, đầu giữ thẳng. Rig tham chiếu SRP (thân dài nhất); họ khác theo ánh xạ §1. Ba clip dưới đây thay `fly_*` cho các họ này; QWG, FBP giữ `fly_*`.
+
+Hiệu ứng đi kèm (đề xuất, chưa có trong `vfx_specs`): vệt mây mỏng dưới thân cho QWL, HQD, SRP; vệt gợn nước sáng cho AQD. Chỉ là hình, không đổi tốc độ. Chưa nhập vào `animation_specs` và `animation_keyframes`; nhập cùng đợt art P2. **Chưa có ba clip này thì chưa mở bản đồ P2.**
+
+#### `glide_takeoff` — Bốc lên
+| Thuộc tính | Giá trị |
+|---|---|
+| Giai đoạn | P2 |
+| Lặp / cộng | Một lần |
+| Độ dài (họ tham chiếu) | 30 khung = 1 s |
+| Họ áp dụng | QWL, HQD, SRP, AQD (rig tham chiếu SRP) |
+| Bỏ thêm | SRP: `leg_*` (theo §1) |
+| Marker | `ev_lift` khung 18 (bật vệt mây/gợn nước) |
+| Kích hoạt | Sau `depart` trên bản đồ; code nâng `root` theo cùng đường cong cất cánh của `fly_takeoff` |
+
+| Xương | Kênh | Trục | Keyframe |
+|---|---|---|---|
+| `pelvis` | pos | Y | 0: 0 · 9: −0,06 (in) · 18: 0,15 (out) · 30: 0,1 |
+| `chest` | rot | X | 0: 0 · 9: −8 (in) · 18: 12 (out) · 30: 8 |
+| `neck_01` | rot | X | 0: 0 · 18: −10 (out) · 30: −6 |
+| `tail_01` | rot | X | 0: 0 · 18: −15 (out) · 30: −5 |
+| `tail_02` | rot | X | 0: 0 · 21: −12 (out) · 30: −4 |
+| `leg_fl_upper` | rot | X | 0: 0 · 12: 0 · 24: −50 (out) · 30: −50 |
+| `leg_fr_upper` | rot | X | 0: 0 · 12: 0 · 24: −50 (out) · 30: −50 |
+| `leg_hl_upper` | rot | X | 0: 0 · 12: 0 · 24: 50 (out) · 30: 50 |
+| `leg_hr_upper` | rot | X | 0: 0 · 12: 0 · 24: 50 (out) · 30: 50 |
+
+#### `glide_loop` — Lượn
+| Thuộc tính | Giá trị |
+|---|---|
+| Giai đoạn | P2 |
+| Lặp / cộng | Lặp |
+| Độ dài (họ tham chiếu) | 48 khung = 1,6 s |
+| Họ áp dụng | QWL, HQD, SRP, AQD (rig tham chiếu SRP) |
+| Bỏ thêm | SRP: `leg_*` |
+| Marker | — |
+| Kích hoạt | Đang bay trên bản đồ |
+
+Sóng thân lệch pha một phần tư chu kỳ (12 khung) mỗi đốt, biên độ tăng dần về đuôi; cổ lắc ngược chiều ngực để đầu gần như đứng yên.
+
+| Xương | Kênh | Trục | Keyframe |
+|---|---|---|---|
+| `pelvis` | pos | Y | 0: 0 · 24: 0,06 · 48: 0 |
+| `chest` | rot | Z | 0: 6 · 24: −6 · 48: 6 |
+| `spine_02` | rot | Z | 0: 0 · 12: −8 · 36: 8 · 48: 0 |
+| `spine_01` | rot | Z | 0: −8 · 24: 8 · 48: −8 |
+| `tail_01` | rot | Z | 0: 0 · 12: 12 · 36: −12 · 48: 0 |
+| `tail_02` | rot | Z | 0: 14 · 24: −14 · 48: 14 |
+| `tail_03` | rot | Z | 0: 0 · 12: −16 · 36: 16 · 48: 0 |
+| `tail_04` | rot | Z | 0: −18 · 24: 18 · 48: −18 |
+| `neck_01` | rot | Z | 0: −4 · 24: 4 · 48: −4 |
+| `head` | rot | X | 0: −5 (const) · 48: −5 (const) |
+| `leg_fl_upper` | rot | X | 0: −50 (const) · 48: −50 (const) |
+| `leg_fr_upper` | rot | X | 0: −50 (const) · 48: −50 (const) |
+| `leg_hl_upper` | rot | X | 0: 50 (const) · 48: 50 (const) |
+| `leg_hr_upper` | rot | X | 0: 50 (const) · 48: 50 (const) |
+
+Hệ số §1 vẫn áp: HQD lượn chậm và nhỏ (×1,25 nhịp, ×0,7 biên độ), SRP uốn lớn nhất (×1,2), AQD mềm (vây thu theo ánh xạ AQD).
+
+#### `glide_land` — Hạ xuống
+| Thuộc tính | Giá trị |
+|---|---|
+| Giai đoạn | P2 |
+| Lặp / cộng | Một lần |
+| Độ dài (họ tham chiếu) | 24 khung = 0,8 s |
+| Họ áp dụng | QWL, HQD, SRP, AQD (rig tham chiếu SRP) |
+| Bỏ thêm | SRP: `leg_*` |
+| Marker | `ev_touchdown` khung 16 (tắt vệt mây/gợn nước) |
+| Kích hoạt | Tới đảo đích hoặc về bến; code hạ `root` như `fly_land` |
+
+| Xương | Kênh | Trục | Keyframe |
+|---|---|---|---|
+| `pelvis` | pos | Y | 0: 0,1 · 16: −0,05 (in) · 24: 0 |
+| `chest` | rot | X | 0: 8 · 16: −6 (in) · 24: 0 |
+| `tail_01` | rot | X | 0: −5 · 16: 8 (in) · 24: 0 |
+| `leg_fl_upper` | rot | X | 0: −50 · 14: 0 (in) · 24: 0 |
+| `leg_fr_upper` | rot | X | 0: −50 · 14: 0 (in) · 24: 0 |
+| `leg_hl_upper` | rot | X | 0: 50 · 14: 0 (in) · 24: 0 |
+| `leg_hr_upper` | rot | X | 0: 50 · 14: 0 (in) · 24: 0 |
+
+**Cách hiện trên bản đồ (P2):** đoàn hiện bằng mô hình LOD2 của rồng dẫn đầu, scale bản đồ 0,25. Theo D15.11 (người dùng 2026-12-09) mọi rồng bay trên bản đồ: có cánh (QWG, FBP) dùng `fly_*`; rig không cánh (QWL, HQD, SRP, AQD) dùng `glide_*` ở trên. `swim_loop` không còn dùng trên bản đồ.
 
 | Thông số chuyển động gốc | Giá trị |
 |---|---|
 | Độ cao bay trên bản đồ | 1,5 m × scale bản đồ; cất cánh lên tới độ cao này trong 1,0 s (`out`), hạ cánh 0,7 s (`in`) |
-| Tốc độ phát `fly_loop` | 1,0× khi bay thẳng; 1,3× khi đoàn tăng tốc (tech) |
+| Tốc độ phát `fly_loop`, `glide_loop` | 1,0× khi bay thẳng; 1,3× khi đoàn tăng tốc (tech) |
 | Nghiêng khi rẽ | `root` nghiêng Y = −góc rẽ × 0,5, tối đa 25°, đổi trong 0,3 s |
-| `walk`/`swim_loop` trên bản đồ | Tốc độ phát = vận tốc đoàn / (bước chuẩn × scale bản đồ), kẹp 0,8–1,25× |
 
 
 ## 3. Phòng thủ
@@ -499,7 +580,7 @@ Trang bị không hiện trên mô hình (D05.38) nên đổi trang bị chỉ c
 ## 9. Ghi vào state machine (AN03)
 | Clip | Layer | Ưu tiên so với AN03 §1.2 | Ngắt được bởi |
 |---|---|---|---|
-| `depart`, `return`, `fly_*`, `swim_loop`, `scout_look` | Trạng thái | Ngoài đảo / trên bản đồ, không xung đột | Không |
+| `depart`, `return`, `fly_*`, `glide_*`, `swim_loop`, `scout_look` | Trạng thái | Ngoài đảo / trên bản đồ, không xung đột | Không |
 | `guard` | Trạng thái | Thay `Idle` cho rồng có nhiệm vụ phòng thủ | Mọi trạng thái ưu tiên cao hơn |
 | `alert`, `levelup`, `farewell` | Trạng thái, một lần | Chen vào, rồi về trạng thái trước | `Feeding`, kéo rồng |
 | `nod`, `tap_react` | Layer cộng (cùng layer với `hit`) | Không đổi trạng thái | — |
@@ -510,4 +591,4 @@ Trang bị không hiện trên mô hình (D05.38) nên đổi trang bị chỉ c
 Clip mới thêm vào `AC_<RIG>` của từng họ áp dụng; không thêm vào rig quái.
 
 ## 10. Ngân sách
-20 clip mới × 6 họ, trừ clip chỉ dành cho một số họ ≈ 100 clip, độ dài trung bình 1,6 s. Ước 2,5–3 MB sau nén, tổng animation vẫn dưới mục tiêu 8 MB (AN05 §4). Clip P2–P3 (bản đồ, phòng thủ) đóng gói riêng, tải khi mở tính năng.
+20 clip mới × 6 họ, trừ clip chỉ dành cho một số họ ≈ 100 clip, cộng 3 clip `glide_*` × 4 họ = 12 clip (2026-12-09), độ dài trung bình 1,6 s. Ước 2,5–3 MB sau nén, tổng animation vẫn dưới mục tiêu 8 MB (AN05 §4). Clip P2–P3 (bản đồ, phòng thủ) đóng gói riêng, tải khi mở tính năng.

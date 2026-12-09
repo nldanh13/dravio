@@ -47,6 +47,7 @@ namespace Dravio.App
                 new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
             SettingsStore.ApplyStartup(); // cài đặt cục bộ (S55) trước khi dựng UI
+            Dravio.UI.Theme.Skin.Init(); // skin đã chọn (hình tạm nếu chưa có art duyệt)
 
             var services = new GameObject("Services");
             Object.DontDestroyOnLoad(services);
@@ -54,7 +55,9 @@ namespace Dravio.App
 
             long serverNow = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds(); // giả: chưa có session.bootstrap
             var clock = new ServerSyncedClock(() => Time.realtimeSinceStartupAsDouble, serverNow);
-            var state = FakeIsland.Create(serverNow);
+            // Dev: nút "Đảo mới" trên thanh dev bật cờ này để lần mở sau chạy hướng dẫn S08 trên đảo trống.
+            bool fresh = Debug.isDebugBuild && PlayerPrefs.GetInt(DevOverlay.FreshIslandKey, 0) == 1;
+            var state = fresh ? FakeIsland.CreateNew(serverNow) : FakeIsland.Create(serverNow);
             var rules = P1Rules.Default;
 
             var ctx = new GameContext
@@ -65,13 +68,23 @@ namespace Dravio.App
                 Uid = "fake-uid",
             };
             ctx.Bus = services.AddComponent<CommandBus>();
-            ctx.Bus.Init(ctx, new FakeServer(state, rules, () => clock.NowSeconds));
+            // Trận trả pending một lần (giả lease worker, BATTLE_TX_V1) để thấy trạng thái "đang xử lý trận".
+            ctx.Bus.Init(ctx, new FakeServer(state, rules, () => clock.NowSeconds) { BattlePendingPolls = 1 });
             ctx.Portraits = services.AddComponent<PortraitService>();
             ctx.Portraits.Init(new PngCodec(), Path.Combine(Application.persistentDataPath, "portraits"));
 
             var root = UiRoot.Create(ctx);
             Object.DontDestroyOnLoad(root.gameObject);
+            // H06 §1 bước 6: chưa có tên thủ lĩnh → leader_create; còn lại → đảo (+ welcome_back).
+            // Đang hướng dẫn thì lớp phủ S08 dẫn đường (kể cả mở leader_create ở bước 2).
+            // S01: màn khởi động che đảo đang dựng, xong mới tới leader_create / welcome_back.
             DevOverlay.Create(ctx);
+            root.ShowBoot(() =>
+            {
+                if (!ctx.State.Account.TutorialDone) { }
+                else if (string.IsNullOrEmpty(ctx.State.Account.LeaderName)) root.Open("leader_create");
+                else root.CheckWelcomeBack();
+            });
         }
     }
 

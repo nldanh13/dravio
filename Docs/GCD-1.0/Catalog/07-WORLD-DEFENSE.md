@@ -35,32 +35,32 @@ P2/P3 tắt. Tọa độ mẫu game, không phải vị trí người chơi th�
 
 | ID | Từ | Đến | Khoảng cách (ô) | Địa hình | Phương tiện |
 | --- | --- | --- | --- | --- | --- |
-| RTE_001 | POI_019 | POI_001 | 2 | sea | fly, swim, npc_transport |
-| RTE_002 | POI_019 | POI_002 | 4.472 | sea | fly, swim, npc_transport |
-| RTE_003 | POI_019 | POI_003 | 4.472 | sea | fly, swim, npc_transport |
-| RTE_004 | POI_019 | POI_004 | 6 | sea | fly, swim, npc_transport |
-| RTE_005 | POI_004 | POI_020 | 1 | sea | fly, swim, npc_transport |
-| RTE_006 | POI_020 | POI_005 | 2.236 | sea | fly, swim, npc_transport |
-| RTE_007 | POI_020 | POI_006 | 2.236 | sea | fly, swim, npc_transport |
-| RTE_008 | POI_005 | POI_007 | 3 | land | walk, fly, npc_transport |
-| RTE_009 | POI_006 | POI_008 | 3 | land | walk, fly, npc_transport |
-| RTE_010 | POI_007 | POI_009 | 3.162 | land | walk, fly, npc_transport |
-| RTE_011 | POI_008 | POI_010 | 3.162 | land | walk, fly, npc_transport |
-| RTE_012 | POI_009 | POI_021 | 1.414 | sea | fly, swim, npc_transport |
-| RTE_013 | POI_010 | POI_021 | 3.162 | sea | fly, swim, npc_transport |
-| RTE_014 | POI_021 | POI_011 | 2.828 | sea | fly, swim, npc_transport |
-| RTE_015 | POI_021 | POI_012 | 2.828 | sea | fly, swim, npc_transport |
-| RTE_016 | POI_011 | POI_013 | 3 | land | walk, fly, npc_transport |
-| RTE_017 | POI_012 | POI_014 | 3 | land | walk, fly, npc_transport |
-| RTE_018 | POI_013 | POI_023 | 2.236 | land | walk, fly, npc_transport |
-| RTE_019 | POI_014 | POI_023 | 2.236 | land | walk, fly, npc_transport |
-| RTE_020 | POI_023 | POI_022 | 4 | sea | fly, swim, npc_transport |
-| RTE_021 | POI_022 | POI_015 | 1.414 | sea | fly, swim, npc_transport |
-| RTE_022 | POI_022 | POI_016 | 3.162 | sea | fly, swim, npc_transport |
-| RTE_023 | POI_015 | POI_017 | 3.162 | land | walk, fly, npc_transport |
-| RTE_024 | POI_016 | POI_018 | 3.162 | land | walk, fly, npc_transport |
-| RTE_025 | POI_017 | POI_024 | 2.828 | sea | fly, swim, npc_transport |
-| RTE_026 | POI_018 | POI_024 | 2.828 | sea | fly, swim, npc_transport |
+| RTE_001 | POI_019 | POI_001 | 2 | sea | fly |
+| RTE_002 | POI_019 | POI_002 | 4.472 | sea | fly |
+| RTE_003 | POI_019 | POI_003 | 4.472 | sea | fly |
+| RTE_004 | POI_019 | POI_004 | 6 | sea | fly |
+| RTE_005 | POI_004 | POI_020 | 1 | sea | fly |
+| RTE_006 | POI_020 | POI_005 | 2.236 | sea | fly |
+| RTE_007 | POI_020 | POI_006 | 2.236 | sea | fly |
+| RTE_008 | POI_005 | POI_007 | 3 | land | fly |
+| RTE_009 | POI_006 | POI_008 | 3 | land | fly |
+| RTE_010 | POI_007 | POI_009 | 3.162 | land | fly |
+| RTE_011 | POI_008 | POI_010 | 3.162 | land | fly |
+| RTE_012 | POI_009 | POI_021 | 1.414 | sea | fly |
+| RTE_013 | POI_010 | POI_021 | 3.162 | sea | fly |
+| RTE_014 | POI_021 | POI_011 | 2.828 | sea | fly |
+| RTE_015 | POI_021 | POI_012 | 2.828 | sea | fly |
+| RTE_016 | POI_011 | POI_013 | 3 | land | fly |
+| RTE_017 | POI_012 | POI_014 | 3 | land | fly |
+| RTE_018 | POI_013 | POI_023 | 2.236 | land | fly |
+| RTE_019 | POI_014 | POI_023 | 2.236 | land | fly |
+| RTE_020 | POI_023 | POI_022 | 4 | sea | fly |
+| RTE_021 | POI_022 | POI_015 | 1.414 | sea | fly |
+| RTE_022 | POI_022 | POI_016 | 3.162 | sea | fly |
+| RTE_023 | POI_015 | POI_017 | 3.162 | land | fly |
+| RTE_024 | POI_016 | POI_018 | 3.162 | land | fly |
+| RTE_025 | POI_017 | POI_024 | 2.828 | sea | fly |
+| RTE_026 | POI_018 | POI_024 | 2.828 | sea | fly |
 
 ## 75 cấp tháp
 

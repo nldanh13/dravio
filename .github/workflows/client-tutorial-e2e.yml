@@ -1,0 +1,36 @@
+name: Client tutorial E2E (local)
+on:
+  pull_request:
+    paths:
+      - 'Client/Assets/_Project/Core/Network/**'
+      - 'Client/Integration/**'
+      - '.github/workflows/client-tutorial-e2e.yml'
+      - 'GameData/contracts/vertical-slice-v1/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cross-language:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 0248e89c962e054d8454487ab996561ae792c191
+          path: pinned-backend
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v3.2.0
+        with:
+          version: 2.122.1
+      - run: dotnet build Client/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: bash -n Client/Integration/TutorialE2E/run-pinned-backend.sh
+      - run: node --check Client/Integration/TutorialE2E/orchestrate.mjs
+      - run: bash Client/Integration/TutorialE2E/run-pinned-backend.sh pinned-backend

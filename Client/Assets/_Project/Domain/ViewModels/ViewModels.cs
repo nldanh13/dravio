@@ -72,6 +72,8 @@ namespace Dravio.Domain.ViewModels
         public readonly List<JobSlotVM> Builders = new List<JobSlotVM>();
         public readonly List<HudButtonVM> Main = new List<HudButtonVM>();
         public bool Online;
+        /// <summary>Bước tân thủ 1–10 (UX01 §5): chỉ HUD vàng, thức ăn; ẩn avatar, thanh thợ, mọi nút.</summary>
+        public bool TutorialMode;
     }
 
     public sealed class TodoRowVM
@@ -103,6 +105,8 @@ namespace Dravio.Domain.ViewModels
         public DragonBadge Badge;
         public string BadgeText;
         public string TaskText;
+        /// <summary>Chip "Bảo tồn" trên thẻ rồng ở Khu bảo tồn (S30 §9); null với rồng hoạt động.</summary>
+        public string PreservedText;
     }
 
     public sealed class BioRowVM
@@ -135,6 +139,12 @@ namespace Dravio.Domain.ViewModels
         public List<StatVM> Combat;
         public string TaskText;
         public ActionVM Feed;
+        /// <summary>Hồ sơ chỉ đọc của rồng bảo tồn: không cho ăn, không tab chỉnh sửa (ROSTER_V1 §2).</summary>
+        public bool Preserved;
+        public string PreservedNoteText;
+        /// <summary>dragon.roster_move: Chuyển vào Khu bảo tồn / Đưa ra đảo. NeedsSwap = đàn đầy, mở bảng chọn rồng đổi chỗ.</summary>
+        public ActionVM RosterMove;
+        public bool NeedsSwap;
     }
 
     public sealed class DragonListVM
@@ -143,9 +153,45 @@ namespace Dravio.Domain.ViewModels
         public readonly List<DragonCardVM> Cards = new List<DragonCardVM>();
         public ActionVM FeedAll;
         public string EmptyText;
+        /// <summary>Tab S30: all · active · preserved (Yêu thích chưa có dữ liệu P1).</summary>
+        public string Filter;
+        public readonly List<(string Id, string Label)> Tabs = new List<(string, string)>();
+    }
+
+    /// <summary>S54 progress (D20.41, H05 §6): mốc Nhà chính kế, điều kiện khách quan ✓/✕, mở khóa ở cấp kế.</summary>
+    public sealed class ProgressVM
+    {
+        public string TitleText;
+        public string CurrentText, NextText;
+        /// <summary>Null khi đã tối đa.</summary>
+        public string MaxText;
+        public readonly List<CostLineVM> Cost = new List<CostLineVM>();
+        /// <summary>Điều kiện khác: (đạt, chữ).</summary>
+        public readonly List<(bool Met, string Text)> Conditions = new List<(bool, string)>();
+        public string TimeText;
+        public string JobText;
+        public string UnlocksHeadText;
+        public readonly List<(string Kind, string Text)> Unlocks = new List<(string, string)>();
+        public string NoteText;
+        public ActionVM GoHq;
+    }
+
+    /// <summary>Bảng chọn rồng hoạt động để đổi chỗ khi đàn đầy (atomic swap, ROSTER_V1 §2).</summary>
+    public sealed class RosterSwapVM
+    {
+        public string TitleText, BodyText;
+        public readonly List<(DragonCardVM Card, ActionVM Pick)> Options = new List<(DragonCardVM, ActionVM)>();
     }
 
     /// <summary>Một dòng giá (H02 §5 CostLineVM): cần / có / sau; thiếu thì đỏ + ✕ (C-16).</summary>
+    /// <summary>S61 confirm_irreversible: như confirm_cost + cảnh báo "Không thể hoàn tác" + nút nguy hiểm.</summary>
+    public sealed class CancelConfirmVM
+    {
+        public string TitleText, BodyText, WarningText;
+        public readonly List<CostLineVM> Refund = new List<CostLineVM>();
+        public ActionVM Confirm;
+    }
+
     public sealed class CostLineVM
     {
         public string ResourceId;
@@ -155,6 +201,16 @@ namespace Dravio.Domain.ViewModels
         public string NeedText;
         public string HaveText;
         public bool IsShort;
+    }
+
+    public sealed class StorageRowVM
+    {
+        public string ResourceId;
+        public string NameText;
+        public string BalanceText;
+        public string ProtectedText;
+        /// <summary>Số dư đang nằm trọn trong ngưỡng.</summary>
+        public bool Safe;
     }
 
     public sealed class CompareRowVM
@@ -199,11 +255,22 @@ namespace Dravio.Domain.ViewModels
         public string BufferText;
         /// <summary>Việc nâng đang chạy trên công trình, null nếu không có.</summary>
         public JobSlotVM Job;
+        /// <summary>"Hủy" trong menu ⋯ của việc đang chạy (mở confirm_irreversible); null khi không hủy được.</summary>
+        public ActionVM Cancel;
         /// <summary>"Thu hoạch {n}", null khi đệm &lt; 1 (ẩn nút).</summary>
         public ActionVM Collect;
         /// <summary>Nút "Chế tạo" ở công trình là trạm chế tạo (S28 §1); null khi không phải trạm.</summary>
         public ActionVM Craft;
         public ActionVM Primary;
+        /// <summary>Kho cơ bản: bảng Số dư · Ngưỡng bảo vệ (UX09 §1.2); rỗng với công trình khác.</summary>
+        public readonly List<StorageRowVM> Storage = new List<StorageRowVM>();
+        /// <summary>"Ngưỡng = {gốc} gốc + {kho} từ kho".</summary>
+        public string StorageBreakdownText;
+        public string StorageNoteText;
+        /// <summary>Dòng tình trạng theo loại (S23 §4), ví dụ Tổ rồng: "Đàn hoạt động 7/10", "Kho trứng 4/8".</summary>
+        public readonly List<string> InfoLines = new List<string>();
+        /// <summary>Tổ rồng: nút "Ấp trứng" → hatch; null với công trình khác.</summary>
+        public ActionVM Hatch;
 
         // Nâng cấp
         public bool MaxLevel;

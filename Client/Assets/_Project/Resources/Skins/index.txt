@@ -1,0 +1,2 @@
+# Skin hiện trong nút "Skin" của thanh Dev (ngoài placeholder). Một id mỗi dòng = tên thư mục trong Resources/Skins.
+sample_warm

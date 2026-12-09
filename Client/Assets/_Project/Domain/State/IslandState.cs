@@ -20,12 +20,16 @@ namespace Dravio.Domain.State
     public sealed class AccountState
     {
         public string LeaderName;
+        /// <summary>Mẫu thủ lĩnh (leader.create template: m | f).</summary>
+        public string LeaderModel;
         public int LeaderLevel;
         public long LeaderExp;
         /// <summary>XP cần cho cấp kế; null khi đã tối đa.</summary>
         public long? LeaderNextXp;
         public int HqLevel;
         public bool TutorialDone;
+        /// <summary>Cờ hướng dẫn máy chủ ghi trong biên nhận (tutorial_flags): region_ok, intro_seen, leader_created…</summary>
+        public readonly HashSet<string> TutorialFlags = new HashSet<string>(StringComparer.Ordinal);
         public int BuildersOwned;
         /// <summary>Mã người chơi (accounts.uid).</summary>
         public string Uid;
@@ -38,6 +42,8 @@ namespace Dravio.Domain.State
         public string LinkedProvider, LinkedEmail;
         /// <summary>region_profile (chỉ đọc; đổi qua hỗ trợ).</summary>
         public string Region = "vn";
+        /// <summary>Rồng đại diện (game.dragons.is_representative, H02 §3): luôn ở đàn hoạt động; null = chưa chọn.</summary>
+        public string RepresentativeDragonId;
     }
 
     public sealed class JobState
@@ -56,6 +62,8 @@ namespace Dravio.Domain.State
         public string[] ParentIds;
         public long StartAt;
         public long EndAt;
+        /// <summary>Giá đã trừ khi bắt đầu xây/nâng (để hoàn khi hủy); null với dữ liệu cũ thì tính theo catalog.</summary>
+        public (string res, long amount)[] Cost;
     }
 
     /// <summary>Một trứng trong kho (egg_instance_fields; genome chỉ ở máy chủ).</summary>
@@ -158,6 +166,8 @@ namespace Dravio.Domain.State
         public readonly List<ElementStat> ElementStats = new List<ElementStat>();
         public readonly string[][] GearPresets = { new string[3], new string[3], new string[3] };
         public int ActivePreset;
+        /// <summary>last_roster_move_at (ROSTER_V1 §4, giây unix); 0 = chưa chuyển. Chờ 300 s mỗi rồng.</summary>
+        public long LastRosterMoveAt;
     }
 
     /// <summary>
@@ -240,6 +250,8 @@ namespace Dravio.Domain.State
         public readonly List<DragonState> Dragons = new List<DragonState>();
         public readonly List<BuildingState> Buildings = new List<BuildingState>();
         public int ActiveCap;
+        /// <summary>Ô bụi cây có trứng ở bước "Tìm trứng" (chỉ đảo mới); null khi đã nhặt hoặc không có.</summary>
+        public (int X, int Y)? TutorialBush;
         /// <summary>Kho trứng (S:eggs). Trứng không hết hạn.</summary>
         public readonly List<EggState> Eggs = new List<EggState>();
         public int StoredEggs => Eggs.Count;
@@ -248,7 +260,9 @@ namespace Dravio.Domain.State
         public int IncubatingCount => Jobs.FindAll(j => j.Kind == JobKind.Incubate).Count;
         public int FreeNests => Math.Max(0, HatchSlots - IncubatingCount);
         /// <summary>Rồng trong khu bảo tồn (preserved): tính vào sở hữu, không vào hoạt động.</summary>
-        public int PreservedCount;
+        /// <summary>Rồng ở Khu bảo tồn (roster_mode = preserved): sinh học đóng băng, không vào cảnh 3D.</summary>
+        public readonly List<DragonState> Preserved = new List<DragonState>();
+        public int PreservedCount => Preserved.Count;
         public int OwnedCount => Dragons.Count + PreservedCount;
         /// <summary>Loài đã từng sở hữu (Codex) cho chip "Mới trong Codex" khi nở.</summary>
         public readonly HashSet<string> CodexSpecies = new HashSet<string>(StringComparer.Ordinal);
@@ -271,6 +285,13 @@ namespace Dravio.Domain.State
         public readonly HashSet<string> SeenItems = new HashSet<string>(StringComparer.Ordinal);
         public bool RecommendedUpdate;
         public bool Online = true;
+        /// <summary>
+        /// session.bootstrap/delta trả <c>syncing</c>: đọc được, chưa được ghi cho tới mốc <c>ready</c> (CLIENT_HANDOFF,
+        /// MOBILE_RECONNECT_V1 §4). Client không tự áp số từ biên nhận cũ.
+        /// </summary>
+        public bool Syncing;
+        /// <summary>session_epoch của phiên hiện hành; session.takeover tăng 1 (D23.06).</summary>
+        public long SessionEpoch = 1;
         /// <summary>Thời điểm việc kế tiếp xong hoặc đệm đầy, cho dòng todo.empty.</summary>
         public long NextEventAt;
 
@@ -282,7 +303,13 @@ namespace Dravio.Domain.State
 
         public long Balance(string id) => Balances.TryGetValue(id, out var v) ? v : 0;
 
+        /// <summary>Rồng đang hoạt động (trên đảo). Rồng bảo tồn chỉ đọc qua <see cref="AnyDragon"/>.</summary>
         public DragonState Dragon(string id) => Dragons.Find(d => d.Id == id);
+
+        /// <summary>Rồng sở hữu, hoạt động hoặc bảo tồn (hồ sơ chỉ đọc).</summary>
+        public DragonState AnyDragon(string id) => Dragon(id) ?? Preserved.Find(d => d.Id == id);
+
+        public bool IsPreserved(string id) => Preserved.Exists(d => d.Id == id);
 
         public BuildingState Building(string id) => Buildings.Find(b => b.Id == id);
 

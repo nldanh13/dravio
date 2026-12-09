@@ -1,0 +1,180 @@
+using System;
+using System.Collections.Generic;
+using Dravio.Core.Text;
+using Dravio.Domain.State;
+using Dravio.Domain.ViewModels;
+
+namespace Dravio.Domain.Presenters
+{
+    /// <summary>Màn hệ thống L5 trong P1 (S01-system §2). <c>playtime_limit</c> (S12) chưa làm: PLAYTIME_LIMIT là P3.</summary>
+    public enum SystemKind { ForceUpdate, Maintenance, SessionReplaced, OfflineFull, TakeoverRequired }
+
+    public sealed class SystemScreenVM
+    {
+        public SystemKind Kind;
+        public string ScreenId;
+        /// <summary>Ký hiệu tạm thay minh họa 120 dp (hộp quà mới, búa, hai điện thoại, mây đứt) cho tới khi có art.</summary>
+        public string IconText;
+        public string TitleText;
+        public string BodyText;
+        public ActionVM Primary;
+        /// <summary>Nút phụ (chỉ takeover_required: Thoát).</summary>
+        public ActionVM Secondary;
+    }
+
+    public sealed class WelcomeBackVM
+    {
+        public string TitleText;
+        /// <summary>Tối đa 3 dòng theo ưu tiên S13 §2: đầy hàng, việc xong, rồng đói.</summary>
+        public readonly List<TodoRowVM> Lines = new List<TodoRowVM>();
+        public ActionVM Primary;
+    }
+
+    /// <summary>
+    /// S02 <c>force_update</c>, S03 <c>maintenance</c>, S09 <c>session_replaced</c>, S11 <c>offline_full</c>, S13 <c>welcome_back</c>.
+    /// Chữ màn hệ thống lấy theo <c>ui.sys.*</c> trong GameData/localization; nút theo S01-system §2.
+    /// </summary>
+    public static class SystemPresenter
+    {
+        public const long OfflineFullAfterSeconds = 30;
+        /// <summary>S11: tự thử lại 5 → 10 → 20 → 30 giây (giữ 30 về sau).</summary>
+        public static readonly int[] RetryBackoff = { 5, 10, 20, 30 };
+        public const long WelcomeBackAwaySeconds = 4 * 3600;
+        public const int WelcomeBackMaxLines = 3;
+
+        public static readonly Dictionary<string, SystemKind> Ids = new Dictionary<string, SystemKind>
+        {
+            { "force_update", SystemKind.ForceUpdate },
+            { "maintenance", SystemKind.Maintenance },
+            { "session_replaced", SystemKind.SessionReplaced },
+            { "offline_full", SystemKind.OfflineFull },
+            { "takeover_required", SystemKind.TakeoverRequired },
+        };
+
+        public const string TakeoverEndpoint = "session.takeover";
+
+        /// <summary>session.takeover: xác nhận tường minh + epoch phiên trước (bootstrap takeover_required.expected_previous_epoch).</summary>
+        public static string TakeoverPayload(long expectedPreviousEpoch) =>
+            "expected_previous_epoch=" + expectedPreviousEpoch + "&confirm=true";
+
+        public static string Id(SystemKind k)
+        {
+            foreach (var kv in Ids) if (kv.Value == k) return kv.Key;
+            return null;
+        }
+
+        public static int RetryDelay(int attempt) => RetryBackoff[Math.Min(Math.Max(attempt, 0), RetryBackoff.Length - 1)];
+
+        public static bool ShouldShowOffline(bool online, long offlineSince, long now) =>
+            !online && offlineSince >= 0 && now - offlineSince >= OfflineFullAfterSeconds;
+
+        /// <summary>Mã lỗi biên nhận dẫn tới màn hệ thống (H06 §1 bước 3); null = toast bình thường.</summary>
+        /// <summary>
+        /// Cổng gửi lệnh ghi (MOBILE_RECONNECT_V1 §4): mất mạng → không gửi (không có hàng đợi ngoại tuyến); đang đồng bộ →
+        /// chờ mốc ready; mỗi lúc chỉ một thao tác chưa có kết quả. Trả khóa chữ để báo, null khi được gửi.
+        /// </summary>
+        public static string MutationBlock(IslandState s, string pendingKey)
+        {
+            if (!s.Online) return "error.OFFLINE";
+            if (s.Syncing) return "ui.reason.syncing";
+            if (s.Pending.Contains(pendingKey)) return "";
+            if (s.Pending.Count > 0) return "ui.toast.wait_previous";
+            return null;
+        }
+
+        /// <summary>Lỗi trình bày dạng hộp "Đồng bộ lại" (error_catalog ui_presentation = modal_confirm) thay vì toast.</summary>
+        public static bool IsSyncModal(string code) => code == "BATTLE_BUSY" || code == "BATTLE_ABORTED";
+
+        public static SystemKind? FromError(string code)
+        {
+            if (code == "SESSION_REPLACED") return SystemKind.SessionReplaced;
+            if (code == "MAINTENANCE") return SystemKind.Maintenance;
+            return null;
+        }
+
+        /// <param name="maintenanceEndAt">S:flags.maintenance_end_at (giây unix); ≤ 0 = chưa rõ.</param>
+        /// <param name="localTime">Đổi giây unix sang giờ địa phương đã định dạng.</param>
+        public static SystemScreenVM View(SystemKind k, long maintenanceEndAt, Lang lang, Func<long, string> localTime, bool pending)
+        {
+            string id = Id(k);
+            var vm = new SystemScreenVM { Kind = k, ScreenId = id };
+            string btn;
+            switch (k)
+            {
+                case SystemKind.ForceUpdate:
+                    vm.IconText = "↑";
+                    btn = "ui.sys.btn.update";
+                    vm.BodyText = Loc.Get("ui.sys.force_update_body", lang);
+                    break;
+                case SystemKind.Maintenance:
+                    vm.IconText = "⚒";
+                    btn = "ui.btn.retry";
+                    string eta = maintenanceEndAt > 0 ? localTime(maintenanceEndAt) : Loc.Get("ui.sys.eta_unknown", lang);
+                    vm.BodyText = Loc.Format("ui.sys.maintenance_body", lang, ("eta_local", eta));
+                    break;
+                case SystemKind.TakeoverRequired:
+                    // bootstrap trả takeover_required: không tự tiếp quản, người chơi phải xác nhận (D23.06, F-17).
+                    vm.IconText = "⇄";
+                    btn = "ui.sys.btn.takeover";
+                    vm.BodyText = Loc.Get("ui.sys.takeover_required_body", lang);
+                    vm.Secondary = new ActionVM { UxId = "sys.secondary", LabelText = Loc.Get("ui.btn.quit", lang) };
+                    break;
+                case SystemKind.SessionReplaced:
+                    vm.IconText = "⇄";
+                    btn = "ui.sys.btn.reenter";
+                    vm.BodyText = Loc.Get("ui.sys.session_replaced_body", lang);
+                    break;
+                default:
+                    vm.IconText = "☁";
+                    btn = "ui.btn.retry";
+                    vm.BodyText = Loc.Get("ui.sys.offline_body", lang);
+                    break;
+            }
+            string titleKey = k == SystemKind.OfflineFull ? "ui.sys.offline_title" : "ui.sys." + id + "_title";
+            vm.TitleText = Loc.Get(titleKey, lang);
+            vm.Primary = new ActionVM { UxId = "sys.primary", LabelText = Loc.Get(btn, lang), Pending = pending };
+            return vm;
+        }
+
+        /// <summary>
+        /// S13: chỉ khi vắng &gt; 4 giờ và có ít nhất một dòng. <paramref name="lastSeen"/> ≤ 0 (lần đầu mở) thì không hiện.
+        /// Việc "đã xong" là việc tới giờ sau lúc rời đi mà máy chủ chưa chốt.
+        /// </summary>
+        public static WelcomeBackVM WelcomeBack(IslandState s, long now, long lastSeen, Lang lang, P1Rules rules)
+        {
+            if (lastSeen <= 0 || now - lastSeen <= WelcomeBackAwaySeconds) return null;
+            var vm = new WelcomeBackVM { TitleText = Loc.Get("ui.wb.title", lang) };
+            int ready = BuildingPresenter.CountReady(s, now);
+            if (ready > 0)
+                vm.Lines.Add(new TodoRowVM { UxId = "wb.line[1]", Text = Loc.Format("ui.wb.full", lang, ("n", ready.ToString())) });
+
+            var done = s.Jobs.FindAll(j => j.EndAt <= now && j.EndAt > lastSeen);
+            if (done.Count == 1)
+                vm.Lines.Add(new TodoRowVM { UxId = $"wb.line[{vm.Lines.Count + 1}]", Text = Loc.Format("ui.wb.job_done", lang, ("job", JobName(done[0], lang))) });
+            else if (done.Count > 1)
+                vm.Lines.Add(new TodoRowVM { UxId = $"wb.line[{vm.Lines.Count + 1}]", Text = Loc.Format("ui.wb.jobs_done", lang, ("n", done.Count.ToString())) });
+
+            int hungry = s.Dragons.FindAll(d => d.Satiety < rules.HungerNormalMin).Count;
+            if (hungry > 0)
+                vm.Lines.Add(new TodoRowVM { UxId = $"wb.line[{vm.Lines.Count + 1}]", Text = Loc.Format("ui.wb.hungry", lang, ("n", hungry.ToString())) });
+
+            if (vm.Lines.Count == 0) return null;
+            vm.Primary = ready > 0
+                ? DragonPresenter.WriteAction(s, lang, "wb.harvest_all", "UI_island_harvest_all", Loc.Get("ui.todo.harvest_all", lang), "harvest_all", null)
+                : new ActionVM { UxId = "wb.home", LabelText = Loc.Get("ui.wb.home", lang) };
+            return vm;
+        }
+
+        public static string JobName(JobState j, Lang lang)
+        {
+            switch (j.Kind)
+            {
+                case JobKind.Incubate: return Loc.Get("ui.wb.job.incubate", lang);
+                case JobKind.Breed: return Loc.Get("ui.wb.job.breed", lang);
+                case JobKind.Evolve: return Loc.Get("ui.wb.job.evolve", lang);
+                default:
+                    return Loc.Format("ui.wb.job.upgrade", lang, ("building", j.BuildingName.Get(lang)), ("n", j.TargetLevel.ToString()));
+            }
+        }
+    }
+}

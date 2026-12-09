@@ -22,8 +22,11 @@ namespace Dravio.UI.Screens
         public static ScreenChrome Build(RectTransform host, string screenId, UiRoot root)
         {
             var c = new ScreenChrome();
-            var bg = Ui.Panel(host, "Background", 0);
+            var bg = Ui.Panel(host, "Background", 0, slot: null);
             Ui.Stretch(bg.rectTransform);
+            // Nền màn L3: art riêng của màn, không có thì nền chung, không có nữa thì màu panel tạm.
+            if (Skin.Sprite("bg.screen." + screenId) != null) Skin.Apply(bg, "bg.screen." + screenId);
+            else Skin.Apply(bg, "bg.screen");
             UxId.Tag(bg.gameObject, screenId);
 
             c.Safe = Ui.Node("Safe", host);

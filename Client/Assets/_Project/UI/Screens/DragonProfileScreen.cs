@@ -33,6 +33,7 @@ namespace Dravio.UI.Screens
         /// <summary>Tab đang hiện: Tiến hóa ẩn khi hồ sơ phát hành tắt tiến hóa.</summary>
         readonly List<string> _tabIds = new List<string>();
         UiButton _tabPrimary;
+        UiButton _roster;
         ActionVM _tabAction;
 
         string _dragonId;
@@ -54,7 +55,7 @@ namespace Dravio.UI.Screens
         protected override void Build()
         {
             _dragonId = Link.Arg("id");
-            if (Ctx.State.Dragon(_dragonId) == null && Ctx.State.Dragons.Count > 0) _dragonId = Ctx.State.Dragons[0].Id;
+            if (Ctx.State.AnyDragon(_dragonId) == null && Ctx.State.Dragons.Count > 0) _dragonId = Ctx.State.Dragons[0].Id;
             _advanced = Ctx.State.Account.TutorialDone && PlayerPrefs.GetString(PrefKey, "simple") == "advanced";
             string tab = Link.Arg("tab");
             foreach (var t in Tabs) if (t != "evo" || Ctx.Rules.EvolutionEnabled) _tabIds.Add(t);
@@ -101,6 +102,9 @@ namespace Dravio.UI.Screens
 
             _content = Ui.Node("Content", _chrome.Body);
 
+            // dragon.roster_move (S30 §9): nút phụ bên trái nút chính; đàn đầy thì mở bảng chọn rồng đổi chỗ.
+            _roster = Ui.Button(_chrome.PrimaryHost, ButtonKind.Secondary, "", "dprof.roster");
+            _roster.Clicked += RosterMove;
             _feed = Ui.Button(_chrome.PrimaryHost, ButtonKind.Primary, "", "dprof.ov.feed");
             _feed.Clicked += () => ActionBinder.Run(Ctx, _vm?.Feed);
             // Nút chính của tab Gen/Kỹ năng/Trang bị: Lai tạo · Quản lý kỹ năng · Quản lý trang bị.
@@ -170,7 +174,7 @@ namespace Dravio.UI.Screens
 
         public override void Refresh()
         {
-            var d = Ctx.State.Dragon(_dragonId);
+            var d = Ctx.State.AnyDragon(_dragonId);
             if (d == null)
             {
                 // H01 §6 luật 1: đối tượng không còn → về màn cha, không mở màn trống.
@@ -179,20 +183,25 @@ namespace Dravio.UI.Screens
             }
             var lang = Loc.Current;
             _vm = DragonPresenter.Profile(Ctx.State, d, Ctx.Now, lang, Ctx.Rules);
+            // Rồng bảo tồn: hồ sơ chỉ đọc, chỉ tab Tổng quan (ROSTER_V1 §2).
+            bool preserved = _vm.Preserved;
+            if (preserved) _tab = "overview";
+            bool advanced = _advanced && !preserved;
             _chrome.Title.text = _vm.Card.NameText;
             _foodBalance.text = Fmt.Number(Ctx.State.Balance("food"), NumberStyle.Hud, lang);
             if (_modeToggle != null)
             {
+                _modeToggle.gameObject.SetActive(!preserved);
                 _modeToggle.SetLabel(Loc.Get(_advanced ? "ui.dprof.mode.simple" : "ui.dprof.mode.advanced", lang));
                 Ui.FitWidth(_modeToggle, 120);
             }
 
-            _tabColumn.gameObject.SetActive(_advanced);
+            _tabColumn.gameObject.SetActive(advanced);
             for (int i = 0; i < _tabIds.Count; i++) _tabButtons[i].SetSelected(_tabIds[i] == _tab);
-            float left = 248 + Tokens.Space4 + (_advanced ? 132 + Tokens.Space4 : 0);
+            float left = 248 + Tokens.Space4 + (advanced ? 132 + Tokens.Space4 : 0);
             Ui.Stretch(_content, left, 0, 0, Tokens.TouchPrimary + Tokens.Space2);
 
-            string key = _dragonId + "|" + _advanced + "|" + _tab + "|" + lang + "|" + TabSignature(d);
+            string key = _dragonId + "|" + advanced + "|" + preserved + "|" + _tab + "|" + lang + "|" + TabSignature(d);
             if (key != _builtFor)
             {
                 _builtFor = key;
@@ -203,7 +212,13 @@ namespace Dravio.UI.Screens
                 }, _portrait, urgent: true);
             }
 
-            _feed.gameObject.SetActive(_tab == "overview");
+            _feed.gameObject.SetActive(_tab == "overview" && _vm.Feed != null);
+            _roster.gameObject.SetActive(_tab == "overview" && _vm.RosterMove != null);
+            if (_vm.RosterMove != null)
+            {
+                ActionBinder.Apply(_roster, _vm.RosterMove);
+                Ui.FitWidth(_roster, 160);
+            }
             _tabPrimary.gameObject.SetActive(_tab != "overview" && _tabAction != null);
             if (_tabAction != null)
             {
@@ -211,8 +226,11 @@ namespace Dravio.UI.Screens
                 _tabPrimary.SetEnabled(_tabAction.Enabled, _tabAction.DisabledReasonText);
                 Ui.FitWidth(_tabPrimary, 176);
             }
-            ActionBinder.Apply(_feed, _vm.Feed);
-            Ui.FitWidth(_feed, 176);
+            if (_vm.Feed != null)
+            {
+                ActionBinder.Apply(_feed, _vm.Feed);
+                Ui.FitWidth(_feed, 176);
+            }
             BindOverview();
         }
 
@@ -421,7 +439,7 @@ namespace Dravio.UI.Screens
             _tabAction = null;
             if (_tab != "overview")
             {
-                var d = Ctx.State.Dragon(_dragonId);
+                var d = Ctx.State.AnyDragon(_dragonId);
                 if (d == null) return;
                 if (_tab == "genes") BuildGenes(list, d);
                 else if (_tab == "skills") BuildSkillsTab(list, d);
@@ -487,7 +505,7 @@ namespace Dravio.UI.Screens
                 _statsSkeleton = Ui.Node("Skeleton", grid);
                 _statsSkeleton.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
                 Ui.Stretch(_statsSkeleton);
-                var sk = Ui.Image(_statsSkeleton, "Block", Tokens.Hex("#3A4A57"), Tokens.RadiusS);
+                var sk = Ui.Image(_statsSkeleton, "Block", Tokens.Pal("skeleton", "#3A4A57"), Tokens.RadiusS);
                 Ui.Stretch(sk.rectTransform);
             }
         }
@@ -502,6 +520,75 @@ namespace Dravio.UI.Screens
         static void Heading(RectTransform parent, string text)
         {
             Ui.Text(parent, "Heading", text, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.LowerLeft, true, FontStyle.Bold);
+        }
+
+        void RosterMove()
+        {
+            var a = _vm?.RosterMove;
+            if (a == null || !a.Enabled || a.Pending) return;
+            string name = _vm.Card.NameText;
+            if (_vm.NeedsSwap)
+            {
+                ShowSwapPicker(name);
+                return;
+            }
+            SendRoster(a, name);
+        }
+
+        void SendRoster(ActionVM a, string name)
+        {
+            bool toPreserved = a.Payload.Contains("destination=preserved");
+            Ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey, r =>
+            {
+                if (!r.Accepted) return;
+                Ctx.Root.Toast(Loc.Format(toPreserved ? "ui.toast.roster_preserved" : "ui.toast.roster_active", ("name", name)), ToastKind.Success);
+                _builtFor = null;
+                Refresh();
+            }, a.Payload);
+        }
+
+        /// <summary>Đàn hoạt động đầy: chọn một rồng rảnh để đổi chỗ (một lệnh nguyên tử, không tách hai bước).</summary>
+        void ShowSwapPicker(string name)
+        {
+            var vm = DragonPresenter.SwapPicker(Ctx.State, _dragonId, Ctx.Now, Loc.Current, Ctx.Rules);
+            if (vm == null) return;
+            Ctx.Root.ShowDialog(new DialogSpec
+            {
+                Id = "roster_swap",
+                Title = vm.TitleText,
+                Width = 480,
+                SecondaryLabel = Loc.Get("ui.btn.cancel"),
+                BuildBody = (body, c) =>
+                {
+                    Ui.Text(body, "Body", vm.BodyText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
+                    var area = Ui.Node("Options", body);
+                    Ui.Size(area, null, Mathf.Min(vm.Options.Count, 4) * (56 + Tokens.Space2));
+                    var list = Ui.ScrollV(area, Tokens.Space2, out _);
+                    foreach (var (card, pick) in vm.Options)
+                    {
+                        var row = Ui.Image(list, "Option_" + card.DragonId, Tokens.BgRaised, Tokens.RadiusM);
+                        Ui.Size(row, null, 56);
+                        UxId.Tag(row.gameObject, "roster_swap.option");
+                        var dot = Ui.Image(row.rectTransform, "Element", Tokens.Element(card.ElementIds[0]), 6);
+                        Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(12, 12));
+                        var n = Ui.Text(row.rectTransform, "Name", card.NameText + " · " + card.LevelText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, false, FontStyle.Bold);
+                        Ui.Place(n.rectTransform, Ui.TopLeft, new Vector2(30, -6), new Vector2(280, 22));
+                        var sub = Ui.Text(row.rectTransform, "Reason", pick.Enabled ? card.TaskText ?? card.AgeText : pick.DisabledReasonText,
+                            Tokens.TypeCaption, pick.Enabled ? Tokens.TextSecondary : Tokens.TextTertiary);
+                        Ui.Place(sub.rectTransform, Ui.BottomLeft, new Vector2(30, 6), new Vector2(280, 18));
+                        var b = Ui.Button(row.rectTransform, ButtonKind.Secondary, "", pick.UxId, new Vector2(112, 44));
+                        ActionBinder.Apply(b, pick);
+                        Ui.Place((RectTransform)b.transform, Ui.MiddleRight, new Vector2(-6, 0), new Vector2(112, 44));
+                        var chosen = pick;
+                        b.Clicked += () =>
+                        {
+                            if (!chosen.Enabled) return;
+                            Ctx.Root.CloseDialog();
+                            SendRoster(chosen, name);
+                        };
+                    }
+                },
+            });
         }
 
         void BindOverview()
@@ -520,7 +607,8 @@ namespace Dravio.UI.Screens
                 _bio[i].bar.SetThresholds(row.Thresholds);
             }
             _bioStatus.text = _vm.BioStatusText;
-            _task.text = _vm.TaskText;
+            _task.text = _vm.Preserved ? _vm.PreservedNoteText : _vm.TaskText;
+            _task.color = _vm.Preserved ? Tokens.Info : Tokens.TextSecondary;
 
             if (_stats.Count == 0) return;
             bool ready = _statsLoaded && _vm.Combat != null;
