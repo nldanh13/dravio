@@ -71,6 +71,7 @@ namespace Dravio.App
 
             var root = UiRoot.Create(ctx);
             Object.DontDestroyOnLoad(root.gameObject);
+            root.CheckWelcomeBack();
             DevOverlay.Create(ctx);
         }
     }

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Dravio.Core.Navigation;
 using Dravio.Core.Text;
+using Dravio.Domain.Presenters;
 using Dravio.UI.Kit;
 using Dravio.UI.Screens;
 using Dravio.UI.World;
@@ -74,7 +75,13 @@ namespace Dravio.UI.Navigation
         ViewBase _panel;
         DialogView _dialogView;
         NetworkBanner _banner;
+        SystemOverlay _system;
         float _tickTimer;
+        long _offlineSince = -1;
+        float _lastSeenTimer;
+        /// <summary>S13 §3: welcome_back không hiện quá 1 lần mỗi lần mở app.</summary>
+        static bool _welcomeChecked;
+        const string LastSeenKey = "dravio.last_seen.";
 
         public RectTransform LayerRoot(Layer l) => _layers[(int)l];
         public int StackDepth => _stack.Count;
@@ -83,6 +90,8 @@ namespace Dravio.UI.Navigation
         public DeepLink OpenPanelLink => _panel != null ? _panel.Link : null;
         public IslandWorld World => _world;
         public DialogSpec CurrentDialog => _dialogs.Current;
+        /// <summary>Màn hệ thống L5 đang phủ (null nếu không có).</summary>
+        public SystemKind? SystemShown => _system != null ? _system.Kind : (SystemKind?)null;
 
         public static UiRoot Create(GameContext ctx)
         {
@@ -197,6 +206,13 @@ namespace Dravio.UI.Navigation
 
         public void Open(DeepLink link)
         {
+            // Mở thử màn hệ thống từ deeplink dev: system?kind=maintenance&end=<giây unix>.
+            if (link.ScreenId == "system")
+            {
+                if (link.Arg("kind") != null && SystemPresenter.Ids.TryGetValue(link.Arg("kind"), out var kind))
+                    ShowSystem(kind, long.TryParse(link.Arg("end"), out var end) ? end : 0);
+                return;
+            }
             if (Dialogs.TryGetValue(link.ScreenId, out var dialog))
             {
                 ShowDialog(dialog(_ctx));
@@ -270,6 +286,7 @@ namespace Dravio.UI.Navigation
         /// <summary>Back hệ thống theo H01 §1: L5 không làm gì; L4 đóng hộp; L3 pop; L2 đóng; L1 hỏi thoát.</summary>
         public void Back()
         {
+            if (_system != null) return; // L5: Back không làm gì (S01-system §2).
             if (_dialogs.Current != null)
             {
                 if (_dialogs.Current.Closable) CloseDialog();
@@ -305,6 +322,104 @@ namespace Dravio.UI.Navigation
             ShowOnlyTopScreen();
         }
 
+        // ── Màn hệ thống và welcome_back ──────────────────────────────────────────
+
+        public void ShowSystem(SystemKind kind, long maintenanceEndAt = 0)
+        {
+            if (_system != null)
+            {
+                if (_system.Kind == kind) return;
+                Destroy(_system.gameObject);
+            }
+            _system = SystemOverlay.Create(_layers[(int)Layer.System], _ctx, kind, maintenanceEndAt);
+            // Thanh dev (bật/tắt mạng giả) phải nổi trên màn hệ thống, nếu không sẽ kẹt ở màn mất kết nối.
+            var dev = _layers[(int)Layer.System].Find("DevSafe");
+            if (dev != null) dev.SetAsLastSibling();
+        }
+
+        public void HideSystem()
+        {
+            if (_system == null) return;
+            Destroy(_system.gameObject);
+            _system = null;
+            if (!_ctx.State.Online) _offlineSince = _ctx.Now; // Đóng tay khi vẫn mất mạng: đếm lại 30 giây.
+        }
+
+        long LastSeen
+        {
+            get => long.TryParse(PlayerPrefs.GetString(LastSeenKey + _ctx.Uid, ""), out var v) ? v : 0;
+            set { PlayerPrefs.SetString(LastSeenKey + _ctx.Uid, value.ToString()); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Gọi một lần sau khi đảo dựng xong (Bootstrap), trước thẻ nhắc liên kết.</summary>
+        public void CheckWelcomeBack()
+        {
+            if (_welcomeChecked) return;
+            _welcomeChecked = true;
+            long last = LastSeen;
+            LastSeen = _ctx.Now;
+            ShowWelcomeBack(last);
+        }
+
+        /// <summary>S13: hộp L4 rộng 520 dp; trả false khi vắng chưa đủ 4 giờ hoặc không có dòng nào.</summary>
+        public bool ShowWelcomeBack(long lastSeen)
+        {
+            var vm = SystemPresenter.WelcomeBack(_ctx.State, _ctx.Now, lastSeen, Loc.Current, _ctx.Rules);
+            if (vm == null) return false;
+            var ctx = _ctx;
+            ShowDialog(new DialogSpec
+            {
+                Id = "welcome_back",
+                Title = vm.TitleText,
+                Width = 520,
+                PrimaryLabel = vm.Primary.LabelText,
+                OnPrimary = () => ActionBinder.Run(ctx, vm.Primary),
+                BuildBody = (body, c) =>
+                {
+                    foreach (var line in vm.Lines)
+                    {
+                        var row = Ui.Panel(body, line.UxId, Tokens.RadiusM);
+                        row.color = Tokens.BgRaised;
+                        Ui.Size(row, null, 72);
+                        UxId.Tag(row.gameObject, line.UxId);
+                        var t = Ui.Text(row.rectTransform, "Text", line.Text, Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
+                        Ui.Stretch(t.rectTransform, 16, 16, 0, 0);
+                    }
+                },
+            });
+            return true;
+        }
+
+        void TrackSystem()
+        {
+            if (_ctx.State.Online)
+            {
+                _offlineSince = -1;
+                if (_system != null && _system.Kind == SystemKind.OfflineFull) HideSystem();
+            }
+            else
+            {
+                if (_offlineSince < 0) _offlineSince = _ctx.Now;
+                if (_system == null && SystemPresenter.ShouldShowOffline(false, _offlineSince, _ctx.Now)) ShowSystem(SystemKind.OfflineFull);
+            }
+            _lastSeenTimer += 1f;
+            if (_lastSeenTimer >= 30f)
+            {
+                _lastSeenTimer = 0;
+                LastSeen = _ctx.Now;
+            }
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused && _ctx != null) LastSeen = _ctx.Now;
+        }
+
+        void OnApplicationQuit()
+        {
+            if (_ctx != null) LastSeen = _ctx.Now;
+        }
+
         // ── Hộp thoại và toast ────────────────────────────────────────────────────
 
         public void ShowDialog(DialogSpec spec)
@@ -327,7 +442,8 @@ namespace Dravio.UI.Navigation
 
         public void Toast(string text, ToastKind kind)
         {
-            var go = ToastView.Create(_layers[(int)Layer.Dialog], text, kind);
+            // Có màn hệ thống thì toast nổi lên L5 để vẫn đọc được (vd. "chưa có đường dẫn cửa hàng").
+            var go = ToastView.Create(_layers[(int)(_system != null ? Layer.System : Layer.Dialog)], text, kind);
             var evicted = _toasts.Add(go);
             if (evicted != null) Destroy(evicted);
             LayoutToasts();
@@ -365,6 +481,8 @@ namespace Dravio.UI.Navigation
             _tickTimer += Time.unscaledDeltaTime;
             if (_tickTimer < 1f) return;
             _tickTimer = 0f;
+            TrackSystem();
+            if (_system != null) _system.Refresh();
             if (_scene != null) _scene.Tick();
             if (_hud != null && _hud.isActiveAndEnabled) _hud.Tick();
             if (_panel != null) _panel.Tick();
@@ -381,7 +499,11 @@ namespace Dravio.UI.Navigation
             if (_dialogView != null) _dialogView.Refresh(_ctx);
         }
 
-        void OnLangChanged(Lang _) => RebuildAll();
+        void OnLangChanged(Lang _)
+        {
+            RebuildAll();
+            if (_system != null) _system.Refresh();
+        }
 
         /// <summary>Dựng lại toàn bộ (đổi ngôn ngữ, phóng chữ, tương phản cao); giữ ngăn xếp màn đang mở.</summary>
         public void RebuildAll()
