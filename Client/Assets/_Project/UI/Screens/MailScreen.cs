@@ -231,10 +231,11 @@ namespace Dravio.UI.Screens
                 claim.Clicked += () =>
                 {
                     var m = Ctx.State.MailById(mailId);
-                    string summary = m != null ? QuestPresenter.RewardSummary(m.Rewards, Loc.Current, Ctx.Rules.Quests) : "";
+                    var popup = m != null && m.HasRewards ? RewardPresenter.Popup(Ctx.State, m.Rewards, Loc.Current, Ctx.Rules.Quests) : null;
                     Ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey, r =>
                     {
-                        if (r.Accepted) Ctx.Root.Toast(Loc.Format("ui.toast.quest_claimed", ("rewards", summary)), ToastKind.Success);
+                        // S62: nhận một thư có quà → reward_popup; "Nhận tất cả" vẫn gộp một toast.
+                        if (r.Accepted && popup != null) Ctx.Root.ShowDialog(RewardPopup.Spec(popup));
                     });
                 };
             }
