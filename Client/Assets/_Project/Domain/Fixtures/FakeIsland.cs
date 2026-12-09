@@ -16,7 +16,6 @@ namespace Dravio.Domain.Fixtures
                 StoredEggs = 1,
                 FreeNests = 1,
                 UnclaimedMail = 3,
-                QuestClaimable = 2,
                 CodexClaimable = 1,
                 BagHasNew = true,
                 NextEventAt = now + 2 * 3600,
@@ -75,6 +74,28 @@ namespace Dravio.Domain.Fixtures
                 satiety: 100, energy: 100, health: 100, now));
             s.Dragons.Add(Dragon("DRG_A6", "DRG_010", "Rồng Hoàng Hôn", "Dusk Dragon", "Legendary", 20, AgeStage.Adult, "dark",
                 satiety: 7, energy: 30, health: 90, now, secondary: new[] { "fire" }));
+            // Nhiệm vụ: 2 chính + 2 ngày + 1 tuần nhận được, có việc đang làm và một dòng đã nhận gần đây.
+            var q = s.Quests;
+            q.Roll(now);
+            q.Claimed["QST_001"] = now - 3 * 86400;
+            q.Claimed["QST_002"] = now - 3 * 86400;
+            q.Claimed["QST_011"] = now - 2 * 3600;
+            q.Claimed["QST_021"] = now - 2 * 86400;
+            q.Claimed["QST_022"] = now - 2 * 86400;
+            q.Claimed["QST_061"] = now - 2 * 86400;
+            foreach (var (ev, v) in new[] { ("collect_gold", 180L), ("collect_food", 450L), ("collect_wood", 70L), ("collect_stone", 20L),
+                         ("feed_food", 60L), ("build_steps", 3L) })
+                q.Lifetime[ev] = v;
+            foreach (var (ev, v) in new[] { ("collect_any", 3L), ("feed_food", 40L), ("build_steps_or_pve_win", 1L), ("collect_food", 120L),
+                         ("visit_dragon_profile", 1L) })
+                q.Daily[ev] = v;
+            q.Claimed["DLY_03@" + q.DayId] = now - 3600;
+            foreach (var (ev, v) in new[] { ("daily_complete", 2L), ("collect_any", 9L), ("feed_food", 300L), ("build_steps_or_pve_win", 5L) })
+                q.Weekly[ev] = v;
+            q.Claimed["WKL_01@" + q.WeekId] = now - 86400;
+
+            foreach (var (item, n) in new[] { ("ITM_001", 3L), ("ITM_002", 5L), ("ITM_003", 2L), ("ITM_006", 4L) })
+                s.Inventory[item] = n;
             return s;
         }
 

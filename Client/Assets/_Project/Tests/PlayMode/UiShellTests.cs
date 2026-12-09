@@ -216,5 +216,33 @@ namespace Dravio.Tests
             Assert.IsNull(_root.OpenPanelId, "mở hồ sơ L3 thì đóng panel rồng");
             Assert.AreEqual("dragon_profile", _root.Stack[0].ScreenId);
         }
+
+        [UnityTest]
+        public IEnumerator Quest_screen_claims_and_goes_to_target()
+        {
+            _root.Open("quest");
+            yield return null;
+            Assert.IsTrue(Exists("quest.tabs"));
+            Assert.IsTrue(Exists("quest.claim_all"), "2 nhiệm vụ chính nhận được");
+            long gold = _ctx.State.Balance("gold");
+            UxId.Find(_root.transform, "quest.row.claim").GetComponent<UiButton>().SimulateClick();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(gold + 100, _ctx.State.Balance("gold"), "QST_003: +100 vàng qua biên nhận");
+
+            UxId.Find(_root.transform, "quest.tab.daily").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsTrue(Exists("quest.reset"));
+            Assert.IsTrue(Exists("quest.points"));
+            UxId.Find(_root.transform, "quest.claim_all").GetComponent<UiButton>().SimulateClick();
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.IsTrue(UxId.Find(_root.transform, "quest.points.chest").GetComponent<UiButton>().Interactable, "đủ 3 việc thì mở rương");
+
+            UxId.Find(_root.transform, "quest.tab.main").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            UxId.Find(_root.transform, "quest.row.go").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.AreEqual(0, _root.StackDepth, "Đi tới công trình thì về đảo");
+            Assert.AreEqual("building", _root.OpenPanelId);
+        }
     }
 }
