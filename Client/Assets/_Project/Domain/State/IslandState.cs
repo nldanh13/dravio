@@ -27,6 +27,13 @@ namespace Dravio.Domain.State
         public int HqLevel;
         public bool TutorialDone;
         public int BuildersOwned;
+        /// <summary>Mã người chơi (accounts.uid).</summary>
+        public string Uid;
+        /// <summary>Ngày tạo tài khoản (giây unix) cho "Ngày chơi" [ĐX].</summary>
+        public long CreatedAt;
+        /// <summary>Thành tựu đã nhận (titles_owned [ĐX]) và danh hiệu đang đeo (equipped_title_id, null = ẩn).</summary>
+        public readonly HashSet<string> TitlesOwned = new HashSet<string>(StringComparer.Ordinal);
+        public string EquippedTitle;
     }
 
     public sealed class JobState

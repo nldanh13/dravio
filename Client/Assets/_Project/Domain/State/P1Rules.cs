@@ -49,6 +49,8 @@ namespace Dravio.Domain.State
         public CraftCatalog Craft = CraftCatalog.P1;
         /// <summary>Hành trình đảo (5 chương).</summary>
         public StoryCatalog Story = StoryCatalog.P1;
+        /// <summary>Thành tựu/danh hiệu và bảng EXP thủ lĩnh.</summary>
+        public AchievementCatalog Achievements = AchievementCatalog.P1;
         /// <summary>ROSTER_V1 ownership_cap_by_hq (progression_rules.dragon_roster_policy), chỉ số = cấp Nhà chính.</summary>
         public int[] OwnedCapByHq = { 12, 12, 12, 24, 24, 50, 50, 50, 80, 80, 120, 120, 120, 180, 180, 250, 250, 250, 400, 400, 550, 550, 550, 750, 750, 1000 };
 
