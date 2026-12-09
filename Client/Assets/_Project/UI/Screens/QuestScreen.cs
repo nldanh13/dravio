@@ -42,6 +42,10 @@ namespace Dravio.UI.Screens
             _chrome.Title.text = Loc.Get("ui.quest.title");
             _claimAll = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, "", "quest.claim_all");
             _claimAll.Clicked += ClaimAll;
+            // S54 Tiến trình Nhà chính (mở từ Nhiệm vụ và Hồ sơ thủ lĩnh, UX02).
+            var progress = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.progress.open"), "quest.progress");
+            Ui.FitWidth(progress, 96);
+            progress.Clicked += () => Ctx.Root.Open("progress");
 
             var tabsRow = Ui.Node("TabsRow", _chrome.Body);
             tabsRow.anchorMin = new Vector2(0, 1);

@@ -48,6 +48,7 @@ namespace Dravio.UI.Navigation
             { "leader_create", typeof(LeaderCreateScreen) },
             { "battle_replay", typeof(BattleReplayScreen) },
             { "codex", typeof(CodexScreen) },
+            { "progress", typeof(ProgressScreen) },
         };
 
         static readonly Dictionary<string, Type> Panels = new Dictionary<string, Type>

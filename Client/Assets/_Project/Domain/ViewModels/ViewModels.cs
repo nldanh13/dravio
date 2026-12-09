@@ -158,6 +158,24 @@ namespace Dravio.Domain.ViewModels
         public readonly List<(string Id, string Label)> Tabs = new List<(string, string)>();
     }
 
+    /// <summary>S54 progress (D20.41, H05 §6): mốc Nhà chính kế, điều kiện khách quan ✓/✕, mở khóa ở cấp kế.</summary>
+    public sealed class ProgressVM
+    {
+        public string TitleText;
+        public string CurrentText, NextText;
+        /// <summary>Null khi đã tối đa.</summary>
+        public string MaxText;
+        public readonly List<CostLineVM> Cost = new List<CostLineVM>();
+        /// <summary>Điều kiện khác: (đạt, chữ).</summary>
+        public readonly List<(bool Met, string Text)> Conditions = new List<(bool, string)>();
+        public string TimeText;
+        public string JobText;
+        public string UnlocksHeadText;
+        public readonly List<(string Kind, string Text)> Unlocks = new List<(string, string)>();
+        public string NoteText;
+        public ActionVM GoHq;
+    }
+
     /// <summary>Bảng chọn rồng hoạt động để đổi chỗ khi đàn đầy (atomic swap, ROSTER_V1 §2).</summary>
     public sealed class RosterSwapVM
     {
