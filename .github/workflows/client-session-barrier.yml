@@ -26,3 +26,4 @@ jobs:
       - run: dotnet run --project Client/Integration/SessionBarrier.Tests/SessionBarrier.Tests.csproj --configuration Release
 
       - run: dotnet run --project Client/Integration/SliceWire.Tests/SliceWire.Tests.csproj --configuration Release
+      - run: dotnet run --project Client/Integration/PendingStorage.Tests/PendingStorage.Tests.csproj --configuration Release
