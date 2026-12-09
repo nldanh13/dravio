@@ -551,6 +551,45 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Boot_keeps_retry_visible_after_long_offline_and_relabels()
+        {
+            _ctx.State.Online = false;
+            _ctx.State.NotifyChanged();
+            int completed = 0;
+            _root.ShowBoot(() => completed++);
+            yield return new WaitForSecondsRealtime(1.2f);
+            Assert.IsTrue(_root.Booting);
+            Assert.IsTrue(Exists("boot.retry"));
+            Assert.AreEqual(0, completed);
+            _root.Back();
+            Assert.IsNull(_root.CurrentDialog);
+
+            // Tiến đồng hồ server qua ngưỡng S11 mà không phải chờ 30 giây thật.
+            ((FixedClock)_ctx.Clock).NowSeconds += 31;
+            yield return new WaitForSecondsRealtime(1.2f);
+            Assert.IsNull(_root.SystemShown, "S01 giữ lỗi mạng trên màn boot, không phủ S11");
+            Assert.IsTrue(Exists("boot.retry"));
+
+            Loc.SetLang(Lang.En);
+            yield return null;
+            var retry = UxId.Find(_root.transform, "boot.retry").GetComponent<UiButton>();
+            Assert.AreEqual(Loc.Get("ui.btn.retry"), retry.Label.text);
+            retry.SimulateClick();
+            yield return new WaitForSecondsRealtime(0.6f);
+            Assert.IsTrue(_root.Booting, "thử lại khi vẫn mất mạng không được vào đảo");
+            Assert.IsTrue(Exists("boot.retry"));
+            Assert.AreEqual(0, completed);
+
+            _ctx.State.Online = true;
+            _ctx.State.NotifyChanged();
+            retry.SimulateClick();
+            yield return new WaitForSecondsRealtime(1.8f);
+            Assert.IsFalse(_root.Booting);
+            Assert.AreEqual(1, completed);
+            Assert.IsNull(_root.SystemShown);
+        }
+
+        [UnityTest]
         public IEnumerator System_overlay_blocks_back_and_retries()
         {
             _root.Open("system?kind=maintenance&end=1800000000");
