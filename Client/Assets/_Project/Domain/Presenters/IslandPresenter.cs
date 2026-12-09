@@ -24,6 +24,7 @@ namespace Dravio.Domain.Presenters
             {
                 // Tinh thể ẩn tới Nhà chính 10; kim cương luôn hiện (H03 §1).
                 if (id == "crystal" && a.HqLevel < rules.CrystalVisibleFromHq) continue;
+                if (!a.TutorialDone && id != "gold" && id != "food") continue;
                 long amount = s.Balance(id);
                 vm.Resources.Add(new ResourceChipVM
                 {
@@ -82,6 +83,12 @@ namespace Dravio.Domain.Presenters
                 UxId = "island.main.todo", LabelText = Loc.Get("ui.hud.main.todo", lang), Icon = "todo",
                 BadgeCount = todo.Rows.Count, Target = "todo",
             });
+            if (!a.TutorialDone)
+            {
+                vm.TutorialMode = true;
+                foreach (var b in vm.Side) b.Visible = false;
+                foreach (var b in vm.Main) b.Visible = false;
+            }
             return vm;
         }
 

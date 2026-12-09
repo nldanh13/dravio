@@ -80,6 +80,9 @@ namespace Dravio.Domain.Fixtures
         public string TutorialEvent;
         public bool TutorialCompleted, TutorialBushCleared;
         public string LevelUpDragon;
+        /// <summary>Cờ Hành trình đầu tiên đạt trong lệnh này (thưởng đã cộng vào BalanceDelta).</summary>
+        public readonly List<string> JourneyEvents = new List<string>();
+        public int BuildersOwnedSet;
         public int LevelUpTo;
     }
 
@@ -136,7 +139,8 @@ namespace Dravio.Domain.Fixtures
                 case "UI_island_harvest_all":
                     // Kết quả theo từng công trình; công trình đệm rỗng thì bỏ qua.
                     r.SettledAt = _now();
-                    foreach (var b in _s.Buildings) Collect(r, b);
+                    foreach (var b in _s.Buildings)
+                        if (Collect(r, b) && b.TypeId == TutorialPresenter.FarmType) Journey("farm_second_collect", r);
                     if (r.BuildingsCollected > 0) Progress(r, "collect_any", 1);
                     break;
                 case SettingsPresenter.ReportEndpoint:
@@ -274,6 +278,7 @@ namespace Dravio.Domain.Fixtures
                     if (err == null && Collect(r, b))
                     {
                         if (b.Id == TutorialPresenter.FarmId) TutorialFlag(r, BuildingPresenter.CollectEndpoint);
+                        if (b.TypeId == TutorialPresenter.FarmType) Journey("farm_second_collect", r);
                         Progress(r, "collect_any", 1);
                         r.CollectedResource = _rules.Buildings.Get(b.TypeId)?.Produces;
                         r.CollectedAmount = r.CollectedMilli[b.Id] / 1000;
@@ -454,6 +459,7 @@ namespace Dravio.Domain.Fixtures
                     b.RatePerHourMilli = (long)Math.Round(next.RatePerHour * 1000);
                     b.BufferCap = next.Capacity;
                     if (b.TypeId == BuildingCatalog.Hq) _s.Account.HqLevel = b.Level;
+                    JourneyOnBuilt(b);
                 }
                 done.Add(new FakeCompletion { BuildingId = b.Id, BuildingName = j.BuildingName, Level = b.Level });
             }
@@ -480,6 +486,43 @@ namespace Dravio.Domain.Fixtures
             r.SatietyAfter[d.Id] = 100;
             Progress(r, "feed_food", food);
             return null;
+        }
+
+        /// <summary>
+        /// Hành trình đầu tiên (tutorial_steps first_journey): sau tutorial_done, ghi cờ completion_event và cộng thưởng
+        /// đúng một lần (server_once_key). <paramref name="r"/> null = delta máy chủ (việc xây xong khi tới giờ).
+        /// </summary>
+        void Journey(string ev, FakeReceipt r)
+        {
+            if (!_s.Account.TutorialDone || _s.Account.TutorialFlags.Contains(ev)) return;
+            var d = Array.Find(JourneyCatalog.Steps, x => JourneyPresenter.EventOf(x) == ev);
+            if (d == null) return;
+            if (r == null)
+            {
+                _s.Account.TutorialFlags.Add(ev);
+                foreach (var (id, qty) in d.Rewards) _s.Balances[id] = _s.Balance(id) + qty;
+                if (d.BuilderUnlock > 0) _s.Account.BuildersOwned = Math.Max(_s.Account.BuildersOwned, d.BuilderUnlock);
+                return;
+            }
+            if (r.JourneyEvents.Contains(ev)) return;
+            r.JourneyEvents.Add(ev);
+            foreach (var (id, qty) in d.Rewards) r.BalanceDelta[id] = (r.BalanceDelta.TryGetValue(id, out var v) ? v : 0) + qty;
+            if (d.BuilderUnlock > 0) r.BuildersOwnedSet = d.BuilderUnlock;
+        }
+
+        void JourneyOnBuilt(BuildingState b)
+        {
+            switch (b.TypeId)
+            {
+                case "BLD_005": Journey("woodshop_built", null); break;
+                case "BLD_006": Journey("stone_mine_built", null); break;
+                case BuildingCatalog.Warehouse: Journey("warehouse_built", null); break;
+                case BuildingCatalog.Hq:
+                    if (b.Level >= 2) Journey("hq2", null);
+                    if (b.Level >= 3) Journey("hq3", null);
+                    if (b.Level >= JourneyPresenter.FallbackHq) Journey(JourneyPresenter.FallbackEvent, null);
+                    break;
+            }
         }
 
         /// <summary>Ghi cờ của bước nếu đúng bước hiện tại (cờ trước có, cờ mình chưa có).</summary>
@@ -693,6 +736,7 @@ namespace Dravio.Domain.Fixtures
             long now = _now();
             r.SettledAt = now;
             r.EggConsumed = e.Id;
+            Journey("second_egg_started", r);
             r.StartedJob = new JobState
             {
                 Id = "JOB_H" + (++_jobSeq), Kind = JobKind.Incubate, BuildingName = new Text2("Ổ ấp", "Nest"),
@@ -1003,6 +1047,8 @@ namespace Dravio.Domain.Fixtures
             }
             s.Gear.AddRange(r.NewGear);
             if (r.TutorialEvent != null) s.Account.TutorialFlags.Add(r.TutorialEvent);
+            foreach (var ev in r.JourneyEvents) s.Account.TutorialFlags.Add(ev);
+            if (r.BuildersOwnedSet > s.Account.BuildersOwned) s.Account.BuildersOwned = r.BuildersOwnedSet;
             if (r.TutorialCompleted) s.Account.TutorialDone = true;
             if (r.TutorialBushCleared) s.TutorialBush = null;
             if (r.LevelUpDragon != null)

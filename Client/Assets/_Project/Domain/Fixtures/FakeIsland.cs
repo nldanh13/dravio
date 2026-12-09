@@ -12,11 +12,11 @@ namespace Dravio.Domain.Fixtures
     {
         /// <summary>
         /// Đảo mới cho hướng dẫn S08: đã qua hồ sơ khu vực (region_ok), chưa có tên thủ lĩnh, chưa có rồng.
-        /// Nhà chính cấp 1, tổ rồng, bụi cây có trứng; số dư nhỏ, là số giả.
+        /// Nhà chính cấp 1, tổ rồng, bụi cây có trứng; số dư theo D02-Tutorial-Detail §2.
         /// </summary>
         public static IslandState CreateNew(long now)
         {
-            var s = new IslandState { ActiveCap = 8, NextEventAt = now + 3600 };
+            var s = new IslandState { ActiveCap = 4, NextEventAt = now + 3600 };
             s.Account = new AccountState
             {
                 Uid = "7F3A9C21-58D4-4B6E-A0C2-91E7D45B1F08",
@@ -27,12 +27,13 @@ namespace Dravio.Domain.Fixtures
                 BuildersOwned = 2,
             };
             s.Account.TutorialFlags.Add("region_ok");
-            s.Balances["gold"] = 500;
-            s.Balances["food"] = 0;
-            s.Balances["wood"] = 300;
-            s.Balances["stone"] = 100;
+            // D02-Tutorial-Detail §2: vàng 1.500, thức ăn 500, gỗ 1.000, đá 600, tinh thể 0, kim cương 50; trần rồng 4.
+            s.Balances["gold"] = 1500;
+            s.Balances["food"] = 500;
+            s.Balances["wood"] = 1000;
+            s.Balances["stone"] = 600;
             s.Balances["crystal"] = 0;
-            s.Balances["diamond"] = 0;
+            s.Balances["diamond"] = 50;
             var cat = BuildingCatalog.P1;
             s.Buildings.Add(Building(cat, "B_HQ", BuildingCatalog.Hq, 1, 30, 30, now, 0));
             s.Buildings.Add(Building(cat, "B_NEST", "BLD_003", 1, 31, 39, now, 0));
@@ -60,6 +61,8 @@ namespace Dravio.Domain.Fixtures
                 TutorialDone = true,
                 BuildersOwned = 2,
             };
+            // Đảo mẫu đã qua hướng dẫn và Hành trình đầu tiên (cờ retroactive).
+            foreach (var d in JourneyCatalog.Steps) s.Account.TutorialFlags.Add(Dravio.Domain.Presenters.JourneyPresenter.EventOf(d));
             // Danh hiệu: đã nhận "Nhà sưu tầm 1" và "Người bảo vệ đảo 1", đang đeo cái sau.
             s.Account.TitlesOwned.Add("ACH_001");
             s.Account.TitlesOwned.Add("ACH_041");

@@ -72,6 +72,8 @@ namespace Dravio.Domain.ViewModels
         public readonly List<JobSlotVM> Builders = new List<JobSlotVM>();
         public readonly List<HudButtonVM> Main = new List<HudButtonVM>();
         public bool Online;
+        /// <summary>Bước tân thủ 1–10 (UX01 §5): chỉ HUD vàng, thức ăn; ẩn avatar, thanh thợ, mọi nút.</summary>
+        public bool TutorialMode;
     }
 
     public sealed class TodoRowVM

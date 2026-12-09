@@ -38,6 +38,14 @@ namespace Dravio.Tests
             Assert.IsFalse(Vis("island.side.mail"));
             Assert.IsFalse(Vis("island.side.codex"));
             Assert.IsFalse(Vis("island.main.pve"));
+            Assert.IsFalse(Vis("island.side.settings"), "UX01 §5: bước tân thủ không có nút");
+            Assert.IsFalse(Vis("island.main.dragons"));
+
+            s.Account.TutorialDone = true;
+            hud = IslandPresenter.Hud(s, Now, Lang.Vi, R);
+            Assert.IsTrue(Vis("island.side.quest"));
+            Assert.IsFalse(Vis("island.side.mail"), "Túi, Hộp thư từ Nhà chính 2");
+            Assert.IsFalse(Vis("island.main.pve"));
             Assert.IsTrue(Vis("island.side.settings"));
             Assert.IsTrue(Vis("island.main.dragons"));
         }
