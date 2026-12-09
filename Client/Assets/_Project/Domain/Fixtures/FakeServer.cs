@@ -41,6 +41,8 @@ namespace Dravio.Domain.Fixtures
         public string ClaimedJobId;
         public DragonState NewDragon;
         public bool HatchPreserved;
+        /// <summary>dragon.roster_move: rồng chuyển, đích (active | preserved) và rồng đổi chỗ (nếu có).</summary>
+        public string RosterDragon, RosterDestination, RosterSwapDragon;
         public bool CodexFirst;
         /// <summary>breed.start: bố mẹ bận tới khi xong và nghỉ tới BreedReadyAt.</summary>
         public string[] BreedParents;
@@ -130,6 +132,12 @@ namespace Dravio.Domain.Fixtures
                 {
                     var d = _s.Dragon(targetId);
                     string err = d == null ? "NOT_OWNED" : FeedOne(r, d);
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case DragonPresenter.RosterMoveEndpoint:
+                {
+                    string err = RosterMove(r, targetId, Arg(payload, "destination"), Arg(payload, "swap_dragon_id"), Arg(payload, "expected_revision"));
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
@@ -1077,6 +1085,42 @@ namespace Dravio.Domain.Fixtures
             }
         }
 
+        /// <summary>
+        /// dragon.roster_move (ROSTER_V1 §2, §4): chỉ rồng rảnh; không cất đại diện hay rồng hoạt động cuối; chờ 300 s mỗi rồng;
+        /// đàn hoạt động đầy thì đổi chỗ nguyên tử với một rồng rảnh. Hồ sơ giữ nguyên, không hồi máu/no.
+        /// </summary>
+        string RosterMove(FakeReceipt r, string id, string destination, string swapId, string expectedRevision)
+        {
+            long now = _now();
+            if (expectedRevision != null && expectedRevision != _s.Revision.ToString()) return "VERSION_MISMATCH";
+            bool toPreserved = destination == "preserved";
+            if (!toPreserved && destination != "active") return "ROSTER_MOVE_BLOCKED";
+            var d = toPreserved ? _s.Dragon(id) : _s.Preserved.Find(x => x.Id == id);
+            if (d == null) return _s.AnyDragon(id) == null ? "NOT_OWNED" : "ROSTER_MOVE_BLOCKED";
+            if (toPreserved)
+            {
+                string block = DragonPresenter.RosterBlock(_s, d, now);
+                if (block != null) return block;
+            }
+            else
+            {
+                if (now < d.LastRosterMoveAt + DragonPresenter.RosterCooldownSeconds) return "ROSTER_MOVE_COOLDOWN";
+                if (_s.ActiveCap > 0 && _s.Dragons.Count >= _s.ActiveCap)
+                {
+                    var swap = swapId == null ? null : _s.Dragon(swapId);
+                    if (swap == null) return swapId == null ? "ACTIVE_ROSTER_FULL" : "NOT_OWNED";
+                    // Đổi chỗ giữ đủ số hoạt động nên chỉ cần đại diện, rảnh và hết chờ.
+                    string block = DragonPresenter.RosterBlock(_s, swap, now, swapping: true);
+                    if (block != null) return block;
+                    r.RosterSwapDragon = swap.Id;
+                }
+            }
+            r.RosterDragon = d.Id;
+            r.RosterDestination = destination;
+            r.SettledAt = now;
+            return null;
+        }
+
         static string Arg(string payload, string key)
         {
             if (payload == null) return null;
@@ -1196,9 +1240,29 @@ namespace Dravio.Domain.Fixtures
             foreach (var e in r.NewEggs) if (e.SpeciesId != null) s.CodexSeen.Add(e.SpeciesId);
             if (r.EggConsumed != null) s.Eggs.RemoveAll(e => e.Id == r.EggConsumed);
             if (r.ClaimedJobId != null) s.Jobs.RemoveAll(j => j.Id == r.ClaimedJobId);
+            if (r.RosterDragon != null)
+            {
+                bool toPreserved = r.RosterDestination == "preserved";
+                var from = toPreserved ? s.Dragons : s.Preserved;
+                var to = toPreserved ? s.Preserved : s.Dragons;
+                var d = from.Find(x => x.Id == r.RosterDragon);
+                if (d != null)
+                {
+                    from.Remove(d);
+                    to.Add(d);
+                    d.LastRosterMoveAt = r.SettledAt;
+                }
+                var w = r.RosterSwapDragon == null ? null : s.Dragons.Find(x => x.Id == r.RosterSwapDragon);
+                if (w != null)
+                {
+                    s.Dragons.Remove(w);
+                    s.Preserved.Add(w);
+                    w.LastRosterMoveAt = r.SettledAt;
+                }
+            }
             if (r.NewDragon != null)
             {
-                if (r.HatchPreserved) s.PreservedCount++;
+                if (r.HatchPreserved) s.Preserved.Add(r.NewDragon);
                 else s.Dragons.Add(r.NewDragon);
                 s.CodexSpecies.Add(r.NewDragon.SpeciesId);
             }

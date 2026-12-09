@@ -24,16 +24,40 @@ namespace Dravio.UI.Screens
         RectTransform _grid;
         UiButton _feedAll;
         RectTransform _empty;
+        Text _emptyText;
+        UiButton _emptyHatch;
         string _signature;
         DragonListVM _vm;
+        /// <summary>Tab S30 đang chọn (all | active | preserved), giữ trong phiên.</summary>
+        static string _filter = "active";
+        RectTransform _tabs;
+        readonly List<UiButton> _tabButtons = new List<UiButton>();
 
         protected override void Build()
         {
             _chrome = ScreenChrome.Build((RectTransform)transform, "dragon_list", Ctx.Root);
             UxId.Tag(_chrome.Title.gameObject, "dlist.count");
 
+            if (Link.Arg("tab") != null) _filter = Link.Arg("tab");
+            // Tab S30 §9: Tất cả · Hoạt động · Bảo tồn, kèm số sở hữu và số hoạt động.
+            _tabs = Ui.Node("Tabs", _chrome.Body);
+            _tabs.anchorMin = new Vector2(0, 1);
+            _tabs.anchorMax = new Vector2(1, 1);
+            _tabs.pivot = new Vector2(0, 1);
+            _tabs.offsetMin = new Vector2(0, -Tokens.TabHeight);
+            _tabs.offsetMax = Vector2.zero;
+            Ui.Row(_tabs, Tokens.Space2, TextAnchor.MiddleLeft).childForceExpandWidth = false;
+            UxId.Tag(_tabs.gameObject, "dlist.tabs");
+            foreach (var id in new[] { "all", "active", "preserved" })
+            {
+                var b = Ui.Button(_tabs, ButtonKind.Flat, "", "dlist.tab." + id, new Vector2(160, Tokens.TabHeight));
+                string f = id;
+                b.Clicked += () => { _filter = f; _signature = null; Refresh(); };
+                _tabButtons.Add(b);
+            }
+
             var area = Ui.Node("Grid", _chrome.Body);
-            Ui.Stretch(area, 0, 0, 0, Tokens.TouchPrimary + Tokens.Space2);
+            Ui.Stretch(area, 0, Tokens.TabHeight + Tokens.Space2, 0, Tokens.TouchPrimary + Tokens.Space2);
             var scroll = area.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
@@ -58,13 +82,13 @@ namespace Dravio.UI.Screens
             _feedAll.Clicked += () => ActionBinder.Run(Ctx, _vm?.FeedAll);
 
             _empty = Ui.Node("Empty", _chrome.Body);
-            Ui.Stretch(_empty);
+            Ui.Stretch(_empty, 0, Tokens.TabHeight + Tokens.Space2, 0, 0);
             UxId.Tag(_empty.gameObject, "dlist.empty");
             var col = Ui.Column(_empty, Tokens.Space3, TextAnchor.MiddleCenter);
             col.childForceExpandWidth = false;
-            var emptyText = Ui.Text(_empty, "Text", Loc.Get("ui.dlist.empty"), Tokens.TypeHeading, Tokens.TextSecondary, TextAnchor.MiddleCenter);
-            Ui.Size(emptyText, 320, 32);
-            var hatch = Ui.Button(_empty, ButtonKind.Primary, Loc.Get("ui.btn.hatch"), "dlist.empty.hatch");
+            _emptyText = Ui.Text(_empty, "Text", Loc.Get("ui.dlist.empty"), Tokens.TypeHeading, Tokens.TextSecondary, TextAnchor.MiddleCenter);
+            Ui.Size(_emptyText, 320, 32);
+            var hatch = _emptyHatch = Ui.Button(_empty, ButtonKind.Primary, Loc.Get("ui.btn.hatch"), "dlist.empty.hatch");
             Ui.FitWidth(hatch, 160);
             hatch.Clicked += () => Ctx.Root.Open("hatch");
         }
@@ -73,8 +97,15 @@ namespace Dravio.UI.Screens
 
         public override void Refresh()
         {
-            _vm = DragonPresenter.List(Ctx.State, Ctx.Now, Loc.Current, Ctx.Rules);
+            _vm = DragonPresenter.List(Ctx.State, Ctx.Now, Loc.Current, Ctx.Rules, _filter);
+            _filter = _vm.Filter;
             _chrome.Title.text = _vm.CountText;
+            for (int i = 0; i < _tabButtons.Count && i < _vm.Tabs.Count; i++)
+            {
+                _tabButtons[i].SetLabel(_vm.Tabs[i].Label);
+                Ui.FitWidth(_tabButtons[i], 120);
+                _tabButtons[i].SetSelected(_vm.Tabs[i].Id == _filter);
+            }
 
             bool hasFeed = _vm.FeedAll != null;
             _feedAll.gameObject.SetActive(hasFeed);
@@ -85,8 +116,10 @@ namespace Dravio.UI.Screens
             }
 
             _empty.gameObject.SetActive(_vm.Cards.Count == 0);
-            var sig = new StringBuilder();
-            foreach (var c in _vm.Cards) sig.Append(c.DragonId).Append(c.NameText).Append(c.LevelText).Append(c.Badge).Append('|');
+            _emptyText.text = _vm.EmptyText;
+            _emptyHatch.gameObject.SetActive(_filter != "preserved");
+            var sig = new StringBuilder(_filter).Append('#');
+            foreach (var c in _vm.Cards) sig.Append(c.DragonId).Append(c.NameText).Append(c.LevelText).Append(c.Badge).Append(c.PreservedText).Append('|');
             if (sig.ToString() == _signature) return;
             _signature = sig.ToString();
 
@@ -100,7 +133,7 @@ namespace Dravio.UI.Screens
             foreach (var card in _vm.Cards)
             {
                 SessionOrder.Add(card.DragonId);
-                var d = Ctx.State.Dragon(card.DragonId);
+                var d = Ctx.State.AnyDragon(card.DragonId);
                 var rt = DragonCard.Create(_grid, card, Ctx, d?.SpeciesId);
                 var btn = rt.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;

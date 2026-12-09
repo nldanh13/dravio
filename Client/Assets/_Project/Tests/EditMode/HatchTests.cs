@@ -30,7 +30,7 @@ namespace Dravio.Tests
         {
             var s = FakeIsland.Create(Now);
             var vm = HatchPresenter.Screen(s, null, "newest", Now, Lang.Vi, R);
-            Assert.AreEqual("Sở hữu 6/24 · Hoạt động 6/8 · Kho trứng 3/7", vm.CapsText);
+            Assert.AreEqual("Sở hữu 7/24 · Hoạt động 6/8 · Kho trứng 3/7", vm.CapsText);
             Assert.AreEqual(1, vm.Slots.Count, "P1 chỉ 1 ô ấp");
             Assert.AreEqual(HatchSlotState.Ready, vm.Slots[0].State);
             Assert.AreEqual("Trứng Rồng Gió", vm.Slots[0].EggText);
@@ -101,13 +101,14 @@ namespace Dravio.Tests
             FakeServer.Apply(s, r);
             Assert.IsTrue(r.HatchPreserved);
             Assert.AreEqual(6, s.Dragons.Count);
-            Assert.AreEqual(1, s.PreservedCount);
+            Assert.AreEqual(2, s.PreservedCount, "1 rồng bảo tồn mẫu + rồng mới nở");
             var reveal = HatchPresenter.Reveal(r.NewDragon, true, false, Lang.Vi, R);
             Assert.IsNotNull(reveal.PreservedText);
             Assert.IsNull(reveal.Profile);
             Assert.IsNull(reveal.NewCodexText);
 
-            s.PreservedCount = 18; // 6 + 18 = 24 = owned cap HQ4
+            // 6 hoạt động + 18 bảo tồn = 24 = owned cap HQ4.
+            for (int i = s.PreservedCount; i < 18; i++) s.Preserved.Add(new DragonState { Id = "DRG_PX" + i, SpeciesId = "DRG_001" });
             var vm = HatchPresenter.Screen(s, null, "newest", Now, Lang.Vi, R);
             Assert.AreEqual("Sức chứa sở hữu đã đầy (24/24). Trứng vẫn an toàn.", vm.CapFullText);
             Assert.IsFalse(vm.Start.Enabled);
