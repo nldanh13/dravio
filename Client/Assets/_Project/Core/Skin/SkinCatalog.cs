@@ -34,6 +34,8 @@ namespace Dravio.Core.Skin
         public static readonly string[] QuestKinds = { "collect", "build", "dragon", "pve", "other" };
         public static readonly string[] ItemKinds = { "skill", "evolution", "material", "speedup", "other" };
         public static readonly string[] Buildings = { "BLD_001", "BLD_003", "BLD_004", "BLD_005", "BLD_006", "BLD_007", "BLD_008", "other" };
+        /// <summary>Cảnh đảo 3D: biển, cát, cỏ, ánh sáng, vòng chọn, ô đặt hợp lệ/không, bụi trứng.</summary>
+        public static readonly string[] World = { "sea", "shallow", "sand", "ground", "lawn", "sun", "ambient", "sky", "place_ok", "place_bad", "glow", "leaves", "egg", "select", "pole" };
         public static readonly string[] Rarities = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Primordial" };
         public static readonly string[] HudIcons = { "todo", "dragons", "pve", "build", "quest", "mail", "bag", "settings", "codex", "leader" };
         public static readonly string[] ButtonKinds = { "primary", "secondary", "flat", "icon", "round", "danger" };
@@ -117,6 +119,8 @@ namespace Dravio.Core.Skin
             foreach (var k in ItemKinds) yield return "color.item." + k;
             foreach (var k in Resources) yield return "color.res." + k;
             foreach (var k in Buildings) yield return "color.building." + k;
+            foreach (var k in World) yield return "color.world." + k;
+            foreach (var k in Buildings) yield return "color.world.wall." + k;
             foreach (var e in Elements) yield return "color.element." + e;
             foreach (var r in Rarities) yield return "color.rarity." + r;
         }
