@@ -26,6 +26,8 @@ namespace Dravio.Domain.Fixtures
         public JobState StartedJob;
         /// <summary>Công trình mới (cấp 0, đang xây) khi lệnh là building.create.</summary>
         public BuildingState NewBuilding;
+        /// <summary>Công trình gỡ khỏi đảo (hủy xây mới).</summary>
+        public string RemovedBuilding;
         /// <summary>Khóa quyền lợi nhiệm vụ vừa nhận và phần thưởng (quest.claim).</summary>
         public string QuestClaimKey;
         public QuestReward[] QuestRewards;
@@ -292,6 +294,20 @@ namespace Dravio.Domain.Fixtures
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
+                case BuildingPresenter.CancelEndpoint:
+                {
+                    // building.cancel_job (job_id, preview_id): hoàn 50% làm tròn xuống (D04-Detail §3.4); xây mới thì gỡ chỗ.
+                    var j = _s.Jobs.Find(x => x.Id == Arg(payload, "job_id") && (x.Kind == JobKind.Build || x.Kind == JobKind.Upgrade));
+                    long now = _now();
+                    string err = j == null ? "NOT_OWNED" : j.EndAt <= now ? "JOB_FINISHED" : Arg(payload, "preview_id") == null ? "PREVIEW_EXPIRED" : null;
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; break; }
+                    r.SettledAt = now;
+                    foreach (var (res, amount) in BuildingPresenter.Refund(_s, j, _rules.Buildings))
+                        r.BalanceDelta[res] = (r.BalanceDelta.TryGetValue(res, out var v) ? v : 0) + amount;
+                    r.ClaimedJobId = j.Id;
+                    if (j.Kind == JobKind.Build) r.RemovedBuilding = j.TargetId;
+                    break;
+                }
                 case BuildingPresenter.UpgradeEndpoint:
                 {
                     string err = Upgrade(r, _s.Building(targetId));
@@ -355,6 +371,7 @@ namespace Dravio.Domain.Fixtures
                 TargetLevel = b.Level + 1,
                 StartAt = now,
                 EndAt = now + next.SecondsEachStep,
+                Cost = System.Linq.Enumerable.ToArray(next.CostEachStep),
             };
             return null;
         }
@@ -400,6 +417,7 @@ namespace Dravio.Domain.Fixtures
                 TargetLevel = 1,
                 StartAt = now,
                 EndAt = now + (d.Level(1)?.SecondsEachStep ?? 0),
+                Cost = System.Linq.Enumerable.ToArray(cost),
             };
             return null;
         }
@@ -1088,6 +1106,7 @@ namespace Dravio.Domain.Fixtures
                 b.CarryMilli = Math.Max(0, b.CarryMilli - kv.Value);
             }
             if (r.NewBuilding != null) s.Buildings.Add(r.NewBuilding);
+            if (r.RemovedBuilding != null) s.Buildings.RemoveAll(b => b.Id == r.RemovedBuilding);
             var sd = r.SkillDragonId != null ? s.Dragon(r.SkillDragonId) : null;
             if (sd != null)
             {

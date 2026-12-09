@@ -148,6 +148,14 @@ namespace Dravio.Domain.ViewModels
     }
 
     /// <summary>Một dòng giá (H02 §5 CostLineVM): cần / có / sau; thiếu thì đỏ + ✕ (C-16).</summary>
+    /// <summary>S61 confirm_irreversible: như confirm_cost + cảnh báo "Không thể hoàn tác" + nút nguy hiểm.</summary>
+    public sealed class CancelConfirmVM
+    {
+        public string TitleText, BodyText, WarningText;
+        public readonly List<CostLineVM> Refund = new List<CostLineVM>();
+        public ActionVM Confirm;
+    }
+
     public sealed class CostLineVM
     {
         public string ResourceId;
@@ -201,6 +209,8 @@ namespace Dravio.Domain.ViewModels
         public string BufferText;
         /// <summary>Việc nâng đang chạy trên công trình, null nếu không có.</summary>
         public JobSlotVM Job;
+        /// <summary>"Hủy" trong menu ⋯ của việc đang chạy (mở confirm_irreversible); null khi không hủy được.</summary>
+        public ActionVM Cancel;
         /// <summary>"Thu hoạch {n}", null khi đệm &lt; 1 (ẩn nút).</summary>
         public ActionVM Collect;
         /// <summary>Nút "Chế tạo" ở công trình là trạm chế tạo (S28 §1); null khi không phải trạm.</summary>

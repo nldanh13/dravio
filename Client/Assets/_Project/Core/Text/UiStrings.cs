@@ -472,6 +472,17 @@ namespace Dravio.Core.Text
             add("ui.skills.fx.attack_speed_pct", "+{v}% tốc đánh", "+{v}% attack speed");
             add("ui.toast.skill_learned", "Đã học {skill}", "Learned {skill}");
             add("ui.toast.skill_up", "{skill} lên cấp {n}", "{skill} reached Lv {n}");
+            add("ui.bld.cancel", "Hủy", "Cancel");
+            add("ui.bld.more", "⋯", "⋯");
+            add("ui.bld.cancel.title", "Hủy nâng cấp {name}?", "Cancel upgrading {name}?");
+            add("ui.bld.cancel.title_build", "Hủy xây {name}?", "Cancel building {name}?");
+            add("ui.bld.cancel.body", "Hoàn 50% tài nguyên, làm tròn xuống.", "Refunds 50% of resources, rounded down.");
+            add("ui.bld.cancel.confirm", "Hủy nâng cấp", "Cancel upgrade");
+            add("ui.bld.cancel.confirm_build", "Hủy xây", "Cancel build");
+            add("ui.bld.cancel.done", "Đã hủy, hoàn {rewards}", "Cancelled, refunded {rewards}");
+            add("ui.dlg.irreversible", "Không thể hoàn tác", "This can't be undone");
+            add("ui.dlg.after", "còn {n}", "then {n}");
+            add("ui.btn.keep", "Giữ lại", "Keep");
             add("ui.replay.crit", "Chí mạng", "Critical");
             add("ui.replay.counter", "Khắc chế", "Advantage");
             add("ui.replay.skip", "Bỏ qua", "Skip");

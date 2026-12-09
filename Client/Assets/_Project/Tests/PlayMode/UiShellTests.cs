@@ -630,5 +630,23 @@ namespace Dravio.Tests
             yield return null;
             Assert.IsTrue(Exists("journey.card"));
         }
+
+        [UnityTest]
+        public IEnumerator Building_cancel_goes_through_irreversible_confirm()
+        {
+            _root.Open("building?id=B_HQ");
+            yield return null;
+            Assert.IsFalse(Exists("bld.info.cancel"), "Hủy nằm trong ⋯");
+            UxId.Find(_root.transform, "bld.info.more").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            UxId.Find(_root.transform, "bld.info.cancel").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.AreEqual("confirm_irreversible", _root.CurrentDialog.Id);
+            Assert.IsTrue(Exists("dlg.warning"));
+            Assert.IsTrue(Exists("dlg.cost"));
+            UxId.Find(_root.transform, "confirm_irreversible.primary").GetComponent<UiButton>().SimulateClick();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.IsNull(_ctx.State.Jobs.Find(j => j.Id == "JOB_1"));
+        }
 }
 }

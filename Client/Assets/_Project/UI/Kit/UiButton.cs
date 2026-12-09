@@ -81,6 +81,15 @@ namespace Dravio.UI.Kit
             ApplyVisual();
         }
 
+        bool _danger;
+
+        /// <summary>Nút nguy hiểm (C-15, S61): nền đỏ, chữ sáng.</summary>
+        public void SetDanger(bool danger)
+        {
+            _danger = danger;
+            ApplyVisual();
+        }
+
         void ApplyVisual()
         {
             bool live = _enabled && !_pending;
@@ -88,8 +97,8 @@ namespace Dravio.UI.Kit
             switch (Kind)
             {
                 case ButtonKind.Primary:
-                    bg = live || _pending ? Tokens.BrandPrimary : Tokens.BgRaised;
-                    fg = live || _pending ? Tokens.TextOnBrand : Tokens.TextDisabled;
+                    bg = live || _pending ? (_danger ? Tokens.DangerBg : Tokens.BrandPrimary) : Tokens.BgRaised;
+                    fg = live || _pending ? (_danger ? Tokens.TextPrimary : Tokens.TextOnBrand) : Tokens.TextDisabled;
                     break;
                 case ButtonKind.Flat:
                     bg = _selected ? Tokens.BgRaised : new Color(0, 0, 0, 0);
