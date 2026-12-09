@@ -11,6 +11,8 @@ import { initialHealth,advanceHealth,absorbResolvedDamage,applyHealthSkill } fro
 import { baseDamage,durationTicks } from './combat-math.mjs';
 import { initialCastClock,stepCastClock } from './cast-clock.mjs';
 import { elementalDamageComponents } from './element-damage.mjs';
+import { seedPrivateRng,planPrivateHitRolls,planPrivateStatusRoll } from './seeded-rolls.mjs';
+import { initialStatuses,expireStatuses,applyStatus,checkCcInterval,statusTerms } from './status-components.mjs';
 const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
 const need=(ok,label)=>{if(!ok)throw new TypeError('Invalid basic duel fixture: '+label);};
 function freeze(x){if(x&&typeof x==='object'){for(const v of Object.values(x))freeze(v);Object.freeze(x);}return x;}
@@ -69,15 +71,25 @@ export function compileElementalDuelRules(m,load,skill,elementRules){
 }
 // Local final rounding candidate: round total once to whole HP (half up),
 // minimum one for a hit, then convert to milli. Not a general hit pipeline.
-function elementalFixtureHit(r,base,a,b){
+function elementalFixtureHit(r,base,a,b,critMilli=1000){
  const p=r.fixture_elements[a.side],q=r.fixture_elements[b.side];
  const parts=elementalDamageComponents(r.elementRules,{base_hp:base,elemental:true,owned:[p],eligible_secondary:[],
   target_elements:[q.id],modifiers:[{id:p.id,extra_resistance_bp:0,penetration_bp:0,same_element_team_count:1}]});
  need(parts.kind==='components_only'&&parts.components.length===1,'elemental components');
- const total=parts.total_before_crit_status_reaction,n=BigInt(total.numerator),d=BigInt(total.denominator);
+ const total=parts.total_before_crit_status_reaction,n=BigInt(total.numerator)*BigInt(critMilli),d=BigInt(total.denominator)*1000n;
  const rounded=(2n*n+d)/(2n*d),damage=(rounded<1n?1n:rounded)*1000n;
  need(damage<=BigInt(Number.MAX_SAFE_INTEGER),'damage bound');
  return {damage_milli:Number(damage),base_hp:base,element:p.id,components:parts};
+}
+// Local candidate: only wood/root and earth/heavy, no generalized status
+// or reaction engine. Explicit crit configuration is fixture-only.
+export function compileSeededDuelRules(m,elemental,rolls,status){
+ need(m.profile==='release_candidate'&&m.production_ready===false&&m.deployment_allowed===false,'profile');
+ need(elemental.fixture_elements?.player.id==='wood'&&elemental.fixture_elements?.enemy.id==='earth'&&rolls.max_ticks===elemental.max_ticks&&status.max_ticks===elemental.max_ticks,'module alignment');
+ const root=status.statuses.find(x=>x.id==='STS_002'),heavy=status.statuses.find(x=>x.id==='STS_003');
+ need(root?.effect==='root'&&root.duration_ticks===10&&heavy?.effect==='move_speed_percent'&&heavy.value===-20&&heavy.duration_ticks===20,'status rules');
+ need(rolls.statusByElement.find(x=>x.element==='wood')?.status_id===root.id&&rolls.statusByElement.find(x=>x.element==='earth')?.status_id===heavy.id&&rolls.source_status_gap_ticks===status.source_status_gap_ticks,'proc rules');
+ return freeze({...elemental,rolls,status});
 }
 // Fixture overrides are intentionally separate from any public API. All
 // stats are synthetic base components, no actual character progression.
@@ -94,7 +106,12 @@ export function simulateElementalDuel(r,fixture){
  const {heal_level,passive_level,...base}=fixture;
  return simulateDuel(r,base,{...r.fixture_skills,heal_level,passive_level},true);
 }
-function simulateDuel(r,fixture,skills,elemental=false){
+export function simulateSeededDuel(r,fixture,privateSeedHex){
+ need(r.rolls&&r.status&&fixture&&int(fixture.heal_level,1,5)&&int(fixture.passive_level,1,5)&&int(fixture.crit_chance_bp,0,r.rolls.crit_cap_bp)&&int(fixture.crit_multiplier_milli,1000,r.rolls.crit_multiplier_cap_milli),'explicit seeded fixture');
+ const {heal_level,passive_level,crit_chance_bp,crit_multiplier_milli,...base}=fixture;
+ return simulateDuel(r,base,{...r.fixture_skills,heal_level,passive_level},true,{rng:seedPrivateRng(privateSeedHex),crit_chance_bp,crit_multiplier_milli});
+}
+function simulateDuel(r,fixture,skills,elemental=false,seeded=null){
  need(fixture&&Object.keys(fixture).every(k=>['player_stats','enemy_stats','stationary','reverse_input'].includes(k)),'fixture fields');
  need(fixture.stationary===undefined||typeof fixture.stationary==='boolean','stationary');
  need(fixture.reverse_input===undefined||typeof fixture.reverse_input==='boolean','reverse input');
@@ -110,6 +127,8 @@ function simulateDuel(r,fixture,skills,elemental=false){
  // of input array order. No external hooks or random state.
  const actors=(fixture.reverse_input?[e,p]:[p,e]).sort((a,b)=>a.side==='player'?-1:b.side==='player'?1:0);
  const events=[];let ticks=0,outcome='loss',reason='timeout';
+ let rng=seeded?.rng;
+ if(seeded)for(const a of actors){a.status=initialStatuses();a.cc=[];a.last_proc=null;}
  let clock=skills?initialCastClock(r.clock,[{id:skills.heal_id,level:skills.heal_level}]):null;
  const emit=(kind,tick,a,extra={})=>{events.push({kind,tick,entity_id:a.entity_id,...extra});};
  const find=id=>actors.find(a=>a.entity_id===id);
@@ -125,7 +144,19 @@ function simulateDuel(r,fixture,skills,elemental=false){
  const healGuard=()=>p.health.hp_milli>0&&BigInt(p.health.hp_milli)*5n<=BigInt(p.health.max_hp_milli)*4n&&chooseAlly(r.target,r.field,view(),p.entity_id,'lowest_hp_ally',skills.heal_range_milli).entity_id===p.entity_id;
  for(let t=0;t<r.max_ticks;t++){
   ticks=t+1;
-  for(const a of actors)a.health=advanceHealth(r.health,a.health,t);
+  for(const a of actors){
+   a.health=advanceHealth(r.health,a.health,t);
+   if(seeded){
+    const previous=a.status.active;
+    a.status=expireStatuses(r.status,a.status,t);
+    for(const x of previous)if(x.expires_tick===t)emit('status_expire',t,a,{status_id:x.id});
+    const terms=statusTerms(r.status,a.status,t);
+    a.rooted=terms.movement_rooted;
+    const heavy=terms.terms.find(x=>x.id==='STS_003');
+    // Single slow, truncate fractional milli-speed (candidate).
+    a.effective_speed=heavy?Math.floor(a.speed_milli*(100+heavy.value)/100):a.speed_milli;
+   }
+  }
   // Active skill has priority only when the basic execution has ended.
   // Since the sole ally is self, movement cannot invalidate its range.
   // Player-first commit and no earlier phase HP effects mean the guard
@@ -158,8 +189,8 @@ function simulateDuel(r,fixture,skills,elemental=false){
   // with no attack ready can move only after their interval ends.
   const mv=stepStraightMovement(r.movement,'PVE_001',t,actors.map(a=>({
    entity_id:a.entity_id,side:a.side,position:a.position,x_milli:a.x_milli,y_milli:a.y_milli,
-   alive:a.health.hp_milli>0,speed_milli:a.speed_milli,move_remainder:a.move_remainder,
-   may_move:!fixture.stationary&&!a.cast&&!(a===p&&clock?.cast)&&t>=a.ready_tick,range_milli:a.attack.range_milli,target_id:a.target_id
+   alive:a.health.hp_milli>0,speed_milli:seeded?a.effective_speed:a.speed_milli,move_remainder:a.move_remainder,
+   may_move:!a.rooted&&!fixture.stationary&&!a.cast&&!(a===p&&clock?.cast)&&t>=a.ready_tick,range_milli:a.attack.range_milli,target_id:a.target_id
   })));
   for(const x of mv.actors){const a=find(x.entity_id);a.x_milli=x.x_milli;a.y_milli=x.y_milli;a.move_remainder=x.move_remainder;}
   for(const x of mv.events)if(x.kind==='moved')events.push({...x});
@@ -176,11 +207,37 @@ function simulateDuel(r,fixture,skills,elemental=false){
    const b=find(a.cast.target_id);a.cast=null;
    if(!b?.health.hp_milli||chebyshevMilli(a,b)>a.attack.range_milli){emit('skip',t,a,{target_id:b?.entity_id??null});continue;}
    const base=baseDamage(a.atk_milli,b.def_milli,a.attack.coefficient_milli);
-   const elementalHit=elemental?elementalFixtureHit(r,base,a,b):null;
+   let critical=false,multiplier=1000;
+   if(seeded){
+    const roll=planPrivateHitRolls(r.rolls,rng,{eligible:true,blinded:false,crit_chance_bp:seeded.crit_chance_bp,crit_multiplier_milli:seeded.crit_multiplier_milli});
+    rng=roll.state;need(roll.hit,'no blind in this fixture');critical=roll.critical;multiplier=roll.multiplier_milli;
+   }
+   const elementalHit=elemental?elementalFixtureHit(r,base,a,b,multiplier):null;
    const damage=elementalHit?.damage_milli??base*1000;
    const hit=absorbResolvedDamage(r.health,b.health,t,damage);b.health=hit.state;
    emit('hit',t,a,{target_id:b.entity_id,damage_milli:damage,hp_lost_milli:hit.hp_lost_milli,target_hp_milli:b.health.hp_milli,
-    ...(elementalHit?{base_hp:elementalHit.base_hp,element:elementalHit.element,components:elementalHit.components}:{})});
+    ...(elementalHit?{base_hp:elementalHit.base_hp,element:elementalHit.element,components:elementalHit.components}:{}),
+    ...(seeded?{critical,crit_multiplier_milli:multiplier}:{})});
+   if(seeded&&b.health.hp_milli>0&&t+1<r.max_ticks){
+    // Status commits follow movement; first affected movement is next tick.
+    // Root reserves the next 10 movement phases; no freeze or cleanse here.
+    // Distinct source/recipient per side ensures no second write to the
+    // same target status during this commit phase.
+    const effective=t+1,root=a===p;
+    const budget=root?checkCcInterval(r.status,b.cc,effective,10):null;
+    const proc=planPrivateStatusRoll(r.rolls,rng,{tick:t,hit:true,target_alive:true,
+     status_eligible:!root||budget.kind==='cc_interval_candidate',element:elementalHit.element,last_success_tick:a.last_proc});
+    rng=proc.state;
+    if(proc.status_id){
+     const applied=applyStatus(r.status,b.status,effective,proc.status_id,root?b.cc:null);
+     need(applied.kind==='applied'||applied.kind==='refreshed','status application');
+     b.status=applied.state;
+     if(root)b.cc=budget.occupied_ticks;
+     a.last_proc=t;
+     emit('status_apply',t,a,{target_id:b.entity_id,status_id:proc.status_id,effective_tick:effective,
+      expires_tick:b.status.active.find(x=>x.id===proc.status_id).expires_tick});
+    }
+   }
    if(hit.defeated){b.cast=null;emit('defeat',t,b);if(b===p&&clock?.cast)emit('skill_cancel_dead',t,b,{skill_id:clock.cast.id});}
   }
   if(!e.health.hp_milli){outcome='win';reason='objective_complete';break;}
@@ -189,5 +246,5 @@ function simulateDuel(r,fixture,skills,elemental=false){
  // Diagnostic event list only, not a compressed wire replay. At most two
  // movement events, two starts, two hits and two defeats per tick.
  need(events.length<=10*r.max_ticks,'diagnostic bound');
- return freeze({kind:elemental?'elemental_duel_fixture_only':skills?'skill_duel_fixture_only':'basic_duel_fixture_only',ticks,outcome,reason,final:view(),events});
+ return freeze({kind:seeded?'seeded_duel_fixture_only':elemental?'elemental_duel_fixture_only':skills?'skill_duel_fixture_only':'basic_duel_fixture_only',ticks,outcome,reason,final:view(),events});
 }
