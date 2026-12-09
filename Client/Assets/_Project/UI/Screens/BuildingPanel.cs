@@ -13,7 +13,7 @@ namespace Dravio.UI.Screens
     /// <summary>
     /// Panel công trình, mẫu K2 (H01 §2, H03 §5, UX08 B4): đáy màn, cao 45%, thanh đầu 56 (tên + cấp, tab
     /// Thông tin · Nâng cấp, ×), thân 2 cột 60/40, nút chính 64 ở góc dưới phải. Tab Chuyên môn chưa dựng
-    /// (cần nghiên cứu mở theo kỷ nguyên). Deeplink: <c>building?id=&lt;building_id&gt;&amp;tab=info|up</c>.
+    /// (cần nghiên cứu mở theo kỷ nguyên). Kho cơ bản thay dòng hiệu ứng bằng bảng ngưỡng bảo vệ (W65). Deeplink: <c>building?id=&lt;building_id&gt;&amp;tab=info|up</c>.
     /// </summary>
     public sealed class BuildingPanel : ViewBase
     {
@@ -125,6 +125,8 @@ namespace Dravio.UI.Screens
             A(vm.Upgrade);
             foreach (var c in vm.Cost) sb.Append('|').Append(c.ResourceId).Append(c.NeedText).Append(c.HaveText).Append(c.IsShort);
             sb.Append('|').Append(vm.ReqText).Append(vm.StepsText).Append(vm.TimeText);
+            foreach (var r in vm.Storage) sb.Append('|').Append(r.BalanceText).Append(r.ProtectedText);
+            foreach (var l in vm.InfoLines) sb.Append('|').Append(l);
             return sb.ToString();
         }
 
@@ -194,9 +196,24 @@ namespace Dravio.UI.Screens
                 _bufferText = Ui.Text(stack, "BufferText", vm.BufferText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
                 Ui.Size(_bufferText, null, 18);
             }
+            if (vm.Storage.Count > 0) AddStorage(stack, vm, compact: vm.Job != null);
+            foreach (var line in vm.InfoLines)
+            {
+                var t = Ui.Text(stack, "Info", line, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft);
+                UxId.Tag(t.gameObject, "bld.info.line");
+                Ui.Size(t, null, 22);
+            }
             if (vm.Job != null) AddJob(stack, vm.Job, vm.Cancel);
 
             var right = Column("Right", 0.6f, 1f);
+            if (vm.Hatch != null)
+            {
+                var hatch = Ui.Button(right, ButtonKind.Secondary, vm.Hatch.LabelText, vm.Hatch.UxId);
+                Ui.FitWidth(hatch, 160);
+                Ui.Place((RectTransform)hatch.transform, Ui.TopRight, Vector2.zero, ((RectTransform)hatch.transform).sizeDelta);
+                var a = vm.Hatch;
+                hatch.Clicked += () => ActionBinder.Run(Ctx, a);
+            }
             if (vm.Collect != null)
             {
                 var collect = Ui.Button(right, ButtonKind.Secondary, vm.Collect.LabelText, "bld.info.collect");
@@ -215,6 +232,54 @@ namespace Dravio.UI.Screens
                 craft.Clicked += () => ActionBinder.Run(Ctx, a);
             }
             AddPrimary(right, vm.Primary);
+        }
+
+        /// <summary>Bảng ngưỡng bảo vệ của Kho (UX09 §1.2, W65). P1 không có cột "Phần vượt ngưỡng" (chỉ hiện khi PvP mở).</summary>
+        void AddStorage(RectTransform stack, BuildingPanelVM vm, bool compact)
+        {
+            const float rowH = 16, nameW = 104, numW = 88;
+            var table = Ui.Node("Storage", stack);
+            UxId.Tag(table.gameObject, "bld.info.storage");
+            Ui.Column(table, 2);
+            Ui.Size(table, null, rowH * (vm.Storage.Count + 1) + 2 * vm.Storage.Count);
+
+            RectTransform Row(string name)
+            {
+                var r = Ui.Node(name, table);
+                Ui.Size(r, null, rowH);
+                Ui.Row(r, Tokens.Space2);
+                return r;
+            }
+            void Cell(RectTransform r, string text, float w, Color color, TextAnchor align, FontStyle style = FontStyle.Normal)
+            {
+                var t = Ui.Text(r, "Cell", text, Tokens.TypeCaption, color, align, false, style);
+                Ui.Size(t, w, rowH);
+            }
+
+            var head = Row("Head");
+            Cell(head, Loc.Get("ui.bld.storage_res"), nameW, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+            Cell(head, Loc.Get("ui.bld.storage_balance"), numW, Tokens.TextSecondary, TextAnchor.MiddleRight);
+            Cell(head, Loc.Get("ui.bld.storage_protected"), numW, Tokens.TextSecondary, TextAnchor.MiddleRight);
+            foreach (var r in vm.Storage)
+            {
+                var row = Row("Row_" + r.ResourceId);
+                var nameCell = Ui.Node("Name", row);
+                Ui.Size(nameCell, nameW, rowH);
+                Ui.Row(nameCell, Tokens.Space1);
+                var icon = ResourceIcon.Create(nameCell, r.ResourceId, 14);
+                Ui.Size(icon, 14, 14);
+                var n = Ui.Text(nameCell, "Label", r.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft);
+                Ui.Size(n, nameW - 18, rowH);
+                Cell(row, r.BalanceText, numW, Tokens.TextPrimary, TextAnchor.MiddleRight, FontStyle.Bold);
+                // Trong ngưỡng thì thêm √, không chỉ dựa vào màu.
+                Cell(row, (r.Safe ? "√ " : "") + r.ProtectedText, numW, r.Safe ? Tokens.SuccessText : Tokens.TextSecondary, TextAnchor.MiddleRight);
+            }
+            if (compact) return;
+            var br = Ui.Text(stack, "Breakdown", vm.StorageBreakdownText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+            Ui.Size(br, null, 14);
+            var note = Ui.Text(stack, "Note", vm.StorageNoteText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft);
+            UxId.Tag(note.gameObject, "bld.info.storage_note");
+            Ui.Size(note, null, 14);
         }
 
         void AddJob(RectTransform stack, JobSlotVM job, ActionVM cancel)
