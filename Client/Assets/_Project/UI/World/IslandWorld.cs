@@ -281,6 +281,38 @@ namespace Dravio.UI.World
             if (grid != null) grid.GetComponent<Renderer>().sharedMaterial.color = new Color(1, 1, 1, on ? 0.55f : 0.22f);
         }
 
+        /// <summary>Tâm chân công trình (neo lỗ sáng hướng dẫn), null nếu không có.</summary>
+        public Vector3? CenterOf(string buildingId) =>
+            _buildings.TryGetValue(buildingId, out var wb) ? wb.Center : (Vector3?)null;
+
+        /// <summary>Đưa một điểm vào giữa khung ở mức vừa.</summary>
+        public void FocusPoint(Vector3 point)
+        {
+            Camera.MoveTo(point, Mathf.Min(Camera.Distance, IslandCamera.MidDistance));
+        }
+
+        GameObject _bush;
+
+        /// <summary>Bụi cây phát sáng có trứng ở bước "Tìm trứng" (giữ chỗ, chưa có art); null = ẩn.</summary>
+        public void SetBush((int X, int Y)? cell)
+        {
+            if (cell == null)
+            {
+                if (_bush != null) Destroy(_bush);
+                _bush = null;
+                return;
+            }
+            var pos = new Vector3(cell.Value.X + 0.5f, 0, cell.Value.Y + 0.5f);
+            if (_bush != null && _bush.transform.localPosition == pos) return;
+            if (_bush != null) Destroy(_bush);
+            _bush = new GameObject("TutorialBush");
+            _bush.transform.SetParent(transform, false);
+            _bush.transform.localPosition = pos;
+            WorldKit.Flat("Glow", _bush.transform, new Vector3(0, 0.03f, 0), 3.2f, WorldKit.Hex("#F2C94C", 0.6f), WorldKit.SoftDisc());
+            WorldKit.Blob("Leaves", _bush.transform, new Vector3(0, 0.7f, 0), new Vector3(1.8f, 1.4f, 1.8f), WorldKit.Hex("#4E8C3A"));
+            WorldKit.Blob("Egg", _bush.transform, new Vector3(0.5f, 0.5f, -0.6f), new Vector3(0.5f, 0.65f, 0.5f), WorldKit.Hex("#F4F1E8"));
+        }
+
         /// <summary>Đưa một công trình vào giữa khung ở mức vừa (khi mở panel từ ô thợ hoặc todo).</summary>
         public void Focus(string buildingId)
         {

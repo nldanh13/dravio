@@ -15,8 +15,11 @@ namespace Dravio.UI.Dev
     /// </summary>
     public sealed class DevOverlay : MonoBehaviour
     {
+        /// <summary>PlayerPrefs: 1 = lần mở sau dùng đảo mới (hướng dẫn S08).</summary>
+        public const string FreshIslandKey = "dravio.dev.fresh_island";
+
         GameContext _ctx;
-        UiButton _night, _lang, _scale, _offline, _probe;
+        UiButton _night, _lang, _scale, _offline, _probe, _fresh;
         Coroutine _fade;
 
         public static DevOverlay Create(GameContext ctx)
@@ -36,6 +39,7 @@ namespace Dravio.UI.Dev
             o._scale = o.Add(bar, "dev.text_scale", o.CycleScale);
             o._offline = o.Add(bar, "dev.offline", o.ToggleOffline);
             o._probe = o.Add(bar, "dev.overflow", () => o.StartCoroutine(o.ProbeBothLanguages()));
+            o._fresh = o.Add(bar, "dev.fresh", o.ToggleFresh);
             o.Relabel();
             Loc.Changed += _ => o.Relabel();
 
@@ -71,7 +75,18 @@ namespace Dravio.UI.Dev
             _offline.SetLabel(Loc.Get("ui.dev.offline"));
             _offline.SetSelected(!_ctx.State.Online);
             _probe.SetLabel(Loc.Get("ui.dev.overflow"));
-            foreach (var b in new[] { _night, _lang, _scale, _offline, _probe }) Ui.FitWidth(b, 72);
+            _fresh.SetLabel(Loc.Get("ui.dev.fresh"));
+            _fresh.SetSelected(PlayerPrefs.GetInt(FreshIslandKey, 0) == 1);
+            foreach (var b in new[] { _night, _lang, _scale, _offline, _probe, _fresh }) Ui.FitWidth(b, 72);
+        }
+
+        void ToggleFresh()
+        {
+            bool on = PlayerPrefs.GetInt(FreshIslandKey, 0) != 1;
+            PlayerPrefs.SetInt(FreshIslandKey, on ? 1 : 0);
+            PlayerPrefs.Save();
+            _fresh.SetSelected(on);
+            _ctx.Root.Toast(Loc.Get(on ? "ui.dev.fresh_on" : "ui.dev.fresh_off"), ToastKind.Info);
         }
 
         void ToggleNight()

@@ -28,6 +28,8 @@ namespace Dravio.Domain.State
         public long? LeaderNextXp;
         public int HqLevel;
         public bool TutorialDone;
+        /// <summary>Cờ hướng dẫn máy chủ ghi trong biên nhận (tutorial_flags): region_ok, intro_seen, leader_created…</summary>
+        public readonly HashSet<string> TutorialFlags = new HashSet<string>(StringComparer.Ordinal);
         public int BuildersOwned;
         /// <summary>Mã người chơi (accounts.uid).</summary>
         public string Uid;
@@ -242,6 +244,8 @@ namespace Dravio.Domain.State
         public readonly List<DragonState> Dragons = new List<DragonState>();
         public readonly List<BuildingState> Buildings = new List<BuildingState>();
         public int ActiveCap;
+        /// <summary>Ô bụi cây có trứng ở bước "Tìm trứng" (chỉ đảo mới); null khi đã nhặt hoặc không có.</summary>
+        public (int X, int Y)? TutorialBush;
         /// <summary>Kho trứng (S:eggs). Trứng không hết hạn.</summary>
         public readonly List<EggState> Eggs = new List<EggState>();
         public int StoredEggs => Eggs.Count;

@@ -584,5 +584,27 @@ namespace Dravio.Tests
             Assert.AreEqual("Bảo Ngọc", _ctx.State.Account.LeaderName);
             Assert.AreEqual(0, _root.StackDepth);
         }
+
+        [UnityTest]
+        public IEnumerator Tutorial_hole_sends_step_and_advances()
+        {
+            var a = _ctx.State.Account;
+            a.TutorialDone = false;
+            foreach (var f in new[] { "region_ok", "intro_seen", "leader_created", "egg_found", "egg_placed", "egg_hatched" }) a.TutorialFlags.Add(f);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(Exists("tut.bubble"), "bước 6 có câu chào");
+            var hole = UxId.Find(_root.transform, "tut.hole");
+            Assert.IsTrue(hole.gameObject.activeInHierarchy);
+            hole.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.IsTrue(a.TutorialFlags.Contains("dragon_1_id"));
+            yield return null;
+            Assert.IsTrue(Exists("tut.scrim"), "bước 7: lỗ sáng ở ô nông trại");
+
+            a.TutorialDone = true;
+            yield return null;
+            Assert.IsFalse(UxId.Find(_root.transform, "tut.hole").gameObject.activeInHierarchy, "xong hướng dẫn thì gỡ phủ");
+        }
 }
 }
