@@ -1,3 +1,4 @@
+using System.Globalization;
 using Dravio.Core.Text;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Kit;
@@ -15,8 +16,12 @@ namespace Dravio.UI.Screens
     /// </summary>
     public static class DragonCard
     {
+        public static Vector2 CardSize => new Vector2(160 * DisplaySettings.TextScale, 200 * DisplaySettings.TextScale);
+
         public static RectTransform Create(Transform parent, DragonCardVM vm, GameContext ctx, string speciesId)
         {
+            float s = DisplaySettings.TextScale;
+            float w = CardSize.x;
             var bg = Ui.Skinned(parent, "Card_" + vm.DragonId, "frame.raised", Tokens.BgRaised, Tokens.RadiusM, raycast: true);
             var rt = bg.rectTransform;
             UxId.Tag(bg.gameObject, "dlist.card");
@@ -25,8 +30,10 @@ namespace Dravio.UI.Screens
             // Viền độ hiếm từ skin thay vòng màu tạm (vẫn kèm chữ độ hiếm ở hồ sơ, không chỉ dựa vào màu).
             Skin.Apply(ring, "frame.rarity." + vm.Rarity);
 
-            var portrait = Ui.Image(rt, "Portrait", Tokens.BgPanel, Tokens.RadiusS);
-            Ui.Place(portrait.rectTransform, Ui.TopCenter, new Vector2(0, -8), new Vector2(144, 104));
+            var backdrop = Ui.Image(rt, "PortraitBackdrop", Tokens.BgPanel, Tokens.RadiusS);
+            Ui.Place(backdrop.rectTransform, Ui.TopCenter, new Vector2(0, -8 * s), new Vector2(144 * s, 104 * s));
+            var portrait = Ui.Image(backdrop.rectTransform, "Portrait", Color.clear);
+            Ui.Stretch(portrait.rectTransform, 4, 4, 4, 4);
             portrait.type = Image.Type.Simple;
             portrait.preserveAspect = true;
             ctx.Portraits.Request(new PortraitRecipe
@@ -35,22 +42,41 @@ namespace Dravio.UI.Screens
             }, portrait);
 
             var name = Ui.Text(rt, "Name", vm.NameText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, false, FontStyle.Bold);
-            Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(10, -116), new Vector2(140, 22));
+            Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(10 * s, -116 * s), new Vector2(140 * s, 22 * s));
+            Ellipsize(name, w - 20 * s);
             var level = Ui.Text(rt, "Level", vm.LevelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft);
-            Ui.Place(level.rectTransform, Ui.TopLeft, new Vector2(10, -140), new Vector2(140, 16));
+            Ui.Place(level.rectTransform, Ui.TopLeft, new Vector2(10 * s, -140 * s), new Vector2(140 * s, 18 * s));
 
             var chips = Ui.Node("Elements", rt);
-            Ui.Place(chips, Ui.BottomLeft, new Vector2(10, 10), new Vector2(140, 24));
+            Ui.Place(chips, Ui.BottomLeft, new Vector2(10 * s, 10 * s), new Vector2(140 * s, 24 * s));
             Ui.Row(chips, Tokens.Space1);
-            foreach (var e in vm.ElementIds) Ui.ElementChip(chips, e, Loc.Get("element." + e));
+            // S30: only the primary element on a collection card; secondary elements remain in the profile.
+            string e = vm.ElementIds[0];
+            var primaryChip = Ui.Image(chips, "PrimaryElement", Tokens.Element(e), Tokens.RadiusM);
+            var element = Ui.Text(primaryChip.rectTransform, "Text", Loc.Get("element." + e), Tokens.TypeCaption,
+                Tokens.ElementGlyph(e), TextAnchor.MiddleCenter);
+            Ui.Size(primaryChip, Mathf.Min(140 * s, element.preferredWidth + 16), 24 * s);
+            Ui.Stretch(element.rectTransform, 8, 8);
+            if (Tokens.ElementNeedsOutline(e)) Ui.Ring(primaryChip.rectTransform, "Outline", Tokens.DarkElementOutline, 12, 2);
+            Ellipsize(element, 140 * s - 16);
 
-            if (vm.BadgeText != null)
+            if (Dravio.Domain.Presenters.DragonPresenter.RepresentativeOf(ctx.State) == vm.DragonId && vm.PreservedText == null)
+            {
+                var star = Ui.Image(rt, "Representative", Tokens.BgPanelOpaque, Tokens.RadiusM);
+                Ui.Place(star.rectTransform, Ui.TopLeft, new Vector2(4 * s, -4 * s), new Vector2(24 * s, 24 * s));
+                UxId.Tag(star.gameObject, "dlist.card.representative");
+                var mark = Ui.Text(star.rectTransform, "Star", "★", Tokens.TypeLabel, Tokens.BrandPrimary, TextAnchor.MiddleCenter);
+                Ui.Stretch(mark.rectTransform);
+            }
+
+            if (vm.BadgeText != null && vm.PreservedText == null)
             {
                 var badgeColor = vm.Badge == DragonBadge.Done || vm.Badge == DragonBadge.Evolving ? Tokens.SuccessBg : Tokens.DangerBg;
                 var badge = Ui.Image(rt, "Badge", badgeColor, 10);
                 var t = Ui.Text(badge.rectTransform, "Text", vm.BadgeText, Tokens.TypeCaption, Color.white, TextAnchor.MiddleCenter);
                 Ui.Stretch(t.rectTransform, 6, 6, 0, 0);
-                Ui.Place(badge.rectTransform, Ui.TopRight, new Vector2(-4, -4), new Vector2(t.preferredWidth + 12, 20));
+                Ellipsize(t, 120 * s - 12);
+                Ui.Place(badge.rectTransform, Ui.TopRight, new Vector2(-4 * s, -4 * s), new Vector2(Mathf.Min(120 * s, t.preferredWidth + 12), 24 * s));
             }
             if (vm.PreservedText != null)
             {
@@ -60,9 +86,24 @@ namespace Dravio.UI.Screens
                 UxId.Tag(chip.gameObject, "dlist.card.preserved");
                 var t = Ui.Text(chip.rectTransform, "Text", vm.PreservedText, Tokens.TypeCaption, Tokens.BgPanelOpaque, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Ui.Stretch(t.rectTransform, 6, 6, 0, 0);
-                Ui.Place(chip.rectTransform, Ui.TopRight, new Vector2(-4, -4), new Vector2(t.preferredWidth + 12, 20));
+                Ellipsize(t, 120 * s - 12);
+                Ui.Place(chip.rectTransform, Ui.TopRight, new Vector2(-4 * s, -4 * s), new Vector2(Mathf.Min(120 * s, t.preferredWidth + 12), 24 * s));
             }
             return rt;
+        }
+
+        // Trim whole Unicode text elements (including combining marks), never shrink the user's font.
+        static void Ellipsize(Text text, float width)
+        {
+            if (text.preferredWidth <= width) return;
+            string full = text.text;
+            int[] indices = StringInfo.ParseCombiningCharacters(full);
+            for (int n = indices.Length - 1; n >= 0; n--)
+            {
+                text.text = full.Substring(0, indices[n]) + "…";
+                if (text.preferredWidth <= width) return;
+            }
+            text.text = "…";
         }
     }
 }

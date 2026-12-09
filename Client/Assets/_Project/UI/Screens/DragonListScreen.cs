@@ -21,6 +21,11 @@ namespace Dravio.UI.Screens
 
         ScreenChrome _chrome;
         RectTransform _grid;
+        RectTransform _pager;
+        UiButton _prevPage, _nextPage;
+        Text _pageText;
+        const int PageSize = 24;
+        int _page;
         UiButton _feedAll;
         RectTransform _empty;
         Text _emptyText;
@@ -30,6 +35,7 @@ namespace Dravio.UI.Screens
             public RectTransform Root;
             public DragonCardVM Model;
             public string SpeciesId;
+            public bool Representative;
         }
         readonly Dictionary<string, CardEntry> _cards = new Dictionary<string, CardEntry>();
         readonly HashSet<string> _visibleIds = new HashSet<string>();
@@ -59,11 +65,13 @@ namespace Dravio.UI.Screens
             foreach (var id in new[] { "all", "active", "preserved" })
             {
                 var b = Ui.Button(_tabs, ButtonKind.Flat, "", "dlist.tab." + id, new Vector2(160, Tokens.TabHeight));
+                Ui.Size(b, 160, Tokens.TabHeight);
                 string f = id;
                 b.Clicked += () =>
                 {
                     if (_filter == f) return;
                     _filter = f;
+                    _page = 0;
                     Refresh();
                     _scroll.StopMovement();
                     _scroll.verticalNormalizedPosition = 1f;
@@ -86,12 +94,24 @@ namespace Dravio.UI.Screens
             _grid.pivot = new Vector2(0.5f, 1);
             _grid.offsetMin = _grid.offsetMax = Vector2.zero;
             var g = _grid.gameObject.AddComponent<GridLayoutGroup>();
-            g.cellSize = new Vector2(160, 200);
+            g.cellSize = DragonCard.CardSize;
             g.spacing = new Vector2(Tokens.Space4, Tokens.Space4);
             g.childAlignment = TextAnchor.UpperLeft;
             _grid.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.viewport = viewport;
             scroll.content = _grid;
+
+            _pager = Ui.Node("Pager", _chrome.Safe);
+            Ui.Place(_pager, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin), new Vector2(264, Tokens.TouchMin));
+            var prev = _prevPage = Ui.Button(_pager, ButtonKind.Icon, "‹", "dlist.page.prev");
+            Ui.Place((RectTransform)prev.transform, Ui.MiddleLeft, Vector2.zero, new Vector2(48, 48));
+            prev.Clicked += () => ChangePage(-1);
+            _pageText = Ui.Text(_pager, "Page", "", Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter);
+            Ui.Stretch(_pageText.rectTransform, 56, 56);
+            UxId.Tag(_pageText.gameObject, "dlist.page.count");
+            var next = _nextPage = Ui.Button(_pager, ButtonKind.Icon, "›", "dlist.page.next");
+            Ui.Place((RectTransform)next.transform, Ui.MiddleRight, Vector2.zero, new Vector2(48, 48));
+            next.Clicked += () => ChangePage(1);
 
             _feedAll = Ui.Button(_chrome.PrimaryHost, ButtonKind.Primary, "", "dlist.feed_all");
             _feedAll.Clicked += () => ActionBinder.Run(Ctx, _vm?.FeedAll);
@@ -106,6 +126,15 @@ namespace Dravio.UI.Screens
             var hatch = _emptyHatch = Ui.Button(_empty, ButtonKind.Primary, Loc.Get("ui.btn.hatch"), "dlist.empty.hatch");
             Ui.FitWidth(hatch, 160);
             hatch.Clicked += () => Ctx.Root.Open("hatch");
+        }
+
+        void ChangePage(int delta)
+        {
+            _page += delta;
+            Refresh();
+            _scroll.StopMovement();
+            Canvas.ForceUpdateCanvases();
+            _scroll.verticalNormalizedPosition = 1;
         }
 
         public override void Tick() { }
@@ -133,30 +162,41 @@ namespace Dravio.UI.Screens
             _empty.gameObject.SetActive(_vm.Cards.Count == 0);
             _emptyText.text = _vm.EmptyText;
             _emptyHatch.gameObject.SetActive(_filter != "preserved");
-            // Giữ thẻ không đổi theo ID; chỉ dựng lại thẻ có dữ liệu hiển thị khác.
+            int pages = Mathf.Max(1, (_vm.Cards.Count + PageSize - 1) / PageSize);
+            _page = Mathf.Clamp(_page, 0, pages - 1);
+            _pager.gameObject.SetActive(pages > 1);
+            _pageText.text = Fmt.Number(_page + 1, NumberStyle.Full, Loc.Current) + " / " + Fmt.Number(pages, NumberStyle.Full, Loc.Current);
+            _prevPage.gameObject.SetActive(_page > 0);
+            _nextPage.gameObject.SetActive(_page + 1 < pages);
+            int start = _page * PageSize;
+            int end = Mathf.Min(start + PageSize, _vm.Cards.Count);
+            // Preserve profile navigation across all pages and reuse unchanged visible cards.
+            SessionOrder.Clear();
+            foreach (var card in _vm.Cards) SessionOrder.Add(card.DragonId);
             _visibleIds.Clear();
-            foreach (var card in _vm.Cards) _visibleIds.Add(card.DragonId);
+            for (int i = start; i < end; i++) _visibleIds.Add(_vm.Cards[i].DragonId);
             _removedIds.Clear();
             foreach (var id in _cards.Keys)
                 if (!_visibleIds.Contains(id)) _removedIds.Add(id);
             foreach (var id in _removedIds) RemoveCard(id);
 
-            SessionOrder.Clear();
             int index = 0;
-            foreach (var card in _vm.Cards)
+            string representative = DragonPresenter.RepresentativeOf(Ctx.State);
+            for (int i = start; i < end; i++)
             {
+                var card = _vm.Cards[i];
                 string id = card.DragonId;
-                SessionOrder.Add(id);
                 string species = Ctx.State.AnyDragon(id)?.SpeciesId;
+                bool isRepresentative = representative == id && card.PreservedText == null;
                 if (!_cards.TryGetValue(id, out var entry) ||
-                    entry.SpeciesId != species || !SameVisual(entry.Model, card))
+                    entry.SpeciesId != species || entry.Representative != isRepresentative || !SameVisual(entry.Model, card))
                 {
                     RemoveCard(id);
                     var rt = DragonCard.Create(_grid, card, Ctx, species);
                     var btn = rt.gameObject.AddComponent<Button>();
                     btn.transition = Selectable.Transition.None;
                     btn.onClick.AddListener(() => Ctx.Root.Open("dragon_profile?id=" + id));
-                    entry = new CardEntry { Root = rt, Model = card, SpeciesId = species };
+                    entry = new CardEntry { Root = rt, Model = card, SpeciesId = species, Representative = isRepresentative };
                     _cards[id] = entry;
                 }
                 if (entry.Root.GetSiblingIndex() != index) entry.Root.SetSiblingIndex(index);

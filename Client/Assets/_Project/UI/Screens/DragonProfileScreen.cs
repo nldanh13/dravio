@@ -24,6 +24,8 @@ namespace Dravio.UI.Screens
 
         ScreenChrome _chrome;
         Image _portrait;
+        Image _portraitRing;
+        string _portraitKey;
         Text _foodBalance;
         UiButton _modeToggle;
         UiButton _feed;
@@ -127,9 +129,12 @@ namespace Dravio.UI.Screens
         {
             var col = Ui.Node("Model", _chrome.Body);
             Ui.Place(col, Ui.TopLeft, Vector2.zero, new Vector2(248, 312));
-            var frame = Ui.Image(col, "Frame", Tokens.BgRaised, Tokens.RadiusL);
+            var frame = Ui.Skinned(col, "Frame", "frame.raised", Tokens.BgRaised, Tokens.RadiusL);
             Ui.Stretch(frame.rectTransform);
-            _portrait = Ui.Image(col, "Portrait", Tokens.BgPanel, 0);
+            _portraitRing = Ui.Ring(frame.rectTransform, "Rarity", Tokens.TextSecondary, Tokens.RadiusL, 2);
+            var backdrop = Ui.Image(col, "PortraitBackdrop", Tokens.BgPanelOpaque, Tokens.RadiusM);
+            Ui.Place(backdrop.rectTransform, Ui.TopCenter, new Vector2(0, -12), new Vector2(224, 224));
+            _portrait = Ui.Image(col, "Portrait", Color.white, 0);
             Ui.Place(_portrait.rectTransform, Ui.TopCenter, new Vector2(0, -12), new Vector2(224, 224));
             _portrait.preserveAspect = true;
             UxId.Tag(_portrait.gameObject, "dprof.model");
@@ -144,11 +149,14 @@ namespace Dravio.UI.Screens
 
         void Step(int dir)
         {
-            var order = DragonListScreen.SessionOrder.Count > 0
-                ? DragonListScreen.SessionOrder
-                : Ctx.State.Dragons.ConvertAll(d => d.Id);
-            if (order.Count == 0) return;
-            int i = Mathf.Max(0, order.IndexOf(_dragonId));
+            var order = DragonListScreen.SessionOrder.FindAll(id => Ctx.State.AnyDragon(id) != null);
+            if (!order.Contains(_dragonId))
+            {
+                order = Ctx.State.Dragons.ConvertAll(d => d.Id);
+                order.AddRange(Ctx.State.Preserved.ConvertAll(d => d.Id));
+            }
+            int i = order.IndexOf(_dragonId);
+            if (i < 0 || order.Count == 0) return;
             _dragonId = order[(i + dir + order.Count) % order.Count];
             _builtFor = null;
             StopAllCoroutines();
@@ -206,10 +214,18 @@ namespace Dravio.UI.Screens
             {
                 _builtFor = key;
                 BuildContent();
-                Ctx.Portraits.Request(new PortraitRecipe
-                {
-                    SpeciesId = d.SpeciesId, Element = d.ElementPrimary, Rarity = d.Rarity, SizePx = 256,
-                }, _portrait, urgent: true);
+            }
+            var recipe = new PortraitRecipe
+            {
+                SpeciesId = d.SpeciesId, Element = d.ElementPrimary, Rarity = d.Rarity, SizePx = 256,
+            };
+            if (_portraitKey != recipe.Key || _portrait.sprite == null)
+            {
+                _portraitKey = recipe.Key;
+                _portrait.sprite = null;
+                _portrait.color = Color.clear;
+                Ctx.Portraits.Request(recipe, _portrait, urgent: true);
+                _portraitRing.color = Tokens.Rarity(d.Rarity);
             }
 
             _feed.gameObject.SetActive(_tab == "overview" && _vm.Feed != null);
