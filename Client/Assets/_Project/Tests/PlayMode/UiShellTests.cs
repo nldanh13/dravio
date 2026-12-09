@@ -61,6 +61,43 @@ namespace Dravio.Tests
         bool Exists(string id) => UxId.Find(_root.transform, id) != null && UxId.Find(_root.transform, id).gameObject.activeInHierarchy;
 
         [UnityTest]
+        public IEnumerator Navigation_layers_have_independent_canvases_and_topmost_raycast()
+        {
+            var rootCanvas = _root.GetComponent<Canvas>();
+            for (int i = 0; i < 6; i++)
+            {
+                var layer = _root.LayerRoot((UiRoot.Layer)i);
+                var canvas = layer.GetComponent<Canvas>();
+                Assert.IsNotNull(canvas);
+                Assert.AreNotSame(rootCanvas, canvas);
+                Assert.IsTrue(canvas.overrideSorting);
+                Assert.AreEqual(10 + i, canvas.sortingOrder);
+                Assert.IsNotNull(layer.GetComponent<UnityEngine.UI.GraphicRaycaster>());
+            }
+
+            // Hai lớp cùng vùng chạm: lớp hệ thống phải thắng hộp thoại.
+            var dialog = Ui.Image(_root.LayerRoot(UiRoot.Layer.Dialog), "TestDialogHit", Color.white, raycast: true);
+            var system = Ui.Image(_root.LayerRoot(UiRoot.Layer.System), "TestSystemHit", Color.white, raycast: true);
+            Ui.Stretch(dialog.rectTransform);
+            Ui.Stretch(system.rectTransform);
+            Canvas.ForceUpdateCanvases();
+            yield return null;
+            var e = new PointerEventData(EventSystem.current)
+            {
+                position = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f)
+            };
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            EventSystem.current.RaycastAll(e, hits);
+            Assert.IsNotEmpty(hits);
+            Assert.AreSame(system.gameObject, hits[0].gameObject);
+            system.gameObject.SetActive(false);
+            hits.Clear();
+            EventSystem.current.RaycastAll(e, hits);
+            Assert.IsNotEmpty(hits);
+            Assert.AreSame(dialog.gameObject, hits[0].gameObject);
+        }
+
+        [UnityTest]
         public IEnumerator Hud_shows_ux08_elements_for_hq4()
         {
             foreach (var id in new[]
