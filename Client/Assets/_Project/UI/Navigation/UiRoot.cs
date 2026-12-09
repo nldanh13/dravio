@@ -74,6 +74,7 @@ namespace Dravio.UI.Navigation
         IslandHud _hud;
         IslandScene _scene;
         RectTransform _sceneOverlay;
+        BootScreen _boot;
         IslandWorld _world;
         ViewBase _panel;
         DialogView _dialogView;
@@ -218,6 +219,12 @@ namespace Dravio.UI.Navigation
                     ShowSystem(kind, long.TryParse(link.Arg("end"), out var end) ? end : 0);
                 return;
             }
+            // Dev: chạy lại màn khởi động S01 (bước giả; tắt mạng giả để thấy Thử lại).
+            if (link.ScreenId == "boot")
+            {
+                ShowBoot(null);
+                return;
+            }
             // Dev: hộp lỗi trận sync_error?code=BATTLE_ABORTED | BATTLE_BUSY.
             if (link.ScreenId == "sync_error")
             {
@@ -307,7 +314,7 @@ namespace Dravio.UI.Navigation
         /// <summary>Back hệ thống theo H01 §1: L5 không làm gì; L4 đóng hộp; L3 pop; L2 đóng; L1 hỏi thoát.</summary>
         public void Back()
         {
-            if (_system != null) return; // L5: Back không làm gì (S01-system §2).
+            if (_system != null || _boot != null) return; // L5 và màn khởi động: Back không làm gì (S01-system §2).
             if (_dialogs.Current != null)
             {
                 if (_dialogs.Current.Closable) CloseDialog();
@@ -345,6 +352,21 @@ namespace Dravio.UI.Navigation
         }
 
         // ── Màn hệ thống và welcome_back ──────────────────────────────────────────
+
+        /// <summary>Màn khởi động S01 trên lớp hệ thống; xong thì mờ đi rồi gọi <paramref name="onDone"/>.</summary>
+        public void ShowBoot(Action onDone)
+        {
+            if (_boot != null) return;
+            _boot = BootScreen.Create(_layers[(int)Layer.System], _ctx, () =>
+            {
+                _boot = null;
+                onDone?.Invoke();
+            });
+            var dev = _layers[(int)Layer.System].Find("DevSafe");
+            if (dev != null) dev.SetAsLastSibling();
+        }
+
+        public bool Booting => _boot != null;
 
         public void ShowSystem(SystemKind kind, long maintenanceEndAt = 0)
         {

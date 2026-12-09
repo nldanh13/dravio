@@ -472,6 +472,17 @@ namespace Dravio.Core.Text
             add("ui.skills.fx.attack_speed_pct", "+{v}% tốc đánh", "+{v}% attack speed");
             add("ui.toast.skill_learned", "Đã học {skill}", "Learned {skill}");
             add("ui.toast.skill_up", "{skill} lên cấp {n}", "{skill} reached Lv {n}");
+            add("ui.dev.boot", "Khởi động", "Boot");
+            add("ui.boot.version", "Bản {v} · {id}", "v{v} · {id}");
+            add("ui.boot.slow", "Mạng chậm, đang thử lại…", "Slow connection, retrying…");
+            add("ui.boot.offline", "Không kết nối được. Kiểm tra mạng rồi thử lại.", "Can't connect. Check your network and try again.");
+            add("ui.boot.copied", "Đã sao chép mã người chơi", "Player ID copied");
+            add("ui.boot.tip.1", "Tài nguyên trong ngưỡng bảo vệ của Kho không bao giờ bị mất.", "Resources within your Warehouse threshold are never lost.");
+            add("ui.boot.tip.2", "Việc xây và ấp vẫn chạy khi bạn rời game.", "Building and hatching keep going while you're away.");
+            add("ui.boot.tip.3", "Thu hoạch trước khi đệm đầy để không phí sản lượng.", "Collect before buffers fill so nothing goes to waste.");
+            add("ui.boot.tip.4", "Khắc chế nguyên tố giúp thắng màn khó dễ hơn.", "Element counters make tough stages easier.");
+            add("ui.boot.tip.5", "Rồng trong Khu bảo tồn vẫn là của bạn, chỉ không làm việc.", "Preserved dragons are still yours; they just don't work.");
+            add("ui.boot.tip.6", "Liên kết tài khoản để giữ đảo khi đổi máy.", "Link your account to keep your island on a new phone.");
             add("ui.ledger.protect_hint", "Ngưỡng bảo vệ xem ở Kho", "See protection limits at the Warehouse");
             add("ui.ledger.to_storage", "Tới Kho", "Warehouse");
             add("ui.toast.focus_missing", "Chưa có trên đảo", "Not on your island yet");

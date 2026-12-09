@@ -77,10 +77,14 @@ namespace Dravio.App
             Object.DontDestroyOnLoad(root.gameObject);
             // H06 §1 bước 6: chưa có tên thủ lĩnh → leader_create; còn lại → đảo (+ welcome_back).
             // Đang hướng dẫn thì lớp phủ S08 dẫn đường (kể cả mở leader_create ở bước 2).
-            if (!ctx.State.Account.TutorialDone) { }
-            else if (string.IsNullOrEmpty(ctx.State.Account.LeaderName)) root.Open("leader_create");
-            else root.CheckWelcomeBack();
+            // S01: màn khởi động che đảo đang dựng, xong mới tới leader_create / welcome_back.
             DevOverlay.Create(ctx);
+            root.ShowBoot(() =>
+            {
+                if (!ctx.State.Account.TutorialDone) { }
+                else if (string.IsNullOrEmpty(ctx.State.Account.LeaderName)) root.Open("leader_create");
+                else root.CheckWelcomeBack();
+            });
         }
     }
 
