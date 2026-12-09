@@ -403,5 +403,18 @@ namespace Dravio.Tests
             Assert.AreEqual(3, _ctx.State.Dragon("DRG_A1").Skills[0].Level);
             Assert.AreEqual(1, _ctx.State.Inventory["ITM_001"]);
         }
+
+        [UnityTest]
+        public IEnumerator Codex_shows_progress_and_filters()
+        {
+            _root.Open("codex");
+            yield return null;
+            Assert.IsTrue(Exists("codex.progress"));
+            Assert.IsTrue(Exists("codex.cell.unknown"));
+            Assert.IsTrue(Exists("codex.detail.title"));
+            UxId.Find(_root.transform, "codex.filter.family").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsTrue(Exists("codex.family_header"));
+        }
     }
 }

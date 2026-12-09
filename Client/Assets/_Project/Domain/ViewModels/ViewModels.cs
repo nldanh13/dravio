@@ -795,4 +795,49 @@ namespace Dravio.Domain.ViewModels
         public ActionVM Equip;
         public ActionVM Upgrade;
     }
+
+    public enum CodexState { Unknown, Seen, OwnedBefore, Owned }
+
+    /// <summary>codex.cell (H05 §8): loài chưa biết không lộ tên hay hình.</summary>
+    public sealed class CodexCellVM
+    {
+        public string SpeciesId;
+        public CodexState State;
+        public string NameText;
+        public string ElementId;
+        public string BadgeText;
+        public bool Selected;
+    }
+
+    public sealed class CodexGroupVM
+    {
+        public string FamilyId;
+        public string HeaderText;
+        public readonly List<CodexCellVM> Cells = new List<CodexCellVM>();
+    }
+
+    public sealed class CodexDetailVM
+    {
+        public string SpeciesId;
+        public CodexState State;
+        public string TitleText;
+        public string StateText;
+        public string FamilyText;
+        public string ElementId;
+        public string ElementText;
+        public string SizeText;
+        public string WhereText;
+        public string NicheText;
+        public ActionVM ViewDragons;
+    }
+
+    public sealed class CodexScreenVM
+    {
+        public string ProgressText;
+        public string FamilyFilterText;
+        public string ElementFilterText;
+        public readonly List<CodexGroupVM> Groups = new List<CodexGroupVM>();
+        public string EmptyText;
+        public CodexDetailVM Detail;
+    }
 }
