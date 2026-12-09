@@ -22,6 +22,8 @@ namespace Dravio.UI.Screens
         public bool Closable = true;
         /// <summary>Hộp neo dưới thanh tài nguyên thay vì giữa màn (resource_ledger).</summary>
         public bool AnchorTopRight;
+        /// <summary>Bề rộng hộp giữa màn (dp).</summary>
+        public float Width = 320;
         /// <summary>Thân tùy biến; gọi lại khi kho đổi để số luôn đúng.</summary>
         public Action<RectTransform, GameContext> BuildBody;
     }
@@ -54,7 +56,7 @@ namespace Dravio.UI.Screens
             if (spec.AnchorTopRight)
                 Ui.Place(prt, Ui.TopRight, new Vector2(-Tokens.HudMargin, -64), new Vector2(256, 10));
             else
-                Ui.Place(prt, Ui.Center, Vector2.zero, new Vector2(320, 10));
+                Ui.Place(prt, Ui.Center, Vector2.zero, new Vector2(spec.Width, 10));
             UxId.Tag(panel.gameObject, spec.Id);
             var col = Ui.Column(prt, Tokens.Space2);
             col.padding = new RectOffset(16, 16, 16, 16);

@@ -504,4 +504,100 @@ namespace Dravio.Domain.ViewModels
         public string FooterText;
         public string UpdateText;
     }
+
+    public enum PveNodeState { Won, Next, Open, Locked }
+
+    public sealed class PveNodeVM
+    {
+        public string StageId;
+        public string NumberText;
+        public PveNodeState State;
+        public bool Boss;
+        public bool Selected;
+        public string LockText;
+    }
+
+    public sealed class EnemyChipVM
+    {
+        public string NameText;
+        public string ElementId;
+        public string ElementText;
+        public string LevelText;
+        public bool Boss;
+    }
+
+    /// <summary>pve.card (S40 §2).</summary>
+    public sealed class PveCardVM
+    {
+        public string StageId;
+        public string TitleText;
+        public string DescText;
+        public readonly List<EnemyChipVM> Enemies = new List<EnemyChipVM>();
+        public string BossText;
+        public string SuggestText;
+        public string NotRequiredText;
+        public string WinText;
+        public readonly List<RewardVM> FirstWin = new List<RewardVM>();
+        public bool FirstWinClaimed;
+        public readonly List<RewardVM> Repeat = new List<RewardVM>();
+        public string RepeatLeftText;
+        public string NoLossText;
+        public string LockText;
+        public ActionVM Prepare;
+        public ActionVM Quick;
+    }
+
+    public sealed class PveMapVM
+    {
+        public readonly List<PveNodeVM> Nodes = new List<PveNodeVM>();
+        public PveCardVM Card;
+    }
+
+    /// <summary>Một rồng trong hàng chọn hoặc ô đội (S41 §3–4).</summary>
+    public sealed class PrepDragonVM
+    {
+        public string DragonId;
+        public string NameText;
+        public string LevelText;
+        public string ElementId;
+        public string ElementText;
+        public string HpText;
+        public bool Eligible;
+        public string ReasonText;
+        public bool InTeam;
+        /// <summary>So với kẻ địch chính: "Mạnh hơn ▲" / "Yếu hơn ▼" / "Ngang".</summary>
+        public string MatchText;
+        public int Match;
+    }
+
+    public sealed class PrepScreenVM
+    {
+        public string StageId;
+        public string TitleText;
+        /// <summary>5 ô theo vị trí; null = trống.</summary>
+        public readonly PrepDragonVM[] Slots = new PrepDragonVM[5];
+        public readonly List<PrepDragonVM> Roster = new List<PrepDragonVM>();
+        public readonly List<EnemyChipVM> Enemies = new List<EnemyChipVM>();
+        public string TacticsText;
+        public string TacticsDesc;
+        public string FewerText;
+        public ActionVM AutoFill;
+        public ActionVM Fight;
+    }
+
+    /// <summary>Kết quả trận (S43): hộp L4.</summary>
+    public sealed class PveResultVM
+    {
+        public bool Win;
+        public string TitleText;
+        public string TimeText;
+        public readonly List<RewardVM> Rewards = new List<RewardVM>();
+        public string EggText;
+        public readonly List<(string name, string xp)> Xp = new List<(string, string)>();
+        public string LeftText;
+        public string NoRewardText;
+        public string TipText;
+        public ActionVM Primary;
+        public readonly List<ActionVM> Secondary = new List<ActionVM>();
+    }
 }

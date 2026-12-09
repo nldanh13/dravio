@@ -137,6 +137,13 @@ namespace Dravio.Domain.Fixtures
                 Body = new Text2("Một ít vàng để bắt đầu.", "A little gold to get started."),
                 Rewards = new[] { Res("gold", 200) },
             });
+            // PvE: đã thắng 3 màn đầu, đã dùng 1/3 lượt thưởng lặp hôm nay, đội lần trước 2 rồng.
+            foreach (var st in new[] { "PVE_001", "PVE_002", "PVE_003" }) s.Pve.FirstWins.Add(st);
+            s.Pve.RepeatDay = QuestProgress.Day(now);
+            s.Pve.RepeatUsed = 1;
+            s.Pve.LastStage = "PVE_003";
+            s.Pve.LastLineup[0] = "DRG_A2";
+            s.Pve.LastLineup[1] = "DRG_A3";
             return s;
         }
 
