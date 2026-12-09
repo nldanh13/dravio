@@ -27,14 +27,17 @@ public sealed class LocalSliceHttp : IDisposable
     }
     public async Task<JsonElement> Send(string endpoint,byte[] raw,string accessToken,CancellationToken cancellation=default)
     {
-        _=codec.Request(endpoint,raw);
+        // Freeze the caller-owned buffer before validation and asynchronous transport.
+        if(raw==null||raw.Length>SliceCodec.MaxBytes)throw new ArgumentException("Invalid request size");
+        var body=(byte[])raw.Clone();
+        _=codec.Request(endpoint,body);
         if(string.IsNullOrEmpty(accessToken)||accessToken.Length>32768||
             !System.Text.RegularExpressions.Regex.IsMatch(accessToken,@"\A[-_.A-Za-z0-9]+\z"))throw new ArgumentException("Invalid bearer token");
         using var deadline=CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         deadline.CancelAfter(TimeSpan.FromSeconds(30));
         using var request=new HttpRequestMessage(HttpMethod.Post,new Uri(origin,endpoint));
         request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",accessToken);
-        request.Content=new ByteArrayContent(raw);
+        request.Content=new ByteArrayContent(body);
         request.Content.Headers.ContentType=new MediaTypeHeaderValue("application/json");
         using var response=await client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,deadline.Token).ConfigureAwait(false);
         // Non-2xx fixture transport errors are not terminal receipts.

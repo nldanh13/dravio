@@ -70,6 +70,27 @@ store.FailLoad = true;
 var broken = new SessionBarrier(store);
 var d = broken.InstallVerifiedBinding("uid-d", 1);
 Check(broken.AcceptRead(d, 1, 0, true) && !broken.CanStart && broken.StorageBlocked, "load failure blocks");
+// Two fresh instances can otherwise have identical counters and share the
+// same pending object through a process-local store.
+var shared = new MemoryStore();
+var retired = new SessionBarrier(shared);
+var retiredStamp = retired.InstallVerifiedBinding("same-uid", 1);
+Check(retired.AcceptRead(retiredStamp, 1, 0, true), "retired bootstrap");
+Check(retired.TryStart("tutorial.complete", Payload("{}")), "retired save");
+Check(retired.TryDispatch(out var retiredTicket), "retired dispatch");
+var replacement = new SessionBarrier(shared);
+var replacementStamp = replacement.InstallVerifiedBinding("same-uid", 1);
+Check(!replacement.AcceptRead(retiredStamp, 1, 0, true), "foreign instance read");
+Check(!replacement.AcceptRead(default, 1, 0, true), "default stamp");
+Check(replacement.AcceptRead(replacementStamp, 1, 0, true), "replacement bootstrap");
+Check(replacement.TryDispatch(out var replacementTicket), "replacement dispatch");
+Check(ReferenceEquals(retiredTicket.Command, replacementTicket.Command) &&
+    retiredTicket.Attempt == replacementTicket.Attempt &&
+    retiredStamp.Generation == replacementStamp.Generation, "collision preconditions");
+Check(!replacement.TransportUnknown(retiredTicket), "foreign timeout");
+Check(!replacement.AcceptTerminal(retiredTicket, retiredTicket.Command.RequestId, 1), "foreign receipt");
+Check(replacement.AcceptTerminal(replacementTicket, replacementTicket.Command.RequestId, 1), "own receipt");
+Check(replacement.AcceptRead(replacement.Stamp, 1, 1, true) && replacement.CanStart, "own reconciliation");
 Console.WriteLine("PASS session barrier: durable-before-send, exact retry, terminal/read, UID/generation/epoch fences, restart and storage failures");
 
 sealed class MemoryStore : IPendingCommandStore

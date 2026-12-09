@@ -9,8 +9,9 @@ namespace Dravio.Core.Network
     {
         public readonly string Uid;
         public readonly long Generation, Epoch;
-        internal BindingStamp(string uid, long generation, long epoch)
-        { Uid = uid; Generation = generation; Epoch = epoch; }
+        internal readonly object Owner;
+        internal BindingStamp(object owner, string uid, long generation, long epoch)
+        { Owner = owner; Uid = uid; Generation = generation; Epoch = epoch; }
     }
 
     // Immutable command identity. Transport epoch is intentionally separate:
@@ -65,6 +66,7 @@ namespace Dravio.Core.Network
     {
         public const long MaxWireInteger = 9007199254740991L;
         readonly IPendingCommandStore _store;
+        readonly object _owner = new object();
         string _uid;
         long _generation, _epoch, _attempt;
         long _config, _revision = -1;
@@ -75,7 +77,7 @@ namespace Dravio.Core.Network
         public SessionBarrier(IPendingCommandStore store)
         { _store = store ?? throw new ArgumentNullException(nameof(store)); }
 
-        public BindingStamp Stamp => new BindingStamp(_uid, _generation, _epoch);
+        public BindingStamp Stamp => new BindingStamp(_owner, _uid, _generation, _epoch);
         public bool CanStart => _ready && !_storageBlocked && _pending == null && !_inFlight;
         public bool HasPending => _pending != null;
         public bool StorageBlocked => _storageBlocked;
@@ -133,7 +135,7 @@ namespace Dravio.Core.Network
         }
 
         public bool IsCurrent(BindingStamp stamp) =>
-            _uid != null && stamp.Uid == _uid && stamp.Generation == _generation && stamp.Epoch == _epoch;
+            _uid != null && ReferenceEquals(stamp.Owner, _owner) && stamp.Uid == _uid && stamp.Generation == _generation && stamp.Epoch == _epoch;
 
         // Invoke after the adapter has fully validated and atomically installed
         // a coherent snapshot/delta. Never pass a receipt as a read checkpoint.
