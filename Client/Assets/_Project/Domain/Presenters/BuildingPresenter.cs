@@ -11,6 +11,52 @@ namespace Dravio.Domain.Presenters
     {
         public const string CollectEndpoint = "UI_building_collect";
         public const string UpgradeEndpoint = "UI_building_upgrade";
+        /// <summary>building.cancel_job (job_id, preview_id); hoàn 50% làm tròn xuống (D04-Detail §3.4).</summary>
+        public const string CancelEndpoint = "UI_building_cancel";
+        public const int CancelRefundPct = 50;
+        /// <summary>Chưa có lệnh xem trước hủy: client tự tính số hoàn và gửi mã xem trước cục bộ.</summary>
+        public const string LocalPreviewId = "local";
+
+        /// <summary>Giá của việc (lưu lúc bắt đầu; dữ liệu cũ thì lấy giá bậc đang làm trong catalog).</summary>
+        public static System.Collections.Generic.IReadOnlyList<(string res, long amount)> JobCost(IslandState s, JobState j, BuildingCatalog cat)
+        {
+            if (j.Cost != null) return j.Cost;
+            var b = s.Building(j.TargetId);
+            var next = b != null ? NextLevel(b, cat) : null;
+            return next != null ? next.CostEachStep : System.Array.Empty<(string, long)>();
+        }
+
+        public static System.Collections.Generic.List<(string res, long amount)> Refund(IslandState s, JobState j, BuildingCatalog cat)
+        {
+            var list = new System.Collections.Generic.List<(string, long)>();
+            foreach (var (res, amount) in JobCost(s, j, cat)) list.Add((res, amount * CancelRefundPct / 100));
+            return list;
+        }
+
+        /// <summary>S61 confirm_irreversible cho Hủy: tiêu đề động từ + đối tượng, số hoàn từng tài nguyên, nút nguy hiểm.</summary>
+        public static CancelConfirmVM CancelConfirm(IslandState s, string jobId, Lang lang, BuildingCatalog cat)
+        {
+            var j = s.Jobs.Find(x => x.Id == jobId);
+            if (j == null) return null;
+            string name = j.BuildingName.Get(lang);
+            var vm = new CancelConfirmVM
+            {
+                TitleText = Loc.Format(j.Kind == JobKind.Build ? "ui.bld.cancel.title_build" : "ui.bld.cancel.title", lang, ("name", name)),
+                BodyText = Loc.Get("ui.bld.cancel.body", lang),
+                WarningText = Loc.Get("ui.dlg.irreversible", lang),
+            };
+            foreach (var (res, amount) in Refund(s, j, cat))
+                vm.Refund.Add(new CostLineVM
+                {
+                    ResourceId = res, NameText = Loc.Get("res." + res, lang), Need = amount,
+                    NeedText = "+" + Fmt.Number(amount, NumberStyle.Full, lang),
+                    HaveText = Loc.Format("ui.dlg.after", lang, ("n", Fmt.Number(s.Balance(res) + amount, NumberStyle.Full, lang))),
+                });
+            vm.Confirm = DragonPresenter.WriteAction(s, lang, "dlg.confirm", CancelEndpoint,
+                Loc.Get(j.Kind == JobKind.Build ? "ui.bld.cancel.confirm_build" : "ui.bld.cancel.confirm", lang), "cancel:" + j.Id, null);
+            vm.Confirm.Payload = "job_id=" + j.Id + "&preview_id=" + LocalPreviewId;
+            return vm;
+        }
 
         // ── Đệm sản xuất (H02 §4.1) ──────────────────────────────────────────────
 
@@ -196,6 +242,9 @@ namespace Dravio.Domain.Presenters
                     RemainingSeconds = remaining,
                     Progress01 = 1f - (float)remaining / total,
                 };
+                // Hủy nằm trong ⋯ (S23 §3); việc đã tới giờ thì không hủy được (JOB_FINISHED).
+                if (remaining > 0)
+                    vm.Cancel = new ActionVM { UxId = "bld.info.cancel", LabelText = Loc.Get("ui.bld.cancel", lang), Endpoint = CancelEndpoint, TargetId = job.Id };
             }
 
             // Bậc và giá của bậc kế.

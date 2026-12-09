@@ -20,6 +20,8 @@ namespace Dravio.UI.Screens
         public string SecondaryLabel;
         public Action OnPrimary;
         public Action OnSecondary;
+        /// <summary>S61 confirm_irreversible: nút chính kiểu nguy hiểm; không đóng bằng chạm nền.</summary>
+        public bool PrimaryDanger;
         public bool Closable = true;
         /// <summary>Hộp neo dưới thanh tài nguyên thay vì giữa màn (resource_ledger).</summary>
         public bool AnchorTopRight;
@@ -46,7 +48,7 @@ namespace Dravio.UI.Screens
             Ui.Stretch(scrim.rectTransform);
             var scrimBtn = scrim.gameObject.AddComponent<Button>();
             scrimBtn.transition = Selectable.Transition.None;
-            scrimBtn.onClick.AddListener(() => { if (spec.Closable) root.CloseDialog(); });
+            scrimBtn.onClick.AddListener(() => { if (spec.Closable && !spec.PrimaryDanger) root.CloseDialog(); });
 
             var safe = Ui.Node("Safe", host);
             Ui.Stretch(safe);
@@ -101,6 +103,7 @@ namespace Dravio.UI.Screens
                 if (spec.PrimaryLabel != null)
                 {
                     var b = Ui.Button(row, ButtonKind.Primary, spec.PrimaryLabel, spec.Id + ".primary");
+                    if (spec.PrimaryDanger) b.SetDanger(true);
                     Ui.FitWidth(b, 120);
                     b.Clicked += () =>
                     {

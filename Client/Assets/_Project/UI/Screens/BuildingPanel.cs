@@ -194,7 +194,7 @@ namespace Dravio.UI.Screens
                 _bufferText = Ui.Text(stack, "BufferText", vm.BufferText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
                 Ui.Size(_bufferText, null, 18);
             }
-            if (vm.Job != null) AddJob(stack, vm.Job);
+            if (vm.Job != null) AddJob(stack, vm.Job, vm.Cancel);
 
             var right = Column("Right", 0.6f, 1f);
             if (vm.Collect != null)
@@ -217,14 +217,81 @@ namespace Dravio.UI.Screens
             AddPrimary(right, vm.Primary);
         }
 
-        void AddJob(RectTransform stack, JobSlotVM job)
+        void AddJob(RectTransform stack, JobSlotVM job, ActionVM cancel)
         {
-            _jobText = Ui.Text(stack, "Job", job.DetailText, Tokens.TypeBody,
+            var row = Ui.Node("JobRow", stack);
+            Ui.Row(row, Tokens.Space1, TextAnchor.MiddleLeft);
+            Ui.Size(row, null, cancel != null ? Tokens.TouchMin : 22);
+            _jobText = Ui.Text(row, "Job", job.DetailText, Tokens.TypeBody,
                 job.State == SlotState.Done ? Tokens.SuccessText : Tokens.TextPrimary, TextAnchor.MiddleLeft);
             UxId.Tag(_jobText.gameObject, job.UxId);
-            Ui.Size(_jobText, null, 22);
+            Ui.Size(_jobText, null, 22, 1);
+            if (cancel != null)
+            {
+                // Menu ⋯ (S23 §3): hiện "Hủy" ngay cạnh; chạm Hủy mở confirm_irreversible.
+                var cancelBtn = Ui.Button(row, ButtonKind.Secondary, cancel.LabelText, cancel.UxId);
+                Ui.FitWidth(cancelBtn, 72);
+                cancelBtn.Label.color = Tokens.DangerText;
+                cancelBtn.gameObject.SetActive(false);
+                string jobId = cancel.TargetId;
+                cancelBtn.Clicked += () => ConfirmCancel(jobId);
+                var more = Ui.Button(row, ButtonKind.Icon, Loc.Get("ui.bld.more"), "bld.info.more", new Vector2(48, 48));
+                Ui.Size(more, 48, 48);
+                more.Clicked += () => cancelBtn.gameObject.SetActive(!cancelBtn.gameObject.activeSelf);
+            }
             _jobBar = Ui.Bar(stack, "JobBar", Tokens.BrandPrimary, 6);
             Ui.Size(_jobBar, null, 6);
+        }
+
+        /// <summary>S61 confirm_irreversible: số hoàn từng tài nguyên, "Không thể hoàn tác", nút nguy hiểm; một chạm.</summary>
+        void ConfirmCancel(string jobId)
+        {
+            var ctx = Ctx;
+            ctx.Root.ShowDialog(new DialogSpec
+            {
+                Id = "confirm_irreversible",
+                Title = BuildingPresenter.CancelConfirm(ctx.State, jobId, Loc.Current, ctx.Rules.Buildings)?.TitleText ?? "",
+                Width = 400,
+                PrimaryDanger = true,
+                PrimaryLabel = BuildingPresenter.CancelConfirm(ctx.State, jobId, Loc.Current, ctx.Rules.Buildings)?.Confirm.LabelText,
+                SecondaryLabel = Loc.Get("ui.btn.keep"),
+                OnPrimary = () =>
+                {
+                    var vm = BuildingPresenter.CancelConfirm(ctx.State, jobId, Loc.Current, ctx.Rules.Buildings);
+                    if (vm == null) return;
+                    var a = vm.Confirm;
+                    ctx.Bus.Send(a.Endpoint, null, a.PendingKey, r =>
+                    {
+                        if (!r.Accepted) return;
+                        var parts = new System.Collections.Generic.List<string>();
+                        foreach (var l in vm.Refund) parts.Add(l.NeedText + " " + l.NameText);
+                        ctx.Root.Toast(Loc.Format("ui.bld.cancel.done", ("rewards", string.Join(" · ", parts))), ToastKind.Success);
+                    }, a.Payload);
+                },
+                BuildBody = (body, c) =>
+                {
+                    var vm = BuildingPresenter.CancelConfirm(c.State, jobId, Loc.Current, c.Rules.Buildings);
+                    if (vm == null) return;
+                    var warn = Ui.Text(body, "Warning", "⚠ " + vm.WarningText, Tokens.TypeBody, Tokens.DangerText, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                    UxId.Tag(warn.gameObject, "dlg.warning");
+                    Ui.Text(body, "Body", vm.BodyText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                    foreach (var l in vm.Refund)
+                    {
+                        var line = Ui.Node("Refund_" + l.ResourceId, body);
+                        Ui.Row(line, Tokens.Space2, TextAnchor.MiddleLeft);
+                        Ui.Size(line, null, 28);
+                        UxId.Tag(line.gameObject, "dlg.cost");
+                        var icon = ResourceIcon.Create(line, l.ResourceId, 22);
+                        Ui.Size(icon, 22, 22);
+                        var n = Ui.Text(line, "Name", l.NameText, Tokens.TypeBody, Tokens.TextSecondary);
+                        Ui.Size(n, null, 28, 1);
+                        var amt = Ui.Text(line, "Amount", l.NeedText, Tokens.TypeNumber, Tokens.SuccessText, TextAnchor.MiddleRight, false, FontStyle.Bold);
+                        Ui.Size(amt, 96, 28);
+                        var after = Ui.Text(line, "After", l.HaveText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
+                        Ui.Size(after, 96, 28);
+                    }
+                },
+            });
         }
 
         void AddPrimary(RectTransform parent, ActionVM a)
@@ -278,7 +345,7 @@ namespace Dravio.UI.Screens
             }
             else if (vm.Job != null)
             {
-                AddJob(cost, vm.Job);
+                AddJob(cost, vm.Job, vm.Cancel);
             }
             else
             {

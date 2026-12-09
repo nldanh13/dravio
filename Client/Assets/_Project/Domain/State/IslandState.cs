@@ -60,6 +60,8 @@ namespace Dravio.Domain.State
         public string[] ParentIds;
         public long StartAt;
         public long EndAt;
+        /// <summary>Giá đã trừ khi bắt đầu xây/nâng (để hoàn khi hủy); null với dữ liệu cũ thì tính theo catalog.</summary>
+        public (string res, long amount)[] Cost;
     }
 
     /// <summary>Một trứng trong kho (egg_instance_fields; genome chỉ ở máy chủ).</summary>
