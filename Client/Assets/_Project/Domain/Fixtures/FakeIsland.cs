@@ -63,7 +63,7 @@ namespace Dravio.Domain.Fixtures
             s.Dragons.Add(Dragon("DRG_A1", "DRG_001", "Rồng Mộc", "Wood Dragon", "Common", 12, AgeStage.Adult, "wood",
                 satiety: 82, energy: 64, health: 95, now, task: new DragonTask
                 {
-                    Kind = "build", BuildingName = new Text2("Nhà chính", "Main Hall"), EndAt = now + 3 * 60 + 12,
+                    Kind = "build", BuildingId = "B_HQ", BuildingName = new Text2("Nhà chính", "Main Hall"), EndAt = now + 3 * 60 + 12,
                 }, nickname: "Lá Non"));
             s.Dragons.Add(Dragon("DRG_A2", "DRG_006", "Rồng Lửa", "Fire Dragon", "Rare", 9, AgeStage.Juvenile, "fire",
                 satiety: 18, energy: 70, health: 88, now));

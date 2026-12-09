@@ -20,6 +20,7 @@ Thanh công cụ dev ở trên giữa, dưới hàng tài nguyên (chỉ Editor 
 | Cảnh đảo 3D giữ chỗ với camera 2.5D: FOV 20°, nghiêng 50°, lưới thoi xoay 45°, không xoay; kéo để trượt, cuộn chuột / chụm hai ngón để zoom liên tục xa (cả đảo 64 × 64) · vừa (vùng đã mở 32 × 32, mặc định) · gần (Nhà chính ~40% màn); chạm nhà mở panel, chạm nền ở mức xa thì zoom vào | UX10 §2–3 | Khối màu thay mô hình, bóng đĩa, một đèn từ trên–trái; shader Standard + Sprites/Default của built-in pipeline |
 | Công trình trên cảnh (khối 3D theo footprint, giàn giáo khi nâng, nhãn cấp và bong bóng thu hoạch bám theo nhà), panel công trình K2 tab Thông tin · Nâng cấp: đệm "có / sức chứa · Đầy lúc", Thu hoạch {n}, so sánh cấp, giá cần/có, yêu cầu Nhà chính, lý do khóa theo thứ tự NC thấp → không thợ → thiếu tài nguyên | H03 §1, §5; H02 §4.1; UX08 B1, B4 | 7 công trình P1, số cấp 1–12 chép từ `building_levels_release` / `hq_levels_release`; máy chủ giả chốt việc nâng khi tới giờ. Chưa có tab Chuyên môn, Di chuyển, Hủy việc |
 | Danh mục xây K3 (tab Sản xuất · Rồng · Kho, thẻ cuộn ngang, sắp xây được → thiếu → khóa) và chế độ đặt công trình trên lưới 3D (khối bóng lục/đỏ theo ngón tay lệch 48 dp, lý do "Chồng lên …"/"Ngoài đảo", Xoay · Hủy · Đặt) | S24 §1–2, H03 §6–7, UX08 B6–B7 | Tab Trang trí/Đường ẩn vì chưa có catalog; chưa tự trượt camera khi kéo sát mép, chưa có lát đường và di chuyển nhà |
+| Rồng trên cảnh (khối giữ chỗ màu hệ, cỡ theo tuổi, đứng cạnh công trình đang làm hoặc nghỉ quanh Nhà chính, huy hiệu một trạng thái ưu tiên) và panel rồng K2: tên · cấp · chip hệ, 3 chỉ số no/năng lượng/sức khỏe, việc hiện tại, Hồ sơ, Giao việc, Cho ăn | H04 §1–2, UX08 C1–C2, UX10 §2 | Chạm rồng trong bán kính 24 dp, bỏ qua ở mức toàn đảo. "Giao việc" khóa kèm lý do: `screen_actions` chưa có lệnh giao việc (không bịa endpoint) |
 | Đàn rồng K3 lưới, hồ sơ rồng K4 | H04 §2–3, S32, DRAGON_DISCLOSURE_V1 | Mặc định Đơn giản; "Chi tiết rồng" sau tutorial_done, 5 tab dọc (Tổng quan đã dựng, 4 tab còn lại để bước sau) |
 | Token màu/chữ/khoảng cách, panel `#1E2A33` α 0,92, viền đêm 1 dp `#B8C2C9` α 0,45 | UX05 §1 | Một chỗ duy nhất: `UI/Theme/Theme.cs` |
 | `CommandBus` + máy chủ giả: chờ biên nhận mới đổi số dư, cùng request_id trả cùng biên nhận, lỗi theo `error_catalog` | H01 quy tắc vàng 2 | Thay bằng ApiClient khi có Network |
@@ -53,7 +54,7 @@ Thành phần chỉ đọc view-model; không gọi mạng, không tự cộng t
 ## Kiểm tra
 
 ```bash
-cd Client/DotnetTests && dotnet test     # 58 test logic Core/Domain
+cd Client/DotnetTests && dotnet test     # 60 test logic Core/Domain
 ```
 
 Trong Unity: Window → General → Test Runner → EditMode và PlayMode. Chưa chạy trong Unity Editor hay trên máy Android; mới kiểm biên dịch với thư viện tham chiếu UnityEngine và chạy test logic bằng dotnet.

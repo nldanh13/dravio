@@ -266,4 +266,33 @@ namespace Dravio.Domain.ViewModels
         public string ReasonText;
         public ActionVM Confirm;
     }
+
+    /// <summary>Rồng trên cảnh đảo (island.scene.dragon + dragon_icon C-21).</summary>
+    public sealed class SceneDragonVM
+    {
+        public string DragonId;
+        public string ElementId;
+        public AgeSize Size;
+        /// <summary>Vị trí trên mặt đất (m = ô lưới).</summary>
+        public float X, Z;
+        public DragonBadge Badge;
+        public string BadgeText;
+        public bool Working;
+    }
+
+    public enum AgeSize { Small, Medium, Large }
+
+    /// <summary>Panel rồng K2 (H04 §2, UX08 C2).</summary>
+    public sealed class DragonPanelVM
+    {
+        public string DragonId;
+        public DragonCardVM Card;
+        public string TitleText;
+        public readonly List<BioRowVM> Bio = new List<BioRowVM>();
+        public string BioStatusText;
+        public string TaskText;
+        public ActionVM Assign;
+        public ActionVM Profile;
+        public ActionVM Feed;
+    }
 }

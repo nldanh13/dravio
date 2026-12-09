@@ -207,6 +207,10 @@ namespace Dravio.Core.Text
             add("ui.place.rotate", "Xoay", "Rotate");
             add("ui.toast.build_started", "Bắt đầu xây {building}", "Started building {building}");
 
+            add("ui.dpanel.profile", "Hồ sơ", "Profile");
+            add("ui.dpanel.assign", "Giao việc", "Assign");
+            add("ui.reason.no_assign_action", "Chưa có lệnh giao việc trong bản này", "Assigning isn't available in this build");
+
             add("ui.reason.max_level", "Đã đạt cấp tối đa", "Max level reached");
             add("ui.reason.upgrading", "Đang nâng cấp", "Upgrading");
             add("ui.reason.hq", "Cần Nhà chính {n}", "Needs Main Hall {n}");
