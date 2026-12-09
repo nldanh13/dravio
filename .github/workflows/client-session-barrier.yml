@@ -1,0 +1,29 @@
+name: Client session barrier
+on:
+  pull_request:
+    paths:
+      - 'Client/Assets/_Project/Core/Network/**'
+      - 'Client/Integration/**'
+      - 'GameData/contracts/vertical-slice-v1/schema.json'
+      - '.github/workflows/client-session-barrier.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Client/Assets/_Project/Core/Network/**'
+      - 'Client/Integration/**'
+      - 'GameData/contracts/vertical-slice-v1/schema.json'
+      - '.github/workflows/client-session-barrier.yml'
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet run --project Client/Integration/SessionBarrier.Tests/SessionBarrier.Tests.csproj --configuration Release
+
+      - run: dotnet run --project Client/Integration/SliceWire.Tests/SliceWire.Tests.csproj --configuration Release
+      - run: dotnet run --project Client/Integration/PendingStorage.Tests/PendingStorage.Tests.csproj --configuration Release
