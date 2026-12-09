@@ -33,6 +33,7 @@ namespace Dravio.Core.Text
             add("error.NO_BUILDER", "Không có thợ rảnh.", "No builder is available.");
             add("error.LEVEL_INVALID", "Cấp đích không hợp lệ.", "Invalid target level.");
             add("error.NOT_PRODUCER", "Công trình không sản xuất tài nguyên.", "This building does not produce resources.");
+            add("error.CELL_OCCUPIED", "Vị trí không hợp lệ hoặc đã có vật thể.", "This location is invalid or occupied.");
             add("error.OFFLINE", "Mất kết nối. Thử lại khi có mạng.", "Connection lost. Try again when online.");
 
             // Bản nháp client (chưa có trong gói đã pin).
@@ -184,6 +185,27 @@ namespace Dravio.Core.Text
             add("ui.bld.job_done", "Xong, chờ máy chủ chốt", "Done, waiting for server");
             add("ui.bld.effect", "{label}: {now} → {next}", "{label}: {now} → {next}");
             add("ui.bld.effect_max", "{label}: {now} (tối đa)", "{label}: {now} (max)");
+
+            add("ui.catalog.title", "Xây", "Build");
+            add("ui.catalog.builders", "Thợ rảnh {free}/{total}", "Free builders {free}/{total}");
+            add("ui.catalog.tab.production", "Sản xuất", "Production");
+            add("ui.catalog.tab.dragon", "Rồng", "Dragons");
+            add("ui.catalog.tab.storage", "Kho", "Storage");
+            add("ui.catalog.tab.decor", "Trang trí", "Decor");
+            add("ui.catalog.tab.road", "Đường", "Roads");
+            add("ui.catalog.built", "Đã xây {a}/{b}", "Built {a}/{b}");
+            add("ui.catalog.full", "Đã đủ", "Limit reached");
+            add("ui.catalog.locked", "Nhà chính {n}", "Main Hall {n}");
+            add("ui.catalog.have", "Đã có", "Owned");
+            add("ui.catalog.free", "Miễn phí", "Free");
+
+            add("ui.place.drag_hint", "Kéo để di chuyển", "Drag to move");
+            add("ui.place.valid", "Hợp lệ", "Valid");
+            add("ui.place.overlap_building", "Chồng lên {name}", "Overlaps {name}");
+            add("ui.place.outside", "Ngoài đảo", "Outside the island");
+            add("ui.place.confirm", "Đặt", "Place");
+            add("ui.place.rotate", "Xoay", "Rotate");
+            add("ui.toast.build_started", "Bắt đầu xây {building}", "Started building {building}");
 
             add("ui.reason.max_level", "Đã đạt cấp tối đa", "Max level reached");
             add("ui.reason.upgrading", "Đang nâng cấp", "Upgrading");

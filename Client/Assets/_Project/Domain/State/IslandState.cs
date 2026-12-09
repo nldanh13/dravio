@@ -91,6 +91,8 @@ namespace Dravio.Domain.State
         public int Step;
         /// <summary>Ô góc dưới trái trên lưới đảo (S:buildings.x, y); công trình chiếm footprint × footprint ô.</summary>
         public int X, Y;
+        /// <summary>Hướng 0/90/180/270 (S:buildings.rotation).</summary>
+        public int Rotation;
         public long RatePerHourMilli;
         public long BufferCap;
         public long LastSettledAt;

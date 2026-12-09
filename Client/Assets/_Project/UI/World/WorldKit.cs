@@ -44,6 +44,9 @@ namespace Dravio.UI.World
             return m;
         }
 
+        /// <summary>Vật liệu trong suốt không chiếu sáng (bóng công trình khi đặt).</summary>
+        public static Material TransparentMaterial(Color c) => new Material(Transparent()) { color = c, name = "dravio_ghost" };
+
         /// <summary>Khối hộp có collider, tâm tại pos (local), kích thước size (m).</summary>
         public static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 size, Color color)
         {

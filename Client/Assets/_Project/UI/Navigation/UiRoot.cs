@@ -26,12 +26,14 @@ namespace Dravio.UI.Navigation
         {
             { "dragon_list", typeof(DragonListScreen) },
             { "dragon_profile", typeof(DragonProfileScreen) },
+            { "build_catalog", typeof(BuildCatalogScreen) },
         };
 
         static readonly Dictionary<string, Type> Panels = new Dictionary<string, Type>
         {
             { "todo", typeof(TodoPanel) },
             { "building", typeof(BuildingPanel) },
+            { "placement", typeof(PlacementView) },
         };
 
         static readonly Dictionary<string, Func<GameContext, DialogSpec>> Dialogs = new Dictionary<string, Func<GameContext, DialogSpec>>
@@ -60,6 +62,7 @@ namespace Dravio.UI.Navigation
         public IReadOnlyList<DeepLink> Stack => _stack.Items;
         public string OpenPanelId => _panel != null ? _panel.Link.ScreenId : null;
         public DeepLink OpenPanelLink => _panel != null ? _panel.Link : null;
+        public IslandWorld World => _world;
         public DialogSpec CurrentDialog => _dialogs.Current;
 
         public static UiRoot Create(GameContext ctx)
@@ -215,6 +218,8 @@ namespace Dravio.UI.Navigation
             if (_stack.Count > 0) return; // Panel L2 chỉ mở từ đảo.
             ClosePanel();
             var host = SafeLayer(Layer.Panel, "Panel_" + link.ScreenId);
+            // Chế độ đặt đè lên L1: ẩn HUD (S24 §2.1).
+            if (link.ScreenId == "placement") _layers[(int)Layer.Hud].gameObject.SetActive(false);
             _panel = (ViewBase)host.gameObject.AddComponent(type);
             _panel.Init(_ctx, link);
             if (_scene != null) _scene.Refresh(); // viền chọn công trình đang mở
@@ -224,8 +229,10 @@ namespace Dravio.UI.Navigation
         public void ClosePanel()
         {
             if (_panel == null) return;
+            _panel.gameObject.SetActive(false);
             Destroy(_panel.gameObject);
             _panel = null;
+            if (_stack.Count == 0) _layers[(int)Layer.Hud].gameObject.SetActive(true);
             if (_scene != null) _scene.Refresh();
         }
 

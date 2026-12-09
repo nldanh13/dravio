@@ -159,6 +159,58 @@ namespace Dravio.UI.World
             return wb != null ? wb.Id : null;
         }
 
+        // ── Bóng công trình khi đặt (place.ghost) ─────────────────────────────
+
+        GameObject _ghost;
+        GameObject _ghostPlate;
+        Material _ghostMat, _plateMat;
+        int _ghostFootprint;
+
+        /// <summary>Hiện khối bán trong suốt tại ô (x, y): lục khi hợp lệ, đỏ khi không (UX08 B7).</summary>
+        public void ShowGhost(int footprint, int x, int y, int rotation, bool valid, float height)
+        {
+            if (_ghost == null || _ghostFootprint != footprint)
+            {
+                HideGhost();
+                _ghostFootprint = footprint;
+                _ghost = new GameObject("Ghost");
+                _ghost.transform.SetParent(transform, false);
+                _plateMat = null;
+                var plate = WorldKit.Flat("Plate", _ghost.transform, new Vector3(0, 0.04f, 0), footprint, Color.white, WorldKit.RingTexture());
+                _ghostPlate = plate;
+                var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                body.name = "Body";
+                Destroy(body.GetComponent<Collider>());
+                body.transform.SetParent(_ghost.transform, false);
+                body.transform.localScale = new Vector3(footprint - 0.5f, height, footprint - 0.5f);
+                body.transform.localPosition = new Vector3(0, height / 2f, 0);
+                _ghostMat = WorldKit.TransparentMaterial(Color.white);
+                body.GetComponent<Renderer>().sharedMaterial = _ghostMat;
+                _plateMat = plate.GetComponent<Renderer>().sharedMaterial;
+            }
+            _ghost.transform.localPosition = new Vector3(x + footprint / 2f, 0, y + footprint / 2f);
+            _ghost.transform.localRotation = Quaternion.Euler(0, rotation, 0);
+            var c = valid ? WorldKit.Hex("#6FD39A") : WorldKit.Hex("#FF8A73");
+            _ghostMat.color = new Color(c.r, c.g, c.b, 0.55f);
+            _plateMat.color = new Color(c.r, c.g, c.b, 0.95f);
+        }
+
+        public void HideGhost()
+        {
+            if (_ghost != null) Destroy(_ghost);
+            _ghost = null;
+            _ghostPlate = null;
+        }
+
+        public Vector3? GhostTop => _ghost != null ? _ghost.transform.position + Vector3.up * 2.5f : (Vector3?)null;
+
+        /// <summary>Lưới ô rõ hơn khi đặt công trình (S24 §2.1: lưới mờ trên toàn vùng đã mở).</summary>
+        public void SetGridEmphasis(bool on)
+        {
+            var grid = transform.Find("Grid");
+            if (grid != null) grid.GetComponent<Renderer>().sharedMaterial.color = new Color(1, 1, 1, on ? 0.55f : 0.22f);
+        }
+
         /// <summary>Đưa một công trình vào giữa khung ở mức vừa (khi mở panel từ ô thợ hoặc todo).</summary>
         public void Focus(string buildingId)
         {

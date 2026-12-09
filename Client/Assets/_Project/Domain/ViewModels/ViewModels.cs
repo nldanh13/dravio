@@ -211,4 +211,59 @@ namespace Dravio.Domain.ViewModels
         public bool ReqMet;
         public ActionVM Upgrade;
     }
+
+    public sealed class TabVM
+    {
+        public string Id;
+        public string LabelText;
+        public bool Selected;
+    }
+
+    public enum CatalogCardState { Open, Locked, Full, Owned }
+
+    /// <summary>Thẻ danh mục xây (catalog.card, C-08 240 × 300).</summary>
+    public sealed class CatalogCardVM
+    {
+        public string UxId;
+        public string TypeId;
+        public string NameText;
+        public CatalogCardState State;
+        public readonly List<CostLineVM> Cost = new List<CostLineVM>();
+        /// <summary>"Miễn phí" khi cái đầu không tốn gì, null khi có giá.</summary>
+        public string FreeText;
+        public string TimeText;
+        public string CountText;
+        /// <summary>"Nhà chính {n}" / "Đã đủ", null khi mở.</summary>
+        public string LockText;
+        /// <summary>Lý do chưa xây được ngay (kể cả thiếu thợ/tài nguyên), null khi xây được.</summary>
+        public string BlockText;
+        public bool CanPlace;
+        public string Target;
+        public int UnlockHq;
+        public int SortRank;
+    }
+
+    public sealed class BuildCatalogVM
+    {
+        public string BuildersText;
+        public string Tab;
+        public readonly List<TabVM> Tabs = new List<TabVM>();
+        public readonly List<CatalogCardVM> Cards = new List<CatalogCardVM>();
+    }
+
+    /// <summary>Chế độ đặt công trình (H03 §7, UX08 B7).</summary>
+    public sealed class PlacementVM
+    {
+        public string TypeId;
+        public string NameText;
+        public int Footprint;
+        public int X, Y;
+        public readonly List<CostLineVM> Cost = new List<CostLineVM>();
+        public string TimeText;
+        public string HintText;
+        public bool Valid;
+        /// <summary>"√ Hợp lệ" hoặc "× Chồng lên {tên}" / "× Ngoài đảo".</summary>
+        public string ReasonText;
+        public ActionVM Confirm;
+    }
 }

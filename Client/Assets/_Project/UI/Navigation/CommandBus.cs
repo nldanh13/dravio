@@ -26,7 +26,7 @@ namespace Dravio.UI.Navigation
         }
 
         /// <param name="pendingKey">Mục tiêu đang chờ, ví dụ "feed:DRG_A2"; cùng khóa thì không gửi lần hai.</param>
-        public bool Send(string endpoint, string targetId, string pendingKey, Action<FakeReceipt> onDone = null)
+        public bool Send(string endpoint, string targetId, string pendingKey, Action<FakeReceipt> onDone = null, string payload = null)
         {
             var s = _ctx.State;
             if (!s.Online)
@@ -37,7 +37,7 @@ namespace Dravio.UI.Navigation
             if (s.Pending.Contains(pendingKey)) return false;
             s.Pending.Add(pendingKey);
             s.NotifyChanged();
-            StartCoroutine(Resolve(Guid.NewGuid().ToString("N"), endpoint, targetId, pendingKey, onDone));
+            StartCoroutine(Resolve(Guid.NewGuid().ToString("N"), endpoint, targetId, payload, pendingKey, onDone));
             return true;
         }
 
@@ -56,10 +56,10 @@ namespace Dravio.UI.Navigation
                     ToastKind.Success);
         }
 
-        IEnumerator Resolve(string requestId, string endpoint, string targetId, string pendingKey, Action<FakeReceipt> onDone)
+        IEnumerator Resolve(string requestId, string endpoint, string targetId, string payload, string pendingKey, Action<FakeReceipt> onDone)
         {
             yield return new WaitForSecondsRealtime(FakeLatencySeconds);
-            var receipt = _server.Resolve(requestId, endpoint, targetId);
+            var receipt = _server.Resolve(requestId, endpoint, targetId, payload);
             FakeServer.Apply(_ctx.State, receipt);
             _ctx.State.Pending.Remove(pendingKey);
             _ctx.State.NotifyChanged();
