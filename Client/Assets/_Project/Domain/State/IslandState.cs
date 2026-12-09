@@ -92,6 +92,23 @@ namespace Dravio.Domain.State
         public string DragonId;
     }
 
+    /// <summary>Chỉ số nguyên tố do máy chủ trả (dragon.get.element_stats): affinity 0–100, cấp thành thạo 0–10.</summary>
+    public sealed class ElementStat
+    {
+        public string Element;
+        public int Affinity;
+        public int Mastery;
+    }
+
+    /// <summary>Một nút phả hệ (dragon.lineage) cho rồng không còn trong đàn: đã thả, hoặc rồng của đời trước.</summary>
+    public sealed class LineageNode
+    {
+        public string Id, SpeciesId, Element, Name;
+        public bool Released;
+        /// <summary>null = hoang dã (không có bố mẹ).</summary>
+        public string[] ParentIds;
+    }
+
     public sealed class DragonTask
     {
         public string Kind; // "build" | "production"
@@ -136,6 +153,9 @@ namespace Dravio.Domain.State
         /// <summary>Kỹ năng đã học (tối đa 8, tính cả bẩm sinh); Slot 1–5 khi đang trang bị, 0 khi không.</summary>
         public readonly List<DragonSkill> Skills = new List<DragonSkill>();
         /// <summary>3 bộ trang bị, mỗi bộ 3 ô (tấn công, phòng thủ, hỗ trợ) chứa gear_id hoặc null; bộ đang dùng phản chiếu món đang mặc.</summary>
+        /// <summary>Gen đã biết (dragon.get.known_genes): gene_id → alen biểu hiện hoặc điểm 0–10. Gen chưa khám phá không có ở client.</summary>
+        public readonly Dictionary<string, string> KnownGenes = new Dictionary<string, string>(StringComparer.Ordinal);
+        public readonly List<ElementStat> ElementStats = new List<ElementStat>();
         public readonly string[][] GearPresets = { new string[3], new string[3], new string[3] };
         public int ActivePreset;
     }
@@ -244,6 +264,8 @@ namespace Dravio.Domain.State
         public int CodexClaimable;
         /// <summary>Kho trang bị (GearStore [ĐX]): cả món đang mặc lẫn món trong túi.</summary>
         public readonly List<GearState> Gear = new List<GearState>();
+        /// <summary>Phả hệ đã tải (dragon.lineage) của rồng không còn trong đàn.</summary>
+        public readonly Dictionary<string, LineageNode> Lineage = new Dictionary<string, LineageNode>(StringComparer.Ordinal);
         public GearState GearById(string id) => Gear.Find(g => g.Id == id);
         /// <summary>Vật phẩm đã xem trong túi (L:seen_items, cục bộ) cho chấm "Mới".</summary>
         public readonly HashSet<string> SeenItems = new HashSet<string>(StringComparer.Ordinal);

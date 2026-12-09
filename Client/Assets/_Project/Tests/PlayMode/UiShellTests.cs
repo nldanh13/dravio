@@ -496,5 +496,22 @@ namespace Dravio.Tests
             Assert.AreEqual("google", _ctx.State.Account.LinkedProvider);
             Assert.IsFalse(Exists("acc.link"));
         }
+
+        [UnityTest]
+        public IEnumerator Profile_genes_tab_opens_pedigree()
+        {
+            _root.Open("dragon_profile?id=DRG_A5&tab=genes");
+            yield return null;
+            Assert.IsTrue(Exists("dprof.gen.known"));
+            Assert.IsTrue(Exists("dprof.gen.unknown"), "gen chưa biết hiện \"?\"");
+            Assert.IsTrue(Exists("dprof.el.stats"));
+            Assert.IsFalse(Exists("dprof.tab.evo"), "hồ sơ phát hành tắt tiến hóa");
+            UxId.Find(_root.transform, "dprof.gen.tree").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsTrue(Exists("gtree.node.released"));
+            UxId.Find(_root.transform, "gtree.expand").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsFalse(Exists("gtree.expand"), "đã tải hết đời trước");
+        }
 }
 }

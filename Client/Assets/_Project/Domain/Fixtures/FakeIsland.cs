@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Dravio.Domain.State;
 
@@ -108,6 +109,26 @@ namespace Dravio.Domain.Fixtures
             var a4 = s.Dragon("DRG_A4");
             a4.GearPresets[1][0] = "G_5";
             a4.GearPresets[1][1] = "G_X";
+            // Gen đã biết, chỉ số nguyên tố và phả hệ (A5 con của một rồng đã thả và một rồng hoang dã).
+            var g1 = s.Dragon("DRG_A1");
+            foreach (var (gid, v) in new[] { ("base_color", "palette_a"), ("horn", "variant"), ("build", "7"), ("growth", "6"), ("activity", "active") })
+                g1.KnownGenes[gid] = v;
+            foreach (var (gid, v) in new[] { ("atk", "8"), ("speed", "7"), ("tail", "standard") }) s.Dragon("DRG_A4").KnownGenes[gid] = v;
+            foreach (var d in s.Dragons)
+            {
+                d.ElementStats.Add(new ElementStat { Element = d.ElementPrimary, Affinity = 70 + d.Level, Mastery = Math.Min(10, d.Level / 4) });
+                foreach (var e in d.ElementSecondary) d.ElementStats.Add(new ElementStat { Element = e, Affinity = 35, Mastery = 1 });
+            }
+            s.Dragon("DRG_A5").ParentIds = new[] { "DRG_L1", "DRG_L2" };
+            void Node(string id, string species, string element, string name, bool released, params string[] parents) =>
+                s.Lineage[id] = new LineageNode { Id = id, SpeciesId = species, Element = element, Name = name, Released = released, ParentIds = parents.Length > 0 ? parents : null };
+            Node("DRG_L1", "DRG_011", "earth", "Đá Xám", true, "DRG_L3", "DRG_L4");
+            Node("DRG_L2", "DRG_014", "earth", null, false);
+            Node("DRG_L3", "DRG_011", "earth", null, true, "DRG_L5", "DRG_L6");
+            Node("DRG_L4", "DRG_012", "earth", "Quặng Già", true);
+            Node("DRG_L5", "DRG_011", "earth", null, true);
+            Node("DRG_L6", "DRG_013", "fire", null, true);
+
             // Kho trứng: 3 trứng (PvE, nhiệm vụ, lai chưa rõ loài); ô ấp duy nhất đang có trứng đã nở chờ nhận.
             s.Eggs.Add(new EggState { Id = "EGG_1", SpeciesId = "DRG_005", Rarity = "Common", Source = "pve", ReceivedAt = now - 86400 });
             s.Eggs.Add(new EggState { Id = "EGG_2", SpeciesId = "DRG_022", Rarity = "Uncommon", Source = "quest", ReceivedAt = now - 3600 });

@@ -37,6 +37,9 @@ namespace Dravio.UI.Navigation
             { "breed", typeof(BreedScreen) },
             { "skills", typeof(SkillsScreen) },
             { "gear", typeof(GearScreen) },
+            // Mã màn theo ui_screens.json; "gear" giữ cho deeplink cũ.
+            { "gear_view", typeof(GearScreen) },
+            { "genetics_view", typeof(PedigreeScreen) },
             { "craft", typeof(CraftScreen) },
             { "story", typeof(StoryScreen) },
             { "leader_profile", typeof(LeaderProfileScreen) },
