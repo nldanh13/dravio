@@ -21,12 +21,18 @@ namespace Dravio.Core.Text
             add("ui.btn.hatch", "Ấp trứng", "Hatch");
             add("ui.btn.battle", "Chiến đấu", "Battle");
             add("ui.btn.retry", "Thử lại", "Retry");
+            add("ui.btn.upgrade", "Nâng cấp", "Upgrade");
 
             // Lỗi: chép từ error_messages của cùng gói (message_key = error.<CODE>).
             add("error.NOT_OWNED", "Không tìm thấy nội dung thuộc tài khoản.", "This content could not be found in your account.");
             add("error.INSUFFICIENT_FOOD", "Không đủ thức ăn khả dụng.", "Not enough available food.");
             add("error.INVALID_QUANTITY", "Số lượng không hợp lệ.", "Invalid quantity.");
             add("error.FEATURE_LOCKED", "Tính năng chưa mở.", "This feature is not available yet.");
+            add("error.INSUFFICIENT", "Không đủ tài nguyên.", "Not enough resources.");
+            add("error.HQ_LOCKED", "Cần nâng cấp nhà chính.", "Upgrade your main hall first.");
+            add("error.NO_BUILDER", "Không có thợ rảnh.", "No builder is available.");
+            add("error.LEVEL_INVALID", "Cấp đích không hợp lệ.", "Invalid target level.");
+            add("error.NOT_PRODUCER", "Công trình không sản xuất tài nguyên.", "This building does not produce resources.");
             add("error.OFFLINE", "Mất kết nối. Thử lại khi có mạng.", "Connection lost. Try again when online.");
 
             // Bản nháp client (chưa có trong gói đã pin).
@@ -153,6 +159,35 @@ namespace Dravio.Core.Text
             add("ui.toast.fed", "{name} đã no", "{name} is full");
             add("ui.toast.fed_all", "Đã cho {n} rồng ăn", "Fed {n} dragons");
             add("ui.toast.collected", "Đã thu hoạch", "Collected");
+            add("ui.toast.collected_n", "+{n} {res}", "+{n} {res}");
+            add("ui.toast.upgrade_started", "Bắt đầu nâng {building} lên cấp {n}", "Upgrading {building} to Lv {n}");
+            add("ui.toast.upgrade_done", "{building} đã lên cấp {n}", "{building} reached Lv {n}");
+
+            add("ui.bld.title", "{name} · Cấp {n}", "{name} · Lv {n}");
+            add("ui.bld.tab.info", "Thông tin", "Info");
+            add("ui.bld.tab.upgrade", "Nâng cấp", "Upgrade");
+            add("ui.bld.collect", "Thu hoạch {n}", "Collect {n}");
+            add("ui.bld.progress", "Xem tiến độ", "View progress");
+            add("ui.bld.upgrade_step", "Nâng bậc {k}", "Upgrade step {k}");
+            add("ui.bld.buffer", "{have} / {cap} · Đầy lúc {time}", "{have} / {cap} · Full at {time}");
+            add("ui.bld.buffer_full", "{have} / {cap} · Đã đầy", "{have} / {cap} · Full");
+            add("ui.bld.rate", "Sản lượng", "Output");
+            add("ui.bld.rate_value", "{n}/giờ", "{n}/h");
+            add("ui.bld.capacity", "Sức chứa", "Capacity");
+            add("ui.bld.protection", "Bảo vệ mỗi loại", "Protected each");
+            add("ui.bld.hq_unlocks", "Nâng Nhà chính để mở công trình, cấp và thợ mới", "Upgrade the Main Hall to unlock buildings, levels and builders");
+            add("ui.bld.max", "Tối đa", "Max");
+            add("ui.bld.time", "Thời gian {t}", "Time {t}");
+            add("ui.bld.steps", "Bậc {k}/{n}", "Step {k}/{n}");
+            add("ui.bld.req_hq", "Nhà chính {n}", "Main Hall {n}");
+            add("ui.bld.job", "Đang nâng lên cấp {n} · còn {t}", "Upgrading to Lv {n} · {t} left");
+            add("ui.bld.job_done", "Xong, chờ máy chủ chốt", "Done, waiting for server");
+            add("ui.bld.effect", "{label}: {now} → {next}", "{label}: {now} → {next}");
+            add("ui.bld.effect_max", "{label}: {now} (tối đa)", "{label}: {now} (max)");
+
+            add("ui.reason.max_level", "Đã đạt cấp tối đa", "Max level reached");
+            add("ui.reason.upgrading", "Đang nâng cấp", "Upgrading");
+            add("ui.reason.hq", "Cần Nhà chính {n}", "Needs Main Hall {n}");
 
             add("ui.dev.night", "Đêm", "Night");
             add("ui.dev.lang", "EN", "VI");

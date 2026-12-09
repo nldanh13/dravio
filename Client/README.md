@@ -17,6 +17,7 @@ Thanh công cụ dev ở trên giữa, dưới hàng tài nguyên (chỉ Editor 
 | Router 6 lớp L0–L5, `ScreenStack` tối đa 2 màn (màn thứ ba thay màn trên cùng, mở lại cùng màn thì pop về), một panel L2, `DialogQueue` một hộp mỗi lúc, toast tối đa 2, banner mạng | H01 §1, §6; UX01 §2.1 | Back: L4 đóng hộp → L3 pop → L2 đóng → hỏi thoát |
 | HUD đảo K1: avatar + vòng XP, ô tài nguyên (tinh thể ẩn tới NC10), cột 5 nút phụ, 3 ô thợ, 4 nút tròn | H03 §1, UX08 B1 | Nút chưa mở thì ẩn, không để nút chết |
 | Việc cần làm K2, sổ tài nguyên K6 | H03 §3–4, UX08 B3–B4 | Dòng theo thứ tự bảng, trống thì C-25 |
+| Công trình trên cảnh (khối giữ chỗ, giàn giáo khi nâng, bong bóng thu hoạch khi đệm ≥ 50%), panel công trình K2 tab Thông tin · Nâng cấp: đệm "có / sức chứa · Đầy lúc", Thu hoạch {n}, so sánh cấp, giá cần/có, yêu cầu Nhà chính, lý do khóa theo thứ tự NC thấp → không thợ → thiếu tài nguyên | H03 §1, §5; H02 §4.1; UX08 B1, B4 | 7 công trình P1, số cấp 1–12 chép từ `building_levels_release` / `hq_levels_release`; máy chủ giả chốt việc nâng khi tới giờ. Chưa có tab Chuyên môn, Di chuyển, Hủy việc |
 | Đàn rồng K3 lưới, hồ sơ rồng K4 | H04 §2–3, S32, DRAGON_DISCLOSURE_V1 | Mặc định Đơn giản; "Chi tiết rồng" sau tutorial_done, 5 tab dọc (Tổng quan đã dựng, 4 tab còn lại để bước sau) |
 | Token màu/chữ/khoảng cách, panel `#1E2A33` α 0,92, viền đêm 1 dp `#B8C2C9` α 0,45 | UX05 §1 | Một chỗ duy nhất: `UI/Theme/Theme.cs` |
 | `CommandBus` + máy chủ giả: chờ biên nhận mới đổi số dư, cùng request_id trả cùng biên nhận, lỗi theo `error_catalog` | H01 quy tắc vàng 2 | Thay bằng ApiClient khi có Network |
@@ -50,7 +51,7 @@ Thành phần chỉ đọc view-model; không gọi mạng, không tự cộng t
 ## Kiểm tra
 
 ```bash
-cd Client/DotnetTests && dotnet test     # 43 test logic Core/Domain
+cd Client/DotnetTests && dotnet test     # 52 test logic Core/Domain
 ```
 
 Trong Unity: Window → General → Test Runner → EditMode và PlayMode. Chưa chạy trong Unity Editor hay trên máy Android; mới kiểm biên dịch với thư viện tham chiếu UnityEngine và chạy test logic bằng dotnet.

@@ -205,7 +205,7 @@ namespace Dravio.UI.Screens
         {
             if (slot.State == SlotState.Idle) Ctx.Root.Open("build_catalog");
             else if (slot.State == SlotState.Locked) Ctx.Root.Toast(slot.TitleText, ToastKind.Info);
-            else Ctx.Root.Open("island?focus=job:" + slot.JobId);
+            else Ctx.Root.Open(slot.Target ?? "island?focus=job:" + slot.JobId);
         }
     }
 

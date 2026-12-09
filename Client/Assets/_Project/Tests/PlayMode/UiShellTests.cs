@@ -42,7 +42,7 @@ namespace Dravio.Tests
             };
             _ctx.Bus = _services.AddComponent<CommandBus>();
             _ctx.Bus.FakeLatencySeconds = 0.05f;
-            _ctx.Bus.Init(_ctx, new FakeServer(state, P1Rules.Default));
+            _ctx.Bus.Init(_ctx, new FakeServer(state, P1Rules.Default, () => now));
             _ctx.Portraits = _services.AddComponent<PortraitService>();
             _ctx.Portraits.Init(new PngCodec(), System.IO.Path.Combine(Application.temporaryCachePath, "portraits-test"));
             _root = UiRoot.Create(_ctx);
@@ -121,6 +121,30 @@ namespace Dravio.Tests
             Assert.IsTrue(Exists("todo.row.feed"));
             _root.Open("dragon_list");
             Assert.IsNull(_root.OpenPanelId);
+        }
+
+        [UnityTest]
+        public IEnumerator Building_panel_collects_and_upgrade_shows_lock_reason()
+        {
+            Assert.IsTrue(Exists("island.scene.building"));
+            Assert.IsTrue(Exists("island.scene.bubble"), "nông trại đầy đệm có bong bóng");
+            _root.Open("building?id=B_FARM");
+            yield return null;
+            Assert.AreEqual("building", _root.OpenPanelId);
+            var collect = UxId.Find(_root.transform, "bld.info.collect").GetComponent<UiButton>();
+            long food = _ctx.State.Balance("food");
+            collect.SimulateClick();
+            Assert.AreEqual(food, _ctx.State.Balance("food"), "chưa có biên nhận thì số dư chưa đổi");
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(food + 3340, _ctx.State.Balance("food"));
+            Assert.IsFalse(Exists("bld.info.collect"), "đệm rỗng thì ẩn nút thu hoạch");
+
+            var primary = UxId.Find(_root.transform, "bld.info.primary").GetComponent<UiButton>();
+            Assert.IsFalse(primary.Interactable);
+            Assert.AreEqual("Cần Nhà chính 6", primary.DisabledReason);
+
+            _root.Open("dragon_list");
+            Assert.IsNull(_root.OpenPanelId, "mở màn L3 thì đóng panel công trình");
         }
     }
 }

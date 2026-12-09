@@ -33,6 +33,8 @@ namespace Dravio.Domain.State
     {
         public string Id;
         public JobKind Kind;
+        /// <summary>building_id của việc xây/nâng (JobStore target_id), null với việc khác.</summary>
+        public string TargetId;
         public Text2 BuildingName;
         public int TargetLevel;
         public long StartAt;
@@ -77,6 +79,25 @@ namespace Dravio.Domain.State
     }
 
     /// <summary>
+    /// Một công trình trên đảo (BuildingStore + producer_state, H02 §2). Đệm hiện tại là giá trị suy ra
+    /// (H02 §4.1), không lưu: <c>carry_milli + rate_milli × (now − last_settled_at) / 3600</c>.
+    /// </summary>
+    public sealed class BuildingState
+    {
+        public string Id;
+        public string TypeId;
+        public int Level;
+        /// <summary>Bậc đã xong trong cấp kế (0 khi chưa nâng bậc nào).</summary>
+        public int Step;
+        /// <summary>Ô lưới trên đảo giữ chỗ (0–1 theo chiều ngang/dọc của đảo).</summary>
+        public float X, Y;
+        public long RatePerHourMilli;
+        public long BufferCap;
+        public long LastSettledAt;
+        public long CarryMilli;
+    }
+
+    /// <summary>
     /// Kho trạng thái phía client cho khung UI (H02 §2). Bản này là dữ liệu giả; khi có Network thì
     /// snapshot/delta/biên nhận cập nhật kho, còn UI chỉ đọc view-model.
     /// </summary>
@@ -86,8 +107,8 @@ namespace Dravio.Domain.State
         public readonly Dictionary<string, long> Balances = new Dictionary<string, long>(StringComparer.Ordinal);
         public readonly List<JobState> Jobs = new List<JobState>();
         public readonly List<DragonState> Dragons = new List<DragonState>();
+        public readonly List<BuildingState> Buildings = new List<BuildingState>();
         public int ActiveCap;
-        public int BuildingsFull;
         public int StoredEggs;
         public int FreeNests;
         public int UnclaimedMail;
@@ -108,6 +129,14 @@ namespace Dravio.Domain.State
         public long Balance(string id) => Balances.TryGetValue(id, out var v) ? v : 0;
 
         public DragonState Dragon(string id) => Dragons.Find(d => d.Id == id);
+
+        public BuildingState Building(string id) => Buildings.Find(b => b.Id == id);
+
+        /// <summary>Việc xây/nâng đang chạy hoặc chờ máy chủ chốt trên công trình này.</summary>
+        public JobState BuildJobOn(string buildingId) =>
+            Jobs.Find(j => (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade) && j.TargetId == buildingId);
+
+        public int BuildJobCount => Jobs.FindAll(j => j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade).Count;
 
         /// <summary>Báo đổi trạng thái; chỉ gọi sau khi áp biên nhận/delta hoặc đổi trạng thái chờ.</summary>
         public void NotifyChanged()

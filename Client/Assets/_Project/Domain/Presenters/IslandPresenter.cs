@@ -103,6 +103,7 @@ namespace Dravio.Domain.Presenters
                     long remaining = Math.Max(0, j.EndAt - now);
                     long total = Math.Max(1, j.EndAt - j.StartAt);
                     slot.JobId = j.Id;
+                    if (j.TargetId != null) slot.Target = "building?id=" + j.TargetId;
                     slot.TitleText = j.BuildingName.Get(lang);
                     slot.RemainingSeconds = remaining;
                     slot.Progress01 = 1f - (float)remaining / total;
@@ -131,12 +132,13 @@ namespace Dravio.Domain.Presenters
         public static TodoVM Todo(IslandState s, long now, Lang lang, P1Rules rules)
         {
             var vm = new TodoVM();
-            if (s.BuildingsFull > 0)
+            int ready = BuildingPresenter.CountReady(s, now);
+            if (ready > 0)
             {
                 vm.Rows.Add(new TodoRowVM
                 {
                     UxId = "todo.row.harvest",
-                    Text = Loc.Format("ui.todo.harvest", lang, ("n", s.BuildingsFull.ToString())),
+                    Text = Loc.Format("ui.todo.harvest", lang, ("n", ready.ToString())),
                     Action = DragonPresenter.WriteAction(s, lang, "todo.row.harvest", "UI_island_harvest_all",
                         Loc.Get("ui.todo.harvest_all", lang), "harvest_all", null),
                 });
@@ -164,6 +166,20 @@ namespace Dravio.Domain.Presenters
                 });
                 break;
             }
+            var upgradable = BuildingPresenter.FirstUpgradable(s, rules.Buildings);
+            if (upgradable != null)
+            {
+                // H03 §3 chỉ tới island?focus=building:<id>; khi chưa có camera đảo thì mở thẳng panel công trình.
+                vm.Rows.Add(new TodoRowVM
+                {
+                    UxId = "todo.row.builder",
+                    Text = Loc.Format("ui.todo.builder", lang, ("building", BuildingPresenter.Name(upgradable, rules.Buildings, lang))),
+                    Action = new ActionVM
+                    {
+                        UxId = "todo.row.builder", LabelText = Loc.Get("ui.btn.view", lang), Target = "building?id=" + upgradable.Id + "&tab=up",
+                    },
+                });
+            }
             if (s.FreeNests > 0 && s.StoredEggs > 0)
             {
                 vm.Rows.Add(new TodoRowVM
@@ -184,7 +200,11 @@ namespace Dravio.Domain.Presenters
             }
             if (vm.Rows.Count == 0)
             {
-                var at = DateTimeOffset.FromUnixTimeSeconds(Math.Max(now, s.NextEventAt)).ToLocalTime().DateTime;
+                long next = s.NextEventAt > now ? s.NextEventAt : long.MaxValue;
+                next = Math.Min(next, BuildingPresenter.NextFullAt(s, now));
+                foreach (var j in s.Jobs) if (j.EndAt > now) next = Math.Min(next, j.EndAt);
+                if (next == long.MaxValue) next = now;
+                var at = DateTimeOffset.FromUnixTimeSeconds(next).ToLocalTime().DateTime;
                 vm.EmptyText = Loc.Format("ui.todo.empty", lang, ("time", Fmt.ClockTime(at)));
             }
             return vm;

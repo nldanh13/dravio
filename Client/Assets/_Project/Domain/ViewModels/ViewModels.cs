@@ -42,6 +42,8 @@ namespace Dravio.Domain.ViewModels
         public string DetailText;
         public long RemainingSeconds;
         public float Progress01;
+        /// <summary>Chạm ô: mở công trình của việc (deeplink), null nếu việc không gắn công trình.</summary>
+        public string Target;
     }
 
     public sealed class HudButtonVM
@@ -138,5 +140,74 @@ namespace Dravio.Domain.ViewModels
         public readonly List<DragonCardVM> Cards = new List<DragonCardVM>();
         public ActionVM FeedAll;
         public string EmptyText;
+    }
+
+    /// <summary>Một dòng giá (H02 §5 CostLineVM): cần / có / sau; thiếu thì đỏ + ✕ (C-16).</summary>
+    public sealed class CostLineVM
+    {
+        public string ResourceId;
+        public string NameText;
+        public long Need;
+        public long Have;
+        public string NeedText;
+        public string HaveText;
+        public bool IsShort;
+    }
+
+    public sealed class CompareRowVM
+    {
+        public string LabelText;
+        public string CurrentText;
+        /// <summary>null ở cấp tối đa.</summary>
+        public string NextText;
+        public bool Up;
+    }
+
+    /// <summary>Công trình trên cảnh đảo (island.scene.building + bubble).</summary>
+    public sealed class SceneBuildingVM
+    {
+        public string BuildingId;
+        public string TypeId;
+        public string NameText;
+        public string LevelText;
+        public float X, Y;
+        public bool Busy;
+        public float Job01;
+        /// <summary>Bong bóng thu hoạch: hiện khi đệm ≥ 50% sức chứa (H02 §4.1).</summary>
+        public bool Bubble;
+        public bool BubbleFull;
+        public string BubbleResource;
+        public bool BubblePending;
+    }
+
+    /// <summary>Panel công trình K2 (H03 §5): tab Thông tin và Nâng cấp.</summary>
+    public sealed class BuildingPanelVM
+    {
+        public string BuildingId;
+        public string TypeId;
+        public string TitleText;
+        public string Initial;
+
+        // Thông tin
+        public string EffectText;
+        public bool HasBuffer;
+        public float Buffer01;
+        public string BufferText;
+        /// <summary>Việc nâng đang chạy trên công trình, null nếu không có.</summary>
+        public JobSlotVM Job;
+        /// <summary>"Thu hoạch {n}", null khi đệm &lt; 1 (ẩn nút).</summary>
+        public ActionVM Collect;
+        public ActionVM Primary;
+
+        // Nâng cấp
+        public bool MaxLevel;
+        public readonly List<CompareRowVM> Compare = new List<CompareRowVM>();
+        /// <summary>"Bậc k/n", null khi cấp chỉ có một bậc.</summary>
+        public string StepsText;
+        public readonly List<CostLineVM> Cost = new List<CostLineVM>();
+        public string TimeText;
+        public string ReqText;
+        public bool ReqMet;
+        public ActionVM Upgrade;
     }
 }

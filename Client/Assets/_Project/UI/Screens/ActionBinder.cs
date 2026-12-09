@@ -30,8 +30,16 @@ namespace Dravio.UI.Screens
                 if (!r.Accepted) return;
                 if (r.SatietyAfter.Count > 0 && a.TargetId == null)
                     ctx.Root.Toast(Loc.Format("ui.toast.fed_all", ("n", r.SatietyAfter.Count.ToString())), ToastKind.Success);
+                else if (r.CollectedResource != null && r.BuildingsCollected == 1 && a.TargetId != null)
+                    ctx.Root.Toast(Loc.Format("ui.toast.collected_n",
+                        ("n", Fmt.Number(r.CollectedAmount, NumberStyle.Full, Loc.Current)), ("res", Loc.Get("res." + r.CollectedResource))),
+                        ToastKind.Success);
                 else if (r.BuildingsCollected > 0)
                     ctx.Root.Toast(Loc.Get("ui.toast.collected"), ToastKind.Success);
+                else if (r.StartedJob != null)
+                    ctx.Root.Toast(Loc.Format("ui.toast.upgrade_started",
+                        ("building", r.StartedJob.BuildingName.Get(Loc.Current)), ("n", r.StartedJob.TargetLevel.ToString())),
+                        ToastKind.Success);
                 onAccepted?.Invoke(r.SatietyAfter.Count);
             });
         }
