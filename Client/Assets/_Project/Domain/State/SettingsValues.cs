@@ -24,6 +24,8 @@ namespace Dravio.Domain.State
         public string Lang = "";
         /// <summary>Thẻ nhắc liên kết (S59): ngày (UTC) đã hiện gần nhất và hạn "Để sau 7 ngày" (giây unix).</summary>
         public long LinkReminderDay = -1, LinkReminderSnoozeUntil;
+        /// <summary>L:replay_speed (S42 §4): 1, 2 hoặc 4.</summary>
+        public int ReplaySpeed = 1;
 
         public SettingsValues Clone() => (SettingsValues)MemberwiseClone();
     }

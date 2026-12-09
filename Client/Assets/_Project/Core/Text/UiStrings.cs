@@ -472,6 +472,11 @@ namespace Dravio.Core.Text
             add("ui.skills.fx.attack_speed_pct", "+{v}% tốc đánh", "+{v}% attack speed");
             add("ui.toast.skill_learned", "Đã học {skill}", "Learned {skill}");
             add("ui.toast.skill_up", "{skill} lên cấp {n}", "{skill} reached Lv {n}");
+            add("ui.replay.crit", "Chí mạng", "Critical");
+            add("ui.replay.counter", "Khắc chế", "Advantage");
+            add("ui.replay.skip", "Bỏ qua", "Skip");
+            add("ui.replay.again", "⟲ Xem lại", "⟲ Replay");
+            add("ui.replay.defeated", "Gục", "Down");
             add("ui.journey.step", "Bước {n}/{total} · {goal}", "Step {n}/{total} · {goal}");
             add("ui.journey.chip", "Hành trình {n}/{total}", "Journey {n}/{total}");
             add("ui.journey.hq", "Nâng Nhà chính lên cấp {n}", "Upgrade the Main Hall to level {n}");

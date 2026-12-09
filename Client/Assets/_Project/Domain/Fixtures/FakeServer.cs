@@ -489,6 +489,67 @@ namespace Dravio.Domain.Fixtures
         }
 
         /// <summary>
+        /// Nhật ký trận giả (H05 §3) khớp kết quả đã quyết: thắng thì máu địch về 0 đúng lúc hết trận; thua thì còn máu,
+        /// hết giờ hoặc toàn đội gục. Số liệu chỉ để thấy phát lại chạy, không phải công thức chiến đấu.
+        /// </summary>
+        void FakeLog(BattleOutcome o, EnemyDef enemy, string requestId)
+        {
+            var rnd = new Random(requestId.GetHashCode());
+            int end = o.Seconds * 10;
+            o.EnemyId = enemy.Id;
+            o.EnemyHpMax = 2000 + 400 * o.Team.Count;
+            foreach (var id in o.Team) o.HpMax[id] = 600 + 20 * (_s.Dragon(id)?.Level ?? 1);
+            var hp = new Dictionary<string, int>(o.HpMax);
+            bool wipe = !o.Win && rnd.NextDouble() < 0.5;
+            o.Timeout = !o.Win && !wipe;
+            int enemyDealt = 0, target = o.Win ? o.EnemyHpMax : (int)(o.EnemyHpMax * (0.35 + 0.3 * rnd.NextDouble()));
+            var hits = new List<BattleEvent>();
+            for (int t = 8; t < end - 5; t += 12 + rnd.Next(8))
+            {
+                var alive = o.Team.FindAll(x => hp[x] > 0);
+                if (alive.Count == 0) break;
+                string who = alive[rnd.Next(alive.Count)];
+                var d = _s.Dragon(who);
+                hits.Add(new BattleEvent
+                {
+                    Tick = t, Actor = who, Target = "enemy", Amount = 1, Crit = rnd.NextDouble() < 0.15,
+                    Counter = d != null && _rules.Pve.Factor(d.ElementPrimary, enemy.Element) > 1f,
+                });
+                // Địch đánh trả xen kẽ; khi thua toàn đội thì máu rồng cạn dần tới cuối trận.
+                if (rnd.NextDouble() < 0.6)
+                {
+                    string victim = alive[rnd.Next(alive.Count)];
+                    int dmg = wipe ? (int)(o.HpMax[victim] * (0.12 + 0.1 * rnd.NextDouble())) : (int)(o.HpMax[victim] * 0.06);
+                    if (!wipe) dmg = Math.Min(dmg, hp[victim] - 1);
+                    if (dmg <= 0) continue;
+                    hp[victim] -= dmg;
+                    var ev = new BattleEvent { Tick = t + 4, Actor = "enemy", Target = victim, Amount = dmg, Defeat = hp[victim] <= 0 };
+                    o.Log.Add(ev);
+                    if (!wipe && hp[victim] < o.HpMax[victim] / 3 && rnd.NextDouble() < 0.5)
+                    {
+                        int heal = o.HpMax[victim] / 5;
+                        hp[victim] += heal;
+                        o.Log.Add(new BattleEvent { Tick = t + 6, Actor = victim, Target = victim, Amount = heal, Heal = true });
+                    }
+                }
+            }
+            // Chia đều tổng sát thương lên các đòn (đòn chí mạng nặng gấp đôi) để máu địch dừng đúng ở đích.
+            int weight = 0;
+            foreach (var h in hits) weight += h.Crit ? 2 : 1;
+            foreach (var h in hits)
+            {
+                int share = weight == 0 ? 0 : target * (h.Crit ? 2 : 1) / weight;
+                enemyDealt += share;
+                h.Amount = share;
+            }
+            if (hits.Count > 0) hits[hits.Count - 1].Amount += target - enemyDealt;
+            if (o.Win && hits.Count > 0) hits[hits.Count - 1].Defeat = true;
+            o.Timeout = !o.Win && o.Team.Exists(x => hp[x] > 0);
+            o.Log.AddRange(hits);
+            o.Log.Sort((x, y) => x.Tick.CompareTo(y.Tick));
+        }
+
+        /// <summary>
         /// Hành trình đầu tiên (tutorial_steps first_journey): sau tutorial_done, ghi cờ completion_event và cộng thưởng
         /// đúng một lần (server_once_key). <paramref name="r"/> null = delta máy chủ (việc xây xong khi tới giờ).
         /// </summary>
@@ -717,6 +778,7 @@ namespace Dravio.Domain.Fixtures
                 Progress(r, "build_steps_or_pve_win", 1);
                 foreach (var id in o.Team) if (o.Xp > 0) r.DragonXp[id] = o.Xp;
             }
+            FakeLog(o, main, r.RequestId);
             r.Battle = o;
             r.Tactics = tactics;
             return null;

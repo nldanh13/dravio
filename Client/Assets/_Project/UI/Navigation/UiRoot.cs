@@ -46,6 +46,7 @@ namespace Dravio.UI.Navigation
             { "leader_profile", typeof(LeaderProfileScreen) },
             { "account_view", typeof(AccountScreen) },
             { "leader_create", typeof(LeaderCreateScreen) },
+            { "battle_replay", typeof(BattleReplayScreen) },
             { "codex", typeof(CodexScreen) },
         };
 

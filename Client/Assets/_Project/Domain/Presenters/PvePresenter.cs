@@ -356,5 +356,23 @@ namespace Dravio.Domain.Presenters
         public QuestReward[] Rewards;
         public int Xp;
         public readonly List<string> Team = new List<string>();
+        /// <summary>Nhật ký trận (H05 §3: t, actor, target, damage, flags) — chỉ để phát lại, không tính lại.</summary>
+        public readonly List<BattleEvent> Log = new List<BattleEvent>();
+        public string EnemyId;
+        public int EnemyHpMax;
+        public readonly Dictionary<string, int> HpMax = new Dictionary<string, int>();
+        /// <summary>Thua do hết giờ (còn rồng đứng) hay do toàn đội gục.</summary>
+        public bool Timeout;
+    }
+
+    /// <summary>Một sự kiện trong nhật ký; Tick tính 10 bước/giây.</summary>
+    public sealed class BattleEvent
+    {
+        public int Tick;
+        /// <summary>"enemy" hoặc dragon_id.</summary>
+        public string Actor, Target;
+        /// <summary>Sát thương (hoặc lượng hồi khi Heal).</summary>
+        public int Amount;
+        public bool Crit, Counter, Heal, Defeat;
     }
 }
