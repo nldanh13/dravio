@@ -397,7 +397,7 @@ namespace Dravio.Tests
         {
             _root.Open("dragon_list?tab=all");
             yield return null;
-            var grid = UxId.Find(_root.transform, "dlist.card").parent;
+            var grid = UxId.Find(_root.transform, "dlist.card").transform.parent;
             var first = grid.Find("Card_DRG_A1");
             var second = grid.Find("Card_DRG_A2");
             Assert.IsNotNull(first);
@@ -419,7 +419,7 @@ namespace Dravio.Tests
             _root.Open("bag?tab=speedup");
             yield return null;
             var cell = UxId.Find(_root.transform, "bag.cell");
-            var grid = cell.parent;
+            var grid = cell.transform.parent;
             var item = grid.Find("Cell_ITM_002");
             var tab = UxId.Find(_root.transform, "bag.tab.speedup");
             Assert.IsNotNull(item);
