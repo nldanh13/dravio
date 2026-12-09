@@ -331,6 +331,10 @@ namespace Dravio.UI.Screens
                     var art = Ui.Image(frame.rectTransform, "Dragon", Color.clear);
                     Ui.Place(art.rectTransform, Ui.Center, Vector2.zero, new Vector2(80, 80));
                     art.preserveAspect = true;
+                    // Khoảnh khắc "con này đặc biệt": viền độ hiếm + ánh lướt cho Epic trở lên (EMOTIONAL_REWARD_V1 §5).
+                    var ring = Ui.Ring(frame.rectTransform, "Rarity", Tokens.Rarity(vm.RarityId), Tokens.RadiusM, 2);
+                    ring.raycastTarget = false;
+                    RarityFlairView.Attach(frame.rectTransform, vm.RarityId, ring, r.NewDragon.Id, Tokens.RadiusM);
                     UxId.Tag(art.gameObject, "reveal.portrait");
                     // Only the committed receipt identifies the newly hatched dragon.
                     c.Portraits?.Request(new PortraitRecipe

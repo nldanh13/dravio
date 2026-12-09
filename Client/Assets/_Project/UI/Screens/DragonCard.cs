@@ -89,6 +89,8 @@ namespace Dravio.UI.Screens
                 Ellipsize(t, 120 * s - 12);
                 Ui.Place(chip.rectTransform, Ui.TopRight, new Vector2(-4 * s, -4 * s), new Vector2(Mathf.Min(120 * s, t.preferredWidth + 12), 24 * s));
             }
+            // Ánh lướt / viền động theo độ hiếm; rồng bảo tồn giữ thẻ tĩnh.
+            if (vm.PreservedText == null) RarityFlairView.Attach(rt, vm.Rarity, ring, vm.DragonId, Tokens.RadiusM);
             return rt;
         }
 

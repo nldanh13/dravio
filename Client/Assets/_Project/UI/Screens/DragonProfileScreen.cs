@@ -25,6 +25,7 @@ namespace Dravio.UI.Screens
         ScreenChrome _chrome;
         Image _portrait;
         Image _portraitRing;
+        RarityFlairView _flair;
         string _portraitKey;
         Text _foodBalance;
         UiButton _modeToggle;
@@ -226,6 +227,8 @@ namespace Dravio.UI.Screens
                 _portrait.color = Color.clear;
                 Ctx.Portraits.Request(recipe, _portrait, urgent: true);
                 _portraitRing.color = Tokens.Rarity(d.Rarity);
+                if (_flair != null) _flair.Remove();
+                _flair = RarityFlairView.Attach((RectTransform)_portraitRing.transform.parent.parent, d.Rarity, _portraitRing, d.Id, Tokens.RadiusL);
             }
 
             _feed.gameObject.SetActive(_tab == "overview" && _vm.Feed != null);

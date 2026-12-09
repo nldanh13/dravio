@@ -1073,5 +1073,27 @@ namespace Dravio.Tests
             Assert.AreEqual(Vector3.one, UxId.Find(_root.transform, "prep.reaction_link.0").transform.localScale,
                 "đội mở sẵn khi vào màn: không chạy hiệu ứng");
         }
+
+        [UnityTest]
+        public IEnumerator Dragon_cards_get_rarity_flair_unless_reduced_motion()
+        {
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                _root.Open("dragon_list");
+                yield return null;
+                RarityFlairView Flair(string id)
+                {
+                    foreach (var v in _root.GetComponentsInChildren<RarityFlairView>(true))
+                        if (v.name == "Card_" + id) return v;
+                    return null;
+                }
+                Assert.IsNotNull(Flair("DRG_A6"), "Huyền thoại: ánh lướt");
+                Assert.IsNotNull(Flair("DRG_A4"), "Sử thi: ánh lướt");
+                Assert.IsNull(Flair("DRG_A1"), "Phổ thông: chỉ viền");
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
+        }
 }
 }
