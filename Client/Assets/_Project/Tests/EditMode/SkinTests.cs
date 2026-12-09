@@ -1,0 +1,118 @@
+using System;
+using System.IO;
+using System.Text.RegularExpressions;
+using Dravio.Core.Skin;
+using Dravio.Domain.State;
+using NUnit.Framework;
+
+namespace Dravio.Tests
+{
+    /// <summary>Lớp skin: danh mục slot, skin.txt, luật duyệt art, tài liệu sinh tự động không lệch.</summary>
+    public class SkinTests
+    {
+        /// <summary>Thư mục Client (chứa Assets/_Project), tìm ngược từ thư mục chạy test; null nếu không thấy.</summary>
+        static string ClientDir()
+        {
+            var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+            while (d != null)
+            {
+                if (Directory.Exists(Path.Combine(d.FullName, "Assets", "_Project")) && Directory.Exists(Path.Combine(d.FullName, "tools")))
+                    return d.FullName;
+                if (Directory.Exists(Path.Combine(d.FullName, "Client", "Assets", "_Project"))) return Path.Combine(d.FullName, "Client");
+                d = d.Parent;
+            }
+            return null;
+        }
+
+        [Test]
+        public void Catalog_covers_every_resource_element_rarity_species_and_screen()
+        {
+            var seen = new System.Collections.Generic.HashSet<string>();
+            foreach (var s in SkinCatalog.All) Assert.IsTrue(seen.Add(s.Id), "trùng slot " + s.Id);
+            foreach (var r in SkinCatalog.Resources) Assert.IsNotNull(SkinCatalog.Get("icon.res." + r));
+            foreach (var e in SkinCatalog.Elements) Assert.IsNotNull(SkinCatalog.Get("icon.element." + e));
+            foreach (var r in SkinCatalog.Rarities) Assert.IsNotNull(SkinCatalog.Get("frame.rarity." + r));
+            foreach (var sp in SpeciesCatalog.P1.All)
+                Assert.AreEqual(SlotKind.Portrait, SkinCatalog.Get(SkinCatalog.SpeciesPortraitPrefix + sp.Id).Kind);
+            Assert.IsNull(SkinCatalog.Get("icon.res.unknown"));
+            Assert.IsNull(SkinCatalog.Get(SkinCatalog.SpeciesPortraitPrefix));
+
+            // Mọi màn L3 đăng ký trong UiRoot phải có slot nền riêng.
+            var client = ClientDir();
+            if (client == null) Assert.Ignore("không thấy thư mục Client");
+            var src = File.ReadAllText(Path.Combine(client, "Assets", "_Project", "UI", "Navigation", "UiRoot.cs"));
+            int start = src.IndexOf("Screens = new", StringComparison.Ordinal), end = src.IndexOf("};", start, StringComparison.Ordinal);
+            foreach (Match m in Regex.Matches(src.Substring(start, end - start), "\\{ \"([a-z_]+)\", typeof"))
+            {
+                string id = m.Groups[1].Value;
+                if (id == "gear_view") continue; // cùng màn với gear
+                CollectionAssert.Contains(SkinCatalog.Screens, id, "màn " + id + " thiếu slot bg.screen");
+            }
+        }
+
+        [Test]
+        public void Manifest_parses_palette_tint_and_approvals()
+        {
+            string sha = new string('a', 64);
+            var m = SkinManifest.Parse(
+                "# chú thích\nname = Thử\ncolor.brand = #FF9F43\ntint.button.primary = #FFFFFFCC\ncolor.nope = #000000\ncolor.info = red\n" +
+                "approve icon.res.gold = sha256:" + sha + " 64x64 by:duyanh on:2026-12-09\n" +
+                "approve icon.res.food = sha256:" + sha + " 32x32 on:2026-12-09\n" +
+                "approve icon.res.zzz = sha256:" + sha + " 32x32 by:x on:2026-12-09\n");
+            Assert.AreEqual("Thử", m.Name);
+            Assert.AreEqual("#FF9F43", m.Palette["color.brand"]);
+            Assert.AreEqual("#FFFFFFCC", m.Palette["tint.button.primary"]);
+            Assert.IsFalse(m.Palette.ContainsKey("color.nope"));
+            Assert.IsFalse(m.Palette.ContainsKey("color.info"));
+            Assert.AreEqual(1, m.Approvals.Count, "thiếu người duyệt hoặc slot lạ thì không tính");
+            Assert.AreEqual("duyanh", m.Approvals["icon.res.gold"].Reviewer);
+            Assert.AreEqual(4, m.Errors.Count, string.Join(" | ", m.Errors));
+        }
+
+        [Test]
+        public void Only_approved_art_of_matching_size_is_used()
+        {
+            string sha = new string('b', 64);
+            var m = SkinManifest.Parse(
+                "approve icon.res.gold = sha256:" + sha + " 64x64 by:duyanh on:2026-12-09\n" +
+                "approve icon.res.wood = sha256:" + sha + " 40x40 by:duyanh on:2026-12-09\n" +
+                "approve frame.panel = sha256:" + sha + " 128x128 by:duyanh on:2026-12-09\n");
+            Assert.IsNull(m.Review("icon.res.gold", 64, 64), "icon 2× đã duyệt");
+            Assert.AreEqual("changed_since_approval", m.Review("icon.res.gold", 96, 96));
+            Assert.AreEqual("not_approved", m.Review("icon.res.food", 32, 32));
+            Assert.AreEqual("wrong_size", m.Review("icon.res.wood", 40, 40), "icon phải đúng 1×/2×/3×");
+            Assert.IsNull(m.Review("frame.panel", 128, 128), "khung 9-slice co giãn được");
+            Assert.AreEqual("unknown_slot", m.Review("icon.res.zzz", 32, 32));
+        }
+
+        [Test]
+        public void Sample_skins_parse_without_errors()
+        {
+            var client = ClientDir();
+            if (client == null) Assert.Ignore("không thấy thư mục Client");
+            var dir = Path.Combine(client, "Assets", "_Project", "Resources", "Skins");
+            foreach (var id in File.ReadAllLines(Path.Combine(dir, "index.txt")))
+            {
+                if (id.Trim().Length == 0 || id.StartsWith("#")) continue;
+                var m = SkinManifest.Parse(File.ReadAllText(Path.Combine(dir, id.Trim(), "skin.txt")));
+                Assert.IsEmpty(m.Errors, id + ": " + string.Join(" | ", m.Errors));
+                Assert.IsNotNull(m.Name);
+            }
+        }
+
+        [Test]
+        public void Generated_docs_match_catalog()
+        {
+            var client = ClientDir();
+            if (client == null) Assert.Ignore("không thấy thư mục Client");
+            string doc = Path.Combine(client, "SKINS.md"), json = Path.Combine(client, "tools", "skin-slots.json");
+            if (Environment.GetEnvironmentVariable("DRAVIO_WRITE_SKIN_DOC") == "1")
+            {
+                File.WriteAllText(doc, SkinCatalog.Markdown());
+                File.WriteAllText(json, SkinCatalog.Json());
+            }
+            Assert.AreEqual(SkinCatalog.Markdown(), File.ReadAllText(doc).Replace("\r\n", "\n"), "SKINS.md lệch: chạy DRAVIO_WRITE_SKIN_DOC=1 dotnet test");
+            Assert.AreEqual(SkinCatalog.Json(), File.ReadAllText(json).Replace("\r\n", "\n"), "skin-slots.json lệch");
+        }
+    }
+}

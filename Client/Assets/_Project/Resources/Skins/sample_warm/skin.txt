@@ -1,0 +1,12 @@
+# Skin mẫu chỉ đổi bảng màu (chưa có ảnh): chứng minh màn không gắn cứng màu. Không phải art đã chốt.
+# Thêm ảnh: đặt <slot>.png cạnh tệp này, rồi thêm dòng approve sau khi được duyệt (xem Client/SKINS.md).
+name = Mẫu tông ấm
+color.bg.panel = #2E2219EB
+color.bg.raised = #46342A
+color.bg.scrim = #1A120CA0
+color.text.primary = #FFF4E2
+color.text.secondary = #E0CDB4
+color.text.tertiary = #A8927A
+color.text.on_brand = #2E2219
+color.brand = #FF9F43
+color.info = #7FC8F8

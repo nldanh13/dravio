@@ -37,7 +37,8 @@ namespace Dravio.UI.Screens
             Ui.FitWidth(progress, 96);
             progress.Clicked += () => Ctx.Root.Open("progress");
 
-            var portrait = Ui.Image(_chrome.Body, "Portrait", Tokens.Hex("#4F7C93"), Tokens.RadiusL);
+            var portrait = Ui.Skinned(_chrome.Body, "Portrait", "portrait.leader." + (Ctx.State.Account.LeaderModel ?? "m"),
+                Tokens.Hex("#4F7C93"), Tokens.RadiusL);
             Ui.Place(portrait.rectTransform, Ui.TopLeft, Vector2.zero, new Vector2(PortraitW, PortraitH));
             UxId.Tag(portrait.gameObject, "leader.portrait");
 

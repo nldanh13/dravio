@@ -52,6 +52,14 @@ namespace Dravio.UI.Screens
                 var body = Ui.Image(c.transform, "Body", Tokens.BgPanelOpaque, Tokens.RadiusL);
                 Ui.Place(body.rectTransform, Ui.TopCenter, new Vector2(0, -144), new Vector2(144, 112));
                 head.raycastTarget = body.raycastTarget = false;
+                // Art mẫu thủ lĩnh (đã duyệt) thay hình bóng tạm.
+                var art = Ui.Image(c.transform, "Art", Color.white);
+                Ui.Place(art.rectTransform, Ui.TopCenter, new Vector2(0, -16), new Vector2(200, 252));
+                art.raycastTarget = false;
+                bool hasArt = Skin.Apply(art, "portrait.leader." + t);
+                if (!hasArt) art.color = new Color(1, 1, 1, 0);
+                head.gameObject.SetActive(!hasArt);
+                body.gameObject.SetActive(!hasArt);
                 c.Clicked += () =>
                 {
                     _template = t;

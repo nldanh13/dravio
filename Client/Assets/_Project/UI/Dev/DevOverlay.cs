@@ -19,7 +19,7 @@ namespace Dravio.UI.Dev
         public const string FreshIslandKey = "dravio.dev.fresh_island";
 
         GameContext _ctx;
-        UiButton _night, _lang, _scale, _offline, _probe, _fresh;
+        UiButton _night, _lang, _scale, _offline, _probe, _fresh, _skin, _slots;
         Coroutine _fade;
 
         public static DevOverlay Create(GameContext ctx)
@@ -40,6 +40,8 @@ namespace Dravio.UI.Dev
             o._offline = o.Add(bar, "dev.offline", o.ToggleOffline);
             o._probe = o.Add(bar, "dev.overflow", () => o.StartCoroutine(o.ProbeBothLanguages()));
             o._fresh = o.Add(bar, "dev.fresh", o.ToggleFresh);
+            o._skin = o.Add(bar, "dev.skin", o.CycleSkin);
+            o._slots = o.Add(bar, "dev.slots", o.ToggleSlots);
             o.Relabel();
             Loc.Changed += _ => o.Relabel();
 
@@ -77,7 +79,30 @@ namespace Dravio.UI.Dev
             _probe.SetLabel(Loc.Get("ui.dev.overflow"));
             _fresh.SetLabel(Loc.Get("ui.dev.fresh"));
             _fresh.SetSelected(PlayerPrefs.GetInt(FreshIslandKey, 0) == 1);
-            foreach (var b in new[] { _night, _lang, _scale, _offline, _probe, _fresh }) Ui.FitWidth(b, 72);
+            _skin.SetLabel(Loc.Format("ui.dev.skin", ("id", Skin.Id)));
+            _slots.SetLabel(Loc.Get("ui.dev.slots"));
+            _slots.SetSelected(Skin.ShowSlotNames);
+            foreach (var b in new[] { _night, _lang, _scale, _offline, _probe, _fresh, _skin, _slots }) Ui.FitWidth(b, 72);
+        }
+
+        /// <summary>Đổi sang skin kế trong Resources/Skins/index.txt rồi dựng lại giao diện; báo số ảnh bị từ chối.</summary>
+        void CycleSkin()
+        {
+            var list = Skin.Available();
+            int i = list.IndexOf(Skin.Id);
+            Skin.Load(list[(i + 1) % list.Count]);
+            _ctx.Root.RebuildAll();
+            Relabel();
+            string msg = Loc.Format("ui.dev.skin_loaded", ("id", Skin.Id), ("n", Skin.Rejected.Count.ToString()));
+            _ctx.Root.Toast(msg, Skin.Rejected.Count > 0 ? ToastKind.Error : ToastKind.Info);
+        }
+
+        /// <summary>Hiện/ẩn mã slot trên mọi chỗ thay được art (cho người làm art).</summary>
+        void ToggleSlots()
+        {
+            Skin.ShowSlotNames = !Skin.ShowSlotNames;
+            _ctx.Root.RebuildAll();
+            Relabel();
         }
 
         void ToggleFresh()

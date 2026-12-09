@@ -29,6 +29,10 @@ namespace Dravio.UI.Kit
     {
         public ButtonKind Kind;
         public Image Background;
+        /// <summary>Nền nút lấy từ skin (đã duyệt): màu trạng thái thành tint trắng/xám, không vẽ viền tạm.</summary>
+        public bool Skinned;
+        /// <summary>Icon HUD từ skin (nút tròn), null khi dùng ký hiệu chữ tạm.</summary>
+        public Image IconArt;
         public Image Outline;
         public Text Label;
         public Text Caption;
@@ -109,11 +113,22 @@ namespace Dravio.UI.Kit
                     fg = _enabled ? Tokens.TextPrimary : Tokens.TextDisabled;
                     break;
             }
+            if (Skinned)
+            {
+                // Art đã có màu: chỉ nhân tint. Tắt = xám; nút nguy hiểm dùng art button.danger nếu có, không thì tô đỏ.
+                var danger = _danger ? Skin.Sprite("button.danger") : null;
+                if (Kind == ButtonKind.Primary && _danger && danger != null) Background.sprite = danger;
+                else if (Kind == ButtonKind.Primary) Background.sprite = Skin.Sprite("button.primary");
+                bg = Kind == ButtonKind.Flat && !_selected ? new Color(1, 1, 1, 0)
+                    : !(live || _pending) ? new Color(0.55f, 0.55f, 0.55f, 1f)
+                    : _danger && danger == null ? Tokens.DangerBg : Color.white;
+            }
             if (Background != null) Background.color = bg;
             if (Label != null) Label.color = fg;
+            if (IconArt != null) IconArt.color = _enabled ? Color.white : new Color(1, 1, 1, 0.5f);
             if (Outline != null)
             {
-                Outline.enabled = Kind == ButtonKind.Secondary || _selected || DisplaySettings.HighContrast;
+                Outline.enabled = !Skinned && (Kind == ButtonKind.Secondary || _selected) || DisplaySettings.HighContrast;
                 Outline.color = _selected ? Tokens.BrandPrimary : (_enabled ? Tokens.TextSecondary : Tokens.TextDisabled);
             }
         }
