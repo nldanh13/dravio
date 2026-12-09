@@ -329,7 +329,14 @@ namespace Dravio.Tests
             fight.SimulateClick();
             Assert.IsFalse(_ctx.State.Pve.FirstWins.Contains("PVE_004"), "chưa có biên nhận thì chưa thắng");
             yield return new WaitForSecondsRealtime(0.2f);
-            Assert.IsTrue(Exists("pve_result"));
+            Assert.AreEqual("battle_replay", _root.Stack[_root.StackDepth - 1].ScreenId, "S42: biên nhận về thì phát lại trận");
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.IsTrue(Exists("replay.timer"));
+            Assert.IsTrue(Exists("replay.card[1]"));
+            UxId.Find(_root.transform, "replay.skip").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsTrue(Exists("pve_result"), "Bỏ qua: 1 chạm tới kết quả");
+            Assert.IsTrue(Exists("result.replay"));
             UxId.Find(_root.transform, "result.next").GetComponent<UiButton>().SimulateClick();
             yield return null;
             Assert.IsFalse(Exists("pve_result"));

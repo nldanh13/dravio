@@ -455,8 +455,8 @@ namespace Dravio.UI.Screens
         }
 
         /// <summary>
-        /// Gửi battle.resolve rồi hiện kết quả. Chưa có màn xem trận (S42): biên nhận về là đi thẳng tới kết quả,
-        /// như khi người chơi bấm "Bỏ qua".
+        /// Gửi battle.resolve; biên nhận về thì phát lại trận (S42 battle_replay), hết trận hoặc Bỏ qua thì hiện kết quả.
+        /// Không có nhật ký thì mở thẳng kết quả (H05 §3).
         /// </summary>
         /// <param name="stay">Trả true nếu đích đã là màn hiện tại (chỉ cần đóng hộp).</param>
         public static void Fight(GameContext ctx, ActionVM a, Func<string, bool> stay)
@@ -465,7 +465,9 @@ namespace Dravio.UI.Screens
             ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey, r =>
             {
                 if (!r.Accepted || r.Battle == null) return;
-                ShowResult(ctx, r.Battle, stay);
+                ctx.LastBattle = r.Battle;
+                if (r.Battle.Log.Count > 0) ctx.Root.Open("battle_replay");
+                else ShowResult(ctx, r.Battle, stay);
             }, a.Payload);
         }
 
@@ -484,7 +486,22 @@ namespace Dravio.UI.Screens
 
         static void ResultBody(RectTransform body, GameContext ctx, PveResultVM vm, Func<string, bool> stay)
         {
-            Ui.Text(body, "Time", vm.TimeText, Tokens.TypeCaption, Tokens.TextSecondary);
+            var head = Ui.Node("Head", body);
+            Ui.Row(head, Tokens.Space2);
+            Ui.Size(head, null, Tokens.TouchMin);
+            var time = Ui.Text(head, "Time", vm.TimeText, Tokens.TypeCaption, Tokens.TextSecondary);
+            Ui.Size(time, null, Tokens.TouchMin, 1);
+            if (ctx.LastBattle != null && ctx.LastBattle.Log.Count > 0)
+            {
+                // UI_pve_result_replay: phát lại nhật ký đã có, không gửi lại trận.
+                var again = Ui.Button(head, ButtonKind.Flat, Loc.Get("ui.replay.again"), "result.replay");
+                Ui.FitWidth(again, 96);
+                again.Clicked += () =>
+                {
+                    ctx.Root.CloseDialog();
+                    ctx.Root.Open("battle_replay");
+                };
+            }
             if (vm.Rewards.Count > 0) Rewards(body, vm.Rewards, false, "result.rewards");
             if (vm.EggText != null) Ui.Text(body, "Egg", vm.EggText, Tokens.TypeBody, Tokens.BrandPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             foreach (var (name, xp) in vm.Xp)
