@@ -32,7 +32,7 @@ namespace Dravio.UI.Screens
 
             var backdrop = Ui.Image(rt, "PortraitBackdrop", Tokens.BgPanel, Tokens.RadiusS);
             Ui.Place(backdrop.rectTransform, Ui.TopCenter, new Vector2(0, -8 * s), new Vector2(144 * s, 104 * s));
-            var portrait = Ui.Image(backdrop.rectTransform, "Portrait", Color.white);
+            var portrait = Ui.Image(backdrop.rectTransform, "Portrait", Color.clear);
             Ui.Stretch(portrait.rectTransform, 4, 4, 4, 4);
             portrait.type = Image.Type.Simple;
             portrait.preserveAspect = true;
@@ -75,6 +75,7 @@ namespace Dravio.UI.Screens
                 var badge = Ui.Image(rt, "Badge", badgeColor, 10);
                 var t = Ui.Text(badge.rectTransform, "Text", vm.BadgeText, Tokens.TypeCaption, Color.white, TextAnchor.MiddleCenter);
                 Ui.Stretch(t.rectTransform, 6, 6, 0, 0);
+                Ellipsize(t, 120 * s - 12);
                 Ui.Place(badge.rectTransform, Ui.TopRight, new Vector2(-4 * s, -4 * s), new Vector2(Mathf.Min(120 * s, t.preferredWidth + 12), 24 * s));
             }
             if (vm.PreservedText != null)
@@ -85,6 +86,7 @@ namespace Dravio.UI.Screens
                 UxId.Tag(chip.gameObject, "dlist.card.preserved");
                 var t = Ui.Text(chip.rectTransform, "Text", vm.PreservedText, Tokens.TypeCaption, Tokens.BgPanelOpaque, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Ui.Stretch(t.rectTransform, 6, 6, 0, 0);
+                Ellipsize(t, 120 * s - 12);
                 Ui.Place(chip.rectTransform, Ui.TopRight, new Vector2(-4 * s, -4 * s), new Vector2(Mathf.Min(120 * s, t.preferredWidth + 12), 24 * s));
             }
             return rt;

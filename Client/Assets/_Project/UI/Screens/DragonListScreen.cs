@@ -118,6 +118,7 @@ namespace Dravio.UI.Screens
             _signature = null;
             Refresh();
             _scroll.StopMovement();
+            Canvas.ForceUpdateCanvases();
             _scroll.verticalNormalizedPosition = 1;
         }
 

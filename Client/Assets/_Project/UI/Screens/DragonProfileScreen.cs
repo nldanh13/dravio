@@ -219,7 +219,7 @@ namespace Dravio.UI.Screens
             {
                 SpeciesId = d.SpeciesId, Element = d.ElementPrimary, Rarity = d.Rarity, SizePx = 256,
             };
-            if (_portraitKey != recipe.Key)
+            if (_portraitKey != recipe.Key || _portrait.sprite == null)
             {
                 _portraitKey = recipe.Key;
                 _portrait.sprite = null;
