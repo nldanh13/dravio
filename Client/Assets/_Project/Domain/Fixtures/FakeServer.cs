@@ -43,6 +43,10 @@ namespace Dravio.Domain.Fixtures
         /// <summary>breed.start: bố mẹ bận tới khi xong và nghỉ tới BreedReadyAt.</summary>
         public string[] BreedParents;
         public readonly Dictionary<string, long> BreedReadyAt = new Dictionary<string, long>(StringComparer.Ordinal);
+        /// <summary>skill.learn / skill.equip / skill.upgrade: rồng, kỹ năng vừa học, danh sách ô mới, kỹ năng vừa nâng và cấp mới.</summary>
+        public string SkillDragonId, SkillLearned, SkillUpgraded;
+        public string[] SkillSlots;
+        public int SkillLevel;
         /// <summary>Sự kiện tiến độ nhiệm vụ của lệnh (progress_event_id → lượng), cộng vào mọi bộ đếm.</summary>
         /// <summary>Thư vừa nhận (mail.claim / mail.claim_all) và số thư bỏ qua vì cần mở riêng.</summary>
         /// <summary>job_id → giờ xong mới sau khi dùng tăng tốc (item.use).</summary>
@@ -159,6 +163,14 @@ namespace Dravio.Domain.Fixtures
                 case PvePresenter.ResolveEndpoint:
                 {
                     string err = ResolveBattle(r, payload);
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case SkillsPresenter.LearnEndpoint:
+                case SkillsPresenter.EquipEndpoint:
+                case SkillsPresenter.UpgradeEndpoint:
+                {
+                    string err = SkillAction(r, endpoint, payload);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
@@ -567,6 +579,54 @@ namespace Dravio.Domain.Fixtures
             return null;
         }
 
+        /// <summary>skill.learn · skill.equip · skill.upgrade (S34 §5): rồng ở đảo; học 100% không tự trang bị; ô gửi cả danh sách.</summary>
+        string SkillAction(FakeReceipt r, string endpoint, string payload)
+        {
+            var d = _s.Dragon(Arg(payload, "dragon_id"));
+            if (d == null) return "NOT_OWNED";
+            if (d.Evolving) return "BUSY";
+            r.SettledAt = _now();
+            r.SkillDragonId = d.Id;
+            var cat = _rules.Skills;
+            if (endpoint == SkillsPresenter.LearnEndpoint)
+            {
+                string scroll = Arg(payload, "scroll_id");
+                var def = cat.ByScroll(scroll);
+                if (def == null || def.Id != Arg(payload, "skill_id")) return "ITEM_MISSING";
+                if ((_s.Inventory.TryGetValue(scroll, out var n) ? n : 0) < 1) return "ITEM_MISSING";
+                if (d.Skills.Exists(k => k.Id == def.Id)) return "ALREADY_LEARNED";
+                if (d.Skills.Count >= SkillCatalog.LearnedMax) return "SKILL_CAP";
+                r.ItemDelta[scroll] = -1;
+                r.SkillLearned = def.Id;
+                return null;
+            }
+            if (endpoint == SkillsPresenter.EquipEndpoint)
+            {
+                var ids = (Arg(payload, "skill_ids") ?? "").Split(',');
+                if (ids.Length > SkillCatalog.SlotsAt(d.Level)) return "SLOT_CAP";
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var id in ids)
+                {
+                    if (id.Length == 0) continue;
+                    if (!d.Skills.Exists(k => k.Id == id)) return "SKILL_NOT_LEARNED";
+                    if (!seen.Add(id)) return "DUPLICATE_SKILL";
+                }
+                r.SkillSlots = Array.ConvertAll(ids, x => x.Length == 0 ? null : x);
+                return null;
+            }
+            var sk = d.Skills.Find(k => k.Id == Arg(payload, "skill_id"));
+            if (sk == null) return "SKILL_NOT_LEARNED";
+            int.TryParse(Arg(payload, "target_level"), out int target);
+            int max = cat.Get(sk.Id)?.MaxLevel ?? 5;
+            if (target != sk.Level + 1 || target > max) return "LEVEL_INVALID";
+            int need = SkillCatalog.BooksForLevel[target];
+            if ((_s.Inventory.TryGetValue(SkillCatalog.BookItem, out var books) ? books : 0) < need) return "ITEM_MISSING";
+            r.ItemDelta[SkillCatalog.BookItem] = -need;
+            r.SkillUpgraded = sk.Id;
+            r.SkillLevel = target;
+            return null;
+        }
+
         static string Pick(Random rnd, (string species, int bp)[] weights)
         {
             int roll = rnd.Next(10000), acc = 0;
@@ -636,6 +696,25 @@ namespace Dravio.Domain.Fixtures
                 b.CarryMilli = Math.Max(0, b.CarryMilli - kv.Value);
             }
             if (r.NewBuilding != null) s.Buildings.Add(r.NewBuilding);
+            var sd = r.SkillDragonId != null ? s.Dragon(r.SkillDragonId) : null;
+            if (sd != null)
+            {
+                if (r.SkillLearned != null) sd.Skills.Add(new DragonSkill { Id = r.SkillLearned, Level = 1 });
+                if (r.SkillSlots != null)
+                {
+                    foreach (var k in sd.Skills) k.Slot = 0;
+                    for (int i = 0; i < r.SkillSlots.Length; i++)
+                    {
+                        var k = r.SkillSlots[i] != null ? sd.Skills.Find(x => x.Id == r.SkillSlots[i]) : null;
+                        if (k != null) k.Slot = i + 1;
+                    }
+                }
+                if (r.SkillUpgraded != null)
+                {
+                    var k = sd.Skills.Find(x => x.Id == r.SkillUpgraded);
+                    if (k != null) k.Level = r.SkillLevel;
+                }
+            }
             if (r.BreedParents != null && r.StartedJob != null)
                 foreach (var id in r.BreedParents)
                 {

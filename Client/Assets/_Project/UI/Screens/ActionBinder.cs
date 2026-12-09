@@ -33,6 +33,12 @@ namespace Dravio.UI.Screens
                 if (r.QuestRewards != null)
                     ctx.Root.Toast(Loc.Format("ui.toast.quest_claimed",
                         ("rewards", QuestPresenter.RewardSummary(r.QuestRewards, Loc.Current, ctx.Rules.Quests))), ToastKind.Success);
+                if (r.SkillLearned != null)
+                    ctx.Root.Toast(Loc.Format("ui.toast.skill_learned", ("skill", ctx.Rules.Skills.Get(r.SkillLearned)?.Name.Get(Loc.Current) ?? r.SkillLearned)),
+                        ToastKind.Success);
+                if (r.SkillUpgraded != null)
+                    ctx.Root.Toast(Loc.Format("ui.toast.skill_up", ("skill", ctx.Rules.Skills.Get(r.SkillUpgraded)?.Name.Get(Loc.Current) ?? r.SkillUpgraded),
+                        ("n", r.SkillLevel.ToString())), ToastKind.Success);
                 if (r.SatietyAfter.Count > 0 && a.TargetId == null)
                     ctx.Root.Toast(Loc.Format("ui.toast.fed_all", ("n", r.SatietyAfter.Count.ToString())), ToastKind.Success);
                 else if (r.CollectedResource != null && r.BuildingsCollected == 1 && a.TargetId != null)

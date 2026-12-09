@@ -731,4 +731,68 @@ namespace Dravio.Domain.ViewModels
         public string[] ConfirmLines;
         public ActionVM Start;
     }
+
+    /// <summary>skills.slot[1..5] (H04 §5).</summary>
+    public sealed class SkillSlotVM
+    {
+        public int Index;
+        public string SkillId;
+        public string NameText;
+        public string LevelText;
+        public bool Locked;
+        public string LockText;
+        public bool Selected;
+    }
+
+    /// <summary>skills.known[1..8].</summary>
+    public sealed class SkillCardVM
+    {
+        public string SkillId;
+        public string NameText;
+        public string LevelText;
+        public string KindText;
+        public bool Equipped;
+        public bool Selected;
+    }
+
+    /// <summary>skills.detail: hiện tại → cấp kế, không gợi ý nên dùng kỹ năng nào.</summary>
+    public sealed class SkillDetailVM
+    {
+        public string SkillId;
+        public string NameText;
+        public string LevelText;
+        public string KindText;
+        public string ContextText;
+        public string DescText;
+        public string EffectNow;
+        public string EffectNext;
+        public string CooldownNow;
+        public string CooldownNext;
+        public string NextLabel;
+        public string SourceText;
+        public string BooksText;
+    }
+
+    public sealed class LearnOptionVM
+    {
+        public string ItemId;
+        public string NameText;
+        public string QtyText;
+        public string DescText;
+        public ActionVM Learn;
+    }
+
+    public sealed class SkillsScreenVM
+    {
+        public string TitleText;
+        public string BooksText;
+        public string KnownText;
+        public readonly List<SkillSlotVM> Slots = new List<SkillSlotVM>();
+        public readonly List<SkillCardVM> Known = new List<SkillCardVM>();
+        public ActionVM LearnSlot;
+        public readonly List<LearnOptionVM> LearnOptions = new List<LearnOptionVM>();
+        public SkillDetailVM Detail;
+        public ActionVM Equip;
+        public ActionVM Upgrade;
+    }
 }
