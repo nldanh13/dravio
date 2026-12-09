@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
@@ -198,9 +200,16 @@ namespace Dravio.UI.Screens
     public sealed class PvePrepScreen : ViewBase
     {
         const float SideW = 260, SlotW = 80, SlotH = 88, RowH = 56;
+        /// <summary>Dải dưới hàng ô cho tối đa 2 đường nối phản ứng (EMOTIONAL_REWARD_V1 §3).</summary>
+        const float LinkH = 20, LinkStep = 8, LinkThick = 3;
+        /// <summary>Dải sáng chạy từ ô này sang ô kia khi vừa mở phản ứng mới.</summary>
+        const float LinkRunSeconds = 0.3f;
 
         ScreenChrome _chrome;
-        RectTransform _slots, _roster, _side;
+        RectTransform _slots, _links, _roster, _side;
+        /// <summary>Phản ứng đã thấy ở lần dựng trước: chỉ phản ứng vừa mở mới chạy hiệu ứng. Null = lần dựng đầu.</summary>
+        HashSet<string> _seenReactions;
+        readonly HashSet<string> _freshReactions = new HashSet<string>();
         UiButton _fight;
         string _stage, _tactics, _signature;
         string[] _lineup = new string[PveCatalog.TeamMax];
@@ -231,8 +240,17 @@ namespace Dravio.UI.Screens
             UxId.Tag(_slots.gameObject, "prep.slots");
             Ui.Row(_slots, Tokens.Space2, TextAnchor.LowerLeft);
 
+            // Đường nối phản ứng nằm ngay dưới hàng ô, ngoài layout của hàng.
+            _links = Ui.Node("Links", left);
+            _links.anchorMin = new Vector2(0, 1);
+            _links.anchorMax = new Vector2(1, 1);
+            _links.pivot = new Vector2(0.5f, 1);
+            _links.sizeDelta = new Vector2(0, LinkH);
+            _links.anchoredPosition = new Vector2(0, -(SlotH + 20));
+            UxId.Tag(_links.gameObject, "prep.reaction_links");
+
             var area = Ui.Node("Roster", left);
-            Ui.Stretch(area, 0, 0, SlotH + 20 + Tokens.Space3, 0);
+            Ui.Stretch(area, 0, 0, SlotH + 20 + LinkH + Tokens.Space1, 0);
             _roster = Ui.ScrollV(area, Tokens.Space1, out _);
             UxId.Tag(area.gameObject, "prep.roster");
 
@@ -263,12 +281,107 @@ namespace Dravio.UI.Screens
             foreach (var d in _vm.Slots) sb.Append('|').Append(d?.DragonId).Append(d?.ReasonText);
             foreach (var d in _vm.Roster) sb.Append('|').Append(d.DragonId).Append(d.Eligible).Append(d.ReasonText).Append(d.LevelText).Append(d.HpText);
             sb.Append(_vm.AutoFill != null).Append(_vm.FewerText);
+            foreach (var h in _vm.Reactions) sb.Append('|').Append(h.ReactionId).Append(h.FromSlot).Append(h.ToSlot);
+            sb.Append(_vm.MoreReactionsText);
             string sig = sb.ToString();
             if (sig == _signature) return;
             _signature = sig;
+            TrackReactions();
             BuildSlots();
+            BuildLinks();
             BuildRoster();
             BuildSide();
+        }
+
+        /// <summary>Đánh dấu phản ứng vừa mở so với lần dựng trước. Lần dựng đầu (đội lần trước) không chạy hiệu ứng.</summary>
+        void TrackReactions()
+        {
+            _freshReactions.Clear();
+            var now = new HashSet<string>();
+            foreach (var h in _vm.Reactions)
+            {
+                now.Add(h.ReactionId);
+                if (_seenReactions != null && !_seenReactions.Contains(h.ReactionId)) _freshReactions.Add(h.ReactionId);
+            }
+            _seenReactions = now;
+        }
+
+        static float SlotCenterX(int slot) => slot * (SlotW + Tokens.Space2) + SlotW / 2f;
+
+        /// <summary>
+        /// Mỗi gợi ý là một dải mảnh dưới hai ô, nửa đầu màu nguyên tố gây trạng thái, nửa sau màu nguyên tố kích hoạt,
+        /// có vạch đứng chạm đáy hai ô và chấm giữa. Gợi ý thứ hai thấp hơn một bậc để hai dải không chồng nhau.
+        /// </summary>
+        void BuildLinks()
+        {
+            Pve.Clear(_links);
+            for (int k = 0; k < _vm.Reactions.Count; k++)
+            {
+                var h = _vm.Reactions[k];
+                float xa = SlotCenterX(h.FromSlot), xb = SlotCenterX(h.ToSlot);
+                float y = -(4 + k * LinkStep);
+                float tick = -y;
+                bool rightward = xb >= xa;
+                Color ca = Tokens.Element(h.FromElementId), cb = Tokens.Element(h.ToElementId);
+
+                var tickA = Ui.Image(_links, "TickA_" + h.ReactionId, ca);
+                Ui.Place(tickA.rectTransform, Ui.TopLeft, new Vector2(xa - LinkThick / 2f, 0), new Vector2(LinkThick, tick + LinkThick));
+                var tickB = Ui.Image(_links, "TickB_" + h.ReactionId, cb);
+                Ui.Place(tickB.rectTransform, Ui.TopLeft, new Vector2(xb - LinkThick / 2f, 0), new Vector2(LinkThick, tick + LinkThick));
+
+                // Thân dải: pivot ở phía ô gây trạng thái để hiệu ứng chạy từ ô đó sang ô kia.
+                var bar = Ui.Node("Link_" + h.ReactionId, _links);
+                bar.anchorMin = bar.anchorMax = Ui.TopLeft;
+                bar.pivot = new Vector2(rightward ? 0f : 1f, 1f);
+                bar.sizeDelta = new Vector2(Mathf.Abs(xb - xa), LinkThick);
+                bar.anchoredPosition = new Vector2(xa, y);
+                UxId.Tag(bar.gameObject, "prep.reaction_link." + k);
+                var first = Ui.Image(bar, "From", ca);
+                first.rectTransform.anchorMin = new Vector2(rightward ? 0f : 0.5f, 0);
+                first.rectTransform.anchorMax = new Vector2(rightward ? 0.5f : 1f, 1);
+                first.rectTransform.offsetMin = first.rectTransform.offsetMax = Vector2.zero;
+                var second = Ui.Image(bar, "To", cb);
+                second.rectTransform.anchorMin = new Vector2(rightward ? 0.5f : 0f, 0);
+                second.rectTransform.anchorMax = new Vector2(rightward ? 1f : 0.5f, 1);
+                second.rectTransform.offsetMin = second.rectTransform.offsetMax = Vector2.zero;
+                var dot = Ui.Image(bar, "Dot", Tokens.TextPrimary, 5);
+                Ui.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10));
+                dot.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                dot.rectTransform.anchoredPosition = Vector2.zero;
+
+                if (_freshReactions.Contains(h.ReactionId) && !DisplaySettings.ReducedMotion)
+                    StartCoroutine(RunLink(bar));
+            }
+        }
+
+        /// <summary>300 ms, ease-out: dải kéo dài từ ô gây trạng thái tới ô kích hoạt, chấm giữa nảy nhẹ khi tới nơi.</summary>
+        IEnumerator RunLink(RectTransform bar)
+        {
+            var dot = bar.Find("Dot");
+            bar.localScale = new Vector3(0f, 1f, 1f);
+            float t = 0f;
+            while (bar != null && t < LinkRunSeconds)
+            {
+                yield return null;
+                if (bar == null) yield break;
+                t += Time.unscaledDeltaTime;
+                float k = Mathf.Clamp01(t / LinkRunSeconds);
+                bar.localScale = new Vector3(k * (2f - k), 1f, 1f);
+            }
+            if (bar == null) yield break;
+            bar.localScale = Vector3.one;
+            if (dot == null) yield break;
+            float p = 0f;
+            const float pulse = 0.16f;
+            while (dot != null && p < pulse)
+            {
+                yield return null;
+                if (dot == null) yield break;
+                p += Time.unscaledDeltaTime;
+                float s = 1f + 0.5f * Mathf.Sin(Mathf.Clamp01(p / pulse) * Mathf.PI);
+                dot.localScale = new Vector3(s, s, 1f);
+            }
+            if (dot != null) dot.localScale = Vector3.one;
         }
 
         void BuildSlots()
@@ -386,6 +499,7 @@ namespace Dravio.UI.Screens
                 var warn = Ui.Text(_side, "Fewer", _vm.FewerText, Tokens.TypeCaption, Tokens.Warning, TextAnchor.UpperLeft, true);
                 UxId.Tag(warn.gameObject, "prep.fewer");
             }
+            BuildReactionCards();
             if (_vm.AutoFill != null)
             {
                 var fill = Ui.Button(_side, ButtonKind.Secondary, _vm.AutoFill.LabelText, _vm.AutoFill.UxId);
@@ -398,6 +512,66 @@ namespace Dravio.UI.Screens
                     Refresh();
                 };
             }
+        }
+
+        /// <summary>
+        /// Thẻ gợi ý (tối đa 2): tên phản ứng · nhãn "Có thể", tác dụng một dòng, điều kiện. Dưới thẻ: câu "không bảo đảm"
+        /// và, khi engine chưa áp phản ứng, câu "Bản thử nghiệm chưa hỗ trợ". Không ghi tỉ lệ thắng.
+        /// </summary>
+        void BuildReactionCards()
+        {
+            if (_vm.Reactions.Count == 0) return;
+            Pve.Header(_side, _vm.ReactionsHeader, null);
+            for (int k = 0; k < _vm.Reactions.Count; k++)
+            {
+                var h = _vm.Reactions[k];
+                var card = Ui.Image(_side, "Reaction_" + h.ReactionId, Tokens.BgRaised, Tokens.RadiusM);
+                UxId.Tag(card.gameObject, "prep.reaction." + k);
+                var col = Ui.Column(card.rectTransform, 2);
+                col.padding = new RectOffset(10, 10, 8, 8);
+
+                var head = Ui.Node("Head", card.rectTransform);
+                Ui.Row(head, Tokens.Space1);
+                Ui.Size(head, null, 22);
+                var a = Ui.Image(head, "From", Tokens.Element(h.FromElementId), 6);
+                Ui.Size(a, 12, 12);
+                var b = Ui.Image(head, "To", Tokens.Element(h.ToElementId), 6);
+                Ui.Size(b, 12, 12);
+                var title = Ui.Text(head, "Title", h.TitleText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+                Ui.Size(title, null, 22, 1);
+                var tag = Ui.Image(head, "Tag", Tokens.BgPanelOpaque, Tokens.RadiusPill);
+                var tagText = Ui.Text(tag.rectTransform, "Text", h.TagText, Tokens.TypeCaption, Tokens.BrandPrimary, TextAnchor.MiddleCenter);
+                Ui.Stretch(tagText.rectTransform, 6, 6, 0, 0);
+                Ui.Size(tag, tagText.preferredWidth + 12, 20);
+
+                Ui.Text(card.rectTransform, "Effect", h.EffectText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
+                Ui.Text(card.rectTransform, "Condition", h.ConditionText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
+
+                if (_freshReactions.Contains(h.ReactionId) && !DisplaySettings.ReducedMotion)
+                    StartCoroutine(FadeCard(card.gameObject.AddComponent<CanvasGroup>()));
+            }
+            if (_vm.MoreReactionsText != null)
+                Ui.Text(_side, "MoreReactions", _vm.MoreReactionsText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
+            Ui.Text(_side, "ReactionNote", _vm.ReactionsNote, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.UpperLeft, true);
+            if (_vm.ReactionsUnsupportedText != null)
+            {
+                var unsupported = Ui.Text(_side, "ReactionUnsupported", _vm.ReactionsUnsupportedText, Tokens.TypeCaption, Tokens.Warning, TextAnchor.UpperLeft, true);
+                UxId.Tag(unsupported.gameObject, "prep.reaction_unsupported");
+            }
+        }
+
+        IEnumerator FadeCard(CanvasGroup group)
+        {
+            float t = 0f;
+            group.alpha = 0f;
+            while (group != null && t < LinkRunSeconds)
+            {
+                yield return null;
+                if (group == null) yield break;
+                t += Time.unscaledDeltaTime;
+                group.alpha = Mathf.Clamp01(t / LinkRunSeconds);
+            }
+            if (group != null) group.alpha = 1f;
         }
 
         /// <summary>"Đánh lại" cùng màn giữ đội đang chọn; đích khác mở như thường.</summary>

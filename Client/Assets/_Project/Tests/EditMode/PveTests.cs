@@ -103,6 +103,78 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Reaction_catalog_maps_applier_from_element_status()
+        {
+            Assert.AreEqual(6, R.Pve.Reactions.Count);
+            var freeze = R.Pve.Reactions.Single(r => r.Id == "REA_002");
+            Assert.AreEqual("water", freeze.Applier, "STS_005 Ướt do Thủy gây");
+            Assert.AreEqual("ice", freeze.Trigger);
+            Assert.AreEqual("fire", R.Pve.Reactions.Single(r => r.Id == "REA_003").Applier);
+            Assert.AreEqual("earth", R.Pve.Reactions.Single(r => r.Id == "REA_004").Applier);
+            Assert.AreEqual("dark", R.Pve.Reactions.Single(r => r.Id == "REA_005").Applier);
+            Assert.AreEqual("light", R.Pve.Reactions.Single(r => r.Id == "REA_006").Applier);
+            Assert.IsFalse(R.Pve.ReactionsSupported, "máy chủ giả chưa áp phản ứng");
+        }
+
+        [Test]
+        public void Prep_hints_reactions_only_for_valid_team_pairs()
+        {
+            var s = FakeIsland.Create(Now);
+            s.Dragon("DRG_A4").Health = 90; // Lôi
+            var none = PvePresenter.Prep(s, "PVE_006", new[] { "DRG_A3", "DRG_A2", null, null, null }, "nearest", Now, Lang.Vi, R);
+            Assert.AreEqual(0, none.Reactions.Count, "Thủy + Hỏa không có phản ứng");
+            Assert.IsNull(none.ReactionsHeader);
+
+            var shock = PvePresenter.Prep(s, "PVE_006", new[] { "DRG_A4", null, "DRG_A3", null, null }, "nearest", Now, Lang.Vi, R);
+            Assert.AreEqual(1, shock.Reactions.Count);
+            var h = shock.Reactions[0];
+            Assert.AreEqual("REA_001", h.ReactionId);
+            Assert.AreEqual(2, h.FromSlot, "ô Thủy gây Ướt");
+            Assert.AreEqual(0, h.ToSlot, "ô Lôi kích hoạt");
+            Assert.AreEqual("Điện giật (Thủy → Lôi)", h.TitleText);
+            Assert.AreEqual("Sát thương nguyên tố ×1,3", h.EffectText);
+            Assert.AreEqual("Thủy gây Ướt, rồi Lôi đánh trúng", h.ConditionText);
+            Assert.AreEqual("Có thể", h.TagText);
+            Assert.AreEqual("Phản ứng có thể kích hoạt", shock.ReactionsHeader);
+            Assert.AreEqual("Bản thử nghiệm chưa hỗ trợ phản ứng này.", shock.ReactionsUnsupportedText);
+            Assert.IsNull(shock.MoreReactionsText);
+
+            // Băng non (chưa đủ tuổi) nằm trong ô nhưng không hợp lệ: không tính Đóng băng.
+            var baby = PvePresenter.Prep(s, "PVE_006", new[] { "DRG_A3", "DRG_A5", null, null, null }, "nearest", Now, Lang.Vi, R);
+            Assert.AreEqual(0, baby.Reactions.Count);
+
+            var en = PvePresenter.Prep(s, "PVE_006", new[] { "DRG_A4", "DRG_A3", null, null, null }, "nearest", Now, Lang.En, R);
+            Assert.AreEqual("Elemental damage ×1.3", en.Reactions[0].EffectText);
+        }
+
+        [Test]
+        public void Prep_caps_reaction_hints_at_two()
+        {
+            var s = FakeIsland.Create(Now);
+            s.Dragon("DRG_A4").Health = 90; // Lôi
+            var ice = s.Dragon("DRG_A5");
+            ice.Age = AgeStage.Adult; // Băng
+            s.Dragon("DRG_A1").Task = null; // Mộc, rảnh
+            s.Dragon("DRG_A1").ElementPrimary = "light";
+            // Thủy + Lôi (REA_001), Thủy + Băng (REA_002), Ám + Quang (REA_005), Quang + Ám (REA_006).
+            var vm = PvePresenter.Prep(s, "PVE_006", new[] { "DRG_A3", "DRG_A4", "DRG_A5", "DRG_A6", "DRG_A1" }, "nearest", Now, Lang.Vi, R);
+            Assert.AreEqual(2, vm.Reactions.Count);
+            Assert.AreEqual("REA_001", vm.Reactions[0].ReactionId);
+            Assert.AreEqual("REA_002", vm.Reactions[1].ReactionId);
+            Assert.AreEqual("Đóng băng kẻ địch 1 giây", vm.Reactions[1].EffectText);
+            Assert.AreEqual("+2 phản ứng khác", vm.MoreReactionsText);
+        }
+
+        [Test]
+        public void Reaction_effect_text_names_consumed_status()
+        {
+            var light = R.Pve.Reactions.Single(r => r.Id == "REA_005");
+            Assert.AreEqual("Sát thương nguyên tố ×1,2 · gỡ Suy yếu", PvePresenter.ReactionEffect(light, Lang.Vi));
+            Assert.AreEqual("Lan Bỏng sang 1 kẻ địch khác", PvePresenter.ReactionEffect(R.Pve.Reactions.Single(r => r.Id == "REA_003"), Lang.Vi));
+            Assert.AreEqual("Nặng nề kéo dài thêm 2 giây", PvePresenter.ReactionEffect(R.Pve.Reactions.Single(r => r.Id == "REA_004"), Lang.Vi));
+        }
+
+        [Test]
         public void First_win_grants_rewards_once_and_opens_next_stage()
         {
             var s = FakeIsland.Create(Now);

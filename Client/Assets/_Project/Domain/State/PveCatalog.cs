@@ -18,6 +18,18 @@ namespace Dravio.Domain.State
         public int Number => int.Parse(Id.Substring(4));
     }
 
+    /// <summary>
+    /// element_rules.reactions: đòn mang nguyên tố <see cref="Trigger"/> trúng mục tiêu đang có <see cref="TargetStatus"/>.
+    /// Trạng thái do nguyên tố <see cref="Applier"/> gây ra (elements.status_id).
+    /// </summary>
+    public sealed class ReactionDef
+    {
+        public string Id, Trigger, TargetStatus, Applier, Effect;
+        /// <summary>Hệ số (element_component_multiplier), giây (freeze, extend_status) hoặc số mục tiêu (spread_burn).</summary>
+        public float Value;
+        public bool Consume;
+    }
+
     public sealed class EnemyDef
     {
         public string Id, Name, Element;
@@ -40,6 +52,14 @@ namespace Dravio.Domain.State
         /// <summary>"tấn công&gt;phòng thủ" → hệ số (chỉ cặp khác 1).</summary>
         public readonly Dictionary<string, float> Matchup = new Dictionary<string, float>();
         public readonly Dictionary<string, Text2> Species = new Dictionary<string, Text2>();
+        /// <summary>elements.status_id: nguyên tố → trạng thái nó gây ra.</summary>
+        public readonly Dictionary<string, string> ElementStatus = new Dictionary<string, string>();
+        public readonly List<ReactionDef> Reactions = new List<ReactionDef>();
+        /// <summary>
+        /// Engine trận đã áp phản ứng thật chưa. Máy chủ giả và prototype BATTLE_TX_V1 trả reaction null
+        /// (GAME_FEEL_SPECS §5), nên S41 phải ghi "chưa hỗ trợ", không hiện như hiệu ứng đã chạy.
+        /// </summary>
+        public bool ReactionsSupported;
 
         public static readonly PveCatalog P1 = Create();
 
@@ -149,6 +169,7 @@ namespace Dravio.Domain.State
             Matchup["wind>ice"] = 0.8f;
             Matchup["light>dark"] = 1.2f;
             Matchup["dark>light"] = 1.2f;
+            FillReactions();
             Species["DRG_002"] = new Text2("Rồng Rêu", "Moss Dragon");
             Species["DRG_003"] = new Text2("Rồng Dương Xỉ", "Fern Dragon");
             Species["DRG_004"] = new Text2("Rồng Nấm", "Spore Dragon");
@@ -168,6 +189,33 @@ namespace Dravio.Domain.State
             Species["DRG_018"] = new Text2("Rồng Tinh Vân", "Nebula Dragon");
             Species["DRG_019"] = new Text2("Rồng Nguyệt", "Moon Dragon");
             Species["DRG_020"] = new Text2("Rồng Hắc Xà", "Black Serpent Dragon");
+        }
+
+        void AddReaction(string id, string trigger, string status, string effect, float value, bool consume)
+        {
+            string applier = null;
+            foreach (var kv in ElementStatus) if (kv.Value == status) applier = kv.Key;
+            Reactions.Add(new ReactionDef { Id = id, Trigger = trigger, TargetStatus = status, Applier = applier, Effect = effect, Value = value, Consume = consume });
+        }
+
+        // Chép từ elements.json (status_id) và element_rules.json (reactions REA_001–REA_006).
+        void FillReactions()
+        {
+            ElementStatus["fire"] = "STS_001";
+            ElementStatus["wood"] = "STS_002";
+            ElementStatus["earth"] = "STS_003";
+            ElementStatus["lightning"] = "STS_004";
+            ElementStatus["water"] = "STS_005";
+            ElementStatus["ice"] = "STS_006";
+            ElementStatus["wind"] = "STS_007";
+            ElementStatus["light"] = "STS_008";
+            ElementStatus["dark"] = "STS_009";
+            AddReaction("REA_001", "lightning", "STS_005", "element_component_multiplier", 1.3f, false);
+            AddReaction("REA_002", "ice", "STS_005", "freeze", 1f, true);
+            AddReaction("REA_003", "wind", "STS_001", "spread_burn", 1f, false);
+            AddReaction("REA_004", "water", "STS_003", "extend_status", 2f, false);
+            AddReaction("REA_005", "light", "STS_009", "element_component_multiplier", 1.2f, true);
+            AddReaction("REA_006", "dark", "STS_008", "element_component_multiplier", 1.2f, true);
         }
     }
 
