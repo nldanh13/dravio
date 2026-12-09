@@ -34,6 +34,8 @@ namespace Dravio.Domain.Fixtures
         public int Eggs;
         /// <summary>Sự kiện tiến độ nhiệm vụ của lệnh (progress_event_id → lượng), cộng vào mọi bộ đếm.</summary>
         /// <summary>Thư vừa nhận (mail.claim / mail.claim_all) và số thư bỏ qua vì cần mở riêng.</summary>
+        /// <summary>job_id → giờ xong mới sau khi dùng tăng tốc (item.use).</summary>
+        public readonly Dictionary<string, long> JobEndAt = new Dictionary<string, long>(StringComparer.Ordinal);
         public readonly List<string> MailClaimed = new List<string>();
         public int MailSkipped;
         public readonly Dictionary<string, long> ProgressDelta = new Dictionary<string, long>(StringComparer.Ordinal);
@@ -93,6 +95,12 @@ namespace Dravio.Domain.Fixtures
                     foreach (var b in _s.Buildings) Collect(r, b);
                     if (r.BuildingsCollected > 0) Progress(r, "collect_any", 1);
                     break;
+                case BagPresenter.UseEndpoint:
+                {
+                    string err = UseItem(r, payload);
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
                 case MailPresenter.ClaimEndpoint:
                 {
                     r.SettledAt = _now();
@@ -333,6 +341,25 @@ namespace Dravio.Domain.Fixtures
             return null;
         }
 
+        /// <summary>item.use (item_id, quantity, target_id, preview_id): tăng tốc việc xây đang chạy.</summary>
+        string UseItem(FakeReceipt r, string payload)
+        {
+            string id = Arg(payload, "item_id");
+            var d = _rules.Items.Get(id);
+            if (d == null) return "ITEM_MISSING";
+            if (!int.TryParse(Arg(payload, "quantity"), out int qty) || qty < 1) return "INVALID_QUANTITY";
+            if ((_s.Inventory.TryGetValue(id, out var have) ? have : 0) < qty) return "ITEM_MISSING";
+            if (d.UseAction != "job.speedup") return "TARGET_INVALID";
+            long now = _now();
+            var job = _s.Jobs.Find(j => j.Id == Arg(payload, "target_id") && (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade));
+            if (job == null || job.EndAt <= now) return "TARGET_INVALID";
+            if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
+            r.SettledAt = now;
+            r.ItemDelta[id] = -qty;
+            r.JobEndAt[job.Id] = Math.Max(now, job.EndAt - qty * d.Seconds);
+            return null;
+        }
+
         void ClaimMail(FakeReceipt r, MailState m)
         {
             r.MailClaimed.Add(m.Id);
@@ -394,6 +421,11 @@ namespace Dravio.Domain.Fixtures
             s.StoredEggs += r.Eggs;
             var q = s.Quests;
             if (r.QuestClaimKey != null) q.Claimed[r.QuestClaimKey] = r.SettledAt;
+            foreach (var kv in r.JobEndAt)
+            {
+                var j = s.Jobs.Find(x => x.Id == kv.Key);
+                if (j != null) j.EndAt = kv.Value;
+            }
             foreach (var id in r.MailClaimed)
             {
                 var m = s.MailById(id);

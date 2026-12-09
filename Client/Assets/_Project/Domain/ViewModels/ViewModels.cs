@@ -399,4 +399,69 @@ namespace Dravio.Domain.ViewModels
         public ActionVM ClaimAll;
         public string EmptyText;
     }
+
+    /// <summary>bag.cell: một chồng vật phẩm hoặc nhóm cuộn kỹ năng (ux_specs.bag_presentation).</summary>
+    public sealed class BagCellVM
+    {
+        public string ItemId;
+        /// <summary>Nhóm cuộn: mở nhóm để chọn đúng ID.</summary>
+        public bool IsGroup;
+        public string NameText;
+        public string Initial;
+        public string Category;
+        public string QtyText;
+        public bool New;
+        public bool Selected;
+    }
+
+    public sealed class BagSourceVM
+    {
+        public string Text;
+        /// <summary>Đích "Đi tới"; null thì chỉ hiện chữ.</summary>
+        public string Target;
+    }
+
+    /// <summary>bag.detail + bag.sources + bag.action.</summary>
+    public sealed class BagDetailVM
+    {
+        public string ItemId;
+        public string NameText;
+        public string CategoryText;
+        public string DescText;
+        public string OwnedText;
+        public readonly List<BagSourceVM> Sources = new List<BagSourceVM>();
+        public string MoreSourcesText;
+        public ActionVM Action;
+        /// <summary>Hành động mở hộp Sử dụng (W39) thay vì điều hướng.</summary>
+        public bool OpensUseDialog;
+    }
+
+    public sealed class BagScreenVM
+    {
+        public string Tab;
+        public string Group;
+        public readonly List<TabVM> Tabs = new List<TabVM>();
+        public string SortText;
+        public readonly List<BagCellVM> Cells = new List<BagCellVM>();
+        public BagDetailVM Detail;
+        public string EmptyText;
+        public ActionVM EmptyGo;
+    }
+
+    /// <summary>Hộp Sử dụng tăng tốc (W39, S52 §4).</summary>
+    public sealed class BagUseVM
+    {
+        public string ItemId;
+        public string TitleText;
+        public int Qty, MaxQty;
+        public string QtyText;
+        public readonly List<(string jobId, string text, bool selected)> Targets = new List<(string, string, bool)>();
+        public string TargetId;
+        public string PreviewText;
+        /// <summary>"Dư {x} sẽ mất" (chữ vàng) khi dùng quá số cần.</summary>
+        public string WasteText;
+        /// <summary>Số lượng vừa đủ để xong việc, cho nút "Chỉ dùng đủ".</summary>
+        public int EnoughQty;
+        public ActionVM Use;
+    }
 }

@@ -33,6 +33,8 @@ namespace Dravio.Domain.State
         public BuildingCatalog Buildings = BuildingCatalog.P1;
         /// <summary>Nhiệm vụ chính/ngày/tuần P1.</summary>
         public QuestCatalog Quests = QuestCatalog.P1;
+        /// <summary>Vật phẩm P1 cho túi đồ.</summary>
+        public ItemCatalog Items = ItemCatalog.P1;
 
         public static readonly P1Rules Default = new P1Rules();
     }

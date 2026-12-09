@@ -16,7 +16,6 @@ namespace Dravio.Domain.Fixtures
                 StoredEggs = 1,
                 FreeNests = 1,
                 CodexClaimable = 1,
-                BagHasNew = true,
                 NextEventAt = now + 2 * 3600,
             };
             s.Account = new AccountState
@@ -93,8 +92,11 @@ namespace Dravio.Domain.Fixtures
                 q.Weekly[ev] = v;
             q.Claimed["WKL_01@" + q.WeekId] = now - 86400;
 
-            foreach (var (item, n) in new[] { ("ITM_001", 3L), ("ITM_002", 5L), ("ITM_003", 2L), ("ITM_006", 4L) })
+            foreach (var (item, n) in new[] { ("ITM_001", 3L), ("ITM_002", 5L), ("ITM_003", 2L), ("ITM_006", 4L), ("ITM_010", 12L),
+                         ("ITM_087", 2L), ("ITM_088", 1500L), ("ITM_071", 1L), ("ITM_072", 2L), ("ITM_030", 1L) })
                 s.Inventory[item] = n;
+            // Đã xem: sách kỹ năng, tăng tốc 5 phút, quặng; còn lại có chấm "Mới".
+            foreach (var item in new[] { "ITM_001", "ITM_003", "ITM_010", "ITM_088" }) s.SeenItems.Add(item);
             // Hộp thư: thưởng chưa đọc, thưởng sắp hết hạn, thư chờ chỗ trống, thông báo, một thư đã nhận.
             QuestReward Res(string id, long n) => new QuestReward { Type = QuestReward.Kind.Resource, Id = id, Qty = n };
             s.Mail.Add(new MailState
