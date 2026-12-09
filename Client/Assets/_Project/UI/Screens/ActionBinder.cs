@@ -1,4 +1,5 @@
 using Dravio.Core.Text;
+using Dravio.Domain.Presenters;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
@@ -28,6 +29,9 @@ namespace Dravio.UI.Screens
             ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey ?? a.Endpoint, r =>
             {
                 if (!r.Accepted) return;
+                if (r.QuestRewards != null)
+                    ctx.Root.Toast(Loc.Format("ui.toast.quest_claimed",
+                        ("rewards", QuestPresenter.RewardSummary(r.QuestRewards, Loc.Current, ctx.Rules.Quests))), ToastKind.Success);
                 if (r.SatietyAfter.Count > 0 && a.TargetId == null)
                     ctx.Root.Toast(Loc.Format("ui.toast.fed_all", ("n", r.SatietyAfter.Count.ToString())), ToastKind.Success);
                 else if (r.CollectedResource != null && r.BuildingsCollected == 1 && a.TargetId != null)
@@ -41,7 +45,7 @@ namespace Dravio.UI.Screens
                         ("building", r.StartedJob.BuildingName.Get(Loc.Current)), ("n", r.StartedJob.TargetLevel.ToString())),
                         ToastKind.Success);
                 onAccepted?.Invoke(r.SatietyAfter.Count);
-            });
+            }, a.Payload);
         }
     }
 }

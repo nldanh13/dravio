@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Dravio.Domain.State;
 
 namespace Dravio.Domain.ViewModels
 {
@@ -20,6 +21,8 @@ namespace Dravio.Domain.ViewModels
         public string TargetId;
         /// <summary>Khóa mục tiêu đang chờ biên nhận, ví dụ "feed:DRG_A2".</summary>
         public string PendingKey;
+        /// <summary>Tham số thêm của lệnh ghi dạng <c>k=v&amp;k2=v2</c> (ví dụ period_id).</summary>
+        public string Payload;
     }
 
     public sealed class ResourceChipVM
@@ -217,6 +220,8 @@ namespace Dravio.Domain.ViewModels
         public string Id;
         public string LabelText;
         public bool Selected;
+        /// <summary>Chấm báo có cái nhận được (quest.tabs).</summary>
+        public bool Dot;
     }
 
     public enum CatalogCardState { Open, Locked, Full, Owned }
@@ -294,5 +299,58 @@ namespace Dravio.Domain.ViewModels
         public ActionVM Assign;
         public ActionVM Profile;
         public ActionVM Feed;
+    }
+
+    public enum QuestRowState { Claimable, Active, Locked, Claimed }
+
+    /// <summary>Một biểu tượng thưởng: tài nguyên có icon, vật phẩm/trứng dùng chữ đầu (chưa có art).</summary>
+    public sealed class RewardVM
+    {
+        public string Id;
+        public bool IsResource;
+        public string AmountText;
+        public string NameText;
+        public string Initial;
+    }
+
+    /// <summary>quest.row (H05 §5, S50 §3).</summary>
+    public sealed class QuestRowVM
+    {
+        public string QuestId;
+        public QuestRowState State;
+        public string NameText;
+        public string DescText;
+        public string ProgressText;
+        public float Progress01;
+        public string LockText;
+        public readonly List<RewardVM> Rewards = new List<RewardVM>();
+        public string MoreRewardsText;
+        public ActionVM Claim;
+        public ActionVM Go;
+        /// <summary>Loại cho biểu tượng trái: collect · build · dragon · pve · other.</summary>
+        public string Kind;
+    }
+
+    /// <summary>Thanh mốc ngày/tuần (quest.points, C-10).</summary>
+    public sealed class QuestPointsVM
+    {
+        public float Value01;
+        public string Text;
+        /// <summary>Vị trí mốc 0–1 trên thanh.</summary>
+        public float[] Marks;
+        /// <summary>Rương mốc ngày (DAILY_COMPLETE_3); null ở tab Tuần.</summary>
+        public ActionVM Chest;
+        public QuestRowState ChestState;
+    }
+
+    public sealed class QuestScreenVM
+    {
+        public QuestTab Tab;
+        public readonly List<TabVM> Tabs = new List<TabVM>();
+        public string ResetText;
+        public QuestPointsVM Points;
+        public ActionVM ClaimAll;
+        public readonly List<QuestRowVM> Rows = new List<QuestRowVM>();
+        public string EmptyText;
     }
 }

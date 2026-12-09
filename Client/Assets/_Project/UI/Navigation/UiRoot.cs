@@ -27,6 +27,7 @@ namespace Dravio.UI.Navigation
             { "dragon_list", typeof(DragonListScreen) },
             { "dragon_profile", typeof(DragonProfileScreen) },
             { "build_catalog", typeof(BuildCatalogScreen) },
+            { "quest", typeof(QuestScreen) },
         };
 
         static readonly Dictionary<string, Type> Panels = new Dictionary<string, Type>

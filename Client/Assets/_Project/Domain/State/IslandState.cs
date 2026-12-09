@@ -102,6 +102,34 @@ namespace Dravio.Domain.State
     }
 
     /// <summary>
+    /// Tiến độ nhiệm vụ (S:quest_progress [ĐX]). Bộ đếm trọn đời cho chuỗi Chính; bộ đếm Ngày/Tuần theo kỳ hiện tại.
+    /// Đã nhận lưu theo khóa quyền lợi: <c>QST_x</c> cho nhiệm vụ một lần, <c>DLY_x@ngày</c>, <c>WKL_x@tuần</c> cho kỳ.
+    /// </summary>
+    public sealed class QuestProgress
+    {
+        public readonly Dictionary<string, long> Lifetime = new Dictionary<string, long>(StringComparer.Ordinal);
+        public readonly Dictionary<string, long> Daily = new Dictionary<string, long>(StringComparer.Ordinal);
+        public readonly Dictionary<string, long> Weekly = new Dictionary<string, long>(StringComparer.Ordinal);
+        /// <summary>Khóa quyền lợi → thời điểm nhận.</summary>
+        public readonly Dictionary<string, long> Claimed = new Dictionary<string, long>(StringComparer.Ordinal);
+        /// <summary>Kỳ ngày/tuần mà bộ đếm Daily/Weekly đang thuộc về.</summary>
+        public long DayId, WeekId;
+
+        public static long Day(long now) => now / 86400;
+        /// <summary>Tuần UTC bắt đầu thứ Hai (1970-01-01 là thứ Năm).</summary>
+        public static long Week(long now) => (now / 86400 + 3) / 7;
+        public static long NextDayAt(long now) => (Day(now) + 1) * 86400;
+        public static long NextWeekAt(long now) => ((Week(now) + 1) * 7 - 3) * 86400;
+
+        /// <summary>Sang kỳ mới thì bộ đếm kỳ về 0 (việc ngày chưa xong hết hạn, D20 §3).</summary>
+        public void Roll(long now)
+        {
+            if (Day(now) != DayId) { Daily.Clear(); DayId = Day(now); }
+            if (Week(now) != WeekId) { Weekly.Clear(); WeekId = Week(now); }
+        }
+    }
+
+    /// <summary>
     /// Kho trạng thái phía client cho khung UI (H02 §2). Bản này là dữ liệu giả; khi có Network thì
     /// snapshot/delta/biên nhận cập nhật kho, còn UI chỉ đọc view-model.
     /// </summary>
@@ -116,7 +144,9 @@ namespace Dravio.Domain.State
         public int StoredEggs;
         public int FreeNests;
         public int UnclaimedMail;
-        public int QuestClaimable;
+        public readonly QuestProgress Quests = new QuestProgress();
+        /// <summary>Túi đồ: item_id → số lượng (S:inventory).</summary>
+        public readonly Dictionary<string, long> Inventory = new Dictionary<string, long>(StringComparer.Ordinal);
         public int CodexClaimable;
         public bool BagHasNew;
         public bool RecommendedUpdate;

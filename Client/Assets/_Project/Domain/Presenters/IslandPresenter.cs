@@ -38,7 +38,7 @@ namespace Dravio.Domain.Presenters
             vm.Side.Add(new HudButtonVM
             {
                 UxId = "island.side.quest", LabelText = Loc.Get("ui.hud.side.quest", lang), Icon = "quest",
-                Visible = a.TutorialDone, BadgeCount = s.QuestClaimable, Target = "quest",
+                Visible = a.TutorialDone, BadgeCount = QuestPresenter.ClaimableCount(s, rules.Quests), Target = "quest",
             });
             vm.Side.Add(new HudButtonVM
             {

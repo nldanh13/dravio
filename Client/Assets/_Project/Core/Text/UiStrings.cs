@@ -34,6 +34,8 @@ namespace Dravio.Core.Text
             add("error.LEVEL_INVALID", "Cấp đích không hợp lệ.", "Invalid target level.");
             add("error.NOT_PRODUCER", "Công trình không sản xuất tài nguyên.", "This building does not produce resources.");
             add("error.CELL_OCCUPIED", "Vị trí không hợp lệ hoặc đã có vật thể.", "This location is invalid or occupied.");
+            add("error.NOT_READY", "Chưa đủ điều kiện.", "Requirements have not been met.");
+            add("error.ALREADY_CLAIMED", "Đã nhận phần thưởng.", "This reward has already been claimed.");
             add("error.OFFLINE", "Mất kết nối. Thử lại khi có mạng.", "Connection lost. Try again when online.");
 
             // Bản nháp client (chưa có trong gói đã pin).
@@ -66,6 +68,7 @@ namespace Dravio.Core.Text
             add("res.stone", "Đá", "Stone");
             add("res.crystal", "Tinh thể", "Crystal");
             add("res.diamond", "Kim cương", "Diamond");
+            add("res.leader_xp", "XP thủ lĩnh", "Leader XP");
 
             add("ui.banner.offline", "Mất kết nối. Đang thử lại…", "Offline. Reconnecting…");
             add("ui.banner.online", "Đã kết nối", "Connected");
@@ -128,6 +131,35 @@ namespace Dravio.Core.Text
             add("ui.dprof.tab.evo", "Tiến hóa", "Evolution");
             add("ui.dprof.mode.advanced", "Chi tiết rồng", "Dragon details");
             add("ui.dprof.mode.simple", "Đơn giản", "Simple");
+            add("ui.quest.title", "Nhiệm vụ", "Quests");
+            add("ui.quest.tab.main", "Chính", "Main");
+            add("ui.quest.tab.daily", "Ngày", "Daily");
+            add("ui.quest.tab.weekly", "Tuần", "Weekly");
+            add("ui.quest.reset_in", "Làm mới sau {t}", "Refreshes in {t}");
+            add("ui.quest.claim_all", "Nhận tất cả ({n})", "Claim all ({n})");
+            add("ui.quest.claim", "Nhận", "Claim");
+            add("ui.quest.go", "Đi tới", "Go");
+            add("ui.quest.claimed", "Đã nhận", "Claimed");
+            add("ui.quest.locked_tutorial", "Mở sau hướng dẫn", "Unlocks after the tutorial");
+            add("ui.quest.locked_prev", "Mở sau nhiệm vụ trước", "Unlocks after the previous quest");
+            add("ui.quest.empty", "Chưa có nhiệm vụ ở đây.", "No quests here yet.");
+            add("ui.quest.egg", "Trứng {species}", "{species} egg");
+            add("ui.quest.points.daily", "Đã nhận {a}/{b} việc hôm nay", "{a}/{b} tasks claimed today");
+            add("ui.quest.points.weekly", "Ngày hoàn thành {a}/{b}", "Days completed {a}/{b}");
+            add("ui.quest.chest", "Rương ngày", "Daily chest");
+            add("ui.quest.chest.need", "Nhận thêm {n} việc để mở", "Claim {n} more tasks to open");
+            add("ui.quest.chest.claimed", "Đã nhận rương hôm nay", "Today's chest is claimed");
+            add("ui.quest.trig.collect_any", "Thu hoạch {n} lần", "Collect {n} times");
+            add("ui.quest.trig.feed_food", "Cho rồng ăn {n} thức ăn", "Feed dragons {n} food");
+            add("ui.quest.trig.build_steps_or_pve_win", "Xong {n} bậc xây hoặc thắng PvE", "Finish {n} build steps or PvE wins");
+            add("ui.quest.trig.collect_food", "Thu {n} thức ăn", "Collect {n} food");
+            add("ui.quest.trig.visit_dragon_profile", "Xem hồ sơ một con rồng", "View a dragon's profile");
+            add("ui.quest.trig.daily_complete", "Hoàn thành nhiệm vụ ngày {n} lần", "Complete the daily set {n} times");
+            add("ui.quest.trig.daily_claimed", "Nhận {n} việc ngày", "Claim {n} daily tasks");
+            add("ui.toast.quest_claimed", "Đã nhận: {rewards}", "Received: {rewards}");
+            add("ui.toast.quest_claimed_n", "Đã nhận {n} nhiệm vụ", "Claimed {n} quests");
+            add("ui.toast.quest_claimed_some", "Đã nhận {n} nhiệm vụ · {m} lỗi", "Claimed {n} quests · {m} failed");
+
             add("ui.dprof.group.care", "Chăm sóc", "Care");
             add("ui.dprof.group.combat", "Chỉ số chiến đấu", "Combat stats");
             add("ui.dprof.level_max", "Tối đa", "Max");

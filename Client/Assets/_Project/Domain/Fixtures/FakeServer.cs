@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
+using Dravio.Domain.ViewModels;
 
 namespace Dravio.Domain.Fixtures
 {
@@ -25,6 +26,14 @@ namespace Dravio.Domain.Fixtures
         public JobState StartedJob;
         /// <summary>Công trình mới (cấp 0, đang xây) khi lệnh là building.create.</summary>
         public BuildingState NewBuilding;
+        /// <summary>Khóa quyền lợi nhiệm vụ vừa nhận và phần thưởng (quest.claim).</summary>
+        public string QuestClaimKey;
+        public QuestReward[] QuestRewards;
+        public readonly Dictionary<string, long> ItemDelta = new Dictionary<string, long>(StringComparer.Ordinal);
+        public long LeaderXp;
+        public int Eggs;
+        /// <summary>Sự kiện tiến độ nhiệm vụ của lệnh (progress_event_id → lượng), cộng vào mọi bộ đếm.</summary>
+        public readonly Dictionary<string, long> ProgressDelta = new Dictionary<string, long>(StringComparer.Ordinal);
     }
 
     /// <summary>Việc xây/nâng máy chủ vừa chốt xong (delta), để UI báo toast.</summary>
@@ -79,7 +88,14 @@ namespace Dravio.Domain.Fixtures
                     // Kết quả theo từng công trình; công trình đệm rỗng thì bỏ qua.
                     r.SettledAt = _now();
                     foreach (var b in _s.Buildings) Collect(r, b);
+                    if (r.BuildingsCollected > 0) Progress(r, "collect_any", 1);
                     break;
+                case QuestCatalog.ClaimEndpoint:
+                {
+                    string err = ClaimQuest(r, targetId, payload);
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
                 case BuildingPresenter.CollectEndpoint:
                 {
                     r.SettledAt = _now();
@@ -87,6 +103,7 @@ namespace Dravio.Domain.Fixtures
                     string err = b == null ? "NOT_OWNED" : !BuildingPresenter.IsProducer(b) ? "NOT_PRODUCER" : null;
                     if (err == null && Collect(r, b))
                     {
+                        Progress(r, "collect_any", 1);
                         r.CollectedResource = _rules.Buildings.Get(b.TypeId)?.Produces;
                         r.CollectedAmount = r.CollectedMilli[b.Id] / 1000;
                     }
@@ -123,6 +140,7 @@ namespace Dravio.Domain.Fixtures
             r.BalanceDelta[res] = (r.BalanceDelta.TryGetValue(res, out var v) ? v : 0) + amount;
             r.CollectedMilli[b.Id] = amount * 1000;
             r.BuildingsCollected++;
+            Progress(r, "collect_" + res, amount);
             return true;
         }
 
@@ -215,6 +233,15 @@ namespace Dravio.Domain.Fixtures
                 if (next == null) continue;
                 Settle(b, j.EndAt);
                 b.Step++;
+                // Mỗi bậc xây xong là một sự kiện build_steps (D20 §3) — delta máy chủ.
+                var q = _s.Quests;
+                q.Roll(now);
+                foreach (var ev in new[] { "build_steps", "build_steps_or_pve_win" })
+                {
+                    q.Lifetime[ev] = (q.Lifetime.TryGetValue(ev, out var a) ? a : 0) + 1;
+                    q.Daily[ev] = (q.Daily.TryGetValue(ev, out var dd) ? dd : 0) + 1;
+                    q.Weekly[ev] = (q.Weekly.TryGetValue(ev, out var w) ? w : 0) + 1;
+                }
                 if (b.Step >= next.Steps)
                 {
                     b.Step = 0;
@@ -246,6 +273,64 @@ namespace Dravio.Domain.Fixtures
             if (food > _s.Balance("food") + spent) return "INSUFFICIENT_FOOD";
             r.BalanceDelta["food"] = spent - food;
             r.SatietyAfter[d.Id] = 100;
+            Progress(r, "feed_food", food);
+            return null;
+        }
+
+        static void Progress(FakeReceipt r, string ev, long amount) =>
+            r.ProgressDelta[ev] = (r.ProgressDelta.TryGetValue(ev, out var v) ? v : 0) + amount;
+
+        /// <summary>
+        /// quest.claim (quest_id, period_id): kiểm đủ ngưỡng, chưa nhận trong kỳ, đúng kỳ hiện tại; cộng thưởng.
+        /// Không đủ chỗ trứng thì vẫn nhận (overflow_to_inbox: máy chủ thật chuyển phần thừa vào hộp thư).
+        /// </summary>
+        string ClaimQuest(FakeReceipt r, string questId, string payload)
+        {
+            var cat = _rules.Quests;
+            var q = cat.Get(questId);
+            if (q == null) return "NOT_OWNED";
+            var p = _s.Quests;
+            p.Roll(_now());
+            string period = QuestPresenter.PeriodId(q, p);
+            string sent = Arg(payload, "period_id") ?? "";
+            if (sent != period) return "NOT_READY"; // kỳ đã qua: việc ngày chưa nhận hết hạn
+            string key = QuestPresenter.ClaimKey(q, p);
+            if (p.Claimed.ContainsKey(key)) return "ALREADY_CLAIMED";
+            if (QuestPresenter.State(_s, q, cat) != QuestRowState.Claimable) return "NOT_READY";
+            r.QuestClaimKey = key;
+            r.SettledAt = _now();
+            r.QuestRewards = q.Rewards;
+            foreach (var rw in q.Rewards)
+            {
+                switch (rw.Type)
+                {
+                    case QuestReward.Kind.Resource:
+                        if (rw.Id == "leader_xp") r.LeaderXp += rw.Qty;
+                        else r.BalanceDelta[rw.Id] = (r.BalanceDelta.TryGetValue(rw.Id, out var b) ? b : 0) + rw.Qty;
+                        break;
+                    case QuestReward.Kind.Item:
+                        r.ItemDelta[rw.Id] = (r.ItemDelta.TryGetValue(rw.Id, out var i) ? i : 0) + rw.Qty;
+                        break;
+                    default:
+                        r.Eggs++;
+                        break;
+                }
+            }
+            // Đủ 3 việc ngày là một ngày hoàn thành (daily_complete) cho mốc tuần.
+            if (q.Tab == QuestTab.Daily && q.Id != cat.DailyChestDef?.Id
+                && QuestPresenter.DailyClaimedCount(_s, cat) + 1 == cat.DailyChestDef?.Threshold)
+                Progress(r, "daily_complete", 1);
+            return null;
+        }
+
+        static string Arg(string payload, string key)
+        {
+            if (payload == null) return null;
+            foreach (var part in payload.Split('&'))
+            {
+                int eq = part.IndexOf('=');
+                if (eq > 0 && part.Substring(0, eq) == key) return part.Substring(eq + 1);
+            }
             return null;
         }
 
@@ -268,6 +353,17 @@ namespace Dravio.Domain.Fixtures
             }
             if (r.NewBuilding != null) s.Buildings.Add(r.NewBuilding);
             if (r.StartedJob != null) s.Jobs.Add(r.StartedJob);
+            foreach (var kv in r.ItemDelta) s.Inventory[kv.Key] = (s.Inventory.TryGetValue(kv.Key, out var n) ? n : 0) + kv.Value;
+            s.Account.LeaderExp += r.LeaderXp;
+            s.StoredEggs += r.Eggs;
+            var q = s.Quests;
+            if (r.QuestClaimKey != null) q.Claimed[r.QuestClaimKey] = r.SettledAt;
+            foreach (var kv in r.ProgressDelta)
+            {
+                q.Lifetime[kv.Key] = (q.Lifetime.TryGetValue(kv.Key, out var a) ? a : 0) + kv.Value;
+                q.Daily[kv.Key] = (q.Daily.TryGetValue(kv.Key, out var d) ? d : 0) + kv.Value;
+                q.Weekly[kv.Key] = (q.Weekly.TryGetValue(kv.Key, out var w) ? w : 0) + kv.Value;
+            }
         }
     }
 }
