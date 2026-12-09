@@ -77,6 +77,24 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Hud_uses_semantic_icons_and_preserves_navigation()
+        {
+            foreach (var id in new[] { "island.side.quest", "island.side.mail", "island.side.bag",
+                "island.side.codex", "island.side.settings", "island.main.todo", "island.main.dragons",
+                "island.main.pve", "island.main.build" })
+            {
+                var button = UxId.Find(_root.transform, id).GetComponent<UiButton>();
+                Assert.IsNotNull(button.IconArt, id);
+                Assert.IsNotNull(button.IconArt.sprite, id);
+                Assert.IsFalse(button.IconArt.raycastTarget, id);
+                Assert.IsEmpty(button.Label.text, id);
+            }
+            UxId.Find(_root.transform, "island.main.dragons").GetComponent<UiButton>().SimulateClick();
+            Assert.AreEqual("dragon_list", _root.Stack[0].ScreenId);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Stack_keeps_at_most_two_screens()
         {
             _root.Open("dragon_list");
