@@ -48,7 +48,7 @@ namespace Dravio.Domain.Presenters
             vm.Side.Add(new HudButtonVM
             {
                 UxId = "island.side.bag", LabelText = Loc.Get("ui.hud.side.bag", lang), Icon = "bag",
-                Visible = a.HqLevel >= rules.MailBagVisibleFromHq, Dot = s.BagHasNew, Target = "bag",
+                Visible = a.HqLevel >= rules.MailBagVisibleFromHq, Dot = BagPresenter.HasNew(s, rules.Items), Target = "bag",
             });
             vm.Side.Add(new HudButtonVM
             {

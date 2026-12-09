@@ -167,7 +167,8 @@ namespace Dravio.Domain.State
         /// <summary>Túi đồ: item_id → số lượng (S:inventory).</summary>
         public readonly Dictionary<string, long> Inventory = new Dictionary<string, long>(StringComparer.Ordinal);
         public int CodexClaimable;
-        public bool BagHasNew;
+        /// <summary>Vật phẩm đã xem trong túi (L:seen_items, cục bộ) cho chấm "Mới".</summary>
+        public readonly HashSet<string> SeenItems = new HashSet<string>(StringComparer.Ordinal);
         public bool RecommendedUpdate;
         public bool Online = true;
         /// <summary>Thời điểm việc kế tiếp xong hoặc đệm đầy, cho dòng todo.empty.</summary>

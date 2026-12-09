@@ -260,5 +260,25 @@ namespace Dravio.Tests
             Assert.IsNotNull(_ctx.State.MailById("MAIL_1").ClaimedAt);
             Assert.IsTrue(Exists("mail.claim_all"), "còn MAIL_2 an toàn");
         }
+
+        [UnityTest]
+        public IEnumerator Bag_uses_speedup_on_running_job()
+        {
+            _root.Open("bag?tab=speedup");
+            yield return null;
+            Assert.IsTrue(Exists("bag.tabs"));
+            Assert.IsTrue(Exists("bag.cell"));
+            Assert.IsTrue(Exists("bag.sources"));
+            var job = _ctx.State.Jobs.Find(j => j.Id == "JOB_1");
+            long end = job.EndAt;
+            UxId.Find(_root.transform, "bag.action").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsNotNull(_root.CurrentDialog, "mở hộp Sử dụng");
+            Assert.IsTrue(Exists("bag.use.preview"));
+            UxId.Find(_root.transform, "bag.use.dialog.primary").GetComponent<UiButton>().SimulateClick();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(end - 60, job.EndAt, "1 × tăng tốc 1 phút");
+            Assert.AreEqual(4, _ctx.State.Inventory["ITM_002"]);
+        }
     }
 }
