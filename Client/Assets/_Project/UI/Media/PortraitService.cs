@@ -85,6 +85,23 @@ namespace Dravio.UI.Media
         /// <summary>Xin ảnh cho một Image. Có sẵn trong bộ nhớ thì gán ngay; không thì xếp hàng.</summary>
         public void Request(PortraitRecipe recipe, Image target, bool urgent = false)
         {
+            if (target == null) return;
+            // The same Image can be rebound while an earlier request is queued. Cancel its old binding
+            // before using approved art, a cache hit, or queuing the new recipe.
+            string oldKey = null;
+            foreach (var pair in _waiting)
+                if (pair.Key != recipe.Key && pair.Value.Remove(target) && pair.Value.Count == 0)
+                {
+                    // One target belongs to at most one pending recipe after this change.
+                    oldKey = pair.Key;
+                    break;
+                }
+            if (oldKey != null)
+            {
+                _waiting.Remove(oldKey);
+                _recipes.Remove(oldKey);
+                _queue.Cancel(oldKey);
+            }
             // Chân dung loài từ skin (đã duyệt) thắng ảnh vẽ thủ tục; không cache đĩa vì đã là asset.
             if (recipe.SpeciesId != null && Skin.Apply(target, SkinCatalog.SpeciesPortraitPrefix + recipe.SpeciesId))
             {
@@ -113,8 +130,10 @@ namespace Dravio.UI.Media
                 if (!_waiting.TryGetValue(key, out var targets)) continue;
                 _waiting.Remove(key);
                 targets.RemoveAll(t => t == null);
+                var recipe = _recipes[key];
+                _recipes.Remove(key);
                 if (targets.Count == 0) continue; // ô đã rời màn hình: bỏ, không vẽ phí.
-                var sprite = LoadOrRender(key, _recipes[key]);
+                var sprite = LoadOrRender(key, recipe);
                 foreach (var t in targets)
                 {
                     t.sprite = sprite;

@@ -22,6 +22,12 @@ namespace Dravio.UI.Screens
 
         ScreenChrome _chrome;
         RectTransform _grid;
+        ScrollRect _scroll;
+        RectTransform _pager;
+        UiButton _prevPage, _nextPage;
+        Text _pageText;
+        const int PageSize = 24; // local fixture paging; server cursor integration remains separate.
+        int _page;
         UiButton _feedAll;
         RectTransform _empty;
         Text _emptyText;
@@ -51,14 +57,15 @@ namespace Dravio.UI.Screens
             foreach (var id in new[] { "all", "active", "preserved" })
             {
                 var b = Ui.Button(_tabs, ButtonKind.Flat, "", "dlist.tab." + id, new Vector2(160, Tokens.TabHeight));
+                Ui.Size(b, 160, Tokens.TabHeight);
                 string f = id;
-                b.Clicked += () => { _filter = f; _signature = null; Refresh(); };
+                b.Clicked += () => { _filter = f; _page = 0; _signature = null; Refresh(); };
                 _tabButtons.Add(b);
             }
 
             var area = Ui.Node("Grid", _chrome.Body);
             Ui.Stretch(area, 0, Tokens.TabHeight + Tokens.Space2, 0, Tokens.TouchPrimary + Tokens.Space2);
-            var scroll = area.gameObject.AddComponent<ScrollRect>();
+            var scroll = _scroll = area.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             var viewport = Ui.Node("Viewport", area);
@@ -71,12 +78,24 @@ namespace Dravio.UI.Screens
             _grid.pivot = new Vector2(0.5f, 1);
             _grid.offsetMin = _grid.offsetMax = Vector2.zero;
             var g = _grid.gameObject.AddComponent<GridLayoutGroup>();
-            g.cellSize = new Vector2(160, 200);
+            g.cellSize = DragonCard.CardSize;
             g.spacing = new Vector2(Tokens.Space4, Tokens.Space4);
             g.childAlignment = TextAnchor.UpperLeft;
             _grid.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.viewport = viewport;
             scroll.content = _grid;
+
+            _pager = Ui.Node("Pager", _chrome.Safe);
+            Ui.Place(_pager, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin), new Vector2(264, Tokens.TouchMin));
+            var prev = _prevPage = Ui.Button(_pager, ButtonKind.Icon, "‹", "dlist.page.prev");
+            Ui.Place((RectTransform)prev.transform, Ui.MiddleLeft, Vector2.zero, new Vector2(48, 48));
+            prev.Clicked += () => ChangePage(-1);
+            _pageText = Ui.Text(_pager, "Page", "", Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter);
+            Ui.Stretch(_pageText.rectTransform, 56, 56);
+            UxId.Tag(_pageText.gameObject, "dlist.page.count");
+            var next = _nextPage = Ui.Button(_pager, ButtonKind.Icon, "›", "dlist.page.next");
+            Ui.Place((RectTransform)next.transform, Ui.MiddleRight, Vector2.zero, new Vector2(48, 48));
+            next.Clicked += () => ChangePage(1);
 
             _feedAll = Ui.Button(_chrome.PrimaryHost, ButtonKind.Primary, "", "dlist.feed_all");
             _feedAll.Clicked += () => ActionBinder.Run(Ctx, _vm?.FeedAll);
@@ -91,6 +110,15 @@ namespace Dravio.UI.Screens
             var hatch = _emptyHatch = Ui.Button(_empty, ButtonKind.Primary, Loc.Get("ui.btn.hatch"), "dlist.empty.hatch");
             Ui.FitWidth(hatch, 160);
             hatch.Clicked += () => Ctx.Root.Open("hatch");
+        }
+
+        void ChangePage(int delta)
+        {
+            _page += delta;
+            _signature = null;
+            Refresh();
+            _scroll.StopMovement();
+            _scroll.verticalNormalizedPosition = 1;
         }
 
         public override void Tick() { }
@@ -118,8 +146,26 @@ namespace Dravio.UI.Screens
             _empty.gameObject.SetActive(_vm.Cards.Count == 0);
             _emptyText.text = _vm.EmptyText;
             _emptyHatch.gameObject.SetActive(_filter != "preserved");
-            var sig = new StringBuilder(_filter).Append('#');
-            foreach (var c in _vm.Cards) sig.Append(c.DragonId).Append(c.NameText).Append(c.LevelText).Append(c.Badge).Append(c.PreservedText).Append('|');
+            int pages = Mathf.Max(1, (_vm.Cards.Count + PageSize - 1) / PageSize);
+            _page = Mathf.Clamp(_page, 0, pages - 1);
+            _pager.gameObject.SetActive(pages > 1);
+            _pageText.text = Fmt.Number(_page + 1, NumberStyle.Full, Loc.Current) + " / " + Fmt.Number(pages, NumberStyle.Full, Loc.Current);
+            _prevPage.gameObject.SetActive(_page > 0);
+            _nextPage.gameObject.SetActive(_page + 1 < pages);
+            // The profile's previous/next order spans all locally available pages.
+            SessionOrder.Clear();
+            foreach (var c in _vm.Cards) SessionOrder.Add(c.DragonId);
+            var sig = new StringBuilder(_filter).Append('#').Append(_page).Append('#')
+                .Append(DragonPresenter.RepresentativeOf(Ctx.State)).Append('#');
+            int start = _page * PageSize;
+            int end = Mathf.Min(start + PageSize, _vm.Cards.Count);
+            for (int i = start; i < end; i++)
+            {
+                var c = _vm.Cards[i];
+                sig.Append(c.DragonId).Append('|').Append(c.NameText).Append('|').Append(c.LevelText).Append('|')
+                    .Append(c.BadgeText).Append('|').Append(c.PreservedText).Append('|').Append(c.Rarity).Append('|')
+                    .Append(c.ElementIds[0]).Append('|').Append(Ctx.State.AnyDragon(c.DragonId)?.SpeciesId).Append(';');
+            }
             if (sig.ToString() == _signature) return;
             _signature = sig.ToString();
 
@@ -129,10 +175,9 @@ namespace Dravio.UI.Screens
                 child.SetActive(false);
                 Destroy(child);
             }
-            SessionOrder.Clear();
-            foreach (var card in _vm.Cards)
+            for (int i = start; i < end; i++)
             {
-                SessionOrder.Add(card.DragonId);
+                var card = _vm.Cards[i];
                 var d = Ctx.State.AnyDragon(card.DragonId);
                 var rt = DragonCard.Create(_grid, card, Ctx, d?.SpeciesId);
                 var btn = rt.gameObject.AddComponent<Button>();

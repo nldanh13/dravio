@@ -77,6 +77,54 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Dragon_collection_pages_local_cards_and_keeps_profile_order()
+        {
+            var model = _ctx.State.Dragons[0];
+            for (int i = 0; i < 26; i++)
+                _ctx.State.Preserved.Add(new DragonState
+                {
+                    Id = "PAGE_" + i, SpeciesId = model.SpeciesId, SpeciesName = model.SpeciesName,
+                    ElementPrimary = model.ElementPrimary, Rarity = model.Rarity, Level = 1,
+                    Satiety = 100, Energy = 100, Health = 100,
+                });
+            _root.Open("dragon_list?tab=preserved");
+            yield return null;
+            int count = 0;
+            foreach (var id in UxId.All(_root.transform)) if (id.Value == "dlist.card") count++;
+            Assert.AreEqual(24, count);
+            var order = Dravio.UI.Screens.DragonListScreen.SessionOrder;
+            Assert.AreEqual(_ctx.State.Preserved.Count, order.Count);
+            UxId.Find(_root.transform, "dlist.page.next").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            count = 0;
+            foreach (var id in UxId.All(_root.transform)) if (id.Value == "dlist.card") count++;
+            Assert.AreEqual(_ctx.State.Preserved.Count - 24, count);
+            Assert.IsFalse(Exists("dlist.page.next"));
+            Assert.IsTrue(Exists("dlist.page.prev"));
+            UxId.Find(_root.transform, "dlist.tab.active").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsTrue(Exists("dlist.card.representative"));
+            Assert.IsFalse(Exists("dlist.page.prev"));
+        }
+
+        [UnityTest]
+        public IEnumerator Portrait_rebind_does_not_apply_an_older_queued_image()
+        {
+            var go = new GameObject("PortraitRebind", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            var image = go.GetComponent<UnityEngine.UI.Image>();
+            var a = new PortraitRecipe { SpeciesId = "TEST_A", Element = "fire", Rarity = "Common", SizePx = 32 };
+            var b = new PortraitRecipe { SpeciesId = "TEST_B", Element = "water", Rarity = "Common", SizePx = 32 };
+            _ctx.Portraits.Request(a, image);
+            _ctx.Portraits.Request(b, image, urgent: true);
+            yield return null;
+            yield return null;
+            yield return null;
+            Assert.IsNotNull(image.sprite);
+            Assert.AreEqual("portrait_" + b.Key, image.sprite.name);
+            Object.Destroy(go);
+        }
+
+        [UnityTest]
         public IEnumerator Stack_keeps_at_most_two_screens()
         {
             _root.Open("dragon_list");
