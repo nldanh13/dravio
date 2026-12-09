@@ -472,6 +472,16 @@ namespace Dravio.Core.Text
             add("ui.skills.fx.attack_speed_pct", "+{v}% tốc đánh", "+{v}% attack speed");
             add("ui.toast.skill_learned", "Đã học {skill}", "Learned {skill}");
             add("ui.toast.skill_up", "{skill} lên cấp {n}", "{skill} reached Lv {n}");
+            add("ui.tut.hello", "Chào! Tớ ngủ lâu quá… Đảo này giờ là nhà của chúng ta!", "Hi! I slept so long… This island is our home now!");
+            add("ui.tut.build_farm", "Xây nông trại ở đây nhé, tớ phụ một tay!", "Let's build a farm here, I'll help!");
+            add("ui.tut.harvest", "Có thức ăn rồi! Nông trại sẽ tự làm thêm khi cậu đi vắng.", "Food! The farm keeps working while you're away.");
+            add("ui.tut.feed", "Ngon quá! Tớ thấy khỏe hơn hẳn!", "Yummy! I feel so much stronger!");
+            add("ui.tut.free", "Đảo còn rộng lắm. Đi khám phá thôi!", "The island is big. Let's go explore!");
+            add("ui.tut.skip", "Bỏ qua", "Skip");
+            add("ui.tut.hatching", "Đang ấp · {s} giây", "Hatching · {s}s");
+            add("ui.dev.fresh", "Đảo mới", "New island");
+            add("ui.dev.fresh_on", "Lần mở sau dùng đảo mới (hướng dẫn)", "Next launch uses a new island (tutorial)");
+            add("ui.dev.fresh_off", "Lần mở sau dùng đảo mẫu", "Next launch uses the sample island");
             add("ui.lc.title", "Tạo thủ lĩnh", "Create your leader");
             add("ui.lc.model.m", "Mẫu nam", "Male");
             add("ui.lc.model.f", "Mẫu nữ", "Female");

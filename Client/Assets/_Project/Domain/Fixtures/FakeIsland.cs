@@ -10,6 +10,36 @@ namespace Dravio.Domain.Fixtures
     /// </summary>
     public static class FakeIsland
     {
+        /// <summary>
+        /// Đảo mới cho hướng dẫn S08: đã qua hồ sơ khu vực (region_ok), chưa có tên thủ lĩnh, chưa có rồng.
+        /// Nhà chính cấp 1, tổ rồng, bụi cây có trứng; số dư nhỏ, là số giả.
+        /// </summary>
+        public static IslandState CreateNew(long now)
+        {
+            var s = new IslandState { ActiveCap = 8, NextEventAt = now + 3600 };
+            s.Account = new AccountState
+            {
+                Uid = "7F3A9C21-58D4-4B6E-A0C2-91E7D45B1F08",
+                CreatedAt = now,
+                LeaderLevel = 1,
+                LeaderNextXp = 100,
+                HqLevel = 1,
+                BuildersOwned = 2,
+            };
+            s.Account.TutorialFlags.Add("region_ok");
+            s.Balances["gold"] = 500;
+            s.Balances["food"] = 0;
+            s.Balances["wood"] = 300;
+            s.Balances["stone"] = 100;
+            s.Balances["crystal"] = 0;
+            s.Balances["diamond"] = 0;
+            var cat = BuildingCatalog.P1;
+            s.Buildings.Add(Building(cat, "B_HQ", BuildingCatalog.Hq, 1, 30, 30, now, 0));
+            s.Buildings.Add(Building(cat, "B_NEST", "BLD_003", 1, 31, 39, now, 0));
+            s.TutorialBush = (24, 36);
+            return s;
+        }
+
         public static IslandState Create(long now)
         {
             var s = new IslandState

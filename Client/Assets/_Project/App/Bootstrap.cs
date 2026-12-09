@@ -54,7 +54,9 @@ namespace Dravio.App
 
             long serverNow = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds(); // giả: chưa có session.bootstrap
             var clock = new ServerSyncedClock(() => Time.realtimeSinceStartupAsDouble, serverNow);
-            var state = FakeIsland.Create(serverNow);
+            // Dev: nút "Đảo mới" trên thanh dev bật cờ này để lần mở sau chạy hướng dẫn S08 trên đảo trống.
+            bool fresh = Debug.isDebugBuild && PlayerPrefs.GetInt(DevOverlay.FreshIslandKey, 0) == 1;
+            var state = fresh ? FakeIsland.CreateNew(serverNow) : FakeIsland.Create(serverNow);
             var rules = P1Rules.Default;
 
             var ctx = new GameContext
@@ -72,7 +74,9 @@ namespace Dravio.App
             var root = UiRoot.Create(ctx);
             Object.DontDestroyOnLoad(root.gameObject);
             // H06 §1 bước 6: chưa có tên thủ lĩnh → leader_create; còn lại → đảo (+ welcome_back).
-            if (string.IsNullOrEmpty(ctx.State.Account.LeaderName)) root.Open("leader_create");
+            // Đang hướng dẫn thì lớp phủ S08 dẫn đường (kể cả mở leader_create ở bước 2).
+            if (!ctx.State.Account.TutorialDone) { }
+            else if (string.IsNullOrEmpty(ctx.State.Account.LeaderName)) root.Open("leader_create");
             else root.CheckWelcomeBack();
             DevOverlay.Create(ctx);
         }

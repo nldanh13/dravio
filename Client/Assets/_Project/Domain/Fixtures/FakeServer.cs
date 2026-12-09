@@ -76,6 +76,11 @@ namespace Dravio.Domain.Fixtures
         /// <summary>account.link: nhà cung cấp và email vừa gắn vào UID hiện tại.</summary>
         public string LinkedProvider, LinkedEmail;
         public string LeaderCreatedName, LeaderCreatedModel;
+        /// <summary>Cờ hướng dẫn máy chủ ghi kèm biên nhận của chính hành động (H06 §4).</summary>
+        public string TutorialEvent;
+        public bool TutorialCompleted, TutorialBushCleared;
+        public string LevelUpDragon;
+        public int LevelUpTo;
     }
 
     /// <summary>Việc xây/nâng máy chủ vừa chốt xong (delta), để UI báo toast.</summary>
@@ -186,6 +191,7 @@ namespace Dravio.Domain.Fixtures
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; break; }
                     r.LeaderCreatedName = name;
                     r.LeaderCreatedModel = template;
+                    TutorialFlag(r, LeaderCreatePresenter.Endpoint);
                     break;
                 }
                 case AccountPresenter.LinkEndpoint:
@@ -267,6 +273,7 @@ namespace Dravio.Domain.Fixtures
                     string err = b == null ? "NOT_OWNED" : !BuildingPresenter.IsProducer(b) ? "NOT_PRODUCER" : null;
                     if (err == null && Collect(r, b))
                     {
+                        if (b.Id == TutorialPresenter.FarmId) TutorialFlag(r, BuildingPresenter.CollectEndpoint);
                         Progress(r, "collect_any", 1);
                         r.CollectedResource = _rules.Buildings.Get(b.TypeId)?.Produces;
                         r.CollectedAmount = r.CollectedMilli[b.Id] / 1000;
@@ -283,6 +290,19 @@ namespace Dravio.Domain.Fixtures
                 case BuildingPresenter.UpgradeEndpoint:
                 {
                     string err = Upgrade(r, _s.Building(targetId));
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case "intro.complete_or_skip":
+                case "tutorial.find_egg":
+                case "tutorial.place_egg":
+                case "tutorial.hatch_complete":
+                case "tutorial.dragon_seen":
+                case "tutorial.build_farm":
+                case "tutorial.feed":
+                case "tutorial.complete":
+                {
+                    string err = Tutorial(r, endpoint, payload);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
@@ -459,6 +479,101 @@ namespace Dravio.Domain.Fixtures
             r.BalanceDelta["food"] = spent - food;
             r.SatietyAfter[d.Id] = 100;
             Progress(r, "feed_food", food);
+            return null;
+        }
+
+        /// <summary>Ghi cờ của bước nếu đúng bước hiện tại (cờ trước có, cờ mình chưa có).</summary>
+        bool TutorialFlag(FakeReceipt r, string endpoint)
+        {
+            var def = TutorialPresenter.Def(endpoint);
+            var f = _s.Account.TutorialFlags;
+            if (def == null || _s.Account.TutorialDone || !f.Contains(def.PreviousEvent) || f.Contains(def.Event)) return false;
+            r.TutorialEvent = def.Event;
+            return true;
+        }
+
+        /// <summary>
+        /// Các lệnh hướng dẫn trong vertical-slice-wire-v1 (khóa một lần theo uid:TUT_xxx). Lệnh sai bước: NOT_READY
+        /// nếu chưa tới, ALREADY_CLAIMED nếu đã qua.
+        /// </summary>
+        string Tutorial(FakeReceipt r, string endpoint, string payload)
+        {
+            var def = TutorialPresenter.Def(endpoint);
+            var f = _s.Account.TutorialFlags;
+            if (_s.Account.TutorialDone || f.Contains(def.Event)) return "ALREADY_CLAIMED";
+            if (!f.Contains(def.PreviousEvent)) return "NOT_READY";
+            long now = _now();
+            r.SettledAt = now;
+            switch (endpoint)
+            {
+                case "intro.complete_or_skip":
+                {
+                    string mode = Arg(payload, "mode");
+                    if (mode != "complete" && mode != "skip") return "REQ_MISSING";
+                    break;
+                }
+                case "tutorial.find_egg":
+                    r.TutorialBushCleared = true;
+                    r.NewEggs.Add(new EggState
+                    {
+                        Id = "EGG_T1", SpeciesId = TutorialPresenter.FirstSpecies, Rarity = "Common", Source = "tutorial", ReceivedAt = now,
+                    });
+                    break;
+                case "tutorial.place_egg":
+                {
+                    var e = _s.Egg(Arg(payload, "egg_id"));
+                    var nest = _s.Building(Arg(payload, "nest_id"));
+                    if (e == null || nest == null || nest.TypeId != TutorialPresenter.NestType) return "NOT_OWNED";
+                    if (_s.FreeNests == 0) return "HATCH_SLOT_FULL";
+                    r.EggConsumed = e.Id;
+                    r.StartedJob = new JobState
+                    {
+                        Id = "JOB_T1", Kind = JobKind.Incubate, BuildingName = new Text2("Ổ ấp", "Nest"),
+                        StartAt = now, EndAt = now + TutorialPresenter.HatchSeconds, EggId = e.Id, SpeciesId = e.SpeciesId, Rarity = e.Rarity,
+                    };
+                    break;
+                }
+                case "tutorial.hatch_complete":
+                {
+                    string err = ClaimHatch(r, Arg(payload, "job_id"));
+                    if (err != null) return err;
+                    break;
+                }
+                case "tutorial.dragon_seen":
+                    if (_s.Dragon(Arg(payload, "dragon_id")) == null) return "NOT_OWNED";
+                    break;
+                case "tutorial.build_farm":
+                {
+                    var def4 = _rules.Buildings.Get(TutorialPresenter.FarmType);
+                    var (x, y) = TutorialPresenter.FarmCell(_s);
+                    if (CatalogPresenter.PlaceBlock(_s, _rules.Buildings, def4.Footprint, x, y, Dravio.Core.Text.Lang.Vi) != null) return "CELL_OCCUPIED";
+                    var lv = def4.Level(1);
+                    long rate = (long)Math.Round(lv.RatePerHour * 1000);
+                    // Xong ngay, có sẵn 200 thức ăn trong đệm (tutorial_steps TUT_008 initial_buffer_food).
+                    long produced = rate > 0 ? 200L * 3600 * 1000 / rate : 0;
+                    r.NewBuilding = new BuildingState
+                    {
+                        Id = TutorialPresenter.FarmId, TypeId = TutorialPresenter.FarmType, Level = 1, X = x, Y = y,
+                        RatePerHourMilli = rate, BufferCap = lv.Capacity, LastSettledAt = now - produced,
+                    };
+                    break;
+                }
+                case "tutorial.feed":
+                {
+                    var d = _s.Dragon(Arg(payload, "dragon_id"));
+                    if (d == null) return "NOT_OWNED";
+                    if (_s.Balance("food") < TutorialPresenter.FeedFood) return "INSUFFICIENT_FOOD";
+                    r.BalanceDelta["food"] = -TutorialPresenter.FeedFood;
+                    r.SatietyAfter[d.Id] = 100;
+                    r.LevelUpDragon = d.Id;
+                    r.LevelUpTo = Math.Max(d.Level, 2);
+                    break;
+                }
+                case "tutorial.complete":
+                    r.TutorialCompleted = true;
+                    break;
+            }
+            r.TutorialEvent = def.Event;
             return null;
         }
 
@@ -887,6 +1002,14 @@ namespace Dravio.Domain.Fixtures
                 }
             }
             s.Gear.AddRange(r.NewGear);
+            if (r.TutorialEvent != null) s.Account.TutorialFlags.Add(r.TutorialEvent);
+            if (r.TutorialCompleted) s.Account.TutorialDone = true;
+            if (r.TutorialBushCleared) s.TutorialBush = null;
+            if (r.LevelUpDragon != null)
+            {
+                var lu = s.Dragon(r.LevelUpDragon);
+                if (lu != null) lu.Level = r.LevelUpTo;
+            }
             if (r.LeaderCreatedName != null)
             {
                 s.Account.LeaderName = r.LeaderCreatedName;

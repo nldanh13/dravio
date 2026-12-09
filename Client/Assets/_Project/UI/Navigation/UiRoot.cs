@@ -77,6 +77,7 @@ namespace Dravio.UI.Navigation
         DialogView _dialogView;
         NetworkBanner _banner;
         SystemOverlay _system;
+        TutorialOverlay _tutorial;
         float _tickTimer;
         long _offlineSince = -1;
         float _lastSeenTimer;
@@ -119,6 +120,7 @@ namespace Dravio.UI.Navigation
             root.BuildLayers();
             root.BuildScene();
             root.BuildHud();
+            root._tutorial = TutorialOverlay.Create(root._layers[(int)Layer.Dialog], ctx);
             ctx.State.Changed += root.OnStateChanged;
             Loc.Changed += root.OnLangChanged;
             return root;
