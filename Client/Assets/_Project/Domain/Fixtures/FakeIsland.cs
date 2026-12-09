@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Dravio.Domain.State;
 
 namespace Dravio.Domain.Fixtures
@@ -70,6 +71,20 @@ namespace Dravio.Domain.Fixtures
                 satiety: 100, energy: 100, health: 100, now));
             s.Dragons.Add(Dragon("DRG_A6", "DRG_010", "Rồng Hoàng Hôn", "Dusk Dragon", "Legendary", 20, AgeStage.Adult, "dark",
                 satiety: 7, energy: 30, health: 90, now, secondary: new[] { "fire" }));
+            // Kỹ năng: bẩm sinh ở ô 1; vài rồng có thêm kỹ năng học từ cuộn.
+            var innate = new Dictionary<string, string>
+            {
+                { "DRG_A1", "SKL_004" }, { "DRG_A2", "SKL_010" }, { "DRG_A3", "SKL_014" }, { "DRG_A4", "SKL_010" }, { "DRG_A5", "SKL_002" }, { "DRG_A6", "SKL_057" },
+            };
+            foreach (var d in s.Dragons) d.Skills.Add(new DragonSkill { Id = innate[d.Id], Level = 1, Slot = 1, Innate = true });
+            var a1 = s.Dragon("DRG_A1");
+            a1.Skills[0].Level = 2;
+            a1.Skills.Add(new DragonSkill { Id = "SKL_006", Level = 1, Slot = 2 });
+            a1.Skills.Add(new DragonSkill { Id = "SKL_007", Level = 1 });
+            var a6 = s.Dragon("DRG_A6");
+            a6.Skills.Add(new DragonSkill { Id = "SKL_001", Level = 4, Slot = 2 });
+            a6.Skills.Add(new DragonSkill { Id = "SKL_023", Level = 1, Slot = 3 });
+            a6.Skills.Add(new DragonSkill { Id = "SKL_036", Level = 1 });
             // Kho trứng: 3 trứng (PvE, nhiệm vụ, lai chưa rõ loài); ô ấp duy nhất đang có trứng đã nở chờ nhận.
             s.Eggs.Add(new EggState { Id = "EGG_1", SpeciesId = "DRG_005", Rarity = "Common", Source = "pve", ReceivedAt = now - 86400 });
             s.Eggs.Add(new EggState { Id = "EGG_2", SpeciesId = "DRG_022", Rarity = "Uncommon", Source = "quest", ReceivedAt = now - 3600 });

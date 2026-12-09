@@ -386,5 +386,22 @@ namespace Dravio.Tests
             Assert.Less(_ctx.State.Balance("gold"), gold);
             Assert.IsTrue(_ctx.State.Jobs.Exists(j => j.Kind == Dravio.Domain.State.JobKind.Breed));
         }
+
+        [UnityTest]
+        public IEnumerator Skills_upgrade_spends_books_after_receipt()
+        {
+            _root.Open("skills?id=DRG_A1");
+            yield return null;
+            Assert.IsTrue(Exists("skills.slot.1"));
+            Assert.IsTrue(Exists("skills.detail.title"));
+            Assert.IsTrue(Exists("skills.learn_slot"));
+            var up = UxId.Find(_root.transform, "skills.upgrade").GetComponent<UiButton>();
+            Assert.IsTrue(up.Interactable);
+            up.SimulateClick();
+            Assert.AreEqual(2, _ctx.State.Dragon("DRG_A1").Skills[0].Level, "chưa có biên nhận thì chưa lên cấp");
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(3, _ctx.State.Dragon("DRG_A1").Skills[0].Level);
+            Assert.AreEqual(1, _ctx.State.Inventory["ITM_001"]);
+        }
     }
 }

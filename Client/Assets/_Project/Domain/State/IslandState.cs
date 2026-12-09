@@ -61,6 +61,14 @@ namespace Dravio.Domain.State
         public string HiddenSpeciesId;
     }
 
+    public sealed class DragonSkill
+    {
+        public string Id;
+        public int Level = 1;
+        public int Slot;
+        public bool Innate;
+    }
+
     public sealed class DragonTask
     {
         public string Kind; // "build" | "production"
@@ -102,6 +110,8 @@ namespace Dravio.Domain.State
         public string[] ParentIds;
         /// <summary>Hết hồi phục sau lần lai trước (giây unix); 0 = chưa lai.</summary>
         public long BreedReadyAt;
+        /// <summary>Kỹ năng đã học (tối đa 8, tính cả bẩm sinh); Slot 1–5 khi đang trang bị, 0 khi không.</summary>
+        public readonly List<DragonSkill> Skills = new List<DragonSkill>();
     }
 
     /// <summary>
