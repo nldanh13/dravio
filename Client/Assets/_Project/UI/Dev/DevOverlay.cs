@@ -17,6 +17,9 @@ namespace Dravio.UI.Dev
     {
         /// <summary>PlayerPrefs: 1 = lần mở sau dùng đảo mới (hướng dẫn S08).</summary>
         public const string FreshIslandKey = "dravio.dev.fresh_island";
+        /// <summary>PlayerPrefs: 1 = bảng nút dev đang mở.</summary>
+        public const string PanelOpenKey = "dravio.dev.panel_open";
+        const float ToggleW = 56, CellW = 136, CellH = 40;
 
         GameContext _ctx;
         UiButton _night, _lang, _scale, _offline, _probe, _fresh, _skin, _slots, _boot;
@@ -26,12 +29,26 @@ namespace Dravio.UI.Dev
         {
             if (!Debug.isDebugBuild) return null;
             var safe = ctx.Root.SafeLayer(UiRoot.Layer.System, "DevSafe");
-            // Đặt dưới hàng tài nguyên và banner mạng, tránh ô thợ (DT) và nút tròn (DP) của HUD.
-            var bar = Ui.Node("DevOverlay", safe);
-            Ui.Place(bar, Ui.TopCenter, new Vector2(0, -(Tokens.HudMargin + 40 + Tokens.Space2 + 40 + Tokens.Space2)), new Vector2(10, 48));
-            Ui.Row(bar, Tokens.Space1, TextAnchor.MiddleCenter);
+            float toggleTop = Tokens.HudMargin + 64 + Tokens.Space5;
+            float panelLeft = Tokens.HudMargin + ToggleW + Tokens.Space2;
+
+            // Bảng nút dev bên phải nút "Dev", tự xuống dòng theo bề ngang màn (không tràn ra mép như thanh một hàng cũ).
+            var panel = Ui.Panel(safe, "DevOverlay", Tokens.RadiusM, raycast: true, slot: null);
+            var bar = panel.rectTransform;
+            bar.anchorMin = new Vector2(0, 1);
+            bar.anchorMax = new Vector2(1, 1);
+            bar.pivot = new Vector2(0, 1);
+            bar.offsetMin = new Vector2(panelLeft, 0);
+            bar.offsetMax = new Vector2(-Tokens.HudMargin, 0);
+            bar.anchoredPosition = new Vector2(panelLeft, -toggleTop);
+            var grid = bar.gameObject.AddComponent<UnityEngine.UI.GridLayoutGroup>();
+            grid.cellSize = new Vector2(CellW, CellH);
+            grid.spacing = new Vector2(Tokens.Space1, Tokens.Space1);
+            grid.padding = new RectOffset(6, 6, 6, 6);
+            grid.startAxis = UnityEngine.UI.GridLayoutGroup.Axis.Horizontal;
+            grid.constraint = UnityEngine.UI.GridLayoutGroup.Constraint.Flexible;
             var fit = bar.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>();
-            fit.horizontalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+            fit.verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
             var o = bar.gameObject.AddComponent<DevOverlay>();
             o._ctx = ctx;
             o._night = o.Add(bar, "dev.night", o.ToggleNight);
@@ -46,24 +63,33 @@ namespace Dravio.UI.Dev
             o.Relabel();
             Loc.Changed += _ => o.Relabel();
 
-            // Nút "Dev" dưới avatar để ẩn/hiện thanh khi cần chụp màn hình sạch.
-            var toggle = Ui.Button(safe, ButtonKind.Secondary, "Dev", "dev.toggle", new Vector2(64, 48));
-            Ui.Place((RectTransform)toggle.transform, Ui.TopLeft, new Vector2(Tokens.HudMargin, -(Tokens.HudMargin + 64 + Tokens.Space5)), new Vector2(64, 48));
+            // Nút "Dev" dưới avatar ẩn/hiện bảng. Mặc định ẩn để không che đảo và hướng dẫn; nhớ lựa chọn giữa các lần chạy.
+            var toggle = Ui.Button(safe, ButtonKind.Secondary, "Dev", "dev.toggle", new Vector2(ToggleW, 40));
+            Ui.Place((RectTransform)toggle.transform, Ui.TopLeft, new Vector2(Tokens.HudMargin, -toggleTop), new Vector2(ToggleW, 40));
             toggle.Label.fontSize = DisplaySettings.Sp(Tokens.TypeCaption);
-            toggle.SetSelected(true);
+            bool open = PlayerPrefs.GetInt(PanelOpenKey, 0) == 1;
+            bar.gameObject.SetActive(open);
+            toggle.SetSelected(open);
             toggle.Clicked += () =>
             {
                 bool show = !bar.gameObject.activeSelf;
                 bar.gameObject.SetActive(show);
                 toggle.SetSelected(show);
+                PlayerPrefs.SetInt(PanelOpenKey, show ? 1 : 0);
+                PlayerPrefs.Save();
             };
             return o;
         }
 
         UiButton Add(RectTransform bar, string id, System.Action onClick)
         {
-            var b = Ui.Button(bar, ButtonKind.Secondary, "", id, new Vector2(88, 48));
+            var b = Ui.Button(bar, ButtonKind.Secondary, "", id, new Vector2(CellW, CellH));
             b.Label.fontSize = DisplaySettings.Sp(Tokens.TypeCaption);
+            // Ô lưới cố định: chữ dài (cỡ chữ 200%) xuống dòng trong nút thay vì tràn sang nút bên.
+            b.Label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            b.Label.resizeTextForBestFit = true;
+            b.Label.resizeTextMinSize = 8;
+            b.Label.resizeTextMaxSize = b.Label.fontSize;
             b.Clicked += onClick;
             return b;
         }
@@ -84,7 +110,6 @@ namespace Dravio.UI.Dev
             _slots.SetLabel(Loc.Get("ui.dev.slots"));
             _slots.SetSelected(Skin.ShowSlotNames);
             _boot.SetLabel(Loc.Get("ui.dev.boot"));
-            foreach (var b in new[] { _night, _lang, _scale, _offline, _probe, _fresh, _skin, _slots, _boot }) Ui.FitWidth(b, 72);
         }
 
         /// <summary>Đổi sang skin kế trong Resources/Skins/index.txt rồi dựng lại giao diện; báo số ảnh bị từ chối.</summary>
