@@ -19,7 +19,7 @@ namespace Dravio.UI.Dev
         public const string FreshIslandKey = "dravio.dev.fresh_island";
         /// <summary>PlayerPrefs: 1 = bảng nút dev đang mở.</summary>
         public const string PanelOpenKey = "dravio.dev.panel_open";
-        const float ToggleW = 56, CellW = 136, CellH = 40;
+        const float ToggleW = 48, ToggleH = 24, ToggleBottom = 2, IdleAlpha = 0.45f, CellW = 136, CellH = 40;
 
         GameContext _ctx;
         UiButton _night, _lang, _scale, _offline, _probe, _fresh, _skin, _slots, _boot;
@@ -29,18 +29,17 @@ namespace Dravio.UI.Dev
         {
             if (!Debug.isDebugBuild) return null;
             var safe = ctx.Root.SafeLayer(UiRoot.Layer.System, "DevSafe");
-            float toggleTop = Tokens.HudMargin + 64 + Tokens.Space5;
-            float panelLeft = Tokens.HudMargin + ToggleW + Tokens.Space2;
-
-            // Bảng nút dev bên phải nút "Dev", tự xuống dòng theo bề ngang màn (không tràn ra mép như thanh một hàng cũ).
+            // Nút "Dev" là viên nhỏ mờ ở giữa đáy màn: chỗ duy nhất không đè lên HUD (thợ trái dưới, nút tròn phải dưới),
+            // thẻ hay tab của các màn. Bảng nút mở ngay trên nó, tự xuống dòng theo bề ngang màn.
+            float panelBottom = ToggleBottom + ToggleH + Tokens.Space1;
             var panel = Ui.Panel(safe, "DevOverlay", Tokens.RadiusM, raycast: true, slot: null);
             var bar = panel.rectTransform;
-            bar.anchorMin = new Vector2(0, 1);
-            bar.anchorMax = new Vector2(1, 1);
-            bar.pivot = new Vector2(0, 1);
-            bar.offsetMin = new Vector2(panelLeft, 0);
+            bar.anchorMin = new Vector2(0, 0);
+            bar.anchorMax = new Vector2(1, 0);
+            bar.pivot = new Vector2(0.5f, 0);
+            bar.offsetMin = new Vector2(Tokens.HudMargin, 0);
             bar.offsetMax = new Vector2(-Tokens.HudMargin, 0);
-            bar.anchoredPosition = new Vector2(panelLeft, -toggleTop);
+            bar.anchoredPosition = new Vector2(0, panelBottom);
             var grid = bar.gameObject.AddComponent<UnityEngine.UI.GridLayoutGroup>();
             grid.cellSize = new Vector2(CellW, CellH);
             grid.spacing = new Vector2(Tokens.Space1, Tokens.Space1);
@@ -63,18 +62,22 @@ namespace Dravio.UI.Dev
             o.Relabel();
             Loc.Changed += _ => o.Relabel();
 
-            // Nút "Dev" dưới avatar ẩn/hiện bảng. Mặc định ẩn để không che đảo và hướng dẫn; nhớ lựa chọn giữa các lần chạy.
-            var toggle = Ui.Button(safe, ButtonKind.Secondary, "Dev", "dev.toggle", new Vector2(ToggleW, 40));
-            Ui.Place((RectTransform)toggle.transform, Ui.TopLeft, new Vector2(Tokens.HudMargin, -toggleTop), new Vector2(ToggleW, 40));
-            toggle.Label.fontSize = DisplaySettings.Sp(Tokens.TypeCaption);
+            // Bảng mặc định ẩn để không che đảo và hướng dẫn; nhớ lựa chọn giữa các lần chạy.
+            var toggle = Ui.Button(safe, ButtonKind.Secondary, "Dev", "dev.toggle", new Vector2(ToggleW, ToggleH));
+            Ui.Place((RectTransform)toggle.transform, Ui.BottomCenter, new Vector2(0, ToggleBottom), new Vector2(ToggleW, ToggleH));
+            toggle.Label.fontSize = DisplaySettings.Sp(10);
+            // Mờ khi bảng đóng để gần như không lộ trên ảnh chụp màn hình.
+            var toggleGroup = toggle.gameObject.AddComponent<CanvasGroup>();
             bool open = PlayerPrefs.GetInt(PanelOpenKey, 0) == 1;
             bar.gameObject.SetActive(open);
             toggle.SetSelected(open);
+            toggleGroup.alpha = open ? 1f : IdleAlpha;
             toggle.Clicked += () =>
             {
                 bool show = !bar.gameObject.activeSelf;
                 bar.gameObject.SetActive(show);
                 toggle.SetSelected(show);
+                toggleGroup.alpha = show ? 1f : IdleAlpha;
                 PlayerPrefs.SetInt(PanelOpenKey, show ? 1 : 0);
                 PlayerPrefs.Save();
             };

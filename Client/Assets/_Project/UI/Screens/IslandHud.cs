@@ -75,17 +75,21 @@ namespace Dravio.UI.Screens
             float y = Tokens.HudMargin + 3 * 64 + 2 * Tokens.Space2 + Tokens.Space2;
             var card = Ui.Panel(root, "Journey", Tokens.RadiusM);
             _journey = card.rectTransform;
-            Ui.Place(_journey, Ui.BottomLeft, new Vector2(Tokens.HudMargin, y), new Vector2(320, 96));
+            // Ba vùng không chồng nhau: tiêu đề hai dòng trên trái (chừa chỗ ˅), ˅ góc trên phải, hàng dưới gồm thưởng + Đi tới.
+            // Bản cũ 96 dp để ˅ (cao 48) đè lên nút Đi tới và dòng hai của tiêu đề chui dưới nút.
+            Ui.Place(_journey, Ui.BottomLeft, new Vector2(Tokens.HudMargin, y), new Vector2(JourneyW, JourneyH));
             UxId.Tag(card.gameObject, "journey.card");
             _journeyStep = Ui.Text(_journey, "Step", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
-            Ui.Place(_journeyStep.rectTransform, Ui.TopLeft, new Vector2(12, -8), new Vector2(248, 40));
-            _journeyReward = Ui.Text(_journey, "Reward", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.LowerLeft, true);
-            Ui.Place(_journeyReward.rectTransform, Ui.BottomLeft, new Vector2(12, 8), new Vector2(180, 36));
+            Ui.Place(_journeyStep.rectTransform, Ui.TopLeft, new Vector2(12, -8), new Vector2(JourneyW - 12 - JourneyCollapse - 8, 44));
+            FitInBox(_journeyStep);
+            _journeyReward = Ui.Text(_journey, "Reward", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+            Ui.Place(_journeyReward.rectTransform, Ui.BottomLeft, new Vector2(12, 8), new Vector2(JourneyW - 12 - JourneyGoW - 16, 40));
+            FitInBox(_journeyReward);
             _journeyGo = Ui.Button(_journey, ButtonKind.Primary, "", "journey.go");
-            Ui.Place((RectTransform)_journeyGo.transform, Ui.BottomRight, new Vector2(-8, 8), new Vector2(112, Tokens.TouchMin));
+            Ui.Place((RectTransform)_journeyGo.transform, Ui.BottomRight, new Vector2(-8, 8), new Vector2(JourneyGoW, 40));
             _journeyGo.Clicked += () => { if (_journeyVm?.Go != null) Ctx.Root.Open(_journeyVm.Go.Target); };
-            var collapse = Ui.Button(_journey, ButtonKind.Icon, "˅", "journey.collapse", new Vector2(48, 48));
-            Ui.Place((RectTransform)collapse.transform, Ui.TopRight, new Vector2(-4, -4), new Vector2(48, 48));
+            var collapse = Ui.Button(_journey, ButtonKind.Icon, "˅", "journey.collapse", new Vector2(JourneyCollapse, JourneyCollapse));
+            Ui.Place((RectTransform)collapse.transform, Ui.TopRight, new Vector2(-4, -4), new Vector2(JourneyCollapse, JourneyCollapse));
             collapse.Clicked += () => { _journeyCollapsed = true; Refresh(); };
 
             var chip = Ui.Button(root, ButtonKind.Secondary, "", "journey.chip", new Vector2(160, 48));
@@ -95,6 +99,17 @@ namespace Dravio.UI.Screens
             chip.Clicked += () => { _journeyCollapsed = false; Refresh(); };
             _journey.gameObject.SetActive(false);
             _journeyChip.gameObject.SetActive(false);
+        }
+
+        const float JourneyW = 320, JourneyH = 112, JourneyGoW = 104, JourneyCollapse = 40;
+
+        /// <summary>Chữ dài (tiếng Anh, cỡ chữ 200%) thu nhỏ trong khung thay vì tràn sang nút bên cạnh.</summary>
+        static void FitInBox(Text t)
+        {
+            t.resizeTextForBestFit = true;
+            t.resizeTextMaxSize = t.fontSize;
+            t.resizeTextMinSize = Mathf.Max(9, t.fontSize / 2);
+            t.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
         void RefreshJourney(bool reminderShown)

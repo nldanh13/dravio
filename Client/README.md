@@ -8,7 +8,7 @@ Bước code đầu tiên của client: khung UI P1 cốt lõi chạy bằng **d
 2. Mở scene trống bất kỳ rồi bấm **Play**. `Bootstrap` tự dựng camera đảo, đèn, EventSystem, 6 lớp UI và nạp kho giả. Kéo chuột để trượt, cuộn chuột để zoom.
 3. Game view đặt khung ngang 1920 × 1080 (hoặc 2400 × 1080 để thử màn dài).
 
-Bảng công cụ dev (chỉ Editor và bản dev) mở bằng nút **Dev** dưới avatar, mặc định ẩn và nhớ trạng thái giữa các lần chạy; các nút xếp lưới tự xuống dòng theo bề ngang màn, nằm bên phải nút Dev: **Đêm** (viền panel 1 dp mờ dần), **EN/VI**, **Chữ 100–200%**, **Mất mạng**, **Kiểm tràn chữ** (chạy cả vi và en, ghi chi tiết vào Console). Phím Esc = nút Back Android.
+Bảng công cụ dev (chỉ Editor và bản dev) mở bằng viên **Dev** nhỏ mờ ở giữa đáy màn (chỗ không đè HUD hay màn nào), mặc định ẩn và nhớ trạng thái giữa các lần chạy; các nút xếp lưới ngay trên viên Dev, tự xuống dòng theo bề ngang màn: **Đêm** (viền panel 1 dp mờ dần), **EN/VI**, **Chữ 100–200%**, **Mất mạng**, **Kiểm tràn chữ** (chạy cả vi và en, ghi chi tiết vào Console). Phím Esc = nút Back Android.
 
 ## Có gì trong bản này
 

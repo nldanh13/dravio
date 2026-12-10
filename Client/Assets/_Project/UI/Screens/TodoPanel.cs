@@ -24,6 +24,8 @@ namespace Dravio.UI.Screens
         {
             var root = (RectTransform)transform;
             var bg = Ui.Panel(root, "Sheet", Tokens.RadiusL);
+            // Nền đặc: panel trượt lên đè HUD (ô thợ, nút tròn), nền 0,92 để lộ chữ HUD xuyên qua.
+            bg.color = Tokens.BgPanelOpaque;
             _sheet = bg.rectTransform;
             _sheet.anchorMin = new Vector2(0, 0);
             _sheet.anchorMax = new Vector2(1, 0.45f);
@@ -78,6 +80,7 @@ namespace Dravio.UI.Screens
                 Destroy(child);
             }
 
+            FitHeight(vm.Rows.Count);
             if (vm.Rows.Count == 0)
             {
                 var empty = Ui.Text(_list, "Empty", vm.EmptyText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
@@ -88,11 +91,27 @@ namespace Dravio.UI.Screens
             foreach (var r in vm.Rows) AddRow(r);
         }
 
+        const float RowH = 72, MinFraction = 0.45f, MaxFraction = 0.8f;
+
+        /// <summary>
+        /// Cao 45% màn như H01 K2, nhưng nới tới 80% cho đủ mọi dòng (45% của 432 dp chỉ vừa thanh đầu và hơn một dòng,
+        /// dòng thứ hai bị cắt ở đáy). Nhiều dòng hơn nữa thì cuộn.
+        /// </summary>
+        void FitHeight(int rows)
+        {
+            float screenH = ((RectTransform)transform).rect.height;
+            if (screenH <= 0f) screenH = Tokens.ReferenceDp.y;
+            float need = Tokens.TopBarHeight + Mathf.Max(1, rows) * (RowH + Tokens.Space1) + 16;
+            float fraction = Mathf.Clamp(need / screenH, MinFraction, MaxFraction);
+            _sheet.anchorMax = new Vector2(1, fraction);
+            _sheet.offsetMax = new Vector2(-Tokens.HudMargin, 0);
+        }
+
         void AddRow(TodoRowVM r)
         {
             var row = Ui.Image(_list, "Row_" + r.UxId, Tokens.BgRaised, Tokens.RadiusM);
             UxId.Tag(row.gameObject, r.UxId);
-            Ui.Size(row, null, 72);
+            Ui.Size(row, null, RowH);
             var h = Ui.Row(row.rectTransform, Tokens.Space3);
             h.padding = new RectOffset(16, 4, 4, 4);
             var text = Ui.Text(row.rectTransform, "Text", r.Text, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
