@@ -156,6 +156,8 @@ namespace Dravio.Domain.ViewModels
         /// <summary>Tab S30: all · active · preserved (Yêu thích chưa có dữ liệu P1).</summary>
         public string Filter;
         public readonly List<(string Id, string Label)> Tabs = new List<(string, string)>();
+        /// <summary>Đang lọc theo ô tìm: lưới trống thì hiện "Xóa tìm kiếm" thay vì Ấp trứng.</summary>
+        public bool Searching;
     }
 
     /// <summary>S54 progress (D20.41, H05 §6): mốc Nhà chính kế, điều kiện khách quan ✓/✕, mở khóa ở cấp kế.</summary>

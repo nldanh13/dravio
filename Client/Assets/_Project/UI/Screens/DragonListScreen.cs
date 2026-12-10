@@ -12,7 +12,8 @@ namespace Dravio.UI.Screens
 {
     /// <summary>
     /// Đàn rồng, mẫu K3 dạng lưới (H01 §4, H04 §2, UX08 C1). Chạm thẻ mở hồ sơ; ‹ › trong hồ sơ đi theo
-    /// thứ tự hiện tại của lưới (giữ trong bộ nhớ phiên).
+    /// thứ tự hiện tại của lưới (giữ trong bộ nhớ phiên). Nút "Tìm" (dlist.search) mở ô tìm cạnh tab: lọc theo tên,
+    /// loài, nguyên tố, không cần gõ dấu.
     /// </summary>
     public sealed class DragonListScreen : ViewBase
     {
@@ -46,11 +47,17 @@ namespace Dravio.UI.Screens
         static string _filter = "active";
         RectTransform _tabs;
         readonly List<UiButton> _tabButtons = new List<UiButton>();
+        UiButton _searchToggle, _clearSearch;
+        SearchField _search;
+        string _query = "";
+        const float SearchW = 280;
 
         protected override void Build()
         {
             _chrome = ScreenChrome.Build((RectTransform)transform, "dragon_list", Ctx.Root);
             UxId.Tag(_chrome.Title.gameObject, "dlist.count");
+            _searchToggle = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.bag.search"), "dlist.search");
+            Ui.FitWidth(_searchToggle, 72);
 
             if (Link.Arg("tab") != null) _filter = Link.Arg("tab");
             // Tab S30 §9: Tất cả · Hoạt động · Bảo tồn, kèm số sở hữu và số hoạt động.
@@ -78,6 +85,23 @@ namespace Dravio.UI.Screens
                 };
                 _tabButtons.Add(b);
             }
+
+            _search = SearchField.Build(_chrome.Body, Loc.Get("ui.dlist.search.hint"), "dlist.search");
+            var srt = _search.Root;
+            srt.anchorMin = srt.anchorMax = new Vector2(1, 1);
+            srt.pivot = new Vector2(1, 1);
+            srt.sizeDelta = new Vector2(SearchW, 44);
+            srt.anchoredPosition = new Vector2(0, -(Tokens.TabHeight - 44) * 0.5f);
+            _search.Changed += q =>
+            {
+                _query = q;
+                _page = 0;
+                Refresh();
+                _scroll.StopMovement();
+                _scroll.verticalNormalizedPosition = 1f;
+            };
+            _search.Toggled += open => _searchToggle.SetSelected(open);
+            _searchToggle.Clicked += () => _search.Show(!_search.Open);
 
             var area = Ui.Node("Grid", _chrome.Body);
             Ui.Stretch(area, 0, Tokens.TabHeight + Tokens.Space2, 0, Tokens.TouchPrimary + Tokens.Space2);
@@ -121,11 +145,14 @@ namespace Dravio.UI.Screens
             UxId.Tag(_empty.gameObject, "dlist.empty");
             var col = Ui.Column(_empty, Tokens.Space3, TextAnchor.MiddleCenter);
             col.childForceExpandWidth = false;
-            _emptyText = Ui.Text(_empty, "Text", Loc.Get("ui.dlist.empty"), Tokens.TypeHeading, Tokens.TextSecondary, TextAnchor.MiddleCenter);
-            Ui.Size(_emptyText, 320, 32);
+            _emptyText = Ui.Text(_empty, "Text", Loc.Get("ui.dlist.empty"), Tokens.TypeHeading, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
+            Ui.Size(_emptyText, 420, 56);
             var hatch = _emptyHatch = Ui.Button(_empty, ButtonKind.Primary, Loc.Get("ui.btn.hatch"), "dlist.empty.hatch");
             Ui.FitWidth(hatch, 160);
             hatch.Clicked += () => Ctx.Root.Open("hatch");
+            var clear = _clearSearch = Ui.Button(_empty, ButtonKind.Secondary, Loc.Get("ui.bag.search.clear"), "dlist.search.clear");
+            Ui.FitWidth(clear, 160);
+            clear.Clicked += () => _search.Clear();
         }
 
         void ChangePage(int delta)
@@ -141,7 +168,7 @@ namespace Dravio.UI.Screens
 
         public override void Refresh()
         {
-            _vm = DragonPresenter.List(Ctx.State, Ctx.Now, Loc.Current, Ctx.Rules, _filter);
+            _vm = DragonPresenter.List(Ctx.State, Ctx.Now, Loc.Current, Ctx.Rules, _filter, _query);
             _filter = _vm.Filter;
             _chrome.Title.text = _vm.CountText;
             for (int i = 0; i < _tabButtons.Count && i < _vm.Tabs.Count; i++)
@@ -161,7 +188,8 @@ namespace Dravio.UI.Screens
 
             _empty.gameObject.SetActive(_vm.Cards.Count == 0);
             _emptyText.text = _vm.EmptyText;
-            _emptyHatch.gameObject.SetActive(_filter != "preserved");
+            _emptyHatch.gameObject.SetActive(_filter != "preserved" && !_vm.Searching);
+            _clearSearch.gameObject.SetActive(_vm.Searching);
             int pages = Mathf.Max(1, (_vm.Cards.Count + PageSize - 1) / PageSize);
             _page = Mathf.Clamp(_page, 0, pages - 1);
             _pager.gameObject.SetActive(pages > 1);

@@ -590,6 +590,8 @@ namespace Dravio.Core.Text
             add("ui.dlist.tab.active", "Hoạt động · {n}/{cap}", "Active · {n}/{cap}");
             add("ui.dlist.tab.preserved", "Bảo tồn · {n}", "Sanctuary · {n}");
             add("ui.dlist.empty_preserved", "Khu bảo tồn trống", "The Sanctuary is empty");
+            add("ui.dlist.search.hint", "Tên rồng, loài, nguyên tố…", "Dragon, species, element…");
+            add("ui.dlist.search.none", "Không có rồng nào khớp “{q}”", "No dragons match “{q}”");
             add("ui.dlist.chip.preserved", "Bảo tồn", "Sanctuary");
             add("ui.reason.roster_busy", "Rồng đang bận việc", "This dragon is busy");
             add("ui.reason.roster_rep", "Rồng đại diện luôn ở trên đảo", "Your representative stays on the island");

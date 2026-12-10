@@ -572,6 +572,26 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Dragon_list_search_filters_cards_and_offers_clear()
+        {
+            _root.Open("dragon_list?tab=active");
+            yield return null;
+            UxId.Find(_root.transform, "dlist.search").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            var field = UxId.Find(_root.transform, "dlist.search.field").GetComponent<UnityEngine.UI.InputField>();
+            Assert.IsTrue(field.gameObject.activeInHierarchy);
+            field.text = "zzz";
+            yield return null;
+            Assert.IsTrue(UxId.Find(_root.transform, "dlist.empty").gameObject.activeSelf);
+            Assert.IsTrue(UxId.Find(_root.transform, "dlist.search.clear").gameObject.activeSelf);
+            Assert.IsFalse(UxId.Find(_root.transform, "dlist.empty.hatch").gameObject.activeSelf, "đang tìm thì không mời ấp trứng");
+            UxId.Find(_root.transform, "dlist.search.clear").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.AreEqual("", field.text);
+            Assert.IsFalse(UxId.Find(_root.transform, "dlist.empty").gameObject.activeSelf);
+        }
+
+        [UnityTest]
         public IEnumerator Bag_search_filters_grid_and_clears_on_close()
         {
             _root.Open("bag");
