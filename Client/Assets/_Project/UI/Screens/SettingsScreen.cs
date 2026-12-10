@@ -142,6 +142,13 @@ namespace Dravio.UI.Screens
                     bar.Set(r.Value / 100f);
                     var v = Ui.Text(ctrl, "Value", r.ValueText, Tokens.TypeNumber, r.Enabled ? Tokens.TextPrimary : Tokens.TextDisabled, TextAnchor.MiddleCenter);
                     Ui.Size(v, 44, 48);
+                    if (r.Enabled)
+                    {
+                        // Kéo/chạm thẳng lên thanh (vùng chạm cao 48 dp quanh thanh 12 dp); thả tay mới lưu.
+                        var drag = SliderDrag.Attach(bar, v, r.Value, r.UxId + ".drag");
+                        string key = r.Key;
+                        drag.Committed += value => Change(key, value.ToString());
+                    }
                     var plus = Ui.Button(ctrl, ButtonKind.Secondary, "+", r.UxId + ".plus");
                     Ui.Size(plus, 48, 48);
                     plus.SetEnabled(r.Enabled && r.Value < 100, r.DisabledReasonText);

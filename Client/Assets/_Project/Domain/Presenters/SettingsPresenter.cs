@@ -172,11 +172,13 @@ namespace Dravio.Domain.Presenters
         {
             var n = v.Clone();
             int Clamp(int x) => Math.Max(0, Math.Min(100, x));
+            // Kéo thanh âm lượng gửi giá trị tuyệt đối (option = "0".."100"); nút −/+ gửi delta.
+            int Level(int current) => option != null && int.TryParse(option, out var abs) ? Clamp(abs) : Clamp(current + delta);
             switch (key)
             {
-                case "music": n.Music = Clamp(n.Music + delta); break;
-                case "sfx": n.Sfx = Clamp(n.Sfx + delta); break;
-                case "voice": n.Voice = Clamp(n.Voice + delta); break;
+                case "music": n.Music = Level(n.Music); break;
+                case "sfx": n.Sfx = Level(n.Sfx); break;
+                case "voice": n.Voice = Level(n.Voice); break;
                 case "mute_all": n.MuteAll = !n.MuteAll; break;
                 case "quality": n.Quality = option; break;
                 case "fps": n.Fps = option == "60" ? 60 : 30; break;
