@@ -56,6 +56,7 @@ namespace Dravio.App
             long serverNow = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds(); // giả: chưa có session.bootstrap
             var clock = new ServerSyncedClock(() => Time.realtimeSinceStartupAsDouble, serverNow);
             // Dev: nút "Đảo mới" trên thanh dev bật cờ này để lần mở sau chạy hướng dẫn S08 trên đảo trống.
+            Dravio.Domain.State.WorldCatalog.PreviewEnabled = Debug.isDebugBuild; // Quần đảo xem trước (P2) chỉ ở bản dev
             bool fresh = Debug.isDebugBuild && PlayerPrefs.GetInt(DevOverlay.FreshIslandKey, 0) == 1;
             var state = fresh ? FakeIsland.CreateNew(serverNow) : FakeIsland.Create(serverNow);
             var rules = P1Rules.Default;

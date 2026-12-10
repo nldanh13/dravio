@@ -155,6 +155,7 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 | `icon.hud.settings` | Icon | 32 × 32 | — | Icon nút HUD settings |
 | `icon.hud.codex` | Icon | 32 × 32 | — | Icon nút HUD codex |
 | `icon.hud.leader` | Icon | 32 × 32 | — | Icon nút HUD leader |
+| `icon.hud.world` | Icon | 32 × 32 | — | Icon nút HUD world |
 | `frame.rarity.Common` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Common |
 | `frame.rarity.Uncommon` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Uncommon |
 | `frame.rarity.Rare` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Rare |
@@ -185,6 +186,7 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 | `bg.screen.battle_replay` | Background | 768 × 432 | — | Nền riêng màn battle_replay |
 | `bg.screen.codex` | Background | 768 × 432 | — | Nền riêng màn codex |
 | `bg.screen.progress` | Background | 768 × 432 | — | Nền riêng màn progress |
+| `bg.screen.world_map` | Background | 768 × 432 | — | Nền riêng màn world_map |
 | `illus.sys.force_update` | Illustration | 120 × 120 | — | Minh họa màn hệ thống force_update |
 | `illus.sys.maintenance` | Illustration | 120 × 120 | — | Minh họa màn hệ thống maintenance |
 | `illus.sys.session_replaced` | Illustration | 120 × 120 | — | Minh họa màn hệ thống session_replaced |

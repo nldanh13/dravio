@@ -80,6 +80,12 @@ namespace Dravio.Domain.Presenters
             });
             vm.Main.Add(new HudButtonVM
             {
+                // Bản xem trước Quần đảo (S72, P2): chỉ bản dev; bản phát hành ẩn vì cổng P2 tắt.
+                UxId = "island.main.world", LabelText = Loc.Get("ui.hud.main.world", lang), Icon = "world",
+                Visible = WorldCatalog.PreviewEnabled, Target = "world_map",
+            });
+            vm.Main.Add(new HudButtonVM
+            {
                 UxId = "island.main.todo", LabelText = Loc.Get("ui.hud.main.todo", lang), Icon = "todo",
                 BadgeCount = todo.Rows.Count, Target = "todo",
             });
