@@ -8,7 +8,10 @@ import { createHash } from 'node:crypto';
 const root=resolve(process.argv[2]||'.');
 const source=resolve(root,'Backend/vs1/lib/mutation-wire.mjs');
 const bytes=readFileSync(source);
-const blob=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+// Git stores this source with LF; normalize a Windows CRLF checkout before
+// calculating the blob ID so the pin verifies content rather than local EOLs.
+const normalized=Buffer.from(bytes.toString('utf8').replace(/\r\n/g,'\n'),'utf8');
+const blob=createHash('sha1').update('blob '+normalized.length+'\0').update(normalized).digest('hex');
 assert.equal(blob,'dd0a0a5d734cafe02b4a6e2cb79ea850e803910f','pinned backend decoder');
 const {decodeRawMutation,mutationIdentity}=await import(pathToFileURL(source));
 const fixture=JSON.parse(readFileSync(new URL('./wire-vectors.json',import.meta.url),'utf8'));
