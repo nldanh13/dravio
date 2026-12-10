@@ -224,7 +224,7 @@ namespace Dravio.UI.Screens
         {
             if (_vm == null || _vm.Resources.Count == 0) return;
             float available = _resRow.rect.width;
-            if (available <= 0) available = Tokens.ReferenceDp.x - 104 - Tokens.HudMargin;
+            if (available <= 0) available = Tokens.CanvasDp.x - 104 - Tokens.HudMargin;
             float width = 84;
             foreach (var chip in _vm.Resources)
                 width = Mathf.Max(width, _res[chip.ResourceId].amount.preferredWidth + 44);

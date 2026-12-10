@@ -108,7 +108,7 @@ namespace Dravio.UI.Navigation
             var scaler = go.AddComponent<CanvasScaler>();
             // Khung tham chiếu 768 × 432 dp (H01): 1 đơn vị UI = 1 dp; ngang khóa, khớp theo chiều cao.
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = Tokens.ReferenceDp;
+            scaler.referenceResolution = Tokens.CanvasDp;
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 1f;
             scaler.referencePixelsPerUnit = 100;
@@ -665,6 +665,9 @@ namespace Dravio.UI.Navigation
         /// <summary>Dựng lại toàn bộ (đổi ngôn ngữ, phóng chữ, tương phản cao); giữ ngăn xếp màn đang mở.</summary>
         public void RebuildAll()
         {
+            // Cỡ giao diện có thể vừa đổi: khung canvas theo trước khi dựng lại.
+            var scaler = GetComponent<CanvasScaler>();
+            if (scaler != null) scaler.referenceResolution = Tokens.CanvasDp;
             var links = new List<DeepLink>(_stack.Items);
             var panel = _panel != null ? _panel.RebuildLink : null;
             CloseAllScreens();

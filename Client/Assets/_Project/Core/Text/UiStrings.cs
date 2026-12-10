@@ -255,6 +255,8 @@ namespace Dravio.Core.Text
             add("ui.set.colorblind", "Chế độ mù màu", "Colorblind mode");
             add("ui.set.colorblind.desc", "Thêm hoa văn vào chip nguyên tố và thanh", "Adds patterns to element chips and bars");
             add("ui.set.vibration", "Rung", "Vibration");
+            add("ui.set.ui_scale", "Cỡ giao diện", "Interface size");
+            add("ui.set.ui_scale.desc", "Thu nhỏ hoặc phóng to mọi nút và bảng", "Shrink or enlarge every button and panel");
             add("ui.set.push_master", "Thông báo đẩy", "Push notifications");
             add("ui.set.push.economy", "Kho sản xuất đầy", "Production full");
             add("ui.set.push.hatch", "Ấp xong", "Hatching done");

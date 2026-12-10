@@ -88,7 +88,7 @@ namespace Dravio.UI.World
             else if (Overview && Distance < OverviewExit) Overview = false;
         }
 
-        float DpToPx => Screen.height / Theme.Tokens.ReferenceDp.y;
+        float DpToPx => Screen.height / Theme.Tokens.CanvasDp.y;
 
         void Update()
         {

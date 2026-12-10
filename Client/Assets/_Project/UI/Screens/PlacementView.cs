@@ -135,7 +135,7 @@ namespace Dravio.UI.Screens
         void OnPointer(Vector2 screen)
         {
             if (_world == null) return;
-            float dp = Screen.height / Tokens.ReferenceDp.y;
+            float dp = Screen.height / Tokens.CanvasDp.y;
             if (!_world.Camera.Ground(screen + new Vector2(0, FingerOffsetDp * dp), out var p)) return;
             int x = Mathf.RoundToInt(p.x - _footprint / 2f);
             int y = Mathf.RoundToInt(p.z - _footprint / 2f);

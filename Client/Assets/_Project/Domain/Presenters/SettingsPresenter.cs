@@ -17,6 +17,8 @@ namespace Dravio.Domain.Presenters
 
         public static readonly string[] Tabs = { "audio", "display", "access", "notify", "lang", "account", "support", "legal" };
         public static readonly int[] TextScales = { 100, 125, 150, 200 };
+        /// <summary>Cỡ giao diện; nút nhỏ nhất ở 75% vẫn ~36 dp, chữ vẫn phóng riêng ở Trợ năng.</summary>
+        public static readonly int[] UiScales = { 75, 85, 100 };
 
         public static SettingsScreenVM Screen(SettingsValues v, string tab, IslandState s, string uid, string appVersion,
             string dataVersion, bool lowEndDevice, Lang lang)
@@ -46,6 +48,12 @@ namespace Dravio.Domain.Presenters
                         new[] { "auto", "low", "medium", "high" }, v.Quality, "ui.set.quality.");
                     if (v.Quality == "high" && lowEndDevice) q.WarningText = Loc.Get("ui.set.quality.warn", lang);
                     rows.Add(q);
+                    int uiPct = Array.IndexOf(UiScales, v.UiScalePct) >= 0 ? v.UiScalePct : SettingsDefaults.UiScalePct;
+                    var ui = Choice("settings.display.ui_scale", "ui_scale", "ui.set.ui_scale", lang,
+                        Array.ConvertAll(UiScales, x => x.ToString()), uiPct.ToString(), null);
+                    foreach (var o in ui.Options) o.LabelText += "%";
+                    ui.DescText = Loc.Get("ui.set.ui_scale.desc", lang);
+                    rows.Add(ui);
                     var fps = Choice("settings.display.fps", "fps", "ui.set.fps", lang, new[] { "30", "60" }, v.Fps.ToString(), null);
                     if (v.BatterySaver)
                     {
@@ -174,6 +182,7 @@ namespace Dravio.Domain.Presenters
                 case "fps": n.Fps = option == "60" ? 60 : 30; break;
                 case "battery_saver": n.BatterySaver = !n.BatterySaver; break;
                 case "text_scale": n.TextScalePct = int.TryParse(option, out var p) && Array.IndexOf(TextScales, p) >= 0 ? p : 100; break;
+                case "ui_scale": n.UiScalePct = int.TryParse(option, out var u) && Array.IndexOf(UiScales, u) >= 0 ? u : SettingsDefaults.UiScalePct; break;
                 case "high_contrast": n.HighContrast = !n.HighContrast; break;
                 case "reduce_motion": n.ReduceMotion = !n.ReduceMotion; break;
                 case "colorblind": n.Colorblind = !n.Colorblind; break;
