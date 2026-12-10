@@ -3,8 +3,8 @@
   "status": "draft_native_lqa_required",
   "scope": "P1 item detail display copy; authored copy, source pin retained",
   "source_blob_shas": {
-    "item_details": "04e338a548c5cdfea14d5b0fcd5bedf3bfe73a85",
-    "items": "1b1e1bf4da3fe17b18b953ac46d1c9a23a356c63"
+    "item_details": "f07ab1ab887be1239058c2fed6e1150782a0dd8f",
+    "items": "c53a518b80aa7c8dbf58e700e03d5797947866c5"
   },
   "keys": {
     "item_details": {

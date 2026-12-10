@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "id": "dravio_implementation_baseline_v1",
   "status": "implementation_candidate_not_production",
-  "source_commit": "ac5208f52d3ac4ac17d942e86b63c29f6691c8b3",
+  "source_commit": "16c11e488fd8bf5e7908c138d04b7d7c7ba6f9a8",
   "profile": "release_candidate",
   "deployment_allowed": false,
   "production_ready": false,
@@ -36,572 +36,572 @@
     {
       "path": "GameData/GCD-1.0/acceptance_cases.json",
       "role": "evidence",
-      "git_blob_sha": "e57423dbfbe9ef280b0070bfc6e66809cbbf97fb"
+      "git_blob_sha": "ddd823ade7326e70e3cdc74e2f866a128d6c58fd"
     },
     {
       "path": "GameData/GCD-1.0/achievements.json",
       "role": "baseline",
-      "git_blob_sha": "d44412f39ff0a7e54f2de4d9ea0656e78b092a25"
+      "git_blob_sha": "3284620d6f182279b7c095c1944905fda455b222"
     },
     {
       "path": "GameData/GCD-1.0/alliance_bosses.json",
       "role": "gated_design",
-      "git_blob_sha": "f51a91507c9b8819c14ce75282764bcecb20f9e9"
+      "git_blob_sha": "42527a68fa013c42943125d739960962632edaf9"
     },
     {
       "path": "GameData/GCD-1.0/alliance_projects.json",
       "role": "gated_design",
-      "git_blob_sha": "ef4b1cb089f8483b747bb2fb481509392bfce795"
+      "git_blob_sha": "1d4576e215638ef83ecf51f0fc34335f74b9a5cf"
     },
     {
       "path": "GameData/GCD-1.0/alliance_rules.json",
       "role": "gated_design",
-      "git_blob_sha": "c9fa938b1f3771fb97891c8a84d8a5a98bda8bd1"
+      "git_blob_sha": "479ce8adfa627cb529d5775f2b0e9af6c66116d0"
     },
     {
       "path": "GameData/GCD-1.0/animation_clip_specs.json",
       "role": "contract",
-      "git_blob_sha": "790a58604d2e6cca27aed4f0a37c8723c95e8e6a"
+      "git_blob_sha": "14d1e3d6471bfd39ff8f6ad1e0e6915123aeea2b"
     },
     {
       "path": "GameData/GCD-1.0/animation_keyframes.json",
       "role": "contract",
-      "git_blob_sha": "b737902e4d8b5a21bd474d8ed19a25c9b83fad55"
+      "git_blob_sha": "bda5d77c77e70724f20ed682eea4fa64b771c272"
     },
     {
       "path": "GameData/GCD-1.0/animation_specs.json",
       "role": "contract",
-      "git_blob_sha": "02557b7fafbad91e2d706f52c473465f9b7c98a7"
+      "git_blob_sha": "4c9f2272de852db230b074a9b99fc490adf9f765"
     },
     {
       "path": "GameData/GCD-1.0/anti_inflation_rules.json",
       "role": "experiment",
-      "git_blob_sha": "26e29d380d9f5ea3656e8b55934eef388619a20b"
+      "git_blob_sha": "c8526a00ae5442d23eb564b88de82cd0679c1bee"
     },
     {
       "path": "GameData/GCD-1.0/art_assets.json",
       "role": "contract",
-      "git_blob_sha": "cdc060812c06bb85cc798c2403c5f326bf7b43d0"
+      "git_blob_sha": "83d9d0f2654b97b69decf3a664d8f8a109a38eeb"
     },
     {
       "path": "GameData/GCD-1.0/audio_vfx.json",
       "role": "contract",
-      "git_blob_sha": "41d34e9324bfe976a581359b1069fc694e61fa81"
+      "git_blob_sha": "959f664ed37679b28b191cf0159199ac7953274c"
     },
     {
       "path": "GameData/GCD-1.0/basic_attacks.json",
       "role": "baseline",
-      "git_blob_sha": "bd700f023b0bf3995a76638842a4cdba9dad36e8"
+      "git_blob_sha": "20579a616bd9a0e876dc84551d0e00ad864b223a"
     },
     {
       "path": "GameData/GCD-1.0/biology_rules.json",
       "role": "baseline",
-      "git_blob_sha": "a236a88a4ab67b18ed1f053a9612f7781f61da9c"
+      "git_blob_sha": "e4d53d5a1833846f5716e76c81a656788973ad75"
     },
     {
       "path": "GameData/GCD-1.0/boss_profiles.json",
       "role": "baseline",
-      "git_blob_sha": "27333a72ed54414aa6ef26dcfc4726396152164c"
+      "git_blob_sha": "52ef68ca08a8818ff2d899e103614bc1c4c76793"
     },
     {
       "path": "GameData/GCD-1.0/breeding.json",
       "role": "baseline",
-      "git_blob_sha": "9386dd59dafcce94d3ffc356e1e46b575637de5f"
+      "git_blob_sha": "7fe4d66b20ae77adafcf63ff0d08fbf10e80c7e2"
     },
     {
       "path": "GameData/GCD-1.0/builder_rules.json",
       "role": "baseline",
-      "git_blob_sha": "49b44f42a9701166c043985a73c6b1516d0169f1"
+      "git_blob_sha": "32b2a8bd3c27594d9d307f9b8feae72f7e9c688d"
     },
     {
       "path": "GameData/GCD-1.0/building_levels_release.json",
       "role": "baseline",
-      "git_blob_sha": "701fb8bc6216daf7b1575ffa3d945644240676a4"
+      "git_blob_sha": "e9af2301c8316c372d61c7a395f4907756c3ccc9"
     },
     {
       "path": "GameData/GCD-1.0/building_levels.json",
       "role": "experiment",
-      "git_blob_sha": "9f1b3bf55bc0277875c2a142ccbf336ac696a9a6"
+      "git_blob_sha": "de3acc59641d15cd14b1077d91e109711d19853e"
     },
     {
       "path": "GameData/GCD-1.0/building_profiles.json",
       "role": "baseline",
-      "git_blob_sha": "9c2993a5e1f8dae480db53bdf578ec0d6e8254eb"
+      "git_blob_sha": "485029d4286d2915c004156749d844bc4a960bcd"
     },
     {
       "path": "GameData/GCD-1.0/buildings.json",
       "role": "baseline",
-      "git_blob_sha": "6a81f682ab10c799f6f2378de9a2771d845009de"
+      "git_blob_sha": "4f3ae8f20b90a80804421ef43e628730294ee02d"
     },
     {
       "path": "GameData/GCD-1.0/combat_rules.json",
       "role": "baseline",
-      "git_blob_sha": "5394318fbd4831a4368abe62d12c939568278cd7"
+      "git_blob_sha": "4537d91f6629b88b27103a3d2f0a2e9531f86bb6"
     },
     {
       "path": "GameData/GCD-1.0/combat_spatial_ai.json",
       "role": "experiment",
-      "git_blob_sha": "06b77960dcd52d2acbf4803fc2b181da71882c7d"
+      "git_blob_sha": "8b7fb2b14a130a7f8cf542ec671155796f704b11"
     },
     {
       "path": "GameData/GCD-1.0/consistency_checks.json",
       "role": "evidence",
-      "git_blob_sha": "b9788cd6cb7a209c0de1d652d354149fff270de8"
+      "git_blob_sha": "5a96d8ff74a760aeb2318e54ac46a9e17b00a251"
     },
     {
       "path": "GameData/GCD-1.0/consistency_regression_result.json",
       "role": "evidence",
-      "git_blob_sha": "6b389dc40aafdfc88277ae3f8a8a9801e9e07792"
+      "git_blob_sha": "a9baa7d3129845b9c785344d224f61db576df8a2"
     },
     {
       "path": "GameData/GCD-1.0/craft_food_research_review.json",
       "role": "experiment",
-      "git_blob_sha": "acba1f6b4b49cae303eec5de21c3fd3a23d0fa04"
+      "git_blob_sha": "7a9d2b86dc6dfba39b368135fd8cfcdcd46eea50"
     },
     {
       "path": "GameData/GCD-1.0/cross_breeding_rules.json",
       "role": "gated_design",
-      "git_blob_sha": "3c3f2bccdbc1439ad50eb27175e0148e9f2c710a"
+      "git_blob_sha": "b3fdcf08cbdf24ec2e927a50ba49bc9afd473880"
     },
     {
       "path": "GameData/GCD-1.0/decorations.json",
       "role": "gated_design",
-      "git_blob_sha": "f11ff9698ba35351a7bbc29f831a5a6cd4a7f825"
+      "git_blob_sha": "ec93c7e862b27e603c9bc746161818e4db7b9e08"
     },
     {
       "path": "GameData/GCD-1.0/defense_tower_levels.json",
       "role": "gated_design",
-      "git_blob_sha": "0045f776fb215e2596b44a7a4693e2ccd3fe13d5"
+      "git_blob_sha": "b91a5cd490c1bcdefab98aa5740a058feb0804b8"
     },
     {
       "path": "GameData/GCD-1.0/dragon_profiles.json",
       "role": "baseline",
-      "git_blob_sha": "8f2a13489671aae63a6aef11ccbea57603dbce6e"
+      "git_blob_sha": "cbb9de7b30f7d669372791b4912e63b6adc114ae"
     },
     {
       "path": "GameData/GCD-1.0/dragon_xp_levels.json",
       "role": "baseline",
-      "git_blob_sha": "b9ccc08f3860fad73dc39fa48c92fdc3c3c74723"
+      "git_blob_sha": "146d2287b434c99a3ed7ba991cd5a34a65fe6203"
     },
     {
       "path": "GameData/GCD-1.0/dragons.json",
       "role": "baseline",
-      "git_blob_sha": "443a24465e53d2d612a407de917da53938d76d0c"
+      "git_blob_sha": "a290dd07ab8d77f78fe4544bce27e385b0a3c522"
     },
     {
       "path": "GameData/GCD-1.0/economy_cost_review.json",
       "role": "experiment",
-      "git_blob_sha": "e957f51610fa68c6d88f46734698edd14993fd98"
+      "git_blob_sha": "afe43b8e69f4899f87905f9eb043fd8c804f1377"
     },
     {
       "path": "GameData/GCD-1.0/egg_storage_rules.json",
       "role": "baseline",
-      "git_blob_sha": "527beee3d5fd18eaf74b394138d6b1875b4bcde4"
+      "git_blob_sha": "56d6d038d2b1379f725ef3ff9509e89f5592a8a1"
     },
     {
       "path": "GameData/GCD-1.0/element_rules.json",
       "role": "baseline",
-      "git_blob_sha": "46fb649bc2ee0eaa7815243666dac259c84b8460"
+      "git_blob_sha": "d44d9fc6780ff82359f0adaa65270ab184f4d472"
     },
     {
       "path": "GameData/GCD-1.0/elements.json",
       "role": "baseline",
-      "git_blob_sha": "42c3fb5afd8619ee84948c4f7a7a791668a70970"
+      "git_blob_sha": "2259e9c6e67858a1b92581ca393fcb94b566eaca"
     },
     {
       "path": "GameData/GCD-1.0/enemies.json",
       "role": "baseline",
-      "git_blob_sha": "aee900c3d25f89486987b1357186bca176d6a648"
+      "git_blob_sha": "315b85ffea677b932dee104ea5b2c507c63b33be"
     },
     {
       "path": "GameData/GCD-1.0/enemy_profiles.json",
       "role": "baseline",
-      "git_blob_sha": "5d5eba40d789330e8297f935b12854422294c782"
+      "git_blob_sha": "df085020b07d5e55f4e12b98ad4648fd341826cc"
     },
     {
       "path": "GameData/GCD-1.0/equipment_rules.json",
       "role": "baseline",
-      "git_blob_sha": "c0024ab9e95c1ee8295c5071fc2086fe5dc2d005"
+      "git_blob_sha": "87e0718b51e9dc05b3a66a142a691195a34a42cc"
     },
     {
       "path": "GameData/GCD-1.0/equipment.json",
       "role": "baseline",
-      "git_blob_sha": "8599d8de35e4165694f83ce458fa19b8281a36be"
+      "git_blob_sha": "9b2d11728646b266decbf459f7a6fbedf9eab468"
     },
     {
       "path": "GameData/GCD-1.0/error_catalog.json",
       "role": "contract",
-      "git_blob_sha": "b7dbedc430ec9849d39eb9ca5d3e090c69a2ec79"
+      "git_blob_sha": "843349abb7d8c6c9cd3a708b8f09c8d64a075dbb"
     },
     {
       "path": "GameData/GCD-1.0/event_catalog.json",
       "role": "gated_design",
-      "git_blob_sha": "157333b345887b3ff89c4b83e9ae754bd95b15ac"
+      "git_blob_sha": "9a38b0b2ffb0ac5452e8d81245b0de808dc3251e"
     },
     {
       "path": "GameData/GCD-1.0/evolution_rules.json",
       "role": "baseline",
-      "git_blob_sha": "cc1e4fe012ded5fa68a77231a55ebc790e8abfdf"
+      "git_blob_sha": "4710193fd63a5a634065e59a5f54682476a78ce3"
     },
     {
       "path": "GameData/GCD-1.0/evolution_visuals.json",
       "role": "baseline",
-      "git_blob_sha": "8e282f71443e7a2c449e375a97ad71611dad2628"
+      "git_blob_sha": "f096213167659b1e1e35eec0d05d898834e294ac"
     },
     {
       "path": "GameData/GCD-1.0/evolutions.json",
       "role": "baseline",
-      "git_blob_sha": "b35a0445e10dcadfad27d76608e24f8877538456"
+      "git_blob_sha": "7ee0cc32427ceeb3cef822eb7be0315282830606"
     },
     {
       "path": "GameData/GCD-1.0/families.json",
       "role": "baseline",
-      "git_blob_sha": "fe70b809849674a6702eb4638458c09e51241815"
+      "git_blob_sha": "65f295a0ed6ad206f6d8fe14d63ede7d512cf2a0"
     },
     {
       "path": "GameData/GCD-1.0/gear_upgrade_paths.json",
       "role": "baseline",
-      "git_blob_sha": "5aedfdcf40ca0c59471b3c7f754a820767cd5f8a"
+      "git_blob_sha": "d9014a6657d4a08410a07f97a6e74656fa948538"
     },
     {
       "path": "GameData/GCD-1.0/genetics_rules.json",
       "role": "baseline",
-      "git_blob_sha": "543ccbe3d8d615b7f2e79abd4e77ced790212e12"
+      "git_blob_sha": "2bc43cc0fd15d404bd1565eb491638bee9b45fb6"
     },
     {
       "path": "GameData/GCD-1.0/genetics.json",
       "role": "baseline",
-      "git_blob_sha": "a8705c0bcdf8481db78b3ef4e15eb61bd092b5a1"
+      "git_blob_sha": "0eade9b4d6389b118a8f29391e1d08924bd12b2f"
     },
     {
       "path": "GameData/GCD-1.0/genome_expression_rules.json",
       "role": "baseline",
-      "git_blob_sha": "2310ec6f57cd023798c6d5852ddca64befaaa3bc"
+      "git_blob_sha": "17efd6572320daa7836bed9084a3cb4d87f4afe0"
     },
     {
       "path": "GameData/GCD-1.0/hq_levels_release.json",
       "role": "baseline",
-      "git_blob_sha": "0a203c895d87058803783893100be8d4015f5124"
+      "git_blob_sha": "ba8c6d61084d00bc7692968656dc779dc0a0e9df"
     },
     {
       "path": "GameData/GCD-1.0/hq_levels.json",
       "role": "experiment",
-      "git_blob_sha": "62a515a83c15894d1e807624c11968f416ec52f0"
+      "git_blob_sha": "5c7918b26a128d8bbc40b64ed2e5e4933a82e4b2"
     },
     {
       "path": "GameData/GCD-1.0/hybrid_species_candidates.json",
       "role": "experiment",
-      "git_blob_sha": "ff509632f58183ceeec4d8a2a9d1cd9e2609a21c"
+      "git_blob_sha": "b3b9777e7a92f4708e234b2e56f96a00bc6a65f0"
     },
     {
       "path": "GameData/GCD-1.0/island_expansions.json",
       "role": "baseline",
-      "git_blob_sha": "8ad52075d9c7952dfc643706f1e28579b1350d53"
+      "git_blob_sha": "e5b5497db2bc139feb524e747953bb7a4b26fe68"
     },
     {
       "path": "GameData/GCD-1.0/island_rules.json",
       "role": "baseline",
-      "git_blob_sha": "6d44c8f5cc8aecc8af76825e5c4b41285247a02f"
+      "git_blob_sha": "ac1b2596c33fbdd55f092c07001684d8e8b7ac26"
     },
     {
       "path": "GameData/GCD-1.0/island_skins.json",
       "role": "gated_design",
-      "git_blob_sha": "d08ad56aba9b333af8bbf8f50c8e425a2570dbae"
+      "git_blob_sha": "437a50d835742bbdea0affc32f603a76fc3f3bbb"
     },
     {
       "path": "GameData/GCD-1.0/item_details.json",
       "role": "baseline",
-      "git_blob_sha": "04e338a548c5cdfea14d5b0fcd5bedf3bfe73a85"
+      "git_blob_sha": "f07ab1ab887be1239058c2fed6e1150782a0dd8f"
     },
     {
       "path": "GameData/GCD-1.0/item_flows.json",
       "role": "baseline",
-      "git_blob_sha": "731367deadd73dc9501917058a86fe3c3319029c"
+      "git_blob_sha": "bc0dcc608942636643e4bc1e4b4a72ba2d62a7b8"
     },
     {
       "path": "GameData/GCD-1.0/items.json",
       "role": "baseline",
-      "git_blob_sha": "1b1e1bf4da3fe17b18b953ac46d1c9a23a356c63"
+      "git_blob_sha": "c53a518b80aa7c8dbf58e700e03d5797947866c5"
     },
     {
       "path": "GameData/GCD-1.0/landmark_levels.json",
       "role": "experiment",
-      "git_blob_sha": "ecfbc0df38c893ce959dd4fa32924c9c6e867298"
+      "git_blob_sha": "61431424fd173235be3377c2f4b6469fb9fd4ae7"
     },
     {
       "path": "GameData/GCD-1.0/landmark_projects.json",
       "role": "experiment",
-      "git_blob_sha": "ffec45ab25787c09b0a178436192de8d98bed773"
+      "git_blob_sha": "bfcdfe8950b65db22150900d4489c13b8fd37516"
     },
     {
       "path": "GameData/GCD-1.0/leader_xp_levels.json",
       "role": "baseline",
-      "git_blob_sha": "5fcdc5b4978498ded9a6f06a65dffa068321dc94"
+      "git_blob_sha": "ffb65b96a5a6e042cd9ff545fd5ed55044a5fc3a"
     },
     {
       "path": "GameData/GCD-1.0/lineage_rules.json",
       "role": "baseline",
-      "git_blob_sha": "788767945aa00bf709a67f5e0b33a4da37b19e33"
+      "git_blob_sha": "deb43831a716e805b402d804d47647cf3358f439"
     },
     {
       "path": "GameData/GCD-1.0/local_challenge_regions.json",
       "role": "gated_design",
-      "git_blob_sha": "797f9294fa836bd1b3d30ae409589487c394195a"
+      "git_blob_sha": "b7ab1ce734b3e115f0b12306c26a3dbfb770283a"
     },
     {
       "path": "GameData/GCD-1.0/market_rules.json",
       "role": "gated_design",
-      "git_blob_sha": "907be5507d48f2198ea767e10bbe560dbbe8e0e5"
+      "git_blob_sha": "50cc890a82d6bc0953db95098d7df9e7ee59feeb"
     },
     {
       "path": "GameData/GCD-1.0/measurements.json",
       "role": "evidence",
-      "git_blob_sha": "2a50bb521ae6dba7be979ece91aaff9066ca81b2"
+      "git_blob_sha": "9a2ac24ba2af460a6e1610cc1cd26719c5b698b0"
     },
     {
       "path": "GameData/GCD-1.0/mission_rules.json",
       "role": "gated_design",
-      "git_blob_sha": "31ce32bf52e083175210399167e6610ed1386345"
+      "git_blob_sha": "35b0a8381299507bfc9a4227d841b222463b0b83"
     },
     {
       "path": "GameData/GCD-1.0/mutation_contract.json",
       "role": "contract",
-      "git_blob_sha": "d70b80226aeb866c1b64bb7dc72562d8514bef6a"
+      "git_blob_sha": "7dc19b40facb7160d0a4f5a588dd44932d70658e"
     },
     {
       "path": "GameData/GCD-1.0/obstacles.json",
       "role": "baseline",
-      "git_blob_sha": "0fd073465d96a5da4361639299e2c26a532b228a"
+      "git_blob_sha": "ebd0612d92fbee2ad732105edbe662b853ccde9d"
     },
     {
       "path": "GameData/GCD-1.0/optional_expense_rules.json",
       "role": "experiment",
-      "git_blob_sha": "dd870c2fa5e3e8d8d875f19f4758f705a966bddb"
+      "git_blob_sha": "872b60117ace522e7d96aa5dbb9e613b5fc96332"
     },
     {
       "path": "GameData/GCD-1.0/perf_budgets.json",
       "role": "contract",
-      "git_blob_sha": "6f5d90661289190941c46a27b185157f3ce7cf8f"
+      "git_blob_sha": "6b68ad1413f42ba38c55cd0c5bbda597bc8f637b"
     },
     {
       "path": "GameData/GCD-1.0/progress_event_rules.json",
       "role": "baseline",
-      "git_blob_sha": "58340c25b7ddd4bb62f2c4cde7e029e66c634039"
+      "git_blob_sha": "e460457213835ea9a2ef2c53f62d21380c8fbe41"
     },
     {
       "path": "GameData/GCD-1.0/progression_rules.json",
       "role": "baseline",
-      "git_blob_sha": "ef594e2cb4f9c3229435367fe4b89c30aae9e42e"
+      "git_blob_sha": "6ccfefd52c0d590398cd11b8eaa10cb72880672b"
     },
     {
       "path": "GameData/GCD-1.0/pve_stages.json",
       "role": "baseline",
-      "git_blob_sha": "49184fbbbf54b94141c17b8e8fcc9ae3c90dd461"
+      "git_blob_sha": "fe30f70ae42d7a1c8a94833f3534630bcb64d752"
     },
     {
       "path": "GameData/GCD-1.0/pvp_rules.json",
       "role": "gated_design",
-      "git_blob_sha": "9e7edf7774978d1ae045afe52611f1df540b0c45"
+      "git_blob_sha": "5a515aa08f3076a14c4d681fe94e7b2f2111e77e"
     },
     {
       "path": "GameData/GCD-1.0/quests.json",
       "role": "baseline",
-      "git_blob_sha": "58eec9a563ea83cae33e9d49e9d33802f36bbda5"
+      "git_blob_sha": "0213e49583fdd464faece3b60320e928acd1bd23"
     },
     {
       "path": "GameData/GCD-1.0/recipes.json",
       "role": "baseline",
-      "git_blob_sha": "fb2556d0fb0cd61dd9d392ac40db51db2bc4cc3f"
+      "git_blob_sha": "b3b6ce0512df08769ef2d8a62ca194c59dacb4d9"
     },
     {
       "path": "GameData/GCD-1.0/release_profiles.json",
       "role": "control",
-      "git_blob_sha": "fc508aac6ce1b82bbd16e13e3f56052a9301e2eb"
+      "git_blob_sha": "f5bb47e4a3f361deb5a619b2211dc33179cc9835"
     },
     {
       "path": "GameData/GCD-1.0/research.json",
       "role": "gated_design",
-      "git_blob_sha": "fac00a02fbf8c2d7684869067d8f928ec0803e09"
+      "git_blob_sha": "49afa3c6d8fe460d2f0603dd1f4bc4d75351860d"
     },
     {
       "path": "GameData/GCD-1.0/resources.json",
       "role": "baseline",
-      "git_blob_sha": "5d0065f5c0dbf3b642ef5fed4147371f58a5ba71"
+      "git_blob_sha": "6fc2b9bdfdff8398ee4b3c9263dd0ffe93530ae8"
     },
     {
       "path": "GameData/GCD-1.0/reward_tables.json",
       "role": "baseline",
-      "git_blob_sha": "72aea28d04c01dfc651322a06c66c058efcbabfc"
+      "git_blob_sha": "00ac25ea330d9932bd9bafc069f96323c95bfa89"
     },
     {
       "path": "GameData/GCD-1.0/roads.json",
       "role": "baseline",
-      "git_blob_sha": "cf15abb67d48a4004405267cdb9f07f25603d44e"
+      "git_blob_sha": "f09e984f8f9b8d7040e70e6cc6375290f516c7ec"
     },
     {
       "path": "GameData/GCD-1.0/screen_actions.json",
       "role": "contract",
-      "git_blob_sha": "c685673ed2fd164f6c2649e0e42809eabc736d9f"
+      "git_blob_sha": "210d7b39b5b4e29c0f85430a2e1260a5195e493e"
     },
     {
       "path": "GameData/GCD-1.0/season_economy_acceptance.json",
       "role": "evidence",
-      "git_blob_sha": "ae732ed94b50f958e56cd307cc9dd0f30ff425b7"
+      "git_blob_sha": "1ed9a0caddb2a4ad32c87ec2ab35f5a695585039"
     },
     {
       "path": "GameData/GCD-1.0/season_economy_actions.json",
       "role": "contract",
-      "git_blob_sha": "736cee77758c4fcf36aa67affbf7f0f1ada64d71"
+      "git_blob_sha": "2d10266ab22700eb53879ac649cfbfb97c83a559"
     },
     {
       "path": "GameData/GCD-1.0/season_rewards.json",
       "role": "experiment",
-      "git_blob_sha": "9d6913d28fdbe676105dc16c088af7ec11a7dabc"
+      "git_blob_sha": "56e729fe407d55e262ca2ad4efeea0c78809b2f7"
     },
     {
       "path": "GameData/GCD-1.0/shop_catalog.json",
       "role": "experiment",
-      "git_blob_sha": "8427a20696187a160d791b41777a164d9c589af7"
+      "git_blob_sha": "5448440331f1b84a74bc9c196f14c49fc48f14fa"
     },
     {
       "path": "GameData/GCD-1.0/skill_effect_specs.json",
       "role": "baseline",
-      "git_blob_sha": "934456ac8ae5731c71019abd96e8b276cc2f2136"
+      "git_blob_sha": "fe536af680f636f923f9439f0e637b56f0c2242d"
     },
     {
       "path": "GameData/GCD-1.0/skill_learning_rules.json",
       "role": "baseline",
-      "git_blob_sha": "a4a0a55d47d292e49c68436999c9413538c2e013"
+      "git_blob_sha": "30d0c7e7a249ea61a6cae69c81ea1183268386ee"
     },
     {
       "path": "GameData/GCD-1.0/skill_target_rules.json",
       "role": "baseline",
-      "git_blob_sha": "bd3e02c75a45692d2b5f67022c134d7e6bfc1ade"
+      "git_blob_sha": "6626b3962ce3041c8c17f83e713ecbe1345873dc"
     },
     {
       "path": "GameData/GCD-1.0/skill_training_fee.json",
       "role": "experiment",
-      "git_blob_sha": "b2e90974d0e2094db13319e39553a594eaf182b3"
+      "git_blob_sha": "75a9e7718cbb4fb47fef08deec4f0c61a350ca3e"
     },
     {
       "path": "GameData/GCD-1.0/skills.json",
       "role": "baseline",
-      "git_blob_sha": "271c5e0db3900822d1a1e7869cd34d02d1320452"
+      "git_blob_sha": "413a6a686d5a8b59e34a2b1ca78d44fea3e2c5cf"
     },
     {
       "path": "GameData/GCD-1.0/sound_cue_specs.json",
       "role": "contract",
-      "git_blob_sha": "867a9ab5781808a86179ab6977ee9c8d2938c5b5"
+      "git_blob_sha": "ee05c10b539892c6a3ae1cb4d4d261a343a599aa"
     },
     {
       "path": "GameData/GCD-1.0/specializations.json",
       "role": "baseline",
-      "git_blob_sha": "794c016aa289060e598b8d19aed17cb8620dd90f"
+      "git_blob_sha": "26532f2f81419c1508f81825e1ee5a3aa6786078"
     },
     {
       "path": "GameData/GCD-1.0/species_phenotypes.json",
       "role": "baseline",
-      "git_blob_sha": "942d1141f167e81a55fbfb03ba3d3069c139e7ea"
+      "git_blob_sha": "61f828cd077b29ec8898a7b4133cd3048ef5a044"
     },
     {
       "path": "GameData/GCD-1.0/statuses.json",
       "role": "baseline",
-      "git_blob_sha": "177fa9fa8b0cbe75c36c6ce51c0c49739957e2d3"
+      "git_blob_sha": "d967666277d04cae081e9789408dc16d4626a4bf"
     },
     {
       "path": "GameData/GCD-1.0/story_chapters.json",
       "role": "gated_design",
-      "git_blob_sha": "a3fe9c97b2a8b67f6210b5084dfc106da02b7d1c"
+      "git_blob_sha": "b88e867b53f2d9b2d24a883483882965bf591f58"
     },
     {
       "path": "GameData/GCD-1.0/story_quests.json",
       "role": "gated_design",
-      "git_blob_sha": "9b711033d56fa4b35afb0a7ee1366339efe1c577"
+      "git_blob_sha": "8eab790a445bc880306c96d7b2788a3e4db901cb"
     },
     {
       "path": "GameData/GCD-1.0/system_review_v2.json",
       "role": "experiment",
-      "git_blob_sha": "636ebd3f95613f1c40211973ab0a86986d6e8096"
+      "git_blob_sha": "15c572062fef5f5a6be65fc4909042748cfcc701"
     },
     {
       "path": "GameData/GCD-1.0/title_defs.json",
       "role": "gated_design",
-      "git_blob_sha": "f86d36610c68d92e4add595f65ed009bde8bcf40"
+      "git_blob_sha": "25dc3e431606708a62df1641b1aa3025cd61dd85"
     },
     {
       "path": "GameData/GCD-1.0/tournament_rules.json",
       "role": "experiment",
-      "git_blob_sha": "272153c04c9eab71839c9cb19f5a9377e7fe1a65"
+      "git_blob_sha": "8e9d4a551e89aac06c2bee8adff5bf8108cb0c28"
     },
     {
       "path": "GameData/GCD-1.0/tournament_seasons.json",
       "role": "experiment",
-      "git_blob_sha": "94510d09aa54f7a7adc378a452e64c41ebe510e3"
+      "git_blob_sha": "a9c56854adb19663b1865ae0845805b394f99375"
     },
     {
       "path": "GameData/GCD-1.0/treatment_price_examples.json",
       "role": "evidence",
-      "git_blob_sha": "38dd98d82e02b9a0adfe97e6a44b12aa1cfbfc6e"
+      "git_blob_sha": "fd00756fe1432da101a1956161d44985a0672000"
     },
     {
       "path": "GameData/GCD-1.0/treatment_rules.json",
       "role": "experiment",
-      "git_blob_sha": "63c8d222033e25bd9fe66b57e92ff3990114539d"
+      "git_blob_sha": "4cde4db3da08fea61f4b729f80c64c997bc5d3ce"
     },
     {
       "path": "GameData/GCD-1.0/tutorial_steps.json",
       "role": "baseline",
-      "git_blob_sha": "c0f04cc0049a63c67ca2e3a4bf8bba192ed23ba9"
+      "git_blob_sha": "053033c8eff93fee66b6ef5342c46d2e0c47bbad"
     },
     {
       "path": "GameData/GCD-1.0/ui_screens.json",
       "role": "contract",
-      "git_blob_sha": "7179007a97708e674a2c9efbba449b3b9513720b"
+      "git_blob_sha": "6ae49cdab486fb283974d59603cf9a60c32e9505"
     },
     {
       "path": "GameData/GCD-1.0/ux_action_additions.json",
       "role": "contract",
-      "git_blob_sha": "0c53b94e777e7c834a8ad5c095c5af9b49449a51"
+      "git_blob_sha": "f6182b7a1e5dd7cc8e6617846175f79248ad59a9"
     },
     {
       "path": "GameData/GCD-1.0/ux_specs.json",
       "role": "contract",
-      "git_blob_sha": "4603ad6a1ff819bf2c296a5e7843b8ec8a27e8b9"
+      "git_blob_sha": "92f3e006847a5ad29cff43188f30fdd57c9d1735"
     },
     {
       "path": "GameData/GCD-1.0/validation.json",
       "role": "evidence",
-      "git_blob_sha": "8aebd5b2006a29ac7e899ec7392bdcdfa2f6fd37"
+      "git_blob_sha": "30cb9f15e0315f102849ce79fbfc4388df0d5f2e"
     },
     {
       "path": "GameData/GCD-1.0/vfx_specs.json",
       "role": "contract",
-      "git_blob_sha": "faed7bedd213a779dec1c0daee10bdbf90c3879d"
+      "git_blob_sha": "d70063db221f4e3090d3a7a0adbbfe0742ab3ef0"
     },
     {
       "path": "GameData/GCD-1.0/wireframes.json",
       "role": "evidence",
-      "git_blob_sha": "ab9671bbfcd72107c45185cb56ea6556e5b36ffc"
+      "git_blob_sha": "7d187427afca2c4c21653a6d5c2071c6789b2efe"
     },
     {
       "path": "GameData/GCD-1.0/world_locations.json",
       "role": "gated_design",
-      "git_blob_sha": "ba3ce5f032bc22b2aa27a49276ef38fed40205b6"
+      "git_blob_sha": "e28f78f6dde6baa19bc8c0de5fe0609ef5f2287a"
     },
     {
       "path": "GameData/GCD-1.0/world_pois.json",
       "role": "gated_design",
-      "git_blob_sha": "3bcd4391843c7538faedc8789c739ef8968eb07e"
+      "git_blob_sha": "7e7b89fc83401c3e8d92009872241d284487cb8e"
     },
     {
       "path": "GameData/GCD-1.0/world_regions.json",
       "role": "gated_design",
-      "git_blob_sha": "e334206ceeaa2589d306d2961be10ac610f73b3a"
+      "git_blob_sha": "bc63987f9a1355a8196a200f4e373ee3ef64506d"
     },
     {
       "path": "GameData/GCD-1.0/world_routes.json",
       "role": "gated_design",
-      "git_blob_sha": "3f0559b6aba147c1b9c1920f4bf502b5e45f0df2"
+      "git_blob_sha": "2162b5aa1ae4a30c6540621825be49659a2d42a0"
     }
   ],
   "lookup": {

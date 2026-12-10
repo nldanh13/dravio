@@ -5,7 +5,7 @@
   "production_allowed": false,
   "source": "User supplement; error messages, recovery and parameter keys projected from pinned error_catalog; UI presentation reconciled with recovery",
   "source_blob_shas": {
-    "error_catalog": "b7dbedc430ec9849d39eb9ca5d3e090c69a2ec79"
+    "error_catalog": "843349abb7d8c6c9cd3a708b8f09c8d64a075dbb"
   },
   "common_ui": {
     "buttons": [
