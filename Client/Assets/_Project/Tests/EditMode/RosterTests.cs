@@ -1,3 +1,4 @@
+using System.Linq;
 using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
 using Dravio.Domain.Presenters;
@@ -37,6 +38,21 @@ namespace Dravio.Tests
             Assert.IsNull(p.FeedAll, "khu bảo tồn không có cho ăn");
             Assert.AreEqual(7, DragonPresenter.List(s, Now, Lang.En, R, "all").Cards.Count);
             Assert.AreEqual("Sanctuary · 1", DragonPresenter.List(s, Now, Lang.En, R).Tabs[2].Label);
+        }
+
+        [Test]
+        public void List_search_matches_species_and_element_without_marks()
+        {
+            var s = FakeIsland.Create(Now);
+            var fire = DragonPresenter.List(s, Now, Lang.Vi, R, "active", "rong lua");
+            Assert.IsTrue(fire.Searching);
+            Assert.AreEqual(new[] { "DRG_A2" }, fire.Cards.Select(c => c.DragonId).ToArray());
+            Assert.AreEqual("DRG_A4", DragonPresenter.List(s, Now, Lang.Vi, R, "active", "thunder").Cards.Single().DragonId, "tên tiếng Anh");
+            Assert.AreEqual("DRG_A5", DragonPresenter.List(s, Now, Lang.Vi, R, "active", "bang").Cards.Single().DragonId, "nguyên tố/loài không dấu");
+            var none = DragonPresenter.List(s, Now, Lang.Vi, R, "active", "zzz");
+            Assert.AreEqual(0, none.Cards.Count);
+            Assert.AreEqual("Không có rồng nào khớp “zzz”", none.EmptyText);
+            Assert.AreEqual(6, DragonPresenter.List(s, Now, Lang.Vi, R, "active", "  ").Cards.Count, "chỉ khoảng trắng: không lọc");
         }
 
         [Test]
