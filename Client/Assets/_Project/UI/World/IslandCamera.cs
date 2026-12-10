@@ -95,6 +95,7 @@ namespace Dravio.UI.World
             if (Cam == null) return;
             if (Input.touchCount > 0) HandleTouches();
             else HandleMouse();
+            EdgeScroll();
 
             if (_animating)
             {
@@ -200,6 +201,21 @@ namespace Dravio.UI.World
             bool tap = _down && !_dragging && !_gestureCancelled;
             _down = _dragging = false;
             if (tap && PointerOverride == null) Tapped?.Invoke(_downPos);
+        }
+
+        /// <summary>
+        /// Chế độ đặt: kéo công trình sát mép màn (32 dp) thì camera tự trượt 200 dp/giây về phía đó (S24 §2.3), rồi báo lại
+        /// vị trí ngón để khối bóng đi theo phần đảo vừa lộ ra. Chỉ khi đang kéo thật, không phải chạm, không phải chụm.
+        /// </summary>
+        void EdgeScroll()
+        {
+            if (PointerOverride == null || !_down || !_dragging || _gestureCancelled) return;
+            var (vx, vy) = Dravio.Core.Navigation.EdgePan.Velocity(_lastPos.x, _lastPos.y, Screen.width, Screen.height, DpToPx);
+            if (vx == 0f && vy == 0f) return;
+            var center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            var step = new Vector2(vx, vy) * Time.unscaledDeltaTime;
+            Pan(center, center - step);
+            PointerOverride(_lastPos);
         }
 
         /// <summary>Kéo: điểm mặt đất dưới ngón tay đi theo ngón tay.</summary>
