@@ -9,6 +9,7 @@ using Dravio.UI.Screens;
 using Dravio.UI.World;
 using Dravio.UI.Theme;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Dravio.UI.Navigation
@@ -89,6 +90,30 @@ namespace Dravio.UI.Navigation
         const string LastSeenKey = "dravio.last_seen.";
 
         public RectTransform LayerRoot(Layer l) => _layers[(int)l];
+
+        static readonly List<RaycastResult> CoverHits = new List<RaycastResult>();
+        PointerEventData _coverProbe;
+
+        /// <summary>
+        /// Điểm màn hình đang nằm dưới một khối HUD (L1) hay panel (L2) nhận chạm: nhãn cảnh ở đó bị ẩn để không
+        /// lấp ló sau ô tài nguyên, thẻ hành trình, thanh thợ…
+        /// </summary>
+        public bool CoversScene(Vector2 screenPoint)
+        {
+            if (_coverProbe == null) _coverProbe = new PointerEventData(EventSystem.current);
+            _coverProbe.position = screenPoint;
+            for (int i = (int)Layer.Hud; i <= (int)Layer.Panel; i++)
+            {
+                var layer = _layers[i];
+                if (layer == null || !layer.gameObject.activeInHierarchy) continue;
+                var ray = layer.GetComponent<GraphicRaycaster>();
+                if (ray == null) continue;
+                CoverHits.Clear();
+                ray.Raycast(_coverProbe, CoverHits);
+                if (CoverHits.Count > 0) return true;
+            }
+            return false;
+        }
         public int StackDepth => _stack.Count;
         public IReadOnlyList<DeepLink> Stack => _stack.Items;
         public string OpenPanelId => _panel != null ? _panel.Link.ScreenId : null;
@@ -345,8 +370,9 @@ namespace Dravio.UI.Navigation
                 kv.Value.gameObject.SetActive(show);
                 if (show && !wasActive) FadeIn(kv.Value.gameObject, Tokens.MotionScreen, 0.75f);
             }
-            // Camera 3D/HUD phía sau màn toàn phần không cần vẽ (C-06).
+            // Camera 3D/HUD phía sau màn toàn phần không cần vẽ (C-06). Nhãn cảnh (L0) cũng ẩn: ngoài đảo chỉ còn màn.
             _layers[(int)Layer.Hud].gameObject.SetActive(_stack.Count == 0);
+            _layers[(int)Layer.Scene].gameObject.SetActive(_stack.Count == 0);
         }
 
         void OpenPanel(DeepLink link, Type type)

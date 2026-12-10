@@ -524,6 +524,27 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Island_labels_hide_under_hud_and_screens_hide_island()
+        {
+            yield return null;
+            var res = (RectTransform)UxId.Find(_root.transform, "island.hud.res.gold").transform;
+            Vector2 onPill = RectTransformUtility.WorldToScreenPoint(null, res.TransformPoint(res.rect.center));
+            Assert.IsTrue(_root.CoversScene(onPill), "nhãn cảnh dưới ô tài nguyên bị che");
+            Assert.IsFalse(_root.CoversScene(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f)), "giữa đảo trống");
+
+            _root.Open("quest");
+            yield return null;
+            Assert.IsFalse(_root.LayerRoot(UiRoot.Layer.Scene).gameObject.activeSelf, "ngoài đảo: ẩn nhãn cảnh");
+            Assert.IsFalse(_root.LayerRoot(UiRoot.Layer.Hud).gameObject.activeSelf);
+            var bg = _root.LayerRoot(UiRoot.Layer.Screen).GetComponentInChildren<UnityEngine.UI.Image>();
+            Assert.AreEqual(1f, bg.color.a, 0.001f, "nền màn đặc, không thấy đảo xuyên qua");
+            _root.CloseAllScreens();
+            yield return null;
+            Assert.IsTrue(_root.LayerRoot(UiRoot.Layer.Scene).gameObject.activeSelf);
+            Assert.IsTrue(_root.LayerRoot(UiRoot.Layer.Hud).gameObject.activeSelf);
+        }
+
+        [UnityTest]
         public IEnumerator Bag_search_filters_grid_and_clears_on_close()
         {
             _root.Open("bag");

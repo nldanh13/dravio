@@ -124,6 +124,8 @@ namespace Dravio.UI.Screens
             LateUpdate();
         }
 
+        bool Covered(Vector3 sp) => Ctx != null && Ctx.Root != null && Ctx.Root.CoversScene(new Vector2(sp.x, sp.y));
+
         void LateUpdate()
         {
             if (_world == null || _world.Camera == null || _world.Camera.Cam == null || _rect == null) return;
@@ -135,7 +137,8 @@ namespace Dravio.UI.Screens
                 var top = _world.TopOf(it.Id);
                 if (!top.HasValue) continue;
                 var sp = cam.WorldToScreenPoint(top.Value);
-                bool visible = sp.z > 0;
+                // Nhãn chỉ hiện trong phần đảo còn lộ ra; nằm dưới khối HUD/panel thì ẩn hẳn, không lấp ló.
+                bool visible = sp.z > 0 && !Covered(sp);
                 if (it.Root.gameObject.activeSelf != visible) it.Root.gameObject.SetActive(visible);
                 if (!visible) continue;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, sp, null, out var local);
@@ -151,6 +154,9 @@ namespace Dravio.UI.Screens
                 if (sp.z <= 0) continue;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, sp, null, out var local);
                 kv.Value.root.anchoredPosition = local;
+                bool covered = Covered(sp);
+                var group = kv.Value.root.GetComponent<CanvasGroup>() ?? kv.Value.root.gameObject.AddComponent<CanvasGroup>();
+                group.alpha = covered ? 0f : 1f;
             }
             _overview = overview;
         }

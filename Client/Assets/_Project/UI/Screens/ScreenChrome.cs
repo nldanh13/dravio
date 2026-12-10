@@ -26,7 +26,8 @@ namespace Dravio.UI.Screens
             Ui.Stretch(bg.rectTransform);
             // Nền màn L3: art riêng của màn, không có thì nền chung, không có nữa thì màu panel tạm.
             if (Skin.Sprite("bg.screen." + screenId) != null) Skin.Apply(bg, "bg.screen." + screenId);
-            else Skin.Apply(bg, "bg.screen");
+            else if (!Skin.Apply(bg, "bg.screen"))
+                bg.color = Tokens.BgPanelOpaque; // nền tạm đặc: ngoài đảo không thấy cảnh/nhãn đảo xuyên qua
             UxId.Tag(bg.gameObject, screenId);
 
             c.Safe = Ui.Node("Safe", host);
