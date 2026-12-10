@@ -1,0 +1,8 @@
+# Mã băm git_blob_sha trong GameData/implementation-profile.json, GameData/p1-freeze.json và
+# localization/*.json được tính trên nội dung LF (như git lưu). Bản checkout Windows với
+# core.autocrlf=true đổi sang CRLF làm validator báo "drift" và dễ ghim nhầm mã băm CRLF.
+# Giữ LF cho các tệp văn bản mà validator đọc hoặc băm.
+*.json text eol=lf
+*.mjs  text eol=lf
+*.js   text eol=lf
+*.md   text eol=lf

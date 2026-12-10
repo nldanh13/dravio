@@ -3,7 +3,7 @@
   "id": "VERTICAL_SLICE_WIRE_V1",
   "status": "integration_contract_for_local_review",
   "production_allowed": false,
-  "source_wire_v4_blob": "20d51ac93d058e17beeae1316ab77ff7e7b1e385",
+  "source_wire_v4_blob": "065c1dd08794d97cee6f11929300dfeff859dd37",
   "profile": "release_candidate",
   "scope": "first tutorial loop plus separate eligible PvE fixtures; not full P0/P1 release",
   "p0": {
