@@ -606,6 +606,30 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Settings_volume_bar_drags_to_value_and_saves_on_release()
+        {
+            var saved = SettingsStore.Current;
+            SettingsStore.Set(new Dravio.Domain.State.SettingsValues());
+            try
+            {
+                _root.Open("settings");
+                yield return null;
+                var drag = UxId.Find(_root.transform, "settings.audio.music.drag").GetComponent<SliderDrag>();
+                Assert.IsNotNull(drag, "thanh âm lượng kéo được");
+                drag.SimulateDrag(0.42f);
+                yield return null;
+                Assert.AreEqual(40, SettingsStore.Current.Music, "bám bước 5");
+                Assert.AreEqual(100, SliderDrag.ValueAt(1.3f));
+                Assert.AreEqual(0, SliderDrag.ValueAt(-0.2f));
+                Assert.AreEqual(45, SliderDrag.ValueAt(0.44f));
+            }
+            finally
+            {
+                SettingsStore.Set(saved ?? new Dravio.Domain.State.SettingsValues());
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Settings_apply_immediately_and_keep_screen_on_rebuild()
         {
             var saved = SettingsStore.Current;

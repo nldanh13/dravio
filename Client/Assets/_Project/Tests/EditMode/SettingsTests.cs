@@ -35,6 +35,8 @@ namespace Dravio.Tests
         {
             var v = SettingsPresenter.Apply(new SettingsValues(), "music", delta: 40);
             Assert.AreEqual(100, v.Music, "kẹp 0–100");
+            Assert.AreEqual(35, SettingsPresenter.Apply(v, "sfx", "35").Sfx, "kéo thanh gửi giá trị tuyệt đối");
+            Assert.AreEqual(100, SettingsPresenter.Apply(v, "voice", "140").Voice);
             v = SettingsPresenter.Apply(v, "mute_all");
             var rows = Screen(v, "audio").Rows;
             Assert.IsTrue(rows.Where(r => r.Kind == SettingKind.Slider).All(r => !r.Enabled && r.DisabledReasonText != null));
