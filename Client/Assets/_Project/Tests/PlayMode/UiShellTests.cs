@@ -524,6 +524,27 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Bag_search_filters_grid_and_clears_on_close()
+        {
+            _root.Open("bag");
+            yield return null;
+            var bar = UxId.Find(_root.transform, "bag.search.field");
+            Assert.IsFalse(bar.gameObject.activeInHierarchy, "ô tìm ẩn tới khi bấm Tìm");
+            UxId.Find(_root.transform, "bag.search").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.IsTrue(bar.gameObject.activeInHierarchy);
+            var field = bar.GetComponent<UnityEngine.UI.InputField>();
+            field.text = "zzzz";
+            yield return null;
+            Assert.IsNotNull(UxId.Find(_root.transform, "bag.search.clear"), "không khớp thì có nút Xóa tìm kiếm");
+            Assert.IsNull(UxId.Find(_root.transform, "bag.cell"));
+            UxId.Find(_root.transform, "bag.search.close").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.AreEqual("", field.text);
+            Assert.IsNotNull(UxId.Find(_root.transform, "bag.cell"), "đóng ô tìm thì lưới về như cũ");
+        }
+
+        [UnityTest]
         public IEnumerator Bag_reuses_cell_and_tab_when_inventory_quantity_changes()
         {
             _root.Open("bag?tab=speedup");

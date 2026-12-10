@@ -56,13 +56,17 @@ namespace Dravio.Domain.Presenters
             return false;
         }
 
-        public static BagScreenVM Screen(IslandState s, string tab, string group, string sort, string selectedId, long now, Lang lang, P1Rules rules)
+        public static BagScreenVM Screen(IslandState s, string tab, string group, string sort, string selectedId, long now, Lang lang, P1Rules rules,
+            string query = null)
         {
+            // Ô tìm (UX08 E4 bag.search): lọc theo tên cả hai ngôn ngữ, bỏ dấu; đang tìm thì không gom nhóm cuộn.
+            bool searching = SearchText.Fold(query).Length > 0;
+            if (searching) group = null;
             var cat = rules.Items;
             if (Array.IndexOf(Tabs, tab) < 0) tab = "all";
             if (Array.IndexOf(Sorts, sort) < 0) sort = "type";
             if (group != null && tab != "all" && tab != "skill") group = null;
-            var vm = new BagScreenVM { Tab = tab, Group = group, SortText = Loc.Format("ui.bag.sort", lang, ("mode", Loc.Get("ui.bag.sort." + sort, lang))) };
+            var vm = new BagScreenVM { Tab = tab, Group = group, Searching = searching, SortText = Loc.Format("ui.bag.sort", lang, ("mode", Loc.Get("ui.bag.sort." + sort, lang))) };
             var owned = Owned(s, cat);
             foreach (var t in Tabs)
             {
@@ -71,7 +75,8 @@ namespace Dravio.Domain.Presenters
                 vm.Tabs.Add(new TabVM { Id = t, LabelText = Loc.Get("ui.bag.tab." + t, lang), Selected = t == tab, Dot = dot });
             }
 
-            var items = owned.FindAll(x => (tab == "all" || TabOf(x.def.Category) == tab) && (group == null || x.def.Category == group));
+            var items = owned.FindAll(x => (tab == "all" || TabOf(x.def.Category) == tab) && (group == null || x.def.Category == group) &&
+                (!searching || SearchText.Matches(query, x.def.Name.Vi, x.def.Name.En)));
             items.Sort((a, b) =>
             {
                 int c = 0;
@@ -86,7 +91,7 @@ namespace Dravio.Domain.Presenters
             var scrolls = items.FindAll(x => x.def.Category == ScrollGroup);
             foreach (var (d, qty) in items)
             {
-                if (group == null && d.Category == ScrollGroup)
+                if (group == null && !searching && d.Category == ScrollGroup)
                 {
                     if (groupAdded) continue;
                     groupAdded = true;
@@ -105,6 +110,12 @@ namespace Dravio.Domain.Presenters
                 });
             }
 
+            if (vm.Cells.Count == 0 && searching)
+            {
+                vm.EmptyText = Loc.Format("ui.bag.search.none", lang, ("q", query.Trim()));
+                vm.EmptyGo = new ActionVM { UxId = "bag.search.clear", LabelText = Loc.Get("ui.bag.search.clear", lang) };
+                return vm;
+            }
             if (vm.Cells.Count == 0)
             {
                 vm.EmptyText = Loc.Get("ui.bag.empty." + tab, lang);

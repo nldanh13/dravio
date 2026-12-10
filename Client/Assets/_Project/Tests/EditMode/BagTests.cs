@@ -40,6 +40,43 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Search_text_folds_vietnamese_marks()
+        {
+            Assert.AreEqual("sach ky nang", SearchText.Fold("  Sách   Kỹ NĂNG "));
+            Assert.AreEqual("da do", SearchText.Fold("Đá Đỏ"));
+            Assert.IsTrue(SearchText.Matches("ky nang sach", "Sách kỹ năng"), "mọi từ, không cần đúng thứ tự");
+            Assert.IsFalse(SearchText.Matches("sach vang", "Sách kỹ năng"));
+            Assert.IsTrue(SearchText.Matches("   ", "bất kỳ"), "câu tìm trống khớp tất cả");
+        }
+
+        [Test]
+        public void Search_filters_by_name_and_ungroups_scrolls()
+        {
+            var s = FakeIsland.Create(Now);
+            var all = BagPresenter.Screen(s, "all", null, "type", null, Now, Lang.Vi, R);
+            var scrollId = BagPresenter.Screen(s, "skill", BagPresenter.ScrollGroup, "type", null, Now, Lang.Vi, R).Cells[0].ItemId;
+            var scroll = R.Items.Get(scrollId);
+            string word = SearchText.Fold(scroll.Name.Vi).Split(' ')[0];
+
+            var vm = BagPresenter.Screen(s, "all", null, "type", null, Now, Lang.Vi, R, word);
+            Assert.IsTrue(vm.Searching);
+            Assert.IsFalse(vm.Cells.Any(c => c.IsGroup), "đang tìm thì không gom nhóm cuộn");
+            Assert.IsTrue(vm.Cells.Any(c => c.ItemId == scroll.Id));
+            Assert.IsTrue(vm.Cells.All(c => SearchText.Matches(word, R.Items.Get(c.ItemId).Name.Vi, R.Items.Get(c.ItemId).Name.En)));
+            Assert.Less(vm.Cells.Count, all.Cells.Count, "lọc bớt so với cả túi");
+
+            var en = BagPresenter.Screen(s, "all", null, "type", null, Now, Lang.Vi, R, scroll.Name.En);
+            Assert.IsTrue(en.Cells.Any(c => c.ItemId == scroll.Id), "tìm được bằng tên tiếng Anh");
+
+            var none = BagPresenter.Screen(s, "all", null, "type", null, Now, Lang.Vi, R, "zzzz");
+            Assert.AreEqual(0, none.Cells.Count);
+            Assert.AreEqual("Không có vật phẩm nào khớp “zzzz”.", none.EmptyText);
+            Assert.AreEqual("bag.search.clear", none.EmptyGo.UxId);
+            Assert.IsNull(none.EmptyGo.Target);
+            Assert.IsNull(none.Detail);
+        }
+
+        [Test]
         public void Detail_actions_follow_use_action()
         {
             var s = FakeIsland.Create(Now);
