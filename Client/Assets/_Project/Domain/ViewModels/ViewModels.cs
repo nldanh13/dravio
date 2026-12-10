@@ -509,6 +509,8 @@ namespace Dravio.Domain.ViewModels
     {
         public string Tab;
         public string Group;
+        /// <summary>Đang lọc theo ô tìm (không gom nhóm cuộn).</summary>
+        public bool Searching;
         public readonly List<TabVM> Tabs = new List<TabVM>();
         public string SortText;
         public readonly List<BagCellVM> Cells = new List<BagCellVM>();

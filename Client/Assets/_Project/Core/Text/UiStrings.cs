@@ -167,6 +167,10 @@ namespace Dravio.Core.Text
             add("ui.bag.scroll_group", "Cuộn kỹ năng", "Skill scrolls");
             add("ui.bag.kinds", "{n} loại", "{n} kinds");
             add("ui.bag.back_group", "Tất cả cuộn", "All scrolls");
+            add("ui.bag.search", "Tìm", "Search");
+            add("ui.bag.search.hint", "Tên vật phẩm…", "Item name…");
+            add("ui.bag.search.none", "Không có vật phẩm nào khớp “{q}”.", "No items match “{q}”.");
+            add("ui.bag.search.clear", "Xóa tìm kiếm", "Clear search");
             add("ui.bag.owned", "Đang có {n}", "You have {n}");
             add("ui.bag.sources", "Nguồn kiếm", "Where to get");
             add("ui.bag.more_sources", "và {n} nguồn khác", "and {n} more");

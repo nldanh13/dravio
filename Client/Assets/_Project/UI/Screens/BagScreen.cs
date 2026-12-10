@@ -14,14 +14,18 @@ namespace Dravio.UI.Screens
     /// Túi đồ, mẫu K3 (S52, H06 §7, UX08 E4). Thanh trên: ‹ · "Túi đồ" · "Sắp xếp: {kiểu}" · ×. Trái: tab dọc 132 × 56
     /// (chấm "Mới"). Giữa: lưới ô 96 (×n góc dưới phải, chấm "Mới"; cuộn kỹ năng gom một ô nhóm). Phải: thẻ chi tiết
     /// 280 rộng (S52 ghi 560; khung 768 dp không đủ chỗ cho lưới) với nguồn kiếm "Đi tới" và nút theo loại.
-    /// Tăng tốc mở hộp Sử dụng W39. Chưa có ô tìm (cần bàn phím ảo). Deeplink: <c>bag?tab=…</c>.
+    /// Tăng tốc mở hộp Sử dụng W39. Nút "Tìm" (bag.search) mở ô tìm trên lưới: gõ tới đâu lọc tới đó theo tên,
+    /// không phân biệt dấu. Deeplink: <c>bag?tab=…</c>.
     /// </summary>
     public sealed class BagScreen : ViewBase
     {
-        const float Cell = 96, TabW = 132, DetailW = 280;
+        const float Cell = 96, TabW = 132, DetailW = 280, SearchH = 44;
 
         ScreenChrome _chrome;
-        UiButton _sort;
+        UiButton _sort, _searchToggle;
+        RectTransform _gridArea, _searchBar;
+        InputField _search;
+        string _query = "";
         RectTransform _tabs, _grid, _detail;
         string _tab, _group, _sortMode = "type", _selected;
         BagScreenVM _vm;
@@ -45,6 +49,9 @@ namespace Dravio.UI.Screens
             _tab = Link.Arg("tab") ?? "all";
             _chrome = ScreenChrome.Build((RectTransform)transform, "bag", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.bag.title");
+            _searchToggle = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.bag.search"), "bag.search");
+            Ui.FitWidth(_searchToggle, 72);
+            _searchToggle.Clicked += () => ShowSearch(!_searchBar.gameObject.activeSelf);
             _sort = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, "", "bag.sort");
             _sort.Clicked += () =>
             {
@@ -62,12 +69,13 @@ namespace Dravio.UI.Screens
             Ui.Column(_tabs, Tokens.Space1);
             UxId.Tag(_tabs.gameObject, "bag.tabs");
 
-            var gridArea = Ui.Node("GridArea", _chrome.Body);
+            var gridArea = _gridArea = Ui.Node("GridArea", _chrome.Body);
             gridArea.anchorMin = new Vector2(0, 0);
             gridArea.anchorMax = new Vector2(1, 1);
             gridArea.offsetMin = new Vector2(TabW + Tokens.Space3, 0);
             gridArea.offsetMax = new Vector2(-(DetailW + Tokens.Space3), 0);
             _grid = Ui.ScrollV(gridArea, Tokens.Space2, out _scroll);
+            BuildSearchBar();
 
             var detail = Ui.Panel(_chrome.Body, "Detail", Tokens.RadiusM);
             _detail = detail.rectTransform;
@@ -81,10 +89,58 @@ namespace Dravio.UI.Screens
 
         public override void Tick() { }
 
+        void BuildSearchBar()
+        {
+            _searchBar = Ui.Node("SearchBar", _chrome.Body);
+            _searchBar.anchorMin = new Vector2(0, 1);
+            _searchBar.anchorMax = new Vector2(1, 1);
+            _searchBar.pivot = new Vector2(0.5f, 1);
+            _searchBar.offsetMin = new Vector2(TabW + Tokens.Space3, -SearchH);
+            _searchBar.offsetMax = new Vector2(-(DetailW + Tokens.Space3), 0);
+
+            var bg = Ui.Image(_searchBar, "Input", Tokens.BgRaised, Tokens.RadiusM, raycast: true);
+            Ui.Stretch(bg.rectTransform, 0, SearchH + Tokens.Space1, 0, 0);
+            UxId.Tag(bg.gameObject, "bag.search.field");
+            var text = Ui.Text(bg.rectTransform, "Text", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleLeft);
+            Ui.Stretch(text.rectTransform, 12, 12, 4, 4);
+            text.supportRichText = false;
+            var hint = Ui.Text(bg.rectTransform, "Placeholder", Loc.Get("ui.bag.search.hint"), Tokens.TypeLabel, Tokens.TextDisabled, TextAnchor.MiddleLeft);
+            Ui.Stretch(hint.rectTransform, 12, 12, 4, 4);
+            _search = bg.gameObject.AddComponent<InputField>();
+            _search.textComponent = text;
+            _search.placeholder = hint;
+            _search.lineType = InputField.LineType.SingleLine;
+            _search.characterLimit = 32;
+            _search.onValueChanged.AddListener(v =>
+            {
+                _query = v ?? "";
+                Refresh();
+            });
+
+            var close = Ui.Button(_searchBar, ButtonKind.Flat, "×", "bag.search.close");
+            var crt = (RectTransform)close.transform;
+            crt.anchorMin = crt.anchorMax = new Vector2(1, 0.5f);
+            crt.pivot = new Vector2(1, 0.5f);
+            crt.anchoredPosition = Vector2.zero;
+            crt.sizeDelta = new Vector2(SearchH, SearchH);
+            close.Clicked += () => ShowSearch(false);
+            _searchBar.gameObject.SetActive(false);
+        }
+
+        /// <summary>Mở/đóng ô tìm; đóng thì xóa chữ để lưới về như cũ.</summary>
+        void ShowSearch(bool show)
+        {
+            _searchBar.gameObject.SetActive(show);
+            _searchToggle.SetSelected(show);
+            _gridArea.offsetMax = new Vector2(_gridArea.offsetMax.x, show ? -(SearchH + Tokens.Space2) : 0);
+            if (show) _search.ActivateInputField();
+            else if (_search.text.Length > 0) _search.text = "";
+        }
+
         public override void Refresh()
         {
             var previous = _vm;
-            _vm = BagPresenter.Screen(Ctx.State, _tab, _group, _sortMode, _selected, Ctx.Now, Loc.Current, Ctx.Rules);
+            _vm = BagPresenter.Screen(Ctx.State, _tab, _group, _sortMode, _selected, Ctx.Now, Loc.Current, Ctx.Rules, _query);
             _tab = _vm.Tab;
             _group = _vm.Group;
             _selected = _vm.Detail?.ItemId;
@@ -92,7 +148,8 @@ namespace Dravio.UI.Screens
             Ui.FitWidth(_sort, 140);
 
             RefreshTabs();
-            bool scopeChanged = previous == null || previous.Tab != _vm.Tab || previous.Group != _vm.Group;
+            bool scopeChanged = previous == null || previous.Tab != _vm.Tab || previous.Group != _vm.Group ||
+                previous.Searching != _vm.Searching;
             bool emptyChanged = previous == null || previous.EmptyText != _vm.EmptyText ||
                 previous.EmptyGo?.LabelText != _vm.EmptyGo?.LabelText || previous.EmptyGo?.Target != _vm.EmptyGo?.Target;
             if (scopeChanged || emptyChanged)
@@ -170,7 +227,11 @@ namespace Dravio.UI.Screens
                 UxId.Tag(empty.gameObject, "bag.empty");
                 var go = Ui.Button(_grid, ButtonKind.Secondary, _vm.EmptyGo.LabelText, _vm.EmptyGo.UxId);
                 Ui.Size(go, null, 48);
-                go.Clicked += () => Ctx.Root.Open(_vm.EmptyGo.Target);
+                go.Clicked += () =>
+                {
+                    if (_vm.EmptyGo.Target == null) _search.text = "";
+                    else Ctx.Root.Open(_vm.EmptyGo.Target);
+                };
                 return;
             }
             if (_vm.Group != null)
