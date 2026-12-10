@@ -135,6 +135,11 @@ namespace Dravio.UI.Theme
 
         /// <summary>Khung tham chiếu H01: 768 × 432 dp.</summary>
         public static readonly Vector2 ReferenceDp = new Vector2(768, 432);
+        /// <summary>
+        /// Khung canvas thực theo cỡ giao diện: 768 × 432 dp ở 100%, lớn hơn khi thu nhỏ (85% → ~904 × 508), nên mọi thứ
+        /// đo bằng dp trông nhỏ lại mà bố cục neo theo mép vẫn đúng. Dùng thay ReferenceDp khi đổi dp ↔ px.
+        /// </summary>
+        public static Vector2 CanvasDp => ReferenceDp / DisplaySettings.UiScale;
     }
 
     /// <summary>Cài đặt hiển thị cục bộ (L:). Đổi thì UiRoot dựng lại giao diện.</summary>
@@ -147,6 +152,15 @@ namespace Dravio.UI.Theme
         {
             get => _textScale;
             set => _textScale = Mathf.Clamp(value, 1f, 2f);
+        }
+
+        static float _uiScale = 0.85f;
+
+        /// <summary>Cỡ cả giao diện 0,75 … 1 (cài đặt Hiển thị).</summary>
+        public static float UiScale
+        {
+            get => _uiScale;
+            set => _uiScale = Mathf.Clamp(value, 0.75f, 1f);
         }
 
         public static bool HighContrast;

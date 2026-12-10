@@ -16,6 +16,8 @@ namespace Dravio.Domain.State
         public int Fps = 30;
         public bool BatterySaver;
         public int TextScalePct = 100;
+        /// <summary>Cỡ cả giao diện (nút, chữ, khoảng cách) 75 · 85 · 100%. Mặc định 85%: khung 768 × 432 dp ở 100% to so với màn.</summary>
+        public int UiScalePct = SettingsDefaults.UiScalePct;
         public bool HighContrast, ReduceMotion, Colorblind;
         public bool Vibration = true;
         public bool PushMaster = true;
@@ -28,5 +30,10 @@ namespace Dravio.Domain.State
         public int ReplaySpeed = 1;
 
         public SettingsValues Clone() => (SettingsValues)MemberwiseClone();
+    }
+
+    public static class SettingsDefaults
+    {
+        public const int UiScalePct = 85;
     }
 }

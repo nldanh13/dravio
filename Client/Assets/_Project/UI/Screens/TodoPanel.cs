@@ -100,7 +100,7 @@ namespace Dravio.UI.Screens
         void FitHeight(int rows)
         {
             float screenH = ((RectTransform)transform).rect.height;
-            if (screenH <= 0f) screenH = Tokens.ReferenceDp.y;
+            if (screenH <= 0f) screenH = Tokens.CanvasDp.y;
             float need = Tokens.TopBarHeight + Mathf.Max(1, rows) * (RowH + Tokens.Space1) + 16;
             float fraction = Mathf.Clamp(need / screenH, MinFraction, MaxFraction);
             _sheet.anchorMax = new Vector2(1, fraction);

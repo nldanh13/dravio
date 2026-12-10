@@ -63,6 +63,11 @@ namespace Dravio.Tests
             Assert.IsTrue(rows.Where(r => r.Key.StartsWith("push.")).All(r => !r.Enabled));
             Assert.AreEqual(125, SettingsPresenter.Apply(v, "text_scale", "125").TextScalePct);
             Assert.AreEqual(100, SettingsPresenter.Apply(v, "text_scale", "175").TextScalePct);
+            Assert.AreEqual(85, new SettingsValues().UiScalePct, "mặc định thu nhỏ còn 85%");
+            Assert.AreEqual(75, SettingsPresenter.Apply(v, "ui_scale", "75").UiScalePct);
+            Assert.AreEqual(85, SettingsPresenter.Apply(v, "ui_scale", "60").UiScalePct, "giá trị lạ về mặc định");
+            var ui = Screen(v, "display").Rows.Single(r => r.Key == "ui_scale");
+            Assert.AreEqual(new[] { "75%", "85%", "100%" }, ui.Options.Select(o => o.LabelText).ToArray());
             var legal = Screen(v, "legal").Rows;
             Assert.IsTrue(legal.All(r => !r.Enabled && r.DisabledReasonText != null), "chưa có trang thì khóa có lý do");
         }
