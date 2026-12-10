@@ -37,13 +37,13 @@ namespace Dravio.Core.Skin
         /// <summary>Cảnh đảo 3D: biển, cát, cỏ, ánh sáng, vòng chọn, ô đặt hợp lệ/không, bụi trứng.</summary>
         public static readonly string[] World = { "sea", "shallow", "sand", "ground", "lawn", "sun", "ambient", "sky", "place_ok", "place_bad", "glow", "leaves", "egg", "select", "pole" };
         public static readonly string[] Rarities = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Primordial" };
-        public static readonly string[] HudIcons = { "todo", "dragons", "pve", "build", "quest", "mail", "bag", "settings", "codex", "leader" };
+        public static readonly string[] HudIcons = { "todo", "dragons", "pve", "build", "quest", "mail", "bag", "settings", "codex", "leader", "world" };
         public static readonly string[] ButtonKinds = { "primary", "secondary", "flat", "icon", "round", "danger" };
         public static readonly string[] Screens =
         {
             "dragon_list", "dragon_profile", "build_catalog", "quest", "mail", "bag", "settings", "pve", "pve_prep", "hatch", "breed",
             "skills", "gear", "genetics_view", "craft", "story", "leader_profile", "account_view", "leader_create", "battle_replay",
-            "codex", "progress",
+            "codex", "progress", "world_map",
         };
         public static readonly string[] SystemScreens = { "force_update", "maintenance", "session_replaced", "offline_full", "takeover_required" };
 

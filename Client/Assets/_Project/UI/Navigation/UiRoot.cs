@@ -50,6 +50,7 @@ namespace Dravio.UI.Navigation
             { "battle_replay", typeof(BattleReplayScreen) },
             { "codex", typeof(CodexScreen) },
             { "progress", typeof(ProgressScreen) },
+            { "world_map", typeof(WorldMapScreen) }, // bản xem trước P2, nút chỉ hiện ở bản dev
         };
 
         static readonly Dictionary<string, Type> Panels = new Dictionary<string, Type>

@@ -305,6 +305,11 @@ namespace Dravio.UI.Screens
             var above = Ui.Node("MainAbove", root);
             Ui.Place(above, Ui.BottomRight, new Vector2(-Tokens.HudMargin - 64 - 16, Tokens.HudMargin + 80 + Tokens.Space2), new Vector2(64, 80));
             AddHudButton(above, ButtonKind.Round, "island.main.build", null, new Vector2(64, 80));
+
+            // Quần đảo (bản xem trước, chỉ bản dev): góc phải trên Việc cần làm, như nút "ra thế giới" quen thuộc.
+            var corner = Ui.Node("MainCorner", root);
+            Ui.Place(corner, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin + 80 + Tokens.Space2), new Vector2(64, 80));
+            AddHudButton(corner, ButtonKind.Round, "island.main.world", null, new Vector2(64, 80));
         }
 
         IslandHudVM _vm;

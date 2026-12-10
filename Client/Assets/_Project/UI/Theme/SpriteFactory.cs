@@ -44,6 +44,7 @@ namespace Dravio.UI.Theme
                 case "pve": paths = new[] { new float[] {4,3,9,5,20,16,17,19,6,8,4,3}, new float[] {3,17,7,21}, new float[] {5,19,3,21}, new float[] {20,3,15,5,12,8}, new float[] {11,15,7,19}, new float[] {17,21,21,17}, new float[] {19,19,21,21} }; break;
                 case "dragons": paths = new[] { new float[] {4,20,6,15,4,11,9,13,7,4,13,8,17,6,16,10,21,12,21,16,15,17,13,20,4,20}, new float[] {13,12,14,12}, new float[] {17,15,21,15} }; break;
                 case "todo": paths = new[] { new float[] {7,4,17,4,20,7,20,21,4,21,4,7,7,4}, new float[] {8,3,16,3,16,7,8,7,8,3}, new float[] {7,13,10,16,16,10} }; break;
+                case "world": paths = new[] { new float[] {21,12,20.3f,15.4f,18.4f,18.4f,15.4f,20.3f,12,21,8.6f,20.3f,5.6f,18.4f,3.7f,15.4f,3,12,3.7f,8.6f,5.6f,5.6f,8.6f,3.7f,12,3,15.4f,3.7f,18.4f,5.6f,20.3f,8.6f,21,12}, new float[] {16,12,15.7f,15.4f,14.8f,18.4f,13.5f,20.3f,12,21,10.5f,20.3f,9.2f,18.4f,8.3f,15.4f,8,12,8.3f,8.6f,9.2f,5.6f,10.5f,3.7f,12,3,13.5f,3.7f,14.8f,5.6f,15.7f,8.6f,16,12}, new float[] {3,12,21,12}, new float[] {4.5f,7.5f,19.5f,7.5f}, new float[] {4.5f,16.5f,19.5f,16.5f} }; break;
                 default: return null;
             }
             const int size = 96;

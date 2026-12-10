@@ -505,6 +505,44 @@ namespace Dravio.Domain.ViewModels
         public bool OpensUseDialog;
     }
 
+    /// <summary>Bản xem trước Quần đảo (S72, chỉ bản dev).</summary>
+    public sealed class WorldMapVM
+    {
+        public string TitleText;
+        public string NoteText;
+        /// <summary>Khung lưới đang vẽ (ô), gốc là ô trên-trái của khung.</summary>
+        public int Columns, Rows, OriginX, OriginY;
+        public readonly List<WorldNodeVM> Nodes = new List<WorldNodeVM>();
+        public readonly List<WorldRouteVM> Routes = new List<WorldRouteVM>();
+        public WorldPoiDetailVM Detail;
+    }
+
+    public sealed class WorldNodeVM
+    {
+        public string Id, UxId, NameText;
+        /// <summary>Tọa độ ô trong khung (đã trừ gốc).</summary>
+        public int X, Y;
+        /// <summary>"res.food"… cho điểm tài nguyên, còn lại là loại điểm (home_anchor, npc…).</summary>
+        public string Kind;
+        public string Glyph;
+        public bool Home, Locked, Selected;
+        public string LockText;
+    }
+
+    public sealed class WorldRouteVM
+    {
+        public string Id;
+        public int FromX, FromY, ToX, ToY;
+        public bool Sea;
+    }
+
+    public sealed class WorldPoiDetailVM
+    {
+        public string Id, NameText, KindText;
+        public readonly List<string> Lines = new List<string>();
+        public ActionVM Send;
+    }
+
     public sealed class BagScreenVM
     {
         public string Tab;

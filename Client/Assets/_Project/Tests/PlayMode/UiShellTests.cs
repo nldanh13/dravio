@@ -524,6 +524,33 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator World_button_opens_archipelago_preview_in_dev()
+        {
+            bool before = Dravio.Domain.State.WorldCatalog.PreviewEnabled;
+            Dravio.Domain.State.WorldCatalog.PreviewEnabled = true;
+            try
+            {
+                _root.RebuildAll();
+                yield return null;
+                var world = UxId.Find(_root.transform, "island.main.world");
+                Assert.IsTrue(world.gameObject.activeInHierarchy, "bản dev: có nút Quần đảo");
+                Assert.IsNotNull(world.GetComponent<UiButton>().IconArt.sprite);
+                world.GetComponent<UiButton>().SimulateClick();
+                yield return null;
+                Assert.IsNotNull(UxId.Find(_root.transform, "world.map"));
+                Assert.AreEqual("Bến Khởi Hành", UxId.Find(_root.transform, "world.detail.name").GetComponent<UnityEngine.UI.Text>().text);
+                UxId.Find(_root.transform, "world.poi.POI_001").GetComponent<UiButton>().SimulateClick();
+                yield return null;
+                Assert.AreEqual("Bãi quả Lộc", UxId.Find(_root.transform, "world.detail.name").GetComponent<UnityEngine.UI.Text>().text);
+                Assert.IsFalse(UxId.Find(_root.transform, "world.send").GetComponent<UiButton>().Interactable, "chưa gửi đoàn");
+            }
+            finally
+            {
+                Dravio.Domain.State.WorldCatalog.PreviewEnabled = before;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Island_labels_hide_under_hud_and_screens_hide_island()
         {
             yield return null;
