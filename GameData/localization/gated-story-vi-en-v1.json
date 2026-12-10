@@ -3,8 +3,8 @@
   "status": "draft_native_lqa_required",
   "scope": "gated_design only; never compose into implementation pack until story promoted",
   "source_blob_shas": {
-    "story_chapters": "a3fe9c97b2a8b67f6210b5084dfc106da02b7d1c",
-    "story_quests": "9b711033d56fa4b35afb0a7ee1366339efe1c577"
+    "story_chapters": "b88e867b53f2d9b2d24a883483882965bf591f58",
+    "story_quests": "8eab790a445bc880306c96d7b2788a3e4db901cb"
   },
   "keys": {
     "story_chapters": {

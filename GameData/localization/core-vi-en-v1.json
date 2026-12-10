@@ -3,10 +3,10 @@
   "status": "draft_native_lqa_required",
   "scope": "four_core_catalogs_only",
   "source_blob_shas": {
-    "dragons": "443a24465e53d2d612a407de917da53938d76d0c",
-    "skills": "271c5e0db3900822d1a1e7869cd34d02d1320452",
-    "quests": "58eec9a563ea83cae33e9d49e9d33802f36bbda5",
-    "items": "1b1e1bf4da3fe17b18b953ac46d1c9a23a356c63"
+    "dragons": "a290dd07ab8d77f78fe4544bce27e385b0a3c522",
+    "skills": "413a6a686d5a8b59e34a2b1ca78d44fea3e2c5cf",
+    "quests": "0213e49583fdd464faece3b60320e928acd1bd23",
+    "items": "c53a518b80aa7c8dbf58e700e03d5797947866c5"
   },
   "keys": {
     "dragons": {
