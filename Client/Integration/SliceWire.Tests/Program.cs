@@ -79,6 +79,32 @@ bad=JsonNode.Parse(delta)!;bad["revision"]=2;
 Reject(()=>ReadCheckpoint.Accept(codec,"a","session.delta",Raw(bad.ToJsonString()),1,1,checkpoint));
 bad=JsonNode.Parse(delta)!;bad["changes"]![0]!["eggs_removed"]=new JsonArray("nonexistent");
 Reject(()=>ReadCheckpoint.Accept(codec,"a","session.delta",Raw(bad.ToJsonString()),1,1,checkpoint));
+// A reconnect must not roll back committed progress.
+var rollback=JsonNode.Parse(ready)!;
+rollback["revision"]=2;rollback["snapshot"]!["revision"]=2;rollback["snapshot"]!["as_of"]=server;
+Reject(()=>ReadCheckpoint.Accept(codec,"a",boot,Raw(rollback.ToJsonString()),1,1,next));
+rollback["revision"]=1;rollback["snapshot"]!["revision"]=1;
+Reject(()=>ReadCheckpoint.Accept(codec,"a",boot,Raw(rollback.ToJsonString()),1,1,next));
+var sameRevision=JsonNode.Parse(ready)!;
+sameRevision["snapshot"]!["tutorial_completed"]=new JsonArray("TUT_001");
+Reject(()=>ReadCheckpoint.Accept(codec,"a",boot,Raw(sameRevision.ToJsonString()),1,1,checkpoint));
+var reconnect=Bytes(new{status="ready",server_time=server,session_epoch=1,config_version=1,revision=1,snapshot=next.Snapshot});
+Check(ReadCheckpoint.Accept(codec,"a",boot,reconnect,1,1,next).Revision==1,"valid reconnect");
+var advancing=JsonNode.Parse(reconnect)!;
+advancing["revision"]=2;advancing["snapshot"]!["revision"]=2;
+advancing["snapshot"]!["tutorial_completed"]=new JsonArray("TUT_001","TUT_002");
+Check(ReadCheckpoint.Accept(codec,"a",boot,Raw(advancing.ToJsonString()),1,1,next).Revision==2,"forward reconnect");
+var second=JsonNode.Parse(Bytes(change))!;
+second["revision"]=2;second["tutorial_completed"]=new JsonArray();
+var restored=JsonNode.Parse(Bytes(change))!;restored["revision"]=3;
+var regressing=Bytes(new{status="delta",server_time=server,session_epoch=1,config_version=1,revision=3,from_revision=0,
+    changes=new[]{JsonNode.Parse(Bytes(change))!,second,restored}});
+Reject(()=>ReadCheckpoint.Accept(codec,"a","session.delta",regressing,1,1,checkpoint));
+var emptyStale=Bytes(new{status="delta",server_time=at,session_epoch=1,config_version=1,revision=1,from_revision=1,changes=empty});
+Reject(()=>ReadCheckpoint.Accept(codec,"a","session.delta",emptyStale,1,1,next));
+var emptyFresh=Bytes(new{status="delta",server_time=server,session_epoch=1,config_version=1,revision=1,from_revision=1,changes=empty});
+Check(ReadCheckpoint.Accept(codec,"a","session.delta",emptyFresh,1,1,next).Revision==1,"fresh empty delta");
+Check(checkpoint.Revision==0&&next.Snapshot.GetProperty("tutorial_completed").GetArrayLength()==1,"rejected reads are atomic");
 // Transport smoke via a real ephemeral loopback listener, not Supabase.
 var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();
 var port=((IPEndPoint)listener.LocalEndpoint).Port;
