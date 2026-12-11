@@ -307,6 +307,37 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Context_panel_hides_lower_hud_and_restores_it_after_close()
+        {
+            Assert.IsTrue(Exists("island.builder.slot[1]"));
+            Assert.IsTrue(Exists("island.main.build"));
+            _root.Open("dragon_panel?id=DRG_A2");
+            yield return null;
+            Assert.AreEqual("dragon_panel", _root.OpenPanelId);
+            Assert.IsTrue(Exists("island.hud.res.food"));
+            Assert.IsTrue(Exists("island.hud.avatar"));
+            Assert.IsTrue(Exists("dpanel.feed"));
+            foreach (var id in new[] { "island.builder.slot[1]", "island.builder.slot[2]", "island.builder.slot[3]",
+                "island.main.build", "island.main.dragons", "island.main.todo", "island.main.pve" })
+                Assert.IsFalse(Exists(id), id);
+            _ctx.State.NotifyChanged();
+            yield return null;
+            Assert.IsFalse(Exists("island.main.build"), "refresh must not restore covered actions");
+            _root.ClosePanel();
+            Assert.IsTrue(Exists("island.builder.slot[1]"));
+            Assert.IsTrue(Exists("island.main.build"));
+            _root.Open("building?id=B_FARM");
+            yield return null;
+            Assert.IsFalse(Exists("island.main.todo"));
+            Assert.IsTrue(Exists("island.hud.res.food"));
+            _root.Back();
+            Assert.IsTrue(Exists("island.main.todo"));
+            _root.Open("todo");
+            yield return null;
+            Assert.IsTrue(Exists("island.main.build"), "todo retains existing HUD behavior");
+        }
+
+        [UnityTest]
         public IEnumerator Todo_panel_closes_when_full_screen_opens()
         {
             _root.Open("todo");
