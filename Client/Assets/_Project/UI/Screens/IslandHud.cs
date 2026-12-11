@@ -60,6 +60,8 @@ namespace Dravio.UI.Screens
         }
 
         RectTransform _avatar, _buildersCol, _journey, _journeyChip;
+        RectTransform _mainRow, _mainAbove, _mainCorner;
+        bool _detailFocus;
         Text _journeyStep, _journeyReward, _journeyChipText;
         UiButton _journeyGo;
         bool _journeyCollapsed;
@@ -127,6 +129,9 @@ namespace Dravio.UI.Screens
             _journeyReward.text = _journeyVm.RewardText;
             _journeyChipText.text = _journeyVm.ChipText;
             _journeyGo.gameObject.SetActive(_journeyVm.Go != null);
+            // Without a destination action the reward uses the whole bottom row.
+            Ui.Place(_journeyReward.rectTransform, Ui.BottomLeft, new Vector2(12, 8),
+                new Vector2(_journeyVm.Go == null ? JourneyW - 24 : JourneyW - 12 - JourneyGoW - 16, 40));
             if (_journeyVm.Go != null) _journeyGo.SetLabel(_journeyVm.Go.LabelText);
         }
 
@@ -296,6 +301,7 @@ namespace Dravio.UI.Screens
         {
             // DP: hàng [PvE · Rồng · Việc cần làm] sát góc; nút Xây nằm trên nút Rồng (UX08 B1).
             var row = Ui.Node("Main", root);
+            _mainRow = row;
             Ui.Place(row, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin), new Vector2(3 * 64 + 2 * 16, 80));
             Ui.Row(row, 16, TextAnchor.LowerRight).childForceExpandHeight = false;
             AddHudButton(row, ButtonKind.Round, "island.main.pve", null, new Vector2(64, 80));
@@ -303,11 +309,13 @@ namespace Dravio.UI.Screens
             AddHudButton(row, ButtonKind.Round, "island.main.todo", null, new Vector2(64, 80));
 
             var above = Ui.Node("MainAbove", root);
+            _mainAbove = above;
             Ui.Place(above, Ui.BottomRight, new Vector2(-Tokens.HudMargin - 64 - 16, Tokens.HudMargin + 80 + Tokens.Space2), new Vector2(64, 80));
             AddHudButton(above, ButtonKind.Round, "island.main.build", null, new Vector2(64, 80));
 
             // Quần đảo (bản xem trước, chỉ bản dev): góc phải trên Việc cần làm, như nút "ra thế giới" quen thuộc.
             var corner = Ui.Node("MainCorner", root);
+            _mainCorner = corner;
             Ui.Place(corner, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin + 80 + Tokens.Space2), new Vector2(64, 80));
             AddHudButton(corner, ButtonKind.Round, "island.main.world", null, new Vector2(64, 80));
         }
@@ -374,8 +382,25 @@ namespace Dravio.UI.Screens
                 set.LinkReminderDay, set.LinkReminderSnoozeUntil));
             // UX01 §5: bước tân thủ chỉ có HUD vàng, thức ăn.
             _avatar.gameObject.SetActive(!_vm.TutorialMode);
-            _buildersCol.gameObject.SetActive(!_vm.TutorialMode);
+            ApplyDetailFocus();
             RefreshJourney(_reminder.gameObject.activeSelf);
+        }
+
+        // A bottom context sheet already owns the action area. Keep the avatar,
+        // resources, journey and upper shortcuts visible; remove competing
+        // bottom controls from drawing AND raycasts, including during refresh.
+        public void SetDetailFocus(bool focused)
+        {
+            _detailFocus = focused;
+            ApplyDetailFocus();
+        }
+
+        void ApplyDetailFocus()
+        {
+            _buildersCol.gameObject.SetActive(!_detailFocus && _vm != null && !_vm.TutorialMode);
+            _mainRow.gameObject.SetActive(!_detailFocus);
+            _mainAbove.gameObject.SetActive(!_detailFocus);
+            _mainCorner.gameObject.SetActive(!_detailFocus);
         }
 
         void BindBalance(ResourceChipVM chip, Text label, bool wasVisible)

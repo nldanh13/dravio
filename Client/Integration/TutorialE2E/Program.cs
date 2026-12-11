@@ -79,14 +79,13 @@ static async Task Run(string[] arguments)
     var epoch=Number(first,"session_epoch");Check(epoch==1,"initial epoch");
     gate.InstallVerifiedBinding(uid,epoch,1);
     Check(gate.AcceptRead(gate.BeginRead("csharp-local-test"),Raw(first))&&gate.CanStart,"initial ready");
+    var transport=new LocalTutorialTransport(gate,http,login,epoch,"csharp-local-test");
     var state=gate.Checkpoint!;
     var initial=editor?Food(state):Number(input,"initial_food");Check(Food(state)==initial&&Steps(state)==0&&state.Revision==0,"fresh initial state");
     int retries=0;
     async Task Refresh()
     {
-        var read=gate.BeginRead("csharp-local-test");
-        var result=await http.Send(read.Endpoint,read.CopyRequest(),token);
-        Check(gate.AcceptRead(read,Raw(result)),"read rejected");
+        Check((await transport.Refresh()).Status==LocalTutorialTransport.Outcome.Ready,"read rejected");
         state=gate.Checkpoint!;
     }
     DispatchTicket Start(string endpoint,object payload)
@@ -99,12 +98,16 @@ static async Task Run(string[] arguments)
     }
     async Task<JsonElement> Step(string endpoint,object payload,int expectedStep)
     {
-        var ticket=Start(endpoint,payload);
-        var receipt=await http.SendMutation(ticket,token);
+        var submitted=await transport.Submit(endpoint,Bytes(payload));
+        Check(submitted.Status==LocalTutorialTransport.Outcome.Terminal&&submitted.Receipt.HasValue,"terminal "+endpoint);
+        var receipt=submitted.Receipt!.Value;
         Check(Text(receipt,"status")=="committed","commit "+endpoint);
-        var replay=await http.SendMutation(ticket,token);
+        var pending=store.Load(uid);
+        Check(pending!=null&&blobs.Count==1&&gate.HasPending&&!gate.CanStart,"pending before reconciliation");
+        // Deliberate duplicate in the harness only; driver never auto-retries.
+        var replay=await http.Send(endpoint,Bytes(new{request_id=pending.RequestId,session_epoch=epoch,
+            config_version=pending.ConfigVersion,expected_revision=pending.ExpectedRevision,payload=SliceCodec.Raw(pending.CopyPayload())}),token);
         Check(receipt.GetRawText()==replay.GetRawText(),"exact receipt "+endpoint);retries++;
-        Check(gate.AcceptTerminal(ticket,Raw(receipt)),"terminal");
         await Refresh();
         Check(Steps(state)==expectedStep&&gate.CanStart&&!gate.HasPending&&blobs.Count==0,"reconcile "+endpoint);
         return receipt.GetProperty("result");
@@ -170,6 +173,7 @@ static async Task Run(string[] arguments)
     store=new EncryptedPendingStore(key,blobs,codec);
     gate=new TutorialClientSession(codec,store,state);
     gate.InstallVerifiedBinding(uid,epoch,1);
+    transport=new LocalTutorialTransport(gate,http,secondLogin,epoch,"csharp-local-test");
     Check(gate.HasPending&&!gate.CanStart,"restart retained pending");
     var resumeRead=gate.BeginRead("csharp-local-test");
     var resume=await http.Send(resumeRead.Endpoint,resumeRead.CopyRequest(),token);
@@ -197,7 +201,7 @@ static async Task Run(string[] arguments)
     Check(hatchingView.ActiveDragons.Count==0&&hatchingView.Jobs.Count==1,"old view unchanged");
     Check(retries==11&&Food(state)==initial+150&&Steps(state)==11,"final");
     Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",csharp_tutorial=new{steps=11,exact_retries=retries,epoch,
-        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,typed_read_view_verified=true,client_coordinator_verified=true,feed_transport_process_recovered=!editor,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
+        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,typed_read_view_verified=true,client_coordinator_verified=true,local_transport_driver_verified=true,feed_transport_process_recovered=!editor,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
         limits="Disposable backend + .NET 8; CI terminates a feed transport child; parent retains key/ciphertext/auth and prior read; not whole-app restart, durable storage or Unity"}));
 }
 // Ephemeral fixture only. Never use as a platform keystore.
