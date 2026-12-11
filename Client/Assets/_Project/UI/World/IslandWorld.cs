@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Dravio.Core.Procedural;
+using Dravio.Core.Skin;
 using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Theme;
@@ -15,6 +16,9 @@ namespace Dravio.UI.World
     public sealed class IslandWorld : MonoBehaviour
     {
         public IslandCamera Camera { get; private set; }
+
+        /// <summary>Mẫu thủ lĩnh ("m"/"f") để chọn model thật <c>model.hum.leader.*</c> khi skin có.</summary>
+        public string LeaderModel = "m";
 
         readonly Dictionary<string, WorldBuilding> _buildings = new Dictionary<string, WorldBuilding>();
         readonly Dictionary<string, WorldDragon> _dragons = new Dictionary<string, WorldDragon>();
@@ -128,8 +132,18 @@ namespace Dravio.UI.World
 
         // ── Công trình ───────────────────────────────────────────────────────────
 
+        string _buildingSkin, _dragonSkin, _builtLeader;
+
         public void Sync(List<SceneBuildingVM> vms, string selectedId)
         {
+            // Đổi skin (thanh Dev) hoặc mẫu thủ lĩnh thì dựng lại để dùng model mới.
+            if (_buildingSkin != Skin.Id || _builtLeader != LeaderModel)
+            {
+                foreach (var b in _buildings.Values) Destroy(b.gameObject);
+                _buildings.Clear();
+                _buildingSkin = Skin.Id;
+                _builtLeader = LeaderModel;
+            }
             var seen = new HashSet<string>();
             foreach (var vm in vms)
             {
@@ -140,7 +154,7 @@ namespace Dravio.UI.World
                     if (!known) look = ("#CCCCCC", "#888888", 1.5f);
                     string key = known ? vm.TypeId : "other";
                     wb = WorldBuilding.Create(_buildingRoot, vm, WorldKit.Pal("wall." + key, look.Item1),
-                        Tokens.Pal("building." + key, look.Item2));
+                        Tokens.Pal("building." + key, look.Item2), LeaderModel);
                     _buildings[vm.BuildingId] = wb;
                 }
                 wb.Bind(vm, vm.BuildingId == selectedId);
@@ -172,6 +186,12 @@ namespace Dravio.UI.World
 
         public void SyncDragons(List<SceneDragonVM> vms, string selectedId)
         {
+            if (_dragonSkin != Skin.Id)
+            {
+                foreach (var d in _dragons.Values) Destroy(d.gameObject);
+                _dragons.Clear();
+                _dragonSkin = Skin.Id;
+            }
             var seen = new HashSet<string>();
             foreach (var vm in vms)
             {
@@ -329,7 +349,8 @@ namespace Dravio.UI.World
     }
 
     /// <summary>
-    /// Một công trình: mô hình low-poly theo loại và cấp (<see cref="BuildingShapes"/>), mặt chính quay về phía camera,
+    /// Một công trình: model thật của skin (<c>model.building.&lt;loại&gt;</c>) nếu đã duyệt, không thì mô hình low-poly theo loại
+    /// và cấp (<see cref="BuildingShapes"/>); mặt chính quay về phía camera,
     /// bóng đĩa, giàn giáo và thợ xây khi đang nâng, thủ lĩnh đứng trước Nhà chính, tấm chọn vàng.
     /// </summary>
     public sealed class WorldBuilding : MonoBehaviour
@@ -341,7 +362,9 @@ namespace Dravio.UI.World
         string _type;
         int _footprint;
         float _top = 1.5f;
-        MeshRenderer _model;
+        Transform _model;
+        MeshRenderer _procModel;
+        ModelView _builderModel;
         BoxCollider _hit;
         GameObject _scaffold;
         Transform _builder;
@@ -355,7 +378,7 @@ namespace Dravio.UI.World
         static readonly Quaternion Facing = Quaternion.Euler(0, 180f, 0);
         static readonly Quaternion FaceCamera = Quaternion.Euler(0, IslandCamera.Yaw + 180f, 0);
 
-        public static WorldBuilding Create(Transform parent, SceneBuildingVM vm, Color wall, Color roof)
+        public static WorldBuilding Create(Transform parent, SceneBuildingVM vm, Color wall, Color roof, string leaderModel = "m")
         {
             var go = new GameObject("Bld_" + vm.BuildingId);
             go.transform.SetParent(parent, false);
@@ -388,29 +411,55 @@ namespace Dravio.UI.World
                 Object.Destroy(p.GetComponent<Collider>());
             }
             // Thợ xây đứng ở góc gần camera, nhìn ra ngoài.
-            wb._builder = MeshKit.Spawn("Builder", wb._scaffold.transform, "hum:builder", CharacterShapes.Builder, k => MeshKit.Human(k, true)).transform;
+            wb._builderModel = Person(wb._scaffold.transform, "Builder", Skin.Model("model.hum.builder"), "hum:builder", CharacterShapes.Builder, true, "hammer", out wb._builder);
             wb._builder.localPosition = new Vector3(-e + 0.35f, 0, -e - 0.05f);
             wb._builder.localRotation = FaceCamera;
 
             if (vm.TypeId == "BLD_001")
             {
-                var leader = MeshKit.Spawn("Leader", go.transform, "hum:leader", CharacterShapes.Leader, k => MeshKit.Human(k, false)).transform;
+                Person(go.transform, "Leader", Skin.Model("model.hum.leader." + (leaderModel == "f" ? "f" : "m")), "hum:leader", CharacterShapes.Leader, false, "idle", out var leader);
                 leader.localPosition = new Vector3(e * 0.55f, 0, -e + 0.05f);
                 leader.localRotation = FaceCamera;
             }
             return wb;
         }
 
+        /// <summary>Người (thợ xây, thủ lĩnh): model skin đã duyệt và phát clip, không thì người chibi dựng bằng code.</summary>
+        static ModelView Person(Transform parent, string name, SkinModel model, string cacheKey, System.Func<ProcMesh> build, bool builder, string clip, out Transform t)
+        {
+            ModelView view = null;
+            if (model != null)
+            {
+                view = ModelView.Spawn(model, parent, name, ModelFit.Height, SkinCatalog.Get(model.Slot).SizeM);
+                view.Play(clip);
+                t = view.transform;
+            }
+            else t = MeshKit.Spawn(name, parent, cacheKey, build, k => MeshKit.Human(k, builder)).transform;
+            return view;
+        }
+
         void Rebuild(int level)
         {
             _level = level;
             if (_model != null) Destroy(_model.gameObject);
+            _procModel = null;
             int lv = Mathf.Clamp(level, 1, 12);
             string type = _type;
             int fp = _footprint;
-            _model = MeshKit.Spawn("Model", transform, "bld:" + type + ":" + fp + ":" + lv, () => BuildingShapes.Build(type, fp, lv), Tint);
-            _model.transform.localRotation = Facing;
-            _top = _model.GetComponent<MeshFilter>().sharedMesh.bounds.max.y;
+            var skin = Skin.Model("model.building." + type);
+            if (skin != null)
+            {
+                var view = ModelView.Spawn(skin, transform, "Model", ModelFit.Footprint, fp - 0.5f);
+                _model = view.transform;
+                _top = view.Height;
+            }
+            else
+            {
+                _procModel = MeshKit.Spawn("Model", transform, "bld:" + type + ":" + fp + ":" + lv, () => BuildingShapes.Build(type, fp, lv), Tint);
+                _model = _procModel.transform;
+                _top = _procModel.GetComponent<MeshFilter>().sharedMesh.bounds.max.y;
+            }
+            _model.localRotation = Facing;
             float inner = _footprint - 0.5f;
             _hit.size = new Vector3(inner, _top, inner);
             _hit.center = new Vector3(0, _top / 2f, 0);
@@ -434,14 +483,14 @@ namespace Dravio.UI.World
             bool repaint = selected != _selected;
             _selected = selected;
             if (level != _level || _model == null) Rebuild(level);
-            else if (repaint) MeshKit.Paint(_model, Tint);
+            else if (repaint && _procModel != null) MeshKit.Paint(_procModel, Tint);
             _scaffold.SetActive(vm.Busy);
             _select.SetActive(selected);
         }
 
         void Update()
         {
-            if (!_scaffold.activeSelf) return;
+            if (!_scaffold.activeSelf || _builderModel != null) return;
             // Thợ xây nhún theo nhịp búa; giảm chuyển động thì đứng yên.
             float y = DisplaySettings.ReducedMotion ? 0 : Mathf.Abs(Mathf.Sin(Time.time * 5f + _phase)) * 0.08f;
             _builder.localPosition = new Vector3(_builder.localPosition.x, y, _builder.localPosition.z);
@@ -452,18 +501,20 @@ namespace Dravio.UI.World
 namespace Dravio.UI.World
 {
     /// <summary>
-    /// Rồng low-poly theo họ (<see cref="DragonShapes"/>, dáng AN01) và tuổi, màu theo nguyên tố chính; bóng đĩa, vòng chọn.
+    /// Rồng: model thật của skin (<c>model.dragon.&lt;họ&gt;</c>, phát clip idle/work) nếu đã duyệt, không thì rồng low-poly
+    /// theo họ (<see cref="DragonShapes"/>, dáng AN01) và tuổi, màu theo nguyên tố chính; bóng đĩa, vòng chọn.
     /// Nghỉ thì nhún chậm, vỗ cánh nhẹ và vẫy đuôi; đang làm việc thì nhanh hơn; giảm chuyển động thì đứng yên.
     /// </summary>
     public sealed class WorldDragon : MonoBehaviour
     {
         public Vector3 Home { get; private set; }
-        public Vector3 Middle => transform.position + Vector3.up * (_shape.Middle.Y * _scale);
-        public Vector3 Top => Home + Vector3.up * (_shape.HeadTop.Y * _scale + 0.35f);
+        public Vector3 Middle => transform.position + Vector3.up * (_middleY * _scale);
+        public Vector3 Top => Home + Vector3.up * (_headY * _scale + 0.35f);
 
         static readonly Dictionary<string, DragonModel> Shapes = new Dictionary<string, DragonModel>();
 
-        DragonModel _shape;
+        float _middleY, _headY;
+        ModelView _view;
         Transform _model, _wingL, _wingR, _tail;
         MeshRenderer[] _renderers;
         GameObject _select;
@@ -483,9 +534,6 @@ namespace Dravio.UI.World
             wd._main = Tokens.Element(vm.ElementId);
 
             string fam = vm.FamilyId ?? "FAM_001";
-            string key = "drg:" + fam + ":" + age;
-            if (!Shapes.TryGetValue(key, out var shape)) Shapes[key] = shape = DragonShapes.Build(fam, age);
-            wd._shape = shape;
 
             float s = wd._scale;
             WorldKit.Flat("Shadow", go.transform, new Vector3(0.2f, 0.02f, -0.2f), 1.4f * s, new Color(0, 0, 0, 0.35f), WorldKit.SoftDisc());
@@ -494,12 +542,28 @@ namespace Dravio.UI.World
             wd._model = new GameObject("Model").transform;
             wd._model.SetParent(go.transform, false);
             wd._model.localScale = Vector3.one * s;
-            var rs = new List<MeshRenderer> { MeshKit.Spawn("Body", wd._model, key + ":body", () => shape.Body, wd.Tint) };
-            wd._tail = wd.Part("Tail", key + ":tail", shape.Tail, shape.TailPivot, rs);
-            if (shape.WingL != null)
+            var rs = new List<MeshRenderer>();
+            var skin = Skin.Model("model.dragon." + fam);
+            if (skin != null)
             {
-                wd._wingL = wd.Part("WingL", key + ":wingL", shape.WingL, shape.WingLPivot, rs);
-                wd._wingR = wd.Part("WingR", key + ":wingR", shape.WingR, shape.WingRPivot, rs);
+                // Model thật: một mesh skin theo rig của họ; tuổi chỉ thu nhỏ đều (đầu to hơn là BlendShape trong model).
+                wd._view = ModelView.Spawn(skin, wd._model, "Body", ModelFit.Length, SkinCatalog.Get(skin.Slot).SizeM);
+                wd._headY = wd._view.Height;
+                wd._middleY = wd._view.Height * 0.5f;
+            }
+            else
+            {
+                string key = "drg:" + fam + ":" + age;
+                if (!Shapes.TryGetValue(key, out var shape)) Shapes[key] = shape = DragonShapes.Build(fam, age);
+                wd._headY = shape.HeadTop.Y;
+                wd._middleY = shape.Middle.Y;
+                rs.Add(MeshKit.Spawn("Body", wd._model, key + ":body", () => shape.Body, wd.Tint));
+                wd._tail = wd.Part("Tail", key + ":tail", shape.Tail, shape.TailPivot, rs);
+                if (shape.WingL != null)
+                {
+                    wd._wingL = wd.Part("WingL", key + ":wingL", shape.WingL, shape.WingLPivot, rs);
+                    wd._wingR = wd.Part("WingR", key + ":wingR", shape.WingR, shape.WingRPivot, rs);
+                }
             }
             wd._renderers = rs.ToArray();
             return wd;
@@ -523,6 +587,7 @@ namespace Dravio.UI.World
         {
             Home = new Vector3(vm.X, 0, vm.Z);
             _working = vm.Working;
+            if (_view != null && !_view.Play(vm.Working ? "work" : "idle")) _view.Play("idle");
             if (selected != _selected)
             {
                 _selected = selected;
@@ -536,10 +601,11 @@ namespace Dravio.UI.World
 
         void Update()
         {
+            if (_view != null && _view.HasClips) return; // clip của model tự chuyển động
             if (DisplaySettings.ReducedMotion)
             {
                 _model.localPosition = Vector3.zero;
-                _tail.localRotation = Quaternion.identity;
+                if (_tail != null) _tail.localRotation = Quaternion.identity;
                 if (_wingL != null) { _wingL.localRotation = Quaternion.identity; _wingR.localRotation = Quaternion.identity; }
                 return;
             }
@@ -547,7 +613,7 @@ namespace Dravio.UI.World
             float speed = _working ? 6f : 2f;
             float h = _working ? 0.18f : 0.08f;
             _model.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(t * speed)) * h * _scale, 0);
-            _tail.localRotation = Quaternion.Euler(0, Mathf.Sin(t * (_working ? 3f : 1.3f)) * 14f, 0);
+            if (_tail != null) _tail.localRotation = Quaternion.Euler(0, Mathf.Sin(t * (_working ? 3f : 1.3f)) * 14f, 0);
             if (_wingL != null)
             {
                 float flap = 10f + Mathf.Sin(t * (_working ? 7f : 2.2f)) * (_working ? 28f : 14f);

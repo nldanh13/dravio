@@ -80,6 +80,22 @@
     {"id": "bg.boot", "kind": "Background", "size": [768, 432], "border": 0},
     {"id": "logo.dravio", "kind": "Illustration", "size": [320, 160], "border": 0},
     {"id": "portrait.leader.m", "kind": "Portrait", "size": [248, 312], "border": 0},
-    {"id": "portrait.leader.f", "kind": "Portrait", "size": [248, 312], "border": 0}
+    {"id": "portrait.leader.f", "kind": "Portrait", "size": [248, 312], "border": 0},
+    {"id": "model.building.BLD_001", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 5000},
+    {"id": "model.building.BLD_003", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 3000},
+    {"id": "model.building.BLD_004", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 3000},
+    {"id": "model.building.BLD_005", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 3000},
+    {"id": "model.building.BLD_006", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 3000},
+    {"id": "model.building.BLD_007", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 3000},
+    {"id": "model.building.BLD_008", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 3000},
+    {"id": "model.dragon.FAM_001", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 4500},
+    {"id": "model.dragon.FAM_002", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 4500},
+    {"id": "model.dragon.FAM_003", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 4500},
+    {"id": "model.dragon.FAM_004", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 4500},
+    {"id": "model.dragon.FAM_005", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 4500},
+    {"id": "model.dragon.FAM_006", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 4500},
+    {"id": "model.hum.leader.m", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 2500},
+    {"id": "model.hum.leader.f", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 2500},
+    {"id": "model.hum.builder", "kind": "Model", "size": [0, 0], "border": 0, "max_tris": 2000}
   ]
 }

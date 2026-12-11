@@ -3,6 +3,8 @@
 //  - có dòng "approve <slot> = sha256:<hex> <w>x<h> by:<người duyệt> on:<ngày>" trong skin.txt,
 //  - khớp sha256 và kích thước của tệp hiện tại (sửa ảnh thì phải duyệt lại),
 //  - đúng cỡ slot (icon/chân dung/minh họa: 1×, 2× hoặc 3×; khung 9-slice/nền: ≥ 1× và đủ chỗ border).
+// Model 3D (slot model.*, kind Model): tệp <slot>.fbx, dòng duyệt "approve <slot> = sha256:<hex> tris:<n> by:… on:…"
+// với n ≤ max_tris của slot (game đếm lại tam giác lúc nạp và so với n).
 // Khóa màu phải có trong bảng màu. Chạy: node Client/tools/check-skins.mjs   (thoát mã 1 nếu có lỗi)
 // In dòng approve gợi ý cho ảnh chưa duyệt: node Client/tools/check-skins.mjs --suggest <người duyệt>
 import {readFileSync, readdirSync, existsSync, statSync} from 'node:fs';
@@ -54,12 +56,16 @@ function parseManifest(file, id) {
         else if (p.startsWith('by:')) a.by = p.slice(3);
         else if (p.startsWith('on:')) a.on = p.slice(3);
         else if (/^\d+x\d+$/.test(p)) [a.w, a.h] = p.split('x').map(Number);
+        else if (/^tris:\d+$/.test(p)) a.tris = Number(p.slice(5));
         else errors.push(`${id}/skin.txt:${n}: phần lạ ${p}`);
       }
       if (!/^[0-9a-f]{64}$/.test(a.sha || '')) return errors.push(`${id}/skin.txt:${n}: thiếu sha256`);
       if (!a.by) return errors.push(`${id}/skin.txt:${n}: thiếu người duyệt (by:)`);
       if (!a.on || !/^\d{4}-\d{2}-\d{2}$/.test(a.on)) return errors.push(`${id}/skin.txt:${n}: thiếu ngày duyệt (on:yyyy-mm-dd)`);
-      if (!a.w) return errors.push(`${id}/skin.txt:${n}: thiếu kích thước WxH`);
+      const model = slotDef(slot).kind === 'Model';
+      if (model && !a.tris) return errors.push(`${id}/skin.txt:${n}: thiếu số tam giác (tris:)`);
+      if (model && a.tris > slotDef(slot).max_tris) return errors.push(`${id}/skin.txt:${n}: ${slot} ${a.tris} tam giác vượt ngân sách ${slotDef(slot).max_tris}`);
+      if (!model && !a.w) return errors.push(`${id}/skin.txt:${n}: thiếu kích thước WxH`);
       m.approvals.set(slot, a);
       return;
     }
@@ -81,7 +87,7 @@ if (existsSync(indexFile))
   for (const id of readFileSync(indexFile, 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#')))
     if (!dirs.includes(id)) errors.push(`index.txt: skin ${id} không có thư mục`);
 
-let images = 0;
+let images = 0, models = 0;
 for (const id of dirs) {
   const dir = join(skinsDir, id), mf = join(dir, 'skin.txt');
   if (!existsSync(mf)) { errors.push(`${id}: thiếu skin.txt`); continue; }
@@ -91,6 +97,7 @@ for (const id of dirs) {
     images++;
     const slot = f.slice(0, -4), def = slotDef(slot);
     if (!def) { errors.push(`${id}/${f}: tên không phải mã slot`); continue; }
+    if (def.kind === 'Model') { errors.push(`${id}/${f}: slot ${slot} là model, cần tệp .fbx`); continue; }
     const buf = readFileSync(join(dir, f)), size = pngSize(buf);
     if (!size) { errors.push(`${id}/${f}: không phải PNG hợp lệ`); continue; }
     const [w, h] = size, sha = createHash('sha256').update(buf).digest('hex');
@@ -104,10 +111,23 @@ for (const id of dirs) {
       if (reviewer) suggestions.push(`approve ${slot} = sha256:${sha} ${w}x${h} by:${reviewer} on:${new Date().toISOString().slice(0, 10)}`);
     }
   }
-  for (const slot of m.approvals.keys())
-    if (!pngs.includes(slot + '.png')) errors.push(`${id}/skin.txt: duyệt ${slot} nhưng không có ${slot}.png`);
+  const fbxs = readdirSync(dir).filter(f => f.toLowerCase().endsWith('.fbx'));
+  for (const f of fbxs) {
+    models++;
+    const slot = f.slice(0, -4), def = slotDef(slot);
+    if (!def || def.kind !== 'Model') { errors.push(`${id}/${f}: tên không phải mã slot model`); continue; }
+    const sha = createHash('sha256').update(readFileSync(join(dir, f))).digest('hex');
+    const a = m.approvals.get(slot);
+    const hint = `approve ${slot} = sha256:${sha} tris:<số tam giác game log ra> by:${reviewer} on:${new Date().toISOString().slice(0, 10)}`;
+    if (!a) { errors.push(`${id}/${f}: chưa được duyệt`); if (reviewer) suggestions.push(hint); }
+    else if (a.sha !== sha) { errors.push(`${id}/${f}: đã đổi sau khi duyệt (cần duyệt lại)`); if (reviewer) suggestions.push(hint); }
+  }
+  for (const slot of m.approvals.keys()) {
+    const file = slot + (slotDef(slot).kind === 'Model' ? '.fbx' : '.png');
+    if (![...pngs, ...fbxs].includes(file)) errors.push(`${id}/skin.txt: duyệt ${slot} nhưng không có ${file}`);
+  }
 }
 
 if (suggestions.length) console.log('Dòng approve gợi ý (chỉ thêm sau khi đã xem ảnh):\n' + suggestions.join('\n'));
 if (errors.length) { console.error(errors.map(e => 'LỖI ' + e).join('\n')); process.exit(1); }
-console.log(`OK ${dirs.length} skin, ${images} ảnh đã duyệt.`);
+console.log(`OK ${dirs.length} skin, ${images} ảnh, ${models} model đã duyệt.`);

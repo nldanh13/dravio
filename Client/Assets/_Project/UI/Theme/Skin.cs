@@ -23,6 +23,7 @@ namespace Dravio.UI.Theme
         public static readonly List<string> Rejected = new List<string>();
 
         static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
+        static readonly Dictionary<string, SkinModel> Models = new Dictionary<string, SkinModel>();
         static readonly Dictionary<string, Color> Colors = new Dictionary<string, Color>();
 
         public static bool IsPlaceholder => Id == SkinCatalog.Placeholder;
@@ -47,6 +48,7 @@ namespace Dravio.UI.Theme
         public static void Load(string id, bool save = true)
         {
             Sprites.Clear();
+            Models.Clear();
             Colors.Clear();
             Rejected.Clear();
             Id = string.IsNullOrEmpty(id) ? SkinCatalog.Placeholder : id;
@@ -92,6 +94,31 @@ namespace Dravio.UI.Theme
             return sp;
         }
 
+        /// <summary>
+        /// Model 3D đã duyệt của slot (<c>model.*</c>, tệp <c>&lt;slot&gt;.fbx</c> trong thư mục skin), hoặc null (dùng mô hình
+        /// dựng bằng code). Đếm tam giác LOD0 lúc nạp; chưa duyệt, đổi sau duyệt hoặc vượt ngân sách thì bỏ và log số đếm được.
+        /// </summary>
+        public static SkinModel Model(string slot)
+        {
+            if (IsPlaceholder || slot == null) return null;
+            if (Models.TryGetValue(slot, out var cached)) return cached;
+            SkinModel m = null;
+            var prefab = Resources.Load<GameObject>("Skins/" + Id + "/" + slot);
+            if (prefab != null)
+            {
+                int tris = SkinModel.CountTris(prefab);
+                string why = Manifest.ReviewModel(slot, tris);
+                if (why != null)
+                {
+                    Rejected.Add(slot + ": " + why + " (" + tris + " tam giác)");
+                    Debug.LogWarning("[Skin " + Id + "] Bỏ model " + slot + " (" + why + ", đếm được " + tris + " tam giác LOD0), dùng mô hình dựng bằng code.");
+                }
+                else m = new SkinModel { Slot = slot, Prefab = prefab, Tris = tris, Clips = Resources.LoadAll<AnimationClip>("Skins/" + Id + "/" + slot) };
+            }
+            Models[slot] = m;
+            return m;
+        }
+
         /// <summary>Màu trong bảng màu của skin (<c>color.*</c>, <c>tint.*</c>), hoặc mặc định của bản tạm.</summary>
         public static Color Palette(string key, Color fallback)
         {
@@ -119,6 +146,45 @@ namespace Dravio.UI.Theme
             img.preserveAspect = !sliced && kind != SlotKind.Background;
             img.color = Palette("tint." + slot, Color.white);
             return true;
+        }
+    }
+
+    /// <summary>Model 3D đã duyệt của một slot skin: prefab nhập từ FBX, số tam giác LOD0 và các clip đi kèm.</summary>
+    public sealed class SkinModel
+    {
+        public string Slot;
+        public GameObject Prefab;
+        public int Tris;
+        public AnimationClip[] Clips;
+
+        /// <summary>Clip có tên kết thúc bằng <paramref name="suffix"/> (<c>QWL@idle</c>, <c>idle</c>…), hoặc null.</summary>
+        public AnimationClip Clip(string suffix)
+        {
+            if (Clips == null) return null;
+            foreach (var c in Clips)
+                if (c != null && !c.name.StartsWith("__preview", System.StringComparison.Ordinal)
+                    && c.name.EndsWith(suffix, System.StringComparison.OrdinalIgnoreCase)) return c;
+            return null;
+        }
+
+        /// <summary>Tam giác của LOD0 (cả mesh thường và skinned); không cần bật Read/Write khi nhập.</summary>
+        public static int CountTris(GameObject root)
+        {
+            var renderers = new List<Renderer>();
+            var lod = root.GetComponentInChildren<LODGroup>();
+            if (lod != null && lod.lodCount > 0) renderers.AddRange(lod.GetLODs()[0].renderers);
+            else renderers.AddRange(root.GetComponentsInChildren<Renderer>(true));
+            long n = 0;
+            foreach (var r in renderers)
+            {
+                Mesh mesh = null;
+                if (r is SkinnedMeshRenderer smr) mesh = smr.sharedMesh;
+                else if (r != null) { var mf = r.GetComponent<MeshFilter>(); if (mf != null) mesh = mf.sharedMesh; }
+                if (mesh == null) continue;
+                for (int i = 0; i < mesh.subMeshCount; i++)
+                    if (mesh.GetTopology(i) == MeshTopology.Triangles) n += mesh.GetIndexCount(i) / 3;
+            }
+            return (int)System.Math.Min(n, int.MaxValue);
         }
     }
 
