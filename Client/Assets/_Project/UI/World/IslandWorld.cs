@@ -87,6 +87,10 @@ namespace Dravio.UI.World
             SetupCamera(center);
         }
 
+        /// <summary>Ánh sáng theo chu kỳ ngày đêm; nối đồng hồ bằng <see cref="DayNightLight.Bind"/>.</summary>
+        public DayNightLight DayNight { get; private set; }
+        Light _sun;
+
         void SetupLight()
         {
             Light sun = null;
@@ -106,6 +110,7 @@ namespace Dravio.UI.World
             sun.shadows = LightShadows.None;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = WorldKit.Pal("ambient", "#9DB4C8");
+            _sun = sun;
         }
 
         void SetupCamera(Vector3 center)
@@ -124,6 +129,7 @@ namespace Dravio.UI.World
             // Trượt trong toàn đảo; mặc định nhìn giữa vùng đã mở ở mức vừa.
             Camera.Init(new Rect(4, 4, BuildingCatalog.IslandSize - 8, BuildingCatalog.IslandSize - 8), center);
             Camera.MoveTo(center, IslandCamera.MidDistance, instant: true);
+            DayNight = DayNightLight.Attach(gameObject, _sun, cam);
         }
 
         void OnDestroy()
@@ -631,7 +637,8 @@ namespace Dravio.UI.World
         /// </summary>
         void Wander()
         {
-            if (_working || DisplaySettings.ReducedMotion)
+            // Ban đêm rồng nghỉ tại chỗ (D06.47: ngày đêm giới hạn hành vi).
+            if (_working || DisplaySettings.ReducedMotion || Dravio.UI.Kit.NightBorder.Level > 0.6f)
             {
                 if (_moving || (transform.localPosition - Home).sqrMagnitude > 1e-4f)
                 {

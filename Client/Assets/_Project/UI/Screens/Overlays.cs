@@ -246,7 +246,8 @@ namespace Dravio.UI.Screens
         void LateUpdate()
         {
             var c = _img.color;
-            c.a = 0.55f * NightBorder.Level;
+            // Cảnh 3D đã tối theo ánh sáng ngày đêm; lớp phủ chỉ thêm chút sắc xanh cho UI bám cảnh.
+            c.a = 0.18f * NightBorder.Level;
             _img.color = c;
         }
     }

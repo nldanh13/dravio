@@ -157,10 +157,10 @@ namespace Dravio.UI.Dev
             while (t < duration)
             {
                 t += Time.unscaledDeltaTime;
-                NightBorder.Level = Mathf.Lerp(start, target, t / duration);
+                Dravio.UI.World.DayNightLight.Forced = NightBorder.Level = Mathf.Lerp(start, target, t / duration);
                 yield return null;
             }
-            NightBorder.Level = target;
+            Dravio.UI.World.DayNightLight.Forced = NightBorder.Level = target;
             Relabel();
         }
 

@@ -184,6 +184,7 @@ namespace Dravio.UI.Navigation
         void BuildScene()
         {
             _world = IslandWorld.Create();
+            _world.DayNight.Bind(_ctx.Rules.DayNight, () => _ctx.Now);
             _world.Camera.Tapped += OnSceneTap;
             _scene = _sceneOverlay.gameObject.AddComponent<IslandScene>();
             _scene.Attach(_world);

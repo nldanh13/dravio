@@ -417,6 +417,25 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Night_dims_island_light_and_shows_panel_border()
+        {
+            var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
+            Dravio.UI.World.DayNightLight.Forced = 0f;
+            yield return null;
+            var dayAmbient = RenderSettings.ambientLight;
+            Dravio.UI.World.DayNightLight.Forced = 1f;
+            yield return null;
+            try
+            {
+                Assert.AreEqual(1f, Dravio.UI.Kit.NightBorder.Level, 1e-4f);
+                Assert.Less(RenderSettings.ambientLight.grayscale, dayAmbient.grayscale, "đêm tối hơn");
+                Assert.Greater(RenderSettings.ambientLight.grayscale, 0.15f, "ART_BIBLE §4: đêm không tối đen");
+                Assert.AreEqual(1f, world.DayNight.Level, 1e-4f);
+            }
+            finally { Dravio.UI.World.DayNightLight.Forced = null; }
+        }
+
+        [UnityTest]
         public IEnumerator Build_catalog_opens_placement_and_builds()
         {
             _ctx.State.Buildings.RemoveAll(b => b.TypeId == "BLD_005");

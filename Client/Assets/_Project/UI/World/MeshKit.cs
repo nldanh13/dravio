@@ -73,8 +73,37 @@ namespace Dravio.UI.World
         static void Paint(MeshRenderer r, string[] keys, Func<string, Color> color)
         {
             var mats = new Material[keys.Length];
-            for (int i = 0; i < keys.Length; i++) mats[i] = WorldKit.SolidMaterial(color(keys[i]));
+            for (int i = 0; i < keys.Length; i++) mats[i] = keys[i] == "window" ? Window() : WorldKit.SolidMaterial(color(keys[i]));
             r.sharedMaterials = mats;
+        }
+
+        static Material _window;
+        static float _night = -1;
+
+        /// <summary>Vật liệu cửa sổ dùng chung: ban đêm sáng đèn vàng ấm (phát sáng), ban ngày là kính xanh.</summary>
+        static Material Window()
+        {
+            if (_window == null)
+            {
+                _window = new Material(WorldKit.SolidMaterial(WorldKit.Pal("mat.window", "#9ED4E8"))) { name = "dravio_window" };
+                _night = -1;
+                SetNight(Mathf.Max(0, Dravio.UI.Kit.NightBorder.Level));
+            }
+            return _window;
+        }
+
+        /// <summary>Mức đêm 0 … 1 cho cửa sổ nhà (gọi từ <see cref="DayNightLight"/>).</summary>
+        public static void SetNight(float level)
+        {
+            if (_window == null || Mathf.Abs(level - _night) < 0.002f) return;
+            _night = level;
+            var glow = WorldKit.Pal("window_glow", "#FFD27A");
+            _window.color = Color.Lerp(WorldKit.Pal("mat.window", "#9ED4E8"), glow, level);
+            if (_window.HasProperty("_EmissionColor"))
+            {
+                if (level > 0.01f) _window.EnableKeyword("_EMISSION"); else _window.DisableKeyword("_EMISSION");
+                _window.SetColor("_EmissionColor", glow * (0.9f * level));
+            }
         }
 
         // ── Bảng màu ────────────────────────────────────────────────────────────
