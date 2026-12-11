@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Dravio.Core.Procedural;
 using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Theme;
@@ -8,8 +9,8 @@ namespace Dravio.UI.World
 {
     /// <summary>
     /// Cảnh đảo 3D giữ chỗ (L0) cho camera 2.5D UX10: biển, đảo 64 × 64 ô, vùng đã mở 32 × 32 có lưới thoi,
-    /// công trình là khối theo footprint, bóng đĩa dưới chân (UX10 §3), một đèn hướng từ trên–trái.
-    /// Chưa có art: khi có mô hình thì thay phần dựng khối trong <see cref="WorldBuilding"/>, giữ id và vị trí ô.
+    /// công trình, rồng và người là mô hình low-poly dựng bằng code (Core/Procedural), bóng đĩa dưới chân (UX10 §3),
+    /// một đèn hướng từ trên–trái. Khi có art thì thay phần dựng mô hình trong <see cref="WorldBuilding"/>/<see cref="WorldDragon"/>.
     /// </summary>
     public sealed class IslandWorld : MonoBehaviour
     {
@@ -139,7 +140,7 @@ namespace Dravio.UI.World
                     if (!known) look = ("#CCCCCC", "#888888", 1.5f);
                     string key = known ? vm.TypeId : "other";
                     wb = WorldBuilding.Create(_buildingRoot, vm, WorldKit.Pal("wall." + key, look.Item1),
-                        Tokens.Pal("building." + key, look.Item2), look.Item3);
+                        Tokens.Pal("building." + key, look.Item2));
                     _buildings[vm.BuildingId] = wb;
                 }
                 wb.Bind(vm, vm.BuildingId == selectedId);
@@ -327,85 +328,123 @@ namespace Dravio.UI.World
         }
     }
 
-    /// <summary>Một công trình giữ chỗ: thân, mái, bóng đĩa, giàn giáo khi đang nâng, tấm chọn vàng.</summary>
+    /// <summary>
+    /// Một công trình: mô hình low-poly theo loại và cấp (<see cref="BuildingShapes"/>), mặt chính quay về phía camera,
+    /// bóng đĩa, giàn giáo và thợ xây khi đang nâng, thủ lĩnh đứng trước Nhà chính, tấm chọn vàng.
+    /// </summary>
     public sealed class WorldBuilding : MonoBehaviour
     {
         public string Id { get; private set; }
         public Vector3 Center { get; private set; }
-        public Vector3 Top => Center + Vector3.up * (_height + 0.9f);
+        public Vector3 Top => Center + Vector3.up * (_top + 0.6f);
 
-        float _height;
-        float _baseHeight;
-        Transform _body;
-        Transform _roof;
+        string _type;
+        int _footprint;
+        float _top = 1.5f;
+        MeshRenderer _model;
+        BoxCollider _hit;
         GameObject _scaffold;
+        Transform _builder;
         GameObject _select;
-        Renderer _bodyRenderer;
-        Color _bodyColor;
+        Color _wall, _roof;
         int _level = -1;
+        bool _selected;
+        float _phase;
 
-        public static WorldBuilding Create(Transform parent, SceneBuildingVM vm, Color body, Color roof, float height)
+        /// <summary>Mặt chính (+z của mô hình) quay về −z thế giới: camera nhìn từ góc −x −z (yaw 45°) thấy mặt tiền và hông trái.</summary>
+        static readonly Quaternion Facing = Quaternion.Euler(0, 180f, 0);
+        static readonly Quaternion FaceCamera = Quaternion.Euler(0, IslandCamera.Yaw + 180f, 0);
+
+        public static WorldBuilding Create(Transform parent, SceneBuildingVM vm, Color wall, Color roof)
         {
             var go = new GameObject("Bld_" + vm.BuildingId);
             go.transform.SetParent(parent, false);
             var wb = go.AddComponent<WorldBuilding>();
             wb.Id = vm.BuildingId;
+            wb._type = vm.TypeId;
+            wb._footprint = vm.Footprint;
+            wb._wall = wall;
+            wb._roof = roof;
+            wb._phase = (vm.BuildingId.GetHashCode() & 0xFF) / 40f;
             float f = vm.Footprint;
             wb.Center = new Vector3(vm.X + f / 2f, 0, vm.Y + f / 2f);
             go.transform.localPosition = wb.Center;
-            wb._height = wb._baseHeight = height;
-            wb._bodyColor = body;
 
             // Bóng đĩa rộng hơn chân một chút, lệch theo hướng nắng.
             WorldKit.Flat("Shadow", go.transform, new Vector3(0.35f, 0.02f, -0.35f), f * 1.25f, new Color(0, 0, 0, 0.35f), WorldKit.SoftDisc());
             wb._select = WorldKit.Flat("Select", go.transform, new Vector3(0, 0.03f, 0), f + 0.6f, WorldKit.Pal("select", "#F2C94C", 0.85f), WorldKit.RingTexture());
 
-            // Thân chừa 0,25 ô mỗi bên để thấy lưới; collider cả khối để chạm dễ (≥ 48 dp ở zoom xa).
-            float inner = f - 0.5f;
-            var bodyGo = WorldKit.Box("Body", go.transform, Vector3.zero, new Vector3(inner, height, inner), body);
-            wb._body = bodyGo.transform;
-            wb._bodyRenderer = bodyGo.GetComponent<Renderer>();
-            var roofGo = WorldKit.Box("Roof", go.transform, Vector3.zero, new Vector3(inner + 0.3f, 0.45f, inner + 0.3f), roof);
-            Object.Destroy(roofGo.GetComponent<Collider>());
-            wb._roof = roofGo.transform;
+            // Collider cả khối theo chân công trình để chạm dễ (≥ 48 dp ở zoom xa), không theo từng mảnh mô hình.
+            wb._hit = go.AddComponent<BoxCollider>();
 
+            float e = (f - 0.5f) / 2f + 0.25f;
             wb._scaffold = new GameObject("Scaffold");
             wb._scaffold.transform.SetParent(go.transform, false);
             var pole = WorldKit.Pal("pole", "#F2C94C");
-            float e = inner / 2f + 0.25f;
             foreach (var (x, z) in new[] { (-e, -e), (e, -e), (-e, e), (e, e) })
             {
-                var p = WorldKit.Box("Pole", wb._scaffold.transform, new Vector3(x, height / 2f + 0.4f, z), new Vector3(0.15f, height + 0.8f, 0.15f), pole);
+                var p = WorldKit.Box("Pole", wb._scaffold.transform, Vector3.zero, new Vector3(0.12f, 1, 0.12f), pole);
+                p.transform.localPosition = new Vector3(x, 0, z);
                 Object.Destroy(p.GetComponent<Collider>());
             }
-            wb.Layout();
+            // Thợ xây đứng ở góc gần camera, nhìn ra ngoài.
+            wb._builder = MeshKit.Spawn("Builder", wb._scaffold.transform, "hum:builder", CharacterShapes.Builder, k => MeshKit.Human(k, true)).transform;
+            wb._builder.localPosition = new Vector3(-e + 0.35f, 0, -e - 0.05f);
+            wb._builder.localRotation = FaceCamera;
+
+            if (vm.TypeId == "BLD_001")
+            {
+                var leader = MeshKit.Spawn("Leader", go.transform, "hum:leader", CharacterShapes.Leader, k => MeshKit.Human(k, false)).transform;
+                leader.localPosition = new Vector3(e * 0.55f, 0, -e + 0.05f);
+                leader.localRotation = FaceCamera;
+            }
             return wb;
         }
 
-        void Layout()
+        void Rebuild(int level)
         {
-            _body.localPosition = new Vector3(0, _height / 2f, 0);
-            _body.localScale = new Vector3(_body.localScale.x, _height, _body.localScale.z);
-            _roof.localPosition = new Vector3(0, _height + 0.2f, 0);
+            _level = level;
+            if (_model != null) Destroy(_model.gameObject);
+            int lv = Mathf.Clamp(level, 1, 12);
+            string type = _type;
+            int fp = _footprint;
+            _model = MeshKit.Spawn("Model", transform, "bld:" + type + ":" + fp + ":" + lv, () => BuildingShapes.Build(type, fp, lv), Tint);
+            _model.transform.localRotation = Facing;
+            _top = _model.GetComponent<MeshFilter>().sharedMesh.bounds.max.y;
+            float inner = _footprint - 0.5f;
+            _hit.size = new Vector3(inner, _top, inner);
+            _hit.center = new Vector3(0, _top / 2f, 0);
+            foreach (Transform pole in _scaffold.transform)
+            {
+                if (pole == _builder) continue;
+                pole.localScale = new Vector3(0.12f, _top + 0.4f, 0.12f);
+                pole.localPosition = new Vector3(pole.localPosition.x, (_top + 0.4f) / 2f, pole.localPosition.z);
+            }
+        }
+
+        Color Tint(string key)
+        {
+            var c = MeshKit.Building(key, _wall, _roof);
+            return _selected ? MeshKit.Highlight(c) : c;
         }
 
         public void Bind(SceneBuildingVM vm, bool selected)
         {
-            if (int.TryParse(vm.LevelText, out int level) && level != _level)
-            {
-                // Cấp cao thì nhà cao thêm chút để thấy thay đổi khi chưa có mô hình theo cấp.
-                _level = level;
-                _height = _baseHeight + (level - 1) * 0.06f;
-                Layout();
-                foreach (Transform pole in _scaffold.transform)
-                {
-                    pole.localScale = new Vector3(0.15f, _height + 0.8f, 0.15f);
-                    pole.localPosition = new Vector3(pole.localPosition.x, _height / 2f + 0.4f, pole.localPosition.z);
-                }
-            }
+            int level = int.TryParse(vm.LevelText, out var l) ? l : 1;
+            bool repaint = selected != _selected;
+            _selected = selected;
+            if (level != _level || _model == null) Rebuild(level);
+            else if (repaint) MeshKit.Paint(_model, Tint);
             _scaffold.SetActive(vm.Busy);
             _select.SetActive(selected);
-            _bodyRenderer.material.color = selected ? Color.Lerp(_bodyColor, Color.white, 0.25f) : _bodyColor;
+        }
+
+        void Update()
+        {
+            if (!_scaffold.activeSelf) return;
+            // Thợ xây nhún theo nhịp búa; giảm chuyển động thì đứng yên.
+            float y = DisplaySettings.ReducedMotion ? 0 : Mathf.Abs(Mathf.Sin(Time.time * 5f + _phase)) * 0.08f;
+            _builder.localPosition = new Vector3(_builder.localPosition.x, y, _builder.localPosition.z);
         }
     }
 }
@@ -413,53 +452,82 @@ namespace Dravio.UI.World
 namespace Dravio.UI.World
 {
     /// <summary>
-    /// Rồng giữ chỗ: thân dẹt + đầu + đuôi màu hệ chính, bóng đĩa, vòng chọn. Kích thước theo tuổi.
-    /// Nghỉ thì nhún chậm, đang làm việc thì nhún nhanh hơn; giảm chuyển động thì đứng yên.
+    /// Rồng low-poly theo họ (<see cref="DragonShapes"/>, dáng AN01) và tuổi, màu theo nguyên tố chính; bóng đĩa, vòng chọn.
+    /// Nghỉ thì nhún chậm, vỗ cánh nhẹ và vẫy đuôi; đang làm việc thì nhanh hơn; giảm chuyển động thì đứng yên.
     /// </summary>
     public sealed class WorldDragon : MonoBehaviour
     {
         public Vector3 Home { get; private set; }
-        public Vector3 Middle => transform.position + Vector3.up * (0.55f * _scale);
-        public Vector3 Top => Home + Vector3.up * (1.35f * _scale + 0.4f);
+        public Vector3 Middle => transform.position + Vector3.up * (_shape.Middle.Y * _scale);
+        public Vector3 Top => Home + Vector3.up * (_shape.HeadTop.Y * _scale + 0.35f);
 
-        Transform _model;
+        static readonly Dictionary<string, DragonModel> Shapes = new Dictionary<string, DragonModel>();
+
+        DragonModel _shape;
+        Transform _model, _wingL, _wingR, _tail;
+        MeshRenderer[] _renderers;
         GameObject _select;
+        Color _main;
         float _scale = 1f;
         float _phase;
-        bool _working;
+        bool _working, _selected;
 
         public static WorldDragon Create(Transform parent, SceneDragonVM vm)
         {
             var go = new GameObject("Drg_" + vm.DragonId);
             go.transform.SetParent(parent, false);
             var wd = go.AddComponent<WorldDragon>();
+            int age = vm.Size == AgeSize.Small ? 0 : vm.Size == AgeSize.Medium ? 1 : 2;
             wd._scale = vm.Size == AgeSize.Small ? 0.55f : vm.Size == AgeSize.Medium ? 0.78f : 1f;
             wd._phase = (vm.DragonId.GetHashCode() & 0xFF) / 40f;
+            wd._main = Tokens.Element(vm.ElementId);
 
-            var color = Tokens.Element(vm.ElementId);
-            var belly = Color.Lerp(color, Color.white, 0.45f);
+            string fam = vm.FamilyId ?? "FAM_001";
+            string key = "drg:" + fam + ":" + age;
+            if (!Shapes.TryGetValue(key, out var shape)) Shapes[key] = shape = DragonShapes.Build(fam, age);
+            wd._shape = shape;
+
             float s = wd._scale;
             WorldKit.Flat("Shadow", go.transform, new Vector3(0.2f, 0.02f, -0.2f), 1.4f * s, new Color(0, 0, 0, 0.35f), WorldKit.SoftDisc());
             wd._select = WorldKit.Flat("Select", go.transform, new Vector3(0, 0.03f, 0), 1.9f * s, WorldKit.Pal("select", "#F2C94C", 0.85f), WorldKit.RingTexture());
 
             wd._model = new GameObject("Model").transform;
             wd._model.SetParent(go.transform, false);
-            WorldKit.Blob("Body", wd._model, new Vector3(0, 0.5f * s, 0), new Vector3(0.75f, 0.6f, 1.05f) * s, color);
-            WorldKit.Blob("Belly", wd._model, new Vector3(0, 0.42f * s, 0.08f * s), new Vector3(0.6f, 0.45f, 0.8f) * s, belly);
-            WorldKit.Blob("Head", wd._model, new Vector3(0, 1.0f * s, 0.45f * s), new Vector3(0.55f, 0.5f, 0.6f) * s, color);
-            WorldKit.Blob("Tail", wd._model, new Vector3(0, 0.35f * s, -0.65f * s), new Vector3(0.25f, 0.22f, 0.6f) * s, color);
-            var wingColor = Color.Lerp(color, Color.black, 0.2f);
-            WorldKit.Blob("WingL", wd._model, new Vector3(-0.45f * s, 0.8f * s, -0.05f * s), new Vector3(0.55f, 0.08f, 0.4f) * s, wingColor)
-                .transform.localRotation = Quaternion.Euler(0, 0, 25f);
-            WorldKit.Blob("WingR", wd._model, new Vector3(0.45f * s, 0.8f * s, -0.05f * s), new Vector3(0.55f, 0.08f, 0.4f) * s, wingColor)
-                .transform.localRotation = Quaternion.Euler(0, 0, -25f);
+            wd._model.localScale = Vector3.one * s;
+            var rs = new List<MeshRenderer> { MeshKit.Spawn("Body", wd._model, key + ":body", () => shape.Body, wd.Tint) };
+            wd._tail = wd.Part("Tail", key + ":tail", shape.Tail, shape.TailPivot, rs);
+            if (shape.WingL != null)
+            {
+                wd._wingL = wd.Part("WingL", key + ":wingL", shape.WingL, shape.WingLPivot, rs);
+                wd._wingR = wd.Part("WingR", key + ":wingR", shape.WingR, shape.WingRPivot, rs);
+            }
+            wd._renderers = rs.ToArray();
             return wd;
+        }
+
+        Transform Part(string name, string cacheKey, ProcMesh mesh, V3 pivot, List<MeshRenderer> rs)
+        {
+            var r = MeshKit.Spawn(name, _model, cacheKey, () => mesh, Tint);
+            r.transform.localPosition = new Vector3(pivot.X, pivot.Y, pivot.Z);
+            rs.Add(r);
+            return r.transform;
+        }
+
+        Color Tint(string key)
+        {
+            var c = MeshKit.Dragon(key, _main);
+            return _selected ? MeshKit.Highlight(c) : c;
         }
 
         public void Bind(SceneDragonVM vm, bool selected)
         {
             Home = new Vector3(vm.X, 0, vm.Z);
             _working = vm.Working;
+            if (selected != _selected)
+            {
+                _selected = selected;
+                foreach (var r in _renderers) MeshKit.Paint(r, Tint);
+            }
             _select.SetActive(selected);
             // Quay mặt về phía camera (xuống–trái màn) để thấy đầu; rồng có việc quay về công trình (trái).
             transform.localRotation = Quaternion.Euler(0, IslandCamera.Yaw + 180f + (vm.Working ? -60f : 0f), 0);
@@ -468,10 +536,24 @@ namespace Dravio.UI.World
 
         void Update()
         {
-            if (DisplaySettings.ReducedMotion) { _model.localPosition = Vector3.zero; return; }
+            if (DisplaySettings.ReducedMotion)
+            {
+                _model.localPosition = Vector3.zero;
+                _tail.localRotation = Quaternion.identity;
+                if (_wingL != null) { _wingL.localRotation = Quaternion.identity; _wingR.localRotation = Quaternion.identity; }
+                return;
+            }
+            float t = Time.time + _phase;
             float speed = _working ? 6f : 2f;
             float h = _working ? 0.18f : 0.08f;
-            _model.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(Time.time * speed + _phase)) * h * _scale, 0);
+            _model.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(t * speed)) * h * _scale, 0);
+            _tail.localRotation = Quaternion.Euler(0, Mathf.Sin(t * (_working ? 3f : 1.3f)) * 14f, 0);
+            if (_wingL != null)
+            {
+                float flap = 10f + Mathf.Sin(t * (_working ? 7f : 2.2f)) * (_working ? 28f : 14f);
+                _wingL.localRotation = Quaternion.Euler(0, 0, -flap);
+                _wingR.localRotation = Quaternion.Euler(0, 0, flap);
+            }
         }
     }
 }

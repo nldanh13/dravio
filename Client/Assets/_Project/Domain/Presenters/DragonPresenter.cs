@@ -285,6 +285,7 @@ namespace Dravio.Domain.Presenters
                 {
                     DragonId = d.Id,
                     ElementId = d.ElementPrimary,
+                    FamilyId = rules.Species.Get(d.SpeciesId)?.FamilyId,
                     Size = d.Age == AgeStage.Baby ? AgeSize.Small : d.Age == AgeStage.Juvenile ? AgeSize.Medium : AgeSize.Large,
                     Badge = badge,
                     BadgeText = BadgeKey(badge) != null ? Loc.Get(BadgeKey(badge), lang) : null,
