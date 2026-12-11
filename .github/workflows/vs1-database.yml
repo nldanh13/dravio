@@ -22,3 +22,6 @@ jobs:
       - run: node Backend/vs1/lib/opening-wallet.mjs
       - run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - run: bash Backend/vs1/run-local.sh --race
+      - run: bash Backend/vs1/run-local.sh --serve-smoke
+      - run: node GameData/check-all.mjs
+      - run: node GameData/GCD-1.0/validate-p1-freeze.mjs

@@ -34,3 +34,41 @@ Newer commits must be verified independently. Do not use this report as evidence
 
 ## PR #107 baseline 65d6398
 119/119 pgTAP, lint, race/Auth and logical restore passed: https://github.com/nldanh13/dravio/actions/runs/48124189662. Restore active holds 1, projections 1, local tutorial 1, approved names 0; exact hashes, ledger_mismatch 0. Not evidence for later founder settlement.
+
+## Stage 1 CI evidence — 2026-12-11
+
+For PR #167 head `0472aab5d85876c601fc75a8854056df754f69d6`, GitHub recorded zero steps in the [VS1 database job](https://github.com/nldanh13/dravio/actions/runs/48349270738/job/148464945929). Its log endpoint returned HTTP 404 `BlobNotFound`. The [check annotation](https://api.github.com/repos/nldanh13/dravio/check-runs/148464945929/annotations) gives the start failure: “The job was not started because your account is locked due to a billing issue.” Check runs 148464946761 and 148464945353 on that head recorded the same message. Later jobs started and produced logs.
+
+- Head `3aaf865c0acade5fa2c68f47271cda552858be5c`: [VS1 race job](https://github.com/nldanh13/dravio/actions/runs/48759411825/job/149895178720). Actual log: "All tests successful.", "Result: PASS"; tutorial_http steps 11, exact_retries 11, final_food 650, revision 11; hatch race n=100, dragon_count=1, claim_count=1; restore exact_table_hashes=true, ledger_mismatch=0; editor_bridge real_local_auth=true, mutation_retry=true, takeover=true, stale_session_denied=true, reconnect_revision=1. This is smoke inside --race, not a standalone --serve-smoke invocation.
+- Main `3736439b5d7ee44c05e95370b404684238a8ae6f`: [raw wire job](https://github.com/nldanh13/dravio/actions/runs/48759999682/job/149897156282), log "# pass 14".
+- Main `8089bfe49199b169a6bcb836a7e3d06bf711292a`: [client tests](https://github.com/nldanh13/dravio/actions/runs/48795491251/job/150019411971). Log: "PASS session barrier: durable-before-send, exact retry, terminal/read, UID/generation/epoch fences, restart and storage failures"; "PASS 32 shared raw vectors and 6 shared request vectors"; "PASS encrypted pending survives killed .NET process; exact retry and coherent deletion (synthetic read/receipt)".
+- Head `8ff52a046ef87f45420891d67aa7f2b8c245cf68`: [pinned tutorial E2E](https://github.com/nldanh13/dravio/actions/runs/48794832412/job/150017111505), backend pinned to 0248e89c962e054d8454487ab996561ae792c191. Log: steps=11, exact_retries=11, encrypted_pending_recovered=true, old_session_denied=true, editor_bridge=false; database reconciliation food=650, farms=1, claims=11, dragons=1, feed_receipts=1.
+- Main `b55326b2f55c1830d4b668854384d97d143421ac`: [GameData job](https://github.com/nldanh13/dravio/actions/runs/48819359638/job/150103673098), check-all step successful; log "PASS validate-p1-freeze.mjs".
+
+The historical entries above identify run heads.
+
+### Current-checkout verification, PR #225
+
+Head `3e476ade0f85c2acf9318194201ad691255406ca`. Both Actions checkout logs print merge SHA `9ecceefc081c0333aa3c798ba4273bf367399b1c`.
+
+| Command | Observed output |
+| --- | --- |
+| `bash Backend/vs1/run-local.sh --race` | 165 pgTAP tests passed. Hatch race: 100 attempts, 1 dragon, 1 claim. HTTP tutorial: 11 steps, 11 exact retries, final food 650, revision 11. Restore: `"exact_table_hashes":true,"ledger_mismatch":0`. |
+| `bash Backend/vs1/run-local.sh --serve-smoke` | Separate invocation at 16:21 UTC. 165 pgTAP tests passed. Bridge reported `"real_local_auth":true,"bootstrap":true,"mutation_retry":true,"delta":true,"takeover":true,"stale_session_denied":true,"reconnect_revision":1`. |
+| `TutorialE2E.dll --editor-bridge` | `"steps":11,"exact_retries":11,"epoch":2,"food":650,"level":2,"age":"baby","revision":11`. Password Auth, encrypted pending recovery and old-session denial passed with `"editor_bridge":true`. |
+| Pinned cross-language E2E | Backend `0248e89c962e054d8454487ab996561ae792c191`. Database reconciliation logged `"food":650,"farms":1,"claims":11,"dragons":1,"feed_receipts":1`. |
+
+Runtime logs: [race and standalone smoke](https://github.com/nldanh13/dravio/actions/runs/48823198042/job/150117328240), [pinned and foreground bridge E2E](https://github.com/nldanh13/dravio/actions/runs/48823198045/job/150117327427).
+
+Local Release runs on the PR head with .NET SDK 8.0.419 exited 0. Selected stdout:
+
+```text
+PASS session barrier: durable-before-send, exact retry, terminal/read, UID/generation/epoch fences, restart and storage failures
+PASS 32 shared raw vectors and 6 shared request vectors
+PASS slice codec, strict raw JSON, snapshot/delta atomic guards and loopback HTTP
+PASS local Auth configuration guards
+PASS encrypted pending survives killed .NET process; exact retry and coherent deletion (synthetic read/receipt)
+PASS encrypted pending envelope: exact recovery, AEAD tamper and UID binding, missing key, atomic create/delete contract, terminal read
+```
+
+On the same head, Node v24.24.0 ran the conformance oracle (4096 numeric cases, 19 accepted). `node GameData/check-all.mjs` ended with `114 file JSON đã kiểm tra.` and `OK`. `node GameData/GCD-1.0/validate-p1-freeze.mjs` returned `"status":"PASS","source_pins":91,"baseline_catalogs":53,"contracts":15,"production_allowed":false`. Runtime coverage here ends at the disposable local backend and .NET client.
