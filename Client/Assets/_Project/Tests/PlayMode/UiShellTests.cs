@@ -849,7 +849,9 @@ namespace Dravio.Tests
         public IEnumerator World_button_opens_archipelago_preview_in_dev()
         {
             bool before = Dravio.Domain.State.WorldCatalog.PreviewEnabled;
+            bool reduced = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
             Dravio.Domain.State.WorldCatalog.PreviewEnabled = true;
+            Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
             try
             {
                 _root.RebuildAll();
@@ -888,6 +890,69 @@ namespace Dravio.Tests
             finally
             {
                 Dravio.Domain.State.WorldCatalog.PreviewEnabled = before;
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = reduced;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Island_zoom_is_bounded_and_world_requires_preview_gate()
+        {
+            var camera = _root.World.Camera;
+            bool preview = WorldCatalog.PreviewEnabled;
+            bool reduced = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                WorldCatalog.PreviewEnabled = false;
+                camera.MoveTo(new Vector3(-999, 0, 999), Dravio.UI.World.IslandCamera.MidDistance, true);
+                Assert.AreEqual(0.70f, camera.Zoom01, 0.001f);
+                Assert.That(camera.Focus.x, Is.InRange(0f, (float)BuildingCatalog.IslandSize));
+                Assert.That(camera.Focus.z, Is.InRange(0f, (float)BuildingCatalog.IslandSize));
+                // At a 16:9 gameplay viewport, opposite pans must remain
+                // distinct and the four projected corners stay on the island.
+                float previousAspect = camera.Cam.aspect;
+                try
+                {
+                    camera.Cam.aspect = 16f / 9f;
+                    camera.MoveTo(new Vector3(-999, 0, -999), Dravio.UI.World.IslandCamera.MidDistance, true);
+                    var low = camera.Focus;
+                    camera.MoveTo(new Vector3(999, 0, 999), Dravio.UI.World.IslandCamera.MidDistance, true);
+                    Assert.Greater((camera.Focus - low).sqrMagnitude, 1f);
+                    foreach (var corner in new[] { Vector2.zero, Vector2.one, Vector2.right, Vector2.up })
+                    {
+                        var ray = camera.Cam.ViewportPointToRay(corner);
+                        var hit = ray.origin + ray.direction * (-ray.origin.y / ray.direction.y);
+                        Assert.That(hit.x, Is.InRange(-0.01f, BuildingCatalog.IslandSize + 0.01f));
+                        Assert.That(hit.z, Is.InRange(-0.01f, BuildingCatalog.IslandSize + 0.01f));
+                    }
+                }
+                finally { camera.Cam.aspect = previousAspect; }
+                var center = new Vector2(Screen.width / 2f, Screen.height / 2f);
+                camera.ZoomAt(center, 100f);
+                Assert.AreEqual(0, _root.StackDepth);
+                Assert.AreEqual(Dravio.UI.World.IslandCamera.FarDistance, camera.Distance);
+                _root.Open("world_map");
+                Assert.AreEqual(0, _root.StackDepth, "direct link cannot bypass preview");
+                WorldCatalog.PreviewEnabled = true;
+                camera.MoveTo(new Vector3(32, 0, 32), Dravio.UI.World.IslandCamera.MidDistance, true);
+                camera.ZoomAt(center, 100f);
+                Assert.AreEqual("world_map", _root.Stack[0].ScreenId);
+                Assert.IsFalse(camera.InputEnabled);
+                _root.Back();
+                Assert.AreEqual(0, _root.StackDepth);
+                Assert.IsTrue(camera.InputEnabled);
+                Assert.AreEqual(0.70f, camera.Zoom01, 0.001f);
+                camera.PointerOverride = _ => { };
+                camera.ZoomAt(center, 100f);
+                Assert.AreEqual(0, _root.StackDepth, "placement cannot switch to world");
+                camera.PointerOverride = null;
+                yield return null;
+            }
+            finally
+            {
+                camera.PointerOverride = null;
+                WorldCatalog.PreviewEnabled = preview;
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = reduced;
             }
         }
 

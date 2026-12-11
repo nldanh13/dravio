@@ -18,7 +18,29 @@ namespace Dravio.UI.World
         public const float Pitch = 50f;
         public const float Yaw = 45f;
         /// <summary>Khoảng cách camera tới điểm nhìn (m = 1 ô lưới) ở ba mức zoom.</summary>
-        public const float NearDistance = 28f, MidDistance = 115f, FarDistance = 240f;
+        public const float NearDistance = 28f, FarDistance = 240f;
+        public const float DefaultIslandZoom = 0.70f;
+        // Calibrate the 70% gameplay level to allow pan even on a wide
+        // landscape viewport. The long distance to world view uses its own range.
+        public const float MidDistance = 64f;
+        public float Zoom01 => Distance <= MidDistance
+            ? Mathf.Lerp(1f, DefaultIslandZoom, Mathf.InverseLerp(NearDistance, MidDistance, Distance))
+            : Mathf.Lerp(DefaultIslandZoom, 0f, Mathf.InverseLerp(MidDistance, FarDistance, Distance));
+        public bool IsAnimating => _animating;
+        public Func<bool> CanEnterWorld;
+        public event Action WorldZoomRequested;
+        bool _inputEnabled = true;
+        public bool InputEnabled
+        {
+            get => _inputEnabled;
+            set
+            {
+                if (_inputEnabled == value) return;
+                _inputEnabled = value;
+                _down = _dragging = _gestureCancelled = false;
+                _lastPinch = 0;
+            }
+        }
         /// <summary>Hai ngưỡng vào/ra chế độ toàn đảo để không đổi qua lại ở ranh giới (UX10 §2).</summary>
         public const float OverviewEnter = 190f, OverviewExit = 170f;
         const float TapSlopDp = 10f;
@@ -58,16 +80,17 @@ namespace Dravio.UI.World
             Cam.nearClipPlane = 1f;
             Cam.farClipPlane = 600f;
             _bounds = worldBoundsXZ;
-            Focus = _focusTarget = Clamp(focus);
+            Focus = _focusTarget = Clamp(focus, Distance);
             Apply();
         }
 
         /// <summary>Đưa camera về một điểm và mức zoom, có chuyển mượt (giảm chuyển động thì nhảy ngay).</summary>
         public void MoveTo(Vector3 focus, float distance, bool instant = false)
         {
-            _focusTarget = Clamp(focus);
             _distanceTarget = Mathf.Clamp(distance, NearDistance, FarDistance);
-            _animating = !instant;
+            _focusTarget = Clamp(focus, _distanceTarget);
+            _animating = !instant && !Theme.DisplaySettings.ReducedMotion;
+            instant = !_animating;
             if (instant)
             {
                 Focus = _focusTarget;
@@ -76,11 +99,39 @@ namespace Dravio.UI.World
             }
         }
 
-        Vector3 Clamp(Vector3 p) =>
-            new Vector3(Mathf.Clamp(p.x, _bounds.xMin, _bounds.xMax), 0f, Mathf.Clamp(p.z, _bounds.yMin, _bounds.yMax));
+        // Clamp the projected ground footprint as well as the focus. If the
+        // viewport is larger than the island at overview zoom, pin that axis
+        // to the island center instead of allowing a pan into empty ocean.
+        Vector3 Clamp(Vector3 p, float distance)
+        {
+            var rotation = Quaternion.Euler(Pitch, Yaw, 0);
+            var origin = -(rotation * Vector3.forward) * distance;
+            float tangent = Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad);
+            float minX = 0, maxX = 0, minZ = 0, maxZ = 0;
+            for (int y = -1; y <= 1; y += 2)
+            for (int x = -1; x <= 1; x += 2)
+            {
+                var ray = rotation * new Vector3(x * tangent * Cam.aspect, y * tangent, 1f);
+                if (ray.y >= -0.0001f) continue;
+                var ground = origin + ray * (-origin.y / ray.y);
+                minX = Mathf.Min(minX, ground.x);
+                maxX = Mathf.Max(maxX, ground.x);
+                minZ = Mathf.Min(minZ, ground.z);
+                maxZ = Mathf.Max(maxZ, ground.z);
+            }
+            return new Vector3(ClampAxis(p.x, _bounds.xMin, _bounds.xMax, minX, maxX), 0f,
+                ClampAxis(p.z, _bounds.yMin, _bounds.yMax, minZ, maxZ));
+        }
+
+        static float ClampAxis(float value, float min, float max, float offsetMin, float offsetMax)
+        {
+            float lo = min - offsetMin, hi = max - offsetMax;
+            return lo <= hi ? Mathf.Clamp(value, lo, hi) : (min + max) * 0.5f;
+        }
 
         void Apply()
         {
+            Focus = Clamp(Focus, Distance);
             var rot = Quaternion.Euler(Pitch, Yaw, 0f);
             transform.rotation = rot;
             transform.position = Focus - rot * Vector3.forward * Distance;
@@ -93,13 +144,17 @@ namespace Dravio.UI.World
         void Update()
         {
             if (Cam == null) return;
-            if (Input.touchCount > 0) HandleTouches();
-            else HandleMouse();
-            EdgeScroll();
+            if (InputEnabled)
+            {
+                if (Input.touchCount > 0) HandleTouches();
+                else HandleMouse();
+                if (InputEnabled) EdgeScroll();
+            }
 
             if (_animating)
             {
-                float k = 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime);
+                _focusTarget = Clamp(_focusTarget, _distanceTarget);
+                float k = Theme.DisplaySettings.ReducedMotion ? 1f : 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime);
                 Focus = Vector3.Lerp(Focus, _focusTarget, k);
                 Distance = Mathf.Lerp(Distance, _distanceTarget, k);
                 if ((Focus - _focusTarget).sqrMagnitude < 0.0004f && Mathf.Abs(Distance - _distanceTarget) < 0.05f)
@@ -143,6 +198,12 @@ namespace Dravio.UI.World
                 Vector2 mid = (a.position + b.position) * 0.5f;
                 if (!_gestureCancelled || a.phase == TouchPhase.Began || b.phase == TouchPhase.Began)
                 {
+                    if (OverUi(a.fingerId) || OverUi(b.fingerId))
+                    {
+                        _down = false;
+                        _lastPinch = 0;
+                        return;
+                    }
                     _gestureCancelled = true;
                     _down = true;
                     _dragging = true;
@@ -151,7 +212,7 @@ namespace Dravio.UI.World
                     return;
                 }
                 if (_lastPinch > 1f) ZoomAt(mid, _lastPinch / Mathf.Max(1f, d));
-                Pan(_lastPos, mid);
+                if (InputEnabled) Pan(_lastPos, mid);
                 _lastPinch = d;
                 _lastPos = mid;
                 return;
@@ -223,18 +284,28 @@ namespace Dravio.UI.World
         {
             if (!Ground(from, out var a) || !Ground(to, out var b)) return;
             _animating = false;
-            Focus = _focusTarget = Clamp(Focus + (a - b));
+            Focus = _focusTarget = Clamp(Focus + (a - b), Distance);
             Apply();
         }
 
-        void ZoomAt(Vector2 screen, float factor)
+        public void ZoomAt(Vector2 screen, float factor)
         {
+            if (!InputEnabled || Cam == null || factor <= 0 || float.IsNaN(factor) || float.IsInfinity(factor)) return;
+            float requested = Distance * factor;
+            // Only an outward user gesture, never a programmatic focus or
+            // placement zoom, may cross the world boundary.
+            if (factor > 1f && requested >= FarDistance && PointerOverride == null &&
+                CanEnterWorld?.Invoke() == true && WorldZoomRequested != null)
+            {
+                WorldZoomRequested.Invoke();
+                return;
+            }
             _animating = false;
-            Ground(screen, out var before);
-            Distance = _distanceTarget = Mathf.Clamp(Distance * factor, NearDistance, FarDistance);
+            bool anchored = Ground(screen, out var before);
+            Distance = _distanceTarget = Mathf.Clamp(requested, NearDistance, FarDistance);
             Apply();
-            // Giữ điểm dưới con trỏ đứng yên khi zoom.
-            if (Ground(screen, out var after)) Focus = _focusTarget = Clamp(Focus + (before - after));
+            if (anchored && Ground(screen, out var after))
+                Focus = _focusTarget = Clamp(Focus + (before - after), Distance);
             Apply();
         }
 

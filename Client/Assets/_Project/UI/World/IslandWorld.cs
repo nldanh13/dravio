@@ -133,7 +133,7 @@ namespace Dravio.UI.World
             Camera = cam.GetComponent<IslandCamera>();
             if (Camera == null) Camera = cam.gameObject.AddComponent<IslandCamera>();
             // Trượt trong toàn đảo; mặc định nhìn giữa vùng đã mở ở mức vừa.
-            Camera.Init(new Rect(4, 4, BuildingCatalog.IslandSize - 8, BuildingCatalog.IslandSize - 8), center);
+            Camera.Init(new Rect(0, 0, BuildingCatalog.IslandSize, BuildingCatalog.IslandSize), center);
             Camera.MoveTo(center, IslandCamera.MidDistance, instant: true);
             DayNight = DayNightLight.Attach(gameObject, _sun, cam);
         }
