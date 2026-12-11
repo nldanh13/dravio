@@ -397,7 +397,7 @@ create function game.p1_action(p_uid uuid,sess uuid,epoch bigint,req uuid,ep tex
 returns jsonb language plpgsql set search_path=pg_catalog as $$
 declare adm jsonb; snap jsonb; r jsonb; result jsonb; rev bigint; state game.local_tutorial%rowtype;
  at_time timestamptz; preview boolean:=ep in ('craft.preview','gear.enhance_preview'); err text; ready boolean;
- reserved_dragon text; busy boolean;
+ reserved_dragon text; busy boolean; reservations regclass:=to_regclass('game.local_battle_reservations');
 begin
  perform game.require_session(p_uid,sess,epoch);
  at_time:=date_trunc('milliseconds',clock_timestamp());
@@ -416,13 +416,13 @@ begin
  r:=game.farm_rules()->'p1';
  snap:=game.early_tutorial_snapshot(p_uid,at_time);rev:=(snap->>'revision')::bigint;
  begin
-   if not preview and to_regclass('game.local_battle_reservations') is not null then
+   if not preview and reservations is not null then
      reserved_dragon:=p->>'dragon_id';
      if ep='gear.enhance' then
        select dragon_id::text into reserved_dragon from game.local_gear where uid=p_uid and id::text=p->>'gear_id';
      end if;
      if reserved_dragon is not null then
-       execute 'select exists(select 1 from game.local_battle_reservations where uid=$1 and dragon_id::text=$2)' into busy using p_uid,reserved_dragon;
+       execute format('select exists(select 1 from %s where uid=$1 and dragon_id::text=$2)',reservations) into busy using p_uid,reserved_dragon;
        if busy then raise exception 'BUSY' using errcode='P1001';end if;
      end if;
    end if;
