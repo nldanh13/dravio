@@ -130,8 +130,12 @@ try{
  assert.deepEqual(await wire('building.create',pair[winner]),placement[winner]);
  const other=pair[1-winner].payload.def_id;
  assert.equal((await wire('building.create',build(other,15,15))).error_code,'CELL_OCCUPIED');
- assert.equal((await wire('building.create',build(other,8,8))).status,'committed');
- assert.equal((await wire('building.create',build('BLD_007',8,-15))).error_code,'NO_BUILDER');
+ const lastWorker=await Promise.all([
+   wire('building.create',build(other,8,8)),
+   wire('building.create',build('BLD_007',8,-15))
+ ]);
+ assert.deepEqual(lastWorker.map(r=>r.status).sort(),['committed','rejected']);
+ assert.equal(lastWorker.find(r=>r.status==='rejected').error_code,'NO_BUILDER');
  await refresh();assert.equal(state.jobs.length,2);
  await db.sql("update game.local_build_jobs set ready_at=clock_timestamp()-interval '1 minute' where uid="+uid);
  await refresh();assert.equal(state.jobs.length,0);
@@ -140,7 +144,7 @@ try{
  const produced=await wire('building.collect',envelope({building_id:made.building_id}));
  assert.ok(produced.result.entries[0].collected>=made.buffer_amount);
  // Leave an in-flight paid job for the logical restore check.
- assert.equal((await wire('building.create',build('BLD_008',8,-15))).status,'committed');
+ assert.equal((await wire('building.create',build('BLD_008',-15,8))).status,'committed');
  console.log(JSON.stringify({status:'PASS',tutorial_http:{steps,exact_retries:11,real_local_auth:true,precommit_validation_rollback:true,
   takeover_epoch:2,stale_session_denied:true,changed_payload_denied:true,final_food:totals.food,dragons:totals.dragons,farms:totals.farms,
   final_level:2,age:'baby',revision:state.revision},limits:'Loopback fixture only, privileged disposable psql; not production service or Unity/device evidence'}));
