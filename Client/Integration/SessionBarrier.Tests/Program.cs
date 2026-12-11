@@ -122,12 +122,47 @@ var other = recovery.InstallVerifiedBinding("uid-other", 1);
 Check(recovery.Revision == -1 && recovery.AcceptRead(other, 1, 0, true), "no cross-account revision floor");
 var back = recovery.InstallVerifiedBinding("uid-r", 4);
 Check(recovery.Revision == 12 && !recovery.AcceptRead(back, 3, 11, true), "returning UID recovers durable floor");
+// A known terminal receipt survives a same-account transport rebind.
+// A fresh authoritative read must catch up before any new mutation.
+var terminalStore = new MemoryStore();
+var terminalGate = new SessionBarrier(terminalStore);
+var t1 = terminalGate.InstallVerifiedBinding("uid-t", 1);
+Check(terminalGate.AcceptRead(t1, 1, 5, true), "terminal baseline");
+Check(terminalGate.TryStart("tutorial.feed", Payload("{}")), "terminal command saved");
+Check(terminalGate.TryDispatch(out var terminalTicket), "terminal dispatch");
+Check(terminalGate.AcceptTerminal(terminalTicket, terminalTicket.Command.RequestId, 6), "known terminal");
+terminalStore.FailLoad = true;
+var t2 = terminalGate.InstallVerifiedBinding("uid-t", 2);
+Check(terminalGate.StorageBlocked && terminalGate.Revision == 6, "receipt floor survives failed load");
+Check(terminalGate.AcceptRead(t2, 1, 6, true) && !terminalGate.CanStart &&
+    terminalStore.RowsCount == 1, "blocked storage must not delete pending");
+terminalStore.FailLoad = false;
+var t3 = terminalGate.InstallVerifiedBinding("uid-t", 2);
+Check(!terminalGate.AcceptRead(t3, 1, 5, true), "pre-commit snapshot rejected");
+Check(terminalGate.AcceptRead(t3, 1, 6, false) && !terminalGate.TryDispatch(out _), "no resend of known terminal");
+Check(terminalGate.HasPending && terminalStore.RowsCount == 1, "syncing cannot delete");
+Check(terminalGate.AcceptRead(t3, 1, 6, true) && terminalGate.CanStart &&
+    terminalStore.RowsCount == 0, "ready checkpoint reconciles without resend");
+// A delete may finish durably but throw before acknowledgement.
+Check(terminalGate.TryStart("tutorial.complete", Payload("{}")), "second terminal command");
+Check(terminalGate.TryDispatch(out var deleteTicket), "second terminal dispatch");
+Check(terminalGate.AcceptTerminal(deleteTicket, deleteTicket.Command.RequestId, 7), "second terminal receipt");
+terminalStore.ThrowAfterDelete = true;
+Check(terminalGate.AcceptRead(terminalGate.Stamp, 1, 7, true) && terminalGate.StorageBlocked &&
+    terminalStore.RowsCount == 0, "ambiguous deletion remains blocked");
+terminalStore.ThrowAfterDelete = false;
+var t4 = terminalGate.InstallVerifiedBinding("uid-t", 3);
+Check(!terminalGate.AcceptRead(t4, 1, 6, true), "absence cannot lower terminal floor");
+Check(terminalGate.AcceptRead(t4, 1, 7, true) && terminalGate.CanStart && !terminalGate.HasPending, "recover confirmed absence");
+var t5 = terminalGate.InstallVerifiedBinding("different-uid", 1);
+Check(terminalGate.AcceptRead(t5, 1, 0, true) && terminalGate.CanStart, "terminal floor isolated by UID");
 Console.WriteLine("PASS session barrier: durable-before-send, exact retry, terminal/read, UID/generation/epoch fences, restart and storage failures");
 
 sealed class MemoryStore : IPendingCommandStore
 {
     readonly Dictionary<string, PendingCommand> rows = new();
-    public bool FailLoad, FailSave, FailDelete;
+    public bool FailLoad, FailSave, FailDelete, ThrowAfterDelete;
+    public int RowsCount => rows.Count;
     public PendingCommand Load(string uid)
     { if (FailLoad) throw new IOException(); return rows.TryGetValue(uid, out var row) ? row : null; }
     public void Save(PendingCommand command)
@@ -137,5 +172,6 @@ sealed class MemoryStore : IPendingCommandStore
         if (FailDelete) throw new IOException();
         if (!rows.TryGetValue(uid, out var row) || row.RequestId != requestId) throw new IOException();
         rows.Remove(uid);
+        if (ThrowAfterDelete) throw new IOException();
     }
 }

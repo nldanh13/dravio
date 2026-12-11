@@ -106,7 +106,10 @@ namespace Dravio.Core.Network
                 throw new InvalidOperationException("Epoch regression");
             // A verified new transport does not reset authoritative account progress.
             // Keep the last accepted revision for the same UID, never for another UID.
-            long floor = _uid == uid ? _revision : -1;
+            bool sameAccount = _uid == uid;
+            var knownTerminal = sameAccount ? _terminalRevision : null;
+            var knownCommand = knownTerminal.HasValue ? _pending : null;
+            long floor = sameAccount ? Math.Max(_revision, knownTerminal ?? -1) : -1;
             InvalidateTransport();
             _uid = uid; _epoch = epoch; _revision = floor; _config = 0;
             _pending = null; _terminalRevision = null; _storageBlocked = false;
@@ -119,8 +122,26 @@ namespace Dravio.Core.Network
                 // A persisted command proves that this account previously observed at
                 // least ExpectedRevision, even after process restart or sign-out.
                 if (loaded != null) _revision = Math.Max(_revision, loaded.ExpectedRevision);
+                // Rebinding transport alone does not invalidate an authenticated
+                // terminal receipt. Reconcile it with a fresh read, not a resend.
+                if (knownCommand != null && loaded != null && loaded.RequestId == knownCommand.RequestId)
+                {
+                    if (loaded.Endpoint != knownCommand.Endpoint ||
+                        loaded.ConfigVersion != knownCommand.ConfigVersion ||
+                        loaded.ExpectedRevision != knownCommand.ExpectedRevision ||
+                        !loaded.CopyPayload().AsSpan().SequenceEqual(knownCommand.CopyPayload()))
+                        throw new InvalidOperationException("Pending identity changed");
+                    _terminalRevision = knownTerminal;
+                }
             }
-            catch { _storageBlocked = true; }
+            catch
+            {
+                _storageBlocked = true;
+                // Preserve the in-memory proof across another attempt to recover
+                // a temporarily unavailable store. No writes while blocked.
+                _pending = knownCommand;
+                _terminalRevision = knownTerminal;
+            }
             return Stamp;
         }
 
@@ -150,7 +171,7 @@ namespace Dravio.Core.Network
             if (!IsCurrent(stamp) || config < 1 || config > MaxWireInteger ||
                 revision < 0 || revision > MaxWireInteger || revision < _revision) return false;
             _config = config; _revision = revision; _ready = ready;
-            if (ready && _terminalRevision.HasValue && revision >= _terminalRevision.Value && _pending != null)
+            if (ready && !_storageBlocked && _terminalRevision.HasValue && revision >= _terminalRevision.Value && _pending != null)
             {
                 try
                 {
