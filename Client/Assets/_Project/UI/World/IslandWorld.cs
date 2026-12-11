@@ -155,6 +155,8 @@ namespace Dravio.UI.World
                 _buildings.Clear();
                 _buildingSkin = Skin.Id;
                 _builtLeader = LeaderModel;
+                if (Leader != null) Destroy(Leader.gameObject);
+                Leader = null;
             }
             var seen = new HashSet<string>();
             foreach (var vm in vms)
@@ -166,7 +168,7 @@ namespace Dravio.UI.World
                     if (!known) look = ("#CCCCCC", "#888888", 1.5f);
                     string key = known ? vm.TypeId : "other";
                     wb = WorldBuilding.Create(_buildingRoot, vm, WorldKit.Pal("wall." + key, look.Item1),
-                        Tokens.Pal("building." + key, look.Item2), LeaderModel);
+                        Tokens.Pal("building." + key, look.Item2));
                     _buildings[vm.BuildingId] = wb;
                 }
                 wb.Bind(vm, vm.BuildingId == selectedId);
@@ -179,6 +181,49 @@ namespace Dravio.UI.World
                 _buildings.Remove(id);
             }
             _selected = selectedId;
+
+            // Thủ lĩnh đi dạo quanh đảo khi đã có Nhà chính (AN06 §2.1).
+            WorldBuilding hq = null;
+            foreach (var b in _buildings.Values) if (b.TypeId == BuildingCatalog.Hq) { hq = b; break; }
+            if (hq == null)
+            {
+                if (Leader != null) Destroy(Leader.gameObject);
+                Leader = null;
+            }
+            else
+            {
+                if (Leader == null) Leader = WorldLeader.Create(transform, this, LeaderModel);
+                Leader.Home = hq.Front(0.6f) + new Vector3(0.8f, 0, 0);
+            }
+        }
+
+        /// <summary>Thủ lĩnh trên đảo, null khi chưa có Nhà chính.</summary>
+        public WorldLeader Leader { get; private set; }
+
+        /// <summary>
+        /// Điểm thú vị cho thủ lĩnh dạo (AN06 §2.1): trước Nhà chính, trước công trình đang xây, cạnh rồng đang rảnh.
+        /// Mỗi điểm gồm chỗ đứng và chỗ nhìn.
+        /// </summary>
+        public List<(Vector3 stand, Vector3 look)> PointsOfInterest()
+        {
+            var list = new List<(Vector3, Vector3)>();
+            foreach (var b in _buildings.Values)
+            {
+                if (b.TypeId == BuildingCatalog.Hq) list.Add((b.Front(0.6f) + new Vector3(0.8f, 0, 0), b.Center));
+                else if (b.Busy) list.Add((b.Front(0.7f) + new Vector3(0.6f, 0, 0), b.Center));
+            }
+            foreach (var d in _dragons.Values)
+                if (!d.Working) list.Add((d.Home + new Vector3(0.9f, 0, -0.9f), d.Home));
+            return list;
+        }
+
+        /// <summary>Thủ lĩnh dưới điểm chạm (bán kính 24 dp quanh thân, như rồng).</summary>
+        public bool PickLeader(Vector2 screen)
+        {
+            if (Leader == null || Camera == null || Camera.Cam == null) return false;
+            float radius = 24f * Screen.height / 432f;
+            var sp = Camera.Cam.WorldToScreenPoint(Leader.Middle);
+            return sp.z > 0 && ((Vector2)sp - screen).sqrMagnitude <= radius * radius;
         }
 
         /// <summary>Điểm trên nóc công trình (để neo bong bóng, nhãn), null nếu không có.</summary>
@@ -390,7 +435,14 @@ namespace Dravio.UI.World
         static readonly Quaternion Facing = Quaternion.Euler(0, 180f, 0);
         static readonly Quaternion FaceCamera = Quaternion.Euler(0, IslandCamera.Yaw + 180f, 0);
 
-        public static WorldBuilding Create(Transform parent, SceneBuildingVM vm, Color wall, Color roof, string leaderModel = "m")
+        public string TypeId => _type;
+        public int Footprint => _footprint;
+        public bool Busy { get; private set; }
+
+        /// <summary>Điểm đứng trước mặt tiền (phía −z, hướng camera) cách mép chân <paramref name="gap"/> m.</summary>
+        public Vector3 Front(float gap) => Center + new Vector3(0, 0, -(_footprint / 2f + gap));
+
+        public static WorldBuilding Create(Transform parent, SceneBuildingVM vm, Color wall, Color roof)
         {
             var go = new GameObject("Bld_" + vm.BuildingId);
             go.transform.SetParent(parent, false);
@@ -426,18 +478,11 @@ namespace Dravio.UI.World
             wb._builderModel = Person(wb._scaffold.transform, "Builder", Skin.Model("model.hum.builder"), "hum:builder", CharacterShapes.Builder, true, "hammer", out wb._builder);
             wb._builder.localPosition = new Vector3(-e + 0.35f, 0, -e - 0.05f);
             wb._builder.localRotation = FaceCamera;
-
-            if (vm.TypeId == "BLD_001")
-            {
-                Person(go.transform, "Leader", Skin.Model("model.hum.leader." + (leaderModel == "f" ? "f" : "m")), "hum:leader", CharacterShapes.Leader, false, "idle", out var leader);
-                leader.localPosition = new Vector3(e * 0.55f, 0, -e + 0.05f);
-                leader.localRotation = FaceCamera;
-            }
             return wb;
         }
 
         /// <summary>Người (thợ xây, thủ lĩnh): model skin đã duyệt và phát clip, không thì người chibi dựng bằng code.</summary>
-        static ModelView Person(Transform parent, string name, SkinModel model, string cacheKey, System.Func<ProcMesh> build, bool builder, string clip, out Transform t)
+        internal static ModelView Person(Transform parent, string name, SkinModel model, string cacheKey, System.Func<ProcMesh> build, bool builder, string clip, out Transform t)
         {
             ModelView view = null;
             if (model != null)
@@ -497,6 +542,7 @@ namespace Dravio.UI.World
             if (level != _level || _model == null) Rebuild(level);
             else if (repaint && _procModel != null) MeshKit.Paint(_procModel, Tint);
             _scaffold.SetActive(vm.Busy);
+            Busy = vm.Busy;
             _select.SetActive(selected);
         }
 
@@ -520,6 +566,7 @@ namespace Dravio.UI.World
     public sealed class WorldDragon : MonoBehaviour
     {
         public Vector3 Home { get; private set; }
+        public bool Working => _working;
         public Vector3 Middle => transform.position + Vector3.up * (_middleY * _scale);
         public Vector3 Top => transform.position + Vector3.up * (_headY * _scale + 0.35f);
 
