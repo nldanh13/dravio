@@ -1,0 +1,145 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Threading.Tasks;
+using UnityEditor;
+using UnityEngine;
+
+namespace Dravio.Editor
+{
+    /// <summary>Explicit local diagnostic UI, not the fake island or a player build.
+    /// All HTTP is performed by the local-only managed library inside Editor.</summary>
+    public sealed class LocalTutorialBridgeWindow : EditorWindow
+    {
+        const string Mode = "DRAVIO_EDITOR_MODE", Connection = "DRAVIO_EDITOR_CONNECTION";
+        object _controller;
+        Task<string> _operation;
+        string _status = "Chưa kết nối. Chọn descriptor bên ngoài repository.";
+        string _path;
+        static string _library;
+        static bool _resolverInstalled;
+
+        [MenuItem("Dravio/Local Tutorial Bridge")]
+        static void Open() => GetWindow<LocalTutorialBridgeWindow>("Local Tutorial");
+
+        [MenuItem("Dravio/Explicit Fake Demo")]
+        static void Demo()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (!EditorUtility.DisplayDialog("Fake demo", "Dữ liệu giả, không kết nối backend. Chỉ dùng xem giao diện.", "Chọn demo", "Hủy")) return;
+            Environment.SetEnvironmentVariable(Connection, null);
+            Environment.SetEnvironmentVariable(Mode, "demo");
+        }
+
+        void OnEnable()
+        {
+            _path = Environment.GetEnvironmentVariable(Connection);
+            EditorApplication.update += Poll;
+            AssemblyReloadEvents.beforeAssemblyReload += CloseController;
+        }
+        void OnDisable()
+        {
+            EditorApplication.update -= Poll;
+            AssemblyReloadEvents.beforeAssemblyReload -= CloseController;
+            CloseController();
+        }
+        void CloseController()
+        {
+            (_controller as IDisposable)?.Dispose();
+            _controller = null;
+            _operation = null;
+        }
+
+        static Assembly Resolve(object sender, ResolveEventArgs e)
+        {
+            string name = new AssemblyName(e.Name).Name;
+            if (string.IsNullOrEmpty(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return null;
+            var file = Path.Combine(_library, name + ".dll");
+            return File.Exists(file) ? Assembly.LoadFrom(file) : null;
+        }
+
+        void Prepare()
+        {
+            // Establish local intent before even trying to load the adapter;
+            // an invalid descriptor never falls through into the fake game.
+            Environment.SetEnvironmentVariable(Mode, "local");
+            Environment.SetEnvironmentVariable(Connection, _path);
+            try
+            {
+                var client = Directory.GetParent(Application.dataPath);
+                var repo = client.Parent.FullName;
+                _library = Path.Combine(client.FullName, "Library", "DravioEditorBridge");
+                if (!_resolverInstalled)
+                {
+                    AppDomain.CurrentDomain.AssemblyResolve += Resolve;
+                    _resolverInstalled = true;
+                }
+                var asm = Assembly.LoadFrom(Path.Combine(_library, "Dravio.LocalEditorBridge.dll"));
+                var type = asm.GetType("Dravio.LocalEditorBridge.EditorBridgeController", true);
+                _controller = Activator.CreateInstance(type, _path, repo);
+                Invoke("Connect");
+            }
+            catch (Exception)
+            {
+                CloseController();
+                _status = "Không mở được adapter/descriptor. Đã khóa local mode; không fallback. Kiểm tra prepare-editor-bridge và file local.";
+            }
+        }
+        void Invoke(string method)
+        {
+            if (_operation != null || _controller == null) return;
+            try
+            {
+                _operation = (Task<string>)_controller.GetType().GetMethod(method).Invoke(_controller, null);
+                _status = "Đang thực hiện " + method + "…";
+            }
+            catch (Exception) { _status = "Không gọi được adapter; không gửi lệnh mới."; }
+        }
+        void Poll()
+        {
+            if (_operation == null || !_operation.IsCompleted) return;
+            _status = _operation.Status == TaskStatus.RanToCompletion ? _operation.Result : "Thao tác thất bại; không fallback.";
+            _operation = null;
+            // Redacted evidence: adapter emits only step/revision/epoch/status
+            // and request identity, never descriptor, token, name or password.
+            Debug.Log("[Dravio local Editor] " + _status);
+            Repaint();
+        }
+
+        void OnGUI()
+        {
+            EditorGUILayout.HelpBox("Bridge local dùng Auth/HTTP/DB thật. Đây là công cụ kiểm chứng Editor, chưa phải cảnh game. Không chứa hoặc log descriptor. Chỉ Windows Editor; không production.", MessageType.Info);
+            using (new EditorGUI.DisabledScope(_operation != null || EditorApplication.isPlayingOrWillChangePlaymode))
+            {
+                if (_controller == null)
+                {
+                    if (GUILayout.Button("Chọn editor-connection.json và kết nối"))
+                    {
+                        var path = EditorUtility.OpenFilePanel("Descriptor local", "", "json");
+                        if (!string.IsNullOrEmpty(path)) { _path = path; Prepare(); }
+                    }
+                    if (!string.IsNullOrEmpty(_path) && GUILayout.Button("Kết nối lại descriptor đã chọn")) Prepare();
+                }
+                else
+                {
+                    if (GUILayout.Button("Refresh (session.delta)")) Invoke("Refresh");
+                    if (GUILayout.Button("Reconnect (cùng token, full bootstrap)")) Invoke("Reconnect");
+                    if (GUILayout.Button("Đăng nhập phiên mới (không takeover tự động)")) Invoke("NewSession");
+                    if (GUILayout.Button("Xác nhận takeover / thử lại xác nhận"))
+                    {
+                        if (EditorUtility.DisplayDialog("Takeover rõ ràng",
+                            "Bạn đồng ý chuyển phiên sang Editor này? Nếu chưa có challenge, không có lệnh gửi.", "Xác nhận", "Hủy"))
+                            Invoke("ConfirmTakeover");
+                    }
+                    if (GUILayout.Button("Tutorial — bước tiếp theo")) Invoke("Next");
+                    if (GUILayout.Button("TUT_010 — thử mất biên nhận feed")) Invoke("LoseFeedReceipt");
+                    if (GUILayout.Button("Thử lại pending đúng request_id")) Invoke("RetryPending");
+                    if (GUILayout.Button("Kiểm tra phiên cũ bị từ chối")) Invoke("CheckStaleSession");
+                    if (GUILayout.Button("Ngắt kết nối (giữ pending đã bảo vệ)")) CloseController();
+                }
+            }
+            EditorGUILayout.HelpBox(_status, MessageType.None);
+            EditorGUILayout.LabelField("Chờ ít nhất 3 giây sau TUT_001, 7 giây sau đặt trứng; refresh nếu syncing.", EditorStyles.wordWrappedLabel);
+        }
+    }
+}
