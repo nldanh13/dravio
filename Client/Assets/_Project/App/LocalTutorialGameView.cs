@@ -34,6 +34,20 @@ namespace Dravio.App
             GUILayout.Label("DRAVIO — LOCAL TUTORIAL (Editor / disposable)");
             GUILayout.Label(_blocked ?? state.Status);
             GUILayout.Label(_ctx.Startup?.Screen.ToString() ?? "Blocked");
+            if (_blocked != null)
+            {
+                GUILayout.Label("Để dùng backend local, dừng Play và chọn Dravio → Local Tutorial Bridge.");
+                if (GUILayout.Button("Chọn demo dữ liệu giả và dừng Play"))
+                {
+                    System.Environment.SetEnvironmentVariable("DRAVIO_EDITOR_CONNECTION", null);
+                    System.Environment.SetEnvironmentVariable("DRAVIO_EDITOR_MODE", "demo");
+                    UnityEditor.EditorApplication.isPlaying = false;
+                }
+                GUILayout.Label("Sau khi chọn demo, nhấn Play lần nữa để mở đảo.");
+                GUILayout.EndScrollView();
+                GUILayout.EndArea();
+                return;
+            }
             var s = state.Snapshot;
             if (s != null)
             {
