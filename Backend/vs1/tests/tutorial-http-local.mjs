@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { authCall } from '../lib/local-auth.mjs';
+import { authCall,verifyLocalAccessToken } from '../lib/local-auth.mjs';
 import { decodeReadResponse,applyReadDelta } from '../lib/read-model.mjs';
-import { disposableDatabase,literal,startLocalHttp } from './local-http-fixture.mjs';
+import { disposableDatabase,literal,localCommandSql,startLocalHttp } from './local-http-fixture.mjs';
 import { provisionLocalTutorial } from './local-tutorial-account.mjs';
 const db=await disposableDatabase();
 const {credentials,signup,identity,opening}=await provisionLocalTutorial(db);
@@ -110,6 +110,14 @@ try{
  };
  const pair=[build('BLD_005',-15,-15),build('BLD_006',-15,-15)];
  const beforeBuild=await db.sql("select amount from game.balances where resource='gold' and uid="+uid);
+ const buildPlan=localCommandSql(await verifyLocalAccessToken(db.auth,token),'building.create',
+   Buffer.from(JSON.stringify(pair[0])));
+ // End this disposable psql backend after the full handler has executed but
+ // before commit. Its footprint, debit and request row must all disappear.
+ await assert.rejects(db.sql("begin;"+buildPlan.statement+";select pg_terminate_backend(pg_backend_pid());commit"),
+   /terminating connection due to administrator command/);
+ assert.equal(await db.sql("select count(*) from game.local_build_jobs where uid="+uid),'0');
+ assert.equal(await db.sql("select amount from game.balances where resource='gold' and uid="+uid),beforeBuild);
  rejectBuildResponse=true;
  await wire('building.create',pair[0],{status:500});
  assert.equal(await db.sql("select amount from game.balances where resource='gold' and uid="+uid),beforeBuild);

@@ -1,5 +1,17 @@
 # Backend/UI handoff — status, not a new contract
 
+## Post-tutorial island construction (disposable loopback)
+
+After TUT_011 the existing single-target `building.collect` DTO accepts the starter farm again. A committed receipt transfers the settled buffer, returns the actual wallet delta and replays for the same request identity. A zero buffer returns empty arrays. Apply the subsequent authoritative delta before sending another command.
+
+The fixture accepts `building.create {def_id,x,y,rotation}` and `building.upgrade {building_id,target_level,target_step:1}` using the existing vertical-slice envelopes. Position is the lower-left cell. At EXP_001 the full rotated footprint must fit cells −16 through 15 on both axes and avoid completed and in-progress buildings. Starting a job consumes its release cost and one available worker under the account lock. Read bootstrap/delta to observe the started job and its timestamp. On settlement the server removes the job, publishes the building or new level and credits elapsed production to its buffer. Collect moves that buffer into the wallet. The .NET construction probe is in TutorialE2E. The Unity command allowlist still needs client-owner integration.
+
+| Action | Source and integration decision |
+|---|---|
+| Queue placement | D04.34–36 and CURRENT §3 specify two P1 waiting slots with reservations. The pinned `screen_actions` preconditions for create/upgrade require an available builder. The slice has no queue insertion command. At capacity the adapter returns `NO_BUILDER`. Keep queue UI disabled pending a contract decision. |
+| Cancellation | `UI_building_cancel` maps to `building.cancel_job(job_id,preview_id)`. `building.cancel_preview` remains a companion proposal in `vertical-slice-wire-v1.json`. Keep cancellation UI disabled until a preview issuer and admission are approved. The release rule specifies floor(50%) for a started job and release of the full reservation for a queued job. |
+| Fixture scope | Disposable post-tutorial account on EXP_001, default workers unlocked by HQ, no purchases, no additional land or obstacles. The founder catch-up window is still restricted to the local integration interval. General dragon feeding is outside this construction handoff. |
+
 Claude continues Unity UI, art, camera, presenters and fake demo. Backend PRs stay under Backend/ (and CI); #114 integration candidate remains separate. Source of truth: Docs/CURRENT.md, manifest and generated vertical-slice-v1 schema/DTOs. No new endpoints/flags or optimistic grants.
 
 - #112 at 0248e89: disposable DB 165/165, local Auth and Node HTTP tutorial 11/11 passed; merged 36b3b1f, not deployed. #114 at a920fa1: base session barrier passed; later C# codec/E2E/encrypted pending unverified. #128 merged 74ddfb3: pure PvE eligibility/math/restricted growth, not runtime. #131: private fixture and pure lifecycle/reward intents only; no real battle endpoint/engine/settlement. Preserve clearly fake demo; do not enable live battle.
