@@ -30,6 +30,9 @@ namespace Dravio.UI.World
         WorldDragon _petting;
         const float PetCooldown = 60f, PetSeconds = 2f, CheerSeconds = 1.5f;
         bool _moving, _placed;
+        float _poseY, _posePitch;
+        string _gesture = "wave";
+        public bool Gesturing => _wave > 0;
 
         static readonly Quaternion FaceCamera = Quaternion.Euler(0, IslandCamera.Yaw + 180f, 0);
 
@@ -51,6 +54,9 @@ namespace Dravio.UI.World
         public void Wave()
         {
             _moving = false;
+            _act = 0;
+            _petting = null;
+            _gesture = "wave";
             _wave = WaveSeconds;
             _wait = 3f;
             transform.localRotation = FaceCamera;
@@ -62,7 +68,9 @@ namespace Dravio.UI.World
         {
             if (NightBorder.Level > 0.6f || (at - transform.localPosition).sqrMagnitude > 64f) return;
             _moving = false;
+            _act = 0;
             _petting = null;
+            _gesture = "cheer";
             var face = at - transform.localPosition;
             face.y = 0;
             if (face.sqrMagnitude > 0.01f) transform.localRotation = Quaternion.LookRotation(face);
@@ -82,15 +90,31 @@ namespace Dravio.UI.World
                 transform.localRotation = FaceCamera;
                 _placed = true;
             }
+            // Night and reduced motion stop autonomous gestures immediately,
+            // even if a pet or cheer was already running at the home point.
+            if (DisplaySettings.ReducedMotion || NightBorder.Level > 0.6f)
+            {
+                bool reset = _moving || _act > 0 || _wave > 0 || _petting != null ||
+                    (transform.localPosition - Home).sqrMagnitude > 1e-4f;
+                _moving = false;
+                _act = _wave = 0;
+                _petting = null;
+                transform.localPosition = Home;
+                transform.localRotation = FaceCamera;
+                Pose(0, 0, true);
+                if (reset) { _wait = 2f; _view?.Play("idle"); }
+                return;
+            }
             if (_act > 0)
             {
-                // Vuốt đầu rồng: nghiêng người tới trước rồi đứng thẳng lại.
-                _act -= Time.deltaTime;
-                float lean = DisplaySettings.ReducedMotion ? 0 : Mathf.Sin(Mathf.Clamp01(1f - _act / PetSeconds) * Mathf.PI) * 18f;
-                if (_view == null || !_view.HasClips) _body.localRotation = Quaternion.Euler(lean, 0, 0);
+                // A removed or newly working dragon cannot keep a stale pet pose.
+                if (_petting == null || _petting.Working)
+                    _act = 0;
+                else _act = Mathf.Max(0, _act - Time.deltaTime);
+                float lean = Mathf.Sin(Mathf.Clamp01(1f - _act / PetSeconds) * Mathf.PI) * 18f;
+                Pose(0, lean);
                 if (_act <= 0)
                 {
-                    _body.localRotation = Quaternion.identity;
                     _petting = null;
                     _view?.Play("idle");
                 }
@@ -98,31 +122,19 @@ namespace Dravio.UI.World
             }
             if (_wave > 0)
             {
-                _wave -= Time.deltaTime;
-                // Người dựng bằng code không có xương: nhún hai lần thay cho vẫy tay.
-                if (_view == null || !_view.HasClips)
-                    _body.localPosition = new Vector3(0, DisplaySettings.ReducedMotion ? 0 : Mathf.Abs(Mathf.Sin(_wave * Mathf.PI * 2 / WaveSeconds * 2)) * 0.12f, 0);
-                if (_wave <= 0 && _view != null) _view.Play("idle");
-                return;
-            }
-            if (DisplaySettings.ReducedMotion || NightBorder.Level > 0.6f)
-            {
-                if (_moving || (transform.localPosition - Home).sqrMagnitude > 1e-4f)
-                {
-                    _moving = false;
-                    transform.localPosition = Home;
-                    transform.localRotation = FaceCamera;
-                    _body.localPosition = Vector3.zero;
-                    _view?.Play("idle");
-                }
+                _wave = Mathf.Max(0, _wave - Time.deltaTime);
+                float progress = 1f - _wave / WaveSeconds;
+                float hop = Mathf.Abs(Mathf.Sin(progress * Mathf.PI * 2f)) * (_gesture == "cheer" ? 0.12f : 0.06f);
+                Pose(hop, _gesture == "wave" ? -6f * Mathf.Sin(progress * Mathf.PI) : 0);
+                if (_wave <= 0) _view?.Play("idle");
                 return;
             }
             if (!_moving)
             {
                 _wait -= Time.deltaTime;
-                if (_wait > 0) return;
+                if (_wait > 0) { Pose(0, 0); return; }
                 var pts = _world.PointsOfInterest();
-                if (pts.Count == 0) { _wait = 4f; return; }
+                if (pts.Count == 0) { _wait = 4f; Pose(0, 0); return; }
                 var pick = pts[_rng.Next(pts.Count)];
                 _target = pick.stand;
                 _look = pick.look;
@@ -150,7 +162,7 @@ namespace Dravio.UI.World
                 var face = _look - _target;
                 face.y = 0;
                 transform.localRotation = face.sqrMagnitude > 0.01f ? Quaternion.LookRotation(face) : FaceCamera;
-                _body.localPosition = Vector3.zero;
+                Pose(0, 0);
                 if (_petting != null && !_petting.Working)
                 {
                     _lastPet = Time.time;
@@ -168,8 +180,18 @@ namespace Dravio.UI.World
             }
             transform.localPosition = pos + to.normalized * step;
             transform.localRotation = Quaternion.RotateTowards(transform.localRotation, Quaternion.LookRotation(to), 300f * Time.deltaTime);
-            if (_view == null || !_view.HasClips)
-                _body.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(Time.time * 10f)) * 0.05f, 0);
+            Pose(Mathf.Abs(Mathf.Sin(Time.time * 10f)) * 0.05f, 4f);
+        }
+
+        // Blend only the fallback model root. Imported clips own their pose.
+        void Pose(float y, float pitch, bool immediate = false)
+        {
+            if (_body == null || (_view != null && _view.HasClips)) return;
+            float blend = immediate ? 1f : 1f - Mathf.Exp(-Time.deltaTime * 12f);
+            _poseY = Mathf.Lerp(_poseY, y, blend);
+            _posePitch = Mathf.Lerp(_posePitch, pitch, blend);
+            _body.localPosition = Vector3.up * _poseY;
+            _body.localRotation = Quaternion.Euler(_posePitch, 0, 0);
         }
     }
 }

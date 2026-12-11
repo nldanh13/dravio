@@ -550,6 +550,11 @@ namespace Dravio.UI.World
             if (level != _level || _model == null) Rebuild(level);
             if (levelUp) Celebrate();
             else if (repaint && _procModel != null) MeshKit.Paint(_procModel, Tint);
+            if (Busy != vm.Busy)
+            {
+                ResetBuilderPose();
+                if (vm.Busy) _builderModel?.Play("hammer");
+            }
             _scaffold.SetActive(vm.Busy);
             Busy = vm.Busy;
             _select.SetActive(selected);
@@ -575,10 +580,20 @@ namespace Dravio.UI.World
                 _model.localScale = new Vector3(1f - k * 0.4f, 1f + k, 1f - k * 0.4f);
                 if (_pop <= 0) _model.localScale = Vector3.one;
             }
-            if (!_scaffold.activeSelf || _builderModel != null) return;
-            // Thợ xây nhún theo nhịp búa; giảm chuyển động thì đứng yên.
-            float y = DisplaySettings.ReducedMotion ? 0 : Mathf.Abs(Mathf.Sin(Time.time * 5f + _phase)) * 0.08f;
+            if (!_scaffold.activeSelf || (_builderModel != null && _builderModel.HasClips)) return;
+            if (DisplaySettings.ReducedMotion) { ResetBuilderPose(); return; }
+            // A small lean and rebound suggest a hammer stroke in the static mesh.
+            float cycle = (Mathf.Sin(Time.time * 5f + _phase) + 1f) * 0.5f;
+            float y = 0.05f * cycle;
             _builder.localPosition = new Vector3(_builder.localPosition.x, y, _builder.localPosition.z);
+            _builder.localRotation = FaceCamera * Quaternion.Euler(12f * (1f - cycle), 0, 0);
+        }
+
+        void ResetBuilderPose()
+        {
+            if (_builder == null) return;
+            _builder.localPosition = new Vector3(_builder.localPosition.x, 0, _builder.localPosition.z);
+            _builder.localRotation = FaceCamera;
         }
     }
 }
