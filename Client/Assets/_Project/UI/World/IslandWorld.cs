@@ -103,6 +103,8 @@ namespace Dravio.UI.World
             var ground = WorldKit.Box("Ground", transform, new Vector3(half, -0.25f, half), new Vector3(size, 0.5f, size), WorldKit.Pal("ground", "#527E48"));
             WorldKit.ApplyTerrainSurface(ground.GetComponent<Renderer>(), false);
 
+            // Decorative shore waves do not depict authoritative occupancy.
+            _waves = ShoreWaves.Create(transform, new Vector3(half, -0.12f, half), size + 4).gameObject;
             // The slice has no unlocked-area/occupancy read model. Do not depict a gameplay grid in this mode.
             if (!_authoritative)
             {
@@ -115,9 +117,6 @@ namespace Dravio.UI.World
                 new Color(1, 1, 1, 0.10f), WorldKit.GridTexture(), tiles: open);
             _gridRenderer = grid.GetComponent<Renderer>();
             _gridMaterial = _gridRenderer.sharedMaterial;
-
-            // Sóng vỗ bờ quanh đảo (MASTER §5: chỉ ngày đêm và sóng).
-            _waves = ShoreWaves.Create(transform, new Vector3(half, -0.12f, half), size + 4).gameObject;
 
             // Cây, bụi, đá, hoa ở phần đảo chưa mở (một lưới, hạt giống cố định).
             MeshKit.Spawn("Nature", transform, "nature:" + size + ":" + open,
@@ -176,6 +175,7 @@ namespace Dravio.UI.World
             Camera.Init(new Rect(0, 0, BuildingCatalog.IslandSize, BuildingCatalog.IslandSize), center);
             Camera.MoveTo(center, IslandCamera.MidDistance, instant: true);
             DayNight = DayNightLight.Attach(gameObject, _sun, cam);
+            if (_authoritative) DayNight.enabled = false; // No simulated day/night state; use neutral preview lighting.
         }
 
         void OnDestroy()

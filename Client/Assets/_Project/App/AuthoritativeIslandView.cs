@@ -24,7 +24,7 @@ namespace Dravio.App
         SliceSnapshot _shown;
         string _kind, _id;
         bool _visible, _dirty;
-        Vector2 _scroll;
+        Vector2 _scroll, _hudScroll;
         WorldDragon _preview;
         GameObject _previewStage;
         Camera _previewCamera;
@@ -149,11 +149,13 @@ namespace Dravio.App
                 Styles();
                 var s = _shown;
                 GUILayout.BeginArea(Header, GUI.skin.box);
+                _hudScroll = GUILayout.BeginScrollView(_hudScroll);
                 GUILayout.Label(T("title") + " · " + Loc.Format("ui.auth_island.hq", ("n", N(s.HqLevel))) +
                     " · " + Loc.Format("ui.auth_island.step", ("n", N(s.CompletedSteps.Length))), _header);
                 // Wrap exact server wallet values, never add receipt deltas or infer production.
                 Label(string.Join("   ·   ", s.Wallet.Select(w => Loc.Get("res." + w.Id) + " " + N(w.Amount, NumberStyle.Hud))));
                 if (!_ctx.GameState.CanWrite || _ctx.Bus.LocalBusy) Label(T("read_only"));
+                GUILayout.EndScrollView();
                 GUILayout.EndArea();
 
                 GUILayout.BeginArea(Panel, GUI.skin.box);
@@ -164,6 +166,8 @@ namespace Dravio.App
                 GUI.enabled = true;
                 if (Button(T("diagnostics"))) openDiagnostics?.Invoke();
                 Label("Epoch " + N(s.Epoch) + " · Revision " + N(s.Revision));
+                Label(T("presentation_only"));
+                if (!_ctx.GameState.CanWrite || _ctx.Bus.LocalBusy) Label(T("read_only"));
                 foreach (var w in s.Wallet.Where(w => w.Reserved > 0))
                     Label(Loc.Get("res." + w.Id) + " · " + Loc.Format("ui.auth_island.reserved", ("n", N(w.Reserved))));
                 DrawTutorial(s);
@@ -230,12 +234,17 @@ namespace Dravio.App
             if (step == 2) Label(T("server_name"));
             if (step == 3) Label(T("no_position"));
             if (step == 7) Label(T("server_build"));
-            var block = AuthoritativeIslandProjection.Action(_ctx.GameState, _kind, _id);
+            var block = AuthoritativeIslandProjection.PresentedAction(_ctx.GameState, s, _kind, _id);
             GUI.enabled = !_ctx.Bus.LocalBusy && block == IslandActionBlock.None;
             if (Button("TUT_" + (step + 1).ToString("D3") + " · " + T("step." + (step + 1))))
-                _ctx.Startup.NextIslandTutorial(_kind, _id);
+                _ctx.Startup.NextIslandTutorial(s, _kind, _id);
             GUI.enabled = true;
-            if (block == IslandActionBlock.SelectTarget) Label(T("select_target"));
+            if (block == IslandActionBlock.SelectTarget)
+            {
+                string hint = step == 4 ? "select_nest" : step == 5 ? "select_job" :
+                    step == 8 ? "select_farm" : "select_dragon";
+                Label(T(hint));
+            }
             else if (block == IslandActionBlock.MissingTarget) Label(T("missing_target"));
             else if (block == IslandActionBlock.WaitRead) Label(T("wait_read"));
             else if (block == IslandActionBlock.NotReady) Label(T("read_only"));

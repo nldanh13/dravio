@@ -12,6 +12,11 @@ namespace Dravio.Core.Text
         internal static void Register(Action<string, string, string> add)
         {
             // Client-only draft: restricted authoritative island presentation, pending native LQA.
+            add("ui.auth_island.presentation_only", "Bản xem 3D local · vị trí minh họa, không phải lưới đặt công trình.", "Local 3D view · display anchors, not placement grid.");
+            add("ui.auth_island.select_nest", "Chọn Tổ rồng trong danh sách hoặc trên đảo.", "Select the Dragon Nest in the list or on the island.");
+            add("ui.auth_island.select_job", "Chọn công việc ấp trứng đã sẵn sàng.", "Select the ready hatch job.");
+            add("ui.auth_island.select_farm", "Chọn nông trại hướng dẫn.", "Select the tutorial farm.");
+            add("ui.auth_island.select_dragon", "Chọn rồng hướng dẫn trong danh sách.", "Select the tutorial dragon in the list.");
             add("ui.auth_island.title", "Đảo · dữ liệu máy chủ", "Island · server data");
             add("ui.auth_island.read_only", "Chỉ xem — phiên chưa sẵn sàng", "Read only — session not ready");
             add("ui.auth_island.complete", "Đã hoàn thành hướng dẫn. Hành động ngoài slice chưa được duyệt.", "Tutorial complete. Actions outside the slice are not approved.");

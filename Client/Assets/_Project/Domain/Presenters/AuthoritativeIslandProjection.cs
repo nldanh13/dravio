@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Dravio.Core.Network;
+using Dravio.Core.Procedural;
 using Dravio.Core.Text;
 using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
@@ -23,7 +24,7 @@ namespace Dravio.Domain.Presenters
                 (row.Rotation != 0 && row.Rotation != 90 && row.Rotation != 180 && row.Rotation != 270) ||
                 row.Level < 1 || row.Level > 25) return false;
             var def = BuildingCatalog.P1.Get(row.DefinitionId);
-            if (def == null) return false; // BLD_002 has no matching client definition.
+            if (def == null || !BuildingShapes.Types.Contains(row.DefinitionId)) return false; // No generic substitute.
             model = new SceneBuildingVM {
                 BuildingId = row.Id, TypeId = row.DefinitionId, NameText = def.Name.Get(lang),
                 LevelText = row.Level.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -65,6 +66,18 @@ namespace Dravio.Domain.Presenters
                 case "job": return s.Jobs.Any(j => j.Id == id);
                 default: return false;
             }
+        }
+
+        // The rendered step must still describe the exact current checkpoint.
+        // A coroutine may publish a new frame after the last presentation update.
+        public static IslandActionBlock PresentedAction(GameState state, SliceSnapshot shown, string kind, string id)
+        {
+            var current = state?.Snapshot;
+            if (current == null || shown == null || shown.Uid != current.Uid ||
+                shown.Epoch != current.Epoch || shown.Revision != current.Revision ||
+                shown.AsOfMilliseconds != current.AsOfMilliseconds || shown.ConfigVersion != current.ConfigVersion ||
+                shown.CompletedSteps.Length != current.CompletedSteps.Length) return IslandActionBlock.NotReady;
+            return Action(state, kind, id);
         }
 
         // Only the current step and exact checkpoint target can be submitted.

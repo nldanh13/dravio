@@ -152,6 +152,69 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Authoritative_world_reuses_models_at_exact_display_anchors_without_demo_actors()
+        {
+            Dravio.UI.Theme.Skin.Init();
+            var world = Dravio.UI.World.IslandWorld.Create(authoritative: true);
+            try
+            {
+                var snapshot = new SliceSnapshot { ConfigVersion = 1 };
+                var known = new SliceSnapshot.BuildingRow { Id = "server-hq", DefinitionId = "BLD_001", X = -6, Y = 0, Rotation = 90, Level = 1 };
+                var missing = new SliceSnapshot.BuildingRow { Id = "server-unknown", DefinitionId = "BLD_002", Level = 1 };
+                Assert.IsTrue(Dravio.Domain.Presenters.AuthoritativeIslandProjection.TryBuilding(snapshot, known, Dravio.Core.Text.Lang.En, out var vm));
+                Assert.IsFalse(Dravio.Domain.Presenters.AuthoritativeIslandProjection.TryBuilding(snapshot, missing, Dravio.Core.Text.Lang.En, out _));
+                var rows = new List<Dravio.Domain.ViewModels.SceneBuildingVM> { vm };
+                world.Sync(rows, known.Id);
+                yield return null;
+                Assert.AreEqual(new Vector3(26, 0, 32), world.CenterOf(known.Id).Value);
+                Assert.IsNull(world.CenterOf(missing.Id));
+                Assert.IsNull(world.Leader);
+                Assert.IsEmpty(world.GetComponentsInChildren<Dravio.UI.World.WorldDragon>());
+                Assert.IsNull(world.transform.Find("Grid"));
+                Assert.AreEqual(1, world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().Length);
+                known.X = 3; known.Y = -4; known.Rotation = 180;
+                Assert.IsTrue(Dravio.Domain.Presenters.AuthoritativeIslandProjection.TryBuilding(snapshot, known, Dravio.Core.Text.Lang.En, out vm));
+                rows[0] = vm;
+                world.Sync(rows, null);
+                yield return null;
+                var model = world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().Single();
+                Assert.AreEqual(new Vector3(35, 0, 28), model.Center);
+                Assert.Less(Quaternion.Angle(Quaternion.Euler(0, 180, 0), model.transform.localRotation), 0.1f);
+                rows.Clear(); world.Sync(rows, null);
+                yield return null;
+                Assert.IsNull(world.CenterOf(known.Id));
+                Assert.IsEmpty(world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>());
+                Assert.IsNull(_ctx.State);
+            }
+            finally { UnityEngine.Object.Destroy(world.gameObject); }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Island_action_refuses_retired_checkpoint_and_wrong_nest_before_transport()
+        {
+            Assert.IsTrue(_ctx.Startup.Begin());
+            _mock.CompleteBootstrap(); yield return Idle();
+            var displayed = _ctx.GameState.Snapshot;
+            Assert.IsTrue(_ctx.Startup.NextIslandTutorial(displayed, null, null));
+            yield return Idle();
+            Assert.IsFalse(_ctx.Startup.NextIslandTutorial(displayed, null, null));
+            for (int i = 1; i < 4; i++)
+            {
+                Assert.IsTrue(_ctx.Startup.NextTutorial()); yield return Idle();
+            }
+            displayed = _ctx.GameState.Snapshot;
+            int calls = _mock.Calls.Count;
+            Assert.IsFalse(_ctx.Startup.NextIslandTutorial(displayed, "building", "server-hq"));
+            Assert.AreEqual(calls, _mock.Calls.Count);
+            Assert.IsTrue(_ctx.Startup.NextIslandTutorial(displayed, "building", "server-nest"));
+            yield return Idle();
+            Assert.AreEqual(5, _ctx.GameState.StepCount);
+            Assert.AreEqual("tutorial.place_egg", _mock.Calls.Last());
+            Assert.IsNull(_ctx.State);
+        }
+
+        [UnityTest]
         public IEnumerator Failed_bootstrap_remains_blocked_and_cannot_start_tutorial_or_pve()
         {
             _mock.FailConnect = true;

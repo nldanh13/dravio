@@ -47,6 +47,8 @@ namespace Dravio.Tests
             Assert.IsFalse(hq.Busy); Assert.IsFalse(hq.Bubble);
             Assert.IsFalse(AuthoritativeIslandProjection.TryBuilding(s, s.Buildings[1], Lang.En, out _));
             Assert.IsTrue(AuthoritativeIslandProjection.HasSelection(s, "building", "unknown-server"));
+            s.Buildings[1].DefinitionId = "BLD_010";
+            Assert.IsFalse(AuthoritativeIslandProjection.TryBuilding(s, s.Buildings[1], Lang.En, out _), "No generic model for unmapped catalog type");
             s.ConfigVersion = 2;
             Assert.IsFalse(AuthoritativeIslandProjection.TryBuilding(s, s.Buildings[0], Lang.En, out _));
         }
@@ -104,6 +106,23 @@ namespace Dravio.Tests
             Assert.AreEqual(IslandActionBlock.MissingTarget, AuthoritativeIslandProjection.Action(State(s), "building", "unknown-server"));
             s = Snapshot(11);
             Assert.AreEqual(IslandActionBlock.Finished, AuthoritativeIslandProjection.Action(State(s), "building", "farm-server"));
+        }
+
+        [Test]
+        public void Old_hud_cta_never_sends_the_next_step_after_a_read()
+        {
+            var first = Snapshot(0);
+            var state = State(first);
+            var shown = state.Snapshot;
+            Assert.AreEqual(IslandActionBlock.None, AuthoritativeIslandProjection.PresentedAction(state, shown, null, null));
+            var second = Snapshot(1);
+            second.Revision++; second.AsOfMilliseconds++;
+            Assert.IsTrue(state.Apply(new LocalTransportFrame { HasSnapshot = true, Snapshot = second, CanStart = true }));
+            Assert.AreEqual(IslandActionBlock.NotReady, AuthoritativeIslandProjection.PresentedAction(state, shown, null, null));
+            Assert.AreEqual(IslandActionBlock.None, AuthoritativeIslandProjection.PresentedAction(state, state.Snapshot, null, null));
+            var newBinding = state.Snapshot; newBinding.Epoch++;
+            Assert.IsTrue(state.Apply(new LocalTransportFrame { HasSnapshot = true, Snapshot = newBinding, CanStart = true }));
+            Assert.AreEqual(IslandActionBlock.NotReady, AuthoritativeIslandProjection.PresentedAction(state, second, null, null));
         }
 
         [Test]

@@ -44,10 +44,10 @@ namespace Dravio.UI.Navigation
         }
         // The island has an explicit selected instance. The adapter still builds
         // canonical payloads from its own checkpoint; no client ID injection.
-        public bool NextIslandTutorial(string kind, string id)
+        public bool NextIslandTutorial(SliceSnapshot shown, string kind, string id)
         {
             if (!_ctx.Bus.TutorialAvailable || _ctx.Bus.LocalBusy ||
-                Dravio.Domain.Presenters.AuthoritativeIslandProjection.Action(_ctx.GameState, kind, id) !=
+                Dravio.Domain.Presenters.AuthoritativeIslandProjection.PresentedAction(_ctx.GameState, shown, kind, id) !=
                     Dravio.Domain.Presenters.IslandActionBlock.None) return false;
             return NextTutorial();
         }
