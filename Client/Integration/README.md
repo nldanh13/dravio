@@ -2,7 +2,7 @@
 
 ## Current verification and local P1 scope
 
-Tutorial/Auth/HTTP/PostgreSQL/.NET integration is implemented and the historical “not yet executed” notes below do not describe the latest recorded baseline. PR #238 head `35b0297c826fc7d61d6d8476a009f4ef89882e30` has raw tutorial/editor bridge results in [Backend evidence](../../Backend/vs1/EVIDENCE.md). Device keystores, IL2CPP and real Unity/Android execution remain separate evidence.
+Tutorial/Auth/HTTP/PostgreSQL/.NET integration is implemented and the historical “not yet executed” notes below do not describe the latest recorded baseline. PR #240 head `672fa8a80f254d33ee4c689d1f8be61bd9b2ddf5`, merge checkout `6609ec303d50980ff705d08adb72a95670d40b9e`, has raw tutorial/editor bridge and P1 inventory results in [Backend evidence](../../Backend/vs1/EVIDENCE.md). Device keystores, IL2CPP and real Unity/Android execution remain separate evidence.
 
 `SliceCodec` keeps its ordinary tutorial/read allowlist by default. An explicit `allowLocalP1: true` instance accepts only the already generated `building.create`, `building.upgrade` and `quest.claim` shapes for the scoped local post-tutorial adapter; collect already shares the tutorial endpoint and the server checks progression. This option does not enable inventory, battle or companion actions.
 
@@ -14,7 +14,7 @@ export DRAVIO_E2E_DLL="$PWD/Client/Integration/TutorialE2E/bin/Release/net8.0/Tu
 bash Backend/vs1/run-local.sh --p1-e2e
 ```
 
-The ordinary Lv2 founder must reject gear equip. A separate probe uses a tightly scoped synthetic UID/level/XP fixture for positive equip/unequip, then restores the original level and database constraint; it does not prove playable leveling. The new probe builds with .NET 8.0.428 and its local codec regressions pass; real DB execution for this addition is pending its own raw logs. Earlier baseline results must not be relabeled as this test's results.
+The ordinary Lv2 founder must reject gear equip. A separate probe uses a tightly scoped synthetic UID/level/XP fixture for positive equip/unequip, then restores the original level and database constraint; it does not prove playable leveling. The PR #240 [P1 inventory job](https://github.com/nldanh13/dravio/actions/runs/48900205827/job/150388998570) passed against the real disposable DB: the ordinary phase recorded 6 commits, 5 rejections and 22 exact retries; the seeded gear phase recorded 2 commits, 2 rejections and 8 exact retries. Node confirmed one craft instance, one enhance debit, one mail grant, ledger mismatch zero and the original founder constraint restored. Full bag projection, Unity and production remained explicitly false.
 
 ## Session and recovery architecture
 

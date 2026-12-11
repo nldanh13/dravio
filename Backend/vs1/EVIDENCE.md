@@ -2,13 +2,36 @@
 
 Status: verified fixture baseline, NOT VS1 gate acceptance or production readiness.
 
-## Current local P1 verification additions — DB execution pending
+## PR #240 — cross-language P1 and nonempty inventory restore verified
 
-The completion branch adds an explicit `--p1-e2e` C# inventory probe and nonempty pending-egg/preview logical restore scenarios. These additions are **not covered by the PR #238 database logs below**. Record the new tested SHA and raw DB/.NET job output before marking their runtime assertions verified.
+Tested PR [#240](https://github.com/nldanh13/dravio/pull/240) head `672fa8a80f254d33ee4c689d1f8be61bd9b2ddf5`, Actions merge checkout `6609ec303d50980ff705d08adb72a95670d40b9e` over base `325798e84df8e52d7d67dcfee819b0e6c9d70ffb`. The raw logs below were read after the jobs completed successfully. Scope is the disposable local Auth/HTTP/PostgreSQL/.NET fixtures, not a deployed service, full bag/inbox projection, general leveling, playable PvE, Unity/device or Alpha acceptance.
 
-Executed locally while preparing this change: .NET SDK 8.0.428 built TutorialE2E successfully; SliceWire.Tests passed the new candidate-schema, gear tuple and explicit post-tutorial codec-scope checks together with existing raw/read/HTTP/Auth checks. The combined VS1/VS2 Node suite passed 35 tests with zero failures. `check-all.mjs` ended with 114 JSON files and `OK`; standalone freeze returned PASS, 91 source pins, 53 baseline catalogs, 15 contracts and `production_allowed:false`. New Node files pass syntax checks and the runner passes `bash -n`.
+The runners recorded Node `v22.23.5`, .NET SDK `8.0.428`, Docker client/server `29.4.2`, Supabase CLI `2.122.1`, PostgreSQL server `17.11` and `psql` client `18.7`. Logical dump uses the matching server-container `pg_dump`.
 
-The new DB assertions must observe nonzero `local_reward_eggs` and `local_previews` in the actual dump. After identical restored table hashes, the probe validates preview epoch/config/revision/expiry/payload rejection, one successful craft with the restored preview, full-storage egg retention, one delivery of the same egg and no repeated quest currency. The new C# runner covers skills/craft/enhance/mail on the ordinary level-2 founder; positive gear equip/unequip uses a separately marked, single-UID synthetic equip-level fixture and restores the default constraint. Neither case proves general leveling, full bag/inbox projection or Unity/device acceptance.
+### VS1 database, real HTTP and restore
+
+Both `--race` and the independently created `--serve-smoke` stack reported `Files=6, Tests=210`, `Result: PASS`. Real local Auth verified two sessions, 100 takeover retries, tampered-token denial, old-session denial and logout denial. The HTTP inventory crash probes reported rolled-back `craft.commit`, `gear.enhance` and `mail.claim`, one concurrent craft instance, one enhance debit and one mail grant. [Raw DB/HTTP/restore/smoke log](https://github.com/nldanh13/dravio/actions/runs/48900205840/job/150388998734)
+
+The PostgreSQL 17.11 dump SHA-256 was `26ef379a99e2a967a3795002efb23abdf83b49ac8f4faeab8b79c694a41b9fe0`. The dump included **one `local_previews` row and seven `local_reward_eggs` rows**, including the pending overflow egg, plus one active build job, two producers and one held reservation. The log recorded exact restored table hashes, `ledger_mismatch:0`, unchanged receipt replay and RLS. After hash comparison the restored database executed the new mutation cases:
+
+```json
+{"nonempty_pending_egg":true,"nonempty_preview":true,"preview_rejections":["epoch","config","revision","expiry","payload"],"restored_preview_commits_once":true,"full_nest_preserves_egg":true,"egg_delivery_once":true,"egg_identity_unchanged":true}
+```
+
+Those results include actual preview consumption and same-ID replay, rejection of a new request reusing the preview, full-nest rejection, and delivery of the original pending egg after private fixture setup opens a catalog slot. The repeated request cannot turn the old rejected receipt into a grant or repeat the quest's gold. The dump covers only game schema with minimal Auth dependencies in the same disposable cluster; it is not full Supabase disaster recovery.
+
+### C# P1 inventory
+
+The new `--p1-e2e` job ran the 210-test SQL baseline and completed the real C# tutorial first: 11 steps, 11 exact retries, epoch 2, food 650 and revision 11. The ordinary level-2 inventory phase then reported **6 commits, 5 rejections and 22 exact retries**, epoch 4, revision 19, `seeded_level:false`. It exercised skill learn/upgrade/equip, craft preview/commit, enhance preview/commit and earned mail claim, including stale preview revision/epoch, payload conflict, explicit takeover, stale-session denial and authoritative wallet/skill reads. [Raw P1 inventory log](https://github.com/nldanh13/dravio/actions/runs/48900205827/job/150388998570)
+
+The separate synthetic equip-level phase reported **2 commits, 2 rejections and 8 exact retries**, epoch 5, revision 23, `seeded_level:true`. The Node database reconciliation reported eight committed actions, one craft instance, one enhance debit, one mail grant, skill level 2, `equip_requires_synthetic_level:5`, `default_founder_constraint_restored:true` and `ledger_mismatch:0`. The ordinary founder still rejects equip below level 5; this second probe verifies slot/ownership/wire handling on scoped fixture data, not a gameplay path that earns level 5. The log explicitly retained `full_bag_projection:false` and `unity_or_production:false`.
+
+### Regression evidence and local checks
+
+- The cross-language compatibility probe passed against pinned backend `0248e89c962e054d8454487ab996561ae792c191` with 165 pgTAP tests and C# reconciliation of 11 claims, one farm/dragon/feed and food 650. The current checkout Editor bridge then passed 11 steps, 12 exact retries, one extra food collection, construction and `CELL_OCCUPIED` outside the boundary; final epoch 2, food 651, revision 20. [Raw cross-language log](https://github.com/nldanh13/dravio/actions/runs/48900205827/job/150388998189)
+- The battle HTTP lifecycle passed four stage IDs, four pending retries, four BUSY responses, four aborts, takeover and stale-session denial with unchanged wallet/ledger/claims/revision. It explicitly reported `engine:false` and `reward_settlement:false`. [Raw battle lifecycle log](https://github.com/nldanh13/dravio/actions/runs/48900205827/job/150388998470)
+- The independent VS2 database job passed 37 pgTAP tests, 100 identical requests, 100 competing identities, ten worker claims, 100 abort retries, actual prepare/abort crash rollback and retry, cross-UID denial and stale-worker fencing; ledger writes and reward claims remained zero. [Raw VS2 database log](https://github.com/nldanh13/dravio/actions/runs/48900205758/job/150388997878)
+- The VS1 job ended with 114 JSON files and `OK`; standalone freeze reported PASS, 91 source pins, 53 baseline catalogs, 15 contracts and `production_allowed:false`. Local preparation also built TutorialE2E with .NET 8.0.428, passed SliceWire.Tests including the closed gear tuple and opt-in local codec cases, and passed 35 combined VS1/VS2 Node tests. Those pure/local checks are distinct from the runtime observations above.
 
 ## P1 inventory and reward claim fixture
 

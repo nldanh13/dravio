@@ -2,7 +2,7 @@
 
 The current fixture implements verified local Auth/session binding, exact request replay, wallet/ledger transactions, read checkpoints, all eleven tutorial steps, post-tutorial construction/collection, and a limited P1 inventory/reward slice. It runs on a fresh local Supabase stack and loopback HTTP. It is not an approved deployed service or Alpha acceptance.
 
-Use [EVIDENCE.md](EVIDENCE.md) for tested commits and raw logs. The latest recorded baseline before this change is PR #238 head `35b0297c826fc7d61d6d8476a009f4ef89882e30`: two independent 210-test pgTAP runs, real Auth/HTTP inventory crash/race checks, logical restore and the C# tutorial/editor bridge passed. That dump contained no pending reward eggs or previews. The new restore scenarios and `--p1-e2e` described below require their own execution record; earlier logs do not prove those additions.
+Use [EVIDENCE.md](EVIDENCE.md) for tested commits and raw logs. PR #240 head `672fa8a80f254d33ee4c689d1f8be61bd9b2ddf5`, merge checkout `6609ec303d50980ff705d08adb72a95670d40b9e`, passed two independent 210-test pgTAP runs, real Auth/HTTP inventory crash/race checks, the new C# P1 probe and nonempty pending-egg/preview restore. The dump contained seven reward eggs and one preview; restored delivery and preview binding/consumption checks passed. The recorded scope and fixture limitations below remain in force.
 
 ## Run a fresh disposable stack
 
