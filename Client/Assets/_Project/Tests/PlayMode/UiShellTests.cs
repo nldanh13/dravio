@@ -408,7 +408,7 @@ namespace Dravio.Tests
             var hq = world.transform.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().First(b => b.Id == "B_HQ");
             var model = hq.transform.Find("Model").GetComponent<MeshFilter>().sharedMesh;
             Assert.Greater(model.subMeshCount, 3, "nhà chính nhiều vật liệu (tường, mái, cửa…)");
-            Assert.IsNotNull(hq.transform.Find("Leader"), "thủ lĩnh đứng trước Nhà chính");
+            Assert.IsNotNull(world.Leader, "thủ lĩnh có trên đảo khi có Nhà chính");
             Assert.Greater(world.TopOf("B_HQ").Value.y, 2f, "nhà chính đủ cao để đọc ở zoom xa");
             var dragon = world.transform.GetComponentsInChildren<Dravio.UI.World.WorldDragon>()[0];
             Assert.IsNotNull(dragon.transform.Find("Model/Body").GetComponent<MeshFilter>().sharedMesh);
@@ -433,6 +433,19 @@ namespace Dravio.Tests
                 Assert.AreEqual(1f, world.DayNight.Level, 1e-4f);
             }
             finally { Dravio.UI.World.DayNightLight.Forced = null; }
+        }
+
+        [UnityTest]
+        public IEnumerator Tapping_leader_waves_and_opens_profile()
+        {
+            yield return null;
+            var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
+            Assert.Greater(world.PointsOfInterest().Count, 0, "có điểm để thủ lĩnh dạo");
+            world.Camera.MoveTo(world.Leader.transform.position, Dravio.UI.World.IslandCamera.MidDistance, instant: true);
+            yield return null;
+            var sp = world.Camera.Cam.WorldToScreenPoint(world.Leader.Middle);
+            Assert.IsTrue(world.PickLeader(sp));
+            Assert.IsFalse(world.PickLeader((Vector2)sp + new Vector2(Screen.height * 0.3f, 0)));
         }
 
         [UnityTest]
