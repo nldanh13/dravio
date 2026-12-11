@@ -86,7 +86,7 @@ begin
  changed:=sat<>d.satiety_milli;
  update game.local_starter_dragons set satiety_milli=sat,evaluated_at=p_at where uid=p_uid;
  select * into f from game.local_tutorial_farms where uid=p_uid;
- if found then
+ if found and not exists(select 1 from game.local_producers p where p.uid=p_uid and p.building_id=f.building_id::text) then
    if p_at<f.evaluated_at then raise exception 'Farm watermark regression' using errcode='23514'; end if;
    produced:=floor(extract(epoch from p_at-f.created_at)*(r->>'rate_per_hour')::integer/3600)::bigint;
    buf:=least((r->>'capacity')::bigint,f.buffer_amount+produced-f.produced_total);
@@ -121,7 +121,7 @@ $$;
 -- Dispatch read catch-up: no old founder-only evaluation once farm/feed exists.
 create or replace function game.refresh_early_tutorial(p_uid uuid,p_config bigint) returns void
 language plpgsql security invoker set search_path=pg_catalog as $$
-declare s game.local_tutorial%rowtype; d game.local_starter_dragons%rowtype; p game.read_projections%rowtype; at_time timestamptz;
+declare s game.local_tutorial%rowtype; d game.local_starter_dragons%rowtype; p game.read_projections%rowtype; at_time timestamptz; buildings_changed boolean;
 begin
  perform game.lock_active_account(p_uid);
  select * into s from game.local_tutorial where uid=p_uid;
@@ -137,15 +137,12 @@ begin
    perform game.publish_projection(p_uid,p_config,p.snapshot,1000);
    return;
  end if;
- declare buildings_changed boolean;
- begin
  buildings_changed:=game.settle_builds(p_uid,at_time);
  if game.settle_local_farm_idle(p_uid,at_time) or buildings_changed then
    perform game.local_farm_journal(p_uid,p_config,at_time);
  else
    perform game.publish_projection(p_uid,p_config,game.early_tutorial_snapshot(p_uid,at_time),null);
  end if;
- end;
 end;
 $$;
 

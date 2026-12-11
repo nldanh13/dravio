@@ -25,7 +25,7 @@ begin
  select coalesce(jsonb_agg(jsonb_build_object('kind','build','state','started','job_id',job_id,
   'target_id',building_id,'end_at',game.wire_time(ready_at)) order by job_id),'[]') into jobs
  from game.local_build_jobs where uid=p_uid;
- select jsonb_agg(case when p.uid is null then b else b||jsonb_build_object('buffer_amount',p.buffer) end order by ord),
+ select jsonb_agg(case when p.uid is null then b else b||jsonb_build_object('buffer_amount',p.buffer,'level',p.level) end order by ord),
   max((b->>'level')::int) filter(where b->>'def_id'='BLD_001') into buildings,hq
  from jsonb_array_elements(snap->'buildings') with ordinality t(b,ord)
  left join game.local_producers p on p.uid=p_uid and p.building_id=b->>'building_id';
@@ -64,6 +64,12 @@ begin
      end if;
    else
      if res is not null then
+       -- At the first farm upgrade transfer its existing production clock and
+       -- uncollected buffer. Later levels use the ordinary producer clock.
+       insert into game.local_producers(uid,building_id,def_id,level,origin_at,produced,buffer)
+       select f.uid,f.building_id::text,j.def_id,1,f.created_at,f.produced_total,f.buffer_amount
+       from game.local_tutorial_farms f where f.uid=p_uid and f.building_id::text=j.building_id
+       on conflict(uid,building_id) do nothing;
        perform game.settle_producer(p_uid,j.building_id,j.ready_at,r);
        update game.local_producers set level=j.target_level,origin_at=j.ready_at,produced=0
        where uid=p_uid and building_id=j.building_id;
@@ -155,12 +161,11 @@ begin
      x:=(b->>'x')::int;y:=(b->>'y')::int;rot:=(b->>'rotation')::int;
      lv:=r->'build_levels'->(def_id||'_'||lvl);
      if b is null then err:='NOT_OWNED';
-     elsif id=snap->'tutorial_state'->>'starter_farm_id' then err:='FEATURE_LOCKED';
      elsif (p_payload->>'target_step')::int<>1 or lvl<>(b->>'level')::int+1 or lvl>(def->>'max_level')::int then err:='LEVEL_INVALID';
      elsif exists(select 1 from game.local_build_jobs j where j.uid=p_uid and j.building_id=id) then err:='NO_BUILDER';
      elsif def_id='BLD_001' then
        lv:=r->'hq_levels'->hq::text->'next_upgrade';cost:=lv->'cost';sec:=(lv->>'seconds')::int;
-     elsif hq<(lv->>'min_hq')::int then err:='HQ_LOCKED';
+     elsif hq<lvl or hq<(lv->>'min_hq')::int then err:='HQ_LOCKED';
      else cost:=lv->'cost_each_step';sec:=(lv->>'seconds_each_step')::int;end if;
    end if;
    select count(*) into active from game.local_build_jobs j where j.uid=p_uid;

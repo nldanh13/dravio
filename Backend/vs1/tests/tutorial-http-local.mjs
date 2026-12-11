@@ -10,10 +10,11 @@ import { provisionLocalTutorial } from './local-tutorial-account.mjs';
 const db=await disposableDatabase();
 const {credentials,signup,identity,opening}=await provisionLocalTutorial(db);
 const uid=literal(identity.uid);
-let rejectFarmResponse=false;
+let rejectFarmResponse=false,rejectBuildResponse=false;
 const server=await startLocalHttp({auth:db.auth,transact:(statement,validate)=>db.transact(statement,raw=>{
  const result=validate(raw);
  if(rejectFarmResponse&&statement.includes('tutorial.build_farm')){rejectFarmResponse=false;throw Error('Synthetic validation failure');}
+ if(rejectBuildResponse&&statement.includes('building.create')){rejectBuildResponse=false;throw Error('Synthetic build validation failure');}
  return result;
 })});
 let token=signup.access_token,epoch=1,state,steps=0;
@@ -108,6 +109,12 @@ try{
    const req=envelope({def_id,x,y,rotation:0});delete req.expected_revision;return req;
  };
  const pair=[build('BLD_005',-15,-15),build('BLD_006',-15,-15)];
+ const beforeBuild=await db.sql("select amount from game.balances where resource='gold' and uid="+uid);
+ rejectBuildResponse=true;
+ await wire('building.create',pair[0],{status:500});
+ assert.equal(await db.sql("select amount from game.balances where resource='gold' and uid="+uid),beforeBuild);
+ assert.equal(await db.sql("select count(*) from game.local_build_jobs where uid="+uid),'0');
+ assert.equal(await db.sql("select count(*) from game.request_registry where uid="+uid+" and request_id="+literal(pair[0].request_id)),'0');
  const placement=await Promise.all(pair.map(req=>wire('building.create',req)));
  assert.deepEqual(placement.map(r=>r.status).sort(),['committed','rejected']);
  assert.equal(placement.find(r=>r.status==='rejected').error_code,'CELL_OCCUPIED');
@@ -124,6 +131,8 @@ try{
  assert.equal(made.level,1);assert.ok(made.buffer_amount>0);
  const produced=await wire('building.collect',envelope({building_id:made.building_id}));
  assert.ok(produced.result.entries[0].collected>=made.buffer_amount);
+ // Leave an in-flight paid job for the logical restore check.
+ assert.equal((await wire('building.create',build('BLD_008',8,-15))).status,'committed');
  console.log(JSON.stringify({status:'PASS',tutorial_http:{steps,exact_retries:11,real_local_auth:true,precommit_validation_rollback:true,
   takeover_epoch:2,stale_session_denied:true,changed_payload_denied:true,final_food:totals.food,dragons:totals.dragons,farms:totals.farms,
   final_level:2,age:'baby',revision:state.revision},limits:'Loopback fixture only, privileged disposable psql; not production service or Unity/device evidence'}));
