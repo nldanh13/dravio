@@ -54,6 +54,28 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Starter_building_details_stay_inside_grid_and_low_poly_budget()
+        {
+            foreach (var entry in new[] { (id: "BLD_001", size: 5), (id: "BLD_003", size: 3), (id: "BLD_004", size: 3) })
+            foreach (int level in new[] { 1, 3, 6, 12 })
+            {
+                var mesh = BuildingShapes.Build(entry.id, entry.size, level);
+                AssertSane(mesh, entry.id, 1500);
+                var bounds = mesh.Bounds();
+                float limit = entry.size / 2f + 0.35f;
+                Assert.That(bounds.min.X, Is.GreaterThanOrEqualTo(-limit));
+                Assert.That(bounds.max.X, Is.LessThanOrEqualTo(limit));
+                Assert.That(bounds.min.Z, Is.GreaterThanOrEqualTo(-limit));
+                Assert.That(bounds.max.Z, Is.LessThanOrEqualTo(limit));
+                Assert.That(bounds.min.Y, Is.GreaterThanOrEqualTo(-0.2f));
+                if (entry.id == "BLD_003")
+                    Assert.IsTrue(mesh.Parts.ContainsKey("straw") && mesh.Parts.ContainsKey("crystal"));
+                else
+                    Assert.IsTrue(mesh.Parts.ContainsKey("trim") && mesh.Parts.ContainsKey("window"));
+            }
+        }
+
+        [Test]
         public void Every_family_has_distinct_readable_silhouette()
         {
             foreach (var fam in DragonShapes.Families)
