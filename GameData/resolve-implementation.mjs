@@ -4,7 +4,10 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 export const manifest=JSON.parse(readFileSync(resolve(root,'GameData/implementation-profile.json'),'utf8'));
-export function blobSha(bytes){return createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');}
+export function blobSha(bytes){
+ const normalized=Buffer.from(bytes.toString('utf8').replace(/\r\n/g,'\n'),'utf8');
+ return createHash('sha1').update('blob '+normalized.length+'\0').update(normalized).digest('hex');
+}
 export function loadCatalog(key,{profile='release_candidate',purpose='implementation',role='baseline'}={}){
  if(profile!==manifest.profile||purpose!=='implementation'||manifest.deployment_allowed!==false||manifest.production_ready!==false)throw Error('Profile/purpose denied');
  if(typeof key!=='string'||!Object.hasOwn(manifest.lookup,key))throw Error('Unknown or blocked catalog: '+key);

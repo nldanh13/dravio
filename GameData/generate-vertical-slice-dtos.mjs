@@ -67,7 +67,8 @@ const root=dirname(fileURLToPath(import.meta.url));
 export function loadSlice(){
  const plan=JSON.parse(readFileSync(resolve(root,'design/vertical-slice-wire-v1.json'),'utf8'));
  const bytes=readFileSync(resolve(root,'design/p1-wire-v4.schema.json'));
- const sha=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+ const normalized=Buffer.from(bytes.toString('utf8').replace(/\r\n/g,'\n'),'utf8');
+ const sha=createHash('sha1').update('blob '+normalized.length+'\0').update(normalized).digest('hex');
  assert.equal(sha,plan.source_wire_v4_blob,'V4 source drift: review slice before regenerating');
  return project(plan,JSON.parse(bytes));
 }

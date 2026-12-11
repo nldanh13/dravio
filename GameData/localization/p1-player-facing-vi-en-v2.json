@@ -3,16 +3,16 @@
   "status": "draft_native_lqa_required",
   "scope": "P1 player-facing selected catalogs; tutorial hint copy authored, not legacy editorial fields",
   "source_blob_shas": {
-    "resources": "6fc2b9bdfdff8398ee4b3c9263dd0ffe93530ae8",
-    "buildings": "4f3ae8f20b90a80804421ef43e628730294ee02d",
-    "pve_stages": "fe30f70ae42d7a1c8a94833f3534630bcb64d752",
-    "enemies": "315b85ffea677b932dee104ea5b2c507c63b33be",
-    "equipment": "9b2d11728646b266decbf459f7a6fbedf9eab468",
-    "recipes": "b3b6ce0512df08769ef2d8a62ca194c59dacb4d9",
-    "ui_screens": "6ae49cdab486fb283974d59603cf9a60c32e9505",
-    "screen_actions": "210d7b39b5b4e29c0f85430a2e1260a5195e493e",
-    "tutorial_steps": "053033c8eff93fee66b6ef5342c46d2e0c47bbad",
-    "achievements": "3284620d6f182279b7c095c1944905fda455b222"
+    "resources": "5d0065f5c0dbf3b642ef5fed4147371f58a5ba71",
+    "buildings": "6a81f682ab10c799f6f2378de9a2771d845009de",
+    "pve_stages": "49184fbbbf54b94141c17b8e8fcc9ae3c90dd461",
+    "enemies": "aee900c3d25f89486987b1357186bca176d6a648",
+    "equipment": "8599d8de35e4165694f83ce458fa19b8281a36be",
+    "recipes": "fb2556d0fb0cd61dd9d392ac40db51db2bc4cc3f",
+    "ui_screens": "7179007a97708e674a2c9efbba449b3b9513720b",
+    "screen_actions": "c685673ed2fd164f6c2649e0e42809eabc736d9f",
+    "tutorial_steps": "c0f04cc0049a63c67ca2e3a4bf8bba192ed23ba9",
+    "achievements": "d44412f39ff0a7e54f2de4d9ea0656e78b092a25"
   },
   "keys": {
     "resources": {
