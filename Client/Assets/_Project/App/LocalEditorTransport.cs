@@ -11,7 +11,7 @@ namespace Dravio.App
 {
     /// <summary>Direct loopback adapter loaded only by the Editor. No DLL or
     /// credential is imported into Assets or distributed with a player.</summary>
-    public sealed class LocalEditorTransport : ILocalTutorialCommandTransport
+    public sealed class LocalEditorTransport : ILocalP1CommandTransport
     {
         const string Connection = "DRAVIO_EDITOR_CONNECTION";
         static string _library;
@@ -69,6 +69,27 @@ namespace Dravio.App
         }
 
         public Task<LocalTransportFrame> Submit(string endpoint) => Invoke("SendStep", new object[] { endpoint });
+        public Task<LocalTransportFrame> SubmitLocalP1(LocalP1Command command)
+        {
+            if (command == null) throw new ArgumentNullException(nameof(command));
+            // Named bridge methods accept a displayed checkpoint and explicit
+            // selection, never an arbitrary endpoint or caller-authored payload.
+            switch (command.Action)
+            {
+                case LocalP1Action.CollectBuilding:
+                case LocalP1Action.UpgradeBuilding:
+                    return Invoke(command.Action == LocalP1Action.CollectBuilding ? "CollectBuilding" : "UpgradeBuilding",
+                        new object[] { command.Uid, command.Epoch, command.ConfigVersion, command.Revision,
+                            command.AsOfMilliseconds, command.TargetId });
+                case LocalP1Action.CreateBuilding:
+                    return Invoke("CreateBuilding", new object[] { command.Uid, command.Epoch, command.ConfigVersion, command.Revision,
+                        command.AsOfMilliseconds, command.DefinitionId, command.X, command.Y, command.Rotation });
+                case LocalP1Action.ClaimQuest:
+                    return Invoke("ClaimQuest", new object[] { command.Uid, command.Epoch, command.ConfigVersion, command.Revision,
+                        command.AsOfMilliseconds, command.TargetId, command.PeriodId });
+                default: throw new ArgumentOutOfRangeException(nameof(command));
+            }
+        }
         public Task<LocalTransportFrame> Operate(LocalOperation operation)
         {
             if (!Enum.IsDefined(typeof(LocalOperation), operation)) throw new ArgumentOutOfRangeException(nameof(operation));

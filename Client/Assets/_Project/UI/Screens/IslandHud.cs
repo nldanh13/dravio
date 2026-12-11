@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Dravio.Core.Text;
+using Dravio.Core.Navigation;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
@@ -534,7 +535,7 @@ namespace Dravio.UI.Screens
         {
             if (slot.State == SlotState.Idle) Ctx.Root.Open("build_catalog");
             else if (slot.State == SlotState.Locked) Ctx.Root.Toast(slot.TitleText, ToastKind.Info);
-            else Ctx.Root.Open(slot.Target ?? "island?focus=job:" + slot.JobId);
+            else Ctx.Root.Open(slot.Target ?? DeepLink.IslandFocus("job", slot.JobId));
         }
     }
 

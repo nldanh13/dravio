@@ -1,4 +1,5 @@
 using System;
+using Dravio.Core.Navigation;
 using Dravio.Core.Text;
 using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
@@ -116,7 +117,7 @@ namespace Dravio.Domain.Presenters
                     long remaining = Math.Max(0, j.EndAt - now);
                     long total = Math.Max(1, j.EndAt - j.StartAt);
                     slot.JobId = j.Id;
-                    if (j.TargetId != null) slot.Target = "building?id=" + j.TargetId;
+                    if (j.TargetId != null) slot.Target = DeepLink.IslandFocus("job", j.Id);
                     slot.TitleText = j.BuildingName.Get(lang);
                     slot.RemainingSeconds = remaining;
                     slot.Progress01 = 1f - (float)remaining / total;
@@ -189,7 +190,7 @@ namespace Dravio.Domain.Presenters
                     Text = Loc.Format("ui.todo.builder", lang, ("building", BuildingPresenter.Name(upgradable, rules.Buildings, lang))),
                     Action = new ActionVM
                     {
-                        UxId = "todo.row.builder", LabelText = Loc.Get("ui.btn.view", lang), Target = "building?id=" + upgradable.Id + "&tab=up",
+                        UxId = "todo.row.builder", LabelText = Loc.Get("ui.btn.view", lang), Target = DeepLink.Destination("building", upgradable.Id) + "&tab=up",
                     },
                 });
             }
@@ -227,24 +228,37 @@ namespace Dravio.Domain.Presenters
         /// Đích của deeplink <c>island?focus=…</c>: <c>building:&lt;id hoặc mã loại&gt;</c>, <c>job:&lt;job_id&gt;</c>,
         /// <c>dragon:&lt;id&gt;</c>. Trả link panel L2 cần mở, "" khi chỉ về đảo, null khi đích không có trên đảo.
         /// </summary>
+        // Resolve only actual checkpoint rows. No definition-ID guessing,
+        // no fabricated panel for a preserved dragon or missing job.
+        public static bool HasSnapshotFocus(Dravio.Core.Network.SliceSnapshot snapshot, DeepLink link)
+        {
+            if (snapshot == null || link == null || !link.TryIslandFocus(out var kind, out var id)) return false;
+            switch (kind)
+            {
+                case "building": return Array.Exists(snapshot.Buildings, b => b.Id == id);
+                case "job": return Array.Exists(snapshot.Jobs, j => j.Id == id);
+                case "dragon": return Array.Exists(snapshot.ActiveDragons, d => d.Id == id);
+                default: return false;
+            }
+        }
+
         public static string FocusLink(IslandState s, string focus)
         {
             if (string.IsNullOrEmpty(focus)) return "";
-            int i = focus.IndexOf(':');
-            if (i <= 0) return null;
-            string kind = focus.Substring(0, i), id = focus.Substring(i + 1);
+            var link = new DeepLink("island", new System.Collections.Generic.Dictionary<string, string> { { "focus", focus } });
+            if (!link.TryIslandFocus(out var kind, out var id)) return null;
             switch (kind)
             {
                 case "building":
                     var b = s.Building(id) ?? s.Buildings.Find(x => x.TypeId == id && x.Level > 0) ?? s.Buildings.Find(x => x.TypeId == id);
-                    return b != null ? "building?id=" + b.Id : null;
+                    return b != null ? DeepLink.Destination("building", b.Id) : null;
                 case "job":
                     var j = s.Jobs.Find(x => x.Id == id);
                     if (j == null) return null;
-                    if (j.TargetId != null && s.Building(j.TargetId) != null) return "building?id=" + j.TargetId;
+                    if (j.TargetId != null && s.Building(j.TargetId) != null) return DeepLink.Destination("building", j.TargetId);
                     return j.Kind == JobKind.Incubate ? "hatch" : j.Kind == JobKind.Breed ? "breed" : null;
                 case "dragon":
-                    return s.Dragon(id) != null ? "dragon_panel?id=" + id : null;
+                    return s.Dragon(id) != null ? DeepLink.Destination("dragon_panel", id) : null;
                 default:
                     return null;
             }

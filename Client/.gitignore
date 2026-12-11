@@ -21,3 +21,7 @@
 !/DotnetTests/*.csproj
 /DotnetTests/bin/
 /DotnetTests/obj/
+/Integration/**/bin/
+/Integration/**/obj/
+/tools/EditorBridge/bin/
+/tools/EditorBridge/obj/

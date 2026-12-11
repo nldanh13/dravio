@@ -256,7 +256,14 @@ namespace Dravio.UI.Navigation
 
         // ── Điều hướng ─────────────────────────────────────────────────────────────
 
-        public void Open(string link) => Open(DeepLink.Parse(link));
+        public void Open(string link)
+        {
+            DeepLink parsed;
+            try { parsed = DeepLink.Parse(link); }
+            catch (ArgumentException) { Toast(Loc.Get("ui.toast.focus_missing"), ToastKind.Info); return; }
+            catch (FormatException) { Toast(Loc.Get("ui.toast.focus_missing"), ToastKind.Info); return; }
+            Open(parsed);
+        }
 
         bool WorldPreviewAllowed => WorldCatalog.PreviewEnabled && _ctx.State.Account.TutorialDone;
         bool CanZoomToWorld() => WorldPreviewAllowed && _stack.Count == 0 && !WorldZooming &&
@@ -352,6 +359,7 @@ namespace Dravio.UI.Navigation
             // island?focus=building:BLD_008 | job:<id> | dragon:<id>: về đảo rồi mở panel của đích (H01 §6).
             if (link.ScreenId == "island")
             {
+                if (_system != null || _boot != null) return;
                 CloseAllScreens();
                 ClosePanel();
                 string target = IslandPresenter.FocusLink(_ctx.State, link.Arg("focus"));
@@ -500,14 +508,12 @@ namespace Dravio.UI.Navigation
         /// <summary>Back hệ thống theo H01 §1: L5 không làm gì; L4 đóng hộp; L3 pop; L2 đóng; L1 hỏi thoát.</summary>
         public void Back()
         {
+            var target = BackPolicy.Decide(_system != null || _boot != null,
+                _dialogs.Current != null, _dialogs.Current?.Closable == true, _stack.Count, _panel != null);
+            if (target == BackTarget.Blocked) return;
+            if (target == BackTarget.Dialog) { CloseDialog(); return; }
             if (WorldZooming) { CancelWorldZoom(); return; }
-            if (_system != null || _boot != null) return; // L5 và màn khởi động: Back không làm gì (S01-system §2).
-            if (_dialogs.Current != null)
-            {
-                if (_dialogs.Current.Closable) CloseDialog();
-                return;
-            }
-            if (_stack.Count > 0)
+            if (target == BackTarget.Screen)
             {
                 var top = _screenViews.TryGetValue(_stack.Top, out var v) ? v : null;
                 if (top != null && top.OnBack()) return;
@@ -515,7 +521,7 @@ namespace Dravio.UI.Navigation
                 ShowOnlyTopScreen();
                 return;
             }
-            if (_panel != null)
+            if (target == BackTarget.Panel)
             {
                 ClosePanel();
                 return;
@@ -679,6 +685,14 @@ namespace Dravio.UI.Navigation
         public void ShowDialog(DialogSpec spec)
         {
             if (_dialogs.Enqueue(spec)) PresentDialog(spec);
+        }
+
+        // A callback from a retired dialog must not dismiss the next queued dialog.
+        public bool CloseDialog(DialogSpec expected)
+        {
+            if (!ReferenceEquals(expected, _dialogs.Current)) return false;
+            CloseDialog();
+            return true;
         }
 
         public void CloseDialog()

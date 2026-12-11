@@ -17,6 +17,11 @@ jobs:
         run: node GameData/check-all.mjs
       - name: Kiểm duyệt art skin (slot, kích thước, SHA-256, người duyệt)
         run: node Client/tools/check-skins.mjs
+      - name: Verify client projections and standalone source pins
+        run: |
+          node Client/tools/generate-p1-action-routes.mjs
+          node Client/tools/check-building-catalog.mjs
+          node --test Client/tools/tests/p1-data-projections.test.mjs
       - name: Hồi quy 180 trận PvE và sáu kịch bản kinh tế 365 ngày
         run: node GameData/check-balance-regression.mjs
       - name: Kiểm tra liên kết tương đối trong Markdown

@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { randomBytes,createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { openingWallet } from '../lib/opening-wallet.mjs';
+import { prepareInventoryRestore,verifyInventoryRestore } from './restore-inventory-fixture.mjs';
 const exec=promisify(execFile);
 const {stdout:status}=await exec('supabase',['status','--output','json'],{timeout:30000});
 const url=new URL(JSON.parse(status).DB_URL);
@@ -57,6 +58,7 @@ const fixtureInit='38000000-0000-4000-8000-000000000001';
 const fixtureHold='38000000-0000-4000-8000-000000000002';
 const fixtureLayout=['BLD_001','BLD_002','BLD_003'].map((def_id,i)=>({building_id:'restore-fixture-'+i,def_id,level:1,x:-6+6*i,y:0,rotation:0,buffer_amount:0,buffer_resource:null}));
 await sql("begin;insert into auth.users(id) values("+quote(fixtureUid)+");insert into auth.sessions(id,user_id,created_at,updated_at) values("+quote(fixtureSession)+","+quote(fixtureUid)+",now(),now());insert into game.accounts(uid) values("+quote(fixtureUid)+");select game.initialize_wallet("+quote(fixtureUid)+","+quote(fixtureInit)+",1,"+quote(JSON.stringify(openingWallet()))+"::jsonb);select game.enroll_local_tutorial("+quote(fixtureUid)+",1,now()+interval '2 hours',"+quote(JSON.stringify(fixtureLayout))+"::jsonb);select game.refresh_early_tutorial("+quote(fixtureUid)+",1);select game.bind_session("+quote(fixtureUid)+","+quote(fixtureSession)+",now()+interval '2 hours');select game.admit_sync("+quote(fixtureUid)+","+quote(fixtureSession)+",1,"+quote(fixtureHold)+",'building.create',repeat('e',64),1,null,1,true);select game.wallet_hold("+quote(fixtureUid)+","+quote(fixtureHold)+",'48000000-0000-4000-8000-000000000001','58000000-0000-4000-8000-000000000001','gold',60);update game.accounts set revision=1 where uid="+quote(fixtureUid)+";insert into game.revision_log(uid,revision,config_version,delta) values("+quote(fixtureUid)+",1,'1','{\"revision\":1}');select game.refresh_early_tutorial("+quote(fixtureUid)+",1);select game.finish_sync("+quote(fixtureUid)+","+quote(fixtureSession)+",1,"+quote(fixtureHold)+",'committed','{}',null,null);commit;");
+  const inventoryFixture=await prepareInventoryRestore(statement=>sql(statement));
   const expected=await state('postgres');
   assert.ok(expected.wallet_reservations.count>0);
   assert.ok(expected.read_projections.count>0);
@@ -69,6 +71,7 @@ await sql("begin;insert into auth.users(id) values("+quote(fixtureUid)+");insert
   assert.ok(expected.local_build_jobs.count>0);
   assert.ok(expected.local_producers.count>=2);
   assert.ok(expected.local_gear.count>0&&expected.local_skills.count>0&&expected.local_reward_rights.count>0);
+  assert.ok(expected.local_reward_eggs.count>0&&expected.local_previews.count>0,'restore must include pending assets and a live preview');
   const fixtureIds=JSON.parse(await sql("select coalesce(jsonb_agg(uid),'[]') from game.accounts"));
   const authSessions=JSON.parse(await sql("select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'user_id',s.user_id,'not_after',s.not_after)),'[]') from auth.sessions s join game.accounts a on a.uid=s.user_id"));
   const sourceVersion=await sql('show server_version');
@@ -94,10 +97,12 @@ await sql("begin;insert into auth.users(id) values("+quote(fixtureUid)+");insert
   const replayInventory=await sql("select bool_and(game.p1_action(r.uid,s.verified_session_id,s.epoch,r.request_id,r.endpoint,r.payload_hash,r.config_version::bigint,null,'{}'::jsonb)=r.receipt) from game.request_registry r join game.sessions s using(uid) where s.revoked_at is null and r.state='committed' and r.endpoint in ('craft.commit','gear.enhance','mail.claim')",db);
   assert.equal(replayInventory,'t');
   assert.deepEqual(await state(db),expected);
+  const inventoryRestore=await verifyInventoryRestore(statement=>sql(statement,db),inventoryFixture);
+  await state(db); // Recheck ledger/hold reconciliation after actual restored writes.
   console.log(JSON.stringify({status:'PASS',server_version:sourceVersion,scope:'game schema logical dump/restore, same disposable PostgreSQL cluster, minimal Auth dependencies',
     dump_sha256:createHash('sha256').update(dump.stdout).digest('hex'),
     rows:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.count])),
-    exact_table_hashes:true,ledger_mismatch:0,receipt_replay:'unchanged',rls:true}));
+    exact_table_hashes:true,ledger_mismatch:0,receipt_replay:'unchanged',rls:true,inventory_restore:inventoryRestore}));
 }finally{
   try{if(created)await sql('drop database '+db+' with (force)');}
   finally{await rm(dir,{recursive:true,force:true});}

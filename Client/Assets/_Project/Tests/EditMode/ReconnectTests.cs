@@ -96,9 +96,13 @@ namespace Dravio.Tests
             var s = FakeIsland.Create(Now);
             var server = new FakeServer(s, R, () => Now);
             var vm = SystemPresenter.View(SystemKind.TakeoverRequired, 0, Lang.Vi, t => "", false);
-            Assert.AreEqual("Tài khoản đang mở ở máy khác", vm.TitleText);
-            Assert.AreEqual("Tiếp tục trên máy này", vm.Primary.LabelText);
+            Assert.AreEqual("Tài khoản mở ở máy khác", vm.TitleText);
+            Assert.AreEqual("Dùng máy này", vm.Primary.LabelText);
             Assert.AreEqual("Thoát", vm.Secondary.LabelText);
+            var en = SystemPresenter.View(SystemKind.TakeoverRequired, 0, Lang.En, t => "", false);
+            Assert.AreEqual("Account open elsewhere", en.TitleText);
+            Assert.AreEqual("Use this device", en.Primary.LabelText);
+            StringAssert.Contains("ends the session on the other device", en.BodyText);
             Assert.AreEqual("takeover_required", vm.ScreenId);
             Assert.IsNull(SystemPresenter.View(SystemKind.SessionReplaced, 0, Lang.Vi, t => "", false).Secondary);
 

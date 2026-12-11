@@ -149,7 +149,13 @@ namespace Dravio.Tests
         {
             var s = FakeIsland.Create(Now);
             var slot = IslandPresenter.Hud(s, Now, Lang.Vi, R).Builders[0];
-            Assert.AreEqual("building?id=B_HQ", slot.Target);
+            var link = Dravio.Core.Navigation.DeepLink.Parse(slot.Target);
+            Assert.IsTrue(link.TryIslandFocus(out var kind, out var id));
+            Assert.AreEqual("job", kind);
+            Assert.AreEqual(slot.JobId, id);
+            Assert.AreEqual("building?id=B_HQ", IslandPresenter.FocusLink(s, link.Arg("focus")));
+            s.Jobs.RemoveAll(j => j.Id == id);
+            Assert.IsNull(IslandPresenter.FocusLink(s, link.Arg("focus")), "Stale job must not focus an unrelated building");
         }
     }
 }

@@ -56,6 +56,7 @@ namespace Dravio.Domain.Fixtures
         bool _disposed, _busy, _takeover, _recoverTakeover;
         long _operation;
         string _status = "Waiting for verified backend";
+        RewardReceipt _reward;
 
         public AuthoritativeBattleTransport(IApprovedBattleWire wire, IAndroidPendingVault vault, Func<long> monotonicMs)
         {
@@ -92,10 +93,14 @@ namespace Dravio.Domain.Fixtures
         LocalTransportFrame Frame()
         {
             var s = _state.Snapshot;
-            return new LocalTransportFrame { HasSnapshot = s != null, Snapshot = s,
+            var reward = _reward != null && s != null && _gate.CanStart && !_takeover && !_recoverTakeover &&
+                s.Revision >= _reward.Revision ? _reward : null;
+            var frame = new LocalTransportFrame { HasSnapshot = s != null, Snapshot = s, Rewards = reward,
                 CanStart = !_disposed && !_takeover && !_recoverTakeover && _gate.CanStart,
                 Pending = _gate.HasPending, StorageBlocked = _gate.StorageBlocked,
                 TakeoverRequired = _takeover, CanRecoverTakeover = _recoverTakeover, Status = _status };
+            if (reward != null) _reward = null;
+            return frame;
         }
 
         async Task<LocalTransportFrame> Run(Func<long, Task> action)
@@ -186,6 +191,9 @@ namespace Dravio.Domain.Fixtures
             if (!Current(generation)) return;
             if (!_battle.Accept(ticket, reply)) { _status = "Battle reply not accepted; refresh required"; return; }
             _status = "Battle: " + _battle.Phase;
+            if (_battle.Phase == BattlePhase.Committed && reply.Grants != null && reply.Grants.Length > 0)
+                _reward = new RewardReceipt { RequestId = reply.RequestId, Endpoint = "battle.resolve",
+                    Revision = reply.Revision, Entries = reply.Grants }.Copy();
             if (_battle.Phase == BattlePhase.Committed || _battle.Phase == BattlePhase.Aborted || _battle.Phase == BattlePhase.Rejected)
                 await Read(LocalOperation.Refresh, generation);
         }

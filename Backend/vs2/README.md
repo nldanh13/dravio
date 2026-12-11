@@ -1,4 +1,14 @@
-# VS2 — local PvE preflight candidate
+# VS2 — combat and biology components, disposable battle lifecycle
+
+## Current status
+
+The ordinary Editor bridge still disables `battle.resolve`. The explicit disposable battle stack has executed real local Auth/HTTP/PostgreSQL/.NET pending, retry, BUSY, takeover, stale-session and abort/release paths. PR #238 head `35b0297c826fc7d61d6d8476a009f4ef89882e30`, merge checkout `e2d2b17cf16db9f971723bef82313a23aa460a54`, recorded four stages and `engine:false`, `reward_settlement:false`; see [the raw job](https://github.com/nldanh13/dravio/actions/runs/48858054376/job/150241099031) and [execution evidence](BATTLE_HTTP_EVIDENCE.md). Missing runner logs described below are historical and no longer describe that tested baseline.
+
+The pure Node suite is executable through normal module imports and the manifest resolver. The current local verification ran `node --test Backend/vs1/tests/*.test.mjs Backend/vs2/tests/*.test.mjs`: 35 tests passed, zero failed. This does not establish complete engine behavior, persisted long biology catch-up, balance, latency or a playable PvE battle.
+
+[INTEGRATION_GAPS.md](INTEGRATION_GAPS.md) is the current action/source/impact ledger and bounded persistence/engine contract proposal. Full combat assembly, committed reward settlement, general biology history, and production/provider/region admission remain separate work. The older sections below describe each component's authored scope and historical checks; their original “not executed” statements are not the current verification summary. No frozen rules or feature flags have changed.
+
+## Component implementation notes
 
 Based on main 0ee75ab. Sources: CURRENT §§2–4, D13 Combat/Detail, D23 BATTLE_TX_V1, generated slice wire, resolver. No production, migrations, gates or frozen source changes. Only PVE_001–004 are in the slice wire, not all twenty stages. Six catalog pins verified (mutation_contract role contract). Checks new-candidate session/config/optional revision, policy, existing active battle, tutorial/HQ/previous stage, unique owned active idle juvenile/adult dragons with health >=40, equipped-skill tactics. Selected data copied/frozen; not full authoritative snapshot or admission. Raw request wrapper uses existing schema decoder. Exact-retry lookup, Auth/region/ownership provenance, locking and settlement must occur under transaction A; no route or rewards. Integer primitives implement ONLY D13 base damage (whole HP), ceil tick conversion and max shield cap. No RNG/clock/IO, no final hit or simulation.
 

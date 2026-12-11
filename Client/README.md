@@ -1,16 +1,37 @@
-# Dravio Client (Unity) — khung giao diện P1
+# Dravio Client (Unity) — tích hợp local P1
 
-Bước code đầu tiên của client: khung UI P1 cốt lõi chạy bằng **dữ liệu giả**, chưa nối mạng, chưa có cảnh 3D. Bố cục chỉ theo [06-UX-UI](../Docs/GDD-2.0/06-UX-UI/README.md) và bàn giao [H01–H08](../Docs/GDD-2.0/06-UX-UI/handoff/README.md); kiến trúc theo [CLIENT_ARCHITECTURE](../Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md).
+Client có hai chế độ Editor rõ ràng: **local authoritative** nhận trạng thái qua Editor Bridge từ Auth/HTTP/PostgreSQL disposable, và **Explicit Fake Demo** để xem các màn chưa được tích hợp. Mất cấu hình hoặc lỗi bridge sẽ khóa local mode. Android có đường transport riêng, hiện chưa được cấu hình để kết nối dịch vụ thật.
+
+Bố cục theo [06-UX-UI](../Docs/GDD-2.0/06-UX-UI/README.md), bàn giao [H01–H08](../Docs/GDD-2.0/06-UX-UI/handoff/README.md) và [CLIENT_ARCHITECTURE](../Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md). Xem [hướng dẫn integration](Integration/README.md) và [bằng chứng backend](../Backend/vs1/EVIDENCE.md) để biết phạm vi từng lần chạy; dấu check .NET không thay nghiệm thu Unity/Android.
+
+Local mode có tutorial 11 bước, đảo 3D đọc snapshot và bốn thao tác sau tutorial: thu hoạch, xây, nâng cấp, nhận nhiệm vụ. Các lệnh có kiểu rõ ràng đi qua cùng cơ chế lưu pending/retry; lựa chọn và xác nhận bị chặn nếu checkpoint đã thay đổi. Báo giá xây/nâng dùng subset release config 1 đã đối chiếu catalog, còn vị trí signed-coordinate, footprint, thợ và điều kiện cuối do server kiểm tra. Xem [phạm vi Editor Bridge](tools/EditorBridge/README.md). Giới hạn sinh học 900 giây của fixture vẫn còn; full P1 và Android cần các điều kiện trong [integration gaps](../Backend/vs2/INTEGRATION_GAPS.md).
 
 ## Mở và chạy
 
-1. Unity Hub → **Add project from disk** → chọn thư mục `Client/` (thư mục chứa `Assets/`, `Packages/`, `ProjectSettings/`). `ProjectSettings/ProjectVersion.txt` ghi Unity 6.3 LTS (6000.3.0f1); máy cài bản 6000.3.x khác thì chọn bản đó trong Hub. Lần mở đầu Unity sinh thêm các file `ProjectSettings/*.asset` và `.meta`: hãy commit chúng.
-2. Mở scene trống bất kỳ rồi bấm **Play**. `Bootstrap` tự dựng camera đảo, đèn, EventSystem, 6 lớp UI và nạp kho giả. Kéo chuột để trượt, cuộn chuột để zoom.
-3. Game view đặt khung ngang 1920 × 1080 (hoặc 2400 × 1080 để thử màn dài).
+1. Unity Hub → **Add project from disk** → chọn `Client/`. Dùng **6000.6.10f1** theo `ProjectSettings/ProjectVersion.txt`; review riêng mọi thay đổi phiên bản Editor hoặc package.
+2. Chọn **Dravio → Setup → Create and register boot scene**. Công cụ tạo `Assets/_Project/Scenes/Boot.unity` bằng serializer của Editor, đăng ký scene mà không thay các scene đã có và giữ nguyên scene đang mở. Scene trống; `Bootstrap` dựng đối tượng theo chế độ được chọn khi Play. Có thể gọi `Dravio.Editor.BootSceneSetup.Configure` bằng `-executeMethod` trong batch.
+3. Chuẩn bị backend/descriptor và Editor Bridge theo hướng dẫn integration; chọn **Dravio → Local Tutorial Bridge** để cấu hình local. Muốn xem dữ liệu mẫu, chủ động chọn **Dravio → Explicit Fake Demo**.
+4. Mở `Boot.unity`, bấm **Play**; đặt Game view ngang 1920 × 1080 hoặc 2400 × 1080. File scene và `.meta` mới được tạo trong bước setup cần được review trước khi commit; không commit `Library` hoặc descriptor.
+
+## Build Android từ checkout sạch
+
+Cài Android Build Support cùng SDK/NDK/JDK qua Unity Hub, chọn build target Android rồi dùng **Dravio → Build → Android trial ARM64 (release)**. Đầu ra là APK ở đường dẫn tuyệt đối bên ngoài thư mục project. Nếu chưa có scene build nào được bật, script tự tạo và dùng scene boot; scene đã cấu hình được giữ nguyên. IL2CPP, ARM64 và landscape-only được áp dụng trong lần build, rồi khôi phục các thiết lập trước đó ngay cả khi build lỗi.
+
+Ví dụ batch (thay đường dẫn bằng đường dẫn trên máy chạy Unity):
+
+```sh
+/path/to/Unity -batchmode -quit -projectPath /path/to/dravio/Client -buildTarget Android -executeMethod Dravio.Editor.AndroidTrialBuild.Batch -dravioAndroidOutput /path/outside-project/Dravio-trial.apk -logFile /path/outside-project/android-build.log
+```
+
+Đường build này chưa cung cấp backend cho APK. `AndroidBuildTransport` vẫn cần configuration/factory được duyệt; khi chưa có, màn kết nối bị khóa là hành vi dự kiến. Không đóng gói descriptor hoặc DLL Editor Bridge vào `Assets`. Cần chạy Editor, build IL2CPP và thử thiết bị thật để xác nhận kết quả; các static checks chỉ kiểm phạm vi hẹp của source.
+
+## Giao diện demo và phạm vi còn lại
 
 Bảng công cụ dev (chỉ Editor và bản dev) mở bằng viên **Dev** nhỏ mờ ở giữa đáy màn (chỗ không đè HUD hay màn nào), mặc định ẩn và nhớ trạng thái giữa các lần chạy; các nút xếp lưới ngay trên viên Dev, tự xuống dòng theo bề ngang màn: **Đêm** (viền panel 1 dp mờ dần), **EN/VI**, **Chữ 100–200%**, **Mất mạng**, **Kiểm tràn chữ** (chạy cả vi và en, ghi chi tiết vào Console). Phím Esc = nút Back Android.
 
-## Có gì trong bản này
+## Danh mục màn của Explicit Fake Demo
+
+Bảng dưới mô tả các màn và giới hạn của kho demo. Sự hiện diện của một màn trong bảng không có nghĩa action tương ứng đã được mở trong local authoritative hoặc Android. Phạm vi local thực tế do bridge, read model và action router quyết định.
 
 | Phần | Nguồn spec | Ghi chú |
 |---|---|---|
@@ -58,7 +79,7 @@ Bảng công cụ dev (chỉ Editor và bản dev) mở bằng viên **Dev** nh�
 | Ảnh chân dung runtime: 1–2 ảnh/frame, cache LRU bộ nhớ + đĩa | Quyết định đã chốt; UX10 | Ảnh giữ chỗ; codec PNG tạm (UX10 chốt WebP/ETC2) |
 | `UxId` = mã UX08 trên node lá, kiểm tràn chữ vi/en trên nút ≥ 48 dp | H08 §10, UX07 | |
 
-Chưa làm (cố ý): mạng/Supabase Auth, catalog runtime, mô hình và art cảnh 3D, Addressables (`ui_core`, `island`, `dragons_<family>`, `combat`, `forms`), URP, các màn ngoài danh sách trên (mở sẽ hiện toast "chưa có trong bản khung"), mọi phần P2+.
+Còn thiếu ở mức sản phẩm: provider/backend Android được duyệt, toàn bộ read model/action P1, catalog runtime đầy đủ, mô hình và art cuối, Addressables (`ui_core`, `island`, `dragons_<family>`, `combat`, `forms`), URP và nghiệm thu Unity/thiết bị. P2+ giữ gate hiện hành.
 
 ## Cấu trúc
 
@@ -85,7 +106,7 @@ Thành phần chỉ đọc view-model; không gọi mạng, không tự cộng t
 ## Kiểm tra
 
 ```bash
-cd Client/DotnetTests && dotnet test     # 203 test logic Core/Domain
+dotnet test Client/DotnetTests/Dravio.ClientCore.Tests.csproj
 ```
 
 Kiểm tra tương thích Unity 6 không cần Unity Editor:
@@ -94,4 +115,4 @@ Kiểm tra tương thích Unity 6 không cần Unity Editor:
 node Client/tools/check-unity6-compat.mjs
 ```
 
-Trong Unity: Window → General → Test Runner → EditMode và PlayMode. Chưa chạy trong Unity Editor hay trên máy Android; mới kiểm biên dịch với thư viện tham chiếu UnityEngine và chạy test logic bằng dotnet.
+Trong Unity: Window → General → Test Runner → EditMode và PlayMode. Ghi riêng commit, phiên bản Editor, thiết bị và kết quả của mỗi lần chạy. Các test logic .NET, static compatibility và E2E disposable không xác nhận cảnh 3D, import scene, IL2CPP hoặc Android lifecycle.

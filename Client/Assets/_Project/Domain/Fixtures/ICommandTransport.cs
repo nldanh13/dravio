@@ -24,4 +24,8 @@ namespace Dravio.Domain.Fixtures
     // of general P1 mutations to a future Android service.
     public interface ITutorialCommandTransport : IAuthoritativeCommandTransport { }
     public interface ILocalTutorialCommandTransport : ITutorialCommandTransport { }
+    public interface ILocalP1CommandTransport : ILocalTutorialCommandTransport
+    {
+        Task<LocalTransportFrame> SubmitLocalP1(LocalP1Command command);
+    }
 }

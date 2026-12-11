@@ -108,3 +108,38 @@ jobs:
           bash Backend/vs1/run-local.sh --battle-e2e
       - run: node GameData/check-all.mjs
       - run: node GameData/GCD-1.0/validate-p1-freeze.mjs
+  p1-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        id: sdk
+        with:
+          dotnet-version: '8.0.x'
+      - name: Select and report .NET 8 SDK
+        env:
+          SDK_VERSION: ${{ steps.sdk.outputs.dotnet-version }}
+        run: |
+          dotnet new globaljson --sdk-version "$SDK_VERSION"
+          dotnet --version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v3.2.0
+        with:
+          version: 2.122.1
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Record disposable stack versions
+        run: |
+          git rev-parse HEAD
+          node --version
+          docker version --format 'client={{.Client.Version}} server={{.Server.Version}}'
+          supabase --version
+          psql --version
+      - run: dotnet build Client/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
+      - run: bash -n Backend/vs1/run-local.sh
+      - name: Current checkout P1 inventory C# / HTTP / DB
+        env:
+          DRAVIO_E2E_DLL: ${{ github.workspace }}/Client/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll
+        run: bash Backend/vs1/run-local.sh --p1-e2e

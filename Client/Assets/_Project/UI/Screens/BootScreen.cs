@@ -81,7 +81,7 @@ namespace Dravio.UI.Screens
             o._retry.Clicked += o.Retry;
 
             o._version = Ui.Text(safe, "Version", "", Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.LowerRight);
-            Ui.Place(o._version.rectTransform, Ui.BottomRight, new Vector2(-12, 8), new Vector2(240, 18));
+            Ui.Place(o._version.rectTransform, Ui.BottomRight, new Vector2(-12, 8), new Vector2(240, 48));
             o._version.raycastTarget = true;
             UxId.Tag(o._version.gameObject, "boot.version");
             var hold = o._version.gameObject.AddComponent<HoldToCopy>();
@@ -149,7 +149,7 @@ namespace Dravio.UI.Screens
             [System.NonSerialized] public GameContext Ctx;
             float _down = -1;
 
-            public void OnPointerDown(PointerEventData e) => _down = Time.unscaledTime;
+            public void OnPointerDown(PointerEventData e) { if (e != null && e.button == PointerEventData.InputButton.Left) _down = Time.unscaledTime; }
             public void OnPointerUp(PointerEventData e) => _down = -1;
             public void OnPointerExit(PointerEventData e) => _down = -1;
 
@@ -157,7 +157,9 @@ namespace Dravio.UI.Screens
             {
                 if (_down < 0 || Time.unscaledTime - _down < BootPresenter.HoldToCopySeconds) return;
                 _down = -1;
-                GUIUtility.systemCopyBuffer = Ctx.State.Account.Uid ?? "";
+                var uid = Ctx?.State?.Account?.Uid;
+                if (string.IsNullOrEmpty(uid)) return;
+                GUIUtility.systemCopyBuffer = uid;
                 Ctx.Root.Toast(Loc.Get("ui.boot.copied"), ToastKind.Info);
             }
         }

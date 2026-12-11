@@ -2,7 +2,7 @@
 # Run only in a fresh disposable directory. Never link or use a hosted project.
 set -euo pipefail
 source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-case "${1:-}" in ""|--race|--serve|--serve-smoke|--battle-e2e) ;; *) echo "Usage: run-local.sh [--race|--serve|--serve-smoke|--battle-e2e]" >&2; exit 2;; esac
+case "${1:-}" in ""|--race|--serve|--serve-smoke|--battle-e2e|--p1-e2e) ;; *) echo "Usage: run-local.sh [--race|--serve|--serve-smoke|--battle-e2e|--p1-e2e]" >&2; exit 2;; esac
 [[ $# -le 1 ]] || exit 2
 command -v supabase >/dev/null || { echo 'Install Supabase CLI first.' >&2; exit 1; }
 command -v docker >/dev/null || { echo 'Docker is required.' >&2; exit 1; }
@@ -59,6 +59,10 @@ if [[ "${1:-}" == "--race" ]]; then
   node "$source_dir/tests/tutorial-http-local.mjs"
   node "$source_dir/tests/restore-local.mjs"
   node "$source_dir/dev/serve-local.mjs" --smoke
+elif [[ "${1:-}" == "--p1-e2e" ]]; then
+  command -v psql >/dev/null || { echo 'psql is required for P1 integration tests.' >&2; exit 1; }
+  command -v dotnet >/dev/null || { echo '.NET 8 is required for P1 integration tests.' >&2; exit 1; }
+  node "$source_dir/tests/p1-http-csharp-local.mjs"
 elif [[ "${1:-}" == "--battle-e2e" ]]; then
   # Keep VS1's exact foundation-table assertion intact. Install the extra
   # private battle fixture only AFTER baseline DB tests and lint pass.

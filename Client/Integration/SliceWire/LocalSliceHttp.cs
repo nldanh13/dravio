@@ -33,6 +33,11 @@ public sealed class LocalSliceHttp : IDisposable
         =>SendCore("building.create",raw,accessToken,true,cancellation);
     internal Task<JsonElement> SendQuestFixture(byte[] raw,string accessToken,CancellationToken cancellation=default)
         =>SendCore("quest.claim",raw,accessToken,true,cancellation);
+    internal Task<JsonElement> SendInventoryFixture(string endpoint,byte[] raw,string accessToken,CancellationToken cancellation=default)
+    {
+        if(Array.IndexOf(SliceCodec.InventoryFixtureEndpoints,endpoint)<0)throw new ArgumentException("Unsupported inventory fixture");
+        return SendCore(endpoint,raw,accessToken,true,cancellation);
+    }
     async Task<JsonElement> SendCore(string endpoint,byte[] raw,string accessToken,bool fixtureAction,CancellationToken cancellation)
     {
         // Freeze the caller-owned buffer before validation and asynchronous transport.

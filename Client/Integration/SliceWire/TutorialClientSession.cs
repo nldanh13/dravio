@@ -41,7 +41,7 @@ public sealed class TutorialClientSession
     public TutorialClientSession(SliceCodec codec,IPendingCommandStore store,ReadCheckpoint? retained=null)
     {
         this.codec=codec??throw new ArgumentNullException(nameof(codec));
-        gate=new SessionBarrier(store);
+        gate=new SessionBarrier(store,allowLocalP1:codec.LocalP1Enabled);
         // An optional prior validated in-memory checkpoint is a continuity
         // baseline only. Never expose it until a new binding is accepted.
         Checkpoint=retained;
@@ -95,7 +95,7 @@ public sealed class TutorialClientSession
     }
     public bool TryStart(string endpoint,byte[] payload)
     {
-        if(!CanStart||!SessionBarrier.IsTutorialEndpoint(endpoint))return false;
+        if(!CanStart||!codec.MutationEnabled(endpoint))return false;
         var copy=(byte[])payload.Clone();
         codec.ValidatePayload(endpoint,copy);
         return gate.TryStart(endpoint,copy);

@@ -76,13 +76,13 @@ namespace Dravio.Tests
                 "genetics_view?id=DRG_A5", "quest", "mail", "bag", "settings", "pve",
                 "pve_prep?stage=PVE_004", "hatch", "breed?a=DRG_A4&b=DRG_A6", "skills?id=DRG_A1",
                 "gear?id=DRG_A4", "craft?recipe=REC_002", "leader_profile", "account_view",
-                "leader_create", "codex", "progress", "story", "resource_ledger", "battle_replay", "system?kind=maintenance&end=1800000000", "boot"
+                "leader_create", "codex", "progress", "story", "resource_ledger", "battle_replay", "system?kind=maintenance&end=1800000000", "system?kind=takeover_required", "system?kind=offline_full", "boot"
             };
             try
             {
                 WorldCatalog.PreviewEnabled = false;
                 foreach (var lang in new[] { Lang.Vi, Lang.En })
-                foreach (float scale in new[] { 1f, 1.25f, 1.5f, 2f })
+                foreach (float scale in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f })
                 {
                     Loc.SetLang(lang);
                     Dravio.UI.Theme.DisplaySettings.TextScale = scale;
@@ -96,6 +96,12 @@ namespace Dravio.Tests
                         yield return null; yield return null;
                         Canvas.ForceUpdateCanvases();
                         var issues = Dravio.UI.Dev.TextOverflowProbe.Run(_root.ContentRoot);
+                        foreach (var button in _root.ContentRoot.GetComponentsInChildren<UiButton>(false))
+                        {
+                            var rect = ((RectTransform)button.transform).rect;
+                            if (rect.width + 0.5f < 48f || rect.height + 0.5f < 48f)
+                                failures.Add(lang + " " + scale + " " + link + " " + button.name + ": touch area " + rect.size);
+                        }
                         string prefix = lang + " " + (int)(scale * 100) + "% " + link;
                         foreach (var issue in issues)
                             failures.Add(prefix + " " + issue.UxId + ": " + issue.Problem);
@@ -1646,6 +1652,45 @@ namespace Dravio.Tests
             Assert.IsFalse(_root.Booting);
             Assert.AreEqual(1, completed);
             Assert.IsNull(_root.SystemShown);
+        }
+
+        sealed class P1RejectingTransport : ITutorialCommandTransport
+        {
+            public int Calls;
+            public System.Threading.Tasks.Task<Dravio.Core.Network.LocalTransportFrame> Operate(Dravio.Core.Network.LocalOperation operation)
+            { Calls++; throw new System.InvalidOperationException("Unexpected operation"); }
+            public System.Threading.Tasks.Task<Dravio.Core.Network.LocalTransportFrame> Submit(string endpoint)
+            { Calls++; throw new System.InvalidOperationException("Unexpected submit"); }
+            public void Dispose() { }
+        }
+
+        [UnityTest]
+        public IEnumerator Missing_wire_actions_remain_blocked_in_authoritative_bus()
+        {
+            var transport = new P1RejectingTransport();
+            var host = new GameObject("P1RejectingBus");
+            try
+            {
+                var ctx = new GameContext { GameState = new Dravio.Core.Network.GameState() };
+                var bus = host.AddComponent<CommandBus>();
+                bus.Init(ctx, transport);
+                var routes = Dravio.Core.Network.P1ActionRouter.All.Where(r =>
+                    r.Feature == "P1" && r.Operation != "local" && !r.HasWireContract).ToArray();
+                Assert.IsNotEmpty(routes);
+                foreach (var route in routes)
+                {
+                    var block = bus.P1Block(route.Id);
+                    Assert.AreEqual(Dravio.Core.Network.P1ActionBlock.MissingWireContract, block, route.Id);
+                    Assert.IsNotEmpty(Dravio.Core.Network.P1ActionRouter.Reason(block), route.Id);
+                    Assert.IsFalse(bus.SendP1(route.Id, null), route.Id);
+                    Assert.IsFalse(bus.Send(route.Endpoint, null, route.Id), route.Id);
+                }
+                Assert.AreEqual(0, transport.Calls);
+                Assert.IsFalse(bus.LocalBusy);
+                Assert.IsNull(ctx.State, "No demo state in authoritative mode");
+            }
+            finally { Object.Destroy(host); }
+            yield return null;
         }
 
         [UnityTest]
