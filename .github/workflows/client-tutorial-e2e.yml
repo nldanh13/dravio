@@ -4,6 +4,7 @@ on:
     paths:
       - 'Client/Assets/_Project/Core/Network/**'
       - 'Client/Integration/**'
+      - 'Backend/vs1/**'
       - '.github/workflows/client-tutorial-e2e.yml'
       - 'GameData/contracts/vertical-slice-v1/**'
   workflow_dispatch:
@@ -34,3 +35,22 @@ jobs:
       - run: bash -n Client/Integration/TutorialE2E/run-pinned-backend.sh
       - run: node --check Client/Integration/TutorialE2E/orchestrate.mjs
       - run: bash Client/Integration/TutorialE2E/run-pinned-backend.sh pinned-backend
+      - name: Current checkout Editor bridge E2E
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d)"
+          export TMPDIR="$root"
+          setsid bash Backend/vs1/run-local.sh --serve >"$root/bridge.log" 2>&1 &
+          pid=$!
+          trap 'kill -TERM -- "-$pid" 2>/dev/null || true; wait "$pid" || true; rm -rf "$root"' EXIT
+          descriptor=""
+          for ((i=0;i<600;i++)); do
+            kill -0 "$pid" || { echo "Bridge exited before readiness"; exit 1; }
+            descriptor="$(find "$root" -name editor-connection.json -type f -print -quit)"
+            if [[ -n "$descriptor" && -s "$descriptor" ]] && grep -q "Keep this terminal open" "$root/bridge.log"; then break; fi
+            sleep 1
+          done
+          [[ -n "$descriptor" && -s "$descriptor" ]]
+          grep -q "Keep this terminal open" "$root/bridge.log"
+          dotnet Client/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll --editor-bridge < "$descriptor"
