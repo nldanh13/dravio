@@ -11,7 +11,7 @@ namespace Dravio.App
 {
     /// <summary>Direct loopback adapter loaded only by the Editor. No DLL or
     /// credential is imported into Assets or distributed with a player.</summary>
-    public sealed class LocalEditorTransport : IAuthoritativeCommandTransport
+    public sealed class LocalEditorTransport : ILocalTutorialCommandTransport
     {
         const string Connection = "DRAVIO_EDITOR_CONNECTION";
         static string _library;

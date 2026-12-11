@@ -16,6 +16,7 @@
     <Compile Include="../Assets/_Project/Tests/EditMode/**/*.cs" />
     <Compile Include="EditorBridgeTests.cs" />
     <Compile Include="LocalGameStateTests.cs" />
+    <Compile Include="AndroidPendingAndRoutesTests.cs" />
     <ProjectReference Include="../tools/EditorBridge/Dravio.EditorBridge.csproj" Aliases="editorbridge" />
   </ItemGroup>
   <ItemGroup>
@@ -26,5 +27,7 @@
   <!-- Run the existing compatibility check with the core tests, including CI. -->
   <Target Name="CheckUnity6Compatibility" BeforeTargets="VSTest">
     <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-unity6-compat.mjs&quot;" />
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/generate-p1-action-routes.mjs&quot;" />
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-android-isolation.mjs&quot;" />
   </Target>
 </Project>
