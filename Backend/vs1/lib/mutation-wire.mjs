@@ -120,6 +120,12 @@ function canonical(v) {
 // Only accepts raw bytes, never a client-provided hash or an already parsed object.
 export function mutationIdentity(endpoint,raw) {
   if(!SYNC.has(endpoint))fail();
+  return checkedIdentity(endpoint,raw);
+}
+// Separate disposable battle probe. This does not approve runtime hash or
+// optional expected_revision semantics; synchronous allowlist stays unchanged.
+export function battleFixtureIdentity(raw){return checkedIdentity('battle.resolve',raw);}
+function checkedIdentity(endpoint,raw){
   const e=decodeRawMutation(raw);
   const allowed=new Set(['request_id','session_epoch','config_version','payload','expected_revision']);
   if(Object.keys(e).some(k=>!allowed.has(k))||!UUID.test(e.request_id??'')||

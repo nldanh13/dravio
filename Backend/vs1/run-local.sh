@@ -2,7 +2,7 @@
 # Run only in a fresh disposable directory. Never link or use a hosted project.
 set -euo pipefail
 source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-case "${1:-}" in ""|--race|--serve|--serve-smoke) ;; *) echo "Usage: run-local.sh [--race|--serve|--serve-smoke]" >&2; exit 2;; esac
+case "${1:-}" in ""|--race|--serve|--serve-smoke|--battle-e2e) ;; *) echo "Usage: run-local.sh [--race|--serve|--serve-smoke|--battle-e2e]" >&2; exit 2;; esac
 [[ $# -le 1 ]] || exit 2
 command -v supabase >/dev/null || { echo 'Install Supabase CLI first.' >&2; exit 1; }
 command -v docker >/dev/null || { echo 'Docker is required.' >&2; exit 1; }
@@ -38,6 +38,9 @@ migrations=(supabase/migrations/*_vs1_foundation.sql)
 cat "$source_dir/schema/001_foundation.sql" "$source_dir/schema/002_sessions.sql" "$source_dir/schema/003_sync_commands.sql" "$source_dir/schema/004_wallet.sql" "$source_dir/schema/005_read_projection.sql" "$source_dir/schema/006_early_tutorial.sql" "$source_dir/schema/007_tutorial_egg.sql" "$source_dir/schema/008_tutorial_hatch.sql" "$source_dir/schema/009_tutorial_farm.sql" "$source_dir/schema/010_local_read_adapter.sql" > "${migrations[0]}"
 node "$source_dir/lib/founder-rules.mjs" >> "${migrations[0]}"
 node "$source_dir/lib/tutorial-farm-rules.mjs" >> "${migrations[0]}"
+if [[ "${1:-}" == "--battle-e2e" ]]; then
+  cat "$source_dir/../vs2/schema/battle-fixture.sql" "$source_dir/../vs2/schema/battle-http-fixture.sql" >> "${migrations[0]}"
+fi
 mkdir -p supabase/tests/database
 cp "$source_dir/tests/foundation.test.sql" "$source_dir/tests/sessions.test.sql" "$source_dir/tests/sync-commands.test.sql" "$source_dir/tests/wallet.test.sql" "$source_dir/tests/read-projection.test.sql" "$source_dir/tests/early-tutorial.test.sql" supabase/tests/database/
 docker network create -o com.docker.network.bridge.host_binding_ipv4=127.0.0.1 "$network" >/dev/null
@@ -57,6 +60,8 @@ if [[ "${1:-}" == "--race" ]]; then
   node "$source_dir/tests/tutorial-http-local.mjs"
   node "$source_dir/tests/restore-local.mjs"
   node "$source_dir/dev/serve-local.mjs" --smoke
+elif [[ "${1:-}" == "--battle-e2e" ]]; then
+  node "$source_dir/../vs2/tests/battle-http-csharp-local.mjs"
 elif [[ "${1:-}" == "--serve" || "${1:-}" == "--serve-smoke" ]]; then
   command -v psql >/dev/null || { echo "psql is required for the local Editor bridge." >&2; exit 1; }
   if [[ "$1" == "--serve-smoke" ]]; then

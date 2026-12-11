@@ -8,7 +8,7 @@ const sync=new Set(['region.profile_confirm','intro.complete_or_skip','leader.cr
 const sessions=new Set(['session.bootstrap','session.delta','session.takeover']);
 const MAX=1048576;
 const fail=(status,code)=>Object.assign(new Error(code),{httpStatus:status,publicCode:code});
-export async function startLoopbackHttp({verify,plan,transact}){
+export async function startLoopbackHttp({verify,plan,transact,battleFixturePlan}){
  let active=0;
  const server=createServer({requestTimeout:15000,headersTimeout:10000,maxHeaderSize:65536},async(req,res)=>{
    let counted=false;
@@ -17,7 +17,7 @@ export async function startLoopbackHttp({verify,plan,transact}){
      if(req.socket.remoteAddress!=='127.0.0.1')throw fail(403,'FIXTURE_LOOPBACK_ONLY');
      if(req.method!=='POST')throw fail(405,'FIXTURE_METHOD');
      const endpoint=req.url?.slice(1);
-     if(!sync.has(endpoint)&&!sessions.has(endpoint))throw fail(404,'FIXTURE_ROUTE_DISABLED');
+     if(!sync.has(endpoint)&&!sessions.has(endpoint)&&!(endpoint==='battle.resolve'&&battleFixturePlan))throw fail(404,'FIXTURE_ROUTE_DISABLED');
      if(req.headers['content-type']!=='application/json')throw fail(415,'FIXTURE_CONTENT_TYPE');
      if(active>=8)throw fail(503,'FIXTURE_BUSY');
      active++;counted=true;
@@ -32,7 +32,7 @@ export async function startLoopbackHttp({verify,plan,transact}){
      let identity;
      try{identity=await verify(token);}catch{throw fail(401,'FIXTURE_AUTH');}
      let command;
-     try{command=plan(identity,endpoint,raw);}catch(e){if(e instanceof TypeError)throw fail(400,'FIXTURE_MALFORMED');throw e;}
+     try{command=endpoint==='battle.resolve'?battleFixturePlan(identity,endpoint,raw):plan(identity,endpoint,raw);}catch(e){if(e instanceof TypeError)throw fail(400,'FIXTURE_MALFORMED');throw e;}
      const result=await transact(command.statement,command.validate);
      send(200,result);
    }catch(e){

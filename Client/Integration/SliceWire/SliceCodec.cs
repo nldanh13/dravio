@@ -186,6 +186,15 @@ public sealed class SliceCodec
         if(!Valid(schema.GetProperty(kind),value))throw Invalid();
         return value;
     }
+    // Explicit abort-only disposable lifecycle probe. Default Enabled/Request/
+    // Response and tutorial mutation codec are unchanged.
+    internal JsonElement BattleFixture(string kind,byte[] raw)
+    {
+        if(kind!="request"&&kind!="response")throw Invalid();
+        var value=Raw(raw);
+        if(!Valid(endpoints.GetProperty("battle.resolve").GetProperty(kind),value))throw Invalid();
+        return value;
+    }
     public JsonElement Request(string endpoint,byte[] raw)=>Decode(endpoint,"request",raw);
     public JsonElement Response(string endpoint,byte[] raw)=>Decode(endpoint,"response",raw);
     public byte[] Mutation(DispatchTicket ticket)

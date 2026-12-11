@@ -11,6 +11,7 @@ using Dravio.Integration.SliceWire;
 try
 {
     if(args.Length==1&&args[0]=="--feed-process-probe")await FeedProcessProbe.Child(await ReadInput());
+    else if(args.Length==1&&args[0]=="--battle-fixture")await BattleFixtureProbe.Run(await ReadInput());
     else await Run(args);
 }
 catch(Exception e)
