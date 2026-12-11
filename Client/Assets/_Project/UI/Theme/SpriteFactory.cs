@@ -79,6 +79,59 @@ namespace Dravio.UI.Theme
             return result;
         }
 
+        /// <summary>Small original island illustration for the dev map.
+        /// Four bounded, cached variants; no runtime image downloads or 3D cameras.</summary>
+        public static Sprite MapIsland(string kind)
+        {
+            int variant = kind == "home_anchor" ? 0 :
+                kind == "res.food" || kind == "res.wood" ? 1 :
+                kind == "res.stone" || kind == "res.gold" || kind == "res.crystal" ? 2 : 3;
+            string key = "map_island:" + variant;
+            if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
+            const int size = 96;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear,
+                name = "dravio_" + key,
+            };
+            var pixels = new Color32[size * size];
+            var sand = new Color(0.87f, 0.76f, 0.51f);
+            var shore = new Color(0.34f, 0.76f, 0.78f, 0.7f);
+            var land = variant == 2 ? new Color(0.50f, 0.56f, 0.57f) :
+                variant == 3 ? new Color(0.42f, 0.58f, 0.49f) : new Color(0.40f, 0.64f, 0.32f);
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float u = ((x + 0.5f) / size - 0.5f) * 2f;
+                float v = ((y + 0.5f) / size - 0.5f) * 2f;
+                float angle = Mathf.Atan2(v, u);
+                float radius = 0.78f + 0.055f * Mathf.Sin(angle * 3f + variant) +
+                    0.035f * Mathf.Cos(angle * 5f - variant);
+                float r = Mathf.Sqrt(u * u + v * v * 1.25f) / radius;
+                Color c = Color.Lerp(sand, land, 1f - Mathf.SmoothStep(0.76f, 0.88f, r));
+                float shade = Mathf.PerlinNoise(11f + u * 3f + variant * 5f, 27f + v * 3f);
+                if (r < 0.78f)
+                {
+                    float highlight = (shade - 0.5f) * 0.20f + v * 0.08f;
+                    c = Color.Lerp(c, highlight > 0 ? Color.white : Color.black, Mathf.Abs(highlight));
+                    // A small harbour roof, wooded patches or rocky facets.
+                    if (variant == 0 && Mathf.Abs(u + 0.12f) < 0.18f && Mathf.Abs(v - 0.14f) < 0.12f)
+                        c = new Color(0.67f, 0.31f, 0.22f);
+                    else if (variant == 1 && shade > 0.60f) c = Color.Lerp(c, new Color(0.19f, 0.38f, 0.22f), 0.6f);
+                    else if (variant == 2 && shade > 0.55f) c = Color.Lerp(c, new Color(0.76f, 0.75f, 0.69f), 0.55f);
+                }
+                if (r > 0.98f) c = Color.Lerp(c, shore, Mathf.SmoothStep(0.98f, 1.04f, r));
+                c.a *= 1f - Mathf.SmoothStep(1.05f, 1.16f, r);
+                pixels[y * size + x] = c;
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            var result = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), ReferencePpu);
+            result.name = tex.name;
+            Cache[key] = result;
+            return result;
+        }
+
         static Sprite Build(string kind, float radiusDp, float strokeDp)
         {
             radiusDp = Mathf.Clamp(radiusDp, 1f, 64f);
