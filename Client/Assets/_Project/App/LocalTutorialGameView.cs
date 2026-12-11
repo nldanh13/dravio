@@ -14,6 +14,10 @@ namespace Dravio.App
         [System.NonSerialized] bool _confirm;
         Vector2 _scroll;
         string _blocked;
+        bool _showP1;
+        int _screenIndex;
+        static readonly string[] P1Screens = P1ActionRouter.All.Where(r => r.Feature == "P1")
+            .Select(r => r.Screen).Distinct().ToArray();
         static readonly string[] Steps = { "Xác nhận khu vực", "Bỏ qua cảnh cập đảo", "Tạo thủ lĩnh (tên fixture)",
             "Tìm trứng", "Đặt trứng", "Nhận rồng nở", "Xem rồng", "Xây nông trại", "Thu hoạch", "Cho ăn", "Hoàn thành" };
 
@@ -67,6 +71,26 @@ namespace Dravio.App
                 if (state.NextEndpoint == "tutorial.feed" && GUILayout.Button("Thử mất receipt feed đã commit"))
                     bus.LocalAction(LocalOperation.LoseFeedReceipt);
                 GUI.enabled = true;
+            }
+            _showP1 = GUILayout.Toggle(_showP1, "Action P1 — trạng thái hợp đồng / backend");
+            if (_showP1)
+            {
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Trước")) _screenIndex = (_screenIndex + P1Screens.Length - 1) % P1Screens.Length;
+                GUILayout.Label(P1Screens[_screenIndex]);
+                if (GUILayout.Button("Sau")) _screenIndex = (_screenIndex + 1) % P1Screens.Length;
+                GUILayout.EndHorizontal();
+                foreach (var route in P1ActionRouter.All.Where(r => r.Feature == "P1" && r.Screen == P1Screens[_screenIndex]))
+                {
+                    var target = route.Id == "UI_building_collect" ? s?.TutorialState.StarterFarmId : null;
+                    var block = bus != null ? bus.P1Block(route.Id, target) :
+                        P1ActionRouter.Check(route.Id, state, false, target);
+                    GUI.enabled = bus != null && !bus.LocalBusy && block == P1ActionBlock.None;
+                    if (GUILayout.Button(route.Label + (route.Endpoint == null ? "" : " · " + route.Endpoint)))
+                        bus.SendP1(route.Id, target);
+                    GUI.enabled = true;
+                    if (block != P1ActionBlock.None) GUILayout.Label(P1ActionRouter.Reason(block));
+                }
             }
             GUILayout.Label("Dữ liệu server tuyệt đối. Không phải HUD P1 đầy đủ. Chờ timer server (3s intro, 7s hatch).");
             GUILayout.EndScrollView();

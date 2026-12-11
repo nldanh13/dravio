@@ -19,4 +19,8 @@ namespace Dravio.Domain.Fixtures
         Task<LocalTransportFrame> Operate(LocalOperation operation);
         Task<LocalTransportFrame> Submit(string endpoint);
     }
+
+    // Capability of the existing disposable Editor route only, not a grant
+    // of general P1 mutations to a future Android service.
+    public interface ILocalTutorialCommandTransport : IAuthoritativeCommandTransport { }
 }

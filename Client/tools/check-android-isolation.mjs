@@ -1,0 +1,33 @@
+// Static guard only. Actual APK/AAB contents and IL2CPP runtime still need device tests.
+import assert from 'node:assert/strict';
+import {readFileSync, readdirSync} from 'node:fs';
+import {dirname, resolve, basename} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const client = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const assets = resolve(client, 'Assets');
+const paths=[];
+function walk(dir) {
+ for (const entry of readdirSync(dir,{withFileTypes:true})) {
+  const p=resolve(dir,entry.name);
+  assert.ok(!entry.isSymbolicLink(),'Asset symlink requires explicit review');
+  if(entry.isDirectory())walk(p);
+  else if(entry.isFile())paths.push(p);
+ }
+}
+walk(assets);
+for(const p of paths) {
+ const name=basename(p).toLowerCase();
+ assert.ok(!['editor-connection.json','dravio.localeditorbridge.dll','serve-local.mjs','local-http-fixture.mjs'].includes(name),'Forbidden fixture asset');
+ if(name.endsWith('.json')){
+  const s=readFileSync(p,'utf8');
+  assert.ok(!(s.includes('disposable_editor_only')&&s.includes('auth_public_key')&&s.includes('password')),'Disposable descriptor in Assets');
+ }
+}
+const read=p=>readFileSync(resolve(assets,'_Project',p),'utf8');
+assert.ok(read('App/LocalEditorTransport.cs').startsWith('#if UNITY_EDITOR\n'));
+assert.ok(read('App/AndroidBuildTransport.cs').startsWith('#if UNITY_ANDROID && !UNITY_EDITOR\n'));
+assert.ok(!/GetEnvironmentVariable|editor-connection\.json|Assembly\.Load|FakeServer|FakeIsland/.test(read('App/AndroidBuildTransport.cs')));
+assert.ok(read('App/Bootstrap.cs').includes('#if UNITY_ANDROID && !UNITY_EDITOR\n            BuildAndroid();\n#else'));
+const pending=read('Core/Network/EncryptedPendingStore.cs');
+assert.ok(!/PlayerPrefs|JsonUtility|JsonSerializer|File\.Write/.test(pending));
+console.log(JSON.stringify({status:'PASS',asset_files:paths.length,android_fixture_isolation:'static-only'}));

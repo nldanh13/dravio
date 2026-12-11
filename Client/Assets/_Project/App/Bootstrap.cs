@@ -22,6 +22,9 @@ namespace Dravio.App
         static void Start()
         {
             if (Object.FindAnyObjectByType<UiRoot>() != null) return;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (Object.FindAnyObjectByType<AndroidConnectionBlockedView>() != null) return;
+#endif
 #if UNITY_EDITOR
             if (Object.FindAnyObjectByType<LocalTutorialGameView>() != null) return;
 #endif
@@ -32,6 +35,9 @@ namespace Dravio.App
 
         internal static void Build()
         {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            BuildAndroid();
+#else
 #if UNITY_EDITOR
             // A missing/broken local bridge is never permission to load the
             // fake wallet. The existing fake UI is a separately chosen demo.
@@ -103,7 +109,21 @@ namespace Dravio.App
                 else if (string.IsNullOrEmpty(ctx.State.Account.LeaderName)) root.Open("leader_create");
                 else root.CheckWelcomeBack();
             });
+#endif
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        static void BuildAndroid()
+        {
+            WorldCatalog.PreviewEnabled = false;
+            var services = new GameObject("AndroidTransportServices");
+            Object.DontDestroyOnLoad(services);
+            services.AddComponent<BootstrapHost>().MarkAlive();
+            // No Android provider/scene integration is approved yet. Do not
+            // start even a hypothetical provider until that review is complete.
+            services.AddComponent<AndroidConnectionBlockedView>();
+        }
+#endif
 
 #if UNITY_EDITOR
         static void BuildLocal(EditorLaunchMode launch)

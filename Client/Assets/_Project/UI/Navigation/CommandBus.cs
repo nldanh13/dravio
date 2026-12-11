@@ -24,6 +24,18 @@ namespace Dravio.UI.Navigation
         float _advanceTimer;
         public bool LocalBusy { get; private set; }
 
+        public P1ActionBlock P1Block(string actionId, string targetId = null) =>
+            P1ActionRouter.Check(actionId, _ctx?.GameState, _local is ILocalTutorialCommandTransport, targetId);
+
+        public bool SendP1(string actionId, string targetId)
+        {
+            if (_local == null || LocalBusy || P1Block(actionId, targetId) != P1ActionBlock.None) return false;
+            var route = P1ActionRouter.Find(actionId);
+            // The adapter builds the canonical payload from its validated
+            // checkpoint; the view cannot inject a different building ID.
+            return StartLocal(() => _local.Submit(route.Endpoint));
+        }
+
         public void Init(GameContext ctx, ICommandTransport transport)
         {
             if (_ctx != null || ctx == null || transport == null) throw new InvalidOperationException("Invalid command bus initialization");
@@ -109,6 +121,8 @@ namespace Dravio.UI.Navigation
                 // query strings, fake receipt callbacks or force bypasses.
                 if (force || onDone != null || targetId != null || payload != null ||
                     !_ctx.GameState.Allows(endpoint)) return false;
+                if (endpoint == "building.collect")
+                    return SendP1("UI_building_collect", _ctx.GameState.Snapshot?.TutorialState.StarterFarmId);
                 return StartLocal(() => _local.Submit(endpoint));
             }
             if (_server == null) return false;
