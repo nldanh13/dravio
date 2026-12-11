@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { localAuthConfig,verifyLocalAccessToken } from '../lib/local-auth.mjs';
 import { decodeSyncCommand,decodeSliceRequest,decodeSliceResponse } from '../lib/slice-contract.mjs';
 import { decodeReadResponse } from '../lib/read-model.mjs';
+import { p1Mutations,p1Queries } from '../lib/p1-fixture.mjs';
 const exec=promisify(execFile);
 const MAX=1048576;
 const fail=(status,code)=>Object.assign(new Error(code),{httpStatus:status,publicCode:code});
@@ -68,16 +69,18 @@ export async function disposableDatabase(){
 }
 export function localCommandSql(identity,endpoint,raw){
  const u=literal(identity.uid),s=literal(identity.sessionId);
- if(isLocalSyncRoute(endpoint)){
-   const {envelope:e,payloadHash}=decodeSyncCommand(endpoint,raw);
-   return {statement:"select game.run_local_tutorial("+[u,s,e.session_epoch,literal(e.request_id),literal(endpoint),literal(payloadHash),
+ if(isLocalSyncRoute(endpoint)||p1Queries.includes(endpoint)){
+   const query=p1Queries.includes(endpoint);
+   const {envelope:e,payloadHash}=query?{envelope:decodeSliceRequest(endpoint,raw)}:decodeSyncCommand(endpoint,raw);
+   const handler=query||p1Mutations.includes(endpoint)?'p1_action':'run_local_tutorial';
+   return {statement:"select game."+handler+"("+[u,s,e.session_epoch,query?'null':literal(e.request_id),literal(endpoint),query?'null':literal(payloadHash),
     e.config_version,e.expected_revision??'null',literal(JSON.stringify(e.payload))+'::jsonb'].join(',')+")",
     validate:body=>{
       // Internal blocked/pending are transport failures, not forged terminal receipts.
       const candidate=JSON.parse(body.toString('utf8'));
       if(['blocked','pending','tombstoned'].includes(candidate.status))throw fail(503,'FIXTURE_BLOCKED');
       const r=decodeSliceResponse(endpoint,body);
-      if(r.request_id!==e.request_id)throw Error('Receipt identity mismatch');
+      if(!query&&r.request_id!==e.request_id)throw Error('Receipt identity mismatch');
       return r;
     }};
  }

@@ -136,6 +136,35 @@ select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
 select is((select level from game.local_starter_dragons),2,'reconnect keeps level');
 select throws_ok($q$select game.catch_up_local_founder('17000000-0000-4000-8000-000000000001',1)$q$,'P0001',null,'old idle worker cannot overwrite feed');
 select ok(not has_function_privilege('authenticated','game.run_local_tutorial(uuid,uuid,bigint,uuid,text,text,bigint,bigint,jsonb)','EXECUTE'),'tutorial route private');
+create function pg_temp.p1(ep text,p jsonb,req uuid default gen_random_uuid()) returns jsonb language sql as $$
+ select game.p1_action('17000000-0000-4000-8000-000000000001','27000000-0000-4000-8000-000000000001',1,req,ep,
+   encode(sha256(convert_to(ep||p::text,'UTF8')),'hex'),1,null,p)
+$$;
+insert into game.local_items select uid,id,n from game.accounts cross join
+ (values ('ITM_021',1),('ITM_001',11),('ITM_010',2),('ITM_011',1),('ITM_088',1)) t(id,n);
+select is(pg_temp.p1('skill.learn',jsonb_build_object('dragon_id',dragon_id,'skill_id','SKL_001','scroll_id','ITM_021'))->>'status',
+ 'committed','owned scroll learns a skill') from game.local_starter_dragons;
+select is((select count(*) from game.local_skills where equipped_slot is not null),0::bigint,'learn does not equip');
+select is(pg_temp.p1('skill.upgrade',jsonb_build_object('dragon_id',dragon_id,'skill_id','SKL_001','target_level',n))->'result'->>'books_consumed',
+ b::text,'upgrade cost for level '||n) from game.local_starter_dragons cross join (values(2,1),(3,2),(4,3),(5,5)) levels(n,b);
+select is((select qty from game.local_items where item_id='ITM_001'),0::bigint,'all eleven books consumed');
+select is(pg_temp.p1('skill.equip',jsonb_build_object('dragon_id',dragon_id,'skill_ids',jsonb_build_array('SKL_004','SKL_001')))->>'status',
+ 'committed','both initial slots accepted') from game.local_starter_dragons;
+select is(pg_temp.p1('craft.preview','{"recipe_id":"REC_001","quantity":1}')->>'error_code','FEATURE_LOCKED','blocked evolution input/output');
+create temp table craft_preview as select pg_temp.p1('craft.preview','{"recipe_id":"REC_002","quantity":1}')->'result' quote;
+select is(quote->>'eligible','true','recipe quote eligible') from craft_preview;
+create temp table crafted as select pg_temp.p1('craft.commit',jsonb_build_object('recipe_id','REC_002','quantity',1,'preview_id',quote->>'preview_id')) receipt from craft_preview;
+select is(jsonb_array_length(receipt->'result'->'grants'->'gear_instance_ids'),1,'craft returns one instance') from crafted;
+select is(pg_temp.p1('gear.equip',jsonb_build_object('dragon_id',dragon_id,'slot','attack','gear_id',g.id))->>'error_code',
+ 'LEVEL_INVALID','baby founder cannot equip level-five gear') from game.local_starter_dragons cross join game.local_gear g;
+create temp table enhance as select pg_temp.p1('gear.enhance_preview',jsonb_build_object('gear_id',id,'target_level',1))->'result' quote from game.local_gear;
+select is(quote->'cost'->'resources'->0->>'amount','200','era I gold quote') from enhance;
+select is(pg_temp.p1('gear.enhance',jsonb_build_object('gear_id',id,'target_level',1,'preview_id',quote->>'preview_id'))->'result'->>'outcome',
+ 'success','level-one enhance succeeds') from game.local_gear cross join enhance;
+select is(pg_temp.p1('quest.claim',jsonb_build_object('quest_id',source_id,'period_id',period_id))->>'status',
+ 'committed','server-earned daily harvest claim') from game.local_reward_rights where source_id='DLY_04';
+select is(pg_temp.p1('quest.claim',jsonb_build_object('quest_id',source_id,'period_id',period_id))->>'error_code',
+ 'ALREADY_CLAIMED','new request cannot duplicate reward') from game.local_reward_rights where source_id='DLY_04';
 set constraints all immediate;
 select * from finish();
 rollback;

@@ -29,7 +29,11 @@ begin
   max((b->>'level')::int) filter(where b->>'def_id'='BLD_001') into buildings,hq
  from jsonb_array_elements(snap->'buildings') with ordinality t(b,ord)
  left join game.local_producers p on p.uid=p_uid and p.building_id=b->>'building_id';
- return snap||jsonb_build_object('buildings',buildings,'hq_level',hq,'jobs',(snap->'jobs')||jobs);
+ if jsonb_array_length(snap->'active_dragons')=1 then
+   snap:=jsonb_set(snap,'{active_dragons,0,equipped_skill_ids}',(select coalesce(jsonb_agg(skill_id order by equipped_slot),'[]')
+    from game.local_skills where dragon_id::text=snap->'active_dragons'->0->>'dragon_id' and equipped_slot is not null));
+ end if;
+ return snap||jsonb_build_object('buildings',buildings,'hq_level',hq,'jobs',(snap->'jobs')||jobs,'quests',game.p1_quests(p_uid,p_at));
 end;
 $$;
 

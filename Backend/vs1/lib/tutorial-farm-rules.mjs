@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fixtureRules } from './p1-fixture.mjs';
 import { loadCatalog,manifest } from '../../../GameData/resolve-implementation.mjs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -25,7 +26,7 @@ export function farmRules(){
   feed_food:c.structured.cost.food,feed_level:c.structured.reward.dragon_level,feed_total_xp:xp.cumulative_xp,
   rate_per_hour:level.rate_per_hour,capacity:level.capacity,footprints,
   island_grid:data('island_expansions').find(x=>x.id==='EXP_001').grid,
-  builder_unlock:data('builder_rules').unlock,
+  builder_unlock:data('builder_rules').unlock,p1:fixtureRules(),
   build_defs:Object.fromEntries(data('buildings').filter(x=>manifest.feature_flags[x.feature] && !x.unlock_tech).map(x=>[x.id,x])),
   build_levels:Object.fromEntries(data('building_levels').map(x=>[x.building_id+'_'+x.level,x])),
   hq_levels:Object.fromEntries(data('hq_levels').map(x=>[x.id,x]))};

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { p1Mutations } from './p1-fixture.mjs';
 
 // Local candidate only: raw decoder + envelope identity. Endpoint payload schema,
 // provider token, region, ownership and gameplay validation are separate gates.
@@ -10,7 +11,7 @@ const REQUIRED_REVISION = new Set([
   'tutorial.dragon_seen','tutorial.build_farm','tutorial.feed','tutorial.complete',
   'dragon.feed_all','building.collect_all'
 ]);
-const SYNC = new Set([...REQUIRED_REVISION,'dragon.feed','building.collect',
+const SYNC = new Set([...REQUIRED_REVISION,...p1Mutations,'dragon.feed','building.collect',
   'building.create','building.upgrade','egg.hatch_start','egg.hatch_claim','quest.claim']);
 const UUID = /^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const safe = (n,min) => Number.isSafeInteger(n) && n >= min;

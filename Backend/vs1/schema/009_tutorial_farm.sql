@@ -112,7 +112,9 @@ begin
   (select coalesce(jsonb_agg(old_job->'job_id'),'[]'::jsonb) from game.read_projections p,
    lateral jsonb_array_elements(p.snapshot->'jobs') old_job where p.uid=p_uid and not exists
    (select 1 from jsonb_array_elements(snap->'jobs') j where j->>'job_id'=old_job->>'job_id')),
-  'quests_upsert','[]'::jsonb,'quests_removed','[]'::jsonb);
+  'quests_upsert',snap->'quests','quests_removed',(select coalesce(jsonb_agg(jsonb_build_object('quest_id',q->'quest_id','period_id',q->'period_id')),'[]')
+   from game.read_projections p,lateral jsonb_array_elements(p.snapshot->'quests') q where p.uid=p_uid and not exists(
+   select 1 from jsonb_array_elements(snap->'quests') n where n->>'quest_id'=q->>'quest_id' and n->>'period_id'=q->>'period_id')));
  insert into game.revision_log(uid,revision,config_version,delta) values(p_uid,rev,p_config::text,change);
  perform game.publish_projection(p_uid,p_config,snap,null);
 end;
@@ -138,7 +140,8 @@ begin
    return;
  end if;
  buildings_changed:=game.settle_builds(p_uid,at_time);
- if game.settle_local_farm_idle(p_uid,at_time) or buildings_changed then
+ if game.settle_local_farm_idle(p_uid,at_time) or buildings_changed or game.p1_quests(p_uid,at_time) is distinct from
+    (select snapshot->'quests' from game.read_projections where uid=p_uid) then
    perform game.local_farm_journal(p_uid,p_config,at_time);
  else
    perform game.publish_projection(p_uid,p_config,game.early_tutorial_snapshot(p_uid,at_time),null);
