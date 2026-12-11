@@ -34,4 +34,10 @@ First run, branch commit 8fd5efd61863ed32e48994bef29c004d43bba827:
 - GameData check-all and VS2 preflight: failed cross-platform pin for mutation-wire.mjs; validate-p1-freeze.mjs itself passed. Logs: https://github.com/nldanh13/dravio/actions/runs/48840310352 and https://github.com/nldanh13/dravio/actions/runs/48840310206. Fixed by restoring the pinned file unchanged and moving candidate battle identity into the isolated adapter. No lock or GameData modification.
 - DB/race/restore/E2E runs had not completed when this entry was written.
 
-Retest on the new commit required. Do not infer success from CI setup. No Unity or device evidence.
+Subsequent observed results:
+- VS2 database and race on branch 8fd5efd61863ed32e48994bef29c004d43bba827 (checkout merge 80ebd51e8a5db14c7e624234f6750e37d5ac010d), Docker client/server 29.4.2, Supabase CLI 2.122.1: pgTAP Files=1, Tests=37, Result: PASS. Race output: same_identity=100, competing_identities=100, worker_burst=10, abort_retries=100, crash_prepare and crash_abort rolled_back_then_retried, cross_uid denied, stale_worker fenced, ledger_writes=0, reward_claims=0. https://github.com/nldanh13/dravio/actions/runs/48840310003
+- Corrected branch 97eda1fd937c45bfe697e1f77dc72d367bb1896d (checkout merge 9d26ea9db477913564b5e91e8466ad1135fc6fca): GameData check-all (114 JSON, cross-platform pins PASS and P1 freeze PASS), client core 268/268, DTO success. https://github.com/nldanh13/dravio/actions/runs/48840766251
+- VS2 local preflight on same corrected checkout: 20/20 tests, check-all and P1 freeze PASS. https://github.com/nldanh13/dravio/actions/runs/48840766757
+- Initial cross-language run stopped at VS1 foundation pgTAP in the extra battle stack: 18 tables vs required 15 (164/165 passed). No C# battle HTTP call executed. https://github.com/nldanh13/dravio/actions/runs/48840310195. Fix: install extra fixture migration after the untouched 165-test foundation suite and run lint again; retest required.
+
+No Unity or device evidence. No engine or settlement evidence. Do not infer success from CI setup.
