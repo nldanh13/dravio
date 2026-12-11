@@ -33,6 +33,10 @@ namespace Dravio.UI.Screens
             _id = Link.Arg("id");
             var root = (RectTransform)transform;
             var bg = Ui.Panel(root, "Sheet", Tokens.RadiusL);
+            // Detail text and actions must not compete with the HUD behind them.
+            var opaque = bg.color;
+            opaque.a = 1f;
+            bg.color = opaque;
             _sheet = bg.rectTransform;
             _sheet.anchorMin = new Vector2(0, 0);
             _sheet.anchorMax = new Vector2(1, 0.45f);

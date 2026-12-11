@@ -27,7 +27,8 @@ namespace Dravio.UI.Screens
         ScrollRect _scroll;
         WorldMapVM _vm;
         string _selected;
-        readonly Dictionary<string, (UiButton Button, Image Ring)> _nodes = new Dictionary<string, (UiButton, Image)>();
+        readonly Dictionary<string, (UiButton Button, Image Ring, Text Name)> _nodes = new Dictionary<string, (UiButton, Image, Text)>();
+        readonly List<Rect> _nameBounds = new List<Rect>();
 
         protected override void Build()
         {
@@ -124,8 +125,13 @@ namespace Dravio.UI.Screens
                 Refresh();
             };
 
-            var name = Ui.Text(root, "Name", n.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperCenter);
-            Ui.Place(name.rectTransform, Ui.TopCenter, new Vector2(0, -(Tile * 0.5f + Dot * 0.5f + 4)), new Vector2(Tile * 3, 16));
+            var name = Ui.Text(root, "Name", n.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperCenter, true);
+            // Wrap long translations inside a bounded two-line label.
+            Ui.Place(name.rectTransform, Ui.TopCenter, new Vector2(0, -(Tile * 0.5f + Dot * 0.5f + 4)), new Vector2(96, 30));
+            name.resizeTextForBestFit = true;
+            name.resizeTextMaxSize = name.fontSize;
+            name.resizeTextMinSize = Mathf.Min(name.fontSize, 10);
+            name.verticalOverflow = VerticalWrapMode.Truncate;
             name.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.85f);
             name.raycastTarget = false;
             if (n.LockText != null)
@@ -133,10 +139,12 @@ namespace Dravio.UI.Screens
                 var lk = Ui.Text(root, "Lock", n.LockText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.LowerCenter);
                 Ui.Place(lk.rectTransform, Ui.BottomCenter, new Vector2(0, Tile * 0.5f + Dot * 0.5f + 2), new Vector2(Tile * 2, 14));
                 lk.raycastTarget = false;
-                var g = root.gameObject.AddComponent<CanvasGroup>();
-                g.alpha = 0.55f;
+                // Dim the island marker, not the text or selection outline.
+                island.color = new Color(island.color.r, island.color.g, island.color.b, 0.55f);
+                var fill = b.Background.color;
+                b.Background.color = new Color(fill.r, fill.g, fill.b, 0.65f);
             }
-            _nodes[n.Id] = (b, ring);
+            _nodes[n.Id] = (b, ring, name);
         }
 
         static Color KindColor(string kind)
@@ -158,7 +166,29 @@ namespace Dravio.UI.Screens
             _selected = _vm.Detail?.Id;
             foreach (var n in _vm.Nodes)
                 if (_nodes.TryGetValue(n.Id, out var v)) v.Ring.gameObject.SetActive(n.Selected);
+            LayoutNames();
             if (previous?.Detail?.Id != _vm.Detail?.Id || _detail.childCount == 0) BuildDetail();
+        }
+
+        // Selected name is always first. Hide only conflicting decorative text;
+        // every island remains selectable, with its full name in the detail card.
+        void LayoutNames()
+        {
+            _nameBounds.Clear();
+            foreach (var n in _vm.Nodes) if (n.Selected) PlaceName(n);
+            foreach (var n in _vm.Nodes) if (!n.Selected) PlaceName(n);
+        }
+
+        void PlaceName(WorldNodeVM n)
+        {
+            if (!_nodes.TryGetValue(n.Id, out var node)) return;
+            var p = At(n.X, n.Y);
+            var bounds = new Rect(p.x - 48, p.y - Dot * 0.5f - 34, 96, 30);
+            bool show = true;
+            foreach (var other in _nameBounds)
+                if (other.Overlaps(bounds)) { show = false; break; }
+            node.Name.gameObject.SetActive(show);
+            if (show) _nameBounds.Add(bounds);
         }
 
         void BuildDetail()
