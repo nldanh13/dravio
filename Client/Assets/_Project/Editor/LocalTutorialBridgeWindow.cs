@@ -35,14 +35,25 @@ namespace Dravio.Editor
         {
             _path = Environment.GetEnvironmentVariable(Connection);
             EditorApplication.update += Poll;
+            EditorApplication.playModeStateChanged += OnPlayMode;
             AssemblyReloadEvents.beforeAssemblyReload += CloseController;
         }
         void OnDisable()
         {
             EditorApplication.update -= Poll;
+            EditorApplication.playModeStateChanged -= OnPlayMode;
             AssemblyReloadEvents.beforeAssemblyReload -= CloseController;
             CloseController();
         }
+        void OnPlayMode(PlayModeStateChange state)
+        {
+            if (state == PlayModeStateChange.ExitingEditMode)
+            {
+                CloseController();
+                _status = "Diagnostic disconnected for Play Mode. Local mode uses CommandBus.";
+            }
+        }
+
         void CloseController()
         {
             (_controller as IDisposable)?.Dispose();

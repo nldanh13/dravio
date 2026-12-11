@@ -1,5 +1,6 @@
 using System.IO;
 using Dravio.Core;
+using Dravio.Core.Network;
 using Dravio.Domain.Fixtures;
 using Dravio.Domain.State;
 using Dravio.UI.Dev;
@@ -21,6 +22,9 @@ namespace Dravio.App
         static void Start()
         {
             if (Object.FindAnyObjectByType<UiRoot>() != null) return;
+#if UNITY_EDITOR
+            if (Object.FindAnyObjectByType<LocalTutorialGameView>() != null) return;
+#endif
             // Test PlayMode tự dựng UiRoot với kho giả riêng; không khởi động bản demo trong scene của test runner.
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.StartsWith("InitTestScene")) return;
             Build();
@@ -33,10 +37,11 @@ namespace Dravio.App
             // fake wallet. The existing fake UI is a separately chosen demo.
             var mode = System.Environment.GetEnvironmentVariable("DRAVIO_EDITOR_MODE");
             var descriptor = System.Environment.GetEnvironmentVariable("DRAVIO_EDITOR_CONNECTION");
-            if (mode != "demo" || !string.IsNullOrEmpty(descriptor))
+            var launch = EditorLaunchPolicy.Select(mode, descriptor);
+            if (launch != EditorLaunchMode.Demo)
             {
-                Debug.LogWarning("[Dravio] Editor local mode: use Dravio/Local Tutorial Bridge. For fake UI explicitly select Dravio/Explicit Fake Demo. No automatic fallback.");
-                return;
+                BuildLocal(launch);
+                return; // no exception path or missing file can reach FakeIsland
             }
 #endif
 
@@ -81,7 +86,8 @@ namespace Dravio.App
             };
             ctx.Bus = services.AddComponent<CommandBus>();
             // Trận trả pending một lần (giả lease worker, BATTLE_TX_V1) để thấy trạng thái "đang xử lý trận".
-            ctx.Bus.Init(ctx, new FakeServer(state, rules, () => clock.NowSeconds) { BattlePendingPolls = 1 });
+            ICommandTransport demo = new FakeServer(state, rules, () => clock.NowSeconds) { BattlePendingPolls = 1 };
+            ctx.Bus.Init(ctx, demo);
             ctx.Portraits = services.AddComponent<PortraitService>();
             ctx.Portraits.Init(new PngCodec(), Path.Combine(Application.persistentDataPath, "portraits"));
 
@@ -98,6 +104,39 @@ namespace Dravio.App
                 else root.CheckWelcomeBack();
             });
         }
+
+#if UNITY_EDITOR
+        static void BuildLocal(EditorLaunchMode launch)
+        {
+            WorldCatalog.PreviewEnabled = false;
+            var services = new GameObject("LocalTutorialServices");
+            Object.DontDestroyOnLoad(services);
+            services.AddComponent<BootstrapHost>().MarkAlive();
+            var view = services.AddComponent<LocalTutorialGameView>();
+            var ctx = new GameContext { GameState = new GameState() };
+            if (launch != EditorLaunchMode.Local)
+            {
+                view.Init(ctx, "Local connection missing or conflicting. Set DRAVIO_EDITOR_CONNECTION, or explicitly choose Fake Demo.");
+                return;
+            }
+            IAuthoritativeCommandTransport transport = null;
+            try
+            {
+                transport = LocalEditorTransport.Create();
+                ctx.Bus = services.AddComponent<CommandBus>();
+                ctx.Bus.Init(ctx, transport);
+            }
+            catch (System.Exception)
+            {
+                transport?.Dispose();
+                ctx.Bus = null;
+                view.Init(ctx, "Local adapter/descriptor unavailable. Rebuild adapter and check local setup. No fake fallback.");
+                return;
+            }
+            view.Init(ctx);
+            ctx.Bus.LocalAction(LocalOperation.Connect);
+        }
+#endif
     }
 
     /// <summary>

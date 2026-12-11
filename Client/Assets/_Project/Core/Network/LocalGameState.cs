@@ -1,0 +1,207 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Dravio.Core.Network
+{
+    // Explicit selection, independent of Unity and testable without an Editor.
+    public enum EditorLaunchMode { Blocked, Local, Demo }
+    public static class EditorLaunchPolicy
+    {
+        public static EditorLaunchMode Select(string mode, string descriptor)
+        {
+            // A descriptor always fences off demo, even when invalid or blank.
+            if (descriptor != null)
+                return string.IsNullOrWhiteSpace(descriptor) || (mode != null && mode != "local")
+                    ? EditorLaunchMode.Blocked : EditorLaunchMode.Local;
+            return mode == "demo" ? EditorLaunchMode.Demo : EditorLaunchMode.Blocked;
+        }
+    }
+
+    // Field-only transfer envelope for Unity JsonUtility. Values originate
+    // exclusively in the reviewed TutorialReadView; no inferred P1 fields.
+    [Serializable]
+    public sealed class SliceSnapshot
+    {
+        public string Uid;
+        public long Epoch, ConfigVersion, Revision, AsOfMilliseconds;
+        public bool ServerReady;
+        public int HqLevel, OwnedCount, PreservedCount;
+        public string[] CompletedSteps;
+        public WalletRow[] Wallet;
+        public BuildingRow[] Buildings;
+        public DragonRow[] ActiveDragons;
+        public EggRow[] Eggs;
+        public JobRow[] Jobs;
+        public QuestRow[] Quests;
+        public TutorialRow TutorialState;
+
+        [Serializable] public sealed class WalletRow { public string Id; public long Amount, Reserved; internal WalletRow Copy() => (WalletRow)MemberwiseClone(); }
+        [Serializable] public sealed class BuildingRow
+        {
+            public string Id, DefinitionId, BufferResource;
+            public long Level, BufferAmount;
+            public int X, Y, Rotation;
+            internal BuildingRow Copy() => (BuildingRow)MemberwiseClone();
+        }
+        [Serializable] public sealed class DragonRow
+        {
+            public string Id, SpeciesId, Age, Activity;
+            public long Level;
+            public int SatietyMilli, EnergyMilli, HealthMilli;
+            public string[] EquippedSkillIds;
+            internal DragonRow Copy()
+            {
+                var c = (DragonRow)MemberwiseClone();
+                c.EquippedSkillIds = (string[])EquippedSkillIds.Clone();
+                return c;
+            }
+        }
+        [Serializable] public sealed class EggRow { public string Id, SpeciesId; internal EggRow Copy() => (EggRow)MemberwiseClone(); }
+        [Serializable] public sealed class JobRow
+        {
+            public string Id, Kind, State, TargetId;
+            public bool HasEndAt;
+            public long EndAtMilliseconds;
+            internal JobRow Copy() => (JobRow)MemberwiseClone();
+        }
+        [Serializable] public sealed class QuestRow
+        {
+            public string Id, PeriodId;
+            public long Progress;
+            public bool Claimable, Claimed;
+            internal QuestRow Copy() => (QuestRow)MemberwiseClone();
+        }
+        [Serializable] public sealed class TutorialRow
+        {
+            public bool HasLeader, HasIntroStartedAt;
+            public string LeaderTemplate, LeaderName, StarterEggId, StarterHatchJobId, StarterDragonId, StarterFarmId;
+            public long IntroStartedAtMilliseconds;
+            internal TutorialRow Copy() => (TutorialRow)MemberwiseClone();
+        }
+
+        internal SliceSnapshot Copy()
+        {
+            var c = (SliceSnapshot)MemberwiseClone();
+            c.CompletedSteps = (string[])CompletedSteps.Clone();
+            c.Wallet = Wallet.Select(x => x.Copy()).ToArray();
+            c.Buildings = Buildings.Select(x => x.Copy()).ToArray();
+            c.ActiveDragons = ActiveDragons.Select(x => x.Copy()).ToArray();
+            c.Eggs = Eggs.Select(x => x.Copy()).ToArray();
+            c.Jobs = Jobs.Select(x => x.Copy()).ToArray();
+            c.Quests = Quests.Select(x => x.Copy()).ToArray();
+            c.TutorialState = TutorialState.Copy();
+            return c;
+        }
+    }
+
+    [Serializable]
+    public sealed class LocalTransportFrame
+    {
+        public SliceSnapshot Snapshot;
+        public bool HasSnapshot, CanStart, Pending, StorageBlocked, TakeoverRequired, CanRecoverTakeover;
+        // Human-readable redacted diagnostic; never parsed to determine authority.
+        public string Status;
+    }
+
+    public enum LocalOperation { Connect, Refresh, Reconnect, NewSession, ConfirmTakeover, RetryPending, CheckStaleSession, LoseFeedReceipt }
+
+    // Absolute, atomic replacement of the *entire* materialized checkpoint.
+    // A delta is first reconstructed/validated by ReadCheckpoint, never by
+    // receipt arithmetic here. UI callers receive copies, not mutable backing data.
+    public sealed class GameState
+    {
+        SliceSnapshot _snapshot;
+        public SliceSnapshot Snapshot => _snapshot?.Copy();
+        public bool CanWrite { get; private set; }
+        public bool Pending { get; private set; }
+        public bool StorageBlocked { get; private set; }
+        public bool TakeoverRequired { get; private set; }
+        public bool CanRecoverTakeover { get; private set; }
+        public string Status { get; private set; } = "Not connected";
+        public bool HasSnapshot => _snapshot != null;
+        public int StepCount => _snapshot?.CompletedSteps.Length ?? 0;
+        static readonly string[] Endpoints = {
+            "region.profile_confirm", "intro.complete_or_skip", "leader.create", "tutorial.find_egg",
+            "tutorial.place_egg", "tutorial.hatch_complete", "tutorial.dragon_seen", "tutorial.build_farm",
+            "building.collect", "tutorial.feed", "tutorial.complete"
+        };
+        public string NextEndpoint => _snapshot != null && StepCount < Endpoints.Length ? Endpoints[StepCount] : null;
+        public bool Allows(string endpoint) => CanWrite && endpoint != null && endpoint == NextEndpoint;
+
+        public void BlockWrites(string status)
+        {
+            CanWrite = false;
+            Status = status;
+        }
+
+        static bool Unique<T>(T[] items, Func<T, string> key)
+        {
+            if (items == null) return false;
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var item in items)
+            {
+                if (item == null || string.IsNullOrEmpty(key(item)) || !ids.Add(key(item))) return false;
+            }
+            return true;
+        }
+
+        static bool Valid(SliceSnapshot s)
+        {
+            if (s == null || !Guid.TryParseExact(s.Uid, "D", out var uid) || uid == Guid.Empty ||
+                uid.ToString("D") != s.Uid || s.Epoch < 1 || s.ConfigVersion < 1 || s.Revision < 0 ||
+                s.Epoch > SessionBarrier.MaxWireInteger || s.ConfigVersion > SessionBarrier.MaxWireInteger ||
+                s.Revision > SessionBarrier.MaxWireInteger ||
+                s.HqLevel < 1 || s.HqLevel > 25 || s.CompletedSteps == null || s.CompletedSteps.Length > 11 ||
+                s.Wallet == null || s.Wallet.Length != 6 || !Unique(s.Wallet, w => w.Id) ||
+                !new HashSet<string>(s.Wallet.Select(w => w.Id), StringComparer.Ordinal)
+                    .SetEquals(new[] { "gold", "food", "wood", "stone", "crystal", "diamond" }) ||
+                s.Wallet.Any(w => w.Amount < 0 || w.Amount > SessionBarrier.MaxWireInteger || w.Reserved < 0 || w.Reserved > w.Amount) ||
+                !Unique(s.Buildings, b => b.Id) || !Unique(s.ActiveDragons, d => d.Id) ||
+                !Unique(s.Eggs, e => e.Id) || !Unique(s.Jobs, j => j.Id) ||
+                !Unique(s.Quests, q => string.IsNullOrEmpty(q.Id) || string.IsNullOrEmpty(q.PeriodId) ? null : q.Id.Length + ":" + q.Id + q.PeriodId) ||
+                s.PreservedCount < 0 || s.OwnedCount != s.ActiveDragons.Length + s.PreservedCount ||
+                s.TutorialState == null || s.ActiveDragons.Any(d => d.EquippedSkillIds == null))
+                return false;
+            for (int i = 0; i < s.CompletedSteps.Length; i++)
+                if (s.CompletedSteps[i] != "TUT_" + (i + 1).ToString("D3", System.Globalization.CultureInfo.InvariantCulture)) return false;
+            return true;
+        }
+
+        public bool Apply(LocalTransportFrame frame)
+        {
+            // First fence existing permission; on malformed/old frame retain
+            // previous read-only snapshot and never open writes.
+            BlockWrites("Invalid or unavailable local checkpoint");
+            if (frame == null) return false;
+            if (!frame.HasSnapshot)
+            {
+                if (frame.CanStart) return false;
+                Pending = frame.Pending;
+                StorageBlocked = frame.StorageBlocked;
+                TakeoverRequired = frame.TakeoverRequired;
+                CanRecoverTakeover = frame.CanRecoverTakeover;
+                Status = frame.Status;
+                return true;
+            }
+            var candidate = frame.Snapshot;
+            if (!Valid(candidate) || (_snapshot != null &&
+                (candidate.Uid != _snapshot.Uid || candidate.Epoch < _snapshot.Epoch ||
+                 candidate.Revision < _snapshot.Revision || candidate.AsOfMilliseconds < _snapshot.AsOfMilliseconds ||
+                 candidate.CompletedSteps.Length < _snapshot.CompletedSteps.Length ||
+                 (candidate.Revision == _snapshot.Revision && candidate.CompletedSteps.Length != _snapshot.CompletedSteps.Length))) ||
+                (frame.CanStart && (!candidate.ServerReady || frame.Pending || frame.StorageBlocked ||
+                    frame.TakeoverRequired || frame.CanRecoverTakeover))) return false;
+            // Copy before publishing; no partial mutation of the old object.
+            var next = candidate.Copy();
+            _snapshot = next;
+            Pending = frame.Pending;
+            StorageBlocked = frame.StorageBlocked;
+            TakeoverRequired = frame.TakeoverRequired;
+            CanRecoverTakeover = frame.CanRecoverTakeover;
+            Status = frame.Status;
+            CanWrite = frame.CanStart;
+            return true;
+        }
+    }
+}

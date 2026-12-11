@@ -113,8 +113,10 @@ namespace Dravio.Domain.Fixtures
     /// Máy chủ giả cho khung UI: tính biên nhận từ trạng thái hiện tại. Không phải luật thật;
     /// khi có Network thì CommandBus gửi lệnh tới API và nhận biên nhận thật.
     /// </summary>
-    public sealed class FakeServer
+    public sealed class FakeServer : IDemoCommandTransport
     {
+        public void Dispose() { }
+        void IDemoCommandTransport.ApplyReceipt(IslandState state, FakeReceipt receipt) => Apply(state, receipt);
         readonly IslandState _s;
         readonly P1Rules _rules;
         readonly Func<long> _now;

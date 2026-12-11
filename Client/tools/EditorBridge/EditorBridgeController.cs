@@ -58,6 +58,33 @@ namespace Dravio.LocalEditorBridge
             }
         }
 
+        // Called only after the awaited operation has finished, from the
+        // owning main thread. No raw receipt or secret crosses the boundary.
+        public string ExportFrame()
+        {
+            if (disposed || Volatile.Read(ref busy) != 0) throw new InvalidOperationException("Bridge busy");
+            var v = session?.View;
+            return EditorSnapshotMapper.Serialize(new LocalTransportFrame
+            {
+                HasSnapshot = v != null, Snapshot = v == null ? null : EditorSnapshotMapper.Map(v),
+                CanStart = session?.CanStart == true && driver != null && challenge == null &&
+                    confirmation == null && takeoverReceipt == null,
+                Pending = session?.HasPending == true, StorageBlocked = session?.StorageBlocked == true,
+                TakeoverRequired = challenge != null,
+                CanRecoverTakeover = confirmation != null || takeoverReceipt != null,
+                Status = Status
+            });
+        }
+
+        public Task<string> SendStep(string endpoint) => Run(async () =>
+        {
+            if (session?.CanStart != true || session.View == null || driver == null)
+                throw new InvalidOperationException("No coherent writable checkpoint");
+            var next = EditorTutorialPlan.Next(session.View, descriptor.ApprovedName);
+            if (endpoint != next.Endpoint) throw new InvalidOperationException("Unexpected tutorial endpoint");
+            await Submit(false);
+        });
+
         async Task<string> Run(Func<Task> operation)
         {
             if (disposed || Interlocked.CompareExchange(ref busy, 1, 0) != 0)
