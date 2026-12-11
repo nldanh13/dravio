@@ -3,6 +3,20 @@ using System.Collections.Generic;
 
 namespace Dravio.Core.Navigation
 {
+    public enum BackTarget { Blocked, Dialog, Screen, Panel, ExitConfirm }
+
+    public static class BackPolicy
+    {
+        public static BackTarget Decide(bool system, bool dialog, bool closable, int screenDepth, bool panel)
+        {
+            if (system || (dialog && !closable)) return BackTarget.Blocked;
+            if (dialog) return BackTarget.Dialog;
+            if (screenDepth > 0) return BackTarget.Screen;
+            if (panel) return BackTarget.Panel;
+            return BackTarget.ExitConfirm;
+        }
+    }
+
     public enum StackOp
     {
         /// <summary>Đẩy màn mới lên trên.</summary>

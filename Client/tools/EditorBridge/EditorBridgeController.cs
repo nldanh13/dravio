@@ -31,6 +31,7 @@ namespace Dravio.LocalEditorBridge
         long staleEpoch, staleConfig, staleRevision;
         PendingCommand? lostCommand;
         string? lostReceipt;
+        CollectionReceipt? collection;
         bool drop, disposed;
         int busy;
         string audit = "Local Editor bridge: not connected.";
@@ -64,7 +65,8 @@ namespace Dravio.LocalEditorBridge
         {
             if (disposed || Volatile.Read(ref busy) != 0) throw new InvalidOperationException("Bridge busy");
             var v = session?.View;
-            return EditorSnapshotMapper.Serialize(new LocalTransportFrame
+            var display = collection != null && v != null && v.Revision >= collection.Revision && challenge == null && confirmation == null && takeoverReceipt == null ? collection : null;
+            var raw = EditorSnapshotMapper.Serialize(new LocalTransportFrame
             {
                 HasSnapshot = v != null, Snapshot = v == null ? null : EditorSnapshotMapper.Map(v),
                 CanStart = session?.CanStart == true && driver != null && challenge == null &&
@@ -72,8 +74,10 @@ namespace Dravio.LocalEditorBridge
                 Pending = session?.HasPending == true, StorageBlocked = session?.StorageBlocked == true,
                 TakeoverRequired = challenge != null,
                 CanRecoverTakeover = confirmation != null || takeoverReceipt != null,
-                Status = Status
+                Status = Status, Collection = display
             });
+            if (display != null) collection = null;
+            return raw;
         }
 
         public Task<string> SendStep(string endpoint) => Run(async () =>
@@ -221,6 +225,20 @@ namespace Dravio.LocalEditorBridge
             takeoverReceipt = null;
         });
 
+        // Called only after the strict tutorial transport accepted a terminal
+        // receipt. Project actual collected rows; no wallet-delta arithmetic.
+        void CaptureCollection(string endpoint, JsonElement receipt)
+        {
+            if (endpoint != "building.collect" || receipt.GetProperty("status").GetString() != "committed") return;
+            var entries = receipt.GetProperty("result").GetProperty("entries").EnumerateArray()
+                .Select(e => new CollectionReceipt.Entry
+                { ResourceId = e.GetProperty("resource_id").GetString(), Amount = e.GetProperty("collected").GetInt64() })
+                .Where(e => e.Amount > 0).ToArray();
+            if (entries.Length == 0) return;
+            collection = new CollectionReceipt { RequestId = receipt.GetProperty("request_id").GetString(),
+                Revision = receipt.GetProperty("revision").GetInt64(), Entries = entries };
+        }
+
         async Task Submit(bool loseFeed)
         {
             if (session?.CanStart != true || session.View == null || driver == null)
@@ -236,6 +254,7 @@ namespace Dravio.LocalEditorBridge
                     var receipt = result.Receipt!.Value;
                     string status = receipt.GetProperty("status").GetString()!;
                     string id = receipt.GetProperty("request_id").GetString()!;
+                    CaptureCollection(next.Endpoint, receipt);
                     await Read(false);
                     audit = next.Endpoint + " " + status + "; request_id=" + id + "; " + audit;
                 }
@@ -264,6 +283,7 @@ namespace Dravio.LocalEditorBridge
                 if (receipt.GetProperty("request_id").GetString() != saved.RequestId)
                     throw new FormatException("Retry ID changed");
                 bool matched = probe && lostCommand == null;
+                CaptureCollection(saved.Endpoint, receipt);
                 await Read(false);
                 audit = (matched ? "Exact lost-receipt replay verified. " : "Pending retry returned matching request_id. ") +
                     saved.RequestId + "; " + audit;

@@ -6,6 +6,19 @@ namespace Dravio.Domain.Presenters
     /// <summary>Các bước khởi động S01 §1. Thanh tải chỉ tăng khi một bước thật xong (20/40/60/100%), không giả.</summary>
     public enum BootStep { Version = 0, Session = 1, Bootstrap = 2, Island = 3, Done = 4 }
 
+    // The real adapter exposes an aggregate authenticated bootstrap, not
+    // separate version/session callbacks. Never animate intermediate milestones.
+    public sealed class AuthoritativeBootProgress
+    {
+        public BootStep Step { get; private set; } = BootStep.Version;
+        double _started;
+        public void Begin(double now) { _started = now; }
+        public void CheckpointReady() { if (Step < BootStep.Island) Step = BootStep.Island; }
+        public void Presented() { if (Step == BootStep.Island) Step = BootStep.Done; }
+        public bool ShowRetry(double now, bool failed) => Step != BootStep.Done &&
+            (failed || now - _started > BootPresenter.SlowAfterSeconds);
+    }
+
     public sealed class BootVM
     {
         public BootStep Step;

@@ -95,10 +95,27 @@ namespace Dravio.Core.Network
         }
     }
 
+    // Presentation-only projection of a validated committed building.collect receipt.
+    // Never applied to Wallet. The next verified checkpoint owns all balances.
+    [Serializable]
+    public sealed class CollectionReceipt
+    {
+        public string RequestId;
+        public long Revision;
+        public Entry[] Entries;
+        [Serializable] public sealed class Entry { public string ResourceId; public long Amount; }
+        internal CollectionReceipt Copy() => new CollectionReceipt
+        {
+            RequestId = RequestId, Revision = Revision,
+            Entries = Entries.Select(e => new Entry { ResourceId = e.ResourceId, Amount = e.Amount }).ToArray()
+        };
+    }
+
     [Serializable]
     public sealed class LocalTransportFrame
     {
         public SliceSnapshot Snapshot;
+        public CollectionReceipt Collection;
         public bool HasSnapshot, CanStart, Pending, StorageBlocked, TakeoverRequired, CanRecoverTakeover;
         // Human-readable redacted diagnostic; never parsed to determine authority.
         public string Status;
@@ -112,6 +129,9 @@ namespace Dravio.Core.Network
     public sealed class GameState
     {
         SliceSnapshot _snapshot;
+        readonly HashSet<string> _presentedReceipts = new HashSet<string>(StringComparer.Ordinal);
+        readonly Queue<CollectionReceipt> _collections = new Queue<CollectionReceipt>();
+        public CollectionReceipt TakeCollection() => _collections.Count == 0 ? null : _collections.Dequeue();
         public SliceSnapshot Snapshot => _snapshot?.Copy();
         public bool CanWrite { get; private set; }
         public bool Pending { get; private set; }
@@ -201,6 +221,16 @@ namespace Dravio.Core.Network
             CanRecoverTakeover = frame.CanRecoverTakeover;
             Status = frame.Status;
             CanWrite = frame.CanStart;
+            var receipt = frame.Collection;
+            if (receipt != null && !frame.TakeoverRequired && !frame.CanRecoverTakeover &&
+                Guid.TryParseExact(receipt.RequestId, "D", out var request) && request != Guid.Empty &&
+                request.ToString("D") == receipt.RequestId &&
+                receipt.Revision >= 0 && receipt.Revision <= next.Revision &&
+                receipt.Entries != null && receipt.Entries.Length > 0 &&
+                receipt.Entries.All(e => e != null && e.Amount > 0 && e.Amount <= SessionBarrier.MaxWireInteger &&
+                    next.Wallet.Any(w => w.Id == e.ResourceId)) &&
+                _presentedReceipts.Add(receipt.RequestId))
+                _collections.Enqueue(receipt.Copy());
             return true;
         }
     }

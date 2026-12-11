@@ -14,6 +14,7 @@ namespace Dravio.App
         [System.NonSerialized] bool _confirm;
         Vector2 _scroll;
         string _blocked;
+        AuthoritativeExperience _experience;
         bool _showP1;
         int _screenIndex;
         static readonly string[] P1Screens = P1ActionRouter.All.Where(r => r.Feature == "P1")
@@ -22,7 +23,15 @@ namespace Dravio.App
             "Tìm trứng", "Đặt trứng", "Nhận rồng nở", "Xem rồng", "Xây nông trại", "Thu hoạch", "Cho ăn", "Hoàn thành" };
 
         public void Init(GameContext context, string blocked = null)
-        { _ctx = context; _blocked = blocked; }
+        { _ctx = context; _blocked = blocked; _experience = new AuthoritativeExperience(context); }
+
+        void Update()
+        {
+            if (_ctx?.Bus == null) return;
+            _experience.Observe();
+            if (Input.GetKeyDown(KeyCode.Escape))
+                _experience.Back(_ctx.Startup?.BootCompleted != true && !_confirm, _showP1 || _confirm, () => { _showP1 = false; _confirm = false; });
+        }
 
         void OnGUI()
         {
@@ -48,6 +57,8 @@ namespace Dravio.App
                 GUILayout.EndArea();
                 return;
             }
+            if (_experience.DrawBoot() || _experience.DrawModal())
+            { GUILayout.EndScrollView(); GUILayout.EndArea(); return; }
             var s = state.Snapshot;
             if (s != null)
             {
