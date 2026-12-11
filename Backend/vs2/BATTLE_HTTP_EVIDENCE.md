@@ -6,7 +6,7 @@ Scope: Backend, Client/Integration and CI only. Not a deployment, playable PvE, 
 
 CURRENT §3 / BATTLE_TX_V1 / CLIENT_HANDOFF.md require 10 Hz, 180 s, 5 dragons, private snapshot/seed/fence, replay <=64 KiB, UTC finalize-day rewards. Existing battle-fixture.sql only permits aborted terminal rows. basic-battle-harness.mjs explicitly handles a synthetic PVE_001 duel, not the PVE_001–004 engine. VS2 README documents unresolved movement, same-tick control/commit, stat/gear/affinity provenance, shield overlap, status/CC/reaction ordering and rounding. pve-reward-plan.mjs is an intent planner, not settlement; XP/egg overflow, entitlement, claim/progression and actual roster/biology persistence remain unresolved. These must be decided against approved sources before replacing the fixture's abort-only guard. No invented defaults or committed receipt, grants, loss, replay, seed disclosure, snapshot resume field, P2–P4 activation.
 
-The local-only identity probe reuses raw duplicate-key/number validation and canonical SHA-256 over endpoint/config/payload/optional expected_revision (excludes epoch/request_id). The existing synchronous allowlist is unchanged. First fixture admission requires supplied revision equal to current account revision; replay checks admitted identity before revision. This is a test candidate, not resolution of the outstanding runtime hash/revision policy. Separate C# internal codec path validates against the generated battle schema without enabling it in the default codec.
+The local-only identity probe reuses the pinned raw duplicate-key/number validator without modifying mutation-wire.mjs, then independently computes canonical SHA-256 for schema-validated battle input over endpoint/config/payload/optional expected_revision (excludes epoch/request_id). The existing synchronous allowlist is unchanged. First fixture admission requires supplied revision equal to current account revision; replay checks admitted identity before revision. This is a test candidate, not resolution of the outstanding runtime hash/revision policy. Separate C# internal codec path validates against the generated battle schema without enabling it in the default codec.
 
 ## Evidence procedure
 
@@ -28,4 +28,10 @@ Real local Auth verified UID, C# HTTP schema validation, four stage IDs with syn
 
 ## Execution record
 
-Pending actual GitHub Actions results. Do not infer success from this document or CI setup. Append run URLs, tested commit, actual summaries and any failure after execution. No Unity or device evidence.
+First run, branch commit 8fd5efd61863ed32e48994bef29c004d43bba827:
+- VS1 raw wire: success (https://github.com/nldanh13/dravio/actions/runs/48840310192).
+- Client session barrier: success (https://github.com/nldanh13/dravio/actions/runs/48840310057).
+- GameData check-all and VS2 preflight: failed cross-platform pin for mutation-wire.mjs; validate-p1-freeze.mjs itself passed. Logs: https://github.com/nldanh13/dravio/actions/runs/48840310352 and https://github.com/nldanh13/dravio/actions/runs/48840310206. Fixed by restoring the pinned file unchanged and moving candidate battle identity into the isolated adapter. No lock or GameData modification.
+- DB/race/restore/E2E runs had not completed when this entry was written.
+
+Retest on the new commit required. Do not infer success from CI setup. No Unity or device evidence.
