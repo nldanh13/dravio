@@ -16,7 +16,7 @@ namespace Dravio.UI.World
         {
             // Decorative feedback only; cap simultaneous effects per island
             // so several confirmed upgrades cannot create unbounded objects.
-            if (parent == null || count <= 0 || DisplaySettings.ReducedMotion) return null;
+            if (parent == null || !parent.gameObject.activeInHierarchy || count <= 0 || DisplaySettings.ReducedMotion) return null;
             int active = 0;
             foreach (Transform child in parent)
                 if (child.gameObject.activeSelf && child.GetComponent<Confetti>() != null) active++;

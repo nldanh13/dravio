@@ -50,14 +50,18 @@ namespace Dravio.UI.World
             inst.transform.localScale = Vector3.one * k;
             var offset = new Vector3(fit == ModelFit.Footprint ? -b.center.x : 0, -b.min.y, fit == ModelFit.Footprint ? -b.center.z : 0);
             inst.transform.localPosition = offset * k;
-            foreach (var c in inst.GetComponentsInChildren<Collider>()) Destroy(c);
-            foreach (var r in inst.GetComponentsInChildren<Renderer>())
+            foreach (var c in inst.GetComponentsInChildren<Collider>(true))
+            {
+                c.enabled = false;
+                Destroy(c);
+            }
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
             {
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 r.receiveShadows = false;
             }
             view.Height = b.size.y * k;
-            view._animator = inst.GetComponentInChildren<Animator>();
+            view._animator = inst.GetComponentInChildren<Animator>(true);
             if (view._animator == null && view.HasClips) view._animator = inst.AddComponent<Animator>();
             if (view._animator != null) view._animator.applyRootMotion = false;
             return view;
@@ -82,6 +86,7 @@ namespace Dravio.UI.World
             if (_graph.IsValid()) _graph.Destroy();
             _clip = clip;
             _playable = AnimationPlayableUtilities.PlayClip(_animator, clip, out _graph);
+            if (!isActiveAndEnabled) _graph.Stop();
             return true;
         }
 
@@ -92,6 +97,16 @@ namespace Dravio.UI.World
             if (DisplaySettings.ReducedMotion) { _playable.SetTime(0); return; }
             double t = _playable.GetTime();
             if (_clip.length > 0 && t > _clip.length) _playable.SetTime(t % _clip.length);
+        }
+
+        void OnEnable()
+        {
+            if (_graph.IsValid()) _graph.Play();
+        }
+
+        void OnDisable()
+        {
+            if (_graph.IsValid()) _graph.Stop();
         }
 
         void OnDestroy()
