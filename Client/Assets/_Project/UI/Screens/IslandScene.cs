@@ -33,6 +33,8 @@ namespace Dravio.UI.Screens
             public string Id;
             public RectTransform Root;
             public Text Name;
+            public RectTransform Pill;
+            public string TypeId;
             public Text Level;
             public ProgressBar JobBar;
             public RectTransform Bubble;
@@ -46,7 +48,8 @@ namespace Dravio.UI.Screens
         IslandWorld _world;
         RectTransform _rect;
         float _bubbleTimer;
-        bool _overview;
+        readonly List<Item> _ordered = new List<Item>();
+        readonly List<Rect> _labelBounds = new List<Rect>();
 
         public void Attach(IslandWorld world) => _world = world;
 
@@ -121,7 +124,15 @@ namespace Dravio.UI.Screens
                 Destroy(_dragonBadges[k].root.gameObject);
                 _dragonBadges.Remove(k);
             }
-            _overview = !_overview; // ép LateUpdate áp lại trạng thái ẩn/hiện tên cho nhãn mới
+            // Keep a stable priority: selected building, HQ, then ID.
+            _ordered.Clear();
+            _ordered.AddRange(_items.Values);
+            _ordered.Sort((a, b) =>
+            {
+                int pa = a.Id == selected ? 0 : a.TypeId == "BLD_001" ? 1 : 2;
+                int pb = b.Id == selected ? 0 : b.TypeId == "BLD_001" ? 1 : 2;
+                return pa != pb ? pa.CompareTo(pb) : string.CompareOrdinal(a.Id, b.Id);
+            });
             LateUpdate();
         }
 
@@ -132,19 +143,25 @@ namespace Dravio.UI.Screens
             if (_world == null || _world.Camera == null || _world.Camera.Cam == null || _rect == null) return;
             var cam = _world.Camera.Cam;
             bool overview = _world.Camera.Overview;
-            bool changed = overview != _overview;
-            foreach (var it in _items.Values)
+            _labelBounds.Clear();
+            foreach (var it in _ordered)
             {
                 var top = _world.TopOf(it.Id);
-                if (!top.HasValue) continue;
-                var sp = cam.WorldToScreenPoint(top.Value);
-                // Nhãn chỉ hiện trong phần đảo còn lộ ra; nằm dưới khối HUD/panel thì ẩn hẳn, không lấp ló.
-                bool visible = sp.z > 0 && !Covered(sp);
+                var sp = top.HasValue ? cam.WorldToScreenPoint(top.Value) : Vector3.zero;
+                // Keep the existing root/bubble visibility rule. Collision handling
+                // applies only to the decorative nameplate, never its harvest action.
+                bool visible = top.HasValue && sp.z > 0 && !Covered(sp);
                 if (it.Root.gameObject.activeSelf != visible) it.Root.gameObject.SetActive(visible);
                 if (!visible) continue;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, sp, null, out var local);
                 it.Root.anchoredPosition = local;
-                if (changed) it.Name.gameObject.SetActive(!overview);
+                float fullWidth = 37 + it.Name.preferredWidth;
+                bool name = !overview && CanPlaceLabel(local, fullWidth);
+                float width = name ? fullWidth : 33;
+                bool show = name || CanPlaceLabel(local, width);
+                if (it.Name.gameObject.activeSelf != name) it.Name.gameObject.SetActive(name);
+                if (it.Pill.gameObject.activeSelf != show) it.Pill.gameObject.SetActive(show);
+                if (show) _labelBounds.Add(LabelBounds(local, width));
             }
             foreach (var kv in _dragonBadges)
             {
@@ -159,7 +176,20 @@ namespace Dravio.UI.Screens
                 var group = kv.Value.root.GetComponent<CanvasGroup>() ?? kv.Value.root.gameObject.AddComponent<CanvasGroup>();
                 group.alpha = covered ? 0f : 1f;
             }
-            _overview = overview;
+        }
+
+        static Rect LabelBounds(Vector2 at, float width) =>
+            new Rect(at.x - width * 0.5f - 2, at.y - 2, width + 4, 26);
+
+        bool CanPlaceLabel(Vector2 at, float width)
+        {
+            var bounds = LabelBounds(at, width);
+            if (!_rect.rect.Contains(bounds.min) || !_rect.rect.Contains(bounds.max)) return false;
+            foreach (var occupied in _labelBounds)
+                if (occupied.Overlaps(bounds)) return false;
+            // Check the extents, not just the building's projected anchor.
+            return !Covered(RectTransformUtility.WorldToScreenPoint(null, _rect.TransformPoint(new Vector3(bounds.xMin, bounds.yMax, 0)))) &&
+                   !Covered(RectTransformUtility.WorldToScreenPoint(null, _rect.TransformPoint(new Vector3(bounds.xMax, bounds.yMax, 0))));
         }
 
         /// <summary>
@@ -183,7 +213,7 @@ namespace Dravio.UI.Screens
 
         Item Create(SceneBuildingVM vm)
         {
-            var it = new Item { Id = vm.BuildingId };
+            var it = new Item { Id = vm.BuildingId, TypeId = vm.TypeId };
             it.Root = Ui.Node("Bld_" + vm.BuildingId, _rect);
             it.Root.anchorMin = it.Root.anchorMax = new Vector2(0.5f, 0.5f);
             it.Root.pivot = new Vector2(0.5f, 0f);
@@ -192,6 +222,7 @@ namespace Dravio.UI.Screens
 
             // Nhãn: chip cấp màu theo loại + tên trên nền tối (không nhận chạm để không che công trình).
             var pill = Ui.Image(it.Root, "Pill", Tokens.BgPanel, 11);
+            it.Pill = pill.rectTransform;
             Ui.Place(pill.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(10, 22));
             var row = Ui.Row(pill.rectTransform, 4, TextAnchor.MiddleCenter);
             row.padding = new RectOffset(3, 8, 3, 3);
@@ -242,6 +273,8 @@ namespace Dravio.UI.Screens
         static void Bind(Item it, SceneBuildingVM vm)
         {
             it.Level.text = vm.LevelText;
+            it.Name.text = vm.NameText;
+            Ui.Size(it.Name, it.Name.preferredWidth, 16);
             it.JobBar.gameObject.SetActive(vm.Busy);
             if (vm.Busy) it.JobBar.Set(vm.Job01);
             it.Bubble.gameObject.SetActive(vm.Bubble);
