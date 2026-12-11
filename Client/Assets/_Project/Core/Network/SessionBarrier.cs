@@ -31,7 +31,7 @@ namespace Dravio.Core.Network
         {
             if (string.IsNullOrEmpty(uid) || !Guid.TryParseExact(requestId, "D", out var id)
                 || id == Guid.Empty || requestId != id.ToString("D")
-                || !(SessionBarrier.IsTutorialEndpoint(endpoint) || endpoint == "battle.resolve")
+                || !(SessionBarrier.IsTutorialEndpoint(endpoint) || SessionBarrier.IsLocalP1Endpoint(endpoint) || endpoint == "battle.resolve")
                 || configVersion < 1 || configVersion > SessionBarrier.MaxWireInteger
                 || expectedRevision < 0 || expectedRevision > SessionBarrier.MaxWireInteger
                 || validatedPayload == null || validatedPayload.Length == 0
@@ -66,7 +66,7 @@ namespace Dravio.Core.Network
     {
         public const long MaxWireInteger = 9007199254740991L;
         readonly IPendingCommandStore _store;
-        readonly bool _allowBattle;
+        readonly bool _allowBattle, _allowLocalP1;
         readonly object _owner = new object();
         string _uid;
         long _generation, _epoch, _attempt;
@@ -75,12 +75,17 @@ namespace Dravio.Core.Network
         long? _terminalRevision;
         PendingCommand _pending;
 
-        // Default stays tutorial-only for the disposable Editor bridge.
-        // Opt in only inside the separately approved battle provider.
-        public SessionBarrier(IPendingCommandStore store, bool allowBattle = false)
-        { _store = store ?? throw new ArgumentNullException(nameof(store)); _allowBattle = allowBattle; }
+        // Defaults stay tutorial-only. Each provider opts into its own exact
+        // capability; a battle provider never inherits the Editor P1 scope.
+        public SessionBarrier(IPendingCommandStore store, bool allowBattle = false, bool allowLocalP1 = false)
+        {
+            if (allowBattle && allowLocalP1) throw new ArgumentException("Transport scopes must remain separate");
+            _store = store ?? throw new ArgumentNullException(nameof(store));
+            _allowBattle = allowBattle; _allowLocalP1 = allowLocalP1;
+        }
 
-        bool AllowsEndpoint(string endpoint) => IsTutorialEndpoint(endpoint) || (_allowBattle && endpoint == "battle.resolve");
+        bool AllowsEndpoint(string endpoint) => IsTutorialEndpoint(endpoint) || (_allowBattle && endpoint == "battle.resolve") ||
+            (_allowLocalP1 && IsLocalP1Endpoint(endpoint));
         public bool HasBattlePending => _pending?.Endpoint == "battle.resolve";
         public bool CanDispatchBattle => _allowBattle && HasBattlePending && _ready && !_storageBlocked && !_inFlight && !_terminalRevision.HasValue;
 
@@ -102,6 +107,9 @@ namespace Dravio.Core.Network
                 default: return false;
             }
         }
+
+        public static bool IsLocalP1Endpoint(string endpoint) =>
+            endpoint == "building.create" || endpoint == "building.upgrade" || endpoint == "quest.claim";
 
         // Call ONLY after successful verified bootstrap or explicit takeover.
         // A takeover challenge is not a binding. Never choose an epoch locally.

@@ -2,6 +2,14 @@
 
 Status: verified fixture baseline, NOT VS1 gate acceptance or production readiness.
 
+## Current local P1 verification additions — DB execution pending
+
+The completion branch adds an explicit `--p1-e2e` C# inventory probe and nonempty pending-egg/preview logical restore scenarios. These additions are **not covered by the PR #238 database logs below**. Record the new tested SHA and raw DB/.NET job output before marking their runtime assertions verified.
+
+Executed locally while preparing this change: .NET SDK 8.0.428 built TutorialE2E successfully; SliceWire.Tests passed the new candidate-schema, gear tuple and explicit post-tutorial codec-scope checks together with existing raw/read/HTTP/Auth checks. The combined VS1/VS2 Node suite passed 35 tests with zero failures. `check-all.mjs` ended with 114 JSON files and `OK`; standalone freeze returned PASS, 91 source pins, 53 baseline catalogs, 15 contracts and `production_allowed:false`. New Node files pass syntax checks and the runner passes `bash -n`.
+
+The new DB assertions must observe nonzero `local_reward_eggs` and `local_previews` in the actual dump. After identical restored table hashes, the probe validates preview epoch/config/revision/expiry/payload rejection, one successful craft with the restored preview, full-storage egg retention, one delivery of the same egg and no repeated quest currency. The new C# runner covers skills/craft/enhance/mail on the ordinary level-2 founder; positive gear equip/unequip uses a separately marked, single-UID synthetic equip-level fixture and restores the default constraint. Neither case proves general leveling, full bag/inbox projection or Unity/device acceptance.
+
 ## P1 inventory and reward claim fixture
 
 Tested PR [#238](https://github.com/nldanh13/dravio/pull/238) head `35b0297c826fc7d61d6d8476a009f4ef89882e30` on Actions merge checkout `e2d2b17cf16db9f971723bef82313a23aa460a54`. These observations cover the disposable PostgreSQL, Auth, loopback HTTP and .NET fixtures on the runner. Unity/device, deployed service and Alpha runtime acceptance remain unverified.

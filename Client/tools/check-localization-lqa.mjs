@@ -33,9 +33,13 @@ for(const [key,values] of table){
  else if(JSON.stringify(values)===JSON.stringify(pinned.get(key)))matched.push(key);
  else different.push(key);
 }
+const actions=JSON.parse(readFileSync(resolve(root,'GameData/GCD-1.0/screen_actions.json'),'utf8')).data;
+const endpoints=JSON.parse(readFileSync(resolve(root,'GameData/contracts/vertical-slice-v1/schema.json'),'utf8')).endpoints;
+const missingWire=actions.filter(x=>x.feature==='P1'&&x.endpoint&&!Object.hasOwn(endpoints,x.endpoint))
+ .map(x=>({id:x.id,screen:x.screen_id,endpoint:x.endpoint})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
 const inventory={source,pack_status:pack.status,production_allowed:pack.production_allowed,
  matched_pack_needs_native_lqa:matched.sort(),client_only_draft:draft.sort(),different_from_pack_needs_review:different.sort(),
- pack_keys_not_registered:[...pinned.keys()].filter(k=>!table.has(k)).sort()};
+ pack_keys_not_registered:[...pinned.keys()].filter(k=>!table.has(k)).sort(),p1_missing_wire_actions:missingWire};
 const target=resolve(tools,'lqa-key-inventory.json');
 if(process.argv.includes('--write'))writeFileSync(target,JSON.stringify(inventory,null,2)+'\n');
 else assert.deepEqual(JSON.parse(readFileSync(target,'utf8')),inventory,'LQA inventory changed; review and regenerate');
@@ -61,6 +65,6 @@ function scan(dir){
 for(const folder of ['Core','Domain','UI','App'])scan(resolve(project,folder));
 console.log(JSON.stringify({status:'PASS',registered:table.size,pack:pinned.size,matched:matched.length,client_draft:draft.length,
  differs:different.length,pack_unregistered:inventory.pack_keys_not_registered.length,static_literal_keys:literal.size,
- unresolved_literal_sites:missing.length,dynamic_sites:dynamic.length,production_allowed:false}));
+ unresolved_literal_sites:missing.length,dynamic_sites:dynamic.length,p1_missing_wire_actions:missingWire.length,production_allowed:false}));
 if(process.argv.includes('--report'))console.log(JSON.stringify({missing,dynamic},null,2));
 // Audit deliberately reports rather than silently changes unreviewed copy.

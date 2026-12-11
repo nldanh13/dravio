@@ -1,5 +1,23 @@
 # Local integration bridge (candidate)
 
+## Current verification and local P1 scope
+
+Tutorial/Auth/HTTP/PostgreSQL/.NET integration is implemented and the historical “not yet executed” notes below do not describe the latest recorded baseline. PR #238 head `35b0297c826fc7d61d6d8476a009f4ef89882e30` has raw tutorial/editor bridge results in [Backend evidence](../../Backend/vs1/EVIDENCE.md). Device keystores, IL2CPP and real Unity/Android execution remain separate evidence.
+
+`SliceCodec` keeps its ordinary tutorial/read allowlist by default. An explicit `allowLocalP1: true` instance accepts only the already generated `building.create`, `building.upgrade` and `quest.claim` shapes for the scoped local post-tutorial adapter; collect already shares the tutorial endpoint and the server checks progression. This option does not enable inventory, battle or companion actions.
+
+Inventory integration tests use a separate internal constructor with the existing `design_candidate_not_runtime` P1 schema. Closed three-slot gear tuples are validated with draft 2020-12 `prefixItems`/`items:false`; ordinary codec methods remain closed for those actions. `P1FixtureProbe` covers actual local HTTP skill learn/upgrade/equip, craft preview/commit, enhance preview/commit, expired earned mail claim, exact/late replay, stale preview revision/epoch, takeover and authoritative wallet/skill deltas. Node separately checks items, gear and ledger/claim state because a full bag projection is still absent.
+
+```sh
+dotnet build Client/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
+export DRAVIO_E2E_DLL="$PWD/Client/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll"
+bash Backend/vs1/run-local.sh --p1-e2e
+```
+
+The ordinary Lv2 founder must reject gear equip. A separate probe uses a tightly scoped synthetic UID/level/XP fixture for positive equip/unequip, then restores the original level and database constraint; it does not prove playable leveling. The new probe builds with .NET 8.0.428 and its local codec regressions pass; real DB execution for this addition is pending its own raw logs. Earlier baseline results must not be relabeled as this test's results.
+
+## Session and recovery architecture
+
 SessionBarrier is an engine-independent main-thread state machine in Dravio.Core.
 It does not replace FakeServer, CommandBus or Bootstrap. The demo stays explicitly fake.
 No new Unity package, API activation or production client.

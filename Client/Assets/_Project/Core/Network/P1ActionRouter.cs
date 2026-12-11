@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Dravio.Core.Text;
 
 namespace Dravio.Core.Network
 {
@@ -52,19 +53,7 @@ namespace Dravio.Core.Network
         }
 
         public static string Reason(P1ActionBlock block)
-        {
-            switch (block)
-            {
-                case P1ActionBlock.None: return "";
-                case P1ActionBlock.FeatureLocked: return "Tính năng chưa được mở trong P1.";
-                case P1ActionBlock.LocalNavigationOnly: return "Điều hướng cục bộ; không có lệnh server.";
-                case P1ActionBlock.MissingWireContract: return "Chưa có DTO trong vertical-slice-v1.";
-                case P1ActionBlock.RuntimeUnavailable: return "Có DTO, chưa có runtime backend được duyệt.";
-                case P1ActionBlock.NeedTutorialCollect: return "Bridge chỉ hỗ trợ thu hoạch đầu tiên (TUT_009).";
-                case P1ActionBlock.NotReady: return "Phiên chưa sẵn sàng hoặc còn pending.";
-                case P1ActionBlock.TargetMissing: return "Thiếu ID nông trại từ snapshot server.";
-                default: return "Action chưa có hợp đồng được duyệt.";
-            }
-        }
+            => block == P1ActionBlock.None ? "" : Loc.Get("ui.p1_reason." +
+                (Enum.IsDefined(typeof(P1ActionBlock), block) ? block : P1ActionBlock.UnknownAction));
     }
 }

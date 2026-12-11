@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Dravio.Core.Network;
+using Dravio.Core.Navigation;
 using Dravio.Domain.Fixtures;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
@@ -149,6 +150,112 @@ namespace Dravio.Tests
             Assert.IsFalse(_ctx.Bus.Send("battle.resolve", null, "battle"));
             Assert.IsNull(_ctx.State);
             Assert.IsNull(_ctx.Root);
+        }
+
+        [UnityTest]
+        public IEnumerator Authoritative_world_reuses_models_at_exact_display_anchors_without_demo_actors()
+        {
+            Dravio.UI.Theme.Skin.Init();
+            var world = Dravio.UI.World.IslandWorld.Create(authoritative: true);
+            try
+            {
+                var snapshot = new SliceSnapshot { ConfigVersion = 1 };
+                var known = new SliceSnapshot.BuildingRow { Id = "server-hq", DefinitionId = "BLD_001", X = -6, Y = 0, Rotation = 90, Level = 1 };
+                var missing = new SliceSnapshot.BuildingRow { Id = "server-unknown", DefinitionId = "BLD_002", Level = 1 };
+                Assert.IsTrue(Dravio.Domain.Presenters.AuthoritativeIslandProjection.TryBuilding(snapshot, known, Dravio.Core.Text.Lang.En, out var vm));
+                Assert.IsFalse(Dravio.Domain.Presenters.AuthoritativeIslandProjection.TryBuilding(snapshot, missing, Dravio.Core.Text.Lang.En, out _));
+                var rows = new List<Dravio.Domain.ViewModels.SceneBuildingVM> { vm };
+                world.Sync(rows, known.Id);
+                yield return null;
+                Assert.AreEqual(new Vector3(26, 0, 32), world.CenterOf(known.Id).Value);
+                Assert.IsNull(world.CenterOf(missing.Id));
+                Assert.IsNull(world.Leader);
+                Assert.IsEmpty(world.GetComponentsInChildren<Dravio.UI.World.WorldDragon>());
+                Assert.IsNull(world.transform.Find("Grid"));
+                Assert.AreEqual(1, world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().Length);
+                known.X = 3; known.Y = -4; known.Rotation = 180;
+                Assert.IsTrue(Dravio.Domain.Presenters.AuthoritativeIslandProjection.TryBuilding(snapshot, known, Dravio.Core.Text.Lang.En, out vm));
+                rows[0] = vm;
+                world.Sync(rows, null);
+                yield return null;
+                var model = world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().Single();
+                Assert.AreEqual(new Vector3(35, 0, 28), model.Center);
+                Assert.Less(Quaternion.Angle(Quaternion.Euler(0, 180, 0), model.transform.localRotation), 0.1f);
+                rows.Clear(); world.Sync(rows, null);
+                yield return null;
+                Assert.IsNull(world.CenterOf(known.Id));
+                Assert.IsEmpty(world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>());
+                Assert.IsNull(_ctx.State);
+            }
+            finally { UnityEngine.Object.Destroy(world.gameObject); }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Island_action_refuses_retired_checkpoint_and_wrong_nest_before_transport()
+        {
+            Assert.IsTrue(_ctx.Startup.Begin());
+            _mock.CompleteBootstrap(); yield return Idle();
+            var displayed = _ctx.GameState.Snapshot;
+            Assert.IsTrue(_ctx.Startup.NextIslandTutorial(displayed, null, null));
+            yield return Idle();
+            Assert.IsFalse(_ctx.Startup.NextIslandTutorial(displayed, null, null));
+            for (int i = 1; i < 4; i++)
+            {
+                Assert.IsTrue(_ctx.Startup.NextTutorial()); yield return Idle();
+            }
+            displayed = _ctx.GameState.Snapshot;
+            int calls = _mock.Calls.Count;
+            Assert.IsFalse(_ctx.Startup.NextIslandTutorial(displayed, "building", "server-hq"));
+            Assert.AreEqual(calls, _mock.Calls.Count);
+            Assert.IsTrue(_ctx.Startup.NextIslandTutorial(displayed, "building", "server-nest"));
+            yield return Idle();
+            Assert.AreEqual(5, _ctx.GameState.StepCount);
+            Assert.AreEqual("tutorial.place_egg", _mock.Calls.Last());
+            Assert.IsNull(_ctx.State);
+        }
+
+        [UnityTest]
+        public IEnumerator Ready_scene_preserves_boot_reward_focus_and_takeover_priority()
+        {
+            Assert.IsTrue(_ctx.Startup.Begin());
+            _mock.CompleteBootstrap(); yield return Idle();
+            var experience = new AuthoritativeExperience(_ctx);
+            experience.Observe();
+            Assert.AreEqual(AuthoritativeSurface.Boot, experience.Surface(false, true),
+                "A ready snapshot and built scene cannot bypass boot presentation");
+            _ctx.Startup.ObserveBoot(); _ctx.Startup.MarkPresented();
+            // No welcome-back is expected for a first visit in this test.
+            if (experience.ModalOpen) experience.Back(false, false, null);
+            Assert.AreEqual(AuthoritativeSurface.Island, experience.Surface(false, true));
+            bool diagnostics = true;
+            experience.ReturnHome = () => diagnostics = false;
+            Assert.IsTrue(experience.OpenIsland(DeepLink.IslandFocus("building", "server-hq")));
+            experience.Home();
+            Assert.IsFalse(diagnostics, "Home must leave diagnostics, while Back can return to its parent");
+            Assert.AreEqual(AuthoritativeSurface.Island, experience.Surface(diagnostics, true));
+            Assert.IsTrue(experience.OpenIsland(DeepLink.IslandFocus("building", "server-hq")));
+            var snapshot = _ctx.GameState.Snapshot;
+            var frame = new LocalTransportFrame { HasSnapshot = true, Snapshot = snapshot, CanStart = true,
+                Rewards = new RewardReceipt { RequestId = "30000000-0000-4000-8000-000000000041",
+                    Revision = snapshot.Revision, Endpoint = "building.collect",
+                    Entries = new[] { new RewardReceipt.Entry { Kind = "resource", Id = "food", Amount = 7 } } } };
+            Assert.IsTrue(_ctx.GameState.Apply(frame));
+            experience.Observe();
+            Assert.AreEqual(AuthoritativeSurface.Modal, experience.Surface(false, true),
+                "A collection receipt remains visible on the default 3D surface");
+            Assert.AreEqual(1000, _ctx.GameState.Snapshot.Wallet.Single(w => w.Id == "food").Amount);
+            experience.Back(false, true, () => Assert.Fail("Back must close the dialog first"));
+            Assert.AreEqual(AuthoritativeSurface.Focus, experience.Surface(false, true));
+            experience.Back(false, true, () => Assert.Fail("Back must close exact focus before another panel"));
+            Assert.AreEqual(AuthoritativeSurface.Island, experience.Surface(false, true));
+            Assert.IsTrue(_ctx.GameState.Apply(frame)); experience.Observe();
+            Assert.IsFalse(experience.ModalOpen, "An exact receipt replay must not reopen rewards");
+            Assert.IsTrue(_ctx.GameState.Apply(new LocalTransportFrame { TakeoverRequired = true }));
+            experience.Observe();
+            Assert.AreEqual(AuthoritativeSurface.SessionChallenge, experience.Surface(false, true));
+            Assert.IsFalse(_ctx.GameState.CanWrite);
+            CollectionAssert.AreEqual(new[] { "session.bootstrap" }, _mock.Calls);
         }
 
         [UnityTest]

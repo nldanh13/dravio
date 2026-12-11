@@ -12,6 +12,7 @@
     <PackageReference Include="System.Text.Json" Version="8.0.5" />
     <Compile Include="../../Assets/_Project/Core/Network/SessionBarrier.cs" Link="Reviewed/SessionBarrier.cs" />
     <Compile Include="../../Assets/_Project/Core/Network/LocalGameState.cs" Link="Reviewed/LocalGameState.cs" />
+    <Compile Include="../../Assets/_Project/Core/Network/LocalP1Command.cs" Link="Reviewed/LocalP1Command.cs" />
     <Compile Include="../../Assets/_Project/Core/Network/EncryptedPendingStore.cs" Link="Reviewed/EncryptedPendingStore.cs" />
     <Compile Include="../../Assets/_Project/Core/Network/AndroidTransportConfiguration.cs" Link="Reviewed/AndroidTransportConfiguration.cs" />
     <Compile Include="../../Integration/SliceWire/SliceCodec.cs" Link="Reviewed/SliceCodec.cs" />

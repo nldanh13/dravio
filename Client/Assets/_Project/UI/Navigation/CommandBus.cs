@@ -26,6 +26,22 @@ namespace Dravio.UI.Navigation
         IApprovedBattleCommandTransport BattleTransport => _local as IApprovedBattleCommandTransport;
         public bool BattleAvailable => BattleTransport != null && !(_local is ILocalTutorialCommandTransport);
         public bool TutorialAvailable => _local is ITutorialCommandTransport;
+        public bool LocalP1Available => _local is ILocalP1CommandTransport;
+        public LocalP1Block LocalP1Block(LocalP1Command command)
+        {
+            if (!LocalP1Available) return Dravio.Core.Network.LocalP1Block.Unavailable;
+            if (command == null) return Dravio.Core.Network.LocalP1Block.InvalidInput;
+            var route = P1ActionRouter.Find(command.ActionId);
+            if (route == null || route.Feature != "P1" || !route.HasWireContract || route.Endpoint != command.Endpoint)
+                return Dravio.Core.Network.LocalP1Block.Unavailable;
+            return command.Check(_ctx.GameState.Snapshot, !LocalBusy && _ctx.GameState.CanWrite);
+        }
+        public bool SendLocalP1(LocalP1Command command)
+        {
+            if (LocalP1Block(command) != Dravio.Core.Network.LocalP1Block.None) return false;
+            var copy = command.Copy();
+            return StartLocal(() => ((ILocalP1CommandTransport)_local).SubmitLocalP1(copy));
+        }
         public bool CanStartBattle => BattleAvailable && !LocalBusy && _ctx?.GameState?.CanWrite == true && BattleTransport?.CanStartBattle == true;
         public bool BattlePending => BattleTransport?.BattlePending == true;
         public long BattleRetryRemainingMs => BattleTransport?.RetryRemainingMs ?? 0;

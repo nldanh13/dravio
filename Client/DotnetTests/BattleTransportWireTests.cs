@@ -89,6 +89,15 @@ namespace Dravio.Tests
                     {
                         result.BattleId = r.GetProperty("result").GetProperty("battle_id").GetString();
                         result.Outcome = r.GetProperty("result").GetProperty("outcome").GetString();
+                        var grants = r.GetProperty("result").GetProperty("grants");
+                        result.Grants = grants.GetProperty("resources").EnumerateArray().Select(e => new RewardReceipt.Entry
+                            { Kind = "resource", Id = e.GetProperty("resource_id").GetString(), Amount = e.GetProperty("amount").GetInt64() })
+                            .Concat(grants.GetProperty("items").EnumerateArray().Select(e => new RewardReceipt.Entry
+                            { Kind = "item", Id = e.GetProperty("item_id").GetString(), Amount = e.GetProperty("quantity").GetInt64() }))
+                            .Concat(grants.GetProperty("gear_instance_ids").EnumerateArray().Select(e => new RewardReceipt.Entry
+                            { Kind = "gear", Id = e.GetString(), Amount = 1 }))
+                            .Concat(grants.GetProperty("entitlement_ids").EnumerateArray().Select(e => new RewardReceipt.Entry
+                            { Kind = "entitlement", Id = e.GetString(), Amount = 1 })).ToArray();
                     }
                     // Scripted server fixture knows its durable terminal receipts.
                     result.DurableTerminal = status == "committed" || result.ErrorCode == "BATTLE_ABORTED";
@@ -204,12 +213,21 @@ namespace Dravio.Tests
             Assert.AreEqual(BattlePhase.Committed, transport.Phase);
             Assert.AreEqual("win", transport.Outcome);
             Assert.IsTrue(terminal.Pending);
+            Assert.IsNull(terminal.Rewards, "Do not show grants before reconciliation");
             Assert.AreEqual(100, terminal.Snapshot.Wallet.Single(w => w.Id == "gold").Amount);
             Assert.AreEqual(1, rows.Count);
             Same(wire.Requests[0], wire.Requests[1], 1);
             var synced = await transport.Operate(LocalOperation.Refresh);
             Assert.AreEqual(137, synced.Snapshot.Wallet.Single(w => w.Id == "gold").Amount);
             Assert.IsFalse(synced.Pending); Assert.IsEmpty(rows);
+            Assert.AreEqual("battle.resolve", synced.Rewards.Endpoint);
+            Assert.AreEqual(999, synced.Rewards.Entries.Single(e => e.Kind == "resource" && e.Id == "gold").Amount);
+            var displayState = new GameState();
+            Assert.IsTrue(displayState.Apply(synced));
+            Assert.AreEqual(999, displayState.TakeReward().Entries.Single(e => e.Kind == "resource" && e.Id == "gold").Amount);
+            Assert.AreEqual(137, displayState.Snapshot.Wallet.Single(w => w.Id == "gold").Amount);
+            Assert.IsTrue(displayState.Apply(synced));
+            Assert.IsNull(displayState.TakeReward());
         }
 
         [Test]

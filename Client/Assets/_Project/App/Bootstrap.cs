@@ -14,9 +14,9 @@ using UnityEngine.EventSystems;
 namespace Dravio.App
 {
     /// <summary>
-    /// Khởi động khung UI với dữ liệu giả. Mở bất kỳ scene nào (kể cả scene trống) rồi bấm Play:
-    /// Bootstrap tự dựng camera, EventSystem và UiRoot. Khi có luồng boot thật (H06: phiên, phiên bản,
-    /// catalog) thì thay FakeIsland/FakeServer bằng snapshot từ Network, giữ nguyên UI.
+    /// Chọn transport tường minh: Editor local dùng snapshot đã xác thực từ bridge;
+    /// Editor demo chỉ chạy khi được chọn riêng. Android cần factory/config được duyệt.
+    /// Thiếu hoặc sai cấu hình luôn khóa kết nối, không chuyển sang dữ liệu giả.
     /// </summary>
     public static class Bootstrap
     {
@@ -179,9 +179,11 @@ namespace Dravio.App
                 view.Init(ctx, "Local adapter/descriptor unavailable. Rebuild adapter and check local setup. No fake fallback.");
                 return;
             }
+            SettingsStore.ApplyStartup();
+            Dravio.UI.Theme.Skin.Init();
             view.Init(ctx);
             ctx.Startup = new AuthoritativeStartup(ctx);
-                ctx.Startup.Begin();
+            ctx.Startup.Begin();
         }
 #endif
     }

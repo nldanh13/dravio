@@ -140,6 +140,22 @@ namespace Dravio.Domain.Presenters
         /// S13: chỉ khi vắng &gt; 4 giờ và có ít nhất một dòng. <paramref name="lastSeen"/> ≤ 0 (lần đầu mở) thì không hiện.
         /// Việc "đã xong" là việc tới giờ sau lúc rời đi mà máy chủ chưa chốt.
         /// </summary>
+        // Only fields available in the verified slice: ready jobs with a known
+        // end time, and actual active dragon satiety. Buffer capacity is absent.
+        public static string[] SnapshotWelcome(Dravio.Core.Network.SliceSnapshot snapshot, long lastSeen, Lang lang, int hungerNormalMin)
+        {
+            if (snapshot == null || !snapshot.ServerReady || lastSeen <= 0 ||
+                snapshot.AsOfMilliseconds / 1000 - lastSeen <= WelcomeBackAwaySeconds)
+                return Array.Empty<string>();
+            int ready = Array.FindAll(snapshot.Jobs, j => j.State == "ready" && j.HasEndAt &&
+                j.EndAtMilliseconds / 1000 > lastSeen && j.EndAtMilliseconds <= snapshot.AsOfMilliseconds).Length;
+            int hungry = Array.FindAll(snapshot.ActiveDragons, d => d.SatietyMilli < hungerNormalMin * 1000).Length;
+            var lines = new List<string>();
+            if (ready > 0) lines.Add(Loc.Format("ui.wb.jobs_done", lang, ("n", ready.ToString())));
+            if (hungry > 0) lines.Add(Loc.Format("ui.wb.hungry", lang, ("n", hungry.ToString())));
+            return lines.ToArray();
+        }
+
         public static WelcomeBackVM WelcomeBack(IslandState s, long now, long lastSeen, Lang lang, P1Rules rules)
         {
             if (lastSeen <= 0 || now - lastSeen <= WelcomeBackAwaySeconds) return null;

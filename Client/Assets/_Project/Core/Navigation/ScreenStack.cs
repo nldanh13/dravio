@@ -3,6 +3,37 @@ using System.Collections.Generic;
 
 namespace Dravio.Core.Navigation
 {
+    public enum BackTarget { Blocked, Dialog, Screen, Panel, ExitConfirm }
+
+    public static class BackPolicy
+    {
+        public static BackTarget Decide(bool system, bool dialog, bool closable, int screenDepth, bool panel)
+        {
+            if (system || (dialog && !closable)) return BackTarget.Blocked;
+            if (dialog) return BackTarget.Dialog;
+            if (screenDepth > 0) return BackTarget.Screen;
+            if (panel) return BackTarget.Panel;
+            return BackTarget.ExitConfirm;
+        }
+    }
+
+    public enum AuthoritativeSurface { SessionChallenge, Boot, Modal, Focus, Island, Diagnostics }
+
+    // One decision controls both the visible surface and scene input. A ready
+    // snapshot alone never bypasses boot, a receipt dialog, or session recovery.
+    public static class AuthoritativeSurfacePolicy
+    {
+        public static AuthoritativeSurface Select(bool bootCompleted, bool sessionChallenge,
+            bool modal, bool focus, bool diagnostics, bool islandPrepared)
+        {
+            if (sessionChallenge) return AuthoritativeSurface.SessionChallenge;
+            if (!bootCompleted) return AuthoritativeSurface.Boot;
+            if (modal) return AuthoritativeSurface.Modal;
+            if (focus) return AuthoritativeSurface.Focus;
+            return !diagnostics && islandPrepared ? AuthoritativeSurface.Island : AuthoritativeSurface.Diagnostics;
+        }
+    }
+
     public enum StackOp
     {
         /// <summary>Đẩy màn mới lên trên.</summary>

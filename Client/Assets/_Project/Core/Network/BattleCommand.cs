@@ -78,6 +78,8 @@ namespace Dravio.Core.Network
     {
         public string RequestId, Status, BattleId, Outcome, ErrorCode;
         public long RetryAfterMs, Revision;
+        // Exact grants projected only after strict committed response validation.
+        public RewardReceipt.Entry[] Grants;
         // Provider must distinguish durable rejection from transient admission,
         // transport/session errors. BATTLE_BUSY is never terminal.
         public bool DurableTerminal;

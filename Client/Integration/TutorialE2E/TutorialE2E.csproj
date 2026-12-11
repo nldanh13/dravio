@@ -5,5 +5,6 @@
     <Compile Include="../PendingStorage/EncryptedPendingStore.cs" />
     <Compile Include="../../Assets/_Project/Core/Network/SessionBarrier.cs" Link="SessionBarrier.cs" />
     <None Include="../../../GameData/contracts/vertical-slice-v1/schema.json" Link="schema.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../GameData/design/p1-wire-v4.schema.json" Link="p1-fixture-schema.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

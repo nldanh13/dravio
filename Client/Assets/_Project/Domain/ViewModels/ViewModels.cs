@@ -233,6 +233,10 @@ namespace Dravio.Domain.ViewModels
         public string LevelText;
         /// <summary>Ô góc và cạnh footprint trên lưới đảo.</summary>
         public int X, Y, Footprint;
+        // Snapshot presentation: anchor and rotation are actual wire coordinates translated for display.
+        // Legacy demo retains its corner/footprint convention.
+        public bool ServerAnchor;
+        public int ServerRotation;
         public bool Busy;
         public float Job01;
         /// <summary>Bong bóng thu hoạch: hiện khi đệm ≥ 50% sức chứa (H02 §4.1).</summary>

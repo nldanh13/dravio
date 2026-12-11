@@ -1,0 +1,41 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using Dravio.Core.Network;
+using Dravio.Integration.SliceWire;
+
+namespace Dravio.LocalEditorBridge
+{
+    // Four named actions from the existing generated slice contract. Inputs
+    // are tied to the displayed checkpoint; targets and next level are resolved
+    // again from the adapter's independent, verified read model before saving.
+    public static class EditorP1Plan
+    {
+        public static (string Endpoint, byte[] Payload) Build(TutorialReadView view, LocalP1Command command)
+        {
+            if (view == null || command == null ||
+                command.Check(EditorSnapshotMapper.Map(view), true) != LocalP1Block.None)
+                throw new InvalidOperationException("Local P1 selection is stale, unavailable or outside its snapshot");
+            object payload;
+            switch (command.Action)
+            {
+                case LocalP1Action.CollectBuilding:
+                    payload = new { building_id = view.Buildings.Single(b => b.Id == command.TargetId).Id };
+                    break;
+                case LocalP1Action.CreateBuilding:
+                    payload = new { def_id = command.DefinitionId, x = command.X, y = command.Y, rotation = command.Rotation };
+                    break;
+                case LocalP1Action.UpgradeBuilding:
+                    var building = view.Buildings.Single(b => b.Id == command.TargetId);
+                    payload = new { building_id = building.Id, target_level = building.Level + 1, target_step = 1 };
+                    break;
+                case LocalP1Action.ClaimQuest:
+                    var quest = view.Quests.Single(q => q.Id == command.TargetId && q.PeriodId == command.PeriodId);
+                    payload = new { quest_id = quest.Id, period_id = quest.PeriodId };
+                    break;
+                default: throw new InvalidOperationException("Unsupported local P1 action");
+            }
+            return (command.Endpoint, JsonSerializer.SerializeToUtf8Bytes(payload));
+        }
+    }
+}

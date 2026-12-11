@@ -31,6 +31,7 @@ namespace Dravio.LocalEditorBridge
         long staleEpoch, staleConfig, staleRevision;
         PendingCommand? lostCommand;
         string? lostReceipt;
+        readonly EditorReceiptOutbox receipts = new EditorReceiptOutbox();
         bool drop, disposed;
         int busy;
         string audit = "Local Editor bridge: not connected.";
@@ -39,7 +40,7 @@ namespace Dravio.LocalEditorBridge
         {
             descriptor = EditorConnection.Load(descriptorPath, repositoryRoot);
             codec = new SliceCodec(File.ReadAllBytes(Path.Combine(repositoryRoot, "GameData",
-                "contracts", "vertical-slice-v1", "schema.json")));
+                "contracts", "vertical-slice-v1", "schema.json")), allowLocalP1: true);
             auth = new LocalPasswordAuth(descriptor.Auth, descriptor.Key);
             http = new LocalSliceHttp(descriptor.Api, codec);
         }
@@ -64,7 +65,7 @@ namespace Dravio.LocalEditorBridge
         {
             if (disposed || Volatile.Read(ref busy) != 0) throw new InvalidOperationException("Bridge busy");
             var v = session?.View;
-            return EditorSnapshotMapper.Serialize(new LocalTransportFrame
+            return receipts.Export(new LocalTransportFrame
             {
                 HasSnapshot = v != null, Snapshot = v == null ? null : EditorSnapshotMapper.Map(v),
                 CanStart = session?.CanStart == true && driver != null && challenge == null &&
@@ -84,6 +85,37 @@ namespace Dravio.LocalEditorBridge
             if (endpoint != next.Endpoint) throw new InvalidOperationException("Unexpected tutorial endpoint");
             await Submit(false);
         });
+
+        LocalP1Command Selection(LocalP1Action action, string uid, long epoch, long config, long revision,
+            long asOf, string? target = null, string? period = null, string? definition = null, int x = 0, int y = 0, int rotation = 0)
+            => new LocalP1Command { Action = action, Uid = uid, Epoch = epoch, ConfigVersion = config,
+                Revision = revision, AsOfMilliseconds = asOf, TargetId = target!, PeriodId = period!,
+                DefinitionId = definition!, X = x, Y = y, Rotation = rotation };
+
+        public Task<string> CollectBuilding(string uid, long epoch, long config, long revision, long asOf, string id) =>
+            Run(() => SubmitP1(Selection(LocalP1Action.CollectBuilding, uid, epoch, config, revision, asOf, target: id)));
+        public Task<string> CreateBuilding(string uid, long epoch, long config, long revision, long asOf,
+            string definition, int x, int y, int rotation) =>
+            Run(() => SubmitP1(Selection(LocalP1Action.CreateBuilding, uid, epoch, config, revision, asOf,
+                definition: definition, x: x, y: y, rotation: rotation)));
+        public Task<string> UpgradeBuilding(string uid, long epoch, long config, long revision, long asOf, string id) =>
+            Run(() => SubmitP1(Selection(LocalP1Action.UpgradeBuilding, uid, epoch, config, revision, asOf, target: id)));
+        public Task<string> ClaimQuest(string uid, long epoch, long config, long revision, long asOf, string id, string period) =>
+            Run(() => SubmitP1(Selection(LocalP1Action.ClaimQuest, uid, epoch, config, revision, asOf, target: id, period: period)));
+
+        async Task SubmitP1(LocalP1Command selection)
+        {
+            if (session?.CanStart != true || session.View == null || driver == null)
+                throw new InvalidOperationException("No coherent writable checkpoint");
+            var plan = EditorP1Plan.Build(session.View, selection);
+            var result = await driver.Submit(plan.Endpoint, plan.Payload, Ct);
+            if (result.Status == LocalTutorialTransport.Outcome.Terminal)
+            {
+                CaptureReceipt(plan.Endpoint, result.Receipt!.Value);
+                await Read(false);
+            }
+            audit = plan.Endpoint + " " + result.Status + "; " + audit;
+        }
 
         async Task<string> Run(Func<Task> operation)
         {
@@ -221,6 +253,38 @@ namespace Dravio.LocalEditorBridge
             takeoverReceipt = null;
         });
 
+        // Called only after the strict tutorial transport accepted a terminal
+        // receipt. Project actual collected rows; no wallet-delta arithmetic.
+        void CaptureReceipt(string endpoint, JsonElement receipt)
+        {
+            bool committed = receipt.GetProperty("status").GetString() == "committed";
+            receipts.RecordAction(new LocalActionReceipt { RequestId = receipt.GetProperty("request_id").GetString()!, Endpoint = endpoint,
+                Revision = receipt.GetProperty("revision").GetInt64(), Committed = committed,
+                ErrorCode = committed ? null! : receipt.GetProperty("error_code").GetString()! });
+            if (!committed || (endpoint != "building.collect" && endpoint != "quest.claim")) return;
+            var result = receipt.GetProperty("result");
+            RewardReceipt.Entry[] entries;
+            if (endpoint == "building.collect")
+                entries = result.GetProperty("entries").EnumerateArray()
+                    .Select(e => new RewardReceipt.Entry { Kind = "resource", Id = e.GetProperty("resource_id").GetString()!,
+                        Amount = e.GetProperty("collected").GetInt64() }).Where(e => e.Amount > 0).ToArray();
+            else
+            {
+                var grants = result.GetProperty("grants");
+                entries = grants.GetProperty("resources").EnumerateArray()
+                    .Select(e => new RewardReceipt.Entry { Kind = "resource", Id = e.GetProperty("resource_id").GetString()!, Amount = e.GetProperty("amount").GetInt64() })
+                    .Concat(grants.GetProperty("items").EnumerateArray()
+                        .Select(e => new RewardReceipt.Entry { Kind = "item", Id = e.GetProperty("item_id").GetString()!, Amount = e.GetProperty("quantity").GetInt64() }))
+                    .Concat(grants.GetProperty("gear_instance_ids").EnumerateArray()
+                        .Select(e => new RewardReceipt.Entry { Kind = "gear", Id = e.GetString()!, Amount = 1 }))
+                    .Concat(grants.GetProperty("entitlement_ids").EnumerateArray()
+                        .Select(e => new RewardReceipt.Entry { Kind = "entitlement", Id = e.GetString()!, Amount = 1 })).ToArray();
+            }
+            if (entries.Length == 0) return;
+            receipts.RecordReward(new RewardReceipt { RequestId = receipt.GetProperty("request_id").GetString()!, Endpoint = endpoint,
+                Revision = receipt.GetProperty("revision").GetInt64(), Entries = entries });
+        }
+
         async Task Submit(bool loseFeed)
         {
             if (session?.CanStart != true || session.View == null || driver == null)
@@ -236,6 +300,7 @@ namespace Dravio.LocalEditorBridge
                     var receipt = result.Receipt!.Value;
                     string status = receipt.GetProperty("status").GetString()!;
                     string id = receipt.GetProperty("request_id").GetString()!;
+                    CaptureReceipt(next.Endpoint, receipt);
                     await Read(false);
                     audit = next.Endpoint + " " + status + "; request_id=" + id + "; " + audit;
                 }
@@ -264,6 +329,7 @@ namespace Dravio.LocalEditorBridge
                 if (receipt.GetProperty("request_id").GetString() != saved.RequestId)
                     throw new FormatException("Retry ID changed");
                 bool matched = probe && lostCommand == null;
+                CaptureReceipt(saved.Endpoint, receipt);
                 await Read(false);
                 audit = (matched ? "Exact lost-receipt replay verified. " : "Pending retry returned matching request_id. ") +
                     saved.RequestId + "; " + audit;

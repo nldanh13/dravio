@@ -11,6 +11,37 @@ static byte[] Raw(string s)=>Encoding.UTF8.GetBytes(s);
 static byte[] Bytes(object o)=>JsonSerializer.SerializeToUtf8Bytes(o);
 static void Reject(Action f){try{f();}catch(FormatException){return;}throw new Exception("Expected rejection");}
 var codec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")));
+var inventoryCodec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")),
+    File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"p1-fixture-schema.json")));
+var equipRequest=Bytes(new{request_id="00000000-0000-4000-8000-000000000001",session_epoch=1,config_version=1,
+    expected_revision=0,payload=new{dragon_id="dragon",gear_id="gear",slot="attack"}});
+Reject(()=>codec.FixtureAction("gear.equip","request",equipRequest));
+Reject(()=>inventoryCodec.Request("gear.equip",equipRequest));
+Reject(()=>inventoryCodec.ValidatePayload("gear.equip",Bytes(new{dragon_id="dragon",gear_id="gear",slot="attack"})));
+_=inventoryCodec.FixtureAction("gear.equip","request",equipRequest);
+byte[] GearReceipt(object?[] slots)=>Bytes(new{request_id="00000000-0000-4000-8000-000000000001",
+    server_time="2026-12-08T00:00:01.000Z",revision=1,status="committed",
+    result=new{dragon_id="dragon",gear_ids=slots},ledger_ids=Array.Empty<string>()});
+_=inventoryCodec.FixtureAction("gear.equip","response",GearReceipt(new object?[]{"gear",null,null}));
+_=inventoryCodec.FixtureAction("gear.unequip","response",GearReceipt(new object?[]{null,null,null}));
+foreach(var slots in new[]{Array.Empty<object?>(),new object?[]{"gear",null},
+    new object?[]{"gear",null,null,"extra"},new object?[]{"gear",7,null},new object?[]{"gear","",null}})
+    Reject(()=>inventoryCodec.FixtureAction("gear.equip","response",GearReceipt(slots)));
+Reject(()=>inventoryCodec.FixtureAction("mail.read","request",Bytes(new{})));
+var promoted=JsonNode.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"p1-fixture-schema.json")))!;
+promoted["production_allowed"]=true;
+Reject(()=>new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")),Raw(promoted.ToJsonString())));
+Console.WriteLine("PASS explicit inventory candidate schemas, closed gear tuples and unchanged default allowlist");
+var localP1Codec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")),allowLocalP1:true);
+var buildRequest=Bytes(new{request_id="00000000-0000-4000-8000-000000000002",session_epoch=1,config_version=1,
+    expected_revision=0,payload=new{def_id="BLD_005",x=-15,y=-15,rotation=0}});
+Reject(()=>codec.Request("building.create",buildRequest));
+_=localP1Codec.Request("building.create",buildRequest);
+localP1Codec.ValidatePayload("building.create",Bytes(new{def_id="BLD_005",x=-15,y=-15,rotation=0}));
+Check(localP1Codec.LocalP1Enabled&&!codec.LocalP1Enabled&&!SliceCodec.Enabled("building.create"),"local instance scope");
+Reject(()=>localP1Codec.Request("gear.equip",equipRequest));
+Reject(()=>localP1Codec.ValidatePayload("building.cancel_job",Bytes(new{job_id="job",preview_id="preview"})));
+Console.WriteLine("PASS opt-in local post-tutorial shapes and closed unsupported actions");
 // Handshake cannot silently take over or invent a retry identity.
 var handshakeLogin=new LocalPasswordAuth.VerifiedLogin("a","local.test.token");
 const string handshakeTime="2026-12-08T00:00:01.000Z";

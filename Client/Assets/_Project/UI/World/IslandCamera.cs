@@ -167,8 +167,16 @@ namespace Dravio.UI.World
             Apply();
         }
 
-        static bool OverUi(int pointerId = -1)
+        // IMGUI HUD is outside EventSystem; a caller may supply its actual screen regions.
+        public Func<Vector2, bool> ExternalUi;
+        bool OverUi(int pointerId = -1)
         {
+            if (ExternalUi != null)
+            {
+                if (pointerId < 0 && ExternalUi(Input.mousePosition)) return true;
+                for (int i = 0; i < Input.touchCount; i++)
+                    if (Input.GetTouch(i).fingerId == pointerId && ExternalUi(Input.GetTouch(i).position)) return true;
+            }
             var es = EventSystem.current;
             return es != null && es.IsPointerOverGameObject(pointerId);
         }
@@ -261,7 +269,7 @@ namespace Dravio.UI.World
         {
             bool tap = _down && !_dragging && !_gestureCancelled;
             _down = _dragging = false;
-            if (tap && PointerOverride == null) Tapped?.Invoke(_downPos);
+            if (tap && PointerOverride == null && (ExternalUi == null || !ExternalUi(_downPos))) Tapped?.Invoke(_downPos);
         }
 
         /// <summary>

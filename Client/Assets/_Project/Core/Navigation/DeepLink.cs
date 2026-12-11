@@ -37,6 +37,30 @@ namespace Dravio.Core.Navigation
             return new DeepLink(id, args);
         }
 
+        // The colon separates the kind from an opaque instance ID. Preserve
+        // reserved characters in the ID when generating the destination.
+        public bool TryIslandFocus(out string kind, out string id)
+        {
+            kind = id = null;
+            if (ScreenId != "island") return false;
+            var focus = Arg("focus");
+            if (string.IsNullOrWhiteSpace(focus)) return false;
+            int split = focus.IndexOf(':');
+            if (split <= 0 || split == focus.Length - 1) return false;
+            var k = focus.Substring(0, split);
+            var target = focus.Substring(split + 1);
+            if ((k != "building" && k != "job" && k != "dragon") ||
+                string.IsNullOrWhiteSpace(target)) return false;
+            kind = k; id = target;
+            return true;
+        }
+
+        public static string IslandFocus(string kind, string id) =>
+            new DeepLink("island", new Dictionary<string, string> { { "focus", kind + ":" + id } }).ToString();
+
+        public static string Destination(string screen, string id) =>
+            new DeepLink(screen, new Dictionary<string, string> { { "id", id } }).ToString();
+
         public override string ToString()
         {
             if (Args.Count == 0) return ScreenId;

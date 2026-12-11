@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Dravio.Core.Text;
+using Dravio.Core.Navigation;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
 using Dravio.UI.Theme;
@@ -48,7 +49,7 @@ namespace Dravio.UI.Screens
             Ui.Stretch(scrim.rectTransform);
             var scrimBtn = scrim.gameObject.AddComponent<Button>();
             scrimBtn.transition = Selectable.Transition.None;
-            scrimBtn.onClick.AddListener(() => { if (spec.Closable && !spec.PrimaryDanger) root.CloseDialog(); });
+            scrimBtn.onClick.AddListener(() => { if (spec.Closable && !spec.PrimaryDanger) root.CloseDialog(spec); });
 
             var safe = Ui.Node("Safe", host);
             Ui.Stretch(safe);
@@ -74,7 +75,7 @@ namespace Dravio.UI.Screens
             {
                 var close = Ui.Button(head, ButtonKind.Icon, "×", spec.Id + ".close");
                 Ui.Size(close, 48, 48);
-                close.Clicked += root.CloseDialog;
+                close.Clicked += () => root.CloseDialog(spec);
             }
 
             if (!string.IsNullOrEmpty(spec.Body))
@@ -96,8 +97,7 @@ namespace Dravio.UI.Screens
                     Ui.FitWidth(b, 96);
                     b.Clicked += () =>
                     {
-                        root.CloseDialog();
-                        spec.OnSecondary?.Invoke();
+                        if (root.CloseDialog(spec)) spec.OnSecondary?.Invoke();
                     };
                 }
                 if (spec.PrimaryLabel != null)
@@ -107,8 +107,7 @@ namespace Dravio.UI.Screens
                     Ui.FitWidth(b, 120);
                     b.Clicked += () =>
                     {
-                        root.CloseDialog();
-                        spec.OnPrimary?.Invoke();
+                        if (root.CloseDialog(spec)) spec.OnPrimary?.Invoke();
                     };
                 }
             }
@@ -262,7 +261,7 @@ namespace Dravio.UI.Screens
             AnchorTopRight = true,
             // UX09 §1.1: một dòng "Ngưỡng bảo vệ xem ở Kho" + Tới Kho; không có sản lượng/giờ hay biểu đồ.
             PrimaryLabel = Loc.Get("ui.ledger.to_storage"),
-            OnPrimary = () => ctx.Root.Open("island?focus=building:" + Domain.State.BuildingCatalog.Warehouse),
+            OnPrimary = () => ctx.Root.Open(DeepLink.IslandFocus("building", Domain.State.BuildingCatalog.Warehouse)),
             BuildBody = (body, c) =>
             {
                 foreach (var row in Domain.Presenters.IslandPresenter.Ledger(c.State, Loc.Current, c.Rules))

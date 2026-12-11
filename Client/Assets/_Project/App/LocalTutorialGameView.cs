@@ -1,6 +1,9 @@
 #if UNITY_EDITOR
 using System.Linq;
+using Dravio.Core.Navigation;
 using Dravio.Core.Network;
+using Dravio.Core.Text;
+using Dravio.Domain.Presenters;
 using Dravio.UI.Navigation;
 using UnityEngine;
 
@@ -14,86 +17,146 @@ namespace Dravio.App
         [System.NonSerialized] bool _confirm;
         Vector2 _scroll;
         string _blocked;
+        AuthoritativeExperience _experience;
         bool _showP1;
+        bool _diagnostics;
+        AuthoritativeIslandView _island;
         int _screenIndex;
         static readonly string[] P1Screens = P1ActionRouter.All.Where(r => r.Feature == "P1")
             .Select(r => r.Screen).Distinct().ToArray();
-        static readonly string[] Steps = { "Xác nhận khu vực", "Bỏ qua cảnh cập đảo", "Tạo thủ lĩnh (tên fixture)",
-            "Tìm trứng", "Đặt trứng", "Nhận rồng nở", "Xem rồng", "Xây nông trại", "Thu hoạch", "Cho ăn", "Hoàn thành" };
 
         public void Init(GameContext context, string blocked = null)
-        { _ctx = context; _blocked = blocked; }
+        {
+            _ctx = context; _blocked = blocked;
+            _experience = new AuthoritativeExperience(context) { ReturnHome = () =>
+                { _diagnostics = false; _showP1 = false; _island?.ClearSelection(); } };
+            if (blocked == null && context.Bus != null) _island = new AuthoritativeIslandView(context, transform);
+        }
+
+        public AuthoritativeSurface VisibleSurface => _blocked != null || _ctx?.Bus == null
+            ? AuthoritativeSurface.Diagnostics : _experience.Surface(_diagnostics, _island?.Prepared == true);
+        public bool SceneInputEnabled => VisibleSurface == AuthoritativeSurface.Island && _island?.InputEnabled == true;
+        public bool OpenIslandFocus(string link) => _experience?.OpenIsland(link) == true;
+
+        public void HandleBack()
+        {
+            if (_ctx?.Bus == null) return;
+            // A session challenge owns Back even if an earlier receipt dialog
+            // is queued. Cancelling confirmation must never consume that dialog.
+            if (_ctx.Startup?.BootChallenge == true) { _confirm = false; return; }
+            _experience.Back(_ctx.Startup?.BootCompleted != true,
+                _showP1 || _diagnostics || _island?.HasSelection == true, () =>
+                {
+                    if (_showP1) _showP1 = false;
+                    else if (_diagnostics) _diagnostics = false;
+                    else _island?.Back();
+                });
+        }
+
+        void Update()
+        {
+            if (_ctx?.Bus == null) return;
+            _experience.Observe();
+            if (Input.GetKeyDown(KeyCode.Escape)) HandleBack();
+            _island?.Update(VisibleSurface == AuthoritativeSurface.Island);
+        }
+
+        void OnApplicationPause(bool paused) => _experience?.Pause(paused);
+        void OnApplicationFocus(bool focused) { if (!focused) _experience?.LostFocus(); }
+        void OnApplicationQuit() => _experience?.Quit();
+        void OnDestroy() { _island?.Dispose(); }
+
+        void DrawChallenge()
+        {
+            var vm = SystemPresenter.View(SystemKind.TakeoverRequired, 0, Loc.Current, _ => "", _ctx.Bus.LocalBusy);
+            GUILayout.Label(vm.TitleText);
+            GUILayout.Label(vm.BodyText);
+            GUI.enabled = !_ctx.Bus.LocalBusy;
+            if (!_confirm)
+            {
+                if (GUILayout.Button(vm.Primary.LabelText, GUILayout.MinHeight(48))) _confirm = true;
+                if (GUILayout.Button(vm.Secondary.LabelText, GUILayout.MinHeight(48))) UnityEditor.EditorApplication.isPlaying = false;
+            }
+            else
+            {
+                if (GUILayout.Button(Loc.Get("ui.btn.confirm"), GUILayout.MinHeight(48)))
+                { _confirm = false; _ctx.Bus.LocalAction(LocalOperation.ConfirmTakeover); }
+                if (GUILayout.Button(Loc.Get("ui.btn.cancel"), GUILayout.MinHeight(48))) _confirm = false;
+            }
+            GUI.enabled = true;
+        }
 
         void OnGUI()
         {
             if (_ctx == null) return;
             var state = _ctx.GameState;
             var bus = _ctx.Bus;
+            var surface = VisibleSurface;
+            if (surface == AuthoritativeSurface.Island &&
+                _island.Draw(() => { _diagnostics = true; _island.Update(false); }, _experience.DrawIdentity)) return;
             GUILayout.BeginArea(Dravio.UI.Kit.IntegrationSafeArea.Current(), GUI.skin.box);
             _scroll = GUILayout.BeginScrollView(_scroll);
-            GUILayout.Label("DRAVIO — LOCAL TUTORIAL (Editor / disposable)");
+            GUILayout.Label(Loc.Get("ui.local_diag.title"));
             GUILayout.Label(_blocked ?? state.Status);
             GUILayout.Label(_ctx.Startup?.Screen.ToString() ?? "Blocked");
             if (_blocked != null)
             {
-                GUILayout.Label("Để dùng backend local, dừng Play và chọn Dravio → Local Tutorial Bridge.");
-                if (GUILayout.Button("Chọn demo dữ liệu giả và dừng Play"))
+                GUILayout.Label(Loc.Get("ui.local_diag.setup"));
+                if (GUILayout.Button(Loc.Get("ui.local_diag.demo")))
                 {
                     System.Environment.SetEnvironmentVariable("DRAVIO_EDITOR_CONNECTION", null);
                     System.Environment.SetEnvironmentVariable("DRAVIO_EDITOR_MODE", "demo");
                     UnityEditor.EditorApplication.isPlaying = false;
                 }
-                GUILayout.Label("Sau khi chọn demo, nhấn Play lần nữa để mở đảo.");
+                GUILayout.Label(Loc.Get("ui.local_diag.play_again"));
                 GUILayout.EndScrollView();
                 GUILayout.EndArea();
                 return;
             }
+            if (surface != AuthoritativeSurface.Diagnostics)
+            {
+                if (surface == AuthoritativeSurface.SessionChallenge) DrawChallenge();
+                else if (surface == AuthoritativeSurface.Boot) _experience.DrawBoot(_island?.Prepared == true);
+                else if (surface == AuthoritativeSurface.Modal) _experience.DrawModal();
+                else if (surface == AuthoritativeSurface.Focus) _experience.DrawFocus();
+                GUILayout.EndScrollView(); GUILayout.EndArea(); return;
+            }
+            _experience.DrawIdentity();
             var s = state.Snapshot;
+            if (_diagnostics && _island != null && GUILayout.Button(Dravio.Core.Text.Loc.Get("ui.auth_island.return"), GUILayout.MinHeight(48))) _diagnostics = false;
             if (s != null)
             {
-                GUILayout.Label($"TUT {s.CompletedSteps.Length}/11 · Epoch {s.Epoch} · Revision {s.Revision} · HQ {s.HqLevel}");
-                GUILayout.Label(string.Join("   ", s.Wallet.Select(w => $"{w.Id}: {w.Amount} (reserved {w.Reserved})")));
-                GUILayout.Label($"Rồng hoạt động: {s.ActiveDragons.Length} / sở hữu {s.OwnedCount} · trứng {s.Eggs.Length} · jobs {s.Jobs.Length}");
-                foreach (var b in s.Buildings)
-                    GUILayout.Label($"{b.DefinitionId} · {b.Id} · ({b.X}, {b.Y}) · Lv{b.Level} · buffer {b.BufferAmount}");
-                foreach (var d in s.ActiveDragons)
-                    GUILayout.Label($"{d.SpeciesId} · Lv{d.Level} · {d.Age} · no {d.SatietyMilli} milli");
-                foreach (var j in s.Jobs)
-                    GUILayout.Label($"{j.Kind} · {j.State} · {j.Id}");
+                GUILayout.Label(Loc.Format("ui.local_diag.summary", ("step", s.CompletedSteps.Length.ToString()),
+                    ("epoch", s.Epoch.ToString()), ("revision", s.Revision.ToString()), ("hq", s.HqLevel.ToString())));
+                GUILayout.Label(string.Join("   ", s.Wallet.Select(w => Loc.Format("ui.local_diag.wallet",
+                    ("resource", Loc.Get("res." + w.Id)), ("amount", w.Amount.ToString()), ("reserved", w.Reserved.ToString())))));
+                GUILayout.Label(Loc.Format("ui.local_diag.population", ("active", s.ActiveDragons.Length.ToString()),
+                    ("owned", s.OwnedCount.ToString()), ("eggs", s.Eggs.Length.ToString()), ("jobs", s.Jobs.Length.ToString())));
+                _experience.DrawFocusLinks();
             }
             if (bus != null)
             {
                 GUI.enabled = !bus.LocalBusy;
-                if (GUILayout.Button("Refresh (delta)")) bus.LocalAction(LocalOperation.Refresh);
-                if (GUILayout.Button("Reconnect (full read)")) bus.LocalAction(LocalOperation.Reconnect);
-                if (GUILayout.Button("Đăng nhập phiên mới")) { _confirm = false; bus.LocalAction(LocalOperation.NewSession); }
-                if (state.TakeoverRequired || state.CanRecoverTakeover)
-                {
-                    if (!_confirm && GUILayout.Button("Xem xác nhận takeover")) _confirm = true;
-                    if (_confirm)
-                    {
-                        GUILayout.Label("Thay thế phiên trước? Chỉ gửi sau khi xác nhận.");
-                        if (GUILayout.Button("Đồng ý takeover / retry xác nhận"))
-                        { _confirm = false; bus.LocalAction(LocalOperation.ConfirmTakeover); }
-                        if (GUILayout.Button("Hủy")) _confirm = false;
-                    }
-                }
-                if (GUILayout.Button("Kiểm tra phiên cũ")) bus.LocalAction(LocalOperation.CheckStaleSession);
-                if (state.Pending && GUILayout.Button("Retry đúng request_id")) bus.LocalAction(LocalOperation.RetryPending);
+                if (GUILayout.Button(Loc.Get("ui.local_diag.refresh"))) bus.LocalAction(LocalOperation.Refresh);
+                if (GUILayout.Button(Loc.Get("ui.local_diag.reconnect"))) bus.LocalAction(LocalOperation.Reconnect);
+                if (GUILayout.Button(Loc.Get("ui.local_diag.new_session"))) { _confirm = false; bus.LocalAction(LocalOperation.NewSession); }
+                if (GUILayout.Button(Loc.Get("ui.local_diag.stale_probe"))) bus.LocalAction(LocalOperation.CheckStaleSession);
+                if (state.Pending && GUILayout.Button(Loc.Get("ui.local_diag.retry"))) bus.LocalAction(LocalOperation.RetryPending);
                 GUI.enabled = !bus.LocalBusy && state.CanWrite && state.NextEndpoint != null;
-                if (state.StepCount < Steps.Length && GUILayout.Button("TUT_" + (state.StepCount + 1).ToString("D3") + " · " + Steps[state.StepCount]))
+                if (state.StepCount < 11 && GUILayout.Button("TUT_" + (state.StepCount + 1).ToString("D3") + " · " +
+                    Loc.Get("ui.auth_island.step." + (state.StepCount + 1))))
                     _ctx.Startup?.NextTutorial();
-                if (state.NextEndpoint == "tutorial.feed" && GUILayout.Button("Thử mất receipt feed đã commit"))
+                if (state.NextEndpoint == "tutorial.feed" && GUILayout.Button(Loc.Get("ui.local_diag.lost_receipt")))
                     bus.LocalAction(LocalOperation.LoseFeedReceipt);
                 GUI.enabled = true;
             }
-            _showP1 = GUILayout.Toggle(_showP1, "Action P1 — trạng thái hợp đồng / backend");
+            _showP1 = GUILayout.Toggle(_showP1, Loc.Get("ui.local_diag.contracts"));
             if (_showP1)
             {
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Trước")) _screenIndex = (_screenIndex + P1Screens.Length - 1) % P1Screens.Length;
+                if (GUILayout.Button(Loc.Get("ui.local_diag.previous"))) _screenIndex = (_screenIndex + P1Screens.Length - 1) % P1Screens.Length;
                 GUILayout.Label(P1Screens[_screenIndex]);
-                if (GUILayout.Button("Sau")) _screenIndex = (_screenIndex + 1) % P1Screens.Length;
+                if (GUILayout.Button(Loc.Get("ui.local_diag.next"))) _screenIndex = (_screenIndex + 1) % P1Screens.Length;
                 GUILayout.EndHorizontal();
                 foreach (var route in P1ActionRouter.All.Where(r => r.Feature == "P1" && r.Screen == P1Screens[_screenIndex]))
                 {
@@ -101,13 +164,13 @@ namespace Dravio.App
                     var block = bus != null ? bus.P1Block(route.Id, target) :
                         P1ActionRouter.Check(route.Id, state, false, target);
                     GUI.enabled = bus != null && !bus.LocalBusy && block == P1ActionBlock.None;
-                    if (GUILayout.Button(route.Label + (route.Endpoint == null ? "" : " · " + route.Endpoint)))
+                    if (GUILayout.Button((Loc.Current == Lang.Vi ? route.Label : route.Id) + (route.Endpoint == null ? "" : " · " + route.Endpoint)))
                         bus.SendP1(route.Id, target);
                     GUI.enabled = true;
                     if (block != P1ActionBlock.None) GUILayout.Label(P1ActionRouter.Reason(block));
                 }
             }
-            GUILayout.Label("Dữ liệu server tuyệt đối. Không phải HUD P1 đầy đủ. Chờ timer server (3s intro, 7s hatch).");
+            GUILayout.Label(Loc.Get("ui.local_diag.note"));
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }

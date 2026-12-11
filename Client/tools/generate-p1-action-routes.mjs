@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {loadCatalog, manifest} from '../../GameData/resolve-implementation.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = p => JSON.parse(readFileSync(resolve(root, p), 'utf8'));
-const manifest = read('GameData/implementation-profile.json');
 assert.equal(manifest.lookup.screen_actions, 'GameData/GCD-1.0/screen_actions.json');
-const actions = read(manifest.lookup.screen_actions).data;
+const actions = loadCatalog('screen_actions', {role: 'contract'}).data;
 const schema = read('GameData/contracts/vertical-slice-v1/schema.json').endpoints;
 assert.equal(new Set(actions.map(a => a.id)).size, actions.length);
 const rows = actions.map(a => '            new P1ActionRoute(' +

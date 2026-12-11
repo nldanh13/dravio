@@ -95,10 +95,28 @@ namespace Dravio.Core.Network
         }
     }
 
+    // Presentation-only projection of a validated committed receipt.
+    // Never applied to Wallet. The next verified checkpoint owns all balances.
+    [Serializable]
+    public sealed class RewardReceipt
+    {
+        public string RequestId, Endpoint;
+        public long Revision;
+        public Entry[] Entries;
+        [Serializable] public sealed class Entry { public string Kind, Id; public long Amount; }
+        internal RewardReceipt Copy() => new RewardReceipt
+        {
+            RequestId = RequestId, Endpoint = Endpoint, Revision = Revision,
+            Entries = Entries.Select(e => new Entry { Kind = e.Kind, Id = e.Id, Amount = e.Amount }).ToArray()
+        };
+    }
+
     [Serializable]
     public sealed class LocalTransportFrame
     {
         public SliceSnapshot Snapshot;
+        public RewardReceipt Rewards;
+        public LocalActionReceipt ActionReceipt;
         public bool HasSnapshot, CanStart, Pending, StorageBlocked, TakeoverRequired, CanRecoverTakeover;
         // Human-readable redacted diagnostic; never parsed to determine authority.
         public string Status;
@@ -112,6 +130,11 @@ namespace Dravio.Core.Network
     public sealed class GameState
     {
         SliceSnapshot _snapshot;
+        readonly HashSet<string> _presentedReceipts = new HashSet<string>(StringComparer.Ordinal);
+        readonly Queue<RewardReceipt> _rewards = new Queue<RewardReceipt>();
+        LocalActionReceipt _lastAction;
+        public LocalActionReceipt LastAction => _lastAction?.Copy();
+        public RewardReceipt TakeReward() => _rewards.Count == 0 ? null : _rewards.Dequeue();
         public SliceSnapshot Snapshot => _snapshot?.Copy();
         public bool CanWrite { get; private set; }
         public bool Pending { get; private set; }
@@ -132,6 +155,7 @@ namespace Dravio.Core.Network
         public void BlockWrites(string status)
         {
             CanWrite = false;
+            _lastAction = null;
             Status = status;
         }
 
@@ -201,6 +225,27 @@ namespace Dravio.Core.Network
             CanRecoverTakeover = frame.CanRecoverTakeover;
             Status = frame.Status;
             CanWrite = frame.CanStart;
+            var action = frame.ActionReceipt;
+            if (CanWrite && action != null && Guid.TryParseExact(action.RequestId, "D", out var actionId) &&
+                actionId != Guid.Empty && actionId.ToString("D") == action.RequestId &&
+                action.Revision >= 0 && action.Revision <= next.Revision &&
+                (SessionBarrier.IsTutorialEndpoint(action.Endpoint) || SessionBarrier.IsLocalP1Endpoint(action.Endpoint)) &&
+                (action.Committed ? action.ErrorCode == null : !string.IsNullOrEmpty(action.ErrorCode)))
+                _lastAction = action.Copy();
+            var receipt = frame.Rewards;
+            if (CanWrite && receipt != null && !frame.TakeoverRequired && !frame.CanRecoverTakeover &&
+                Guid.TryParseExact(receipt.RequestId, "D", out var request) && request != Guid.Empty &&
+                request.ToString("D") == receipt.RequestId &&
+                receipt.Revision >= 0 && receipt.Revision <= next.Revision &&
+                receipt.Entries != null && receipt.Entries.Length > 0 &&
+                (receipt.Endpoint == "building.collect" || receipt.Endpoint == "battle.resolve" || receipt.Endpoint == "quest.claim") &&
+                receipt.Entries.All(e => e != null && !string.IsNullOrWhiteSpace(e.Id) && e.Id.Length <= 128 &&
+                    e.Amount > 0 && e.Amount <= SessionBarrier.MaxWireInteger &&
+                    (e.Kind == "resource" ? next.Wallet.Any(w => w.Id == e.Id) :
+                        receipt.Endpoint != "building.collect" && (e.Kind == "item" ||
+                        ((e.Kind == "gear" || e.Kind == "entitlement") && e.Amount == 1)))) &&
+                _presentedReceipts.Add(receipt.RequestId))
+                _rewards.Enqueue(receipt.Copy());
             return true;
         }
     }

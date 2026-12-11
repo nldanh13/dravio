@@ -3,14 +3,107 @@ using System;
 namespace Dravio.Core.Text
 {
     /// <summary>
-    /// Chuỗi giao diện cho khung UI. Khóa <c>ui.btn.*</c> chép đúng câu từ gói
-    /// GameData/localization/ui-copy-and-errors-vi-en-v1.json; các khóa còn lại là bản nháp của client,
-    /// chưa có trong gói đã pin, cần LQA và đưa vào gói trước khi dùng thật.
+    /// Chuỗi giao diện cho khung UI. Khóa trùng gói GameData phải giữ đúng VI/EN.
+    /// Khóa chỉ có ở client được liệt kê trong Client/tools/lqa-key-inventory.json.
+    /// Cả gói GameData lẫn bản nháp client vẫn cần native LQA; không phải copy production.
     /// </summary>
     public static class UiStrings
     {
         internal static void Register(Action<string, string, string> add)
         {
+            // Client-only draft: restricted authoritative island presentation, pending native LQA.
+            add("ui.auth_island.presentation_only", "Bản xem 3D local · vị trí minh họa, không phải lưới đặt công trình.", "Local 3D view · display anchors, not placement grid.");
+            add("ui.auth_island.select_nest", "Chọn Tổ rồng trong danh sách hoặc trên đảo.", "Select the Dragon Nest in the list or on the island.");
+            add("ui.auth_island.select_job", "Chọn công việc ấp trứng đã sẵn sàng.", "Select the ready hatch job.");
+            add("ui.auth_island.select_farm", "Chọn nông trại hướng dẫn.", "Select the tutorial farm.");
+            add("ui.auth_island.select_dragon", "Chọn rồng hướng dẫn trong danh sách.", "Select the tutorial dragon in the list.");
+            add("ui.auth_island.title", "Đảo · dữ liệu máy chủ", "Island · server data");
+            add("ui.auth_island.read_only", "Chỉ xem — phiên chưa sẵn sàng", "Read only — session not ready");
+            add("ui.auth_island.complete", "Đã hoàn thành hướng dẫn. Có thể thử thao tác local bên dưới.", "Tutorial complete. Local trial actions are available below.");
+            add("ui.local_p1.collect", "Thu hoạch", "Collect");
+            add("ui.local_p1.upgrade", "Nâng lên cấp {n}", "Upgrade to level {n}");
+            add("ui.local_p1.level", "Cấp {n}", "Level {n}");
+            add("ui.local_p1.cost", "Chi phí: {cost}", "Cost: {cost}");
+            add("ui.local_p1.free", "Miễn phí", "Free");
+            add("ui.local_p1.server_checks", "Máy chủ sẽ kiểm tra lại vị trí, thợ và điều kiện trước khi thực hiện. Giá trên là từ bảng release config 1.", "The server rechecks placement, builders and requirements before applying this action. The price shown comes from the config 1 release table.");
+            add("ui.local_p1.scope", "Thử local sau tân thủ: thu hoạch, xây, nâng cấp và nhận quest. Các thao tác khác vẫn khóa.", "Local post-tutorial trial: collect, build, upgrade and claim quests. Other actions remain locked.");
+            add("ui.local_p1.committed", "Máy chủ đã xác nhận; dữ liệu mới đã được đồng bộ.", "Server confirmed; the new state is synchronized.");
+            add("ui.local_p1.rejected", "Máy chủ chưa chấp nhận thao tác. Làm mới dữ liệu rồi xem lại điều kiện.", "The server did not accept this action. Refresh state and review its requirements.");
+            add("ui.local_p1.quests", "Nhiệm vụ trong snapshot", "Quests in the snapshot");
+            add("ui.local_p1.claimed", "Đã nhận", "Claimed");
+            add("ui.local_p1.build", "Xây công trình (local)", "Build a structure (local)");
+            add("ui.local_p1.coordinates", "Nhập ô góc trái dưới theo tọa độ server −32…31. Chưa có bản đồ ô trống để duyệt vị trí tại client.", "Enter the lower-left cell in server coordinates −32…31. This client has no occupancy map to approve the position.");
+            add("ui.local_p1.x", "Ô X", "Cell X");
+            add("ui.local_p1.y", "Ô Y", "Cell Y");
+            add("ui.local_p1.rotation", "Góc xoay {n}° · Chạm để đổi", "Rotation {n}° · Tap to change");
+            add("ui.local_p1.review_build", "Xem lại công trình và chi phí", "Review structure and cost");
+            add("ui.local_p1.quote_missing", "Chưa có báo giá local hợp lệ: kiểm tra cấp Nhà chính, số công trình, việc xây đang chạy và phiên bản catalog.", "No valid local quote: check Main Hall level, instance count, active construction and catalog version.");
+            add("ui.local_p1.block.Unavailable", "Bridge chưa hỗ trợ thao tác local này.", "This bridge does not support this local action.");
+            add("ui.local_p1.block.NeedTutorial", "Hoàn thành 11 bước tân thủ trước.", "Complete all 11 tutorial steps first.");
+            add("ui.local_p1.block.NotReady", "Chờ kết nối và đồng bộ xong; giải quyết thao tác đang chờ trước.", "Wait for connection and synchronization; resolve the pending action first.");
+            add("ui.local_p1.block.StaleCheckpoint", "Dữ liệu đã thay đổi. Hủy lựa chọn rồi xem lại trạng thái mới.", "State has changed. Cancel this selection and review the new state.");
+            add("ui.local_p1.block.MissingTarget", "Đối tượng không còn trong snapshot server.", "This target is absent from the server snapshot.");
+            add("ui.local_p1.block.InvalidInput", "Chọn công trình và nhập tọa độ nguyên hợp lệ; không vượt giới hạn cấp.", "Choose a structure and valid integer coordinates; stay within the level limit.");
+            add("ui.local_p1.block.NotClaimable", "Nhiệm vụ chưa nhận được hoặc đã nhận.", "This quest is not claimable or was already claimed.");
+            add("ui.local_p1.block.BusyTarget", "Công trình còn việc đang chạy; làm mới khi máy chủ chốt xong.", "This structure has an active job; refresh after the server completes it.");
+            add("ui.local_diag.title", "DRAVIO — LOCAL (Editor / disposable)", "DRAVIO — LOCAL (Editor / disposable)");
+            add("ui.local_diag.setup", "Để dùng backend local, dừng Play và chọn Dravio → Local Tutorial Bridge.", "To use the local backend, stop Play and choose Dravio → Local Tutorial Bridge.");
+            add("ui.local_diag.demo", "Chọn demo dữ liệu giả và dừng Play", "Select the fixture demo and stop Play");
+            add("ui.local_diag.play_again", "Nhấn Play lần nữa để mở demo.", "Press Play again to open the demo.");
+            add("ui.local_diag.summary", "TUT {step}/11 · Epoch {epoch} · Revision {revision} · NC {hq}", "TUT {step}/11 · Epoch {epoch} · Revision {revision} · HQ {hq}");
+            add("ui.local_diag.population", "Rồng active {active} / sở hữu {owned} · trứng {eggs} · jobs {jobs}", "Active dragons {active} / owned {owned} · eggs {eggs} · jobs {jobs}");
+            add("ui.local_diag.wallet", "{resource}: {amount} (giữ chỗ {reserved})", "{resource}: {amount} (reserved {reserved})");
+            add("ui.local_diag.refresh", "Làm mới (delta)", "Refresh (delta)");
+            add("ui.local_diag.reconnect", "Kết nối lại (full read)", "Reconnect (full read)");
+            add("ui.local_diag.new_session", "Đăng nhập phiên mới", "Sign in to a new session");
+            add("ui.local_diag.stale_probe", "Kiểm tra phiên cũ", "Check stale session");
+            add("ui.local_diag.retry", "Thử lại đúng request_id", "Retry the exact request_id");
+            add("ui.local_diag.lost_receipt", "Thử mất receipt cho ăn đã commit", "Probe a lost committed feed receipt");
+            add("ui.local_diag.contracts", "Action P1 — trạng thái hợp đồng / backend", "P1 actions — contract / backend status");
+            add("ui.local_diag.previous", "Trước", "Previous");
+            add("ui.local_diag.next", "Sau", "Next");
+            add("ui.local_diag.note", "Dữ liệu server tuyệt đối; chờ timer server rồi làm mới. Đây là slice local, chưa phải toàn bộ P1.", "Absolute server state; wait for server timers and refresh. This is a local slice, not full P1.");
+            add("ui.p1_reason.UnknownAction", "Action chưa có hợp đồng được duyệt.", "This action has no approved contract.");
+            add("ui.p1_reason.FeatureLocked", "Tính năng chưa được mở trong P1.", "This feature is not enabled in P1.");
+            add("ui.p1_reason.LocalNavigationOnly", "Điều hướng cục bộ; không có lệnh server.", "Local navigation; no server command.");
+            add("ui.p1_reason.MissingWireContract", "Chưa có DTO trong vertical-slice-v1.", "No DTO in vertical-slice-v1.");
+            add("ui.p1_reason.RuntimeUnavailable", "Có DTO, chưa có provider cho lối gọi này.", "A DTO exists, but this route has no provider.");
+            add("ui.p1_reason.NeedTutorialCollect", "Lối tutorial chỉ thu hoạch ở TUT_009. Sau tân thủ, dùng thao tác trên đảo local.", "The tutorial route collects only at TUT_009. After the tutorial, use the local island actions.");
+            add("ui.p1_reason.NotReady", "Phiên chưa sẵn sàng hoặc còn thao tác đang chờ.", "The session is not ready or an action is pending.");
+            add("ui.p1_reason.TargetMissing", "Thiếu ID nông trại từ snapshot server.", "The server snapshot does not contain the farm ID.");
+            add("ui.auth_island.diagnostics", "Chẩn đoán kết nối", "Connection diagnostics");
+            add("ui.auth_island.return", "Về đảo 3D", "Return to 3D island");
+            add("ui.auth_island.refresh", "Đồng bộ", "Refresh");
+            add("ui.auth_island.buildings", "Công trình", "Buildings");
+            add("ui.auth_island.dragons", "Rồng hoạt động", "Active dragons");
+            add("ui.auth_island.jobs", "Công việc", "Jobs");
+            add("ui.auth_island.eggs", "Trứng", "Eggs");
+            add("ui.auth_island.reserved", "Giữ chỗ: {n}", "Reserved: {n}");
+            add("ui.auth_island.hq", "Nhà chính cấp {n}", "HQ level {n}");
+            add("ui.auth_island.step", "Hướng dẫn {n}/11", "Tutorial {n}/11");
+            add("ui.auth_island.unknown_model", "Chưa có model được ánh xạ", "Model mapping unavailable");
+            add("ui.auth_island.anchor", "Điểm server: ({x}, {y}) · xoay {r}°", "Server anchor: ({x}, {y}) · rotation {r}°");
+            add("ui.auth_island.buffer", "Đệm: {n}", "Buffer: {n}");
+            add("ui.auth_island.preview", "Preview 3D · máy chủ chưa cấp vị trí rồng", "3D preview · no server dragon position");
+            add("ui.auth_island.select_target", "Chọn đúng đối tượng hướng dẫn.", "Select the tutorial target.");
+            add("ui.auth_island.missing_target", "Thiếu đối tượng trong dữ liệu server. Đồng bộ lại.", "Target missing from server data. Refresh.");
+            add("ui.auth_island.wait_read", "Chưa có trạng thái sẵn sàng từ server. Đồng bộ lại.", "Server has not reported ready. Refresh.");
+            add("ui.auth_island.server_build", "Máy chủ chọn vị trí nông trại; không đặt thủ công.", "Server chooses the farm location; no manual placement.");
+            add("ui.auth_island.server_name", "Tên và mẫu thủ lĩnh theo cấu hình local đã duyệt.", "Leader name and template use the reviewed local configuration.");
+            add("ui.auth_island.no_position", "Chưa có tọa độ trứng; tìm trứng bằng bước hướng dẫn.", "Egg position unavailable; find it via the tutorial step.");
+            add("ui.auth_island.no_write", "Chỉ bước hướng dẫn đã duyệt có thể gửi.", "Only the approved tutorial step can be sent.");
+            add("ui.auth_island.step.1", "Xác nhận khu vực", "Confirm region");
+            add("ui.auth_island.step.2", "Bỏ qua cảnh cập đảo", "Skip arrival intro");
+            add("ui.auth_island.step.3", "Tạo thủ lĩnh", "Create leader");
+            add("ui.auth_island.step.4", "Tìm trứng", "Find egg");
+            add("ui.auth_island.step.5", "Đặt trứng vào tổ", "Place egg in nest");
+            add("ui.auth_island.step.6", "Nhận rồng nở", "Claim hatched dragon");
+            add("ui.auth_island.step.7", "Xem rồng", "View dragon");
+            add("ui.auth_island.step.8", "Xây nông trại", "Build farm");
+            add("ui.auth_island.step.9", "Thu hoạch lần đầu", "First collection");
+            add("ui.auth_island.step.10", "Cho rồng ăn", "Feed dragon");
+            add("ui.auth_island.step.11", "Hoàn thành hướng dẫn", "Complete tutorial");
+
             // Nút dùng chung (đã có trong gói ui-copy-and-errors-vi-en-v1).
             add("ui.btn.confirm", "Xác nhận", "Confirm");
             add("ui.btn.cancel", "Hủy", "Cancel");
@@ -468,12 +561,12 @@ namespace Dravio.Core.Text
             add("ui.breed.reason.kin", "Huyết thống gần", "Close kin");
             add("ui.toast.breed_started", "Đã bắt đầu lai", "Breeding started");
             add("ui.toast.breed_done", "Lai xong: 1 trứng vào kho", "Breeding done: 1 egg stored");
-            add("error.PAIR_INVALID", "Cặp này không lai được.", "This pair can't breed.");
-            add("error.KINSHIP_BLOCKED", "Hai rồng có huyết thống gần.", "These dragons are closely related.");
-            add("error.BIOLOGY_LOW", "Rồng cần no, khỏe và đủ năng lượng để lai.", "Dragons must be fed, healthy and rested to breed.");
-            add("error.EGG_CAP_FULL", "Kho trứng đầy.", "Egg storage is full.");
-            add("error.BUSY", "Rồng đang bận.", "This dragon is busy.");
-            add("error.AGE_LOCKED", "Rồng chưa trưởng thành.", "This dragon is not adult yet.");
+            add("error.PAIR_INVALID", "Cặp bố mẹ không hợp lệ.", "This breeding pair is not valid.");
+            add("error.KINSHIP_BLOCKED", "Cặp này có quan hệ huyết thống gần.", "These dragons are closely related.");
+            add("error.BIOLOGY_LOW", "Rồng cần nghỉ ngơi hoặc chăm sóc.", "The dragon needs rest or care.");
+            add("error.EGG_CAP_FULL", "Kho trứng đã đầy.", "Egg storage is full.");
+            add("error.BUSY", "Đang có công việc khác.", "Another task is in progress.");
+            add("error.AGE_LOCKED", "Rồng chưa trưởng thành.", "The dragon has not reached adulthood.");
             add("ui.skills.title", "Kỹ năng · {name}", "Skills · {name}");
             add("ui.skills.books", "Sách: {n}", "Books: {n}");
             add("ui.skills.slots", "Ô trang bị", "Equipped slots");
@@ -546,10 +639,10 @@ namespace Dravio.Core.Text
             add("ui.dev.skin", "Skin: {id}", "Skin: {id}");
             add("ui.dev.slots", "Slot", "Slots");
             add("ui.dev.skin_loaded", "Skin {id} · {n} ảnh chưa duyệt, dùng hình tạm", "Skin {id} · {n} unapproved images, using placeholders");
-            add("ui.sys.takeover_required_title", "Tài khoản đang mở ở máy khác", "Account open on another device");
+            add("ui.sys.takeover_required_title", "Tài khoản mở ở máy khác", "Account open elsewhere");
             add("ui.sys.takeover_required_body", "Tiếp tục ở máy này thì phiên trên máy kia sẽ dừng. Công việc và trận đang chờ không bị mất.", "Continuing here ends the session on the other device. Running jobs and pending battles are kept.");
-            add("ui.sys.btn.takeover", "Tiếp tục trên máy này", "Continue on this device");
-            add("ui.battle.pending", "Máy chủ đang xử lý trận…", "The server is resolving the battle…");
+            add("ui.sys.btn.takeover", "Dùng máy này", "Use this device");
+            add("ui.battle.pending", "Đang xử lý trận…", "Resolving battle…");
             add("ui.banner.syncing", "Đang đồng bộ…", "Syncing…");
             add("ui.reason.syncing", "Đang đồng bộ", "Syncing");
             add("ui.toast.wait_previous", "Đang chờ kết quả thao tác trước", "Waiting for the previous action");
@@ -827,9 +920,9 @@ namespace Dravio.Core.Text
             add("ui.gear.stat.build_pct", "Tốc độ xây", "Build speed");
             add("ui.toast.gear_enh_ok", "Cường hóa thành công: +{n}", "Enhanced to +{n}");
             add("ui.toast.gear_enh_fail", "Chưa thành công · không mất cấp", "Not this time · no level lost");
-            add("error.GEAR_INCOMPATIBLE", "Họ rồng này không mặc được món này.", "This dragon's family can't use this item.");
-            add("error.GEAR_ALREADY_EQUIPPED", "Món đang được mặc.", "This item is already equipped.");
-            add("error.GEAR_NOT_EQUIPPED", "Ô này chưa mặc món nào.", "Nothing is equipped in this slot.");
+            add("error.GEAR_INCOMPATIBLE", "Trang bị không tương thích với rồng hoặc ô.", "This gear is incompatible with the dragon or slot.");
+            add("error.GEAR_ALREADY_EQUIPPED", "Trang bị đang được rồng khác sử dụng.", "Another dragon is using this gear.");
+            add("error.GEAR_NOT_EQUIPPED", "Ô này chưa có trang bị.", "No gear is equipped in this slot.");
             add("ui.dprof.breed", "Lai tạo", "Breed");
             add("error.ALREADY_LEARNED", "Rồng đã học kỹ năng này.", "The dragon already knows this skill.");
             add("error.SKILL_CAP", "Đã đạt giới hạn học.", "The learned skill limit has been reached.");

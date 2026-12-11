@@ -20,11 +20,18 @@ public sealed class SliceCodec
     static readonly Regex Number = new(@"^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
     static readonly HashSet<string> Keywords = new(StringComparer.Ordinal) {
         "type","properties","required","additionalProperties","enum","minLength","maxLength",
-        "oneOf","anyOf","format","minimum","maximum","items","minItems","maxItems","uniqueItems","pattern"
+        "oneOf","anyOf","format","minimum","maximum","items","prefixItems","minItems","maxItems","uniqueItems","pattern"
     };
     readonly JsonElement endpoints;
-    public SliceCodec(byte[] generatedSchema)
+    readonly JsonElement inventoryFixtures;
+    public bool LocalP1Enabled {get;}
+    static bool LocalP1Endpoint(string endpoint)=>endpoint is "building.create" or "building.upgrade" or "quest.claim";
+    internal bool MutationEnabled(string endpoint)=>SessionBarrier.IsTutorialEndpoint(endpoint)||(LocalP1Enabled&&LocalP1Endpoint(endpoint));
+    internal static readonly string[] InventoryFixtureEndpoints={"skill.learn","skill.upgrade","skill.equip",
+        "gear.equip","gear.unequip","gear.enhance_preview","gear.enhance","craft.preview","craft.commit","mail.claim"};
+    public SliceCodec(byte[] generatedSchema,bool allowLocalP1=false)
     {
+        LocalP1Enabled=allowLocalP1;
         var schema = Raw(generatedSchema);
         if (schema.GetProperty("id").GetString() != "VERTICAL_SLICE_WIRE_V1" ||
             schema.GetProperty("status").GetString() != "integration_contract_for_local_review" ||
@@ -33,6 +40,23 @@ public sealed class SliceCodec
         foreach (var entry in endpoints.EnumerateObject())
         {
             Inspect(entry.Value.GetProperty("request")); Inspect(entry.Value.GetProperty("response"));
+        }
+    }
+    // Explicit disposable probe only. Loading the candidate shapes does not
+    // change Enabled, Request, Response or the pending-command allowlist.
+    internal SliceCodec(byte[] generatedSchema,byte[] inventoryFixtureSchema):this(generatedSchema)
+    {
+        var schema=Raw(inventoryFixtureSchema);
+        if(schema.GetProperty("schema_version").GetString()!="1.0.0"||
+            schema.GetProperty("status").GetString()!="design_candidate_not_runtime"||
+            schema.GetProperty("production_allowed").GetBoolean()||
+            schema.GetProperty("json_schema_dialect").GetString()!="https://json-schema.org/draft/2020-12/schema")throw Invalid();
+        inventoryFixtures=schema.GetProperty("endpoints");
+        foreach(var endpoint in InventoryFixtureEndpoints)
+        {
+            var candidate=inventoryFixtures.GetProperty(endpoint);
+            if(candidate.GetProperty("operation").GetString()!=(endpoint.EndsWith("preview",StringComparison.Ordinal)?"preview":"mutation"))throw Invalid();
+            Inspect(candidate.GetProperty("request"));Inspect(candidate.GetProperty("response"));
         }
     }
     public static bool Enabled(string endpoint) => SessionBarrier.IsTutorialEndpoint(endpoint) ||
@@ -110,6 +134,7 @@ public sealed class SliceCodec
     }
     static void Inspect(JsonElement s)
     {
+        if(s.ValueKind==JsonValueKind.False)return; // Draft 2020-12 closed tuple tail.
         if(s.ValueKind!=JsonValueKind.Object||s.EnumerateObject().Any(p=>!Keywords.Contains(p.Name)))throw Invalid();
         if(s.TryGetProperty("type",out var t))
         {
@@ -117,7 +142,7 @@ public sealed class SliceCodec
             if(t.GetString()=="object" && (!s.TryGetProperty("additionalProperties",out var a)||a.GetBoolean()))throw Invalid();
         }
         if(s.TryGetProperty("format",out var f)&&f.GetString()!="date-time")throw Invalid();
-        foreach(var k in new[]{"oneOf","anyOf"})if(s.TryGetProperty(k,out var v))foreach(var child in v.EnumerateArray())Inspect(child);
+        foreach(var k in new[]{"oneOf","anyOf","prefixItems"})if(s.TryGetProperty(k,out var v))foreach(var child in v.EnumerateArray())Inspect(child);
         if(s.TryGetProperty("properties",out var props))foreach(var p in props.EnumerateObject())Inspect(p.Value);
         if(s.TryGetProperty("items",out var item))Inspect(item);
     }
@@ -138,6 +163,7 @@ public sealed class SliceCodec
     }
     static bool Valid(JsonElement s,JsonElement v)
     {
+        if(s.ValueKind==JsonValueKind.False)return false;
         if(s.TryGetProperty("enum",out var en)&&!en.EnumerateArray().Any(x=>Key(x)==Key(v)))return false;
         if(s.TryGetProperty("oneOf",out var one)&&one.EnumerateArray().Count(x=>Valid(x,v))!=1)return false;
         if(s.TryGetProperty("anyOf",out var any)&&!any.EnumerateArray().Any(x=>Valid(x,v)))return false;
@@ -154,7 +180,14 @@ public sealed class SliceCodec
                 if(v.ValueKind!=JsonValueKind.Array)return false;
                 var length=v.GetArrayLength();
                 if(length<Bound("minItems",0)||length>Bound("maxItems",long.MaxValue))return false;
-                if(!v.EnumerateArray().All(x=>Valid(s.GetProperty("items"),x)))return false;
+                var prefix=s.TryGetProperty("prefixItems",out var tuple)?tuple.GetArrayLength():0;
+                int index=0;
+                foreach(var element in v.EnumerateArray())
+                {
+                    var itemSchema=index<prefix?tuple[index]:s.GetProperty("items");
+                    if(!Valid(itemSchema,element))return false;
+                    index++;
+                }
                 return !s.TryGetProperty("uniqueItems",out var unique)||!unique.GetBoolean()||
                     v.EnumerateArray().Select(Key).Distinct(StringComparer.Ordinal).Count()==length;
             case "integer":
@@ -181,19 +214,22 @@ public sealed class SliceCodec
     }
     JsonElement Decode(string endpoint,string kind,byte[] raw)
     {
-        if(!Enabled(endpoint)||!endpoints.TryGetProperty(endpoint,out var schema))throw Invalid();
+        if((!Enabled(endpoint)&&!(LocalP1Enabled&&LocalP1Endpoint(endpoint)))||!endpoints.TryGetProperty(endpoint,out var schema))throw Invalid();
         var value=Raw(raw);
         if(!Valid(schema.GetProperty(kind),value))throw Invalid();
         return value;
     }
-    // Explicit abort-only disposable lifecycle probe. Default Enabled/Request/
-    // Response and tutorial mutation codec are unchanged.
+    // Explicit disposable probes. Default Enabled/Request/Response and the
+    // tutorial mutation codec remain unchanged.
     internal JsonElement FixtureAction(string endpoint,string kind,byte[] raw)
     {
-        if(endpoint is not ("battle.resolve" or "building.create" or "building.upgrade" or "quest.claim"))throw Invalid();
         if(kind!="request"&&kind!="response")throw Invalid();
+        JsonElement schema;
+        if(endpoint is "battle.resolve" or "building.create" or "building.upgrade" or "quest.claim")schema=endpoints.GetProperty(endpoint);
+        else if(inventoryFixtures.ValueKind==JsonValueKind.Object&&InventoryFixtureEndpoints.Contains(endpoint,StringComparer.Ordinal))schema=inventoryFixtures.GetProperty(endpoint);
+        else throw Invalid();
         var value=Raw(raw);
-        if(!Valid(endpoints.GetProperty(endpoint).GetProperty(kind),value))throw Invalid();
+        if(!Valid(schema.GetProperty(kind),value))throw Invalid();
         return value;
     }
     public JsonElement Request(string endpoint,byte[] raw)=>Decode(endpoint,"request",raw);
@@ -211,7 +247,7 @@ public sealed class SliceCodec
     // Validate before persisting a new pending payload; no command ID is reserved here.
     public void ValidatePayload(string endpoint,byte[] bytes)
     {
-        if(!SessionBarrier.IsTutorialEndpoint(endpoint))throw Invalid();
+        if(!MutationEnabled(endpoint))throw Invalid();
         var payload=Raw(bytes);
         _=Request(endpoint,JsonSerializer.SerializeToUtf8Bytes(new {request_id="00000000-0000-4000-8000-000000000001",
             session_epoch=1,config_version=1,expected_revision=0,payload}));

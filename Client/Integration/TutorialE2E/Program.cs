@@ -12,6 +12,8 @@ try
 {
     if(args.Length==1&&args[0]=="--feed-process-probe")await FeedProcessProbe.Child(await ReadInput());
     else if(args.Length==1&&args[0]=="--battle-fixture")await BattleFixtureProbe.Run(await ReadInput());
+    else if(args.Length==1&&args[0]=="--p1-fixture")await P1FixtureProbe.Run(await ReadInput(),gearOnly:false);
+    else if(args.Length==1&&args[0]=="--p1-gear-fixture")await P1FixtureProbe.Run(await ReadInput(),gearOnly:true);
     else await Run(args);
 }
 catch(Exception e)
