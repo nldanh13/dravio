@@ -204,12 +204,21 @@ static async Task Run(string[] arguments)
     if(editor)
     {
         await Step("building.collect",new{building_id=farmId},11);
-        var built=await Step("building.create",new{def_id="BLD_005",x=-15,y=-15,rotation=0},11);
+        async Task<JsonElement> Place(string definition,int coordinate)
+        {
+            string id=Guid.NewGuid().ToString("D");
+            var raw=Bytes(new{request_id=id,session_epoch=epoch,config_version=state.Config,expected_revision=state.Revision,
+                payload=new{def_id=definition,x=coordinate,y=coordinate,rotation=0}});
+            var receipt=await http.SendBuildFixture(raw,token);
+            Check(Text(receipt,"request_id")==id,"build receipt identity");
+            await Refresh();
+            return receipt;
+        }
+        var built=(await Place("BLD_005",-15)).GetProperty("result");
         Check(state.Snapshot.GetProperty("jobs").EnumerateArray().Any(j=>
             Text(j,"job_id")==Text(built.GetProperty("job"),"job_id")),"construction visible after refresh");
-        var outside=await transport.Submit("building.create",Bytes(new{def_id="BLD_006",x=15,y=15,rotation=0}));
-        Check(outside.Receipt.HasValue&&Text(outside.Receipt.Value,"error_code")=="CELL_OCCUPIED","locked land rejected");
-        await Refresh();
+        var outside=await Place("BLD_006",15);
+        Check(Text(outside,"error_code")=="CELL_OCCUPIED","locked land rejected");
     }
     Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",csharp_tutorial=new{steps=11,exact_retries=retries,epoch,
         food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,typed_read_view_verified=true,client_coordinator_verified=true,local_transport_driver_verified=true,feed_transport_process_recovered=!editor,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
