@@ -2,6 +2,16 @@
 
 Status: verified fixture baseline, NOT VS1 gate acceptance or production readiness.
 
+## P1 inventory and reward claim fixture
+
+Tested PR [#238](https://github.com/nldanh13/dravio/pull/238) head `35b0297c826fc7d61d6d8476a009f4ef89882e30` on Actions merge checkout `e2d2b17cf16db9f971723bef82313a23aa460a54`. These observations cover the disposable PostgreSQL, Auth, loopback HTTP and .NET fixtures on the runner. Unity/device, deployed service and Alpha runtime acceptance remain unverified.
+
+- The race run and independent serve-smoke run each reported `Files=6, Tests=210` and `Result: PASS`. The HTTP harness reported `{"p1_inventory":{"crash_rolled_back":["craft.commit","gear.enhance","mail.claim"],"concurrent_craft_instances":1,"enhance_debits":1,"mail_grants":1,"skill_level":2}}`. Each crash terminated an actual PostgreSQL connection after the handler returned a committed result and before transaction commit. [DB and HTTP log](https://github.com/nldanh13/dravio/actions/runs/48858054351/job/150241099491)
+- PostgreSQL 17.11 restored dump SHA-256 `509bfa900b1eb0057821007a2cfc5229fb45e07622427b7034bfff57b2c3d994`. Restored rows included five item stacks, three skills, one gear instance and eight reward rights. The log recorded `"exact_table_hashes":true,"ledger_mismatch":0,"receipt_replay":"unchanged","rls":true`. The registry replay check exercises persisted hashes at the DB boundary. Full-bag egg delivery ran inside the rolled-back pgTAP transaction, so this dump contained zero reward eggs. [Restore log](https://github.com/nldanh13/dravio/actions/runs/48858054351/job/150241099491)
+- Raw wire logged `# tests 14`, `# pass 14`, `# fail 0`. The .NET editor-bridge probe read QST_021, claimed it, replayed the original request and checked the claimed flag in the delta. It recorded `"steps":11,"exact_retries":12,"epoch":2,"food":651,"level":2,"age":"baby","revision":20`. The separate pinned compatibility probe finished at revision 11. [Wire log](https://github.com/nldanh13/dravio/actions/runs/48858054324/job/150241099078) · [C# E2E log](https://github.com/nldanh13/dravio/actions/runs/48858054376/job/150241099543)
+- The independent VS2 database and abort-only battle lifecycle regression jobs passed. [VS2 database](https://github.com/nldanh13/dravio/actions/runs/48858058472/job/150241113048) · [Battle E2E](https://github.com/nldanh13/dravio/actions/runs/48858054376/job/150241099031)
+- `node GameData/check-all.mjs` finished with `114 file JSON đã kiểm tra.` and `OK`. The standalone `node GameData/GCD-1.0/validate-p1-freeze.mjs` returned `{"status":"PASS","source_pins":91,"baseline_catalogs":53,"contracts":15,"production_allowed":false,"scope":"freeze integrity, no runtime/Alpha evidence"}`. [Validation logs](https://github.com/nldanh13/dravio/actions/runs/48858054351/job/150241099491)
+
 ## Post-tutorial island construction
 
 PR [#237](https://github.com/nldanh13/dravio/pull/237), tested head `5c784a61d53307ff3d06001208a936cbec461db4`, Actions merge checkout `627acc8a12a68b03d5119a52e4dee498b728e3af`, base `f89c9ff9880f864c623e13c4fb491e273f187b70`. Runtime scope is the disposable Auth/PostgreSQL/loopback HTTP fixture and the .NET client probe.
