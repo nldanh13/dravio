@@ -130,6 +130,19 @@ var reboundSync=JsonNode.Parse(rebound.ToJsonString())!;
 reboundSync["status"]="syncing";reboundSync["retry_after_ms"]=1000;
 Check(!ReadCheckpoint.AcceptReboundSnapshot(codec,"a",Raw(reboundSync.ToJsonString()),2,2,next).Ready,"syncing remains blocked");
 Check(next.Epoch==1&&next.Config==1&&next.Revision==1,"prior checkpoint unchanged");
+// The UI projection is immutable and never grants permission to mutate.
+var initialView=TutorialReadView.From(checkpoint);
+var updatedView=TutorialReadView.From(next);
+Check(initialView.Revision==0&&initialView.CompletedSteps.Count==0&&!initialView.TutorialDone,"initial typed view");
+Check(updatedView.Revision==1&&updatedView.CompletedSteps.Single()=="TUT_001"&&updatedView.ServerReady,"typed progress");
+Check(updatedView.ResourceById("food").Amount==100&&updatedView.ResourceById("food").Available==100,"absolute wallet");
+Check(initialView.TutorialState.Leader==null&&initialView.Jobs.Count==0&&initialView.ActiveDragons.Count==0,"null and empty fields");
+Check(initialView.Uid=="a"&&initialView.Epoch==1&&initialView.ConfigVersion==1&&initialView.HqLevel==1,"view identity");
+Check(initialView.CompletedSteps.Count==0,"prior view remains unchanged");
+try{((IList<TutorialReadView.Resource>)initialView.Wallet)[0]=new("gold",0,0);throw new Exception("mutable wallet");}
+catch(NotSupportedException){}
+try{_=initialView.ResourceById("unknown");throw new Exception("invented resource");}
+catch(InvalidOperationException){}
 // Transport smoke via a real ephemeral loopback listener, not Supabase.
 var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();
 var port=((IPEndPoint)listener.LocalEndpoint).Port;

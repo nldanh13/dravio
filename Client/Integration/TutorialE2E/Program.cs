@@ -27,8 +27,8 @@ static byte[] Bytes(object o)=>JsonSerializer.SerializeToUtf8Bytes(o);
 static byte[] Raw(JsonElement e)=>JsonSerializer.SerializeToUtf8Bytes(e);
 static string Text(JsonElement e,string key)=>e.GetProperty(key).GetString()!;
 static long Number(JsonElement e,string key)=>e.GetProperty(key).GetInt64();
-static int Steps(ReadCheckpoint c)=>c.Snapshot.GetProperty("tutorial_completed").GetArrayLength();
-static long Food(ReadCheckpoint c)=>Number(c.Snapshot.GetProperty("wallet").EnumerateArray().Single(x=>Text(x,"resource_id")=="food"),"amount");
+static int Steps(ReadCheckpoint c)=>TutorialReadView.From(c).CompletedSteps.Count;
+static long Food(ReadCheckpoint c)=>TutorialReadView.From(c).ResourceById("food").Amount;
 static async Task ExpectStatus(Func<Task<JsonElement>> send,HttpStatusCode status)
 {
     try { await send(); }
@@ -117,7 +117,10 @@ static async Task Run(string[] arguments)
     await Step("leader.create",new{name="Moc Long",template="m"},3);
     var egg=await Step("tutorial.find_egg",new{},4);
     var hatch=await Step("tutorial.place_egg",new{egg_id=Text(egg,"egg_id"),nest_id="tutorial-2"},5);
-    Check(state.Snapshot.GetProperty("jobs").GetArrayLength()==1&&state.Snapshot.GetProperty("active_dragons").GetArrayLength()==0,"started job");
+    var hatchingView=TutorialReadView.From(state);
+    Check(hatchingView.Jobs.Count==1&&hatchingView.Jobs[0].Id==Text(hatch,"job_id")&&
+        hatchingView.Jobs[0].Kind=="hatch"&&hatchingView.Jobs[0].EndAt.HasValue&&
+        hatchingView.ActiveDragons.Count==0,"typed hatch job");
     await Task.Delay(7100);
     var born=await Step("tutorial.hatch_complete",new{job_id=Text(hatch,"job_id")},6);
     string dragon=Text(born,"dragon_id");
@@ -184,12 +187,17 @@ static async Task Run(string[] arguments)
     await Refresh();
     Check(gate.CanStart&&Food(state)==initial+150&&blobs.Count==0,"no double debit and encrypted pending deleted");
     await Step("tutorial.complete",new{},11);
-    var roster=state.Snapshot.GetProperty("active_dragons");
-    Check(roster.GetArrayLength()==1&&Text(roster[0],"dragon_id")==dragon&&Number(roster[0],"level")==2&&Text(roster[0],"age")=="baby","founder");
-    Check(state.Snapshot.GetProperty("buildings").EnumerateArray().Count(b=>Text(b,"def_id")=="BLD_004")==1,"one farm");
+    var finalView=TutorialReadView.From(state);
+    var roster=finalView.ActiveDragons;
+    Check(roster.Count==1&&roster[0].Id==dragon&&roster[0].Level==2&&roster[0].Age=="baby","typed founder");
+    Check(finalView.Buildings.Count(b=>b.DefinitionId=="BLD_004")==1,"one farm");
+    Check(finalView.TutorialDone&&finalView.OwnedCount==1&&finalView.PreservedCount==0&&
+        finalView.TutorialState.StarterDragonId==dragon&&finalView.TutorialState.StarterFarmId==farmId&&
+        finalView.TutorialState.Leader?.Name=="Moc Long","typed tutorial state");
+    Check(hatchingView.ActiveDragons.Count==0&&hatchingView.Jobs.Count==1,"old view unchanged");
     Check(retries==11&&Food(state)==initial+150&&Steps(state)==11,"final");
     Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",csharp_tutorial=new{steps=11,exact_retries=retries,epoch,
-        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,feed_transport_process_recovered=!editor,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
+        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,typed_read_view_verified=true,feed_transport_process_recovered=!editor,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
         limits="Disposable backend + .NET 8; CI terminates a feed transport child; parent retains key/ciphertext/auth and prior read; not whole-app restart, durable storage or Unity"}));
 }
 // Ephemeral fixture only. Never use as a platform keystore.
