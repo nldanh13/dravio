@@ -143,6 +143,40 @@ try{((IList<TutorialReadView.Resource>)initialView.Wallet)[0]=new("gold",0,0);th
 catch(NotSupportedException){}
 try{_=initialView.ResourceById("unknown");throw new Exception("invented resource");}
 catch(InvalidOperationException){}
+// A single main-thread coordinator publishes only the newest validated read.
+var coordinationStore=new CoordinatorTestStore();
+var session=new TutorialClientSession(codec,coordinationStore);
+session.InstallVerifiedBinding("a",1,1);
+var read1=session.BeginRead("test");
+var read2=session.BeginRead("test");
+Check(!session.AcceptRead(read1,ready)&&session.View==null&&!session.CanStart,"superseded read");
+Check(session.AcceptRead(read2,ready)&&session.CanStart&&session.View!.Revision==0,"published ready");
+var rDelta=session.BeginRead("test");
+Check(rDelta.Endpoint=="session.delta"&&!session.CanStart,"read blocks new mutation");
+var requestCopy=rDelta.CopyRequest();requestCopy[0]=0;
+Check(rDelta.CopyRequest()[0]==(byte)'{',"immutable read request");
+Check(session.AcceptRead(rDelta,delta)&&session.View!.Revision==1,"published delta");
+Check(!session.AcceptRead(rDelta,delta),"single-use callback");
+var oldView=session.View;
+var invalidRead=session.BeginRead("test");
+Check(!session.AcceptRead(invalidRead,Raw("{}"))&&!session.IsSynchronized&&!session.CanStart&&ReferenceEquals(oldView,session.View),"invalid read retains last view but blocks actions");
+var afterFailure=session.BeginRead("test",full:true);
+Check(session.AcceptRead(afterFailure,reconnect)&&session.CanStart,"recover full snapshot");
+Check(session.TryStart("tutorial.feed",Raw("{\"dragon_id\":\"d\"}")),"coordinator persists");
+Check(session.TryDispatch(out var dispatch),"coordinator dispatch");
+var concurrent=session.BeginRead("test");
+Check(session.TransportUnknown(dispatch)&&!session.AcceptRead(concurrent,emptyFresh)&&!session.CanStart,"unknown fences callbacks");
+var recoverRead=session.BeginRead("test",full:true);
+Check(session.AcceptRead(recoverRead,reconnect)&&session.TryDispatch(out _),"fresh read permits exact retry");
+session.InstallVerifiedBinding("a",2,2);
+Check(session.View==null&&!session.CanStart,"rebind hides stale view");
+var rebindRead=session.BeginRead("test");
+Check(rebindRead.Endpoint==boot&&session.AcceptRead(rebindRead,reboundBytes)&&session.View!.Epoch==2,"rebind snapshot");
+var staleUid=session.BeginRead("test");
+session.SignOut();
+Check(session.View==null&&session.Checkpoint==null&&!session.AcceptRead(staleUid,emptyFresh)&&!session.CanStart,"sign-out clears view and callbacks");
+session.InstallVerifiedBinding("b",1,1);
+Check(session.AcceptRead(session.BeginRead("test"),ready)&&session.View!.Uid=="b"&&session.CanStart&&coordinationStore.Load("a")!=null,"UID isolation");
 // Transport smoke via a real ephemeral loopback listener, not Supabase.
 var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();
 var port=((IPEndPoint)listener.LocalEndpoint).Port;
@@ -188,3 +222,15 @@ using(var auth=new LocalPasswordAuth(new Uri("http://127.0.0.1:54321/auth/v1"),"
     catch(ArgumentException){}
 }
 Console.WriteLine("PASS local Auth configuration guards");
+
+sealed class CoordinatorTestStore:IPendingCommandStore
+{
+    readonly Dictionary<string,PendingCommand> rows=new();
+    public PendingCommand Load(string uid)=>rows.TryGetValue(uid,out var command)?command:null!;
+    public void Save(PendingCommand command)=>rows.Add(command.Uid,command);
+    public void Delete(string uid,string requestId)
+    {
+        if(!rows.TryGetValue(uid,out var command)||command.RequestId!=requestId)throw new InvalidOperationException();
+        rows.Remove(uid);
+    }
+}

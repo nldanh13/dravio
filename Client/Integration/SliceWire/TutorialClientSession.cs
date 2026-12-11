@@ -1,0 +1,119 @@
+using System;
+using System.Text.Json;
+using Dravio.Core.Network;
+
+namespace Dravio.Integration.SliceWire;
+
+// Main-thread-only coordination candidate, not a transport or Auth provider.
+// The caller independently verifies binding and delivers authenticated raw
+// responses. No callbacks/events run between accepting a read and publishing it.
+public sealed class TutorialClientSession
+{
+    public sealed class ReadTicket
+    {
+        internal BindingStamp Binding {get;}
+        public string Endpoint {get;}
+        readonly byte[] request;
+        internal ReadTicket(BindingStamp binding,string endpoint,byte[] raw)
+        {Binding=binding;Endpoint=endpoint;request=raw;}
+        public byte[] CopyRequest()=>(byte[])request.Clone();
+    }
+
+    readonly SliceCodec codec;
+    readonly SessionBarrier gate;
+    ReadTicket? outstanding;
+    long config;
+    bool synchronized;
+    public ReadCheckpoint? Checkpoint {get;private set;}
+    public TutorialReadView? View {get;private set;}
+    public bool IsSynchronized=>synchronized;
+    public bool CanStart=>synchronized&&outstanding==null&&gate.CanStart;
+    public bool HasPending=>gate.HasPending;
+    public bool StorageBlocked=>gate.StorageBlocked;
+
+    public TutorialClientSession(SliceCodec codec,IPendingCommandStore store,ReadCheckpoint? retained=null)
+    {
+        this.codec=codec??throw new ArgumentNullException(nameof(codec));
+        gate=new SessionBarrier(store);
+        // An optional prior validated in-memory checkpoint is a continuity
+        // baseline only. Never expose it until a new binding is accepted.
+        Checkpoint=retained;
+    }
+    public void InstallVerifiedBinding(string uid,long epoch,long verifiedConfig)
+    {
+        if(verifiedConfig<1||verifiedConfig>SessionBarrier.MaxWireInteger)throw new ArgumentException("Invalid config");
+        if(Checkpoint!=null&&Checkpoint.Uid==uid&&epoch<Checkpoint.Epoch)throw new InvalidOperationException("Epoch regression");
+        gate.InstallVerifiedBinding(uid,epoch);
+        if(Checkpoint?.Uid!=uid)Checkpoint=null;
+        View=null;outstanding=null;synchronized=false;config=verifiedConfig;
+    }
+    public ReadTicket BeginRead(string appVersion,bool full=false)
+    {
+        var binding=gate.Stamp;
+        if(!gate.IsCurrent(binding))throw new InvalidOperationException("No verified binding");
+        var prior=Checkpoint;
+        bool bootstrap=full||prior==null||prior.Epoch!=binding.Epoch||prior.Config!=config;
+        string endpoint=bootstrap?"session.bootstrap":"session.delta";
+        byte[] raw=bootstrap?
+            JsonSerializer.SerializeToUtf8Bytes(new{protocol_version=1,app_version=appVersion}):
+            JsonSerializer.SerializeToUtf8Bytes(new{session_epoch=binding.Epoch,config_version=config,since_revision=prior!.Revision});
+        _=codec.Request(endpoint,raw);
+        // A new read supersedes the old one even in the same generation.
+        outstanding=new ReadTicket(binding,endpoint,raw);
+        return outstanding;
+    }
+    bool Current(ReadTicket ticket)=>ReferenceEquals(outstanding,ticket)&&gate.IsCurrent(ticket.Binding);
+    public bool AcceptRead(ReadTicket ticket,byte[] raw)
+    {
+        if(!Current(ticket))return false;
+        try
+        {
+            var prior=Checkpoint;
+            var candidate=prior!=null&&ticket.Endpoint=="session.bootstrap"?
+                ReadCheckpoint.AcceptReboundSnapshot(codec,ticket.Binding.Uid,raw,ticket.Binding.Epoch,config,prior):
+                ReadCheckpoint.Accept(codec,ticket.Binding.Uid,ticket.Endpoint,raw,ticket.Binding.Epoch,config,prior);
+            var view=TutorialReadView.From(candidate);
+            if(!gate.AcceptRead(ticket.Binding,candidate.Config,candidate.Revision,candidate.Ready))
+            {InvalidateTransport();return false;}
+            Checkpoint=candidate;View=view;synchronized=candidate.Ready;outstanding=null;
+            return true;
+        }
+        catch(FormatException){InvalidateTransport();return false;}
+    }
+    public bool ReadFailed(ReadTicket ticket)
+    {
+        if(!Current(ticket))return false;
+        InvalidateTransport();return true;
+    }
+    public bool TryStart(string endpoint,byte[] payload)
+    {
+        if(!CanStart||!SessionBarrier.IsTutorialEndpoint(endpoint))return false;
+        var copy=(byte[])payload.Clone();
+        codec.ValidatePayload(endpoint,copy);
+        return gate.TryStart(endpoint,copy);
+    }
+    public bool TryDispatch(out DispatchTicket ticket)
+    {
+        ticket=default;
+        return synchronized&&outstanding==null&&gate.TryDispatch(out ticket);
+    }
+    // Only a transport-verified durable terminal response, not an HTTP error.
+    public bool AcceptTerminal(DispatchTicket ticket,byte[] raw)
+    {
+        if(!gate.IsCurrent(ticket.Binding))return false;
+        var receipt=codec.Response(ticket.Command.Endpoint,raw);
+        if(!gate.AcceptTerminal(ticket,receipt.GetProperty("request_id").GetString()!,
+            receipt.GetProperty("revision").GetInt64()))return false;
+        outstanding=null;synchronized=false;
+        return true;
+    }
+    public bool TransportUnknown(DispatchTicket ticket)
+    {
+        if(!gate.TransportUnknown(ticket))return false;
+        outstanding=null;synchronized=false;return true;
+    }
+    public void InvalidateTransport()
+    {gate.InvalidateTransport();outstanding=null;synchronized=false;}
+    public void SignOut()
+    {gate.SignOut();outstanding=null;synchronized=false;Checkpoint=null;View=null;config=0;}
+}
