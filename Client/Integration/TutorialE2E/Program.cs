@@ -8,7 +8,11 @@ using Dravio.Integration.SliceWire;
 // Disposable integration harness. Synthetic credentials arrive via stdin;
 // C# obtains and verifies tokens from real local Auth. No token persistence.
 // Actual encrypted envelope; key and atomic blob interfaces use ephemeral test doubles.
-try { await Run(args); }
+try
+{
+    if(args.Length==1&&args[0]=="--feed-process-probe")await FeedProcessProbe.Child(await ReadInput());
+    else await Run(args);
+}
 catch(Exception e)
 {
     // Deliberately omit message, stack, response body and credentials.
@@ -125,7 +129,11 @@ static async Task Run(string[] arguments)
     // Simulated lost acknowledgement after a real server commit. The pending
     // command survives a fresh SessionBarrier instance; do not create new ID.
     var feeding=Start("tutorial.feed",new{dragon_id=dragon});
-    var lost=await http.SendMutation(feeding,token);
+    // CI exercises actual transport process termination. Editor mode retains
+    // its original direct harness; no credentials or keys written to disk.
+    var lost=editor?await http.SendMutation(feeding,token):
+        await FeedProcessProbe.Send(Text(input,"origin"),uid,token,epoch,state.Config,
+            key,blobs,codec,terminateAfterCommit:true);
     Check(Text(lost,"status")=="committed","feed committed");
     Check(gate.TransportUnknown(feeding)&&store.Load(uid)!=null,"unknown retained");
     var oldToken=token;
@@ -168,7 +176,9 @@ static async Task Run(string[] arguments)
     Check(gate.TryDispatch(out var retry),"retry after takeover");
     Check(!ReferenceEquals(retry.Command,feeding.Command)&&retry.Command.RequestId==feeding.Command.RequestId&&retry.Command.ConfigVersion==feeding.Command.ConfigVersion&&
         retry.Command.ExpectedRevision==feeding.Command.ExpectedRevision&&retry.Command.CopyPayload().SequenceEqual(feeding.Command.CopyPayload()),"identity unchanged");
-    var recovered=await http.SendMutation(retry,token);
+    var recovered=editor?await http.SendMutation(retry,token):
+        await FeedProcessProbe.Send(Text(input,"origin"),uid,token,epoch,state.Config,
+            key,blobs,codec,terminateAfterCommit:false);
     Check(lost.GetRawText()==recovered.GetRawText(),"same feed receipt");retries++;
     Check(gate.AcceptTerminal(retry,Text(recovered,"request_id"),Number(recovered,"revision")),"recovered receipt");
     await Refresh();
@@ -179,8 +189,8 @@ static async Task Run(string[] arguments)
     Check(state.Snapshot.GetProperty("buildings").EnumerateArray().Count(b=>Text(b,"def_id")=="BLD_004")==1,"one farm");
     Check(retries==11&&Food(state)==initial+150&&Steps(state)==11,"final");
     Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",csharp_tutorial=new{steps=11,exact_retries=retries,epoch,
-        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
-        limits="Disposable backend + .NET 8; AES-GCM envelope with in-memory key and blob doubles, not durable storage, process/device restart or Unity"}));
+        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,feed_transport_process_recovered=!editor,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
+        limits="Disposable backend + .NET 8; CI terminates a feed transport child; parent retains key/ciphertext/auth and prior read; not whole-app restart, durable storage or Unity"}));
 }
 // Ephemeral fixture only. Never use as a platform keystore.
 sealed class EphemeralKey:IAccountPendingKey,IDisposable
