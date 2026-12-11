@@ -57,6 +57,19 @@ public sealed class ReadCheckpoint
         int after=current.GetProperty("tutorial_completed").GetArrayLength();
         if(after<before||(after!=before&&current.GetProperty("revision").GetInt64()==previous.GetProperty("revision").GetInt64()))throw Invalid();
     }
+    // Only after independently verified authentication and explicit binding installation.
+    // A full snapshot is required at a new epoch/config; an old delta baseline
+    // must not be carried across that boundary. Keep account progress continuity.
+    public static ReadCheckpoint AcceptReboundSnapshot(SliceCodec codec,string uid,byte[] raw,
+        long verifiedEpoch,long verifiedConfig,ReadCheckpoint previous)
+    {
+        if(previous==null||previous.Uid!=uid||verifiedEpoch<previous.Epoch)throw Invalid();
+        var candidate=Accept(codec,uid,"session.bootstrap",raw,verifiedEpoch,verifiedConfig);
+        if(candidate.Revision<previous.Revision||
+            SliceCodec.Time(candidate.Snapshot.GetProperty("as_of"))<SliceCodec.Time(previous.Snapshot.GetProperty("as_of")))throw Invalid();
+        TutorialProgress(previous.Snapshot,candidate.Snapshot);
+        return candidate;
+    }
     public static ReadCheckpoint Accept(SliceCodec codec,string uid,string endpoint,byte[] raw,long expectedEpoch,long? expectedConfig=null,ReadCheckpoint? prior=null)
     {
         if(string.IsNullOrEmpty(uid)||endpoint is not ("session.bootstrap" or "session.delta"))throw Invalid();
