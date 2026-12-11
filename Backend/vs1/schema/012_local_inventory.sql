@@ -92,7 +92,7 @@ declare d game.local_starter_dragons%rowtype; g game.local_gear%rowtype; def jso
 begin
  select * into d from game.local_starter_dragons where uid=p_uid and dragon_id::text=p->>'dragon_id';
  if not found then raise exception 'NOT_OWNED' using errcode='P1001';end if;
- if d.level<(r->'equipment'->'slot_unlock_level'->>target)::int then raise exception 'LEVEL_INVALID' using errcode='P1001';end if;
+ if ep='gear.equip' and d.level<(r->'equipment'->'slot_unlock_level'->>target)::int then raise exception 'LEVEL_INVALID' using errcode='P1001';end if;
  if ep='gear.equip' then
    select * into g from game.local_gear where uid=p_uid and id::text=p->>'gear_id';
    if not found then raise exception 'NOT_OWNED' using errcode='P1001';end if;
@@ -115,7 +115,7 @@ create function game.p1_quote(p_uid uuid,ep text,p jsonb,r jsonb,snap jsonb) ret
 language plpgsql set search_path=pg_catalog as $$
 declare def jsonb; g game.local_gear%rowtype; terms jsonb:=r->'equipment'; part jsonb; entry record;
  hq int:=(snap->>'hq_level')::int; era int; target int; probability int; pity int; count_units int;
- gold bigint; item_cost jsonb:='[]'; resource_cost jsonb:='[]'; notes jsonb:='[]'; details jsonb; output_id text;
+ gold bigint; item_cost jsonb:='[]'::jsonb; resource_cost jsonb:='[]'::jsonb; notes jsonb:='[]'::jsonb; details jsonb; output_id text;
 begin
  if ep in ('craft.preview','craft.commit') then
    def:=r->'recipes'->(p->>'recipe_id');count_units:=(p->>'quantity')::int;
@@ -158,7 +158,7 @@ $$;
 
 create function game.p1_spend(p_uid uuid,epoch bigint,req uuid,ep text,p jsonb,r jsonb,snap jsonb,p_config bigint,rev bigint)
 returns jsonb language plpgsql set search_path=pg_catalog as $$
-declare q jsonb; part jsonb; ticket game.local_previews%rowtype; units int; created uuid; output_id text; ids jsonb:='[]'; items jsonb:='[]'; win boolean; g game.local_gear%rowtype;
+declare q jsonb; part jsonb; ticket game.local_previews%rowtype; units int; created uuid; output_id text; ids jsonb:='[]'::jsonb; items jsonb:='[]'::jsonb; win boolean; g game.local_gear%rowtype;
 begin
  if ep in ('craft.preview','gear.enhance_preview') then
    q:=game.p1_quote(p_uid,ep,p,r,snap);
@@ -340,8 +340,8 @@ $$;
 
 create function game.p1_claim(p_uid uuid,req uuid,ep text,p jsonb,r jsonb,at_time timestamptz)
 returns jsonb language plpgsql set search_path=pg_catalog as $$
-declare right_row game.local_reward_rights%rowtype; k text; v record; i jsonb; resources jsonb:='[]'; items jsonb:='[]';
- egg game.local_reward_eggs%rowtype; species jsonb; room boolean; attachments jsonb:='[]';
+declare right_row game.local_reward_rights%rowtype; k text; v record; i jsonb; resources jsonb:='[]'::jsonb; items jsonb:='[]'::jsonb;
+ egg game.local_reward_eggs%rowtype; species jsonb; room boolean; attachments jsonb:='[]'::jsonb;
 begin
  if ep='mail.claim' then
    select * into egg from game.local_reward_eggs where uid=p_uid and inbox_id::text=p->>'entitlement_id';
@@ -397,6 +397,7 @@ create function game.p1_action(p_uid uuid,sess uuid,epoch bigint,req uuid,ep tex
 returns jsonb language plpgsql set search_path=pg_catalog as $$
 declare adm jsonb; snap jsonb; r jsonb; result jsonb; rev bigint; state game.local_tutorial%rowtype;
  at_time timestamptz; preview boolean:=ep in ('craft.preview','gear.enhance_preview'); err text; ready boolean;
+ reserved_dragon text; busy boolean;
 begin
  perform game.require_session(p_uid,sess,epoch);
  at_time:=date_trunc('milliseconds',clock_timestamp());
@@ -406,7 +407,7 @@ begin
    extract(epoch from at_time-d.born_at)<=(game.founder_rules()->>'local_idle_limit_seconds')::int);
  if preview then
    if state.config_version<>p_config then raise exception 'VERSION_MISMATCH' using errcode='P0001';end if;
-   if not ready then return '{"status":"blocked"}';end if;
+   if not ready then return '{"status":"blocked"}'::jsonb;end if;
  else
    adm:=game.admit_sync(p_uid,sess,epoch,req,ep,hash,p_config,expected,state.config_version,ready);
    if adm->>'status'='receipt' then return adm->'receipt';end if;
@@ -415,6 +416,16 @@ begin
  r:=game.farm_rules()->'p1';
  snap:=game.early_tutorial_snapshot(p_uid,at_time);rev:=(snap->>'revision')::bigint;
  begin
+   if not preview and to_regclass('game.local_battle_reservations') is not null then
+     reserved_dragon:=p->>'dragon_id';
+     if ep='gear.enhance' then
+       select dragon_id::text into reserved_dragon from game.local_gear where uid=p_uid and id::text=p->>'gear_id';
+     end if;
+     if reserved_dragon is not null then
+       execute 'select exists(select 1 from game.local_battle_reservations where uid=$1 and dragon_id::text=$2)' into busy using p_uid,reserved_dragon;
+       if busy then raise exception 'BUSY' using errcode='P1001';end if;
+     end if;
+   end if;
    if ep in ('skill.learn','skill.upgrade','skill.equip') then result:=game.p1_skill(p_uid,ep,p,r);
    elsif ep in ('gear.equip','gear.unequip') then result:=game.p1_equip(p_uid,ep,p,r);
    elsif ep in ('quest.claim','mail.claim') then result:=game.p1_claim(p_uid,req,ep,p,r,at_time);

@@ -91,6 +91,8 @@ await sql("begin;insert into auth.users(id) values("+quote(fixtureUid)+");insert
   const admission=JSON.parse(await sql("select game.admit_sync('"+uid+"','"+sid+"',1,'"+req+"','quest.claim',encode(sha256(convert_to('fixture:duplicate','UTF8')),'hex'),1,null,1,true)",db));
   assert.equal(admission.status,'receipt');
   assert.deepEqual(admission.receipt,original);
+  const replayInventory=await sql("select bool_and(game.p1_action(r.uid,s.verified_session_id,s.epoch,r.request_id,r.endpoint,r.payload_hash,r.config_version::bigint,null,'{}'::jsonb)=r.receipt) from game.request_registry r join game.sessions s using(uid) where s.revoked_at is null and r.state='committed' and r.endpoint in ('craft.commit','gear.enhance','mail.claim')",db);
+  assert.equal(replayInventory,'t');
   assert.deepEqual(await state(db),expected);
   console.log(JSON.stringify({status:'PASS',server_version:sourceVersion,scope:'game schema logical dump/restore, same disposable PostgreSQL cluster, minimal Auth dependencies',
     dump_sha256:createHash('sha256').update(dump.stdout).digest('hex'),

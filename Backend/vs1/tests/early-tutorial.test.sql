@@ -165,6 +165,61 @@ select is(pg_temp.p1('quest.claim',jsonb_build_object('quest_id',source_id,'peri
  'committed','server-earned daily harvest claim') from game.local_reward_rights where source_id='DLY_04';
 select is(pg_temp.p1('quest.claim',jsonb_build_object('quest_id',source_id,'period_id',period_id))->>'error_code',
  'ALREADY_CLAIMED','new request cannot duplicate reward') from game.local_reward_rights where source_id='DLY_04';
+-- Isolated high-level test actor. The outer pgTAP transaction rolls back this
+-- temporary relaxation of the tutorial-only founder fixture.
+set constraints all immediate;
+alter table game.local_starter_dragons drop constraint local_first_feed_state;
+set constraints all deferred;
+update game.local_starter_dragons set level=5;
+select is(pg_temp.p1('gear.equip',jsonb_build_object('dragon_id',d.dragon_id,'gear_id',g.id,'slot','attack'))->'result'->'gear_ids'->>0,
+ g.id::text,'equip retains the same gear instance') from game.local_starter_dragons d cross join game.local_gear g;
+select is(pg_temp.p1('gear.unequip',jsonb_build_object('dragon_id',dragon_id,'slot','attack'))->'result'->'gear_ids',
+ '[null,null,null]'::jsonb,'unequip preserves empty tuple slots') from game.local_starter_dragons;
+insert into game.local_skills(dragon_id,skill_id,level) select dragon_id,v,1 from game.local_starter_dragons
+ cross join unnest(array['SKL_002','SKL_003','SKL_005','SKL_006','SKL_007','SKL_008']) v;
+select is(pg_temp.p1('skill.learn',jsonb_build_object('dragon_id',dragon_id,'skill_id','SKL_010','scroll_id',
+ game.farm_rules()->'p1'->'skills'->'SKL_010'->>'learn_scroll_id'))->>'error_code','SKILL_CAP','eight includes the innate skill') from game.local_starter_dragons;
+create function pg_temp.slots(lvl int,slots int) returns boolean language plpgsql as $$
+declare d uuid; ids jsonb; ok jsonb; excess jsonb;
+begin
+ update game.local_starter_dragons set level=lvl returning dragon_id into d;
+ select jsonb_agg(skill_id order by skill_id) into ids from (select skill_id from game.local_skills where dragon_id=d order by skill_id limit slots) known;
+ ok:=pg_temp.p1('skill.equip',jsonb_build_object('dragon_id',d,'skill_ids',ids));
+ if slots<5 then
+   excess:=pg_temp.p1('skill.equip',jsonb_build_object('dragon_id',d,'skill_ids',ids||jsonb_build_array('SKL_008')));
+   if excess->>'error_code' is distinct from 'SLOT_CAP' then return false;end if;
+ end if;
+ return ok->>'status'='committed';
+end;
+$$;
+select ok(pg_temp.slots(lvl,slots),'equip cap at level '||lvl) from(values(1,2),(10,3),(25,4),(40,5)) limits(lvl,slots);
+-- A server-issued daily completion contributes once to the UTC week even if
+-- its collector retries. Five days issue only one five-book entitlement.
+do $$
+declare a uuid; r jsonb:=game.farm_rules()->'p1'; day0 date:=date_trunc('week',now() at time zone 'UTC')::date;
+ t jsonb;
+begin
+ select uid into strict a from game.accounts;
+ for i in 0..4 loop
+  for t in select value from jsonb_array_elements(r->'daily'->'tasks') limit 3 loop
+   perform game.p1_record_task(a,'day:'||(day0+i)::text,(day0+i+1)::timestamp at time zone 'UTC',t,r);
+  end loop;
+ end loop;
+end;
+$$;
+select is((select count(*) from game.local_reward_rights where source_id='WKL_05'),1::bigint,'unique fifth-day book milestone');
+select is(pg_temp.p1('quest.claim',jsonb_build_object('quest_id',source_id,'period_id',period_id))->'result'->'grants'->'items'->0->>'quantity',
+ '5','weekly grant matches the five-day book milestone') from game.local_reward_rights where source_id='WKL_05';
+-- Occupy the six base egg slots before collecting the earned HQ2 egg.
+insert into game.local_reward_eggs(uid,source_key,species_id,genome,rarity,config,stored)
+ select uid,'test:'||n,'DRG_001','[]','Common',1,true from game.accounts cross join generate_series(1,6) n;
+create temp table overflow_egg as select pg_temp.p1('quest.claim','{"quest_id":"QST_001","period_id":"lifetime"}')
+ ->'result'->'grants'->'entitlement_ids'->>0 attachment;
+select ok(attachment is not null,'full egg storage returns the pending attachment') from overflow_egg;
+select is(pg_temp.p1('mail.claim',jsonb_build_object('entitlement_id',attachment))->>'error_code','FEATURE_LOCKED','mail retains egg while full') from overflow_egg;
+delete from game.local_reward_eggs where source_key='test:1';
+select is(pg_temp.p1('mail.claim',jsonb_build_object('entitlement_id',attachment))->>'status','committed','same earned egg moves to storage') from overflow_egg;
+select is(pg_temp.p1('mail.claim',jsonb_build_object('entitlement_id',attachment))->>'error_code','ALREADY_CLAIMED','egg attachment grants once') from overflow_egg;
 set constraints all immediate;
 select * from finish();
 rollback;
