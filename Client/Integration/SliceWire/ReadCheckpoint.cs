@@ -50,6 +50,13 @@ public sealed class ReadCheckpoint
         foreach(var (field,_,__,id) in Collections)_=Index(e.GetProperty(field),id);
         if(e.GetProperty("owned_count").GetInt64()!=e.GetProperty("preserved_count").GetInt64()+e.GetProperty("active_dragons").GetArrayLength())throw Invalid();
     }
+    // Committed tutorial steps must not disappear, even in a schema-valid prefix.
+    static void TutorialProgress(JsonElement previous,JsonElement current)
+    {
+        int before=previous.GetProperty("tutorial_completed").GetArrayLength();
+        int after=current.GetProperty("tutorial_completed").GetArrayLength();
+        if(after<before||(after!=before&&current.GetProperty("revision").GetInt64()==previous.GetProperty("revision").GetInt64()))throw Invalid();
+    }
     public static ReadCheckpoint Accept(SliceCodec codec,string uid,string endpoint,byte[] raw,long expectedEpoch,long? expectedConfig=null,ReadCheckpoint? prior=null)
     {
         if(string.IsNullOrEmpty(uid)||endpoint is not ("session.bootstrap" or "session.delta"))throw Invalid();
@@ -65,6 +72,7 @@ public sealed class ReadCheckpoint
             if(snap.GetProperty("revision").GetInt64()!=revision||SliceCodec.Time(snap.GetProperty("as_of"))>server||
                 (prior!=null&&SliceCodec.Time(snap.GetProperty("as_of"))<SliceCodec.Time(prior.Snapshot.GetProperty("as_of"))))throw Invalid();
             SnapshotSemantics(snap);
+            if(prior!=null)TutorialProgress(prior.Snapshot,snap);
             return new ReadCheckpoint(uid,epoch,config,snap,status=="ready");
         }
         if(prior==null||prior.Config!=config||r.GetProperty("from_revision").GetInt64()!=prior.Revision)throw Invalid();
@@ -72,11 +80,12 @@ public sealed class ReadCheckpoint
         if(changes.GetArrayLength()!=revision-prior.Revision)throw Invalid();
         var state=prior.Snapshot;long next=prior.Revision;
         var watermark=SliceCodec.Time(state.GetProperty("as_of"));
+        if(server<watermark)throw Invalid();
         foreach(var c in changes.EnumerateArray())
         {
             var time=SliceCodec.Time(c.GetProperty("as_of"));
             if(c.GetProperty("revision").GetInt64()!=++next||time<watermark||time>server)throw Invalid();
-            Common(c);watermark=time;
+            Common(c);TutorialProgress(state,c);watermark=time;
             var obj=state.EnumerateObject().ToDictionary(p=>p.Name,p=>p.Value,StringComparer.Ordinal);
             foreach(var (field,up,gone,id) in Collections)
             {
