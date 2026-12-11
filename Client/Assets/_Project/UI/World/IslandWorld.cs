@@ -74,7 +74,7 @@ namespace Dravio.UI.World
             int open = BuildingCatalog.UnlockedGrid;
             var lawn = WorldKit.Box("Lawn", transform, new Vector3(half, -0.015f, half), new Vector3(open, 0.07f, open), WorldKit.Pal("lawn", "#729B55"));
             Destroy(lawn.GetComponent<Collider>());
-            WorldKit.ApplyTerrainSurface(lawn.GetComponent<Renderer>(), false);
+            WorldKit.ApplyTerrainSurface(lawn.GetComponent<Renderer>(), false, meadow: true);
             var grid = WorldKit.Flat("Grid", transform, new Vector3(half, 0.025f, half), open,
                 new Color(1, 1, 1, 0.10f), WorldKit.GridTexture(), tiles: open);
             _gridRenderer = grid.GetComponent<Renderer>();
@@ -144,6 +144,7 @@ namespace Dravio.UI.World
         void OnDestroy()
         {
             HideGhost();
+            HideBush();
             if (_gridMaterial != null) Destroy(_gridMaterial);
             if (Camera != null)
             {
@@ -431,25 +432,50 @@ namespace Dravio.UI.World
         }
 
         GameObject _bush;
+        Material _bushGlow;
+
+        void HideBush()
+        {
+            if (_bush != null)
+            {
+                _bush.SetActive(false);
+                Destroy(_bush);
+            }
+            if (_bushGlow != null) Destroy(_bushGlow);
+            _bush = null;
+            _bushGlow = null;
+        }
 
         /// <summary>Bụi cây phát sáng có trứng ở bước "Tìm trứng" (giữ chỗ, chưa có art); null = ẩn.</summary>
         public void SetBush((int X, int Y)? cell)
         {
             if (cell == null)
             {
-                if (_bush != null) Destroy(_bush);
-                _bush = null;
+                HideBush();
                 return;
             }
             var pos = new Vector3(cell.Value.X + 0.5f, 0, cell.Value.Y + 0.5f);
             if (_bush != null && _bush.transform.localPosition == pos) return;
-            if (_bush != null) Destroy(_bush);
+            HideBush();
             _bush = new GameObject("TutorialBush");
             _bush.transform.SetParent(transform, false);
             _bush.transform.localPosition = pos;
-            WorldKit.Flat("Glow", _bush.transform, new Vector3(0, 0.03f, 0), 3.2f, WorldKit.Pal("glow", "#F2C94C", 0.6f), WorldKit.SoftDisc());
-            WorldKit.Blob("Leaves", _bush.transform, new Vector3(0, 0.7f, 0), new Vector3(1.8f, 1.4f, 1.8f), WorldKit.Pal("leaves", "#4E8C3A"));
-            WorldKit.Blob("Egg", _bush.transform, new Vector3(0.5f, 0.5f, -0.6f), new Vector3(0.5f, 0.65f, 0.5f), WorldKit.Pal("egg", "#F4F1E8"));
+            var glow = WorldKit.Flat("Glow", _bush.transform, new Vector3(0, 0.03f, 0), 3.2f,
+                WorldKit.Pal("glow", "#F2C94C", 0.36f), WorldKit.SoftDisc());
+            _bushGlow = glow.GetComponent<Renderer>().sharedMaterial;
+            MeshKit.Spawn("Leaves", _bush.transform, "tutorial:egg-bush-v2", () =>
+            {
+                var m = new ProcMesh();
+                m.Ellipsoid("bush", new V3(0, 0.48f, 0.20f), new V3(0.78f, 0.52f, 0.66f), 7, 4);
+                m.Ellipsoid("leaf", new V3(-0.52f, 0.30f, 0.12f), new V3(0.45f, 0.34f, 0.47f), 6, 3, 20);
+                m.Ellipsoid("leaf2", new V3(0.48f, 0.36f, -0.12f), new V3(0.47f, 0.39f, 0.40f), 6, 3, 40);
+                m.Ellipsoid("leaf", new V3(0.12f, 0.66f, 0.23f), new V3(0.52f, 0.40f, 0.49f), 7, 3, 15);
+                // Place the egg on the camera-facing side, not hidden behind leaves.
+                m.Ellipsoid("egg", new V3(-0.44f, 0.31f, -0.65f), new V3(0.27f, 0.34f, 0.27f), 8, 4, 12);
+                m.Ellipsoid("straw", new V3(-0.44f, 0.06f, -0.65f), new V3(0.43f, 0.08f, 0.39f), 8, 2);
+                return m;
+            }, key => key == "egg" ? WorldKit.Pal("egg", "#F4F1E8") :
+                key == "straw" ? WorldKit.Pal("mat.straw", "#E3C26B") : MeshKit.Nature(key));
         }
 
         /// <summary>Đưa một công trình vào giữa khung ở mức vừa (khi mở panel từ ô thợ hoặc todo).</summary>
