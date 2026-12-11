@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Dravio.Core.Navigation;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
 using Dravio.UI.Kit;
 using Dravio.UI.Screens;
 using Dravio.UI.World;
@@ -83,6 +84,11 @@ namespace Dravio.UI.Navigation
         NetworkBanner _banner;
         SystemOverlay _system;
         TutorialOverlay _tutorial;
+        Coroutine _worldZoom;
+        bool _openingWorld, _worldReturn;
+        Vector3 _returnFocus;
+        float _returnDistance;
+        public bool WorldZooming => _worldZoom != null;
         float _tickTimer;
         long _offlineSince = -1;
         float _lastSeenTimer;
@@ -186,6 +192,8 @@ namespace Dravio.UI.Navigation
             _world = IslandWorld.Create();
             _world.DayNight.Bind(_ctx.Rules.DayNight, () => _ctx.Now);
             _world.Camera.Tapped += OnSceneTap;
+            _world.Camera.CanEnterWorld = CanZoomToWorld;
+            _world.Camera.WorldZoomRequested += () => Open("world_map");
             _scene = _sceneOverlay.gameObject.AddComponent<IslandScene>();
             _scene.Attach(_world);
             _scene.Init(_ctx, DeepLink.Parse("island"));
@@ -198,7 +206,7 @@ namespace Dravio.UI.Navigation
         /// </summary>
         void OnSceneTap(Vector2 screen)
         {
-            if (_stack.Count > 0 || _dialogs.Current != null) return;
+            if (_stack.Count > 0 || _dialogs.Current != null || WorldZooming || _system != null || _boot != null) return;
             if (OpenPanelId == "placement") return;
             if (!_world.Camera.Overview)
             {
@@ -250,8 +258,76 @@ namespace Dravio.UI.Navigation
 
         public void Open(string link) => Open(DeepLink.Parse(link));
 
+        bool WorldPreviewAllowed => WorldCatalog.PreviewEnabled && _ctx.State.Account.TutorialDone;
+        bool CanZoomToWorld() => WorldPreviewAllowed && _stack.Count == 0 && !WorldZooming &&
+            _dialogs.Current == null && _system == null && _boot == null && OpenPanelId != "placement";
+
+        void BeginWorldZoom(DeepLink link)
+        {
+            if (!CanZoomToWorld()) return;
+            ClosePanel();
+            var camera = _world.Camera;
+            _returnFocus = camera.Focus;
+            _returnDistance = Mathf.Min(camera.Distance, IslandCamera.MidDistance);
+            _worldReturn = true;
+            camera.InputEnabled = false;
+            float half = BuildingCatalog.IslandSize * 0.5f;
+            camera.MoveTo(new Vector3(half, 0, half), IslandCamera.FarDistance, DisplaySettings.ReducedMotion);
+            // Reduced-motion route does not wait for a camera animation.
+            if (!camera.IsAnimating) { CompleteWorldZoom(link); return; }
+            _worldZoom = StartCoroutine(FinishWorldZoom(link));
+        }
+
+        IEnumerator FinishWorldZoom(DeepLink link)
+        {
+            // Yield first so _worldZoom has been assigned before completion.
+            yield return null;
+            while (_world.Camera.IsAnimating && WorldPreviewAllowed && _dialogs.Current == null &&
+                _system == null && _boot == null && _stack.Count == 0) yield return null;
+            _worldZoom = null;
+            if (!CanZoomToWorld()) { RestoreIslandCamera(); return; }
+            CompleteWorldZoom(link);
+        }
+
+        void CompleteWorldZoom(DeepLink link)
+        {
+            _openingWorld = true;
+            try { Open(link); }
+            finally { _openingWorld = false; }
+        }
+
+        void RestoreIslandCamera()
+        {
+            if (_world == null || _world.Camera == null) return;
+            if (_worldReturn)
+            {
+                _worldReturn = false;
+                _world.Camera.MoveTo(_returnFocus, _returnDistance, DisplaySettings.ReducedMotion);
+            }
+            _world.Camera.InputEnabled = _stack.Count == 0 && _system == null && _boot == null;
+        }
+
+        void CancelWorldZoom()
+        {
+            if (_worldZoom == null) return;
+            StopCoroutine(_worldZoom);
+            _worldZoom = null;
+            RestoreIslandCamera();
+        }
+
         public void Open(DeepLink link)
         {
+            if (link.ScreenId == "world_map")
+            {
+                // P2 remains disabled in release, including direct deep links.
+                if (!WorldPreviewAllowed) return;
+                if (!_openingWorld && _stack.Count == 0)
+                {
+                    BeginWorldZoom(link);
+                    return;
+                }
+            }
+            else CancelWorldZoom();
             // Mở thử màn hệ thống từ deeplink dev: system?kind=maintenance&end=<giây unix>.
             if (link.ScreenId == "system")
             {
@@ -382,6 +458,11 @@ namespace Dravio.UI.Navigation
             // Camera 3D/HUD phía sau màn toàn phần không cần vẽ (C-06). Nhãn cảnh (L0) cũng ẩn: ngoài đảo chỉ còn màn.
             _layers[(int)Layer.Hud].gameObject.SetActive(_stack.Count == 0);
             _layers[(int)Layer.Scene].gameObject.SetActive(_stack.Count == 0);
+            if (_world != null && _world.Camera != null)
+            {
+                if (_stack.Count == 0) RestoreIslandCamera();
+                else _world.Camera.InputEnabled = false;
+            }
         }
 
         void OpenPanel(DeepLink link, Type type)
@@ -416,6 +497,7 @@ namespace Dravio.UI.Navigation
         /// <summary>Back hệ thống theo H01 §1: L5 không làm gì; L4 đóng hộp; L3 pop; L2 đóng; L1 hỏi thoát.</summary>
         public void Back()
         {
+            if (WorldZooming) { CancelWorldZoom(); return; }
             if (_system != null || _boot != null) return; // L5 và màn khởi động: Back không làm gì (S01-system §2).
             if (_dialogs.Current != null)
             {
@@ -449,6 +531,7 @@ namespace Dravio.UI.Navigation
 
         public void CloseAllScreens()
         {
+            CancelWorldZoom();
             foreach (var l in _stack.Clear()) DestroyScreen(l);
             ShowOnlyTopScreen();
         }
