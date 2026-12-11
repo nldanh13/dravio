@@ -41,7 +41,7 @@ namespace Dravio.UI.Navigation
                 Loc.SetLang(v.Lang == "en" ? Lang.En : Lang.Vi); // UiRoot dựng lại khi đổi ngôn ngữ
                 return false;
             }
-            return v.TextScalePct != old.TextScalePct || v.HighContrast != old.HighContrast || v.UiScalePct != old.UiScalePct;
+            return v.TextScalePct != old.TextScalePct || v.HighContrast != old.HighContrast || v.UiScalePct != old.UiScalePct || v.UiStyle != old.UiStyle;
         }
 
         /// <summary>Áp phần không cần dựng lại cây UI; gọi một lần lúc khởi động.</summary>
@@ -49,6 +49,7 @@ namespace Dravio.UI.Navigation
         {
             DisplaySettings.TextScale = v.TextScalePct / 100f;
             DisplaySettings.UiScale = v.UiScalePct / 100f;
+            DisplaySettings.UiStyle = v.UiStyle == "flat" ? "flat" : "3d";
             DisplaySettings.HighContrast = v.HighContrast;
             DisplaySettings.ReducedMotion = v.ReduceMotion;
             AudioListener.volume = v.MuteAll ? 0f : 1f;

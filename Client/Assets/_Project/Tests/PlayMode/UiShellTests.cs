@@ -653,6 +653,31 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Ui_style_switches_between_3d_blocks_and_flat()
+        {
+            var saved = SettingsStore.Current;
+            try
+            {
+                SettingsStore.Set(new Dravio.Domain.State.SettingsValues());
+                _root.RebuildAll();
+                yield return null;
+                var todo = UxId.Find(_root.transform, "island.main.todo").GetComponent<UiButton>();
+                StringAssert.Contains("bevel", todo.Background.sprite.name, "mặc định: nút tròn là đĩa nổi");
+                var flat = SettingsStore.Current.Clone();
+                flat.UiStyle = "flat";
+                Assert.IsTrue(SettingsStore.Set(flat), "đổi kiểu thì dựng lại giao diện");
+                _root.RebuildAll();
+                yield return null;
+                todo = UxId.Find(_root.transform, "island.main.todo").GetComponent<UiButton>();
+                StringAssert.DoesNotContain("bevel", todo.Background.sprite.name);
+            }
+            finally
+            {
+                SettingsStore.Set(saved ?? new Dravio.Domain.State.SettingsValues());
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Settings_volume_bar_drags_to_value_and_saves_on_release()
         {
             var saved = SettingsStore.Current;
