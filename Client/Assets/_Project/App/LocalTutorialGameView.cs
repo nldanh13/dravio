@@ -33,6 +33,10 @@ namespace Dravio.App
                 _experience.Back((_ctx.Startup?.BootCompleted != true || _ctx.Startup?.BootChallenge == true) && !_confirm, _showP1 || _confirm, () => { _showP1 = false; _confirm = false; });
         }
 
+        void OnApplicationPause(bool paused) => _experience?.Pause(paused);
+        void OnApplicationFocus(bool focused) { if (!focused) _experience?.LostFocus(); }
+        void OnApplicationQuit() => _experience?.Quit();
+
         void OnGUI()
         {
             if (_ctx == null) return;

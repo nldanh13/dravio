@@ -41,6 +41,10 @@ namespace Dravio.App
                 _experience.Back((_ctx.Startup?.BootCompleted != true || _ctx.Startup?.BootChallenge == true) && !_confirmTakeover, _confirmTakeover, () => _confirmTakeover = false);
         }
 
+        void OnApplicationPause(bool paused) => _experience?.Pause(paused);
+        void OnApplicationFocus(bool focused) { if (!focused) _experience?.LostFocus(); }
+        void OnApplicationQuit() => _experience?.Quit();
+
         void Pve()
         {
             var bus = _ctx.Bus;

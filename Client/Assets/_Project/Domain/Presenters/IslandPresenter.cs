@@ -117,7 +117,7 @@ namespace Dravio.Domain.Presenters
                     long remaining = Math.Max(0, j.EndAt - now);
                     long total = Math.Max(1, j.EndAt - j.StartAt);
                     slot.JobId = j.Id;
-                    if (j.TargetId != null) slot.Target = DeepLink.Destination("building", j.TargetId);
+                    if (j.TargetId != null) slot.Target = DeepLink.IslandFocus("job", j.Id);
                     slot.TitleText = j.BuildingName.Get(lang);
                     slot.RemainingSeconds = remaining;
                     slot.Progress01 = 1f - (float)remaining / total;
@@ -190,7 +190,7 @@ namespace Dravio.Domain.Presenters
                     Text = Loc.Format("ui.todo.builder", lang, ("building", BuildingPresenter.Name(upgradable, rules.Buildings, lang))),
                     Action = new ActionVM
                     {
-                        UxId = "todo.row.builder", LabelText = Loc.Get("ui.btn.view", lang), Target = "building?id=" + upgradable.Id + "&tab=up",
+                        UxId = "todo.row.builder", LabelText = Loc.Get("ui.btn.view", lang), Target = DeepLink.Destination("building", upgradable.Id) + "&tab=up",
                     },
                 });
             }

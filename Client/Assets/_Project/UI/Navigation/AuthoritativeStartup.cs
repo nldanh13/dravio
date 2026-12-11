@@ -80,7 +80,9 @@ namespace Dravio.UI.Navigation
         RewardReceipt _receipt;
         string _welcomeBody;
         string _uid;
-        long _lastRecorded;
+        long _lastRecorded, _lastCheckpoint;
+        Dravio.Core.ServerSyncedClock _visitClock;
+        bool _foreground = true, _awaitFresh, _bootReadyPainted, _bootDonePainted;
         double _hold = -1;
         string _holdUid;
         bool _copied;
@@ -90,8 +92,11 @@ namespace Dravio.UI.Navigation
         public void ClearFocus() { _focus = null; _focusMissing = false; }
         public bool OpenIsland(string value)
         {
-            var link = DeepLink.Parse(value);
             ClearFocus();
+            DeepLink link;
+            try { link = DeepLink.Parse(value); }
+            catch (ArgumentException) { _focusMissing = true; return false; }
+            catch (FormatException) { _focusMissing = true; return false; }
             if (link.ScreenId != "island" || _ctx.GameState.TakeoverRequired || _ctx.GameState.CanRecoverTakeover) return false;
             if (link.Arg("focus") == null) return true;
             if (!IslandPresenter.HasSnapshotFocus(_ctx.GameState.Snapshot, link)) { _focusMissing = true; return false; }
@@ -111,34 +116,76 @@ namespace Dravio.UI.Navigation
             }
         }
 
-        // Called only with the actual verified snapshot, after initial read.
-        // Last seen is local per UID; server as_of, not a mutable device clock.
+        // Record local foreground activity using server time + monotonic
+        // elapsed time; never count background time or trust device wall time.
+        string SeenKey => "dravio.authoritative.last_seen." + _uid;
+        void RecordSeen(bool force)
+        {
+            if (_uid == null || _visitClock == null) return;
+            long now = _visitClock.NowSeconds;
+            if (now <= _lastRecorded || (!force && now - _lastRecorded < 30)) return;
+            _lastRecorded = now;
+            PlayerPrefs.SetString(SeenKey, now.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            PlayerPrefs.Save();
+        }
+
+        public void Pause(bool paused)
+        {
+            _hold = -1;
+            if (paused)
+            {
+                RecordSeen(true);
+                _visitClock = null;
+                _awaitFresh = _uid != null;
+            }
+            _foreground = !paused;
+        }
+
+        public void Quit() => RecordSeen(true);
+        public void LostFocus() => _hold = -1;
+
+        // Only fresh verified snapshots can open a new welcome interval.
         public void Observe()
         {
+            if (!_foreground) return;
             var state = _ctx.GameState;
-            if (state.TakeoverRequired || state.CanRecoverTakeover) ClearFocus();
+            if (_bootDonePainted)
+            {
+                if (!_ctx.Bus.LocalBusy && _ctx.Startup?.HasCheckpoint == true) _ctx.Startup.MarkPresented();
+                _bootDonePainted = false;
+            }
+            if (state.TakeoverRequired || state.CanRecoverTakeover)
+            {
+                ClearFocus();
+                if (_visitClock != null) { RecordSeen(true); _visitClock = null; _awaitFresh = _uid != null; }
+            }
+            else RecordSeen(false);
             if (_focus != null && !IslandPresenter.HasSnapshotFocus(state.Snapshot, _focus))
             { ClearFocus(); _focusMissing = true; }
             if (_ctx.Bus.LocalBusy || !state.HasSnapshot || state.TakeoverRequired || state.CanRecoverTakeover ||
                 state.StorageBlocked || !state.CanWrite) return;
             var s = state.Snapshot;
             if (!s.ServerReady || s.AsOfMilliseconds <= 0) return;
-            var key = "dravio.authoritative.last_seen." + s.Uid;
+            bool newVisit = _uid == null || _awaitFresh;
             if (_uid == null)
             {
                 _uid = s.Uid;
-                long.TryParse(PlayerPrefs.GetString(key, ""), out var last);
-                _lastRecorded = last;
-                var lines = SystemPresenter.SnapshotWelcome(s, last, Loc.Current, Dravio.Domain.State.P1Rules.Default.HungerNormalMin);
+                long.TryParse(PlayerPrefs.GetString(SeenKey, ""), out _lastRecorded);
+            }
+            if (_uid != s.Uid || (_awaitFresh && s.AsOfMilliseconds <= _lastCheckpoint)) return;
+            if (newVisit && !ModalOpen)
+            {
+                var lines = SystemPresenter.SnapshotWelcome(s, _lastRecorded, Loc.Current, Dravio.Domain.State.P1Rules.Default.HungerNormalMin);
                 if (lines.Length > 0) { _welcomeBody = string.Join("\n", lines); _dialogs.Enqueue("welcome_back"); }
             }
-            if (_uid != s.Uid) return;
-            long now = s.AsOfMilliseconds / 1000;
-            if (now > _lastRecorded)
+            _awaitFresh = false;
+            if (_visitClock == null || s.AsOfMilliseconds > _lastCheckpoint)
             {
-                _lastRecorded = now;
-                PlayerPrefs.SetString(key, now.ToString(System.Globalization.CultureInfo.InvariantCulture));
-                PlayerPrefs.Save();
+                _lastCheckpoint = s.AsOfMilliseconds;
+                if (_visitClock == null)
+                    _visitClock = new Dravio.Core.ServerSyncedClock(() => Time.realtimeSinceStartupAsDouble, s.AsOfMilliseconds / 1000);
+                else _visitClock.Sync(s.AsOfMilliseconds / 1000);
+                RecordSeen(true);
             }
             if (_receipt == null && !ModalOpen)
             {
@@ -155,16 +202,19 @@ namespace Dravio.UI.Navigation
             GUILayout.Label("DRAVIO");
             var bar = GUILayoutUtility.GetRect(1f, 18f, GUILayout.ExpandWidth(true));
             GUI.Box(bar, GUIContent.none);
-            float progress = startup.BootProgress;
-            if (startup.HasCheckpoint && !_ctx.Bus.LocalBusy && Event.current.type == EventType.Repaint)
+            bool ready = startup.HasCheckpoint && !_ctx.Bus.LocalBusy;
+            if (!ready) _bootReadyPainted = false;
+            float progress = ready && _bootReadyPainted ? 1f : startup.BootProgress;
+            if (progress > 0 && Event.current.type == EventType.Repaint)
             {
-                startup.MarkPresented();
-                progress = startup.BootProgress;
+                var oldColor = GUI.color;
+                GUI.color = Dravio.UI.Theme.Tokens.BrandPrimary;
+                GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * progress, bar.height), Texture2D.whiteTexture);
+                GUI.color = oldColor;
             }
-            if (progress > 0) GUI.Box(new Rect(bar.x, bar.y, bar.width * progress, bar.height), GUIContent.none);
             GUILayout.Label(Fmt.Percent(progress * 100, Loc.Current));
             GUILayout.Label(BootPresenter.Tip(0, Loc.Current));
-            if (startup.ShowBootRetry)
+            if (!ready && startup.ShowBootRetry)
             {
                 GUILayout.Label(Loc.Get(_ctx.Bus.LocalBusy ? "ui.boot.slow" : "ui.boot.offline"));
                 GUI.enabled = !_ctx.Bus.LocalBusy;
@@ -172,6 +222,11 @@ namespace Dravio.UI.Navigation
                 GUI.enabled = true;
             }
             DrawIdentity();
+            if (ready && Event.current.type == EventType.Repaint)
+            {
+                if (_bootReadyPainted) _bootDonePainted = true;
+                else _bootReadyPainted = true;
+            }
             return true;
         }
 
@@ -190,12 +245,12 @@ namespace Dravio.UI.Navigation
                 _hold = -1;
             if (_hold >= 0 && Time.realtimeSinceStartupAsDouble - _hold >= BootPresenter.HoldToCopySeconds)
             { GUIUtility.systemCopyBuffer = _holdUid; _hold = -1; _copied = true; }
-            if (_copied) GUILayout.Label(Loc.Get("ui.boot.copied"));
+            GUILayout.Label(_copied ? Loc.Get("ui.boot.copied") : "");
         }
 
         public bool DrawFocus()
         {
-            if (_focusMissing) { GUILayout.Label(Loc.Get("ui.toast.focus_missing")); _focusMissing = false; }
+            if (_focusMissing) GUILayout.Label(Loc.Get("ui.toast.focus_missing"));
             var snapshot = _ctx.GameState.Snapshot;
             if (_focus == null || !IslandPresenter.HasSnapshotFocus(snapshot, _focus)) return false;
             _focus.TryIslandFocus(out var kind, out var id);
@@ -230,7 +285,7 @@ namespace Dravio.UI.Navigation
 
         public bool DrawModal()
         {
-            if (!ModalOpen) return false;
+            if (!ModalOpen || _ctx.Startup?.BootChallenge == true) return false;
             _hold = -1;
             if (_dialogs.Current == "welcome_back")
             {

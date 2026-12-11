@@ -256,7 +256,14 @@ namespace Dravio.UI.Navigation
 
         // ── Điều hướng ─────────────────────────────────────────────────────────────
 
-        public void Open(string link) => Open(DeepLink.Parse(link));
+        public void Open(string link)
+        {
+            DeepLink parsed;
+            try { parsed = DeepLink.Parse(link); }
+            catch (ArgumentException) { Toast(Loc.Get("ui.toast.focus_missing"), ToastKind.Info); return; }
+            catch (FormatException) { Toast(Loc.Get("ui.toast.focus_missing"), ToastKind.Info); return; }
+            Open(parsed);
+        }
 
         bool WorldPreviewAllowed => WorldCatalog.PreviewEnabled && _ctx.State.Account.TutorialDone;
         bool CanZoomToWorld() => WorldPreviewAllowed && _stack.Count == 0 && !WorldZooming &&

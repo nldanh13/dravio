@@ -92,6 +92,19 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Foreground_last_seen_uses_server_clock_and_reanchors_after_pause()
+        {
+            double realtime = 5;
+            var clock = new Dravio.Core.ServerSyncedClock(() => realtime, 100000);
+            realtime += 14400;
+            long lastSeen = clock.NowSeconds;
+            Assert.AreEqual(114400, lastSeen, "Active play is not absence");
+            realtime += 14401; // background: caller retains lastSeen, then uses a fresh read
+            clock.Sync(lastSeen + 14401);
+            Assert.AreEqual(14401, clock.NowSeconds - lastSeen);
+        }
+
+        [Test]
         public void Boot_never_advances_on_timer_or_retry()
         {
             var boot = new AuthoritativeBootProgress();
