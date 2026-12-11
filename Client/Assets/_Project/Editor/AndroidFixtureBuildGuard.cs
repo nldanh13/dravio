@@ -15,6 +15,7 @@ namespace Dravio.Editor
         public void OnPreprocessBuild(BuildReport report)
         {
             if (report.summary.platform != BuildTarget.Android) return;
+            AndroidTrialBuild.Validate(report.summary.options);
             foreach (string path in AssetDatabase.GetAllAssetPaths())
             {
                 if (!path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) continue;

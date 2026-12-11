@@ -13,6 +13,7 @@ namespace Dravio.UI.Navigation
         public IClock Clock;
         public P1Rules Rules;
         public CommandBus Bus;
+        public AuthoritativeStartup Startup;
         public UiRoot Root;
         public PortraitService Portraits;
         /// <summary>UID hiện tại, dùng làm tiền tố cho cài đặt cục bộ theo người chơi.</summary>

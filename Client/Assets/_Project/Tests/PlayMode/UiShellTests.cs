@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Linq;
 using System.Collections;
 using Dravio.Core;
@@ -57,6 +58,66 @@ namespace Dravio.Tests
             Object.Destroy(_services);
             if (_eventSystem != null) Object.Destroy(_eventSystem);
             yield return null;
+        }
+
+        // Real Unity layout probe; select category LQA to run the complete
+        // matrix. This is a demo-screen layout test, not live backend evidence.
+        [UnityTest, Category("LQA")]
+        public IEnumerator P1_text_overflow_matrix_vi_en_100_to_200()
+        {
+            var originalLanguage = Loc.Current;
+            float originalScale = Dravio.UI.Theme.DisplaySettings.TextScale;
+            bool originalWorld = WorldCatalog.PreviewEnabled;
+            var failures = new System.Collections.Generic.List<string>();
+            string[] links = {
+                "island", "todo", "building?id=B_HQ", "building?id=B_FARM", "build_catalog",
+                "placement?type=BLD_005", "dragon_panel?id=DRG_A2", "dragon_list",
+                "dragon_list?tab=preserved", "dragon_profile?id=DRG_A2", "dragon_profile?id=DRG_A5&tab=genes",
+                "genetics_view?id=DRG_A5", "quest", "mail", "bag", "settings", "pve",
+                "pve_prep?stage=PVE_004", "hatch", "breed?a=DRG_A4&b=DRG_A6", "skills?id=DRG_A1",
+                "gear?id=DRG_A4", "craft?recipe=REC_002", "leader_profile", "account_view",
+                "leader_create", "codex", "progress", "story", "resource_ledger", "battle_replay", "system?kind=maintenance&end=1800000000", "boot"
+            };
+            try
+            {
+                WorldCatalog.PreviewEnabled = false;
+                foreach (var lang in new[] { Lang.Vi, Lang.En })
+                foreach (float scale in new[] { 1f, 1.25f, 1.5f, 2f })
+                {
+                    Loc.SetLang(lang);
+                    Dravio.UI.Theme.DisplaySettings.TextScale = scale;
+                    _root.RebuildAll();
+                    foreach (string link in links)
+                    {
+                        _root.CloseAllScreens(); _root.ClosePanel();
+                        while (_root.CurrentDialog != null) _root.CloseDialog();
+                        _root.HideSystem();
+                        _root.Open(link);
+                        yield return null; yield return null;
+                        Canvas.ForceUpdateCanvases();
+                        var issues = Dravio.UI.Dev.TextOverflowProbe.Run(_root.ContentRoot);
+                        string prefix = lang + " " + (int)(scale * 100) + "% " + link;
+                        foreach (var issue in issues)
+                            failures.Add(prefix + " " + issue.UxId + ": " + issue.Problem);
+                        // Boot is last in each pass; wait for normal completion before rebuilding.
+                        if (link == "boot")
+                        {
+                            float deadline = Time.realtimeSinceStartup + 15f;
+                            while (_root.Booting && Time.realtimeSinceStartup < deadline) yield return null;
+                            Assert.IsFalse(_root.Booting, "Demo boot did not finish");
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                WorldCatalog.PreviewEnabled = originalWorld;
+                Dravio.UI.Theme.DisplaySettings.TextScale = originalScale;
+                Loc.SetLang(originalLanguage);
+                _root.RebuildAll();
+            }
+            foreach (var group in failures.Distinct()) TestContext.WriteLine(group);
+            Assert.IsEmpty(failures, "LQA layout/touch findings: " + failures.Count + "; see test output");
         }
 
         bool Exists(string id) => UxId.Find(_root.transform, id) != null && UxId.Find(_root.transform, id).gameObject.activeInHierarchy;
@@ -1752,3 +1813,5 @@ namespace Dravio.Tests
         }
 }
 }
+
+#endif

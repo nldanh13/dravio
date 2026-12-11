@@ -18,7 +18,11 @@ namespace Dravio.UI.Theme
         public static string Id { get; private set; } = SkinCatalog.Placeholder;
         public static SkinManifest Manifest { get; private set; } = new SkinManifest();
         /// <summary>Hiện mã slot lên mọi chỗ thay được art (cho người làm art); áp khi dựng lại UI.</summary>
+        #if UNITY_EDITOR
         public static bool ShowSlotNames;
+        #else
+        public static bool ShowSlotNames { get => false; set { } }
+        #endif
         /// <summary>Ảnh có trong skin nhưng bị từ chối: "slot: lý do".</summary>
         public static readonly List<string> Rejected = new List<string>();
 

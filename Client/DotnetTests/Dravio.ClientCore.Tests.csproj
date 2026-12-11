@@ -37,5 +37,6 @@
     <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-unity6-compat.mjs&quot;" />
     <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/generate-p1-action-routes.mjs&quot;" />
     <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-android-isolation.mjs&quot;" />
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-localization-lqa.mjs&quot;" />
   </Target>
 </Project>
