@@ -350,6 +350,8 @@ namespace Dravio.Domain.ViewModels
     {
         public string DragonId;
         public string ElementId;
+        /// <summary>Họ rồng (FAM_001…), chọn dáng mô hình dựng bằng code; null → dáng Lâm long.</summary>
+        public string FamilyId;
         public AgeSize Size;
         /// <summary>Vị trí trên mặt đất (m = ô lưới).</summary>
         public float X, Z;

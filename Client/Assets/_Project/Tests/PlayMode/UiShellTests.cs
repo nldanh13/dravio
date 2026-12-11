@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using Dravio.Core;
 using Dravio.Core.Text;
@@ -397,6 +398,21 @@ namespace Dravio.Tests
             var hq = world.TopOf("B_HQ").Value;
             var screen = cam.Cam.WorldToScreenPoint(hq + Vector3.down * 1.5f);
             Assert.AreEqual("B_HQ", world.Pick(screen));
+        }
+
+        [UnityTest]
+        public IEnumerator Island_uses_procedural_models()
+        {
+            yield return null;
+            var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
+            var hq = world.transform.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().First(b => b.Id == "B_HQ");
+            var model = hq.transform.Find("Model").GetComponent<MeshFilter>().sharedMesh;
+            Assert.Greater(model.subMeshCount, 3, "nhà chính nhiều vật liệu (tường, mái, cửa…)");
+            Assert.IsNotNull(hq.transform.Find("Leader"), "thủ lĩnh đứng trước Nhà chính");
+            Assert.Greater(world.TopOf("B_HQ").Value.y, 2f, "nhà chính đủ cao để đọc ở zoom xa");
+            var dragon = world.transform.GetComponentsInChildren<Dravio.UI.World.WorldDragon>()[0];
+            Assert.IsNotNull(dragon.transform.Find("Model/Body").GetComponent<MeshFilter>().sharedMesh);
+            Assert.IsNotNull(dragon.transform.Find("Model/Tail"));
         }
 
         [UnityTest]

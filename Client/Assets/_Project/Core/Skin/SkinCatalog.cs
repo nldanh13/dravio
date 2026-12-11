@@ -35,7 +35,11 @@ namespace Dravio.Core.Skin
         public static readonly string[] ItemKinds = { "skill", "evolution", "material", "speedup", "other" };
         public static readonly string[] Buildings = { "BLD_001", "BLD_003", "BLD_004", "BLD_005", "BLD_006", "BLD_007", "BLD_008", "other" };
         /// <summary>Cảnh đảo 3D: biển, cát, cỏ, ánh sáng, vòng chọn, ô đặt hợp lệ/không, bụi trứng.</summary>
-        public static readonly string[] World = { "sea", "shallow", "sand", "ground", "lawn", "sun", "ambient", "sky", "place_ok", "place_bad", "glow", "leaves", "egg", "select", "pole" };
+        public static readonly string[] World = { "sea", "shallow", "sand", "ground", "lawn", "sun", "ambient", "sky", "place_ok", "place_bad", "glow", "leaves", "egg", "select", "pole",
+            // Vật liệu mô hình 3D dựng bằng code (nhà, rồng, người).
+            "mat.trim", "mat.door", "mat.window", "mat.stone", "mat.wood", "mat.straw", "mat.crop", "mat.leaf", "mat.gold",
+            "mat.flag", "mat.metal", "mat.crystal", "drg.horn", "drg.eye",
+            "hum.skin", "hum.hair", "hum.leader", "hum.leader_cape", "hum.builder", "hum.builder_pants", "hum.hat", "hum.tool", "hum.dark" };
         public static readonly string[] Rarities = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Primordial" };
         public static readonly string[] HudIcons = { "todo", "dragons", "pve", "build", "quest", "mail", "bag", "settings", "codex", "leader", "world" };
         public static readonly string[] ButtonKinds = { "primary", "secondary", "flat", "icon", "round", "danger" };
