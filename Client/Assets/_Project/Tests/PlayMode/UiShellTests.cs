@@ -931,6 +931,36 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator World_zoom_coroutine_restores_camera_when_preview_is_revoked()
+        {
+            var camera = _root.World.Camera;
+            bool preview = WorldCatalog.PreviewEnabled;
+            bool reduced = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                WorldCatalog.PreviewEnabled = true;
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                camera.MoveTo(camera.Focus, Dravio.UI.World.IslandCamera.MidDistance, true);
+                _root.Open("world_map");
+                Assert.IsTrue(_root.WorldZooming);
+                Assert.IsFalse(camera.InputEnabled);
+                WorldCatalog.PreviewEnabled = false;
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                for (int i = 0; i < 10 && _root.WorldZooming; i++) yield return null;
+                yield return null;
+                Assert.IsFalse(_root.WorldZooming);
+                Assert.AreEqual(0, _root.StackDepth);
+                Assert.IsTrue(camera.InputEnabled);
+                Assert.AreEqual(0.70f, camera.Zoom01, 0.001f);
+            }
+            finally
+            {
+                WorldCatalog.PreviewEnabled = preview;
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = reduced;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Island_zoom_is_bounded_and_world_requires_preview_gate()
         {
             var camera = _root.World.Camera;

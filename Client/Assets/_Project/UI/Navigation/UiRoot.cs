@@ -285,7 +285,7 @@ namespace Dravio.UI.Navigation
             while (_world.Camera.IsAnimating && WorldPreviewAllowed && _dialogs.Current == null &&
                 _system == null && _boot == null && _stack.Count == 0) yield return null;
             _worldZoom = null;
-            if (!CanZoomToWorld()) { RestoreIslandCamera(); return; }
+            if (!CanZoomToWorld()) { RestoreIslandCamera(); yield break; }
             CompleteWorldZoom(link);
         }
 

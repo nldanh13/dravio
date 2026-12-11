@@ -146,7 +146,7 @@ namespace Dravio.UI.Screens
         /// <summary>Giữ 2 giây trên dòng phiên bản: sao chép mã người chơi đầy đủ (hỗ trợ khi không vào được game).</summary>
         sealed class HoldToCopy : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
         {
-            public GameContext Ctx;
+            [System.NonSerialized] public GameContext Ctx;
             float _down = -1;
 
             public void OnPointerDown(PointerEventData e) => _down = Time.unscaledTime;
