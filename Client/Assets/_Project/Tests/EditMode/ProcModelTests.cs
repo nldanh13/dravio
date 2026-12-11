@@ -107,6 +107,26 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Hall_heraldry_and_roof_accents_remain_in_budget()
+        {
+            foreach (int level in new[] { 1, 3, 6, 12 })
+            {
+                var m = BuildingShapes.Build("BLD_001", 5, level);
+                AssertSane(m, "hall " + level, 1500);
+                Assert.IsTrue(m.Parts.TryGetValue("gold", out var gold));
+                float wallH = 1.6f + Math.Min(level, 12) * 0.05f;
+                float front = 2.25f * 1.1f / 2f + 0.24f;
+                Assert.IsTrue(gold.Any(p => p.Z > front && p.Y > wallH + 0.3f),
+                    "front gable crest");
+                Assert.IsTrue(gold.Any(p => p.Z < 0 && p.Y > wallH + 1.7f),
+                    "back ridge finial");
+                Assert.IsTrue(gold.Any(p => p.Z > 0 && p.Y > wallH + 1.7f),
+                    "front ridge finial");
+                Assert.IsTrue(gold.All(p => Math.Abs(p.X) <= 2.5f && Math.Abs(p.Z) <= 2.5f));
+            }
+        }
+
+        [Test]
         public void Every_family_has_distinct_readable_silhouette()
         {
             foreach (var fam in DragonShapes.Families)

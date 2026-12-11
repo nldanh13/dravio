@@ -91,6 +91,45 @@ namespace Dravio.Core.Procedural
             }
         }
 
+        // Stylized wing-and-egg heraldic crest on the visible gable.
+        // Existing palette, no new material slot or gameplay affiliation.
+        static void HallCrest(ProcMesh m, float w, float d, float wallH)
+        {
+            float s = Math.Min(0.42f, w * 0.22f);
+            var at = P(0, 0.3f + wallH + 0.42f, d / 2 + 0.24f);
+            V3 C(float x, float y, float z = 0) => at + P(x * s, y * s, z);
+            m.Sheet("wood", C(0, 0.95f), C(-1.45f, 0.38f), C(-1.10f, -0.65f),
+                C(0, -0.95f), C(1.10f, -0.65f), C(1.45f, 0.38f));
+            foreach (int side in new[] { -1, 1 })
+            {
+                m.Sheet("gold", C(side * 0.25f, 0.05f, 0.015f),
+                    C(side * 1.19f, 0.46f, 0.015f),
+                    C(side * 0.92f, -0.13f, 0.015f),
+                    C(side * 0.48f, -0.39f, 0.015f));
+            }
+            m.Ellipsoid("gold", C(0, -0.10f, 0.025f), P(s * 0.25f, s * 0.41f, s * 0.10f), 6, 3);
+        }
+
+        static void HallRoofAccents(ProcMesh m, float w, float d, float baseY)
+        {
+            float eave = w / 2 + 0.22f;
+            float end = d / 2 + 0.22f;
+            foreach (int side in new[] { -1, 1 })
+            {
+                // Pale bargeboards frame the front/back roof silhouette.
+                foreach (int edge in new[] { -1, 1 })
+                    m.Segment("trim", P(side * eave, baseY + 0.015f, edge * end),
+                        P(0, baseY + 1.22f, edge * end), 0.035f, 0.035f, 4);
+            }
+            // Twin ridge finials make the hall readable even from overhead.
+            foreach (int edge in new[] { -1, 1 })
+            {
+                var basePoint = P(0, baseY + 1.24f, edge * end * 0.82f);
+                m.Cylinder("wood", basePoint, 0.065f, 0.12f, 6);
+                m.Cone("gold", basePoint + V3.Up * 0.12f, 0.11f, 0.23f, 5);
+            }
+        }
+
         // Nhà chính (5 × 5): nền đá, nhà hai tầng mái hai dốc, ống khói, cửa vòm, cờ; cấp 3+ tháp canh, cấp 6+ tháp thứ hai.
         static void MainHall(ProcMesh m, float hs, int level)
         {
@@ -104,6 +143,8 @@ namespace Dravio.Core.Procedural
                 m.Box("trim", P(sx * w / 2, 0.3f + wallH / 2, sz * d / 2), P(0.14f, wallH, 0.14f));
             m.GableRoof("roof", "wall", P(0, 0.3f + wallH, 0), w, d, 1.2f, 0.22f);
             RoofDetails(m, P(0, 0.3f + wallH, 0), w, d, 1.2f, 0.22f);
+            HallRoofAccents(m, w, d, 0.3f + wallH);
+            HallCrest(m, w, d, wallH);
             SideWindows(m, P(0, 0.3f, 0), w, d, wallH * 0.72f, Math.Min(0.38f, d * 0.4f));
             // Entry steps stay within the original stone foundation.
             m.Box("stone", P(0, 0.07f, d / 2 + 0.20f), P(0.75f, 0.14f, 0.32f));
@@ -123,6 +164,13 @@ namespace Dravio.Core.Procedural
             m.Box("stone", P(w * 0.28f, 0.3f + wallH + 0.8f, -d * 0.15f), P(0.32f, 1.1f, 0.32f));      // ống khói
             m.Box("stone", P(w * 0.28f, 0.3f + wallH + 1.31f, -d * 0.15f), P(0.42f, 0.08f, 0.42f));
             m.Box("door", P(0, 0.3f + 0.45f, d / 2 + 0.02f), P(0.55f, 0.9f, 0.06f));
+            // Framed porch with gold lintel and two stout carved supports.
+            foreach (int side in new[] { -1, 1 })
+            {
+                m.Box("wood", P(side * 0.34f, 0.77f, d / 2 + 0.09f), P(0.12f, 0.94f, 0.12f));
+                m.Box("stone", P(side * 0.34f, 0.38f, d / 2 + 0.09f), P(0.17f, 0.16f, 0.17f));
+            }
+            m.Box("trim", P(0, 1.24f, d / 2 + 0.09f), P(0.80f, 0.12f, 0.13f));
             m.GableRoof("roof", "roof", P(0, 0.3f + 0.95f, d / 2 + 0.12f), 0.8f, 0.3f, 0.25f, 0.05f);  // mái hiên cửa
             Windows(m, w * 0.9f, 0.3f + wallH * 0.78f, d / 2 + 0.02f, 3);
             // Cột cờ trước sân.
