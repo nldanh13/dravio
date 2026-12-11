@@ -74,6 +74,9 @@ namespace Dravio.UI.World
             Destroy(lawn.GetComponent<Collider>());
             WorldKit.Flat("Grid", transform, new Vector3(half, 0.025f, half), open, new Color(1, 1, 1, 0.22f), WorldKit.GridTexture(), tiles: open);
 
+            // Sóng vỗ bờ quanh đảo (MASTER §5: chỉ ngày đêm và sóng).
+            ShoreWaves.Create(transform, new Vector3(half, -0.12f, half), size + 4);
+
             // Cây, bụi, đá, hoa ở phần đảo chưa mở (một lưới, hạt giống cố định).
             MeshKit.Spawn("Nature", transform, "nature:" + size + ":" + open,
                 () => NatureShapes.Build(NatureShapes.Scatter(size, open, NatureSeed)), MeshKit.Nature);
@@ -581,7 +584,10 @@ namespace Dravio.UI.World
 
         static readonly Dictionary<string, DragonModel> Shapes = new Dictionary<string, DragonModel>();
 
-        float _middleY, _headY;
+        float _middleY, _headY, _sleep;
+        bool _sleepClip;
+        /// <summary>Mức ngủ 0 … 1 (ban đêm, rồng rảnh).</summary>
+        public float Sleep => _sleep;
         ModelView _view;
         Transform _model, _wingL, _wingR, _tail;
         MeshRenderer[] _renderers;
@@ -726,7 +732,33 @@ namespace Dravio.UI.World
         void Update()
         {
             Wander();
-            if (_view != null && _view.HasClips) return; // clip của model tự chuyển động
+            // Ban đêm rồng rảnh nằm ngủ tại chỗ (D06.07, AN02 sleep): thân hạ thấp, cánh gập, đuôi cuộn, thở chậm.
+            bool sleep = !_working && Dravio.UI.Kit.NightBorder.Level > 0.6f;
+            _sleep = Mathf.MoveTowards(_sleep, sleep ? 1f : 0f, Time.deltaTime * (DisplaySettings.ReducedMotion ? 100f : 0.8f));
+            if (_view != null && _view.HasClips)
+            {
+                if (sleep != _sleepClip)
+                {
+                    _sleepClip = sleep;
+                    if (!sleep || !_view.Play("sleep")) _view.Play(_working ? "work" : "idle");
+                }
+                return; // clip của model tự chuyển động
+            }
+            if (_sleep > 0.001f)
+            {
+                float breathe = DisplaySettings.ReducedMotion ? 0 : Mathf.Sin((Time.time + _phase) * 1.2f) * 0.02f;
+                _model.localPosition = new Vector3(0, -_middleY * 0.45f * _scale * _sleep, 0);
+                _model.localScale = new Vector3(_scale, _scale * (1f + breathe * _sleep), _scale);
+                if (_tail != null) _tail.localRotation = Quaternion.Euler(0, 40f * _sleep, 0);
+                if (_wingL != null)
+                {
+                    _wingL.localRotation = Quaternion.Euler(0, 0, 25f * _sleep);
+                    _wingR.localRotation = Quaternion.Euler(0, 0, -25f * _sleep);
+                }
+                if (_sleep > 0.999f) return;
+            }
+            else if (_model.localScale.y != _scale) _model.localScale = Vector3.one * _scale;
+            if (_sleep > 0.001f) return;
             if (DisplaySettings.ReducedMotion)
             {
                 _model.localPosition = Vector3.zero;

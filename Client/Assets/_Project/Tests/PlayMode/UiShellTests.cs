@@ -449,6 +449,24 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Night_puts_idle_dragons_to_sleep_and_waves_roll()
+        {
+            var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
+            Assert.IsNotNull(world.transform.Find("ShoreWaves"), "sóng vỗ bờ");
+            Dravio.UI.World.DayNightLight.Forced = 1f;
+            try
+            {
+                yield return new WaitForSeconds(1.6f);
+                var dragons = world.transform.GetComponentsInChildren<Dravio.UI.World.WorldDragon>();
+                var idle = System.Array.Find(dragons, d => !d.Working);
+                Assume.That(idle, Is.Not.Null, "dữ liệu giả có rồng rảnh");
+                Assert.Greater(idle.Sleep, 0.9f, "rồng rảnh nằm ngủ ban đêm");
+                foreach (var d in dragons) if (d.Working) Assert.AreEqual(0f, d.Sleep, "rồng đang làm việc không ngủ");
+            }
+            finally { Dravio.UI.World.DayNightLight.Forced = null; }
+        }
+
+        [UnityTest]
         public IEnumerator Build_catalog_opens_placement_and_builds()
         {
             _ctx.State.Buildings.RemoveAll(b => b.TypeId == "BLD_005");

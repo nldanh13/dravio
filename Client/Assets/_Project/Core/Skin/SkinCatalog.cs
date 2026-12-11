@@ -41,7 +41,7 @@ namespace Dravio.Core.Skin
         /// <summary>Cảnh đảo 3D: biển, cát, cỏ, ánh sáng, vòng chọn, ô đặt hợp lệ/không, bụi trứng.</summary>
         public static readonly string[] World = { "sea", "shallow", "sand", "ground", "lawn", "sun", "ambient", "sky", "place_ok", "place_bad", "glow", "leaves", "egg", "select", "pole",
             // Ngày đêm: trăng, ánh sáng nền và trời ban đêm, cửa sổ sáng đèn.
-            "moon", "ambient_night", "sky_night", "window_glow",
+            "moon", "ambient_night", "sky_night", "window_glow", "foam",
             // Vật liệu mô hình 3D dựng bằng code (nhà, rồng, người).
             "mat.trim", "mat.door", "mat.window", "mat.stone", "mat.wood", "mat.straw", "mat.crop", "mat.leaf", "mat.gold",
             "mat.flag", "mat.metal", "mat.crystal", "mat.trunk", "mat.leaf2", "mat.bush", "mat.rock", "mat.flower", "mat.flower2", "drg.horn", "drg.eye",
