@@ -428,6 +428,32 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Harvest_feedback_is_readable_noninteractive_and_cancels_on_reduced_motion()
+        {
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                yield return null;
+                var hud = _root.GetComponentInChildren<Dravio.UI.Screens.IslandHud>();
+                Assert.IsNotNull(hud);
+                hud.PlayHarvest(new Vector2(Screen.width / 2f, Screen.height / 2f), "food", 3340);
+                var flight = hud.transform.Find("HarvestFlight");
+                Assert.IsNotNull(flight);
+                Assert.IsNotNull(flight.Find("GainBackground"));
+                Assert.IsFalse(flight.GetComponent<CanvasGroup>().blocksRaycasts);
+                Assert.IsFalse(flight.GetComponent<CanvasGroup>().interactable);
+                Assert.AreEqual("+" + Fmt.Number(3340, NumberStyle.Full, Loc.Current),
+                    flight.Find("Gain").GetComponent<UnityEngine.UI.Text>().text);
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                yield return null;
+                yield return null;
+                Assert.IsNull(hud.transform.Find("HarvestFlight"));
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
+        }
+
+        [UnityTest]
         public IEnumerator Reduced_motion_harvest_updates_balance_without_flight()
         {
             bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
@@ -652,6 +678,32 @@ namespace Dravio.Tests
                 foreach (var d in dragons) if (d.Working) Assert.AreEqual(0f, d.Sleep, "rồng đang làm việc không ngủ");
             }
             finally { Dravio.UI.World.DayNightLight.Forced = null; }
+        }
+
+        [UnityTest]
+        public IEnumerator Confetti_budget_and_reduced_motion_cancel_active_bursts()
+        {
+            var host = _root.World.transform.Find("Buildings");
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                for (int i = 0; i < Dravio.UI.World.Confetti.MaxBursts; i++)
+                {
+                    var fx = Dravio.UI.World.Confetti.Burst(host, Vector3.zero, 1000);
+                    Assert.IsNotNull(fx);
+                    Assert.AreEqual(Dravio.UI.World.Confetti.MaxBits, fx.transform.childCount);
+                    foreach (var collider in fx.GetComponentsInChildren<Collider>())
+                        Assert.IsFalse(collider.enabled);
+                }
+                Assert.IsNull(Dravio.UI.World.Confetti.Burst(host, Vector3.zero, 28));
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                Assert.IsNull(Dravio.UI.World.Confetti.Burst(host, Vector3.zero, 28));
+                yield return null;
+                yield return null;
+                Assert.IsEmpty(host.GetComponentsInChildren<Dravio.UI.World.Confetti>());
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
         }
 
         [UnityTest]

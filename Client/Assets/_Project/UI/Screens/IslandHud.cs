@@ -453,9 +453,14 @@ namespace Dravio.UI.Screens
                 flight.Elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(flight.Elapsed / Tokens.MotionHarvest);
                 var end = (Vector2)transform.InverseTransformPoint(flight.Destination.TransformPoint(flight.Destination.rect.center));
-                // A short arc in canvas space; layout changes move the target, not the camera.
-                flight.Node.anchoredPosition = Vector2.Lerp(flight.Start, end, t) + Vector2.up * (48f * 4f * t * (1f - t));
-                flight.Group.alpha = 1f - Mathf.InverseLerp(0.75f, 1f, t);
+                // Ease into the resource chip, with a bounded arc that scales
+                // to short flights rather than crossing the entire HUD.
+                float eased = t * t * (3f - 2f * t);
+                float lift = Mathf.Min(40f, Vector2.Distance(flight.Start, end) * 0.20f);
+                flight.Node.anchoredPosition = Vector2.Lerp(flight.Start, end, eased) +
+                    Vector2.up * (lift * 4f * eased * (1f - eased));
+                flight.Node.localScale = Vector3.one * Mathf.Lerp(1f, 0.65f, Mathf.InverseLerp(0.65f, 1f, t));
+                flight.Group.alpha = 1f - Mathf.InverseLerp(0.72f, 1f, t);
                 if (t >= 1f) RemoveFlight(i);
             }
         }
@@ -473,11 +478,22 @@ namespace Dravio.UI.Screens
             var group = node.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             group.interactable = false;
+            var bg = Ui.Image(node, "GainBackground", Tokens.BgPanelOpaque, 12);
+            Ui.Stretch(bg.rectTransform);
             var icon = ResourceIcon.Create(node, resourceId, 26);
-            Ui.Place(icon, Ui.MiddleLeft, Vector2.zero, new Vector2(26, 26));
+            Ui.Place(icon, Ui.MiddleLeft, new Vector2(6, 0), new Vector2(26, 26));
             var label = Ui.Text(node, "Gain", "+" + Fmt.Number(amount, NumberStyle.Full, Loc.Current),
                 Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-            Ui.Stretch(label.rectTransform, 30, 0, 0, 0);
+            // Use actual text width for the confirmed amount, within the canvas.
+            float width = Mathf.Clamp(label.preferredWidth + 46f, 112f, Mathf.Max(112f, root.rect.width - 16f));
+            node.sizeDelta = new Vector2(width, 32);
+            Ui.Stretch(label.rectTransform, 38, 8, 0, 0);
+            FitInBox(label);
+            var bounds = root.rect;
+            float halfWidth = width * 0.5f;
+            start.x = Mathf.Clamp(start.x, bounds.xMin + halfWidth, bounds.xMax - halfWidth);
+            start.y = Mathf.Clamp(start.y, bounds.yMin + 16f, bounds.yMax - 16f);
+            node.anchoredPosition = start;
             _flights.Add(new HarvestFlight { Node = node, Destination = chip.go, Group = group, Start = start });
         }
 
