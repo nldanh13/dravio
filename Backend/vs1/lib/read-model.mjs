@@ -48,11 +48,13 @@ export function decodeReadResponse(endpoint,raw,{expectedEpoch,expectedConfig,si
   }else if(r.status==='delta'){
     if((since!==undefined&&r.from_revision!==since)||r.from_revision>r.revision||
       r.changes.length!==r.revision-r.from_revision)fail('revision gap');
-    let watermark=-Infinity;
+    let watermark=-Infinity,completed=0;
     for(let i=0;i<r.changes.length;i++){
       const c=r.changes[i],at=Date.parse(c.as_of);
       if(c.revision!==r.from_revision+i+1||at<watermark||at>Date.parse(r.server_time))fail('delta watermark');
-      semanticDelta(c);watermark=at;
+      semanticDelta(c);
+      if(c.tutorial_completed.length<completed)fail('tutorial progress regression');
+      completed=c.tutorial_completed.length;watermark=at;
     }
   }
   return r;
@@ -70,6 +72,7 @@ export function applyReadDelta(snapshot,response){
   let state=structuredClone(base);
   for(const c of validated.changes){
     if(Date.parse(c.as_of)<Date.parse(state.as_of))fail('older watermark');
+    if(c.tutorial_completed.length<state.tutorial_completed.length)fail('tutorial progress regression');
     for(const [field,up,removed,key] of sets){
       const map=new Map(state[field].map(v=>[key(v),v]));
       for(const v of c[removed]){

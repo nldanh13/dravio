@@ -38,3 +38,18 @@ test('syncing snapshot and no-state takeover challenge',()=>{
   assert.equal(decodeReadResponse('session.bootstrap',raw(challenge)).status,'takeover_required');
   assert.throws(()=>decodeReadResponse('session.bootstrap',raw({...challenge,snapshot})),TypeError);
 });
+
+test('committed tutorial progress never regresses within or across deltas',()=>{
+  const next=applyReadDelta(snapshot,response(delta));
+  const second={...delta,revision:2,tutorial_completed:[]};
+  const regression={...response(delta),revision:2,from_revision:1,changes:[second]};
+  assert.throws(()=>applyReadDelta(next,regression),/tutorial progress regression/);
+  const batch={...response(delta),revision:2,changes:[delta,second]};
+  assert.throws(()=>decodeReadResponse('session.delta',raw(batch)),/tutorial progress regression/);
+  assert.throws(()=>applyReadDelta(snapshot,{...batch,revision:3,changes:[delta,second,{...delta,revision:3}]}),/tutorial progress regression/);
+  const forward={...second,tutorial_completed:['TUT_001','TUT_002']};
+  assert.equal(applyReadDelta(next,{...regression,changes:[forward]}).tutorial_completed.length,2);
+  assert.equal(next.tutorial_completed.length,1);
+  assert.equal(snapshot.tutorial_completed.length,0);
+  assert.throws(()=>applyReadDelta(next,{...regression,server_time:as_of,revision:1,changes:[]}),TypeError);
+});

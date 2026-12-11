@@ -104,8 +104,11 @@ namespace Dravio.Core.Network
                 throw new ArgumentException("Invalid binding");
             if (_uid == uid && epoch < _epoch)
                 throw new InvalidOperationException("Epoch regression");
+            // A verified new transport does not reset authoritative account progress.
+            // Keep the last accepted revision for the same UID, never for another UID.
+            long floor = _uid == uid ? _revision : -1;
             InvalidateTransport();
-            _uid = uid; _epoch = epoch; _revision = -1; _config = 0;
+            _uid = uid; _epoch = epoch; _revision = floor; _config = 0;
             _pending = null; _terminalRevision = null; _storageBlocked = false;
             try
             {
@@ -113,6 +116,9 @@ namespace Dravio.Core.Network
                 if (loaded != null && loaded.Uid != uid)
                     throw new InvalidOperationException("Cross-account pending");
                 _pending = loaded;
+                // A persisted command proves that this account previously observed at
+                // least ExpectedRevision, even after process restart or sign-out.
+                if (loaded != null) _revision = Math.Max(_revision, loaded.ExpectedRevision);
             }
             catch { _storageBlocked = true; }
             return Stamp;

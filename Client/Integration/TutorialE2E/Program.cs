@@ -139,7 +139,9 @@ static async Task Run(string[] arguments)
     stamp=gate.InstallVerifiedBinding(uid,epoch);
     Check(gate.HasPending&&!gate.CanStart,"restart retained pending");
     var resume=await http.Send("session.bootstrap",boot,token);
-    state=ReadCheckpoint.Accept(codec,uid,"session.bootstrap",Raw(resume),epoch,1);
+    // Reconstructed barrier with prior read model still in memory: verify continuity
+    // across the explicit takeover instead of dropping the prior account baseline.
+    state=ReadCheckpoint.AcceptReboundSnapshot(codec,uid,Raw(resume),epoch,1,state);
     Check(gate.AcceptRead(stamp,state.Config,state.Revision,state.Ready),"restart read");
     Check(Food(state)==initial+150&&Steps(state)==10,"committed before retry");
     Check(gate.TryDispatch(out var retry),"retry after takeover");
@@ -156,7 +158,7 @@ static async Task Run(string[] arguments)
     Check(state.Snapshot.GetProperty("buildings").EnumerateArray().Count(b=>Text(b,"def_id")=="BLD_004")==1,"one farm");
     Check(retries==11&&Food(state)==initial+150&&Steps(state)==11,"final");
     Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",csharp_tutorial=new{steps=11,exact_retries=retries,epoch,
-        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
+        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
         limits="Disposable backend + .NET 8; in-process test store and reconstructed barrier, not process/device restart or Unity"}));
 }
 sealed class TestStore:IPendingCommandStore
