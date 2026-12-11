@@ -413,6 +413,7 @@ namespace Dravio.Tests
             var dragon = world.transform.GetComponentsInChildren<Dravio.UI.World.WorldDragon>()[0];
             Assert.IsNotNull(dragon.transform.Find("Model/Body").GetComponent<MeshFilter>().sharedMesh);
             Assert.IsNotNull(dragon.transform.Find("Model/Tail"));
+            Assert.IsNotNull(world.transform.Find("Nature"), "cây, đá trên phần đảo chưa mở");
         }
 
         [UnityTest]

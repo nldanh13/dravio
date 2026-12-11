@@ -28,6 +28,7 @@ namespace Dravio.UI.World
             var keys = new List<string>();
             foreach (var k in pm.Keys)
                 foreach (var p in pm.Parts[k]) verts.Add(new Vector3(p.X, p.Y, p.Z));
+            if (verts.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(verts);
             mesh.subMeshCount = pm.Keys.Count;
             int start = 0, sub = 0;
@@ -98,6 +99,22 @@ namespace Dravio.UI.World
                 case "metal": return WorldKit.Pal("mat.metal", "#5E6870");
                 case "crystal": return WorldKit.Pal("mat.crystal", "#B79CF2");
                 default: return wall;
+            }
+        }
+
+        /// <summary>Màu cây, bụi, đá, hoa trên đảo.</summary>
+        public static Color Nature(string key)
+        {
+            switch (key)
+            {
+                case "trunk": return WorldKit.Pal("mat.trunk", "#7A5235");
+                case "leaf": return WorldKit.Pal("mat.leaf", "#4E8C3A");
+                case "leaf2": return WorldKit.Pal("mat.leaf2", "#3B7A4A");
+                case "bush": return WorldKit.Pal("mat.bush", "#5DA04A");
+                case "rock": return WorldKit.Pal("mat.rock", "#A7ADA8");
+                case "flower": return WorldKit.Pal("mat.flower", "#F2A0B6");
+                case "flower2": return WorldKit.Pal("mat.flower2", "#F7E27A");
+                default: return WorldKit.Pal("mat.leaf", "#4E8C3A");
             }
         }
 
