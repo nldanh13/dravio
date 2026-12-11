@@ -11,6 +11,29 @@ static byte[] Raw(string s)=>Encoding.UTF8.GetBytes(s);
 static byte[] Bytes(object o)=>JsonSerializer.SerializeToUtf8Bytes(o);
 static void Reject(Action f){try{f();}catch(FormatException){return;}throw new Exception("Expected rejection");}
 var codec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")));
+// Handshake cannot silently take over or invent a retry identity.
+var handshakeLogin=new LocalPasswordAuth.VerifiedLogin("a","local.test.token");
+const string handshakeTime="2026-12-08T00:00:01.000Z";
+int handshakeCalls=0;
+byte[]? firstTakeover=null;
+var handshake=new LocalSessionHandshake(codec,handshakeLogin,"test",(endpoint,body,ct)=>{
+    handshakeCalls++;
+    if(endpoint=="session.bootstrap")return Task.FromResult(SliceCodec.Raw(Bytes(new{status="takeover_required",server_time=handshakeTime,expected_previous_epoch=1})));
+    if(firstTakeover==null){firstTakeover=(byte[])body.Clone();throw new HttpRequestException("unknown");}
+    Check(firstTakeover.SequenceEqual(body),"same confirmed request bytes");
+    var req=SliceCodec.Raw(body);
+    return Task.FromResult(SliceCodec.Raw(Bytes(new{status="committed",request_id=req.GetProperty("request_id").GetString(),server_time=handshakeTime,session_epoch=2,config_version=1,revision=10})));
+});
+var handshakeChallenge=await handshake.Bootstrap();
+Check(handshakeChallenge.Checkpoint==null&&handshakeChallenge.ExpectedPreviousEpoch==1&&handshakeCalls==1,"challenge is not binding");
+var handshakeConfirmation=handshake.Confirm(handshakeChallenge);
+Check(handshakeCalls==1,"confirmation does not send");
+try{handshake.Confirm(handshakeChallenge);throw new Exception("duplicate confirmation");}catch(InvalidOperationException){}
+try{await handshake.Execute(handshakeConfirmation);throw new Exception("expected unknown");}catch(HttpRequestException){}
+var handshakeReceipt=await handshake.Execute(handshakeConfirmation);
+Check(handshakeReceipt.Epoch==2&&handshakeReceipt.Revision==10&&handshakeCalls==3,"exact takeover retry");
+try{await handshake.Execute(handshakeConfirmation);throw new Exception("reused confirmation");}catch(InvalidOperationException){}
+try{await handshake.ReadAfterTakeover(handshakeReceipt);throw new Exception("challenge cannot unlock gameplay");}catch(FormatException){}
 using(var vectors=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"wire-vectors.json"))))
 {
     foreach(var v in vectors.RootElement.GetProperty("raw").EnumerateArray())
