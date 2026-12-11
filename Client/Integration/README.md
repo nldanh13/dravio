@@ -53,3 +53,7 @@ Use a fresh disposable account each time. This command consumes all eleven tutor
 ## Reconnect revision floor
 
 Same-UID verified rebind retains the last accepted account revision, including explicit epoch changes. After restart or sign-out, a loaded pending command establishes a minimum revision from its original expected revision. Stale snapshots cannot unlock mutation retries; other UIDs remain independent. This is not a persistent high-watermark for accounts without a pending command, nor a substitute for validating/authenticating the read before applying it. Regression tests cover refresh, takeover, process reconstruction, syncing and UID isolation. CI required; no Unity runtime or production claim.
+
+## Encrypted tutorial recovery E2E
+
+The local C# tutorial harness now uses the existing AES-GCM EncryptedPendingStore for all eleven commands, with ephemeral account-bound key and ciphertext-only blob test doubles. After the feed acknowledgement is deliberately discarded and a second login explicitly takes over, corrupted ciphertext and unavailable key must block dispatch. Restoring the test ciphertext/key and reconstructing the store and barrier must recover the original command (not the same object), receive the same durable server receipt and delete the blob only after a coherent read. The existing database reconciliation remains unchanged. This does not provide platform storage, durable filesystem, process restart or Unity/Android evidence. CI required.
