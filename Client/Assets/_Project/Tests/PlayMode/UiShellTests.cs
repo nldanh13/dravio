@@ -993,6 +993,46 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Full_screen_suspends_island_without_losing_synced_models()
+        {
+            var world = _root.World;
+            var cam = world.Camera;
+            var focus = cam.Focus;
+            var distance = cam.Distance;
+            var host = world.transform.Find("Buildings");
+            var hq = host.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().First(b => b.Id == "B_HQ");
+            var dragon = world.transform.Find("Dragons").GetComponentInChildren<Dravio.UI.World.WorldDragon>();
+            Assert.IsTrue(cam.Cam.enabled);
+            var vms = Dravio.Domain.Presenters.BuildingPresenter.Scene(_ctx.State, _ctx.Now, Loc.Current, _ctx.Rules.Buildings);
+            var vm = vms.First(v => v.BuildingId == hq.Id);
+            _root.Open("quest");
+            yield return null;
+            Assert.IsFalse(world.SceneVisible);
+            Assert.IsFalse(cam.Cam.enabled);
+            Assert.IsFalse(cam.enabled);
+            Assert.IsFalse(cam.InputEnabled);
+            Assert.IsFalse(host.gameObject.activeInHierarchy);
+            Assert.IsFalse(dragon.gameObject.activeInHierarchy);
+            Assert.IsFalse(world.Leader.gameObject.activeInHierarchy);
+            Assert.IsFalse(world.transform.Find("ShoreWaves").gameObject.activeInHierarchy);
+            Assert.IsTrue(world.DayNight.isActiveAndEnabled);
+            // A hidden island still binds the latest read model, but no stale celebration.
+            vm.LevelText = (int.Parse(vm.LevelText) + 1).ToString();
+            world.Sync(vms, null);
+            yield return null;
+            Assert.AreSame(hq, host.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>(true).First(b => b.Id == hq.Id));
+            Assert.IsEmpty(host.GetComponentsInChildren<Dravio.UI.World.Confetti>(true));
+            _root.CloseAllScreens();
+            yield return null;
+            Assert.IsTrue(world.SceneVisible);
+            Assert.IsTrue(cam.Cam.enabled && cam.enabled && cam.InputEnabled);
+            Assert.IsTrue(dragon.gameObject.activeInHierarchy);
+            Assert.IsTrue(world.Leader.gameObject.activeInHierarchy);
+            Assert.AreEqual(focus, cam.Focus);
+            Assert.AreEqual(distance, cam.Distance);
+        }
+
+        [UnityTest]
         public IEnumerator Island_labels_hide_under_hud_and_screens_hide_island()
         {
             yield return null;

@@ -462,6 +462,7 @@ namespace Dravio.UI.Navigation
             _layers[(int)Layer.Scene].gameObject.SetActive(_stack.Count == 0);
             if (_world != null && _world.Camera != null)
             {
+                _world.SetSceneVisible(_stack.Count == 0);
                 if (_stack.Count == 0) RestoreIslandCamera();
                 else _world.Camera.InputEnabled = false;
             }

@@ -16,6 +16,36 @@ namespace Dravio.UI.World
     public sealed class IslandWorld : MonoBehaviour
     {
         public IslandCamera Camera { get; private set; }
+        public bool SceneVisible { get; private set; } = true;
+        GameObject _waves;
+
+        /// <summary>Suspend only presentation while a full-screen view covers the island.
+        /// State synchronization and the day/night clock stay alive.</summary>
+        public void SetSceneVisible(bool visible)
+        {
+            if (SceneVisible == visible) return;
+            SceneVisible = visible;
+            if (!visible)
+            {
+                // Never replay celebrations from before a full-screen visit.
+                foreach (Transform child in _buildingRoot)
+                {
+                    if (child.GetComponent<Confetti>() == null) continue;
+                    child.gameObject.SetActive(false);
+                    Destroy(child.gameObject);
+                }
+            }
+            _buildingRoot.gameObject.SetActive(visible);
+            _dragonRoot.gameObject.SetActive(visible);
+            if (Leader != null) Leader.gameObject.SetActive(visible);
+            if (_waves != null) _waves.SetActive(visible);
+            if (Camera != null)
+            {
+                Camera.InputEnabled = visible;
+                Camera.enabled = visible;
+                if (Camera.Cam != null) Camera.Cam.enabled = visible;
+            }
+        }
 
         /// <summary>Mẫu thủ lĩnh ("m"/"f") để chọn model thật <c>model.hum.leader.*</c> khi skin có.</summary>
         public string LeaderModel = "m";
@@ -81,7 +111,7 @@ namespace Dravio.UI.World
             _gridMaterial = _gridRenderer.sharedMaterial;
 
             // Sóng vỗ bờ quanh đảo (MASTER §5: chỉ ngày đêm và sóng).
-            ShoreWaves.Create(transform, new Vector3(half, -0.12f, half), size + 4);
+            _waves = ShoreWaves.Create(transform, new Vector3(half, -0.12f, half), size + 4).gameObject;
 
             // Cây, bụi, đá, hoa ở phần đảo chưa mở (một lưới, hạt giống cố định).
             MeshKit.Spawn("Nature", transform, "nature:" + size + ":" + open,
@@ -148,7 +178,12 @@ namespace Dravio.UI.World
             if (Camera != null)
             {
                 if (_ownsCamera) Destroy(Camera.gameObject);
-                else Destroy(Camera);
+                else
+                {
+                    // A borrowed Main Camera must not remain disabled after teardown.
+                    if (Camera.Cam != null) Camera.Cam.enabled = true;
+                    Destroy(Camera);
+                }
             }
             if (_ownLight != null) Destroy(_ownLight.gameObject);
         }
@@ -204,7 +239,11 @@ namespace Dravio.UI.World
             }
             else
             {
-                if (Leader == null) Leader = WorldLeader.Create(transform, this, LeaderModel);
+                if (Leader == null)
+                {
+                    Leader = WorldLeader.Create(transform, this, LeaderModel);
+                    Leader.gameObject.SetActive(SceneVisible);
+                }
                 Leader.Home = hq.Front(0.6f) + new Vector3(0.8f, 0, 0);
             }
         }
@@ -410,7 +449,7 @@ namespace Dravio.UI.World
 
         void UpdateGrid()
         {
-            if (_gridMaterial == null || _gridRenderer == null || Camera == null) return;
+            if (!SceneVisible || _gridMaterial == null || _gridRenderer == null || Camera == null) return;
             // Normal exploration stays scenic; placement always retains the
             // full buildable grid, even if the player zooms out.
             float alpha = _gridEmphasis ? 0.55f : 0.22f *
@@ -617,6 +656,7 @@ namespace Dravio.UI.World
 
         void Celebrate()
         {
+            if (!gameObject.activeInHierarchy) return;
             _pop = 0.6f;
             if (!DisplaySettings.ReducedMotion) Confetti.Burst(transform.parent, Center + Vector3.up * (_top * 0.8f), 28);
             Finished?.Invoke(this);
@@ -638,6 +678,14 @@ namespace Dravio.UI.World
             float y = 0.05f * cycle;
             _builder.localPosition = new Vector3(_builder.localPosition.x, y, _builder.localPosition.z);
             _builder.localRotation = FaceCamera * Quaternion.Euler(12f * (1f - cycle), 0, 0);
+        }
+
+        void OnDisable()
+        {
+            // Don't leave a partly scaled upgrade pose in the suspended scene.
+            if (_pop > 0 && _model != null) _model.localScale = Vector3.one;
+            _pop = 0;
+            ResetBuilderPose();
         }
 
         void ResetBuilderPose()
