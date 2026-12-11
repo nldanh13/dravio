@@ -31,6 +31,8 @@ public sealed class LocalSliceHttp : IDisposable
         =>SendCore("battle.resolve",raw,accessToken,true,cancellation);
     internal Task<JsonElement> SendBuildFixture(byte[] raw,string accessToken,CancellationToken cancellation=default)
         =>SendCore("building.create",raw,accessToken,true,cancellation);
+    internal Task<JsonElement> SendQuestFixture(byte[] raw,string accessToken,CancellationToken cancellation=default)
+        =>SendCore("quest.claim",raw,accessToken,true,cancellation);
     async Task<JsonElement> SendCore(string endpoint,byte[] raw,string accessToken,bool fixtureAction,CancellationToken cancellation)
     {
         // Freeze the caller-owned buffer before validation and asynchronous transport.

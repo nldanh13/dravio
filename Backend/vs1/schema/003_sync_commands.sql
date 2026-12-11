@@ -67,7 +67,8 @@ begin
       'tutorial.place_egg','tutorial.hatch_complete','tutorial.dragon_seen','tutorial.build_farm',
       'tutorial.feed','tutorial.complete','dragon.feed','dragon.feed_all','building.collect',
       'building.collect_all','building.create','building.upgrade','egg.hatch_start',
-      'egg.hatch_claim','quest.claim')
+      'egg.hatch_claim','quest.claim','mail.claim','skill.learn','skill.equip','skill.upgrade',
+      'gear.equip','gear.unequip','gear.enhance','craft.commit')
     or (p_expected is null and p_endpoint in (
       'region.profile_confirm','intro.complete_or_skip','leader.create','tutorial.find_egg',
       'tutorial.place_egg','tutorial.hatch_complete','tutorial.dragon_seen','tutorial.build_farm',

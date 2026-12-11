@@ -1,5 +1,24 @@
 # Backend/UI handoff — status, not a new contract
 
+## Inventory, skills and reward claims on the disposable bridge
+
+After TUT_011 the authenticated loopback bridge accepts the following `screen_actions` for fixture integration. The additional DTOs come from `p1-wire-v4.schema.json` under the local test authorization. Production admission and the Unity allowlist still require client and backend contract approval.
+
+| Action | Payload fields | Client behavior |
+|---|---|---|
+| `skill.learn` | `dragon_id, skill_id, scroll_id` | Consume the matching scroll. A learned skill starts at level 1. The eight-skill limit includes the innate skill. |
+| `skill.upgrade` | `dragon_id, skill_id, target_level` | Advance one level. Levels 2 through 5 cost 1, 2, 3 and 5 books. Learning and upgrading succeed deterministically when eligible. |
+| `skill.equip` | `dragon_id, skill_ids` | Send the ordered loadout explicitly. Levels 1, 10, 25 and 40 unlock 2, 3, 4 and 5 slots. |
+| `gear.equip` / `gear.unequip` | `dragon_id, gear_id, slot` / `dragon_id, slot` | Use an owned gear instance and apply the returned slot tuple. |
+| `gear.enhance_preview` / `gear.enhance` | `gear_id, target_level`, then add `preview_id` | Display the quoted era-adjusted gold, stones, probability and pity. Apply the committed outcome on a paid attempt. |
+| `craft.preview` / `craft.commit` | `recipe_id, quantity`, then add `preview_id` | Display server eligibility and costs. The DTO recognizes 11 P1 recipe IDs. REC_001 involves locked evolution material and returns `FEATURE_LOCKED`. |
+| `quest.claim` | `quest_id, period_id` | Use the earned right from the server snapshot. The same UTC period and source can grant once. |
+| `mail.claim` | `entitlement_id` | Collect a server-issued attachment. If egg storage is full, the same egg remains pending until space is available. |
+
+Send previews with `session_epoch, config_version, payload`. Add a fresh `request_id` to each mutation and reuse the original envelope for a transport retry. The preview belongs to the account, epoch, revision, configuration, action and payload. Obtain a new preview after expiry or a state change. Apply authoritative deltas after a commit.
+
+The slice exposes equipped skills, quest rights and stored eggs. The fixture can exercise gear and item mutations using trusted test provisioning. The full bag and inbox views, `mail.read`, and save/apply skill templates remain blocked. Quest progress requires a trusted event producer. Profile visits, breeding and rewarded PvE wins have no producer in this fixture.
+
 ## Post-tutorial island construction (disposable loopback)
 
 After TUT_011 the existing single-target `building.collect` DTO accepts the starter farm again. A committed receipt transfers the settled buffer, returns the actual wallet delta and replays for the same request identity. A zero buffer returns empty arrays. Apply the subsequent authoritative delta before sending another command.
