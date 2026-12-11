@@ -40,6 +40,8 @@ namespace Dravio.UI.World
                 { "BLD_008", ("#D7C9A9", "#4F7C93", 2.0f) }, // Kho
             };
 
+        const int NatureSeed = 20261211;
+
         public static IslandWorld Create()
         {
             var go = new GameObject("IslandWorld");
@@ -71,6 +73,10 @@ namespace Dravio.UI.World
             var lawn = WorldKit.Box("Lawn", transform, new Vector3(half, -0.015f, half), new Vector3(open, 0.07f, open), WorldKit.Pal("lawn", "#7CC25E"));
             Destroy(lawn.GetComponent<Collider>());
             WorldKit.Flat("Grid", transform, new Vector3(half, 0.025f, half), open, new Color(1, 1, 1, 0.22f), WorldKit.GridTexture(), tiles: open);
+
+            // Cây, bụi, đá, hoa ở phần đảo chưa mở (một lưới, hạt giống cố định).
+            MeshKit.Spawn("Nature", transform, "nature:" + size + ":" + open,
+                () => NatureShapes.Build(NatureShapes.Scatter(size, open, NatureSeed)), MeshKit.Nature);
 
             _buildingRoot = new GameObject("Buildings").transform;
             _buildingRoot.SetParent(transform, false);
@@ -509,7 +515,16 @@ namespace Dravio.UI.World
     {
         public Vector3 Home { get; private set; }
         public Vector3 Middle => transform.position + Vector3.up * (_middleY * _scale);
-        public Vector3 Top => Home + Vector3.up * (_headY * _scale + 0.35f);
+        public Vector3 Top => transform.position + Vector3.up * (_headY * _scale + 0.35f);
+
+        /// <summary>Bán kính đi dạo quanh chỗ nghỉ (m); rồng có việc thì đứng tại chỗ làm.</summary>
+        public const float WanderRadius = 1.2f;
+        const float WalkSpeed = 0.55f;
+
+        System.Random _rng;
+        Vector3 _target;
+        float _wait;
+        bool _placed, _moving;
 
         static readonly Dictionary<string, DragonModel> Shapes = new Dictionary<string, DragonModel>();
 
@@ -585,22 +600,78 @@ namespace Dravio.UI.World
 
         public void Bind(SceneDragonVM vm, bool selected)
         {
-            Home = new Vector3(vm.X, 0, vm.Z);
+            var home = new Vector3(vm.X, 0, vm.Z);
+            bool moved = !_placed || (home - Home).sqrMagnitude > 0.01f || vm.Working != _working;
+            Home = home;
             _working = vm.Working;
-            if (_view != null && !_view.Play(vm.Working ? "work" : "idle")) _view.Play("idle");
+            if (_rng == null) _rng = new System.Random(vm.DragonId.GetHashCode());
+            if (_view != null && !_moving && !_view.Play(vm.Working ? "work" : "idle")) _view.Play("idle");
             if (selected != _selected)
             {
                 _selected = selected;
                 foreach (var r in _renderers) MeshKit.Paint(r, Tint);
             }
             _select.SetActive(selected);
-            // Quay mặt về phía camera (xuống–trái màn) để thấy đầu; rồng có việc quay về công trình (trái).
-            transform.localRotation = Quaternion.Euler(0, IslandCamera.Yaw + 180f + (vm.Working ? -60f : 0f), 0);
+            if (!moved) return;
+            // Chỗ nghỉ mới hoặc đổi việc: về đúng chỗ, quay mặt về phía camera (xuống–trái màn) để thấy đầu;
+            // rồng có việc quay về công trình (trái).
+            _placed = true;
+            _moving = false;
+            _target = Home;
+            _wait = 1.5f + (float)_rng.NextDouble() * 3f;
+            transform.localRotation = FaceCamera(vm.Working ? -60f : 0f);
             transform.localPosition = Home;
+        }
+
+        static Quaternion FaceCamera(float extra) => Quaternion.Euler(0, IslandCamera.Yaw + 180f + extra, 0);
+
+        /// <summary>
+        /// Rồng nghỉ đi dạo chậm quanh chỗ nghỉ: đứng 2–5 giây, đi tới một điểm ngẫu nhiên trong <see cref="WanderRadius"/>,
+        /// rồi quay mặt lại phía camera. Đang làm việc hoặc bật giảm chuyển động thì đứng yên tại chỗ.
+        /// </summary>
+        void Wander()
+        {
+            if (_working || DisplaySettings.ReducedMotion)
+            {
+                if (_moving || (transform.localPosition - Home).sqrMagnitude > 1e-4f)
+                {
+                    _moving = false;
+                    transform.localPosition = Home;
+                    transform.localRotation = FaceCamera(_working ? -60f : 0f);
+                }
+                return;
+            }
+            if (!_moving)
+            {
+                _wait -= Time.deltaTime;
+                if (_wait > 0) return;
+                double a = _rng.NextDouble() * Mathf.PI * 2, r = (0.4 + 0.6 * _rng.NextDouble()) * WanderRadius;
+                _target = Home + new Vector3((float)System.Math.Cos(a) * (float)r, 0, (float)System.Math.Sin(a) * (float)r);
+                // Nửa số lần đi về chỗ nghỉ để không trôi ra mép vòng.
+                if (_rng.NextDouble() < 0.4) _target = Home;
+                _moving = true;
+                if (_view != null && !_view.Play("walk")) _view.Play("idle");
+            }
+            var pos = transform.localPosition;
+            var to = _target - pos;
+            float step = WalkSpeed * _scale * Time.deltaTime + 0.15f * Time.deltaTime;
+            if (to.magnitude <= step)
+            {
+                transform.localPosition = _target;
+                _moving = false;
+                _wait = 2f + (float)_rng.NextDouble() * 3f;
+                transform.localRotation = FaceCamera(0);
+                if (_view != null) _view.Play("idle");
+                return;
+            }
+            transform.localPosition = pos + to.normalized * step;
+            var look = Quaternion.LookRotation(new Vector3(to.x, 0, to.z), Vector3.up);
+            transform.localRotation = Quaternion.RotateTowards(transform.localRotation, look, 240f * Time.deltaTime);
         }
 
         void Update()
         {
+            Wander();
             if (_view != null && _view.HasClips) return; // clip của model tự chuyển động
             if (DisplaySettings.ReducedMotion)
             {
@@ -610,8 +681,8 @@ namespace Dravio.UI.World
                 return;
             }
             float t = Time.time + _phase;
-            float speed = _working ? 6f : 2f;
-            float h = _working ? 0.18f : 0.08f;
+            float speed = _working ? 6f : _moving ? 9f : 2f;
+            float h = _working ? 0.18f : _moving ? 0.06f : 0.08f;
             _model.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(t * speed)) * h * _scale, 0);
             if (_tail != null) _tail.localRotation = Quaternion.Euler(0, Mathf.Sin(t * (_working ? 3f : 1.3f)) * 14f, 0);
             if (_wingL != null)

@@ -89,6 +89,32 @@ namespace Dravio.Tests
             }
         }
 
+        [Test]
+        public void Nature_stays_off_the_buildable_area()
+        {
+            var a = NatureShapes.Scatter(64, 32, 7);
+            var b = NatureShapes.Scatter(64, 32, 7);
+            Assert.GreaterOrEqual(a.Count, 250, "đảo đủ cây");
+            Assert.AreEqual(a.Count, b.Count);
+            for (int i = 0; i < a.Count; i++) Assert.AreEqual(a[i].X, b[i].X, "cùng hạt giống → cùng chỗ");
+            foreach (var it in a)
+            {
+                Assert.IsTrue(it.X > 1 && it.X < 63 && it.Z > 1 && it.Z < 63, "trong đảo");
+                bool inOpen = it.X > 15 && it.X < 49 && it.Z > 15 && it.Z < 49;
+                Assert.IsFalse(inOpen, "không đè vùng đã mở (chừa 1 ô): " + it.X + "," + it.Z);
+            }
+            for (int i = 0; i < a.Count; i++)
+            for (int j = i + 1; j < a.Count; j++)
+            {
+                float dx = a[i].X - a[j].X, dz = a[i].Z - a[j].Z;
+                Assert.GreaterOrEqual(dx * dx + dz * dz, 1.5f * 1.5f - 1e-3f);
+            }
+            Assert.IsTrue(a.Any(x => x.Kind == NatureKind.Pine) && a.Any(x => x.Kind == NatureKind.Rock) && a.Any(x => x.Kind == NatureKind.Flowers));
+            var m = NatureShapes.Build(a);
+            Assert.Less(Tris(m) * 3, 65000, "một lưới, chỉ số 16 bit: " + Tris(m));
+            Assert.GreaterOrEqual(m.Bounds().min.Y, -0.2f, "đá chỉ vùi một phần");
+        }
+
         /// <summary>DRAVIO_WRITE_PROC_OBJ=thư mục → xuất OBJ mọi mô hình để xem trước ngoài Unity.</summary>
         [Test]
         public void Export_obj_when_asked()
@@ -109,6 +135,7 @@ namespace Dravio.Tests
                 File.WriteAllText(Path.Combine(dir, $"{f}_A{age}.obj"), all.ToObj());
             }
             File.WriteAllText(Path.Combine(dir, "HUM_leader.obj"), CharacterShapes.Leader().ToObj());
+            File.WriteAllText(Path.Combine(dir, "NATURE.obj"), NatureShapes.Build(NatureShapes.Scatter(64, 32, 20261211)).ToObj());
             File.WriteAllText(Path.Combine(dir, "HUM_builder.obj"), CharacterShapes.Builder().ToObj());
         }
 

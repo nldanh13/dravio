@@ -101,6 +101,12 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 - `color.world.mat.flag`
 - `color.world.mat.metal`
 - `color.world.mat.crystal`
+- `color.world.mat.trunk`
+- `color.world.mat.leaf2`
+- `color.world.mat.bush`
+- `color.world.mat.rock`
+- `color.world.mat.flower`
+- `color.world.mat.flower2`
 - `color.world.drg.horn`
 - `color.world.drg.eye`
 - `color.world.hum.skin`
