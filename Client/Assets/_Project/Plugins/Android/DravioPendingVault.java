@@ -123,8 +123,10 @@ public final class DravioPendingVault {
         return value;
     }
 
-    // Same-directory durable publish, no overwrite (link fails on EEXIST).
-    // An unsupported filesystem/failed fsync throws; no command is admitted.
+    // Same-directory temporary write + atomic rename. Caller holds the
+    // per-account process/file lock for the entire absence check and rename.
+    // Private directory, all writers use that lock. No overwrite of a known
+    // pending record; failed rename/fsync throws, no command is admitted.
     private boolean createFile(File target, byte[] value) throws Exception {
         if (stat(target) != null) return false;
         File tmp = File.createTempFile("pending-", ".tmp", directory);
@@ -133,9 +135,8 @@ public final class DravioPendingVault {
                 out.write(value);
                 out.getFD().sync();
             }
-            try { Os.link(tmp.getAbsolutePath(), target.getAbsolutePath()); }
-            catch (ErrnoException e) { if (e.errno == OsConstants.EEXIST) return false; throw e; }
-            Os.unlink(tmp.getAbsolutePath());
+            if (stat(target) != null) return false;
+            Os.rename(tmp.getAbsolutePath(), target.getAbsolutePath());
             syncDirectory(directory);
             return true;
         } finally {
@@ -229,7 +230,11 @@ public final class DravioPendingVault {
         slot(slot);
         return locked(uid, () -> {
             existing(uid);
+            // A previous process may have died after rename/unlink but before
+            // the directory fsync. Confirm the observed namespace durably
+            // before returning an existing record OR true absence.
             byte[] value = readFile(record(uid), MAX_BLOB);
+            syncDirectory(directory);
             return value == null ? new byte[0] : value;
         });
     }

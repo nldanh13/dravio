@@ -23,6 +23,37 @@ namespace Dravio.UI.Navigation
         IAuthoritativeCommandTransport _local;
         float _advanceTimer;
         public bool LocalBusy { get; private set; }
+        IApprovedBattleCommandTransport BattleTransport => _local as IApprovedBattleCommandTransport;
+        public bool BattleAvailable => BattleTransport != null;
+        public bool CanStartBattle => !LocalBusy && _ctx?.GameState?.CanWrite == true && BattleTransport?.CanStartBattle == true;
+        public bool BattlePending => BattleTransport?.BattlePending == true;
+        public long BattleRetryRemainingMs => BattleTransport?.RetryRemainingMs ?? 0;
+        public string BattleStatus => BattleTransport == null ? "PvE backend chưa được duyệt" :
+            BattleTransport.Phase + (BattleTransport.BattleId == null ? "" : " · " + BattleTransport.BattleId) +
+            (BattleTransport.ErrorCode == null ? "" : " · " + BattleTransport.ErrorCode) +
+            (BattleTransport.Outcome == null ? "" : " · " + BattleTransport.Outcome);
+
+        public bool SendBattle(BattleSelection selection)
+        {
+            if (!CanStartBattle || selection == null) return false;
+            var route = P1ActionRouter.Find("UI_pve_resolve");
+            if (route == null || route.Feature != "P1" || !route.HasWireContract ||
+                route.Endpoint != "battle.resolve" || !BattleSelection.IsStage(selection.StageId)) return false;
+            return StartLocal(() => BattleTransport.SubmitBattle(selection));
+        }
+
+        public bool RetryBattle()
+        {
+            if (BattleTransport == null || LocalBusy || !BattlePending || BattleRetryRemainingMs > 0) return false;
+            return StartLocal(() => BattleTransport.RetryBattle());
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (!paused || BattleTransport == null) return;
+            BattleTransport.Suspend();
+            _ctx.GameState.BlockWrites("Paused; refresh before retry");
+        }
 
         public P1ActionBlock P1Block(string actionId, string targetId = null) =>
             P1ActionRouter.Check(actionId, _ctx?.GameState, _local is ILocalTutorialCommandTransport, targetId);
