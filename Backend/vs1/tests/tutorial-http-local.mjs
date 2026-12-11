@@ -158,8 +158,14 @@ try{
  const quote=(await preview('craft.preview',recipe)).result;
  assert.equal(quote.eligible,true);
  const craft=cmd({...recipe,preview_id:quote.preview_id});
- const craftPlan=localCommandSql(await verifyLocalAccessToken(db.auth,token),'craft.commit',Buffer.from(JSON.stringify(craft)));
- await assert.rejects(db.sql("begin;"+craftPlan.statement+";select pg_terminate_backend(pg_backend_pid());commit"),/terminating connection due to administrator command/);
+ const verified=await verifyLocalAccessToken(db.auth,token);
+ async function crashBeforeCommit(endpoint,request){
+   const plan=localCommandSql(verified,endpoint,Buffer.from(JSON.stringify(request)));
+   const probe="begin;do $ begin if ("+plan.statement+")->>'status' is distinct from 'committed' then raise exception 'Expected a grant before crash';end if;end $;select pg_terminate_backend(pg_backend_pid());commit";
+   await assert.rejects(db.sql(probe),/terminating connection due to administrator command/);
+   assert.equal(await db.sql("select count(*) from game.request_registry where uid="+uid+" and request_id="+literal(request.request_id)),'0');
+ }
+ await crashBeforeCommit('craft.commit',craft);
  assert.equal(await db.sql("select count(*) from game.local_gear where uid="+uid),'0');
  const crafts=await Promise.all([craft,craft,cmd(craft.payload)].map(e=>wire('craft.commit',e)));
  const success=crafts.find(r=>r.status==='committed');
@@ -170,16 +176,20 @@ try{
  const enhancement={gear_id,target_level:1};
  const enhanceQuote=(await preview('gear.enhance_preview',enhancement)).result;
  const enhance=cmd({...enhancement,preview_id:enhanceQuote.preview_id});
+ await crashBeforeCommit('gear.enhance',enhance);
+ assert.equal(await db.sql("select level from game.local_gear where uid="+uid+" and id="+literal(gear_id)),'0');
  const upgrades=await Promise.all([enhance,cmd(enhance.payload)].map(e=>wire('gear.enhance',e)));
  assert.deepEqual(upgrades.map(r=>r.status).sort(),['committed','rejected']);
  assert.equal(await db.sql("select qty from game.local_items where uid="+uid+" and item_id='ITM_088'"),'0');
  // Expire an earned, unclaimed daily reward, then race different request IDs.
  const entitlement_id=await db.sql("update game.local_reward_rights set expires=clock_timestamp()-interval '1 second' where uid="+uid+" and source_id='DLY_04' returning entitlement_id");
- const mails=await Promise.all([cmd({entitlement_id}),cmd({entitlement_id})].map(e=>wire('mail.claim',e)));
+ const mail=cmd({entitlement_id});
+ await crashBeforeCommit('mail.claim',mail);
+ const mails=await Promise.all([mail,cmd({entitlement_id})].map(e=>wire('mail.claim',e)));
  assert.deepEqual(mails.map(r=>r.status).sort(),['committed','rejected']);
  assert.equal(mails.find(r=>r.status==='rejected').error_code,'ALREADY_CLAIMED');
  assert.equal((await wire('mail.read',{}, {status:404})).error,'FIXTURE_ROUTE_DISABLED');
- console.log(JSON.stringify({p1_inventory:{craft_crash_rolled_back:true,concurrent_craft_instances:1,enhance_debits:1,mail_grants:1,skill_level:2}}));
+ console.log(JSON.stringify({p1_inventory:{crash_rolled_back:['craft.commit','gear.enhance','mail.claim'],concurrent_craft_instances:1,enhance_debits:1,mail_grants:1,skill_level:2}}));
  console.log(JSON.stringify({construction:{overlap:placement.map(r=>r.status),last_worker:lastWorker.map(r=>r.status),
    build_crash_before_commit:'rolled back',completed_producers:2,collected:produced.result.entries[0],pending_restore_jobs:1}}));
  console.log(JSON.stringify({status:'PASS',tutorial_http:{steps,exact_retries:11,real_local_auth:true,precommit_validation_rollback:true,
