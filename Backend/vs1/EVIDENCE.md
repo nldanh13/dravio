@@ -2,6 +2,16 @@
 
 Status: verified fixture baseline, NOT VS1 gate acceptance or production readiness.
 
+## Post-tutorial island construction
+
+PR [#237](https://github.com/nldanh13/dravio/pull/237), tested head `5c784a61d53307ff3d06001208a936cbec461db4`, Actions merge checkout `627acc8a12a68b03d5119a52e4dee498b728e3af`, base `f89c9ff9880f864c623e13c4fb491e273f187b70`. Runtime scope is the disposable Auth/PostgreSQL/loopback HTTP fixture and the .NET client probe.
+
+- The raw wire job logged `# tests 14`, `# pass 14`, `# fail 0`. [Wire log](https://github.com/nldanh13/dravio/actions/runs/48849438408/job/150210599074)
+- Both the race run and the independent serve-smoke run logged `Files=6, Tests=178`, `Result: PASS`. The PostgreSQL process termination test observed `"build_crash_before_commit":"rolled back"`. The overlap race logged `["rejected","committed"]`, the final-worker race `["committed","rejected"]`. Two producers completed and a harvest collected one stone. The PostgreSQL 17.11 dump restored one active job and two producers with `"exact_table_hashes":true,"ledger_mismatch":0,"receipt_replay":"unchanged"`. [DB, race, restore and smoke log](https://github.com/nldanh13/dravio/actions/runs/48849438267/job/150210598355)
+- On the current checkout the .NET client finished TUT_011, collected one additional food, placed a sawmill in EXP_001 and received `CELL_OCCUPIED` for a footprint extending past the boundary. The log records job `0672f377-d35d-4d26-b49c-4a048fb55284`, 12 exact retries, epoch 2, food 651 and revision 19. The historical pinned-backend compatibility run in the same job finished at revision 11. [C# E2E log](https://github.com/nldanh13/dravio/actions/runs/48849438237/job/150210598362)
+- The VS2 database regression and the explicit abort-only battle lifecycle E2E also passed. [VS2 DB](https://github.com/nldanh13/dravio/actions/runs/48849438449/job/150210599121) · [Battle E2E](https://github.com/nldanh13/dravio/actions/runs/48849438237/job/150210597804)
+- Local `node GameData/check-all.mjs` exited 0 with `114 file JSON đã kiểm tra.` and `OK`. The separate `validate-p1-freeze.mjs` run returned `PASS`, 91 source pins, 53 baseline catalogs, 15 contracts and `production_allowed:false`. [GameData check](https://github.com/nldanh13/dravio/actions/runs/48849438382/job/150210598583)
+
 ## Commit a16c9475b1c2e59f7ed767adc1f5d2632d466b0b
 
 - GitHub Actions PR merge checkout 273d2ed85a3557225b13b6e64c685debef2e7e01, base 04e8cd4934366b7773092c7b8b0c94d66fb263e0.
