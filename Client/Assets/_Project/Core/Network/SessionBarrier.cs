@@ -31,7 +31,7 @@ namespace Dravio.Core.Network
         {
             if (string.IsNullOrEmpty(uid) || !Guid.TryParseExact(requestId, "D", out var id)
                 || id == Guid.Empty || requestId != id.ToString("D")
-                || !SessionBarrier.IsTutorialEndpoint(endpoint)
+                || !(SessionBarrier.IsTutorialEndpoint(endpoint) || endpoint == "battle.resolve")
                 || configVersion < 1 || configVersion > SessionBarrier.MaxWireInteger
                 || expectedRevision < 0 || expectedRevision > SessionBarrier.MaxWireInteger
                 || validatedPayload == null || validatedPayload.Length == 0
@@ -66,6 +66,7 @@ namespace Dravio.Core.Network
     {
         public const long MaxWireInteger = 9007199254740991L;
         readonly IPendingCommandStore _store;
+        readonly bool _allowBattle;
         readonly object _owner = new object();
         string _uid;
         long _generation, _epoch, _attempt;
@@ -74,8 +75,14 @@ namespace Dravio.Core.Network
         long? _terminalRevision;
         PendingCommand _pending;
 
-        public SessionBarrier(IPendingCommandStore store)
-        { _store = store ?? throw new ArgumentNullException(nameof(store)); }
+        // Default stays tutorial-only for the disposable Editor bridge.
+        // Opt in only inside the separately approved battle provider.
+        public SessionBarrier(IPendingCommandStore store, bool allowBattle = false)
+        { _store = store ?? throw new ArgumentNullException(nameof(store)); _allowBattle = allowBattle; }
+
+        bool AllowsEndpoint(string endpoint) => IsTutorialEndpoint(endpoint) || (_allowBattle && endpoint == "battle.resolve");
+        public bool HasBattlePending => _pending?.Endpoint == "battle.resolve";
+        public bool CanDispatchBattle => _allowBattle && HasBattlePending && _ready && !_storageBlocked && !_inFlight && !_terminalRevision.HasValue;
 
         public BindingStamp Stamp => new BindingStamp(_owner, _uid, _generation, _epoch);
         public bool CanStart => _ready && !_storageBlocked && _pending == null && !_inFlight;
@@ -116,8 +123,8 @@ namespace Dravio.Core.Network
             try
             {
                 var loaded = _store.Load(uid);
-                if (loaded != null && loaded.Uid != uid)
-                    throw new InvalidOperationException("Cross-account pending");
+                if (loaded != null && (loaded.Uid != uid || !AllowsEndpoint(loaded.Endpoint)))
+                    throw new InvalidOperationException("Pending outside verified account or transport scope");
                 _pending = loaded;
                 // A persisted command proves that this account previously observed at
                 // least ExpectedRevision, even after process restart or sign-out.
@@ -188,7 +195,7 @@ namespace Dravio.Core.Network
         // further commands until the adapter recovers the secure store.
         public bool TryStart(string endpoint, byte[] validatedPayload)
         {
-            if (!CanStart || !IsTutorialEndpoint(endpoint)) return false;
+            if (!CanStart || !AllowsEndpoint(endpoint)) return false;
             var command = new PendingCommand(_uid, Guid.NewGuid().ToString("D"), endpoint,
                 _config, _revision, validatedPayload);
             try { _store.Save(command); }
@@ -202,7 +209,7 @@ namespace Dravio.Core.Network
         public bool TryDispatch(out DispatchTicket ticket)
         {
             ticket = default;
-            if (!_ready || _storageBlocked || _inFlight || _pending == null || _terminalRevision.HasValue) return false;
+            if (!_ready || _storageBlocked || _inFlight || _pending == null || _terminalRevision.HasValue || !AllowsEndpoint(_pending.Endpoint)) return false;
             _inFlight = true; _attempt = checked(_attempt + 1);
             ticket = new DispatchTicket(Stamp, _attempt, _pending);
             return true;
