@@ -35,8 +35,8 @@
   <!-- Run the existing compatibility check with the core tests, including CI. -->
   <Target Name="CheckUnity6Compatibility" BeforeTargets="VSTest">
     <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-unity6-compat.mjs&quot;" />
-    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-p1-lqa.mjs&quot;" />
     <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/generate-p1-action-routes.mjs&quot;" />
     <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-android-isolation.mjs&quot;" />
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-localization-lqa.mjs&quot;" />
   </Target>
 </Project>

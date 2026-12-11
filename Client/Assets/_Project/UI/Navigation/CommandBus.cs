@@ -24,8 +24,9 @@ namespace Dravio.UI.Navigation
         float _advanceTimer;
         public bool LocalBusy { get; private set; }
         IApprovedBattleCommandTransport BattleTransport => _local as IApprovedBattleCommandTransport;
-        public bool BattleAvailable => BattleTransport != null;
-        public bool CanStartBattle => !LocalBusy && _ctx?.GameState?.CanWrite == true && BattleTransport?.CanStartBattle == true;
+        public bool BattleAvailable => BattleTransport != null && !(_local is ILocalTutorialCommandTransport);
+        public bool TutorialAvailable => _local is ITutorialCommandTransport;
+        public bool CanStartBattle => BattleAvailable && !LocalBusy && _ctx?.GameState?.CanWrite == true && BattleTransport?.CanStartBattle == true;
         public bool BattlePending => BattleTransport?.BattlePending == true;
         public long BattleRetryRemainingMs => BattleTransport?.RetryRemainingMs ?? 0;
         public string BattleStatus => BattleTransport == null ? "PvE backend chưa được duyệt" :
@@ -44,7 +45,7 @@ namespace Dravio.UI.Navigation
 
         public bool RetryBattle()
         {
-            if (BattleTransport == null || LocalBusy || !BattlePending || BattleRetryRemainingMs > 0) return false;
+            if (!BattleAvailable || LocalBusy || !BattlePending || BattleRetryRemainingMs > 0) return false;
             return StartLocal(() => BattleTransport.RetryBattle());
         }
 
@@ -56,7 +57,7 @@ namespace Dravio.UI.Navigation
         }
 
         public P1ActionBlock P1Block(string actionId, string targetId = null) =>
-            P1ActionRouter.Check(actionId, _ctx?.GameState, _local is ILocalTutorialCommandTransport, targetId);
+            P1ActionRouter.Check(actionId, _ctx?.GameState, _local is ITutorialCommandTransport, targetId);
 
         public bool SendP1(string actionId, string targetId)
         {
@@ -76,6 +77,10 @@ namespace Dravio.UI.Navigation
                 (demo != null && (ctx.State == null || ctx.GameState != null)) ||
                 (local != null && (ctx.GameState == null || ctx.State != null)))
                 throw new InvalidOperationException("Transport/state mode mismatch");
+#if !UNITY_EDITOR
+            if (demo != null || local is ILocalTutorialCommandTransport)
+                throw new InvalidOperationException("Fixture transport forbidden in player");
+#endif
             _ctx = ctx;
             _server = demo;
             _local = local;
@@ -152,7 +157,7 @@ namespace Dravio.UI.Navigation
             {
                 // Local tutorial uses the validated server-ID plan, not legacy
                 // query strings, fake receipt callbacks or force bypasses.
-                if (!(_local is ILocalTutorialCommandTransport) || force || onDone != null ||
+                if (!(_local is ITutorialCommandTransport) || force || onDone != null ||
                     targetId != null || payload != null || !_ctx.GameState.Allows(endpoint)) return false;
                 if (endpoint == "building.collect")
                     return SendP1("UI_building_collect", _ctx.GameState.Snapshot?.TutorialState.StarterFarmId);

@@ -76,6 +76,57 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Entry_paving_stays_inside_building_and_leaves_gate_clear()
+        {
+            foreach (var entry in new[] { (id: "BLD_001", size: 5), (id: "BLD_004", size: 3) })
+            foreach (int level in new[] { 1, 4, 8, 12 })
+            {
+                var mesh = BuildingShapes.Build(entry.id, entry.size, level);
+                AssertSane(mesh, entry.id, 1500);
+                Assert.IsTrue(mesh.Parts.TryGetValue("paving", out var paving));
+                Assert.IsNotEmpty(paving);
+                float hs = (entry.size - 0.5f) / 2f;
+                foreach (var p in paving)
+                {
+                    Assert.That(p.X, Is.InRange(-hs, hs));
+                    Assert.That(p.Z, Is.InRange(-hs, hs));
+                    Assert.That(p.Y, Is.InRange(0.014f, 0.076f));
+                }
+                if (entry.id == "BLD_004")
+                {
+                    float gate = -hs * 0.45f;
+                    Assert.IsTrue(paving.All(p => Math.Abs(p.X - gate) <= hs * 0.145f + 0.001f));
+                    // A front fence rail must not span the gate. The actual
+                    // building footprint remains unchanged, only the mesh.
+                    var fence = mesh.Parts["wood"].Where(p =>
+                        Math.Abs(p.Z - hs) <= 0.04f && p.Y >= 0.25f).ToArray();
+                    Assert.IsNotEmpty(fence);
+                    Assert.IsTrue(fence.All(p => Math.Abs(p.X - gate) >= hs * 0.20f - 0.041f));
+                }
+            }
+        }
+
+        [Test]
+        public void Hall_heraldry_and_roof_accents_remain_in_budget()
+        {
+            foreach (int level in new[] { 1, 3, 6, 12 })
+            {
+                var m = BuildingShapes.Build("BLD_001", 5, level);
+                AssertSane(m, "hall " + level, 1500);
+                Assert.IsTrue(m.Parts.TryGetValue("gold", out var gold));
+                float wallH = 1.6f + Math.Min(level, 12) * 0.05f;
+                float front = 2.25f * 1.1f / 2f + 0.24f;
+                Assert.IsTrue(gold.Any(p => p.Z > front && p.Y > wallH + 0.3f),
+                    "front gable crest");
+                Assert.IsTrue(gold.Any(p => p.Z < 0 && p.Y > wallH + 1.7f),
+                    "back ridge finial");
+                Assert.IsTrue(gold.Any(p => p.Z > 0 && p.Y > wallH + 1.7f),
+                    "front ridge finial");
+                Assert.IsTrue(gold.All(p => Math.Abs(p.X) <= 2.5f && Math.Abs(p.Z) <= 2.5f));
+            }
+        }
+
+        [Test]
         public void Every_family_has_distinct_readable_silhouette()
         {
             foreach (var fam in DragonShapes.Families)

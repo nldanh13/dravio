@@ -4,7 +4,7 @@ namespace Dravio.Core.Text
 {
     /// <summary>
     /// Chuỗi giao diện cho khung UI. Khóa trùng gói GameData phải giữ đúng VI/EN.
-    /// Khóa chỉ có ở client được liệt kê trong Client/tools/p1-lqa-inventory.json.
+    /// Khóa chỉ có ở client được liệt kê trong Client/tools/lqa-key-inventory.json.
     /// Cả gói GameData lẫn bản nháp client vẫn cần native LQA; không phải copy production.
     /// </summary>
     public static class UiStrings

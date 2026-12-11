@@ -25,12 +25,16 @@ public sealed class LocalSliceHttp : IDisposable
         this.origin=origin;this.codec=codec??throw new ArgumentNullException(nameof(codec));
         client=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false,UseProxy=false,UseCookies=false}){Timeout=TimeSpan.FromSeconds(30)};
     }
-    public async Task<JsonElement> Send(string endpoint,byte[] raw,string accessToken,CancellationToken cancellation=default)
+    public Task<JsonElement> Send(string endpoint,byte[] raw,string accessToken,CancellationToken cancellation=default)
+        =>SendCore(endpoint,raw,accessToken,false,cancellation);
+    internal Task<JsonElement> SendBattleFixture(byte[] raw,string accessToken,CancellationToken cancellation=default)
+        =>SendCore("battle.resolve",raw,accessToken,true,cancellation);
+    async Task<JsonElement> SendCore(string endpoint,byte[] raw,string accessToken,bool battleFixture,CancellationToken cancellation)
     {
         // Freeze the caller-owned buffer before validation and asynchronous transport.
         if(raw==null||raw.Length>SliceCodec.MaxBytes)throw new ArgumentException("Invalid request size");
         var body=(byte[])raw.Clone();
-        _=codec.Request(endpoint,body);
+        _=battleFixture?codec.BattleFixture("request",body):codec.Request(endpoint,body);
         if(string.IsNullOrEmpty(accessToken)||accessToken.Length>32768||
             !System.Text.RegularExpressions.Regex.IsMatch(accessToken,@"\A[-_.A-Za-z0-9]+\z"))throw new ArgumentException("Invalid bearer token");
         using var deadline=CancellationTokenSource.CreateLinkedTokenSource(cancellation);
@@ -53,7 +57,7 @@ public sealed class LocalSliceHttp : IDisposable
             if(output.Length+n>SliceCodec.MaxBytes)throw new FormatException("Response too large");
             output.Write(buffer,0,n);
         }
-        return codec.Response(endpoint,output.ToArray());
+        return battleFixture?codec.BattleFixture("response",output.ToArray()):codec.Response(endpoint,output.ToArray());
     }
     public async Task<JsonElement> SendMutation(DispatchTicket ticket,string accessToken,CancellationToken cancellation=default)
     {

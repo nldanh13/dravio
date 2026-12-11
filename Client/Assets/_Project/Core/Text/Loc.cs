@@ -6,7 +6,7 @@ namespace Dravio.Core.Text
 {
     /// <summary>
     /// Bảng chuỗi vi/en tối thiểu cho khung UI. Khi LocalizationStore (CLIENT_ARCHITECTURE §3) có runtime
-    /// thì nạp gói đã duyệt vào đây; hiện chỉ dùng chuỗi giả trong <see cref="UiStrings"/>.
+    /// thì nạp gói đã duyệt vào đây; hiện dùng bảng ứng viên <see cref="UiStrings"/>.\n    /// Client/tools/lqa-key-inventory.json đánh dấu từng khóa: trùng gói nháp, ngoài gói, hoặc khác gói.\n    /// Không khóa nào được xem là đã qua native LQA.
     /// Thiếu khóa thì trả về chính khóa để test bắt được, không đoán câu.
     /// </summary>
     public static class Loc

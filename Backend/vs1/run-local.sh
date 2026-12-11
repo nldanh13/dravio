@@ -2,7 +2,7 @@
 # Run only in a fresh disposable directory. Never link or use a hosted project.
 set -euo pipefail
 source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-case "${1:-}" in ""|--race|--serve|--serve-smoke) ;; *) echo "Usage: run-local.sh [--race|--serve|--serve-smoke]" >&2; exit 2;; esac
+case "${1:-}" in ""|--race|--serve|--serve-smoke|--battle-e2e) ;; *) echo "Usage: run-local.sh [--race|--serve|--serve-smoke|--battle-e2e]" >&2; exit 2;; esac
 [[ $# -le 1 ]] || exit 2
 command -v supabase >/dev/null || { echo 'Install Supabase CLI first.' >&2; exit 1; }
 command -v docker >/dev/null || { echo 'Docker is required.' >&2; exit 1; }
@@ -57,6 +57,16 @@ if [[ "${1:-}" == "--race" ]]; then
   node "$source_dir/tests/tutorial-http-local.mjs"
   node "$source_dir/tests/restore-local.mjs"
   node "$source_dir/dev/serve-local.mjs" --smoke
+elif [[ "${1:-}" == "--battle-e2e" ]]; then
+  # Keep VS1's exact foundation-table assertion intact. Install the extra
+  # private battle fixture only AFTER baseline DB tests and lint pass.
+  supabase migration new vs2_battle_lifecycle_fixture
+  battle_migrations=(supabase/migrations/*_vs2_battle_lifecycle_fixture.sql)
+  [[ ${#battle_migrations[@]} == 1 ]] || exit 1
+  cat "$source_dir/../vs2/schema/battle-fixture.sql" "$source_dir/../vs2/schema/battle-http-fixture.sql" > "${battle_migrations[0]}"
+  supabase migration up --local
+  supabase db lint --local --level warning --fail-on warning
+  node "$source_dir/../vs2/tests/battle-http-csharp-local.mjs"
 elif [[ "${1:-}" == "--serve" || "${1:-}" == "--serve-smoke" ]]; then
   command -v psql >/dev/null || { echo "psql is required for the local Editor bridge." >&2; exit 1; }
   if [[ "$1" == "--serve-smoke" ]]; then

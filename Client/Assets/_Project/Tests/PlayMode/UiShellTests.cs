@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Linq;
 using System.Collections;
 using Dravio.Core;
@@ -59,6 +60,72 @@ namespace Dravio.Tests
             yield return null;
         }
 
+        // Real Unity layout probe; select category LQA to run the complete
+        // matrix. This is a demo-screen layout test, not live backend evidence.
+        [UnityTest, Category("LQA")]
+        public IEnumerator P1_text_overflow_matrix_vi_en_100_to_200()
+        {
+            var originalLanguage = Loc.Current;
+            float originalScale = Dravio.UI.Theme.DisplaySettings.TextScale;
+            bool originalWorld = WorldCatalog.PreviewEnabled;
+            var failures = new System.Collections.Generic.List<string>();
+            string[] links = {
+                "island", "todo", "building?id=B_HQ", "building?id=B_FARM", "build_catalog",
+                "placement?type=BLD_005", "dragon_panel?id=DRG_A2", "dragon_list",
+                "dragon_list?tab=preserved", "dragon_profile?id=DRG_A2", "dragon_profile?id=DRG_A5&tab=genes",
+                "genetics_view?id=DRG_A5", "quest", "mail", "bag", "settings", "pve",
+                "pve_prep?stage=PVE_004", "hatch", "breed?a=DRG_A4&b=DRG_A6", "skills?id=DRG_A1",
+                "gear?id=DRG_A4", "craft?recipe=REC_002", "leader_profile", "account_view",
+                "leader_create", "codex", "progress", "story", "resource_ledger", "battle_replay", "system?kind=maintenance&end=1800000000", "system?kind=takeover_required", "system?kind=offline_full", "boot"
+            };
+            try
+            {
+                WorldCatalog.PreviewEnabled = false;
+                foreach (var lang in new[] { Lang.Vi, Lang.En })
+                foreach (float scale in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f })
+                {
+                    Loc.SetLang(lang);
+                    Dravio.UI.Theme.DisplaySettings.TextScale = scale;
+                    _root.RebuildAll();
+                    foreach (string link in links)
+                    {
+                        _root.CloseAllScreens(); _root.ClosePanel();
+                        while (_root.CurrentDialog != null) _root.CloseDialog();
+                        _root.HideSystem();
+                        _root.Open(link);
+                        yield return null; yield return null;
+                        Canvas.ForceUpdateCanvases();
+                        var issues = Dravio.UI.Dev.TextOverflowProbe.Run(_root.ContentRoot);
+                        foreach (var button in _root.ContentRoot.GetComponentsInChildren<UiButton>(false))
+                        {
+                            var rect = ((RectTransform)button.transform).rect;
+                            if (rect.width + 0.5f < 48f || rect.height + 0.5f < 48f)
+                                failures.Add(lang + " " + scale + " " + link + " " + button.name + ": touch area " + rect.size);
+                        }
+                        string prefix = lang + " " + (int)(scale * 100) + "% " + link;
+                        foreach (var issue in issues)
+                            failures.Add(prefix + " " + issue.UxId + ": " + issue.Problem);
+                        // Boot is last in each pass; wait for normal completion before rebuilding.
+                        if (link == "boot")
+                        {
+                            float deadline = Time.realtimeSinceStartup + 15f;
+                            while (_root.Booting && Time.realtimeSinceStartup < deadline) yield return null;
+                            Assert.IsFalse(_root.Booting, "Demo boot did not finish");
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                WorldCatalog.PreviewEnabled = originalWorld;
+                Dravio.UI.Theme.DisplaySettings.TextScale = originalScale;
+                Loc.SetLang(originalLanguage);
+                _root.RebuildAll();
+            }
+            foreach (var group in failures.Distinct()) TestContext.WriteLine(group);
+            Assert.IsEmpty(failures, "LQA layout/touch findings: " + failures.Count + "; see test output");
+        }
+
         bool Exists(string id) => UxId.Find(_root.transform, id) != null && UxId.Find(_root.transform, id).gameObject.activeInHierarchy;
 
         [UnityTest]
@@ -115,7 +182,8 @@ namespace Dravio.Tests
                 if (!renderer.sharedMaterial.HasProperty("_MainTex")) continue;
                 var block = new MaterialPropertyBlock();
                 renderer.GetPropertyBlock(block);
-                Assert.AreSame(name == "Sand" ? sand : grass, block.GetTexture("_MainTex"), name);
+                Assert.AreSame(name == "Sand" ? sand : name == "Lawn" ?
+                    Dravio.UI.World.WorldKit.MeadowTexture() : grass, block.GetTexture("_MainTex"), name);
             }
             var ground = world.transform.Find("Ground").GetComponent<BoxCollider>();
             Assert.IsNotNull(ground);
@@ -124,7 +192,36 @@ namespace Dravio.Tests
             Assert.IsNull(world.transform.Find("Sand").GetComponent<Collider>());
             Assert.IsNull(world.transform.Find("Lawn").GetComponent<Collider>());
             var shore = Dravio.UI.World.WorldKit.ShoreGradient();
-            Assert.Greater(shore.GetPixel(64, 64).a, shore.GetPixel(0, 64).a);
+            Assert.Greater(shore.GetPixel(64, 64).a, 0.98f);
+            Assert.Less(shore.GetPixel(0, 64).a, 0.01f);
+            var disc = Dravio.UI.World.WorldKit.SoftDisc();
+            Assert.Greater(disc.GetPixel(32, 32).a, 0.98f);
+            Assert.Less(disc.GetPixel(0, 0).a, 0.01f);
+        }
+
+        [UnityTest]
+        public IEnumerator Meadow_and_tutorial_bush_are_visual_only()
+        {
+            var texture = Dravio.UI.World.WorldKit.MeadowTexture();
+            Assert.AreSame(texture, Dravio.UI.World.WorldKit.MeadowTexture());
+            Assert.AreEqual(256, texture.width);
+            Assert.Greater(texture.mipmapCount, 1);
+            Assert.IsTrue(texture.GetPixels32().All(c => c.a == 255));
+            Assert.Greater(texture.GetPixel(128, 128).grayscale, texture.GetPixel(0, 128).grayscale);
+            var world = _root.World;
+            world.SetBush((24, 24));
+            var bush = world.transform.Find("TutorialBush");
+            var mesh = bush.Find("Leaves").GetComponent<MeshFilter>().sharedMesh;
+            Assert.GreaterOrEqual(mesh.subMeshCount, 4);
+            Assert.Less(mesh.triangles.Length / 3, 600);
+            Assert.AreEqual(new Vector3(24.5f, 0, 24.5f), bush.localPosition);
+            Assert.IsTrue(bush.GetComponentsInChildren<Collider>().All(c => !c.enabled));
+            world.SetBush((24, 24));
+            Assert.AreSame(bush, world.transform.Find("TutorialBush"));
+            world.SetBush(null);
+            Assert.IsFalse(bush.gameObject.activeSelf);
+            yield return null;
+            Assert.IsTrue(bush == null);
         }
 
         [UnityTest]
@@ -1023,6 +1120,46 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Full_screen_suspends_island_without_losing_synced_models()
+        {
+            var world = _root.World;
+            var cam = world.Camera;
+            var focus = cam.Focus;
+            var distance = cam.Distance;
+            var host = world.transform.Find("Buildings");
+            var hq = host.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().First(b => b.Id == "B_HQ");
+            var dragon = world.transform.Find("Dragons").GetComponentInChildren<Dravio.UI.World.WorldDragon>();
+            Assert.IsTrue(cam.Cam.enabled);
+            var vms = Dravio.Domain.Presenters.BuildingPresenter.Scene(_ctx.State, _ctx.Now, Loc.Current, _ctx.Rules.Buildings);
+            var vm = vms.First(v => v.BuildingId == hq.Id);
+            _root.Open("quest");
+            yield return null;
+            Assert.IsFalse(world.SceneVisible);
+            Assert.IsFalse(cam.Cam.enabled);
+            Assert.IsFalse(cam.enabled);
+            Assert.IsFalse(cam.InputEnabled);
+            Assert.IsFalse(host.gameObject.activeInHierarchy);
+            Assert.IsFalse(dragon.gameObject.activeInHierarchy);
+            Assert.IsFalse(world.Leader.gameObject.activeInHierarchy);
+            Assert.IsFalse(world.transform.Find("ShoreWaves").gameObject.activeInHierarchy);
+            Assert.IsTrue(world.DayNight.isActiveAndEnabled);
+            // A hidden island still binds the latest read model, but no stale celebration.
+            vm.LevelText = (int.Parse(vm.LevelText) + 1).ToString();
+            world.Sync(vms, null);
+            yield return null;
+            Assert.AreSame(hq, host.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>(true).First(b => b.Id == hq.Id));
+            Assert.IsEmpty(host.GetComponentsInChildren<Dravio.UI.World.Confetti>(true));
+            _root.CloseAllScreens();
+            yield return null;
+            Assert.IsTrue(world.SceneVisible);
+            Assert.IsTrue(cam.Cam.enabled && cam.enabled && cam.InputEnabled);
+            Assert.IsTrue(dragon.gameObject.activeInHierarchy);
+            Assert.IsTrue(world.Leader.gameObject.activeInHierarchy);
+            Assert.AreEqual(focus, cam.Focus);
+            Assert.AreEqual(distance, cam.Distance);
+        }
+
+        [UnityTest]
         public IEnumerator Island_labels_hide_under_hud_and_screens_hide_island()
         {
             yield return null;
@@ -1517,8 +1654,7 @@ namespace Dravio.Tests
             Assert.IsNull(_root.SystemShown);
         }
 
-
-        sealed class P1RejectingTransport : ILocalTutorialCommandTransport
+        sealed class P1RejectingTransport : ITutorialCommandTransport
         {
             public int Calls;
             public System.Threading.Tasks.Task<Dravio.Core.Network.LocalTransportFrame> Operate(Dravio.Core.Network.LocalOperation operation)
@@ -1555,49 +1691,6 @@ namespace Dravio.Tests
             }
             finally { Object.Destroy(host); }
             yield return null;
-        }
-
-        [UnityTest]
-        public IEnumerator System_error_buttons_are_measured_in_both_languages_at_accessibility_scales()
-        {
-            var oldLang = Loc.Current;
-            var oldScale = Dravio.UI.Theme.DisplaySettings.TextScale;
-            try
-            {
-                foreach (var lang in new[] { Lang.Vi, Lang.En })
-                foreach (float scale in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f })
-                {
-                    Loc.SetLang(lang);
-                    Dravio.UI.Theme.DisplaySettings.TextScale = scale;
-                    _root.RebuildAll();
-                    foreach (var kind in new[] { Dravio.Domain.Presenters.SystemKind.TakeoverRequired,
-                        Dravio.Domain.Presenters.SystemKind.OfflineFull })
-                    {
-                        _root.ShowSystem(kind);
-                        yield return null;
-                        var layer = _root.LayerRoot(UiRoot.Layer.System);
-                        Canvas.ForceUpdateCanvases();
-                        var issues = Dravio.UI.Dev.TextOverflowProbe.Run(layer);
-                        Assert.IsEmpty(issues, lang + " " + scale + " " + kind + ": " +
-                            string.Join("; ", issues.Select(i => i.ToString())));
-                        foreach (var button in layer.GetComponentsInChildren<UiButton>(false))
-                        {
-                            var rect = ((RectTransform)button.transform).rect;
-                            Assert.GreaterOrEqual(rect.width + 0.5f, 48f, button.name);
-                            Assert.GreaterOrEqual(rect.height + 0.5f, 48f, button.name);
-                        }
-                        _root.HideSystem();
-                        yield return null;
-                    }
-                }
-            }
-            finally
-            {
-                _root.HideSystem();
-                Dravio.UI.Theme.DisplaySettings.TextScale = oldScale;
-                Loc.SetLang(oldLang);
-                _root.RebuildAll();
-            }
         }
 
         [UnityTest]
@@ -1765,3 +1858,5 @@ namespace Dravio.Tests
         }
 }
 }
+
+#endif

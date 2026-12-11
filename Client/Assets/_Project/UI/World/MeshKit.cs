@@ -119,6 +119,8 @@ namespace Dravio.UI.World
                 case "door": return WorldKit.Pal("mat.door", "#6B4429");
                 case "window": return WorldKit.Pal("mat.window", "#9ED4E8");
                 case "stone": return WorldKit.Pal("mat.stone", "#9AA3A8");
+                case "paving": return Color.Lerp(WorldKit.Pal("mat.stone", "#9AA3A8"),
+                    WorldKit.Pal("mat.trim", "#F4EBD3"), 0.55f);
                 case "wood": return WorldKit.Pal("mat.wood", "#9C6B3F");
                 case "straw": return WorldKit.Pal("mat.straw", "#E3C26B");
                 case "crop": return WorldKit.Pal("mat.crop", "#6DB54A");

@@ -3,7 +3,9 @@ using Dravio.Core;
 using Dravio.Core.Network;
 using Dravio.Domain.Fixtures;
 using Dravio.Domain.State;
+#if UNITY_EDITOR
 using Dravio.UI.Dev;
+#endif
 using Dravio.UI.Media;
 using Dravio.UI.Navigation;
 using UnityEngine;
@@ -35,10 +37,12 @@ namespace Dravio.App
 
         internal static void Build()
         {
+            ApplyLandscape();
+            WorldCatalog.PreviewEnabled = false;
+            Dravio.UI.Theme.Skin.ShowSlotNames = false;
 #if UNITY_ANDROID && !UNITY_EDITOR
             BuildAndroid();
-#else
-#if UNITY_EDITOR
+#elif UNITY_EDITOR
             // A missing/broken local bridge is never permission to load the
             // fake wallet. The existing fake UI is a separately chosen demo.
             var mode = System.Environment.GetEnvironmentVariable("DRAVIO_EDITOR_MODE");
@@ -49,15 +53,6 @@ namespace Dravio.App
                 BuildLocal(launch);
                 return; // no exception path or missing file can reach FakeIsland
             }
-#endif
-
-            // Màn ngang (D21): chỉ cho xoay giữa hai hướng ngang.
-            Screen.autorotateToPortrait = false;
-            Screen.autorotateToPortraitUpsideDown = false;
-            Screen.autorotateToLandscapeLeft = true;
-            Screen.autorotateToLandscapeRight = true;
-            Screen.orientation = ScreenOrientation.AutoRotation;
-
             if (Camera.main == null)
             {
                 var cam = new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
@@ -78,7 +73,8 @@ namespace Dravio.App
             long serverNow = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds(); // giả: chưa có session.bootstrap
             var clock = new ServerSyncedClock(() => Time.realtimeSinceStartupAsDouble, serverNow);
             // Dev: nút "Đảo mới" trên thanh dev bật cờ này để lần mở sau chạy hướng dẫn S08 trên đảo trống.
-            Dravio.Domain.State.WorldCatalog.PreviewEnabled = Debug.isDebugBuild; // Quần đảo xem trước (P2) chỉ ở bản dev
+            // World preview is never enabled automatically, even in the explicit Editor demo.
+            Dravio.Domain.State.WorldCatalog.PreviewEnabled = false;
             bool fresh = Debug.isDebugBuild && PlayerPrefs.GetInt(DevOverlay.FreshIslandKey, 0) == 1;
             var state = fresh ? FakeIsland.CreateNew(serverNow) : FakeIsland.Create(serverNow);
             var rules = P1Rules.Default;
@@ -109,7 +105,19 @@ namespace Dravio.App
                 else if (string.IsNullOrEmpty(ctx.State.Account.LeaderName)) root.Open("leader_create");
                 else root.CheckWelcomeBack();
             });
+#else
+            // All other player builds are unsupported; never start the demo.
+            Debug.LogWarning("[Dravio] No approved player transport for this platform.");
 #endif
+        }
+
+        static void ApplyLandscape()
+        {
+            Screen.autorotateToPortrait = false;
+            Screen.autorotateToPortraitUpsideDown = false;
+            Screen.autorotateToLandscapeLeft = true;
+            Screen.autorotateToLandscapeRight = true;
+            Screen.orientation = ScreenOrientation.AutoRotation;
         }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -130,7 +138,8 @@ namespace Dravio.App
                 ctx.Bus = services.AddComponent<CommandBus>();
                 ctx.Bus.Init(ctx, transport);
                 view.Init(ctx);
-                ctx.Bus.LocalAction(LocalOperation.Connect);
+                ctx.Startup = new AuthoritativeStartup(ctx);
+                ctx.Startup.Begin();
             }
             catch (System.Exception)
             {
@@ -171,7 +180,8 @@ namespace Dravio.App
                 return;
             }
             view.Init(ctx);
-            ctx.Bus.LocalAction(LocalOperation.Connect);
+            ctx.Startup = new AuthoritativeStartup(ctx);
+                ctx.Startup.Begin();
         }
 #endif
     }
@@ -194,7 +204,7 @@ namespace Dravio.App
             if (_alive) return;
             Debug.LogWarning("[Dravio] Script vừa biên dịch lại khi đang Play; kiểm tra lại chế độ Editor trước khi dựng UI.");
             // Tắt trước khi Destroy để các Update khác trong frame này không chạy trên trạng thái đã mất.
-            foreach (var root in Object.FindObjectsByType<UiRoot>(FindObjectsSortMode.None))
+            foreach (var root in Object.FindObjectsByType<UiRoot>())
             {
                 root.gameObject.SetActive(false);
                 Object.Destroy(root.gameObject);

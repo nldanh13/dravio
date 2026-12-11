@@ -16,6 +16,36 @@ namespace Dravio.UI.World
     public sealed class IslandWorld : MonoBehaviour
     {
         public IslandCamera Camera { get; private set; }
+        public bool SceneVisible { get; private set; } = true;
+        GameObject _waves;
+
+        /// <summary>Suspend only presentation while a full-screen view covers the island.
+        /// State synchronization and the day/night clock stay alive.</summary>
+        public void SetSceneVisible(bool visible)
+        {
+            if (SceneVisible == visible) return;
+            SceneVisible = visible;
+            if (!visible)
+            {
+                // Never replay celebrations from before a full-screen visit.
+                foreach (Transform child in _buildingRoot)
+                {
+                    if (child.GetComponent<Confetti>() == null) continue;
+                    child.gameObject.SetActive(false);
+                    Destroy(child.gameObject);
+                }
+            }
+            _buildingRoot.gameObject.SetActive(visible);
+            _dragonRoot.gameObject.SetActive(visible);
+            if (Leader != null) Leader.gameObject.SetActive(visible);
+            if (_waves != null) _waves.SetActive(visible);
+            if (Camera != null)
+            {
+                Camera.InputEnabled = visible;
+                Camera.enabled = visible;
+                if (Camera.Cam != null) Camera.Cam.enabled = visible;
+            }
+        }
 
         /// <summary>Mẫu thủ lĩnh ("m"/"f") để chọn model thật <c>model.hum.leader.*</c> khi skin có.</summary>
         public string LeaderModel = "m";
@@ -74,14 +104,14 @@ namespace Dravio.UI.World
             int open = BuildingCatalog.UnlockedGrid;
             var lawn = WorldKit.Box("Lawn", transform, new Vector3(half, -0.015f, half), new Vector3(open, 0.07f, open), WorldKit.Pal("lawn", "#729B55"));
             Destroy(lawn.GetComponent<Collider>());
-            WorldKit.ApplyTerrainSurface(lawn.GetComponent<Renderer>(), false);
+            WorldKit.ApplyTerrainSurface(lawn.GetComponent<Renderer>(), false, meadow: true);
             var grid = WorldKit.Flat("Grid", transform, new Vector3(half, 0.025f, half), open,
                 new Color(1, 1, 1, 0.10f), WorldKit.GridTexture(), tiles: open);
             _gridRenderer = grid.GetComponent<Renderer>();
             _gridMaterial = _gridRenderer.sharedMaterial;
 
             // Sóng vỗ bờ quanh đảo (MASTER §5: chỉ ngày đêm và sóng).
-            ShoreWaves.Create(transform, new Vector3(half, -0.12f, half), size + 4);
+            _waves = ShoreWaves.Create(transform, new Vector3(half, -0.12f, half), size + 4).gameObject;
 
             // Cây, bụi, đá, hoa ở phần đảo chưa mở (một lưới, hạt giống cố định).
             MeshKit.Spawn("Nature", transform, "nature:" + size + ":" + open,
@@ -144,11 +174,17 @@ namespace Dravio.UI.World
         void OnDestroy()
         {
             HideGhost();
+            HideBush();
             if (_gridMaterial != null) Destroy(_gridMaterial);
             if (Camera != null)
             {
                 if (_ownsCamera) Destroy(Camera.gameObject);
-                else Destroy(Camera);
+                else
+                {
+                    // A borrowed Main Camera must not remain disabled after teardown.
+                    if (Camera.Cam != null) Camera.Cam.enabled = true;
+                    Destroy(Camera);
+                }
             }
             if (_ownLight != null) Destroy(_ownLight.gameObject);
         }
@@ -204,7 +240,11 @@ namespace Dravio.UI.World
             }
             else
             {
-                if (Leader == null) Leader = WorldLeader.Create(transform, this, LeaderModel);
+                if (Leader == null)
+                {
+                    Leader = WorldLeader.Create(transform, this, LeaderModel);
+                    Leader.gameObject.SetActive(SceneVisible);
+                }
                 Leader.Home = hq.Front(0.6f) + new Vector3(0.8f, 0, 0);
             }
         }
@@ -410,7 +450,7 @@ namespace Dravio.UI.World
 
         void UpdateGrid()
         {
-            if (_gridMaterial == null || _gridRenderer == null || Camera == null) return;
+            if (!SceneVisible || _gridMaterial == null || _gridRenderer == null || Camera == null) return;
             // Normal exploration stays scenic; placement always retains the
             // full buildable grid, even if the player zooms out.
             float alpha = _gridEmphasis ? 0.55f : 0.22f *
@@ -431,25 +471,50 @@ namespace Dravio.UI.World
         }
 
         GameObject _bush;
+        Material _bushGlow;
+
+        void HideBush()
+        {
+            if (_bush != null)
+            {
+                _bush.SetActive(false);
+                Destroy(_bush);
+            }
+            if (_bushGlow != null) Destroy(_bushGlow);
+            _bush = null;
+            _bushGlow = null;
+        }
 
         /// <summary>Bụi cây phát sáng có trứng ở bước "Tìm trứng" (giữ chỗ, chưa có art); null = ẩn.</summary>
         public void SetBush((int X, int Y)? cell)
         {
             if (cell == null)
             {
-                if (_bush != null) Destroy(_bush);
-                _bush = null;
+                HideBush();
                 return;
             }
             var pos = new Vector3(cell.Value.X + 0.5f, 0, cell.Value.Y + 0.5f);
             if (_bush != null && _bush.transform.localPosition == pos) return;
-            if (_bush != null) Destroy(_bush);
+            HideBush();
             _bush = new GameObject("TutorialBush");
             _bush.transform.SetParent(transform, false);
             _bush.transform.localPosition = pos;
-            WorldKit.Flat("Glow", _bush.transform, new Vector3(0, 0.03f, 0), 3.2f, WorldKit.Pal("glow", "#F2C94C", 0.6f), WorldKit.SoftDisc());
-            WorldKit.Blob("Leaves", _bush.transform, new Vector3(0, 0.7f, 0), new Vector3(1.8f, 1.4f, 1.8f), WorldKit.Pal("leaves", "#4E8C3A"));
-            WorldKit.Blob("Egg", _bush.transform, new Vector3(0.5f, 0.5f, -0.6f), new Vector3(0.5f, 0.65f, 0.5f), WorldKit.Pal("egg", "#F4F1E8"));
+            var glow = WorldKit.Flat("Glow", _bush.transform, new Vector3(0, 0.03f, 0), 3.2f,
+                WorldKit.Pal("glow", "#F2C94C", 0.36f), WorldKit.SoftDisc());
+            _bushGlow = glow.GetComponent<Renderer>().sharedMaterial;
+            MeshKit.Spawn("Leaves", _bush.transform, "tutorial:egg-bush-v2", () =>
+            {
+                var m = new ProcMesh();
+                m.Ellipsoid("bush", new V3(0, 0.48f, 0.20f), new V3(0.78f, 0.52f, 0.66f), 7, 4);
+                m.Ellipsoid("leaf", new V3(-0.52f, 0.30f, 0.12f), new V3(0.45f, 0.34f, 0.47f), 6, 3, 20);
+                m.Ellipsoid("leaf2", new V3(0.48f, 0.36f, -0.12f), new V3(0.47f, 0.39f, 0.40f), 6, 3, 40);
+                m.Ellipsoid("leaf", new V3(0.12f, 0.66f, 0.23f), new V3(0.52f, 0.40f, 0.49f), 7, 3, 15);
+                // Place the egg on the camera-facing side, not hidden behind leaves.
+                m.Ellipsoid("egg", new V3(-0.44f, 0.31f, -0.65f), new V3(0.27f, 0.34f, 0.27f), 8, 4, 12);
+                m.Ellipsoid("straw", new V3(-0.44f, 0.06f, -0.65f), new V3(0.43f, 0.08f, 0.39f), 8, 2);
+                return m;
+            }, key => key == "egg" ? WorldKit.Pal("egg", "#F4F1E8") :
+                key == "straw" ? WorldKit.Pal("mat.straw", "#E3C26B") : MeshKit.Nature(key));
         }
 
         /// <summary>Đưa một công trình vào giữa khung ở mức vừa (khi mở panel từ ô thợ hoặc todo).</summary>
@@ -617,6 +682,7 @@ namespace Dravio.UI.World
 
         void Celebrate()
         {
+            if (!gameObject.activeInHierarchy) return;
             _pop = 0.6f;
             if (!DisplaySettings.ReducedMotion) Confetti.Burst(transform.parent, Center + Vector3.up * (_top * 0.8f), 28);
             Finished?.Invoke(this);
@@ -638,6 +704,14 @@ namespace Dravio.UI.World
             float y = 0.05f * cycle;
             _builder.localPosition = new Vector3(_builder.localPosition.x, y, _builder.localPosition.z);
             _builder.localRotation = FaceCamera * Quaternion.Euler(12f * (1f - cycle), 0, 0);
+        }
+
+        void OnDisable()
+        {
+            // Don't leave a partly scaled upgrade pose in the suspended scene.
+            if (_pop > 0 && _model != null) _model.localScale = Vector3.one;
+            _pop = 0;
+            ResetBuilderPose();
         }
 
         void ResetBuilderPose()

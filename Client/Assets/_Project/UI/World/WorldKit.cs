@@ -156,7 +156,7 @@ namespace Dravio.UI.World
         public static Texture2D SoftDisc() => Make("disc", 64, (u, v) =>
         {
             float d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
-            return Mathf.Clamp01(1f - Mathf.SmoothStep(0.55f, 1f, d));
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, d));
         });
 
         /// <summary>Viền vuông bo (tấm chọn công trình, viền vàng UX08).</summary>
@@ -172,7 +172,7 @@ namespace Dravio.UI.World
         {
             float x = Mathf.Abs(u - 0.5f) * 2f, y = Mathf.Abs(v - 0.5f) * 2f;
             float edge = Mathf.Max(x, y);
-            return 1f - Mathf.SmoothStep(0.76f, 1f, edge);
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.76f, 1f, edge));
         });
 
         /// <summary>Cached low-frequency tonal variation, no per-tile objects.
@@ -204,14 +204,65 @@ namespace Dravio.UI.World
             return texture;
         }
 
+        /// <summary>A single cached meadow texture: broad color variation, subtle dry
+        /// patches and tiny painted grass clusters. All detail is visual, not a road
+        /// or a gameplay obstacle. The edge is shaded to meet the darker forest floor.</summary>
+        public static Texture2D MeadowTexture()
+        {
+            const string key = "meadow_surface";
+            if (Textures.TryGetValue(key, out var existing) && existing != null) return existing;
+            const int size = 256;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true)
+            {
+                name = "dravio_world_" + key, wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Trilinear, anisoLevel = 4,
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float u = x / (float)(size - 1), v = y / (float)(size - 1);
+                float edge = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
+                float inward = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.12f, edge));
+                float broad = Mathf.PerlinNoise(12.4f + u * 5f, 27.6f + v * 5f);
+                float detail = Mathf.PerlinNoise(73f + u * 35f, 19f + v * 35f);
+                float dry = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.59f, 0.78f, broad));
+                var green = new Color(0.82f + 0.15f * broad, 0.88f + 0.12f * broad, 0.80f + 0.16f * broad);
+                var earth = new Color(0.99f, 0.91f, 0.70f);
+                var color = Color.Lerp(green, earth, dry * 0.38f);
+                color *= Mathf.Lerp(0.78f, 1f, inward) * Mathf.Lerp(0.94f, 1f, detail);
+                color.a = 1f;
+                pixels[y * size + x] = color;
+            }
+            // Small deterministic painted clumps, never individual meshes.
+            var rng = new System.Random(20261211);
+            for (int i = 0; i < 220; i++)
+            {
+                int x = rng.Next(5, size - 5), y = rng.Next(5, size - 5);
+                if (Mathf.PerlinNoise(42f + x * 0.042f, 19f + y * 0.042f) < 0.45f) continue;
+                for (int blade = -1; blade <= 1; blade++)
+                for (int h = 0; h < 3; h++)
+                {
+                    int index = (y + h) * size + x + blade * (h + 1);
+                    Color c = pixels[index];
+                    c = Color.Lerp(c, h == 2 ? new Color(0.96f, 1f, 0.78f) : new Color(0.58f, 0.74f, 0.53f), 0.28f);
+                    pixels[index] = c;
+                }
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(true, false);
+            Textures[key] = texture;
+            return texture;
+        }
+
         // Per-renderer override: never change a cached material used by buildings.
-        public static void ApplyTerrainSurface(Renderer renderer, bool sand)
+        public static void ApplyTerrainSurface(Renderer renderer, bool sand, bool meadow = false)
         {
             if (renderer == null || renderer.sharedMaterial == null ||
                 !renderer.sharedMaterial.HasProperty("_MainTex")) return;
             var block = new MaterialPropertyBlock();
             renderer.GetPropertyBlock(block);
-            block.SetTexture("_MainTex", TerrainTexture(sand));
+            block.SetTexture("_MainTex", meadow && !sand ? MeadowTexture() : TerrainTexture(sand));
             renderer.SetPropertyBlock(block);
         }
 

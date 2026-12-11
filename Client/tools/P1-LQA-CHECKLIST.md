@@ -1,9 +1,9 @@
 # P1 — LQA và kiểm thử lỗi (Editor / Android)
 
 ## Phạm vi và nguồn
-- `p1-lqa-inventory.json`: phân loại toàn bộ 933 khóa đăng ký trong UiStrings (bao gồm cả khóa dùng chung ngoài P1, không bật tính năng mới); 78 khóa trùng gói, 855 khóa chỉ có ở client. Danh sách trùng gói **không** có nghĩa đã native LQA: pack vẫn `draft_native_lqa_required`, production_allowed=false.
+- `lqa-key-inventory.json`: phân loại toàn bộ 933 khóa đăng ký trong UiStrings (bao gồm cả khóa dùng chung ngoài P1, không bật tính năng mới); 78 khóa trùng gói, 855 khóa chỉ có ở client. Danh sách trùng gói **không** có nghĩa đã native LQA: pack vẫn `draft_native_lqa_required`, production_allowed=false.
 - 21 action P1 có endpoint nhưng thiếu DTO: ID, màn và endpoint trong inventory; phân biệt với điều hướng local và runtime chưa duyệt. Không mở thêm route.
-- `node Client/tools/check-p1-lqa.mjs` kiểm copy trùng gói, inventory và báo candidate literal chưa đăng ký; khóa ghép động / chuỗi hard-coded cần kiểm tay. Khi nguồn thay đổi, chỉ dùng `--write` sau khi rà soát; không chỉnh GameData.
+- `node Client/tools/check-localization-lqa.mjs` kiểm copy trùng gói, inventory; dùng --report để xem candidate literal chưa đăng ký; khóa ghép động / chuỗi hard-coded cần kiểm tay. Khi nguồn thay đổi, chỉ dùng `--write` sau khi rà soát; không chỉnh GameData.
 - Copy rút gọn chỉ ở khóa draft takeover/pending; không thay copy đã pin để ép vừa khung. Chưa có kết quả đo toàn bộ UI; thay đổi layout/IMGUI/CommandBus nằm ngoài phạm vi cho phép. LocalTutorialGameView hiện có chuỗi hard-coded VI/EN và panel action chẩn đoán, không phải toàn bộ HUD P1. P1ActionRouter.Reason hiện chỉ VI. Kiểm PlayMode không thay thế kiểm trên thiết bị.
 
 ## Checklist (chưa thực thi)
@@ -18,7 +18,7 @@
 ## Lệnh kiểm tra
 ```sh
 (cd Client/DotnetTests && dotnet test)
-node Client/tools/check-p1-lqa.mjs
+node Client/tools/check-localization-lqa.mjs
 node Client/tools/check-unity6-compat.mjs
 node Client/tools/check-skins.mjs
 node GameData/check-all.mjs
