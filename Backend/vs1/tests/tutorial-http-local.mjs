@@ -145,6 +145,8 @@ try{
  assert.ok(produced.result.entries[0].collected>=made.buffer_amount);
  // Leave an in-flight paid job for the logical restore check.
  assert.equal((await wire('building.create',build('BLD_008',-15,8))).status,'committed');
+ console.log(JSON.stringify({construction:{overlap:placement.map(r=>r.status),last_worker:lastWorker.map(r=>r.status),
+   build_crash_before_commit:'rolled back',completed_producers:2,collected:produced.result.entries[0],pending_restore_jobs:1}}));
  console.log(JSON.stringify({status:'PASS',tutorial_http:{steps,exact_retries:11,real_local_auth:true,precommit_validation_rollback:true,
   takeover_epoch:2,stale_session_denied:true,changed_payload_denied:true,final_food:totals.food,dragons:totals.dragons,farms:totals.farms,
   final_level:2,age:'baby',revision:state.revision},limits:'Loopback fixture only, privileged disposable psql; not production service or Unity/device evidence'}));
