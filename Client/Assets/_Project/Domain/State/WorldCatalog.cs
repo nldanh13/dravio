@@ -34,8 +34,13 @@ namespace Dravio.Domain.State
         public const int HqMin = 3;
         public const int Width = 32, Height = 24;
 
-        /// <summary>Bật ở bản dev (Debug.isDebugBuild); tắt thì nút Quần đảo ẩn.</summary>
+        // Explicit Editor preview only. The pure .NET domain tests may set
+        // the flag; a compiled Unity player cannot enable it.
+#if UNITY_EDITOR || !UNITY_5_3_OR_NEWER
         public static bool PreviewEnabled;
+#else
+        public static bool PreviewEnabled { get => false; set { } }
+#endif
 
         public readonly List<WorldPoi> Pois = new List<WorldPoi>();
         public readonly List<WorldRoute> Routes = new List<WorldRoute>();

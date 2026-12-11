@@ -79,7 +79,7 @@ namespace Dravio.App
             GUILayout.Label("Thứ tự kỹ năng: để trống (không đặt ưu tiên thủ công). Server kiểm HQ, tiến độ và điều kiện.");
             GUI.enabled = bus.CanStartBattle && _team.Any(id => id != null);
             if (GUILayout.Button("Đánh"))
-                bus.SendBattle(new BattleSelection { StageId = _stages[_stage],
+                _ctx.Startup?.Battle(new BattleSelection { StageId = _stages[_stage],
                     Team = Enumerable.Range(0, 5).Where(i => _team[i] != null)
                         .Select(i => new BattleSelection.Member { DragonId = _team[i], Position = i,
                             TargetPriority = _priorities[_priority[i]], SkillOrder = Array.Empty<string>() }).ToArray() });
@@ -88,7 +88,7 @@ namespace Dravio.App
 
         void OnGUI()
         {
-            GUILayout.BeginArea(new Rect(16, 16, Mathf.Max(100, Screen.width - 32), Mathf.Max(100, Screen.height - 32)), GUI.skin.box);
+            GUILayout.BeginArea(Dravio.UI.Kit.IntegrationSafeArea.Current(), GUI.skin.box);
             _scroll = GUILayout.BeginScrollView(_scroll);
             GUILayout.Label("Dravio — Android integration");
             if (_ctx == null || _ctx.Bus == null)
@@ -99,7 +99,17 @@ namespace Dravio.App
                 GUI.enabled = !_ctx.Bus.LocalBusy;
                 if (GUILayout.Button("Đồng bộ")) _ctx.Bus.LocalAction(LocalOperation.Refresh);
                 GUI.enabled = true;
-                Pve();
+                var screen = _ctx.Startup?.Screen ?? StartupScreen.Blocked;
+                GUILayout.Label(screen.ToString());
+                if (screen == StartupScreen.Tutorial)
+                {
+                    GUI.enabled = !_ctx.Bus.LocalBusy && _ctx.Bus.TutorialAvailable && _ctx.GameState.CanWrite;
+                    if (GUILayout.Button(_ctx.GameState.NextEndpoint ?? "Tutorial")) _ctx.Startup.NextTutorial();
+                    GUI.enabled = true;
+                    if (!_ctx.Bus.TutorialAvailable) GUILayout.Label("Tutorial transport not approved");
+                }
+                else if (screen == StartupScreen.Pve || _ctx.GameState.TakeoverRequired ||
+                    _ctx.GameState.CanRecoverTakeover || _ctx.Bus.BattlePending) Pve();
             }
             GUILayout.Label("Bản dựng không dùng fixture Editor hay dữ liệu giả.");
             GUILayout.EndScrollView();

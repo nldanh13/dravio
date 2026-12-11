@@ -1,0 +1,177 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Dravio.Core.Network;
+using Dravio.Domain.Fixtures;
+using Dravio.UI.Kit;
+using Dravio.UI.Navigation;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Dravio.Tests
+{
+    // Contract-shaped mock at the validated checkpoint boundary. Not an HTTP
+    // or backend test, and not registered by the production bootstrap.
+    public sealed class AuthoritativeStartupSmokeTests
+    {
+        sealed class Mock : ITutorialCommandTransport, IApprovedBattleCommandTransport
+        {
+            const string Uid = "00000000-0000-4000-8000-000000000041";
+            readonly string[] _endpoints = { "region.profile_confirm", "intro.complete_or_skip", "leader.create",
+                "tutorial.find_egg", "tutorial.place_egg", "tutorial.hatch_complete", "tutorial.dragon_seen",
+                "tutorial.build_farm", "building.collect", "tutorial.feed", "tutorial.complete" };
+            int _step;
+            bool _connected;
+            public bool Disposed, FailConnect;
+            public readonly List<string> Calls = new List<string>();
+            public TaskCompletionSource<LocalTransportFrame> BootstrapReply = new TaskCompletionSource<LocalTransportFrame>();
+            public BattlePhase Phase { get; private set; }
+            public string BattleId => BattlePending ? "mock-battle" : null;
+            public string Outcome { get; private set; }
+            public string ErrorCode => null;
+            public bool BattlePending { get; private set; }
+            public bool CanStartBattle => _connected && _step == 11 && !BattlePending;
+            public long RetryRemainingMs => 0;
+            LocalTransportFrame Frame(bool ready = true)
+            {
+                bool dragon = _step >= 6;
+                bool farm = _step >= 8;
+                return new LocalTransportFrame
+                {
+                    HasSnapshot = true, CanStart = ready && !BattlePending, Pending = BattlePending, Status = "mock checkpoint",
+                    Snapshot = new SliceSnapshot
+                    {
+                        Uid = Uid, Epoch = 1, ConfigVersion = 1, Revision = _step + 1, AsOfMilliseconds = 1800000000000L + _step,
+                        ServerReady = ready, HqLevel = 1,
+                        CompletedSteps = Enumerable.Range(1, _step).Select(i => "TUT_" + i.ToString("D3")).ToArray(),
+                        Wallet = new[] { "gold", "food", "wood", "stone", "crystal", "diamond" }
+                            .Select(id => new SliceSnapshot.WalletRow { Id = id, Amount = id == "food" ? 1000 : 0 }).ToArray(),
+                        Buildings = new[] { new SliceSnapshot.BuildingRow { Id = "server-hq", DefinitionId = "BLD_001", Level = 1 },
+                            new SliceSnapshot.BuildingRow { Id = "server-nest", DefinitionId = "BLD_003", Level = 1 },
+                            farm ? new SliceSnapshot.BuildingRow { Id = "server-farm", DefinitionId = "BLD_004", Level = 1, X = 6 } : null }
+                            .Where(b => b != null).ToArray(),
+                        ActiveDragons = dragon ? new[] { new SliceSnapshot.DragonRow { Id = "server-dragon", SpeciesId = "DRG_001",
+                            Age = "baby", Activity = "idle", Level = 2, HealthMilli = 100000,
+                            SatietyMilli = 100000, EnergyMilli = 100000, EquippedSkillIds = Array.Empty<string>() } } : Array.Empty<SliceSnapshot.DragonRow>(),
+                        OwnedCount = dragon ? 1 : 0, PreservedCount = 0,
+                        Eggs = _step >= 4 && _step < 6 ? new[] { new SliceSnapshot.EggRow { Id = "server-egg", SpeciesId = "DRG_001" } } : Array.Empty<SliceSnapshot.EggRow>(),
+                        Jobs = _step == 5 ? new[] { new SliceSnapshot.JobRow { Id = "server-job", Kind = "hatch", State = "started", TargetId = "server-egg",
+                            HasEndAt = true, EndAtMilliseconds = 1800000007000L } } : Array.Empty<SliceSnapshot.JobRow>(),
+                        Quests = Array.Empty<SliceSnapshot.QuestRow>(),
+                        TutorialState = new SliceSnapshot.TutorialRow { HasLeader = _step >= 3, LeaderName = _step >= 3 ? "Test leader" : null,
+                            LeaderTemplate = _step >= 3 ? "m" : null, StarterFarmId = farm ? "server-farm" : null,
+                            StarterDragonId = dragon ? "server-dragon" : null, StarterEggId = _step >= 4 ? "server-egg" : null,
+                            StarterHatchJobId = _step >= 5 ? "server-job" : null }
+                    }
+                };
+            }
+            public void CompleteBootstrap()
+            {
+                if (FailConnect) BootstrapReply.SetException(new InvalidOperationException("Mock offline"));
+                else { _connected = true; BootstrapReply.SetResult(Frame()); }
+            }
+            public Task<LocalTransportFrame> Operate(LocalOperation op)
+            {
+                if (op == LocalOperation.Connect) { Calls.Add("session.bootstrap"); return BootstrapReply.Task; }
+                if (op == LocalOperation.Refresh) { Calls.Add("session.delta"); return Task.FromResult(Frame()); }
+                throw new InvalidOperationException("Unexpected operation");
+            }
+            public Task<LocalTransportFrame> Submit(string endpoint)
+            {
+                Assert.IsTrue(_connected);
+                Assert.Less(_step, _endpoints.Length);
+                Assert.AreEqual(_endpoints[_step], endpoint);
+                Calls.Add(endpoint); _step++;
+                return Task.FromResult(Frame());
+            }
+            public Task<LocalTransportFrame> SubmitBattle(BattleSelection selection)
+            {
+                // Tutorial founder is baby. The screen can open, but no fight
+                // becomes eligible by faking growth.
+                selection.BuildPayload(Frame().Snapshot);
+                throw new InvalidOperationException("No eligible dragon in tutorial checkpoint");
+            }
+            public Task<LocalTransportFrame> RetryBattle() => throw new InvalidOperationException("No battle admitted");
+            public void Suspend() { _connected = false; }
+            public void Dispose() { Disposed = true; }
+        }
+
+        GameObject _host;
+        Mock _mock;
+        GameContext _ctx;
+        [SetUp]
+        public void Setup()
+        {
+            _host = new GameObject("AuthoritativeSmoke");
+            _mock = new Mock();
+            _ctx = new GameContext { GameState = new GameState(), Bus = _host.AddComponent<CommandBus>() };
+            _ctx.Bus.Init(_ctx, _mock);
+            _ctx.Startup = new AuthoritativeStartup(_ctx);
+        }
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            UnityEngine.Object.Destroy(_host);
+            yield return null;
+            Assert.IsTrue(_mock.Disposed);
+        }
+        IEnumerator Idle()
+        {
+            for (int i = 0; i < 120 && _ctx.Bus.LocalBusy; i++) yield return null;
+            Assert.IsFalse(_ctx.Bus.LocalBusy, "Mock operation did not finish");
+        }
+
+        [UnityTest]
+        public IEnumerator Boot_bootstrap_tutorial_11_steps_then_pve_without_demo()
+        {
+            Assert.AreEqual(StartupScreen.Boot, _ctx.Startup.Screen);
+            Assert.IsTrue(_ctx.Startup.Begin());
+            Assert.AreEqual(StartupScreen.Connecting, _ctx.Startup.Screen);
+            Assert.IsFalse(_ctx.Startup.NextTutorial());
+            Assert.IsFalse(_ctx.GameState.CanWrite);
+            CollectionAssert.AreEqual(new[] { "session.bootstrap" }, _mock.Calls);
+            _mock.CompleteBootstrap(); yield return Idle();
+            Assert.AreEqual(StartupScreen.Tutorial, _ctx.Startup.Screen);
+            for (int i = 0; i < 11; i++)
+            {
+                Assert.IsTrue(_ctx.Startup.NextTutorial(), "Tutorial step " + (i + 1));
+                yield return Idle();
+                Assert.AreEqual(i + 1, _ctx.GameState.StepCount);
+            }
+            Assert.AreEqual(StartupScreen.Pve, _ctx.Startup.Screen);
+            Assert.AreEqual(12, _mock.Calls.Count);
+            Assert.IsFalse(BattleSelection.Eligible(_ctx.GameState.Snapshot.ActiveDragons.Single()));
+            Assert.IsFalse(_ctx.Startup.NextTutorial());
+            Assert.IsFalse(_ctx.Bus.Send("battle.resolve", null, "battle"));
+            Assert.IsNull(_ctx.State);
+            Assert.IsNull(_ctx.Root);
+        }
+
+        [UnityTest]
+        public IEnumerator Failed_bootstrap_remains_blocked_and_cannot_start_tutorial_or_pve()
+        {
+            _mock.FailConnect = true;
+            Assert.IsTrue(_ctx.Startup.Begin());
+            _mock.CompleteBootstrap(); yield return Idle();
+            Assert.AreEqual(StartupScreen.Blocked, _ctx.Startup.Screen);
+            Assert.IsFalse(_ctx.Startup.NextTutorial());
+            Assert.IsFalse(_ctx.Startup.Battle(new BattleSelection { StageId = "PVE_001" }));
+            Assert.IsFalse(_ctx.GameState.CanWrite);
+            Assert.IsNull(_ctx.State);
+            CollectionAssert.AreEqual(new[] { "session.bootstrap" }, _mock.Calls);
+        }
+
+        [Test]
+        public void Safe_area_flips_y_and_keeps_asymmetric_cutouts()
+        {
+            var r = IntegrationSafeArea.ToGui(new Rect(80, 20, 1800, 1000), 2000, 1080, 16);
+            Assert.AreEqual(new Rect(96, 76, 1768, 968), r);
+            Assert.AreEqual(0, IntegrationSafeArea.ToGui(new Rect(0, 0, 20, 10), 20, 10, 16).height);
+        }
+    }
+}
+#endif

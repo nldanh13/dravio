@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -183,24 +184,31 @@ namespace Dravio.UI.Dev
         IEnumerator ProbeBothLanguages()
         {
             var original = Loc.Current;
+            float originalScale = DisplaySettings.TextScale;
             var report = new StringBuilder();
             int total = 0;
-            foreach (var lang in new[] { Lang.Vi, Lang.En })
+            try
             {
-                Loc.SetLang(lang);
-                yield return null;
-                yield return null;
-                List<TextOverflowProbe.Issue> issues = TextOverflowProbe.Run(_ctx.Root.ContentRoot);
-                total += issues.Count;
-                foreach (var i in issues) report.Append(lang).Append(' ').Append(i).Append('\n');
+                foreach (var lang in new[] { Lang.Vi, Lang.En })
+                foreach (float scale in new[] { 1f, 1.25f, 1.5f, 2f })
+                {
+                    Loc.SetLang(lang);
+                    DisplaySettings.TextScale = scale;
+                    _ctx.Root.RebuildAll();
+                    yield return null;
+                    yield return null;
+                    List<TextOverflowProbe.Issue> issues = TextOverflowProbe.Run(_ctx.Root.ContentRoot);
+                    total += issues.Count;
+                    foreach (var i in issues) report.Append(lang).Append(' ').Append(scale * 100).Append("% ").Append(i).Append('\n');
+                }
             }
-            Loc.SetLang(original);
-            yield return null;
-            if (total == 0)
+            finally
             {
-                Debug.Log("[UI] " + Loc.Get("ui.dev.overflow_ok"));
-                _ctx.Root.Toast(Loc.Get("ui.dev.overflow_ok"), ToastKind.Success);
+                DisplaySettings.TextScale = originalScale;
+                Loc.SetLang(original);
+                _ctx.Root.RebuildAll();
             }
+            if (total == 0) _ctx.Root.Toast(Loc.Get("ui.dev.overflow_ok"), ToastKind.Success);
             else
             {
                 Debug.LogWarning("[UI] Tràn chữ (" + total + "):\n" + report);
@@ -209,3 +217,5 @@ namespace Dravio.UI.Dev
         }
     }
 }
+
+#endif

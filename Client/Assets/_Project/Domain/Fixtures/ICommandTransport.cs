@@ -22,5 +22,6 @@ namespace Dravio.Domain.Fixtures
 
     // Capability of the existing disposable Editor route only, not a grant
     // of general P1 mutations to a future Android service.
-    public interface ILocalTutorialCommandTransport : IAuthoritativeCommandTransport { }
+    public interface ITutorialCommandTransport : IAuthoritativeCommandTransport { }
+    public interface ILocalTutorialCommandTransport : ITutorialCommandTransport { }
 }

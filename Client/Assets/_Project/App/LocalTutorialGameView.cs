@@ -29,10 +29,11 @@ namespace Dravio.App
             if (_ctx == null) return;
             var state = _ctx.GameState;
             var bus = _ctx.Bus;
-            GUILayout.BeginArea(new Rect(16, 16, Mathf.Max(100, Screen.width - 32), Mathf.Max(100, Screen.height - 32)), GUI.skin.box);
+            GUILayout.BeginArea(Dravio.UI.Kit.IntegrationSafeArea.Current(), GUI.skin.box);
             _scroll = GUILayout.BeginScrollView(_scroll);
             GUILayout.Label("DRAVIO — LOCAL TUTORIAL (Editor / disposable)");
             GUILayout.Label(_blocked ?? state.Status);
+            GUILayout.Label(_ctx.Startup?.Screen.ToString() ?? "Blocked");
             var s = state.Snapshot;
             if (s != null)
             {
@@ -67,7 +68,7 @@ namespace Dravio.App
                 if (state.Pending && GUILayout.Button("Retry đúng request_id")) bus.LocalAction(LocalOperation.RetryPending);
                 GUI.enabled = !bus.LocalBusy && state.CanWrite && state.NextEndpoint != null;
                 if (state.StepCount < Steps.Length && GUILayout.Button("TUT_" + (state.StepCount + 1).ToString("D3") + " · " + Steps[state.StepCount]))
-                    bus.Send(state.NextEndpoint, null, "tutorial");
+                    _ctx.Startup?.NextTutorial();
                 if (state.NextEndpoint == "tutorial.feed" && GUILayout.Button("Thử mất receipt feed đã commit"))
                     bus.LocalAction(LocalOperation.LoseFeedReceipt);
                 GUI.enabled = true;

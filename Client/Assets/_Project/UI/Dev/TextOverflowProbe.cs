@@ -23,6 +23,7 @@ namespace Dravio.UI.Dev
         {
             Canvas.ForceUpdateCanvases();
             var issues = new List<Issue>();
+            var checkedText = new HashSet<Text>();
             foreach (var b in root.GetComponentsInChildren<UiButton>(false))
             {
                 string id = b.GetComponent<UxId>() != null ? b.GetComponent<UxId>().Value : b.name;
@@ -32,6 +33,14 @@ namespace Dravio.UI.Dev
                     issues.Add(new Issue { UxId = id, Text = b.Label != null ? b.Label.text : "", Problem = $"vùng chạm {hit:0} dp < 48 dp" });
                 Check(b.Label, id, issues);
                 Check(b.Caption, id + ".caption", issues);
+                if (b.Label != null) checkedText.Add(b.Label);
+                if (b.Caption != null) checkedText.Add(b.Caption);
+            }
+            foreach (var t in root.GetComponentsInChildren<Text>(false))
+            {
+                if (checkedText.Contains(t)) continue;
+                var ux = t.GetComponentInParent<UxId>();
+                Check(t, ux != null ? ux.Value + "/" + t.name : t.name, issues);
             }
             return issues;
         }
@@ -46,7 +55,6 @@ namespace Dravio.UI.Dev
                 if (w > r.width + 1f)
                     issues.Add(new Issue { UxId = id, Text = t.text, Problem = $"rộng {w:0} dp > ô {r.width:0} dp" });
             }
-            else
             {
                 float h = t.preferredHeight;
                 if (h > r.height + 1f)
