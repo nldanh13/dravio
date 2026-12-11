@@ -173,6 +173,7 @@ namespace Dravio.UI.World
                     wb = WorldBuilding.Create(_buildingRoot, vm, WorldKit.Pal("wall." + key, look.Item1),
                         Tokens.Pal("building." + key, look.Item2));
                     _buildings[vm.BuildingId] = wb;
+                    wb.Finished += b => { if (Leader != null) Leader.Cheer(b.Center); };
                 }
                 wb.Bind(vm, vm.BuildingId == selectedId);
             }
@@ -207,16 +208,16 @@ namespace Dravio.UI.World
         /// Điểm thú vị cho thủ lĩnh dạo (AN06 §2.1): trước Nhà chính, trước công trình đang xây, cạnh rồng đang rảnh.
         /// Mỗi điểm gồm chỗ đứng và chỗ nhìn.
         /// </summary>
-        public List<(Vector3 stand, Vector3 look)> PointsOfInterest()
+        public List<(Vector3 stand, Vector3 look, WorldDragon dragon)> PointsOfInterest()
         {
-            var list = new List<(Vector3, Vector3)>();
+            var list = new List<(Vector3, Vector3, WorldDragon)>();
             foreach (var b in _buildings.Values)
             {
-                if (b.TypeId == BuildingCatalog.Hq) list.Add((b.Front(0.6f) + new Vector3(0.8f, 0, 0), b.Center));
-                else if (b.Busy) list.Add((b.Front(0.7f) + new Vector3(0.6f, 0, 0), b.Center));
+                if (b.TypeId == BuildingCatalog.Hq) list.Add((b.Front(0.6f) + new Vector3(0.8f, 0, 0), b.Center, null));
+                else if (b.Busy) list.Add((b.Front(0.7f) + new Vector3(0.6f, 0, 0), b.Center, null));
             }
             foreach (var d in _dragons.Values)
-                if (!d.Working) list.Add((d.Home + new Vector3(0.9f, 0, -0.9f), d.Home));
+                if (!d.Working) list.Add((d.PetSpot(), d.transform.localPosition, d));
             return list;
         }
 
@@ -542,15 +543,35 @@ namespace Dravio.UI.World
             int level = int.TryParse(vm.LevelText, out var l) ? l : 1;
             bool repaint = selected != _selected;
             _selected = selected;
+            bool levelUp = _level > 0 && level > _level;
             if (level != _level || _model == null) Rebuild(level);
+            if (levelUp) Celebrate();
             else if (repaint && _procModel != null) MeshKit.Paint(_procModel, Tint);
             _scaffold.SetActive(vm.Busy);
             Busy = vm.Busy;
             _select.SetActive(selected);
         }
 
+        /// <summary>Công trình vừa lên cấp (AN06 §3: build_finish): nảy mô hình, pháo giấy, thủ lĩnh gần đó reo mừng.</summary>
+        public event System.Action<WorldBuilding> Finished;
+        float _pop;
+
+        void Celebrate()
+        {
+            _pop = 0.6f;
+            if (!DisplaySettings.ReducedMotion) Confetti.Burst(transform.parent, Center + Vector3.up * (_top * 0.8f), 28);
+            Finished?.Invoke(this);
+        }
+
         void Update()
         {
+            if (_pop > 0 && _model != null)
+            {
+                _pop -= Time.deltaTime;
+                float k = DisplaySettings.ReducedMotion ? 0 : Mathf.Sin(Mathf.Clamp01(1f - _pop / 0.6f) * Mathf.PI) * 0.12f;
+                _model.localScale = new Vector3(1f - k * 0.4f, 1f + k, 1f - k * 0.4f);
+                if (_pop <= 0) _model.localScale = Vector3.one;
+            }
             if (!_scaffold.activeSelf || _builderModel != null) return;
             // Thợ xây nhún theo nhịp búa; giảm chuyển động thì đứng yên.
             float y = DisplaySettings.ReducedMotion ? 0 : Mathf.Abs(Mathf.Sin(Time.time * 5f + _phase)) * 0.08f;
@@ -584,7 +605,7 @@ namespace Dravio.UI.World
 
         static readonly Dictionary<string, DragonModel> Shapes = new Dictionary<string, DragonModel>();
 
-        float _middleY, _headY, _sleep;
+        float _middleY, _headY, _headZ, _sleep, _hold, _happy;
         bool _sleepClip;
         /// <summary>Mức ngủ 0 … 1 (ban đêm, rồng rảnh).</summary>
         public float Sleep => _sleep;
@@ -624,6 +645,7 @@ namespace Dravio.UI.World
                 wd._view = ModelView.Spawn(skin, wd._model, "Body", ModelFit.Length, SkinCatalog.Get(skin.Slot).SizeM);
                 wd._headY = wd._view.Height;
                 wd._middleY = wd._view.Height * 0.5f;
+                wd._headZ = SkinCatalog.Get(skin.Slot).SizeM * 0.45f;
             }
             else
             {
@@ -631,6 +653,7 @@ namespace Dravio.UI.World
                 if (!Shapes.TryGetValue(key, out var shape)) Shapes[key] = shape = DragonShapes.Build(fam, age);
                 wd._headY = shape.HeadTop.Y;
                 wd._middleY = shape.Middle.Y;
+                wd._headZ = shape.HeadTop.Z;
                 rs.Add(MeshKit.Spawn("Body", wd._model, key + ":body", () => shape.Body, wd.Tint));
                 wd._tail = wd.Part("Tail", key + ":tail", shape.Tail, shape.TailPivot, rs);
                 if (shape.WingL != null)
@@ -688,8 +711,44 @@ namespace Dravio.UI.World
         /// Rồng nghỉ đi dạo chậm quanh chỗ nghỉ: đứng 2–5 giây, đi tới một điểm ngẫu nhiên trong <see cref="WanderRadius"/>,
         /// rồi quay mặt lại phía camera. Đang làm việc hoặc bật giảm chuyển động thì đứng yên tại chỗ.
         /// </summary>
+        /// <summary>Đỉnh đầu (m, theo tuổi) để thủ lĩnh chọn kiểu vuốt ve thấp/vừa/cao (AN06 §4.1).</summary>
+        public float HeadHeight => _headY * _scale;
+
+        /// <summary>Đứng chờ tại chỗ <paramref name="seconds"/> giây (thủ lĩnh đang đi tới).</summary>
+        public void Hold(float seconds)
+        {
+            if (_working) return;
+            _hold = Mathf.Max(_hold, seconds);
+            _moving = false;
+        }
+
+        /// <summary>Chỗ thủ lĩnh đứng để vuốt đầu rồng: trước đầu 0,6 m × tuổi, theo hướng rồng đang quay.</summary>
+        public Vector3 PetSpot()
+        {
+            var fwd = transform.localRotation * Vector3.forward;
+            return transform.localPosition + fwd * ((_headZ + 0.6f) * _scale);
+        }
+
+        /// <summary>Được thủ lĩnh vuốt ve: quay về phía thủ lĩnh và vui (nhún hai lần, model thật phát happy).</summary>
+        public void Petted(Vector3 leaderPos, float seconds)
+        {
+            if (_working) return;
+            var to = leaderPos - transform.localPosition;
+            to.y = 0;
+            if (to.sqrMagnitude > 0.01f) transform.localRotation = Quaternion.LookRotation(to);
+            _happy = seconds;
+            _hold = Mathf.Max(_hold, seconds + 1f);
+            if (_view != null && !_view.Play("happy")) _view.Play("idle");
+        }
+
         void Wander()
         {
+            if (_hold > 0 && !_working)
+            {
+                _hold -= Time.deltaTime;
+                if (_hold <= 0) { _wait = 1.5f; transform.localRotation = FaceCamera(0); }
+                return;
+            }
             // Ban đêm rồng nghỉ tại chỗ (D06.47: ngày đêm giới hạn hành vi).
             if (_working || DisplaySettings.ReducedMotion || Dravio.UI.Kit.NightBorder.Level > 0.6f)
             {
@@ -759,6 +818,15 @@ namespace Dravio.UI.World
             }
             else if (_model.localScale.y != _scale) _model.localScale = Vector3.one * _scale;
             if (_sleep > 0.001f) return;
+            if (_happy > 0)
+            {
+                _happy -= Time.deltaTime;
+                float hop = DisplaySettings.ReducedMotion ? 0 : Mathf.Abs(Mathf.Sin(_happy * Mathf.PI * 2f)) * 0.14f * _scale;
+                _model.localPosition = new Vector3(0, hop, 0);
+                if (_tail != null) _tail.localRotation = Quaternion.Euler(0, Mathf.Sin(Time.time * 8f) * 25f, 0);
+                if (_happy <= 0 && _view != null) _view.Play("idle");
+                return;
+            }
             if (DisplaySettings.ReducedMotion)
             {
                 _model.localPosition = Vector3.zero;
