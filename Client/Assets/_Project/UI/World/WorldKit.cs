@@ -118,6 +118,55 @@ namespace Dravio.UI.World
             return e < 0.09f ? 1f : e < 0.13f ? 0.35f : 0f;
         });
 
+        /// <summary>Shallow water follows the square island coast rather than a circular disc.
+        /// Transparent outside, with a soft gradient; does not alter the shoreline geometry.</summary>
+        public static Texture2D ShoreGradient() => Make("shore_gradient", 128, (u, v) =>
+        {
+            float x = Mathf.Abs(u - 0.5f) * 2f, y = Mathf.Abs(v - 0.5f) * 2f;
+            float edge = Mathf.Max(x, y);
+            return 1f - Mathf.SmoothStep(0.76f, 1f, edge);
+        });
+
+        /// <summary>Cached low-frequency tonal variation, no per-tile objects.
+        /// Uses a neutral texture so approved skin colors remain the base tint.</summary>
+        public static Texture2D TerrainTexture(bool sand)
+        {
+            string key = sand ? "sand_surface" : "grass_surface";
+            if (Textures.TryGetValue(key, out var existing) && existing != null) return existing;
+            const int size = 128;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true)
+            {
+                name = "dravio_world_" + key, wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Trilinear, anisoLevel = 4,
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float u = x / (float)(size - 1), v = y / (float)(size - 1);
+                float broad = Mathf.PerlinNoise(13.2f + u * 7f, 31.7f + v * 7f);
+                float detail = Mathf.PerlinNoise(51.4f + u * 43f, 9.1f + v * 43f);
+                float variation = 0.75f * broad + 0.25f * detail;
+                byte tone = (byte)Mathf.RoundToInt(Mathf.Lerp(sand ? 225f : 205f, 255f, variation));
+                pixels[y * size + x] = new Color32(tone, tone, tone, 255);
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(true, false);
+            Textures[key] = texture;
+            return texture;
+        }
+
+        // Per-renderer override: never change a cached material used by buildings.
+        public static void ApplyTerrainSurface(Renderer renderer, bool sand)
+        {
+            if (renderer == null || renderer.sharedMaterial == null ||
+                !renderer.sharedMaterial.HasProperty("_MainTex")) return;
+            var block = new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(block);
+            block.SetTexture("_MainTex", TerrainTexture(sand));
+            renderer.SetPropertyBlock(block);
+        }
+
         /// <summary>Một ô lưới (lặp theo số ô): đường mảnh ở mép.</summary>
         public static Texture2D GridTexture()
         {

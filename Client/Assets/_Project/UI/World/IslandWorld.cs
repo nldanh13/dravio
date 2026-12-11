@@ -60,18 +60,21 @@ namespace Dravio.UI.World
             var sea = WorldKit.Box("Sea", transform, new Vector3(half, -0.6f, half), new Vector3(900, 0.2f, 900), WorldKit.Pal("sea", "#2E7FB8"));
             Destroy(sea.GetComponent<Collider>());
             var shallow = WorldKit.Flat("Shallow", transform, new Vector3(half, -0.48f, half), size + 18, WorldKit.Pal("shallow", "#5FB3D9", 0.55f),
-                WorldKit.SoftDisc());
+                WorldKit.ShoreGradient());
             shallow.name = "Shallow";
 
             // Bờ cát và thân đảo (mặt trên ở y = 0 để tia chạm đất khớp).
-            var sand = WorldKit.Box("Sand", transform, new Vector3(half, -0.45f, half), new Vector3(size + 4, 0.7f, size + 4), WorldKit.Pal("sand", "#E8D9A8"));
+            var sand = WorldKit.Box("Sand", transform, new Vector3(half, -0.45f, half), new Vector3(size + 4, 0.7f, size + 4), WorldKit.Pal("sand", "#D6C398"));
             Destroy(sand.GetComponent<Collider>());
-            WorldKit.Box("Ground", transform, new Vector3(half, -0.25f, half), new Vector3(size, 0.5f, size), WorldKit.Pal("ground", "#5E9E4A"));
+            WorldKit.ApplyTerrainSurface(sand.GetComponent<Renderer>(), true);
+            var ground = WorldKit.Box("Ground", transform, new Vector3(half, -0.25f, half), new Vector3(size, 0.5f, size), WorldKit.Pal("ground", "#527E48"));
+            WorldKit.ApplyTerrainSurface(ground.GetComponent<Renderer>(), false);
 
             // Vùng đã mở (Nhà chính 1–4: 32 × 32 ở giữa): cỏ sáng hơn + lưới ô.
             int open = BuildingCatalog.UnlockedGrid;
-            var lawn = WorldKit.Box("Lawn", transform, new Vector3(half, -0.015f, half), new Vector3(open, 0.07f, open), WorldKit.Pal("lawn", "#7CC25E"));
+            var lawn = WorldKit.Box("Lawn", transform, new Vector3(half, -0.015f, half), new Vector3(open, 0.07f, open), WorldKit.Pal("lawn", "#729B55"));
             Destroy(lawn.GetComponent<Collider>());
+            WorldKit.ApplyTerrainSurface(lawn.GetComponent<Renderer>(), false);
             WorldKit.Flat("Grid", transform, new Vector3(half, 0.025f, half), open, new Color(1, 1, 1, 0.22f), WorldKit.GridTexture(), tiles: open);
 
             // Sóng vỗ bờ quanh đảo (MASTER §5: chỉ ngày đêm và sóng).
