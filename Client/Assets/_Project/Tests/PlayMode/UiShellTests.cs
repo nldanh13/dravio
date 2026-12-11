@@ -545,6 +545,53 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Leader_gestures_and_builder_pose_reset_when_motion_is_disabled()
+        {
+            var world = _root.World;
+            var leader = world.Leader;
+            float? night = Dravio.UI.World.DayNightLight.Forced;
+            bool reduced = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.World.DayNightLight.Forced = 0f;
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                yield return null;
+                yield return null;
+                leader.Wave();
+                Assert.IsTrue(leader.Gesturing);
+                yield return new WaitForSeconds(0.2f);
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                yield return null;
+                Assert.IsFalse(leader.Gesturing);
+                Assert.IsFalse(leader.Petting);
+                Assert.IsFalse(leader.Moving);
+                Assert.AreEqual(leader.Home, leader.transform.localPosition);
+                Assert.AreEqual(Vector3.zero, leader.transform.Find("Body").localPosition);
+
+                var vm = Dravio.Domain.Presenters.BuildingPresenter.Scene(_ctx.State, _ctx.Now, Loc.Current, _ctx.Rules.Buildings)
+                    .First(v => v.TypeId == BuildingCatalog.Hq);
+                var building = world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().First(b => b.Id == vm.BuildingId);
+                vm.Busy = true;
+                building.Bind(vm, false);
+                yield return null;
+                var builder = building.transform.Find("Scaffold/Builder");
+                Assert.IsTrue(builder.gameObject.activeInHierarchy);
+                Assert.AreEqual(0f, builder.localPosition.y, 0.001f);
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                yield return null;
+                vm.Busy = false;
+                building.Bind(vm, false);
+                Assert.IsFalse(builder.gameObject.activeInHierarchy);
+                Assert.AreEqual(0f, builder.localPosition.y, 0.001f);
+            }
+            finally
+            {
+                Dravio.UI.World.DayNightLight.Forced = night;
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = reduced;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Dragon_motion_respects_work_sleep_and_reduced_motion()
         {
             var world = _root.World;
