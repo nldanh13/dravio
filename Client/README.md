@@ -79,7 +79,6 @@ Thành phần chỉ đọc view-model; không gọi mạng, không tự cộng t
 - **uGUI**, không UI Toolkit: D21-Detail chỉ định TextMeshPro, CLIENT_ARCHITECTURE nói SafeArea "từ Canvas gốc".
 - **Dựng node bằng code** thay prefab để review được bằng diff khi chưa có art; khi có prefab/atlas thì thay trong `UI/Kit/Ui.cs`, view-model và `UxId` giữ nguyên.
 - **Chữ tạm dùng font dựng sẵn của Unity** (legacy `Text`, đủ dấu tiếng Việt). D21.46 chốt TextMeshPro + font OFL atlas tĩnh; đổi ở một chỗ `Ui.Font`/`Ui.Text` khi font được duyệt.
-- Kiểu giao diện "Procedural 3D" (mặc định, Cài đặt → Hiển thị → Kiểu giao diện: Khối 3D/Phẳng): panel, thẻ nổi (`color.bg.raised`) và nút là khối dựng bằng code trong `SpriteFactory.Surface/Disc` — mặt trên có gờ vát sáng phía trên-trái, tối dưới-phải (cùng hướng nắng của cảnh đảo), thành khối 2–3 dp ở đáy; nút tròn HUD và avatar là đĩa vòm. Ảnh xám nhân màu token nên skin/bảng màu vẫn quyết định sắc (mặt phẳng tối hơn token ~10%). Tương phản cao luôn phẳng. Art skin đã duyệt luôn thay hình code.
 - Canvas tham chiếu 768 × 432 dp, khớp theo chiều cao: 1 đơn vị UI = 1 dp. Cỡ giao diện (Cài đặt → Hiển thị, 75/85/100%, mặc định 85%) mở rộng khung thành `Tokens.CanvasDp` = 768 × 432 / tỷ lệ, nên mọi nút, chữ, khoảng cách nhỏ lại đều nhau; đổi dp ↔ px phải dùng `CanvasDp`, không dùng `ReferenceDp`. Ở 85% nút 48 dp còn ~41 dp thật, chọn 100% nếu cần đủ chuẩn chạm.
 - Input cũ (`Input.GetKeyDown`) cho Back; chưa thêm gói Input System.
 
