@@ -172,6 +172,40 @@ namespace Dravio.Tests
             Assert.AreEqual(700, state.Snapshot.Wallet.Single(w => w.Id == "food").Amount);
         }
 
+        [Test]
+        public void Rebound_checkpoint_fences_old_epoch_and_syncing_or_pending_never_authorizes()
+        {
+            var codec = Codec();
+            var state = new GameState();
+            Assert.IsTrue(state.Apply(Frame(Bootstrap(codec))));
+            Assert.IsTrue(state.Apply(Frame(Bootstrap(codec, epoch: 2))));
+            Assert.AreEqual(2, state.Snapshot.Epoch);
+            Assert.IsFalse(state.Apply(Frame(Bootstrap(codec, epoch: 1))));
+            Assert.IsFalse(state.CanWrite);
+            Assert.AreEqual(2, state.Snapshot.Epoch);
+            var syncing = Frame(Bootstrap(codec, epoch: 2));
+            syncing.Snapshot.ServerReady = false;
+            Assert.IsFalse(state.Apply(syncing));
+            syncing.CanStart = false;
+            Assert.IsTrue(state.Apply(syncing));
+            Assert.IsFalse(state.CanWrite);
+            var recovery = Frame(Bootstrap(codec, epoch: 2));
+            recovery.CanRecoverTakeover = true;
+            Assert.IsFalse(state.Apply(recovery));
+            Assert.IsFalse(state.CanWrite);
+        }
+
+        [Test]
+        public void Fake_server_only_exposes_demo_transport()
+        {
+            var demo = new Dravio.Domain.Fixtures.FakeServer(
+                Dravio.Domain.Fixtures.FakeIsland.CreateNew(0), Dravio.Domain.State.P1Rules.Default);
+            Dravio.Domain.Fixtures.ICommandTransport transport = demo;
+            Assert.IsInstanceOf<Dravio.Domain.Fixtures.IDemoCommandTransport>(transport);
+            Assert.IsFalse(transport is Dravio.Domain.Fixtures.IAuthoritativeCommandTransport);
+            transport.Dispose();
+        }
+
         [TestCase(null, null, EditorLaunchMode.Blocked)]
         [TestCase("local", null, EditorLaunchMode.Blocked)]
         [TestCase("demo", null, EditorLaunchMode.Demo)]

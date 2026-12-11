@@ -116,6 +116,7 @@ namespace Dravio.Domain.Fixtures
     public sealed class FakeServer : IDemoCommandTransport
     {
         public void Dispose() { }
+        void IDemoCommandTransport.ApplyReceipt(IslandState state, FakeReceipt receipt) => Apply(state, receipt);
         readonly IslandState _s;
         readonly P1Rules _rules;
         readonly Func<long> _now;

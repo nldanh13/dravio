@@ -203,7 +203,7 @@ namespace Dravio.UI.Navigation
                 StartCoroutine(Resolve(u));
                 yield break;
             }
-            FakeServer.Apply(_ctx.State, receipt);
+            _server.ApplyReceipt(_ctx.State, receipt);
             _ctx.State.Pending.Remove(u.PendingKey);
             _ctx.State.NotifyChanged();
             if (!receipt.Accepted)

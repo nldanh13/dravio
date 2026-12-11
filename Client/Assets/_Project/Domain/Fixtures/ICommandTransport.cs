@@ -12,6 +12,7 @@ namespace Dravio.Domain.Fixtures
     {
         FakeReceipt Resolve(string requestId, string endpoint, string targetId, string payload = null);
         List<FakeCompletion> AdvanceTo(long now);
+        void ApplyReceipt(Dravio.Domain.State.IslandState state, FakeReceipt receipt);
     }
     public interface IAuthoritativeCommandTransport : ICommandTransport
     {
