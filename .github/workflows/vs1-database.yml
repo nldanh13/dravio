@@ -21,6 +21,12 @@ jobs:
           version: 2.122.1
       - run: node Backend/vs1/lib/opening-wallet.mjs
       - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Record disposable stack versions
+        run: |
+          node --version
+          docker version --format 'client={{.Client.Version}} server={{.Server.Version}}'
+          supabase --version
+          psql --version
       - run: bash Backend/vs1/run-local.sh --race
       - run: bash Backend/vs1/run-local.sh --serve-smoke
       - run: node GameData/check-all.mjs

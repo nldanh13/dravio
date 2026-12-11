@@ -21,6 +21,12 @@ jobs:
         with:
           version: 2.122.1
       - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Record disposable stack versions
+        run: |
+          node --version
+          docker version --format 'client={{.Client.Version}} server={{.Server.Version}}'
+          supabase --version
+          psql --version
       - run: node --check Backend/vs2/tests/battle-race-local.mjs
       - run: bash -n Backend/vs2/run-local-db.sh
       - run: bash Backend/vs2/run-local-db.sh

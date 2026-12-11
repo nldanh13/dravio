@@ -22,8 +22,16 @@ jobs:
           path: pinned-backend
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
+        id: sdk
         with:
           dotnet-version: '8.0.x'
+      - name: Select and report .NET 8 SDK
+        env:
+          SDK_VERSION: ${{ steps.sdk.outputs.dotnet-version }}
+        run: |
+          dotnet new globaljson --sdk-version "$SDK_VERSION"
+          dotnet --version
+          dotnet --list-runtimes
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -32,6 +40,12 @@ jobs:
           version: 2.122.1
       - run: dotnet build Client/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
       - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Record disposable stack versions
+        run: |
+          node --version
+          docker version --format 'client={{.Client.Version}} server={{.Server.Version}}'
+          supabase --version
+          psql --version
       - run: bash -n Client/Integration/TutorialE2E/run-pinned-backend.sh
       - run: node --check Client/Integration/TutorialE2E/orchestrate.mjs
       - run: bash Client/Integration/TutorialE2E/run-pinned-backend.sh pinned-backend

@@ -21,8 +21,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
+        id: sdk
         with:
           dotnet-version: '8.0.x'
+      - name: Select and report .NET 8 SDK
+        env:
+          SDK_VERSION: ${{ steps.sdk.outputs.dotnet-version }}
+        run: |
+          dotnet new globaljson --sdk-version "$SDK_VERSION"
+          dotnet --version
+          dotnet --list-runtimes
       - run: dotnet run --project Client/Integration/SessionBarrier.Tests/SessionBarrier.Tests.csproj --configuration Release
 
       - run: dotnet run --project Client/Integration/SliceWire.Tests/SliceWire.Tests.csproj --configuration Release
