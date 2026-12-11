@@ -56,11 +56,18 @@ namespace Dravio.Core.Procedural
             m.Box("belly", at + P(0, -0.14f, 0.3f) * s, P(0.16f, 0.05f, 0.2f) * s);
             foreach (var sx in new[] { -1, 1 })
             {
-                m.Box("eye", at + P(sx * 0.14f, 0.05f, 0.17f) * s, P(0.07f, 0.09f, 0.06f) * s, sx * 20);
+                // Raised eye socket and contrasting catchlight make the face
+                // readable at island zoom; use the existing palette/submeshes.
+                m.Ellipsoid("accent", at + P(sx * 0.15f, 0.055f, 0.175f) * s, P(0.065f, 0.079f, 0.055f) * s, 6, 3, sx * 20);
+                m.Ellipsoid("eye", at + P(sx * 0.165f, 0.055f, 0.215f) * s, P(0.039f, 0.052f, 0.03f) * s, 6, 3, sx * 20);
+                m.Box("horn", at + P(sx * 0.166f, 0.078f, 0.244f) * s, P(0.019f, 0.019f, 0.009f) * s, sx * 20);
+                m.Box("dark", at + P(sx * 0.048f, -0.045f, 0.402f) * s, P(0.025f, 0.022f, 0.012f) * s);
                 switch (horns)
                 {
                     case "leaf":
                         m.Sheet("accent", at + P(sx * 0.1f, 0.16f, -0.05f) * s, at + P(sx * 0.28f, 0.42f, -0.2f) * s, at + P(sx * 0.12f, 0.3f, -0.28f) * s);
+                        m.Segment("main", at + P(sx * 0.11f, 0.18f, -0.065f) * s,
+                            at + P(sx * 0.25f, 0.38f, -0.195f) * s, 0.016f * s, 0.008f * s, 4);
                         break;
                     case "short":
                         m.Cone("horn", at + P(sx * 0.11f, 0.15f, -0.08f) * s, 0.05f * s, 0.22f * s, 5, P(sx * 0.3f, 1f, -0.6f));
@@ -120,7 +127,27 @@ namespace Dravio.Core.Procedural
                 var elbow = P(sx * span * 0.45f, 0.28f, 0.05f);
                 m.Segment("dark", P(0, 0, 0), elbow, 0.04f, 0.035f, 5);
                 m.Segment("dark", elbow, tip, 0.035f, 0.015f, 5);
-                m.Sheet(key, P(0, 0, 0), elbow, tip, P(sx * span * 0.7f, 0.05f, -chord * 0.9f), P(sx * span * 0.3f, 0, -chord * 0.75f), P(0, 0, -chord * 0.4f));
+                var outer = P(sx * span * 0.7f, 0.05f, -chord * 0.9f);
+                var inner = P(sx * span * 0.3f, 0, -chord * 0.75f);
+                m.Sheet(key, P(0, 0, 0), elbow, tip, outer, inner, P(0, 0, -chord * 0.4f));
+                if (key == "membrane")
+                {
+                    // Two lightweight struts on each membrane, attached to
+                    // the same pivot as the wing itself.
+                    m.Segment("dark", elbow, outer, 0.022f, 0.008f, 4);
+                    m.Segment("dark", elbow, inner, 0.018f, 0.007f, 4);
+                }
+                else
+                {
+                    // Feathered wings keep a distinct layered trailing edge.
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float k = 0.18f + 0.23f * i;
+                        var root = P(sx * span * k, 0.10f, -chord * 0.28f);
+                        var end = P(sx * span * (k + 0.12f), 0.025f, -chord * 0.82f);
+                        m.Sheet("main", root, end, end + P(-sx * span * 0.1f, 0.025f, chord * 0.13f));
+                    }
+                }
             }
         }
 
@@ -171,6 +198,11 @@ namespace Dravio.Core.Procedural
                 m.Cylinder("main", P(x, 0.05f, z), 0.15f, 0.45f, 7);
                 m.Cylinder("dark", P(x, 0, z), 0.17f, 0.08f, 7);
             }
+            // Side plates echo the existing stone armour without changing rig.
+            foreach (float sx in new[] { -1f, 1f })
+            for (int i = 0; i < 2; i++)
+                m.Ellipsoid("accent", P(sx * 0.43f, 0.78f, 0.18f - i * 0.32f),
+                    P(0.09f, 0.10f, 0.14f), 5, 3, sx * 20);
             d.TailPivot = P(0, 0.55f, -0.55f);
             SegTail(d.Tail, V3.Zero, P(0, -0.3f, -1).Normalized, 3, 0.55f, 0.22f, "none");
             d.Middle = P(0, 0.6f, 0);

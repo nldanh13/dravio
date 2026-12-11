@@ -100,6 +100,33 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Dragon_details_preserve_rig_and_triangle_budget()
+        {
+            foreach (var family in DragonShapes.Families)
+            foreach (int age in new[] { 0, 1, 2 })
+            {
+                var d = DragonShapes.Build(family, age);
+                AssertSane(d.Body, family + " body", 1600);
+                Assert.IsTrue(d.Body.Parts.ContainsKey("eye"));
+                Assert.IsTrue(d.Body.Parts.ContainsKey("horn"), "shared eye catchlight");
+                var pieces = new[] { d.Body, d.Tail, d.WingL, d.WingR }.Where(m => m != null);
+                int total = pieces.Sum(Tris);
+                Assert.LessOrEqual(total, 1800, family + " combined mesh");
+                Assert.IsTrue(pieces.SelectMany(m => m.Keys).All(k =>
+                    new[] { "main", "belly", "accent", "dark", "horn", "membrane", "eye" }.Contains(k)));
+                if (d.WingL != null)
+                {
+                    Assert.AreEqual(-d.WingLPivot.X, d.WingRPivot.X, 0.001f);
+                    Assert.AreEqual(d.WingLPivot.Y, d.WingRPivot.Y, 0.001f);
+                    Assert.AreEqual(Tris(d.WingL), Tris(d.WingR));
+                    Assert.IsTrue(d.WingL.Parts.ContainsKey(family == "FAM_002" ? "membrane" : "accent"));
+                }
+                else Assert.IsNull(d.WingR);
+                Assert.Less(d.TailPivot.Z, 0f);
+            }
+        }
+
+        [Test]
         public void Characters_are_chibi()
         {
             foreach (var m in new[] { CharacterShapes.Leader(), CharacterShapes.Builder() })
