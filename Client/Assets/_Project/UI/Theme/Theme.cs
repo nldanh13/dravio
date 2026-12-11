@@ -166,6 +166,12 @@ namespace Dravio.UI.Theme
         public static bool HighContrast;
         public static bool ReducedMotion;
 
+        /// <summary>Kiểu giao diện "3d" (khối nổi dựng bằng code, mặc định) hoặc "flat" (phẳng). Cài đặt → Hiển thị.</summary>
+        public static string UiStyle = "3d";
+
+        /// <summary>Vẽ khối 3D: bật theo kiểu giao diện, tắt khi tương phản cao (giữ mặt phẳng, viền rõ).</summary>
+        public static bool Depth3D => UiStyle != "flat" && !HighContrast;
+
         public static int Sp(int token) => token == Tokens.TypeDisplay ? token : Mathf.RoundToInt(token * _textScale);
     }
 }

@@ -277,6 +277,11 @@ namespace Dravio.Core.Text
             add("ui.set.colorblind.desc", "Thêm hoa văn vào chip nguyên tố và thanh", "Adds patterns to element chips and bars");
             add("ui.set.vibration", "Rung", "Vibration");
             add("ui.set.ui_scale", "Cỡ giao diện", "Interface size");
+            add("ui.set.ui_style", "Kiểu giao diện", "Interface style");
+            add("ui.set.ui_style.3d", "Khối 3D", "3D blocks");
+            add("ui.set.ui_style.flat", "Phẳng", "Flat");
+            add("ui.set.ui_style.desc", "Nút và bảng nổi khối, sáng từ trên trái như cảnh đảo", "Buttons and panels as lit blocks, like the island");
+            add("ui.set.ui_style.hc", "Tương phản cao đang bật: luôn phẳng", "High contrast is on: always flat");
             add("ui.set.ui_scale.desc", "Thu nhỏ hoặc phóng to mọi nút và bảng", "Shrink or enlarge every button and panel");
             add("ui.set.push_master", "Thông báo đẩy", "Push notifications");
             add("ui.set.push.economy", "Kho sản xuất đầy", "Production full");

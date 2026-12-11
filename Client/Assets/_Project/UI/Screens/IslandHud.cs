@@ -169,7 +169,7 @@ namespace Dravio.UI.Screens
             Ui.Place(holder, Ui.TopLeft, new Vector2(Tokens.HudMargin, -Tokens.HudMargin), new Vector2(64, 64));
             UxId.Tag(holder.gameObject, "island.hud.avatar");
             var bg = Ui.Image(holder, "Portrait", Tokens.BgPanel, 32, raycast: true);
-            bg.sprite = SpriteFactory.Circle();
+            bg.sprite = SpriteFactory.Disc();
             Ui.Stretch(bg.rectTransform, 4, 4, 4, 4);
             _leaderName = Ui.Text(bg.rectTransform, "Initial", "", Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(_leaderName.rectTransform);
