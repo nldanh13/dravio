@@ -27,6 +27,13 @@ namespace Dravio.Core.Network
         bool TryDelete(string uid, string slot, byte[] expectedCiphertext);
     }
 
+    /// <summary>Explicit platform vault; provisioning is a separate operation
+    /// after verified account binding, never part of Load or retry.</summary>
+    public interface IAndroidPendingVault : IAccountPendingKey, IAtomicPendingBlobStore, IDisposable
+    {
+        void ProvisionForVerifiedAccount(string uid);
+    }
+
     public interface IPendingPayloadValidator
     {
         void Validate(string endpoint, byte[] exactPayload);
@@ -67,6 +74,13 @@ namespace Dravio.Core.Network
             if (bytes != null) CryptographicOperations.ZeroMemory(bytes);
         }
 
+        void Validate(string endpoint, byte[] payload)
+        {
+            var copy = (byte[])payload.Clone();
+            try { _validator.Validate(endpoint, copy); }
+            finally { Wipe(copy); }
+        }
+
         byte[] Seal(PendingCommand command)
         {
             CheckUid(command.Uid);
@@ -74,7 +88,7 @@ namespace Dravio.Core.Network
             try
             {
                 _keys.RequireExisting(command.Uid);
-                _validator.Validate(command.Endpoint, (byte[])payload.Clone());
+                Validate(command.Endpoint, payload);
                 var endpoint = Utf8.GetBytes(command.Endpoint);
                 if (endpoint.Length == 0 || endpoint.Length > 128 || payload.Length == 0 || payload.Length > MaxPayload)
                     throw new FormatException("Pending bounds");
@@ -123,7 +137,7 @@ namespace Dravio.Core.Network
                 long revision = BinaryPrimitives.ReadInt64LittleEndian(plain.AsSpan(44, 8));
                 var endpoint = Utf8.GetString(plain, Header, endpointLength);
                 payload = plain.AsSpan(Header + endpointLength, (int)payloadLength).ToArray();
-                _validator.Validate(endpoint, payload);
+                Validate(endpoint, payload);
                 return new PendingCommand(uid, request, endpoint, config, revision, payload);
             }
             finally { Wipe(payload); Wipe(plain); }

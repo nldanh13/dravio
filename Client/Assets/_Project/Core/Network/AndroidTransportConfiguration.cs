@@ -1,4 +1,6 @@
 using System;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Dravio.Core.Network
 {
@@ -10,6 +12,16 @@ namespace Dravio.Core.Network
         public Uri ApiOrigin { get; }
         public Uri AuthOrigin { get; }
         public long ProtocolVersion => 1;
+        public string VaultRealm
+        {
+            get
+            {
+                using var sha = SHA256.Create();
+                return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(
+                    "dravio:android:pending-v1:" + ApiOrigin.AbsoluteUri + "|" + AuthOrigin.AbsoluteUri)))
+                    .Replace("-", "").ToLowerInvariant();
+            }
+        }
         AndroidTransportConfiguration(Uri api, Uri auth) { ApiOrigin = api; AuthOrigin = auth; }
 
         static Uri PublicHttpsOrigin(string value)

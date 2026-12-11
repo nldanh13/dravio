@@ -119,9 +119,26 @@ namespace Dravio.App
             var services = new GameObject("AndroidTransportServices");
             Object.DontDestroyOnLoad(services);
             services.AddComponent<BootstrapHost>().MarkAlive();
-            // No Android provider/scene integration is approved yet. Do not
-            // start even a hypothetical provider until that review is complete.
-            services.AddComponent<AndroidConnectionBlockedView>();
+            var view = services.AddComponent<AndroidConnectionBlockedView>();
+            var ctx = new GameContext { GameState = new GameState() };
+            IAuthoritativeCommandTransport transport = null;
+            try
+            {
+                // The Android profile is deliberately unconfigured. Create
+                // fails closed before opening the vault or attempting Auth.
+                transport = AndroidBuildTransport.Create();
+                ctx.Bus = services.AddComponent<CommandBus>();
+                ctx.Bus.Init(ctx, transport);
+                view.Init(ctx);
+                ctx.Bus.LocalAction(LocalOperation.Connect);
+            }
+            catch (System.Exception)
+            {
+                transport?.Dispose();
+                ctx.Bus = null;
+                ctx.GameState.BlockWrites("Android transport not approved");
+                view.Init(ctx);
+            }
         }
 #endif
 

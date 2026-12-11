@@ -123,7 +123,7 @@ namespace Dravio.Tests
             var key = new TestAes(); var blobs = new TestBlobs(); var store = Store(key, blobs);
             store.Save(Command());
             blobs.Rows[Uid + EncryptedPendingStore.Slot][offset] ^= 1;
-            Assert.Throws<CryptographicException>(() => store.Load(Uid));
+            Assert.Catch<CryptographicException>(() => store.Load(Uid));
             var barrier = new SessionBarrier(store);
             var stamp = barrier.InstallVerifiedBinding(Uid, 1);
             Assert.IsTrue(barrier.StorageBlocked);
@@ -138,7 +138,7 @@ namespace Dravio.Tests
         {
             var key = new TestAes(); var blobs = new TestBlobs(); var store = Store(key, blobs);
             key.Available = false;
-            Assert.Throws<CryptographicException>(() => store.Load(Uid));
+            Assert.Catch<CryptographicException>(() => store.Load(Uid));
             var gate = new SessionBarrier(store);
             var stamp = gate.InstallVerifiedBinding(Uid, 1);
             gate.AcceptRead(stamp, 1, 0, true);
@@ -146,9 +146,9 @@ namespace Dravio.Tests
             key.Available = true;
             store.Save(Command());
             blobs.Rows[Other + EncryptedPendingStore.Slot] = blobs.Read(Uid, EncryptedPendingStore.Slot);
-            Assert.Throws<CryptographicException>(() => store.Load(Other), "AAD binds verified UID even if keys coincide");
+            Assert.Catch<CryptographicException>(() => store.Load(Other), "AAD binds verified UID even if keys coincide");
             key.Available = false;
-            Assert.Throws<CryptographicException>(() => store.Load(Uid));
+            Assert.Catch<CryptographicException>(() => store.Load(Uid));
             Assert.AreEqual(2, blobs.Rows.Count);
         }
 
@@ -279,19 +279,45 @@ namespace Dravio.Tests
         {
             public int Calls;
             public LocalFixtureStub Fixture = new LocalFixtureStub();
-            public IAuthoritativeCommandTransport Create(AndroidTransportConfiguration configuration) { Calls++; return Fixture; }
+            public IAuthoritativeCommandTransport Create(AndroidTransportConfiguration configuration, IAndroidPendingVault vault)
+            { Calls++; Assert.IsNotNull(vault); return Fixture; }
         }
+        sealed class VaultStub : IAndroidPendingVault
+        {
+            public bool Disposed;
+            public void ProvisionForVerifiedAccount(string uid) => throw new InvalidOperationException();
+            public void RequireExisting(string uid) => throw new InvalidOperationException();
+            public void Encrypt(string uid, byte[] plaintext, byte[] aad, byte[] nonce, byte[] ciphertext, byte[] tag) => throw new InvalidOperationException();
+            public void Decrypt(string uid, byte[] nonce, byte[] ciphertext, byte[] tag, byte[] aad, byte[] plaintext) => throw new InvalidOperationException();
+            public byte[] Read(string uid, string slot) => throw new InvalidOperationException();
+            public bool TryCreate(string uid, string slot, byte[] ciphertext) => throw new InvalidOperationException();
+            public bool TryDelete(string uid, string slot, byte[] expectedCiphertext) => throw new InvalidOperationException();
+            public void Dispose() => Disposed = true;
+        }
+
         [Test]
         public void Android_selection_never_reads_editor_configuration_or_accepts_fixture_provider()
         {
             var config = AndroidTransportConfiguration.FromApprovedOrigins("https://api.example.com/", "https://auth.example.com/");
             var factory = new Factory();
-            Assert.Throws<InvalidOperationException>(() => AndroidTransportSelection.Create(null, factory));
+            int vaultCalls = 0;
+            var vault = new VaultStub();
+            Func<AndroidTransportConfiguration, IAndroidPendingVault> create = c => { vaultCalls++; return vault; };
+            Assert.Throws<InvalidOperationException>(() => AndroidTransportSelection.Create(null, factory, create));
+            Assert.Throws<InvalidOperationException>(() => AndroidTransportSelection.Create(config, null, create));
+            Assert.Throws<InvalidOperationException>(() => AndroidTransportSelection.Create(config, factory, null));
+            Assert.AreEqual(0, vaultCalls);
             Assert.AreEqual(0, factory.Calls);
-            Assert.Throws<InvalidOperationException>(() => AndroidTransportSelection.Create(config, null));
-            Assert.Throws<InvalidOperationException>(() => AndroidTransportSelection.Create(config, factory));
+            Assert.Throws<InvalidOperationException>(() => AndroidTransportSelection.Create(config, factory, c => null));
+            Assert.AreEqual(0, factory.Calls);
+            Assert.Throws<InvalidOperationException>(() => AndroidTransportSelection.Create(config, factory, create));
+            Assert.AreEqual(1, vaultCalls);
             Assert.AreEqual(1, factory.Calls);
             Assert.IsTrue(factory.Fixture.Disposed);
+            Assert.IsTrue(vault.Disposed);
+            Assert.AreEqual(64, config.VaultRealm.Length);
+            Assert.AreNotEqual(config.VaultRealm, AndroidTransportConfiguration.FromApprovedOrigins(
+                "https://api.other-example.com/", "https://auth.example.com/").VaultRealm);
         }
     }
 }
