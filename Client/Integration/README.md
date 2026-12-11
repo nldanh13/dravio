@@ -57,3 +57,7 @@ Same-UID verified rebind retains the last accepted account revision, including e
 ## Encrypted tutorial recovery E2E
 
 The local C# tutorial harness now uses the existing AES-GCM EncryptedPendingStore for all eleven commands, with ephemeral account-bound key and ciphertext-only blob test doubles. After the feed acknowledgement is deliberately discarded and a second login explicitly takes over, corrupted ciphertext and unavailable key must block dispatch. Restoring the test ciphertext/key and reconstructing the store and barrier must recover the original command (not the same object), receive the same durable server receipt and delete the blob only after a coherent read. The existing database reconciliation remains unchanged. This does not provide platform storage, durable filesystem, process restart or Unity/Android evidence. CI required.
+
+## Abrupt .NET process recovery probe
+
+PendingStorage.Tests now launches a separate .NET child, persists an AES-GCM envelope before dispatch, then terminates that child after its save checkpoint. A new child reconstructs the exact command from a temporary ciphertext file using an ephemeral parent-owned key supplied via stdin. It rejects a stale revision, retries with the original identity and reconciles a synthetic terminal receipt only after a ready read. The sequential disk fixture is test-only: no concurrent writer, atomic rename, directory fsync, power-loss, Android/iOS keystore, or real backend settlement in this probe. Actual local backend settlement remains covered separately by TutorialE2E. CI required.
