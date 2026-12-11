@@ -9,6 +9,8 @@ namespace Dravio.Core.Skin
     {
         public string Slot, Sha256, Reviewer, Date;
         public int Width, Height;
+        /// <summary>Model: số tam giác LOD0 lúc duyệt (thay cho WxH).</summary>
+        public int Tris;
     }
 
     /// <summary>
@@ -51,6 +53,7 @@ namespace Dravio.Core.Skin
         void ParseApproval(string rest, int n)
         {
             // approve <slot> = sha256:<hex> <w>x<h> by:<người> on:<yyyy-mm-dd>
+            // approve model.<…> = sha256:<hex> tris:<n> by:<người> on:<yyyy-mm-dd>
             int eq = rest.IndexOf('=');
             if (eq <= 0) { Errors.Add(n + ": approve thiếu '='"); return; }
             var a = new SkinApproval { Slot = rest.Substring(0, eq).Trim() };
@@ -60,6 +63,7 @@ namespace Dravio.Core.Skin
                 if (part.StartsWith("sha256:", StringComparison.Ordinal)) a.Sha256 = part.Substring(7).ToLowerInvariant();
                 else if (part.StartsWith("by:", StringComparison.Ordinal)) a.Reviewer = part.Substring(3);
                 else if (part.StartsWith("on:", StringComparison.Ordinal)) a.Date = part.Substring(3);
+                else if (part.StartsWith("tris:", StringComparison.Ordinal) && int.TryParse(part.Substring(5), NumberStyles.None, CultureInfo.InvariantCulture, out a.Tris)) continue;
                 else
                 {
                     int x = part.IndexOf('x');
@@ -70,7 +74,9 @@ namespace Dravio.Core.Skin
             }
             if (a.Sha256 == null || a.Sha256.Length != 64) { Errors.Add(n + ": thiếu sha256"); return; }
             if (string.IsNullOrEmpty(a.Reviewer)) { Errors.Add(n + ": thiếu người duyệt (by:)"); return; }
-            if (a.Width <= 0 || a.Height <= 0) { Errors.Add(n + ": thiếu kích thước WxH"); return; }
+            bool model = SkinCatalog.Get(a.Slot).Kind == SlotKind.Model;
+            if (model && a.Tris <= 0) { Errors.Add(n + ": thiếu số tam giác (tris:)"); return; }
+            if (!model && (a.Width <= 0 || a.Height <= 0)) { Errors.Add(n + ": thiếu kích thước WxH"); return; }
             Approvals[a.Slot] = a;
         }
 
@@ -90,9 +96,25 @@ namespace Dravio.Core.Skin
         {
             var def = SkinCatalog.Get(slot);
             if (def == null) return "unknown_slot";
+            if (def.Kind == SlotKind.Model) return "model_slot";
             if (!Approvals.TryGetValue(slot, out var a)) return "not_approved";
             if (a.Width != width || a.Height != height) return "changed_since_approval";
             if (!ScaleOk(def, width, height)) return "wrong_size";
+            return null;
+        }
+
+        /// <summary>
+        /// Có được dùng model của slot không: null nếu được, ngược lại là lý do. Số tam giác LOD0 đếm lúc nạp phải khớp
+        /// dòng duyệt (sửa model thì duyệt lại) và không vượt ngân sách slot.
+        /// </summary>
+        public string ReviewModel(string slot, int tris)
+        {
+            var def = SkinCatalog.Get(slot);
+            if (def == null || def.Kind != SlotKind.Model) return "unknown_slot";
+            if (tris <= 0) return "empty_model";
+            if (tris > def.MaxTris) return "over_budget";
+            if (!Approvals.TryGetValue(slot, out var a)) return "not_approved";
+            if (a.Tris != tris) return "changed_since_approval";
             return null;
         }
 

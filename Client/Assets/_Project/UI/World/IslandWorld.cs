@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Dravio.Core.Procedural;
+using Dravio.Core.Skin;
 using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Theme;
@@ -8,12 +10,15 @@ namespace Dravio.UI.World
 {
     /// <summary>
     /// Cảnh đảo 3D giữ chỗ (L0) cho camera 2.5D UX10: biển, đảo 64 × 64 ô, vùng đã mở 32 × 32 có lưới thoi,
-    /// công trình là khối theo footprint, bóng đĩa dưới chân (UX10 §3), một đèn hướng từ trên–trái.
-    /// Chưa có art: khi có mô hình thì thay phần dựng khối trong <see cref="WorldBuilding"/>, giữ id và vị trí ô.
+    /// công trình, rồng và người là mô hình low-poly dựng bằng code (Core/Procedural), bóng đĩa dưới chân (UX10 §3),
+    /// một đèn hướng từ trên–trái. Khi có art thì thay phần dựng mô hình trong <see cref="WorldBuilding"/>/<see cref="WorldDragon"/>.
     /// </summary>
     public sealed class IslandWorld : MonoBehaviour
     {
         public IslandCamera Camera { get; private set; }
+
+        /// <summary>Mẫu thủ lĩnh ("m"/"f") để chọn model thật <c>model.hum.leader.*</c> khi skin có.</summary>
+        public string LeaderModel = "m";
 
         readonly Dictionary<string, WorldBuilding> _buildings = new Dictionary<string, WorldBuilding>();
         readonly Dictionary<string, WorldDragon> _dragons = new Dictionary<string, WorldDragon>();
@@ -34,6 +39,8 @@ namespace Dravio.UI.World
                 { "BLD_007", ("#E5D6A6", "#D9A93A", 1.6f) }, // Mỏ vàng
                 { "BLD_008", ("#D7C9A9", "#4F7C93", 2.0f) }, // Kho
             };
+
+        const int NatureSeed = 20261211;
 
         public static IslandWorld Create()
         {
@@ -67,6 +74,13 @@ namespace Dravio.UI.World
             Destroy(lawn.GetComponent<Collider>());
             WorldKit.Flat("Grid", transform, new Vector3(half, 0.025f, half), open, new Color(1, 1, 1, 0.22f), WorldKit.GridTexture(), tiles: open);
 
+            // Sóng vỗ bờ quanh đảo (MASTER §5: chỉ ngày đêm và sóng).
+            ShoreWaves.Create(transform, new Vector3(half, -0.12f, half), size + 4);
+
+            // Cây, bụi, đá, hoa ở phần đảo chưa mở (một lưới, hạt giống cố định).
+            MeshKit.Spawn("Nature", transform, "nature:" + size + ":" + open,
+                () => NatureShapes.Build(NatureShapes.Scatter(size, open, NatureSeed)), MeshKit.Nature);
+
             _buildingRoot = new GameObject("Buildings").transform;
             _buildingRoot.SetParent(transform, false);
             _dragonRoot = new GameObject("Dragons").transform;
@@ -75,6 +89,10 @@ namespace Dravio.UI.World
             SetupLight();
             SetupCamera(center);
         }
+
+        /// <summary>Ánh sáng theo chu kỳ ngày đêm; nối đồng hồ bằng <see cref="DayNightLight.Bind"/>.</summary>
+        public DayNightLight DayNight { get; private set; }
+        Light _sun;
 
         void SetupLight()
         {
@@ -95,6 +113,7 @@ namespace Dravio.UI.World
             sun.shadows = LightShadows.None;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = WorldKit.Pal("ambient", "#9DB4C8");
+            _sun = sun;
         }
 
         void SetupCamera(Vector3 center)
@@ -113,6 +132,7 @@ namespace Dravio.UI.World
             // Trượt trong toàn đảo; mặc định nhìn giữa vùng đã mở ở mức vừa.
             Camera.Init(new Rect(4, 4, BuildingCatalog.IslandSize - 8, BuildingCatalog.IslandSize - 8), center);
             Camera.MoveTo(center, IslandCamera.MidDistance, instant: true);
+            DayNight = DayNightLight.Attach(gameObject, _sun, cam);
         }
 
         void OnDestroy()
@@ -127,8 +147,20 @@ namespace Dravio.UI.World
 
         // ── Công trình ───────────────────────────────────────────────────────────
 
+        string _buildingSkin, _dragonSkin, _builtLeader;
+
         public void Sync(List<SceneBuildingVM> vms, string selectedId)
         {
+            // Đổi skin (thanh Dev) hoặc mẫu thủ lĩnh thì dựng lại để dùng model mới.
+            if (_buildingSkin != Skin.Id || _builtLeader != LeaderModel)
+            {
+                foreach (var b in _buildings.Values) Destroy(b.gameObject);
+                _buildings.Clear();
+                _buildingSkin = Skin.Id;
+                _builtLeader = LeaderModel;
+                if (Leader != null) Destroy(Leader.gameObject);
+                Leader = null;
+            }
             var seen = new HashSet<string>();
             foreach (var vm in vms)
             {
@@ -139,8 +171,9 @@ namespace Dravio.UI.World
                     if (!known) look = ("#CCCCCC", "#888888", 1.5f);
                     string key = known ? vm.TypeId : "other";
                     wb = WorldBuilding.Create(_buildingRoot, vm, WorldKit.Pal("wall." + key, look.Item1),
-                        Tokens.Pal("building." + key, look.Item2), look.Item3);
+                        Tokens.Pal("building." + key, look.Item2));
                     _buildings[vm.BuildingId] = wb;
+                    wb.Finished += b => { if (Leader != null) Leader.Cheer(b.Center); };
                 }
                 wb.Bind(vm, vm.BuildingId == selectedId);
             }
@@ -152,6 +185,49 @@ namespace Dravio.UI.World
                 _buildings.Remove(id);
             }
             _selected = selectedId;
+
+            // Thủ lĩnh đi dạo quanh đảo khi đã có Nhà chính (AN06 §2.1).
+            WorldBuilding hq = null;
+            foreach (var b in _buildings.Values) if (b.TypeId == BuildingCatalog.Hq) { hq = b; break; }
+            if (hq == null)
+            {
+                if (Leader != null) Destroy(Leader.gameObject);
+                Leader = null;
+            }
+            else
+            {
+                if (Leader == null) Leader = WorldLeader.Create(transform, this, LeaderModel);
+                Leader.Home = hq.Front(0.6f) + new Vector3(0.8f, 0, 0);
+            }
+        }
+
+        /// <summary>Thủ lĩnh trên đảo, null khi chưa có Nhà chính.</summary>
+        public WorldLeader Leader { get; private set; }
+
+        /// <summary>
+        /// Điểm thú vị cho thủ lĩnh dạo (AN06 §2.1): trước Nhà chính, trước công trình đang xây, cạnh rồng đang rảnh.
+        /// Mỗi điểm gồm chỗ đứng và chỗ nhìn.
+        /// </summary>
+        public List<(Vector3 stand, Vector3 look, WorldDragon dragon)> PointsOfInterest()
+        {
+            var list = new List<(Vector3, Vector3, WorldDragon)>();
+            foreach (var b in _buildings.Values)
+            {
+                if (b.TypeId == BuildingCatalog.Hq) list.Add((b.Front(0.6f) + new Vector3(0.8f, 0, 0), b.Center, null));
+                else if (b.Busy) list.Add((b.Front(0.7f) + new Vector3(0.6f, 0, 0), b.Center, null));
+            }
+            foreach (var d in _dragons.Values)
+                if (!d.Working) list.Add((d.PetSpot(), d.transform.localPosition, d));
+            return list;
+        }
+
+        /// <summary>Thủ lĩnh dưới điểm chạm (bán kính 24 dp quanh thân, như rồng).</summary>
+        public bool PickLeader(Vector2 screen)
+        {
+            if (Leader == null || Camera == null || Camera.Cam == null) return false;
+            float radius = 24f * Screen.height / 432f;
+            var sp = Camera.Cam.WorldToScreenPoint(Leader.Middle);
+            return sp.z > 0 && ((Vector2)sp - screen).sqrMagnitude <= radius * radius;
         }
 
         /// <summary>Điểm trên nóc công trình (để neo bong bóng, nhãn), null nếu không có.</summary>
@@ -171,6 +247,12 @@ namespace Dravio.UI.World
 
         public void SyncDragons(List<SceneDragonVM> vms, string selectedId)
         {
+            if (_dragonSkin != Skin.Id)
+            {
+                foreach (var d in _dragons.Values) Destroy(d.gameObject);
+                _dragons.Clear();
+                _dragonSkin = Skin.Id;
+            }
             var seen = new HashSet<string>();
             foreach (var vm in vms)
             {
@@ -327,85 +409,173 @@ namespace Dravio.UI.World
         }
     }
 
-    /// <summary>Một công trình giữ chỗ: thân, mái, bóng đĩa, giàn giáo khi đang nâng, tấm chọn vàng.</summary>
+    /// <summary>
+    /// Một công trình: model thật của skin (<c>model.building.&lt;loại&gt;</c>) nếu đã duyệt, không thì mô hình low-poly theo loại
+    /// và cấp (<see cref="BuildingShapes"/>); mặt chính quay về phía camera,
+    /// bóng đĩa, giàn giáo và thợ xây khi đang nâng, thủ lĩnh đứng trước Nhà chính, tấm chọn vàng.
+    /// </summary>
     public sealed class WorldBuilding : MonoBehaviour
     {
         public string Id { get; private set; }
         public Vector3 Center { get; private set; }
-        public Vector3 Top => Center + Vector3.up * (_height + 0.9f);
+        public Vector3 Top => Center + Vector3.up * (_top + 0.6f);
 
-        float _height;
-        float _baseHeight;
-        Transform _body;
-        Transform _roof;
+        string _type;
+        int _footprint;
+        float _top = 1.5f;
+        Transform _model;
+        MeshRenderer _procModel;
+        ModelView _builderModel;
+        BoxCollider _hit;
         GameObject _scaffold;
+        Transform _builder;
         GameObject _select;
-        Renderer _bodyRenderer;
-        Color _bodyColor;
+        Color _wall, _roof;
         int _level = -1;
+        bool _selected;
+        float _phase;
 
-        public static WorldBuilding Create(Transform parent, SceneBuildingVM vm, Color body, Color roof, float height)
+        /// <summary>Mặt chính (+z của mô hình) quay về −z thế giới: camera nhìn từ góc −x −z (yaw 45°) thấy mặt tiền và hông trái.</summary>
+        static readonly Quaternion Facing = Quaternion.Euler(0, 180f, 0);
+        static readonly Quaternion FaceCamera = Quaternion.Euler(0, IslandCamera.Yaw + 180f, 0);
+
+        public string TypeId => _type;
+        public int Footprint => _footprint;
+        public bool Busy { get; private set; }
+
+        /// <summary>Điểm đứng trước mặt tiền (phía −z, hướng camera) cách mép chân <paramref name="gap"/> m.</summary>
+        public Vector3 Front(float gap) => Center + new Vector3(0, 0, -(_footprint / 2f + gap));
+
+        public static WorldBuilding Create(Transform parent, SceneBuildingVM vm, Color wall, Color roof)
         {
             var go = new GameObject("Bld_" + vm.BuildingId);
             go.transform.SetParent(parent, false);
             var wb = go.AddComponent<WorldBuilding>();
             wb.Id = vm.BuildingId;
+            wb._type = vm.TypeId;
+            wb._footprint = vm.Footprint;
+            wb._wall = wall;
+            wb._roof = roof;
+            wb._phase = (vm.BuildingId.GetHashCode() & 0xFF) / 40f;
             float f = vm.Footprint;
             wb.Center = new Vector3(vm.X + f / 2f, 0, vm.Y + f / 2f);
             go.transform.localPosition = wb.Center;
-            wb._height = wb._baseHeight = height;
-            wb._bodyColor = body;
 
             // Bóng đĩa rộng hơn chân một chút, lệch theo hướng nắng.
             WorldKit.Flat("Shadow", go.transform, new Vector3(0.35f, 0.02f, -0.35f), f * 1.25f, new Color(0, 0, 0, 0.35f), WorldKit.SoftDisc());
             wb._select = WorldKit.Flat("Select", go.transform, new Vector3(0, 0.03f, 0), f + 0.6f, WorldKit.Pal("select", "#F2C94C", 0.85f), WorldKit.RingTexture());
 
-            // Thân chừa 0,25 ô mỗi bên để thấy lưới; collider cả khối để chạm dễ (≥ 48 dp ở zoom xa).
-            float inner = f - 0.5f;
-            var bodyGo = WorldKit.Box("Body", go.transform, Vector3.zero, new Vector3(inner, height, inner), body);
-            wb._body = bodyGo.transform;
-            wb._bodyRenderer = bodyGo.GetComponent<Renderer>();
-            var roofGo = WorldKit.Box("Roof", go.transform, Vector3.zero, new Vector3(inner + 0.3f, 0.45f, inner + 0.3f), roof);
-            Object.Destroy(roofGo.GetComponent<Collider>());
-            wb._roof = roofGo.transform;
+            // Collider cả khối theo chân công trình để chạm dễ (≥ 48 dp ở zoom xa), không theo từng mảnh mô hình.
+            wb._hit = go.AddComponent<BoxCollider>();
 
+            float e = (f - 0.5f) / 2f + 0.25f;
             wb._scaffold = new GameObject("Scaffold");
             wb._scaffold.transform.SetParent(go.transform, false);
             var pole = WorldKit.Pal("pole", "#F2C94C");
-            float e = inner / 2f + 0.25f;
             foreach (var (x, z) in new[] { (-e, -e), (e, -e), (-e, e), (e, e) })
             {
-                var p = WorldKit.Box("Pole", wb._scaffold.transform, new Vector3(x, height / 2f + 0.4f, z), new Vector3(0.15f, height + 0.8f, 0.15f), pole);
+                var p = WorldKit.Box("Pole", wb._scaffold.transform, Vector3.zero, new Vector3(0.12f, 1, 0.12f), pole);
+                p.transform.localPosition = new Vector3(x, 0, z);
                 Object.Destroy(p.GetComponent<Collider>());
             }
-            wb.Layout();
+            // Thợ xây đứng ở góc gần camera, nhìn ra ngoài.
+            wb._builderModel = Person(wb._scaffold.transform, "Builder", Skin.Model("model.hum.builder"), "hum:builder", CharacterShapes.Builder, true, "hammer", out wb._builder);
+            wb._builder.localPosition = new Vector3(-e + 0.35f, 0, -e - 0.05f);
+            wb._builder.localRotation = FaceCamera;
             return wb;
         }
 
-        void Layout()
+        /// <summary>Người (thợ xây, thủ lĩnh): model skin đã duyệt và phát clip, không thì người chibi dựng bằng code.</summary>
+        internal static ModelView Person(Transform parent, string name, SkinModel model, string cacheKey, System.Func<ProcMesh> build, bool builder, string clip, out Transform t)
         {
-            _body.localPosition = new Vector3(0, _height / 2f, 0);
-            _body.localScale = new Vector3(_body.localScale.x, _height, _body.localScale.z);
-            _roof.localPosition = new Vector3(0, _height + 0.2f, 0);
+            ModelView view = null;
+            if (model != null)
+            {
+                view = ModelView.Spawn(model, parent, name, ModelFit.Height, SkinCatalog.Get(model.Slot).SizeM);
+                view.Play(clip);
+                t = view.transform;
+            }
+            else t = MeshKit.Spawn(name, parent, cacheKey, build, k => MeshKit.Human(k, builder)).transform;
+            return view;
+        }
+
+        void Rebuild(int level)
+        {
+            _level = level;
+            if (_model != null) Destroy(_model.gameObject);
+            _procModel = null;
+            int lv = Mathf.Clamp(level, 1, 12);
+            string type = _type;
+            int fp = _footprint;
+            var skin = Skin.Model("model.building." + type);
+            if (skin != null)
+            {
+                var view = ModelView.Spawn(skin, transform, "Model", ModelFit.Footprint, fp - 0.5f);
+                _model = view.transform;
+                _top = view.Height;
+            }
+            else
+            {
+                _procModel = MeshKit.Spawn("Model", transform, "bld:" + type + ":" + fp + ":" + lv, () => BuildingShapes.Build(type, fp, lv), Tint);
+                _model = _procModel.transform;
+                _top = _procModel.GetComponent<MeshFilter>().sharedMesh.bounds.max.y;
+            }
+            _model.localRotation = Facing;
+            float inner = _footprint - 0.5f;
+            _hit.size = new Vector3(inner, _top, inner);
+            _hit.center = new Vector3(0, _top / 2f, 0);
+            foreach (Transform pole in _scaffold.transform)
+            {
+                if (pole == _builder) continue;
+                pole.localScale = new Vector3(0.12f, _top + 0.4f, 0.12f);
+                pole.localPosition = new Vector3(pole.localPosition.x, (_top + 0.4f) / 2f, pole.localPosition.z);
+            }
+        }
+
+        Color Tint(string key)
+        {
+            var c = MeshKit.Building(key, _wall, _roof);
+            return _selected ? MeshKit.Highlight(c) : c;
         }
 
         public void Bind(SceneBuildingVM vm, bool selected)
         {
-            if (int.TryParse(vm.LevelText, out int level) && level != _level)
-            {
-                // Cấp cao thì nhà cao thêm chút để thấy thay đổi khi chưa có mô hình theo cấp.
-                _level = level;
-                _height = _baseHeight + (level - 1) * 0.06f;
-                Layout();
-                foreach (Transform pole in _scaffold.transform)
-                {
-                    pole.localScale = new Vector3(0.15f, _height + 0.8f, 0.15f);
-                    pole.localPosition = new Vector3(pole.localPosition.x, _height / 2f + 0.4f, pole.localPosition.z);
-                }
-            }
+            int level = int.TryParse(vm.LevelText, out var l) ? l : 1;
+            bool repaint = selected != _selected;
+            _selected = selected;
+            bool levelUp = _level > 0 && level > _level;
+            if (level != _level || _model == null) Rebuild(level);
+            if (levelUp) Celebrate();
+            else if (repaint && _procModel != null) MeshKit.Paint(_procModel, Tint);
             _scaffold.SetActive(vm.Busy);
+            Busy = vm.Busy;
             _select.SetActive(selected);
-            _bodyRenderer.material.color = selected ? Color.Lerp(_bodyColor, Color.white, 0.25f) : _bodyColor;
+        }
+
+        /// <summary>Công trình vừa lên cấp (AN06 §3: build_finish): nảy mô hình, pháo giấy, thủ lĩnh gần đó reo mừng.</summary>
+        public event System.Action<WorldBuilding> Finished;
+        float _pop;
+
+        void Celebrate()
+        {
+            _pop = 0.6f;
+            if (!DisplaySettings.ReducedMotion) Confetti.Burst(transform.parent, Center + Vector3.up * (_top * 0.8f), 28);
+            Finished?.Invoke(this);
+        }
+
+        void Update()
+        {
+            if (_pop > 0 && _model != null)
+            {
+                _pop -= Time.deltaTime;
+                float k = DisplaySettings.ReducedMotion ? 0 : Mathf.Sin(Mathf.Clamp01(1f - _pop / 0.6f) * Mathf.PI) * 0.12f;
+                _model.localScale = new Vector3(1f - k * 0.4f, 1f + k, 1f - k * 0.4f);
+                if (_pop <= 0) _model.localScale = Vector3.one;
+            }
+            if (!_scaffold.activeSelf || _builderModel != null) return;
+            // Thợ xây nhún theo nhịp búa; giảm chuyển động thì đứng yên.
+            float y = DisplaySettings.ReducedMotion ? 0 : Mathf.Abs(Mathf.Sin(Time.time * 5f + _phase)) * 0.08f;
+            _builder.localPosition = new Vector3(_builder.localPosition.x, y, _builder.localPosition.z);
         }
     }
 }
@@ -413,65 +583,268 @@ namespace Dravio.UI.World
 namespace Dravio.UI.World
 {
     /// <summary>
-    /// Rồng giữ chỗ: thân dẹt + đầu + đuôi màu hệ chính, bóng đĩa, vòng chọn. Kích thước theo tuổi.
-    /// Nghỉ thì nhún chậm, đang làm việc thì nhún nhanh hơn; giảm chuyển động thì đứng yên.
+    /// Rồng: model thật của skin (<c>model.dragon.&lt;họ&gt;</c>, phát clip idle/work) nếu đã duyệt, không thì rồng low-poly
+    /// theo họ (<see cref="DragonShapes"/>, dáng AN01) và tuổi, màu theo nguyên tố chính; bóng đĩa, vòng chọn.
+    /// Nghỉ thì nhún chậm, vỗ cánh nhẹ và vẫy đuôi; đang làm việc thì nhanh hơn; giảm chuyển động thì đứng yên.
     /// </summary>
     public sealed class WorldDragon : MonoBehaviour
     {
         public Vector3 Home { get; private set; }
-        public Vector3 Middle => transform.position + Vector3.up * (0.55f * _scale);
-        public Vector3 Top => Home + Vector3.up * (1.35f * _scale + 0.4f);
+        public bool Working => _working;
+        public Vector3 Middle => transform.position + Vector3.up * (_middleY * _scale);
+        public Vector3 Top => transform.position + Vector3.up * (_headY * _scale + 0.35f);
 
-        Transform _model;
+        /// <summary>Bán kính đi dạo quanh chỗ nghỉ (m); rồng có việc thì đứng tại chỗ làm.</summary>
+        public const float WanderRadius = 1.2f;
+        const float WalkSpeed = 0.55f;
+
+        System.Random _rng;
+        Vector3 _target;
+        float _wait;
+        bool _placed, _moving;
+
+        static readonly Dictionary<string, DragonModel> Shapes = new Dictionary<string, DragonModel>();
+
+        float _middleY, _headY, _headZ, _sleep, _hold, _happy;
+        bool _sleepClip;
+        /// <summary>Mức ngủ 0 … 1 (ban đêm, rồng rảnh).</summary>
+        public float Sleep => _sleep;
+        ModelView _view;
+        Transform _model, _wingL, _wingR, _tail;
+        MeshRenderer[] _renderers;
         GameObject _select;
+        Color _main;
         float _scale = 1f;
         float _phase;
-        bool _working;
+        bool _working, _selected;
 
         public static WorldDragon Create(Transform parent, SceneDragonVM vm)
         {
             var go = new GameObject("Drg_" + vm.DragonId);
             go.transform.SetParent(parent, false);
             var wd = go.AddComponent<WorldDragon>();
+            int age = vm.Size == AgeSize.Small ? 0 : vm.Size == AgeSize.Medium ? 1 : 2;
             wd._scale = vm.Size == AgeSize.Small ? 0.55f : vm.Size == AgeSize.Medium ? 0.78f : 1f;
             wd._phase = (vm.DragonId.GetHashCode() & 0xFF) / 40f;
+            wd._main = Tokens.Element(vm.ElementId);
 
-            var color = Tokens.Element(vm.ElementId);
-            var belly = Color.Lerp(color, Color.white, 0.45f);
+            string fam = vm.FamilyId ?? "FAM_001";
+
             float s = wd._scale;
             WorldKit.Flat("Shadow", go.transform, new Vector3(0.2f, 0.02f, -0.2f), 1.4f * s, new Color(0, 0, 0, 0.35f), WorldKit.SoftDisc());
             wd._select = WorldKit.Flat("Select", go.transform, new Vector3(0, 0.03f, 0), 1.9f * s, WorldKit.Pal("select", "#F2C94C", 0.85f), WorldKit.RingTexture());
 
             wd._model = new GameObject("Model").transform;
             wd._model.SetParent(go.transform, false);
-            WorldKit.Blob("Body", wd._model, new Vector3(0, 0.5f * s, 0), new Vector3(0.75f, 0.6f, 1.05f) * s, color);
-            WorldKit.Blob("Belly", wd._model, new Vector3(0, 0.42f * s, 0.08f * s), new Vector3(0.6f, 0.45f, 0.8f) * s, belly);
-            WorldKit.Blob("Head", wd._model, new Vector3(0, 1.0f * s, 0.45f * s), new Vector3(0.55f, 0.5f, 0.6f) * s, color);
-            WorldKit.Blob("Tail", wd._model, new Vector3(0, 0.35f * s, -0.65f * s), new Vector3(0.25f, 0.22f, 0.6f) * s, color);
-            var wingColor = Color.Lerp(color, Color.black, 0.2f);
-            WorldKit.Blob("WingL", wd._model, new Vector3(-0.45f * s, 0.8f * s, -0.05f * s), new Vector3(0.55f, 0.08f, 0.4f) * s, wingColor)
-                .transform.localRotation = Quaternion.Euler(0, 0, 25f);
-            WorldKit.Blob("WingR", wd._model, new Vector3(0.45f * s, 0.8f * s, -0.05f * s), new Vector3(0.55f, 0.08f, 0.4f) * s, wingColor)
-                .transform.localRotation = Quaternion.Euler(0, 0, -25f);
+            wd._model.localScale = Vector3.one * s;
+            var rs = new List<MeshRenderer>();
+            var skin = Skin.Model("model.dragon." + fam);
+            if (skin != null)
+            {
+                // Model thật: một mesh skin theo rig của họ; tuổi chỉ thu nhỏ đều (đầu to hơn là BlendShape trong model).
+                wd._view = ModelView.Spawn(skin, wd._model, "Body", ModelFit.Length, SkinCatalog.Get(skin.Slot).SizeM);
+                wd._headY = wd._view.Height;
+                wd._middleY = wd._view.Height * 0.5f;
+                wd._headZ = SkinCatalog.Get(skin.Slot).SizeM * 0.45f;
+            }
+            else
+            {
+                string key = "drg:" + fam + ":" + age;
+                if (!Shapes.TryGetValue(key, out var shape)) Shapes[key] = shape = DragonShapes.Build(fam, age);
+                wd._headY = shape.HeadTop.Y;
+                wd._middleY = shape.Middle.Y;
+                wd._headZ = shape.HeadTop.Z;
+                rs.Add(MeshKit.Spawn("Body", wd._model, key + ":body", () => shape.Body, wd.Tint));
+                wd._tail = wd.Part("Tail", key + ":tail", shape.Tail, shape.TailPivot, rs);
+                if (shape.WingL != null)
+                {
+                    wd._wingL = wd.Part("WingL", key + ":wingL", shape.WingL, shape.WingLPivot, rs);
+                    wd._wingR = wd.Part("WingR", key + ":wingR", shape.WingR, shape.WingRPivot, rs);
+                }
+            }
+            wd._renderers = rs.ToArray();
             return wd;
+        }
+
+        Transform Part(string name, string cacheKey, ProcMesh mesh, V3 pivot, List<MeshRenderer> rs)
+        {
+            var r = MeshKit.Spawn(name, _model, cacheKey, () => mesh, Tint);
+            r.transform.localPosition = new Vector3(pivot.X, pivot.Y, pivot.Z);
+            rs.Add(r);
+            return r.transform;
+        }
+
+        Color Tint(string key)
+        {
+            var c = MeshKit.Dragon(key, _main);
+            return _selected ? MeshKit.Highlight(c) : c;
         }
 
         public void Bind(SceneDragonVM vm, bool selected)
         {
-            Home = new Vector3(vm.X, 0, vm.Z);
+            var home = new Vector3(vm.X, 0, vm.Z);
+            bool moved = !_placed || (home - Home).sqrMagnitude > 0.01f || vm.Working != _working;
+            Home = home;
             _working = vm.Working;
+            if (_rng == null) _rng = new System.Random(vm.DragonId.GetHashCode());
+            if (_view != null && !_moving && !_view.Play(vm.Working ? "work" : "idle")) _view.Play("idle");
+            if (selected != _selected)
+            {
+                _selected = selected;
+                foreach (var r in _renderers) MeshKit.Paint(r, Tint);
+            }
             _select.SetActive(selected);
-            // Quay mặt về phía camera (xuống–trái màn) để thấy đầu; rồng có việc quay về công trình (trái).
-            transform.localRotation = Quaternion.Euler(0, IslandCamera.Yaw + 180f + (vm.Working ? -60f : 0f), 0);
+            if (!moved) return;
+            // Chỗ nghỉ mới hoặc đổi việc: về đúng chỗ, quay mặt về phía camera (xuống–trái màn) để thấy đầu;
+            // rồng có việc quay về công trình (trái).
+            _placed = true;
+            _moving = false;
+            _target = Home;
+            _wait = 1.5f + (float)_rng.NextDouble() * 3f;
+            transform.localRotation = FaceCamera(vm.Working ? -60f : 0f);
             transform.localPosition = Home;
+        }
+
+        static Quaternion FaceCamera(float extra) => Quaternion.Euler(0, IslandCamera.Yaw + 180f + extra, 0);
+
+        /// <summary>
+        /// Rồng nghỉ đi dạo chậm quanh chỗ nghỉ: đứng 2–5 giây, đi tới một điểm ngẫu nhiên trong <see cref="WanderRadius"/>,
+        /// rồi quay mặt lại phía camera. Đang làm việc hoặc bật giảm chuyển động thì đứng yên tại chỗ.
+        /// </summary>
+        /// <summary>Đỉnh đầu (m, theo tuổi) để thủ lĩnh chọn kiểu vuốt ve thấp/vừa/cao (AN06 §4.1).</summary>
+        public float HeadHeight => _headY * _scale;
+
+        /// <summary>Đứng chờ tại chỗ <paramref name="seconds"/> giây (thủ lĩnh đang đi tới).</summary>
+        public void Hold(float seconds)
+        {
+            if (_working) return;
+            _hold = Mathf.Max(_hold, seconds);
+            _moving = false;
+        }
+
+        /// <summary>Chỗ thủ lĩnh đứng để vuốt đầu rồng: trước đầu 0,6 m × tuổi, theo hướng rồng đang quay.</summary>
+        public Vector3 PetSpot()
+        {
+            var fwd = transform.localRotation * Vector3.forward;
+            return transform.localPosition + fwd * ((_headZ + 0.6f) * _scale);
+        }
+
+        /// <summary>Được thủ lĩnh vuốt ve: quay về phía thủ lĩnh và vui (nhún hai lần, model thật phát happy).</summary>
+        public void Petted(Vector3 leaderPos, float seconds)
+        {
+            if (_working) return;
+            var to = leaderPos - transform.localPosition;
+            to.y = 0;
+            if (to.sqrMagnitude > 0.01f) transform.localRotation = Quaternion.LookRotation(to);
+            _happy = seconds;
+            _hold = Mathf.Max(_hold, seconds + 1f);
+            if (_view != null && !_view.Play("happy")) _view.Play("idle");
+        }
+
+        void Wander()
+        {
+            if (_hold > 0 && !_working)
+            {
+                _hold -= Time.deltaTime;
+                if (_hold <= 0) { _wait = 1.5f; transform.localRotation = FaceCamera(0); }
+                return;
+            }
+            // Ban đêm rồng nghỉ tại chỗ (D06.47: ngày đêm giới hạn hành vi).
+            if (_working || DisplaySettings.ReducedMotion || Dravio.UI.Kit.NightBorder.Level > 0.6f)
+            {
+                if (_moving || (transform.localPosition - Home).sqrMagnitude > 1e-4f)
+                {
+                    _moving = false;
+                    transform.localPosition = Home;
+                    transform.localRotation = FaceCamera(_working ? -60f : 0f);
+                }
+                return;
+            }
+            if (!_moving)
+            {
+                _wait -= Time.deltaTime;
+                if (_wait > 0) return;
+                double a = _rng.NextDouble() * Mathf.PI * 2, r = (0.4 + 0.6 * _rng.NextDouble()) * WanderRadius;
+                _target = Home + new Vector3((float)System.Math.Cos(a) * (float)r, 0, (float)System.Math.Sin(a) * (float)r);
+                // Nửa số lần đi về chỗ nghỉ để không trôi ra mép vòng.
+                if (_rng.NextDouble() < 0.4) _target = Home;
+                _moving = true;
+                if (_view != null && !_view.Play("walk")) _view.Play("idle");
+            }
+            var pos = transform.localPosition;
+            var to = _target - pos;
+            float step = WalkSpeed * _scale * Time.deltaTime + 0.15f * Time.deltaTime;
+            if (to.magnitude <= step)
+            {
+                transform.localPosition = _target;
+                _moving = false;
+                _wait = 2f + (float)_rng.NextDouble() * 3f;
+                transform.localRotation = FaceCamera(0);
+                if (_view != null) _view.Play("idle");
+                return;
+            }
+            transform.localPosition = pos + to.normalized * step;
+            var look = Quaternion.LookRotation(new Vector3(to.x, 0, to.z), Vector3.up);
+            transform.localRotation = Quaternion.RotateTowards(transform.localRotation, look, 240f * Time.deltaTime);
         }
 
         void Update()
         {
-            if (DisplaySettings.ReducedMotion) { _model.localPosition = Vector3.zero; return; }
-            float speed = _working ? 6f : 2f;
-            float h = _working ? 0.18f : 0.08f;
-            _model.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(Time.time * speed + _phase)) * h * _scale, 0);
+            Wander();
+            // Ban đêm rồng rảnh nằm ngủ tại chỗ (D06.07, AN02 sleep): thân hạ thấp, cánh gập, đuôi cuộn, thở chậm.
+            bool sleep = !_working && Dravio.UI.Kit.NightBorder.Level > 0.6f;
+            _sleep = Mathf.MoveTowards(_sleep, sleep ? 1f : 0f, Time.deltaTime * (DisplaySettings.ReducedMotion ? 100f : 0.8f));
+            if (_view != null && _view.HasClips)
+            {
+                if (sleep != _sleepClip)
+                {
+                    _sleepClip = sleep;
+                    if (!sleep || !_view.Play("sleep")) _view.Play(_working ? "work" : "idle");
+                }
+                return; // clip của model tự chuyển động
+            }
+            if (_sleep > 0.001f)
+            {
+                float breathe = DisplaySettings.ReducedMotion ? 0 : Mathf.Sin((Time.time + _phase) * 1.2f) * 0.02f;
+                _model.localPosition = new Vector3(0, -_middleY * 0.45f * _scale * _sleep, 0);
+                _model.localScale = new Vector3(_scale, _scale * (1f + breathe * _sleep), _scale);
+                if (_tail != null) _tail.localRotation = Quaternion.Euler(0, 40f * _sleep, 0);
+                if (_wingL != null)
+                {
+                    _wingL.localRotation = Quaternion.Euler(0, 0, 25f * _sleep);
+                    _wingR.localRotation = Quaternion.Euler(0, 0, -25f * _sleep);
+                }
+                if (_sleep > 0.999f) return;
+            }
+            else if (_model.localScale.y != _scale) _model.localScale = Vector3.one * _scale;
+            if (_sleep > 0.001f) return;
+            if (_happy > 0)
+            {
+                _happy -= Time.deltaTime;
+                float hop = DisplaySettings.ReducedMotion ? 0 : Mathf.Abs(Mathf.Sin(_happy * Mathf.PI * 2f)) * 0.14f * _scale;
+                _model.localPosition = new Vector3(0, hop, 0);
+                if (_tail != null) _tail.localRotation = Quaternion.Euler(0, Mathf.Sin(Time.time * 8f) * 25f, 0);
+                if (_happy <= 0 && _view != null) _view.Play("idle");
+                return;
+            }
+            if (DisplaySettings.ReducedMotion)
+            {
+                _model.localPosition = Vector3.zero;
+                if (_tail != null) _tail.localRotation = Quaternion.identity;
+                if (_wingL != null) { _wingL.localRotation = Quaternion.identity; _wingR.localRotation = Quaternion.identity; }
+                return;
+            }
+            float t = Time.time + _phase;
+            float speed = _working ? 6f : _moving ? 9f : 2f;
+            float h = _working ? 0.18f : _moving ? 0.06f : 0.08f;
+            _model.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(t * speed)) * h * _scale, 0);
+            if (_tail != null) _tail.localRotation = Quaternion.Euler(0, Mathf.Sin(t * (_working ? 3f : 1.3f)) * 14f, 0);
+            if (_wingL != null)
+            {
+                float flap = 10f + Mathf.Sin(t * (_working ? 7f : 2.2f)) * (_working ? 28f : 14f);
+                _wingL.localRotation = Quaternion.Euler(0, 0, -flap);
+                _wingR.localRotation = Quaternion.Euler(0, 0, flap);
+            }
         }
     }
 }

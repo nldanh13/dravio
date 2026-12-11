@@ -87,8 +87,18 @@ namespace Dravio.Domain.Presenters
         }
 
         /// <param name="filter">all | active | preserved (S30 §9). Mặc định active như trước.</param>
-        public static DragonListVM List(IslandState s, long now, Lang lang, P1Rules rules, string filter = "active")
+        public static DragonListVM List(IslandState s, long now, Lang lang, P1Rules rules, string filter = "active",
+            string query = null)
         {
+            // Ô tìm dlist.search (UX08 C1): tên riêng, tên loài (Việt/Anh), nguyên tố; không cần gõ dấu.
+            bool searching = SearchText.Fold(query).Length > 0;
+            bool Match(DragonState d)
+            {
+                if (!searching) return true;
+                var fields = new List<string> { d.Nickname, d.SpeciesName.Vi, d.SpeciesName.En };
+                if (d.ElementPrimary != null) { fields.Add(Loc.Get("element." + d.ElementPrimary, Lang.Vi)); fields.Add(Loc.Get("element." + d.ElementPrimary, Lang.En)); }
+                return SearchText.Matches(query, fields.ToArray());
+            }
             if (filter != "all" && filter != "preserved") filter = "active";
             var vm = new DragonListVM
             {
@@ -103,8 +113,13 @@ namespace Dravio.Domain.Presenters
                 ("cap", rules.OwnedCap(s.Account.HqLevel).ToString()))));
             vm.Tabs.Add(("active", Loc.Format("ui.dlist.tab.active", lang, ("n", s.Dragons.Count.ToString()), ("cap", s.ActiveCap.ToString()))));
             vm.Tabs.Add(("preserved", Loc.Format("ui.dlist.tab.preserved", lang, ("n", s.PreservedCount.ToString()))));
-            if (filter != "preserved") foreach (var d in s.Dragons) vm.Cards.Add(Card(d, now, lang, rules));
-            if (filter != "active") foreach (var d in s.Preserved) vm.Cards.Add(PreservedCard(d, now, lang, rules));
+            if (filter != "preserved") foreach (var d in s.Dragons) if (Match(d)) vm.Cards.Add(Card(d, now, lang, rules));
+            if (filter != "active") foreach (var d in s.Preserved) if (Match(d)) vm.Cards.Add(PreservedCard(d, now, lang, rules));
+            if (searching)
+            {
+                vm.Searching = true;
+                vm.EmptyText = Loc.Format("ui.dlist.search.none", lang, ("q", query.Trim()));
+            }
 
             long need = 0;
             int hungry = 0;
@@ -270,6 +285,7 @@ namespace Dravio.Domain.Presenters
                 {
                     DragonId = d.Id,
                     ElementId = d.ElementPrimary,
+                    FamilyId = rules.Species.Get(d.SpeciesId)?.FamilyId,
                     Size = d.Age == AgeStage.Baby ? AgeSize.Small : d.Age == AgeStage.Juvenile ? AgeSize.Medium : AgeSize.Large,
                     Badge = badge,
                     BadgeText = BadgeKey(badge) != null ? Loc.Get(BadgeKey(badge), lang) : null,

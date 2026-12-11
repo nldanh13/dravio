@@ -184,6 +184,7 @@ namespace Dravio.UI.Navigation
         void BuildScene()
         {
             _world = IslandWorld.Create();
+            _world.DayNight.Bind(_ctx.Rules.DayNight, () => _ctx.Now);
             _world.Camera.Tapped += OnSceneTap;
             _scene = _sceneOverlay.gameObject.AddComponent<IslandScene>();
             _scene.Attach(_world);
@@ -201,6 +202,13 @@ namespace Dravio.UI.Navigation
             if (OpenPanelId == "placement") return;
             if (!_world.Camera.Overview)
             {
+                // Chạm thủ lĩnh: quay mặt về camera, vẫy tay và mở hồ sơ (AN06 §2.1, UX03 §10).
+                if (_world.PickLeader(screen))
+                {
+                    _world.Leader.Wave();
+                    Open("leader_profile");
+                    return;
+                }
                 string dragon = _world.PickDragon(screen);
                 if (dragon != null)
                 {

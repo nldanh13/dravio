@@ -11,6 +11,7 @@ Tệp này sinh từ `Core/Skin/SkinCatalog.cs`, đừng sửa tay. Chạy `DRAV
 - Quy trình duyệt: người làm art thêm PNG → người duyệt xem ảnh trong game (nút Skin) → chạy `node Client/tools/check-skins.mjs --suggest <tên>` để lấy dòng `approve` → dán vào `skin.txt` trong cùng PR.
 - Ảnh được phép ở 1×, 2× hoặc 3× kích thước slot. Khung 9-slice đặt border trong Sprite Editor đúng `border × hệ số`.
 - Thanh Dev có nút "Slot" hiện tên slot trên mọi chỗ thay được, và nút "Skin" đổi skin rồi dựng lại giao diện.
+- **Model 3D** (slot `model.*`): tệp `<slot>.fbx` cùng thư mục skin. Dòng duyệt ghi số tam giác LOD0 thay cho kích thước: `approve model.dragon.FAM_001 = sha256:<64 hex> tris:4210 by:<người duyệt> on:2026-12-11`. Game đếm tam giác lúc nạp; chưa duyệt, đổi số tam giác hoặc vượt ngân sách thì dùng mô hình dựng bằng code, và log ghi số tam giác đếm được để điền dòng duyệt. Game tự co giãn đều model theo cỡ ở bảng dưới; clip có tên kết thúc bằng `idle`, `work` (rồng) hoặc `hammer` (thợ xây) được phát trên đảo.
 
 ## skin.txt
 
@@ -88,6 +89,40 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 - `color.world.egg`
 - `color.world.select`
 - `color.world.pole`
+- `color.world.moon`
+- `color.world.ambient_night`
+- `color.world.sky_night`
+- `color.world.window_glow`
+- `color.world.foam`
+- `color.world.mat.trim`
+- `color.world.mat.door`
+- `color.world.mat.window`
+- `color.world.mat.stone`
+- `color.world.mat.wood`
+- `color.world.mat.straw`
+- `color.world.mat.crop`
+- `color.world.mat.leaf`
+- `color.world.mat.gold`
+- `color.world.mat.flag`
+- `color.world.mat.metal`
+- `color.world.mat.crystal`
+- `color.world.mat.trunk`
+- `color.world.mat.leaf2`
+- `color.world.mat.bush`
+- `color.world.mat.rock`
+- `color.world.mat.flower`
+- `color.world.mat.flower2`
+- `color.world.drg.horn`
+- `color.world.drg.eye`
+- `color.world.hum.skin`
+- `color.world.hum.hair`
+- `color.world.hum.leader`
+- `color.world.hum.leader_cape`
+- `color.world.hum.builder`
+- `color.world.hum.builder_pants`
+- `color.world.hum.hat`
+- `color.world.hum.tool`
+- `color.world.hum.dark`
 - `color.world.wall.BLD_001`
 - `color.world.wall.BLD_003`
 - `color.world.wall.BLD_004`
@@ -196,4 +231,20 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 | `logo.dravio` | Illustration | 320 × 160 | — | Logo Dravio cao 160 trên màn khởi động |
 | `portrait.leader.m` | Portrait | 248 × 312 | — | Thủ lĩnh mẫu nam |
 | `portrait.leader.f` | Portrait | 248 × 312 | — | Thủ lĩnh mẫu nữ |
+| `model.building.BLD_001` | Model | ≤ 5000 tam giác, vừa chân | — | Công trình BLD_001, vừa chân công trình |
+| `model.building.BLD_003` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_003, vừa chân công trình |
+| `model.building.BLD_004` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_004, vừa chân công trình |
+| `model.building.BLD_005` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_005, vừa chân công trình |
+| `model.building.BLD_006` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_006, vừa chân công trình |
+| `model.building.BLD_007` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_007, vừa chân công trình |
+| `model.building.BLD_008` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_008, vừa chân công trình |
+| `model.dragon.FAM_001` | Model | ≤ 4500 tam giác, 1.40 m | — | Rồng họ Lâm long (QWL), tuổi trưởng thành |
+| `model.dragon.FAM_002` | Model | ≤ 4500 tam giác, 1.75 m | — | Rồng họ Dực long (QWG), tuổi trưởng thành |
+| `model.dragon.FAM_003` | Model | ≤ 4500 tam giác, 2.31 m | — | Rồng họ Thạch long (HQD), tuổi trưởng thành |
+| `model.dragon.FAM_004` | Model | ≤ 4500 tam giác, 1.96 m | — | Rồng họ Xà long (SRP), tuổi trưởng thành |
+| `model.dragon.FAM_005` | Model | ≤ 4500 tam giác, 1.47 m | — | Rồng họ Vũ long (FBP), tuổi trưởng thành |
+| `model.dragon.FAM_006` | Model | ≤ 4500 tam giác, 1.82 m | — | Rồng họ Hải long (AQD), tuổi trưởng thành |
+| `model.hum.leader.m` | Model | ≤ 2500 tam giác, 0.90 m | — | Thủ lĩnh nam (rig HUM) |
+| `model.hum.leader.f` | Model | ≤ 2500 tam giác, 0.90 m | — | Thủ lĩnh nữ (rig HUM) |
+| `model.hum.builder` | Model | ≤ 2000 tam giác, 0.90 m | — | Thợ xây (rig HUM) |
 | `portrait.species.{species_id}` | Portrait | 256 × 256 | — | Chân dung loài rồng (DRG_001…) |

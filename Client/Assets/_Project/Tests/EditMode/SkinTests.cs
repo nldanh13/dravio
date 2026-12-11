@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -106,6 +107,41 @@ namespace Dravio.Tests
             Assert.AreEqual("wrong_size", m.Review("icon.res.wood", 40, 40), "icon phải đúng 1×/2×/3×");
             Assert.IsNull(m.Review("frame.panel", 128, 128), "khung 9-slice co giãn được");
             Assert.AreEqual("unknown_slot", m.Review("icon.res.zzz", 32, 32));
+        }
+
+        [Test]
+        public void Model_slots_cover_buildings_families_and_people()
+        {
+            foreach (var b in SkinCatalog.Buildings)
+                if (b != "other") Assert.AreEqual(SlotKind.Model, SkinCatalog.Get("model.building." + b).Kind, b);
+            foreach (var f in SkinCatalog.DragonFamilies)
+            {
+                var s = SkinCatalog.Get("model.dragon." + f);
+                Assert.AreEqual(4500, s.MaxTris, "ART_BIBLE §6: LOD0 4.500 tam giác");
+                Assert.Greater(s.SizeM, 1f);
+            }
+            Assert.AreEqual(1.4f * 1.65f, SkinCatalog.Get("model.dragon.FAM_003").SizeM, 1e-4f, "Thạch long to nhất (ART_BIBLE §9)");
+            foreach (var h in new[] { "model.hum.leader.m", "model.hum.leader.f", "model.hum.builder" })
+                Assert.AreEqual(0.9f, SkinCatalog.Get(h).SizeM, 1e-4f);
+            Assert.AreEqual(16, SkinCatalog.All.Count(x => x.Kind == SlotKind.Model));
+        }
+
+        [Test]
+        public void Only_approved_models_within_budget_are_used()
+        {
+            var sha = new string('a', 64);
+            var m = SkinManifest.Parse(
+                "approve model.dragon.FAM_001 = sha256:" + sha + " tris:4210 by:duy on:2026-12-11\n" +
+                "approve model.hum.builder = sha256:" + sha + " 64x64 by:duy on:2026-12-11\n");
+            Assert.AreEqual(1, m.Errors.Count, "model thiếu tris: bị bỏ");
+            StringAssert.Contains("tris", m.Errors[0]);
+            Assert.IsNull(m.ReviewModel("model.dragon.FAM_001", 4210));
+            Assert.AreEqual("changed_since_approval", m.ReviewModel("model.dragon.FAM_001", 4300));
+            Assert.AreEqual("over_budget", m.ReviewModel("model.dragon.FAM_001", 4600));
+            Assert.AreEqual("not_approved", m.ReviewModel("model.dragon.FAM_002", 3000));
+            Assert.AreEqual("empty_model", m.ReviewModel("model.dragon.FAM_001", 0));
+            Assert.AreEqual("unknown_slot", m.ReviewModel("icon.res.gold", 10));
+            Assert.AreEqual("model_slot", m.Review("model.dragon.FAM_001", 64, 64), "ảnh PNG không thay được slot model");
         }
 
         [Test]

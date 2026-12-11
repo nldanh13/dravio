@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using Dravio.Core;
 using Dravio.Core.Text;
@@ -400,6 +401,87 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Island_uses_procedural_models()
+        {
+            yield return null;
+            var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
+            var hq = world.transform.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().First(b => b.Id == "B_HQ");
+            var model = hq.transform.Find("Model").GetComponent<MeshFilter>().sharedMesh;
+            Assert.Greater(model.subMeshCount, 3, "nhà chính nhiều vật liệu (tường, mái, cửa…)");
+            Assert.IsNotNull(world.Leader, "thủ lĩnh có trên đảo khi có Nhà chính");
+            Assert.Greater(world.TopOf("B_HQ").Value.y, 2f, "nhà chính đủ cao để đọc ở zoom xa");
+            var dragon = world.transform.GetComponentsInChildren<Dravio.UI.World.WorldDragon>()[0];
+            Assert.IsNotNull(dragon.transform.Find("Model/Body").GetComponent<MeshFilter>().sharedMesh);
+            Assert.IsNotNull(dragon.transform.Find("Model/Tail"));
+            Assert.IsNotNull(world.transform.Find("Nature"), "cây, đá trên phần đảo chưa mở");
+        }
+
+        [UnityTest]
+        public IEnumerator Night_dims_island_light_and_shows_panel_border()
+        {
+            var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
+            Dravio.UI.World.DayNightLight.Forced = 0f;
+            yield return null;
+            var dayAmbient = RenderSettings.ambientLight;
+            Dravio.UI.World.DayNightLight.Forced = 1f;
+            yield return null;
+            try
+            {
+                Assert.AreEqual(1f, Dravio.UI.Kit.NightBorder.Level, 1e-4f);
+                Assert.Less(RenderSettings.ambientLight.grayscale, dayAmbient.grayscale, "đêm tối hơn");
+                Assert.Greater(RenderSettings.ambientLight.grayscale, 0.15f, "ART_BIBLE §4: đêm không tối đen");
+                Assert.AreEqual(1f, world.DayNight.Level, 1e-4f);
+            }
+            finally { Dravio.UI.World.DayNightLight.Forced = null; }
+        }
+
+        [UnityTest]
+        public IEnumerator Tapping_leader_waves_and_opens_profile()
+        {
+            yield return null;
+            var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
+            Assert.Greater(world.PointsOfInterest().Count, 0, "có điểm để thủ lĩnh dạo");
+            world.Camera.MoveTo(world.Leader.transform.position, Dravio.UI.World.IslandCamera.MidDistance, instant: true);
+            yield return null;
+            var sp = world.Camera.Cam.WorldToScreenPoint(world.Leader.Middle);
+            Assert.IsTrue(world.PickLeader(sp));
+            Assert.IsFalse(world.PickLeader((Vector2)sp + new Vector2(Screen.height * 0.3f, 0)));
+        }
+
+        [UnityTest]
+        public IEnumerator Night_puts_idle_dragons_to_sleep_and_waves_roll()
+        {
+            var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
+            Assert.IsNotNull(world.transform.Find("ShoreWaves"), "sóng vỗ bờ");
+            Dravio.UI.World.DayNightLight.Forced = 1f;
+            try
+            {
+                yield return new WaitForSeconds(1.6f);
+                var dragons = world.transform.GetComponentsInChildren<Dravio.UI.World.WorldDragon>();
+                var idle = System.Array.Find(dragons, d => !d.Working);
+                Assume.That(idle, Is.Not.Null, "dữ liệu giả có rồng rảnh");
+                Assert.Greater(idle.Sleep, 0.9f, "rồng rảnh nằm ngủ ban đêm");
+                foreach (var d in dragons) if (d.Working) Assert.AreEqual(0f, d.Sleep, "rồng đang làm việc không ngủ");
+            }
+            finally { Dravio.UI.World.DayNightLight.Forced = null; }
+        }
+
+        [UnityTest]
+        public IEnumerator Level_up_celebrates_with_confetti()
+        {
+            yield return null;
+            var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
+            var vms = Dravio.Domain.Presenters.BuildingPresenter.Scene(_ctx.State, _ctx.Now, Loc.Current, _ctx.Rules.Buildings);
+            var hq = vms.First(v => v.TypeId == BuildingCatalog.Hq);
+            hq.LevelText = (int.Parse(hq.LevelText) + 1).ToString();
+            world.Sync(vms, null);
+            yield return null;
+            Assert.IsNotNull(world.transform.Find("Buildings/Confetti"), "pháo giấy khi lên cấp");
+            yield return new WaitForSeconds(1.8f);
+            Assert.IsNull(world.transform.Find("Buildings/Confetti"), "pháo giấy tự dọn");
+        }
+
+        [UnityTest]
         public IEnumerator Build_catalog_opens_placement_and_builds()
         {
             _ctx.State.Buildings.RemoveAll(b => b.TypeId == "BLD_005");
@@ -569,6 +651,26 @@ namespace Dravio.Tests
             yield return null;
             Assert.IsTrue(_root.LayerRoot(UiRoot.Layer.Scene).gameObject.activeSelf);
             Assert.IsTrue(_root.LayerRoot(UiRoot.Layer.Hud).gameObject.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator Dragon_list_search_filters_cards_and_offers_clear()
+        {
+            _root.Open("dragon_list?tab=active");
+            yield return null;
+            UxId.Find(_root.transform, "dlist.search").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            var field = UxId.Find(_root.transform, "dlist.search.field").GetComponent<UnityEngine.UI.InputField>();
+            Assert.IsTrue(field.gameObject.activeInHierarchy);
+            field.text = "zzz";
+            yield return null;
+            Assert.IsTrue(UxId.Find(_root.transform, "dlist.empty").gameObject.activeSelf);
+            Assert.IsTrue(UxId.Find(_root.transform, "dlist.search.clear").gameObject.activeSelf);
+            Assert.IsFalse(UxId.Find(_root.transform, "dlist.empty.hatch").gameObject.activeSelf, "đang tìm thì không mời ấp trứng");
+            UxId.Find(_root.transform, "dlist.search.clear").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.AreEqual("", field.text);
+            Assert.IsFalse(UxId.Find(_root.transform, "dlist.empty").gameObject.activeSelf);
         }
 
         [UnityTest]
