@@ -304,7 +304,9 @@ namespace Dravio.UI.Navigation
                 _worldReturn = false;
                 _world.Camera.MoveTo(_returnFocus, _returnDistance, DisplaySettings.ReducedMotion);
             }
-            _world.Camera.InputEnabled = _stack.Count == 0 && _system == null && _boot == null;
+            // System/boot overlays consume input themselves; do not strand
+            // the island camera disabled after those overlays close.
+            _world.Camera.InputEnabled = _stack.Count == 0;
         }
 
         void CancelWorldZoom()

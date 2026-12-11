@@ -20,8 +20,12 @@ namespace Dravio.UI.World
         /// <summary>Khoảng cách camera tới điểm nhìn (m = 1 ô lưới) ở ba mức zoom.</summary>
         public const float NearDistance = 28f, FarDistance = 240f;
         public const float DefaultIslandZoom = 0.70f;
-        public const float MidDistance = FarDistance - (FarDistance - NearDistance) * DefaultIslandZoom;
-        public float Zoom01 => 1f - Mathf.InverseLerp(NearDistance, FarDistance, Distance);
+        // Calibrate the 70% gameplay level to allow pan even on a wide
+        // landscape viewport. The long distance to world view uses its own range.
+        public const float MidDistance = 64f;
+        public float Zoom01 => Distance <= MidDistance
+            ? Mathf.Lerp(1f, DefaultIslandZoom, Mathf.InverseLerp(NearDistance, MidDistance, Distance))
+            : Mathf.Lerp(DefaultIslandZoom, 0f, Mathf.InverseLerp(MidDistance, FarDistance, Distance));
         public bool IsAnimating => _animating;
         public Func<bool> CanEnterWorld;
         public event Action WorldZoomRequested;
@@ -149,7 +153,8 @@ namespace Dravio.UI.World
 
             if (_animating)
             {
-                float k = 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime);
+                _focusTarget = Clamp(_focusTarget, _distanceTarget);
+                float k = Theme.DisplaySettings.ReducedMotion ? 1f : 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime);
                 Focus = Vector3.Lerp(Focus, _focusTarget, k);
                 Distance = Mathf.Lerp(Distance, _distanceTarget, k);
                 if ((Focus - _focusTarget).sqrMagnitude < 0.0004f && Mathf.Abs(Distance - _distanceTarget) < 0.05f)

@@ -889,6 +889,25 @@ namespace Dravio.Tests
                 Assert.AreEqual(0.70f, camera.Zoom01, 0.001f);
                 Assert.That(camera.Focus.x, Is.InRange(0f, (float)BuildingCatalog.IslandSize));
                 Assert.That(camera.Focus.z, Is.InRange(0f, (float)BuildingCatalog.IslandSize));
+                // At a 16:9 gameplay viewport, opposite pans must remain
+                // distinct and the four projected corners stay on the island.
+                float previousAspect = camera.Cam.aspect;
+                try
+                {
+                    camera.Cam.aspect = 16f / 9f;
+                    camera.MoveTo(new Vector3(-999, 0, -999), Dravio.UI.World.IslandCamera.MidDistance, true);
+                    var low = camera.Focus;
+                    camera.MoveTo(new Vector3(999, 0, 999), Dravio.UI.World.IslandCamera.MidDistance, true);
+                    Assert.Greater((camera.Focus - low).sqrMagnitude, 1f);
+                    foreach (var corner in new[] { Vector2.zero, Vector2.one, Vector2.right, Vector2.up })
+                    {
+                        var ray = camera.Cam.ViewportPointToRay(corner);
+                        var hit = ray.origin + ray.direction * (-ray.origin.y / ray.direction.y);
+                        Assert.That(hit.x, Is.InRange(-0.01f, BuildingCatalog.IslandSize + 0.01f));
+                        Assert.That(hit.z, Is.InRange(-0.01f, BuildingCatalog.IslandSize + 0.01f));
+                    }
+                }
+                finally { camera.Cam.aspect = previousAspect; }
                 var center = new Vector2(Screen.width / 2f, Screen.height / 2f);
                 camera.ZoomAt(center, 100f);
                 Assert.AreEqual(0, _root.StackDepth);
