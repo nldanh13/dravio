@@ -69,8 +69,7 @@ namespace Dravio.UI.Kit
             img.raycastTarget = raycast;
             if (radius > 0)
             {
-                // Thẻ/dòng nổi (color.bg.raised) là khối 3D mỏng; mọi hình bo góc khác giữ phẳng.
-                img.sprite = radius >= Tokens.RadiusS && color == Tokens.BgRaised ? SpriteFactory.Surface(radius, 2f) : SpriteFactory.Rounded(radius);
+                img.sprite = SpriteFactory.Rounded(radius);
                 img.type = UnityEngine.UI.Image.Type.Sliced;
             }
             return img;
@@ -92,7 +91,6 @@ namespace Dravio.UI.Kit
         public static Image Panel(Transform parent, string name, float radius = Tokens.RadiusL, bool raycast = true, string slot = "frame.panel")
         {
             var img = Image(parent, name, DisplaySettings.HighContrast ? Tokens.BgPanelOpaque : Tokens.BgPanel, radius, raycast);
-            if (radius >= Tokens.RadiusS) img.sprite = SpriteFactory.Surface(radius, 3f); // panel là khối nổi (Procedural 3D)
             if (slot != null) Skin.Apply(img, slot);
             NightBorder.Attach(img.rectTransform, radius);
             return img;
@@ -142,8 +140,7 @@ namespace Dravio.UI.Kit
             else
                 Stretch(bgRt);
             b.Background = bgRt.gameObject.AddComponent<Image>();
-            b.Background.sprite = kind == ButtonKind.Round ? SpriteFactory.Disc()
-                : kind == ButtonKind.Flat ? SpriteFactory.Rounded(radius) : SpriteFactory.Surface(radius, 3f);
+            b.Background.sprite = kind == ButtonKind.Round ? SpriteFactory.Circle() : SpriteFactory.Rounded(radius);
             b.Background.type = UnityEngine.UI.Image.Type.Sliced;
             b.Background.raycastTarget = true;
             b.Skinned = Skin.Apply(b.Background, "button." + kind.ToString().ToLowerInvariant());
@@ -181,8 +178,7 @@ namespace Dravio.UI.Kit
                 int sp = kind == ButtonKind.Primary ? Tokens.TypeLabel : Tokens.TypeBody;
                 b.Label = Text(rt, "Label", label, sp, Tokens.TextPrimary, TextAnchor.MiddleCenter, false,
                     kind == ButtonKind.Primary ? FontStyle.Bold : FontStyle.Normal);
-                // Kiểu 3D: chữ nằm giữa mặt trên, không tính thành khối 3 dp ở đáy.
-                Stretch(b.Label.rectTransform, 12, 12, 0, kind != ButtonKind.Flat && DisplaySettings.Depth3D ? 3 : 0);
+                Stretch(b.Label.rectTransform, 12, 12, 0, 0);
             }
             b.SetLabel(b.IconArt != null ? "" : kind == ButtonKind.Round ? IconGlyph(uxId) : label);
             UxId.Tag(rt.gameObject, uxId);

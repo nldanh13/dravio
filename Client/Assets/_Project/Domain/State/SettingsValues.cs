@@ -18,8 +18,6 @@ namespace Dravio.Domain.State
         public int TextScalePct = 100;
         /// <summary>Cỡ cả giao diện (nút, chữ, khoảng cách) 75 · 85 · 100%. Mặc định 85%: khung 768 × 432 dp ở 100% to so với màn.</summary>
         public int UiScalePct = SettingsDefaults.UiScalePct;
-        /// <summary>Kiểu giao diện: "3d" khối nổi dựng bằng code (mặc định) · "flat" phẳng.</summary>
-        public string UiStyle = "3d";
         public bool HighContrast, ReduceMotion, Colorblind;
         public bool Vibration = true;
         public bool PushMaster = true;

@@ -66,11 +66,6 @@ namespace Dravio.Tests
             Assert.AreEqual(125, SettingsPresenter.Apply(v, "text_scale", "125").TextScalePct);
             Assert.AreEqual(100, SettingsPresenter.Apply(v, "text_scale", "175").TextScalePct);
             Assert.AreEqual(85, new SettingsValues().UiScalePct, "mặc định thu nhỏ còn 85%");
-            Assert.AreEqual("3d", new SettingsValues().UiStyle, "mặc định khối 3D");
-            Assert.AreEqual("flat", SettingsPresenter.Apply(v, "ui_style", "flat").UiStyle);
-            Assert.AreEqual("3d", SettingsPresenter.Apply(v, "ui_style", "glass").UiStyle, "kiểu lạ về 3D");
-            var style = Screen(v, "display").Rows.Single(r => r.Key == "ui_style");
-            Assert.AreEqual(new[] { "Khối 3D", "Phẳng" }, style.Options.Select(o => o.LabelText).ToArray());
             Assert.AreEqual(75, SettingsPresenter.Apply(v, "ui_scale", "75").UiScalePct);
             Assert.AreEqual(85, SettingsPresenter.Apply(v, "ui_scale", "60").UiScalePct, "giá trị lạ về mặc định");
             var ui = Screen(v, "display").Rows.Single(r => r.Key == "ui_scale");
