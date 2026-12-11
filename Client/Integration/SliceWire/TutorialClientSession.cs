@@ -23,6 +23,8 @@ public sealed class TutorialClientSession
     readonly SessionBarrier gate;
     ReadTicket? outstanding;
     long config;
+    object bindingIdentity=new();
+    internal object BindingIdentity=>bindingIdentity;
     bool synchronized;
     public ReadCheckpoint? Checkpoint {get;private set;}
     public TutorialReadView? View {get;private set;}
@@ -30,6 +32,11 @@ public sealed class TutorialClientSession
     public bool CanStart=>synchronized&&outstanding==null&&gate.CanStart;
     public bool HasPending=>gate.HasPending;
     public bool StorageBlocked=>gate.StorageBlocked;
+    internal bool MatchesBinding(string uid,long epoch)
+    {
+        var stamp=gate.Stamp;
+        return gate.IsCurrent(stamp)&&stamp.Uid==uid&&stamp.Epoch==epoch;
+    }
 
     public TutorialClientSession(SliceCodec codec,IPendingCommandStore store,ReadCheckpoint? retained=null)
     {
@@ -44,6 +51,7 @@ public sealed class TutorialClientSession
         if(verifiedConfig<1||verifiedConfig>SessionBarrier.MaxWireInteger)throw new ArgumentException("Invalid config");
         if(Checkpoint!=null&&Checkpoint.Uid==uid&&epoch<Checkpoint.Epoch)throw new InvalidOperationException("Epoch regression");
         gate.InstallVerifiedBinding(uid,epoch);
+        bindingIdentity=new object();
         if(Checkpoint?.Uid!=uid)Checkpoint=null;
         View=null;outstanding=null;synchronized=false;config=verifiedConfig;
     }
@@ -62,7 +70,7 @@ public sealed class TutorialClientSession
         outstanding=new ReadTicket(binding,endpoint,raw);
         return outstanding;
     }
-    bool Current(ReadTicket ticket)=>ReferenceEquals(outstanding,ticket)&&gate.IsCurrent(ticket.Binding);
+    internal bool Current(ReadTicket ticket)=>ReferenceEquals(outstanding,ticket)&&gate.IsCurrent(ticket.Binding);
     public bool AcceptRead(ReadTicket ticket,byte[] raw)
     {
         if(!Current(ticket))return false;
@@ -115,5 +123,5 @@ public sealed class TutorialClientSession
     public void InvalidateTransport()
     {gate.InvalidateTransport();outstanding=null;synchronized=false;}
     public void SignOut()
-    {gate.SignOut();outstanding=null;synchronized=false;Checkpoint=null;View=null;config=0;}
+    {gate.SignOut();bindingIdentity=new object();outstanding=null;synchronized=false;Checkpoint=null;View=null;config=0;}
 }

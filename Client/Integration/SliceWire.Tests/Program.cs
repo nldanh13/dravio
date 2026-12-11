@@ -177,6 +177,54 @@ session.SignOut();
 Check(session.View==null&&session.Checkpoint==null&&!session.AcceptRead(staleUid,emptyFresh)&&!session.CanStart,"sign-out clears view and callbacks");
 session.InstallVerifiedBinding("b",1,1);
 Check(session.AcceptRead(session.BeginRead("test"),ready)&&session.View!.Uid=="b"&&session.CanStart&&coordinationStore.Load("a")!=null,"UID isolation");
+// Local driver: deterministic network faults and overlapping operations.
+var driverStore=new CoordinatorTestStore();
+var driverSession=new TutorialClientSession(codec,driverStore);
+driverSession.InstallVerifiedBinding("a",1,1);
+var readReply=new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+var sendReply=new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+DispatchTicket lastSent=default;
+int sent=0;
+var driver=new LocalTutorialTransport(driverSession,"a",1,"test",
+    (t,ct)=>readReply.Task,(t,ct)=>{lastSent=t;sent++;return sendReply.Task;});
+var runningRead=driver.Refresh();
+Check(driver.Busy&&(await driver.Submit("region.profile_confirm",Raw("{}"))).Status==LocalTutorialTransport.Outcome.Busy,"single operation");
+readReply.SetResult(SliceCodec.Raw(ready));
+Check((await runningRead).Status==LocalTutorialTransport.Outcome.Ready&&driverSession.CanStart,"driver ready");
+var submitting=driver.Submit("region.profile_confirm",Raw("{}"));
+Check(sent==1&&driverStore.Load("a")!=null,"driver persisted before send");
+Check((await driver.RetryPending()).Status==LocalTutorialTransport.Outcome.Busy,"no concurrent retry");
+sendReply.SetException(new HttpRequestException("synthetic disconnect"));
+Check((await submitting).Status==LocalTutorialTransport.Outcome.Unknown&&driverSession.HasPending&&!driverSession.CanStart,"unknown keeps pending");
+var originalId=lastSent.Command.RequestId;
+Check((await driver.RetryPending()).Status==LocalTutorialTransport.Outcome.NotReady&&sent==1,"fresh read required");
+readReply=new(TaskCreationOptions.RunContinuationsAsynchronously);
+var recoveryRead=driver.Refresh(full:true);
+readReply.SetResult(SliceCodec.Raw(ready));
+Check((await recoveryRead).Status==LocalTutorialTransport.Outcome.Ready,"recovery ready");
+sendReply=new(TaskCreationOptions.RunContinuationsAsynchronously);
+var retrying=driver.RetryPending();
+Check(sent==2&&lastSent.Command.RequestId==originalId,"exact retry");
+var receiptBytes=Bytes(new{status="committed",request_id=originalId,server_time=server,revision=1,result=new{step_id="TUT_001"},ledger_ids=empty});
+sendReply.SetResult(SliceCodec.Raw(receiptBytes));
+Check((await retrying).Status==LocalTutorialTransport.Outcome.Terminal&&driverSession.HasPending&&!driverSession.CanStart,"terminal waits for read");
+readReply=new(TaskCreationOptions.RunContinuationsAsynchronously);
+var settling=driver.Refresh();
+readReply.SetResult(SliceCodec.Raw(delta));
+Check((await settling).Status==LocalTutorialTransport.Outcome.Ready&&driverSession.CanStart&&driverStore.Load("a")==null,"settled");
+using(var cancelled=new CancellationTokenSource()){
+    cancelled.Cancel();
+    Check((await driver.Submit("region.profile_confirm",Raw("{}"),cancelled.Token)).Status==LocalTutorialTransport.Outcome.Cancelled&&sent==2,"cancel before save");
+}
+readReply=new(TaskCreationOptions.RunContinuationsAsynchronously);
+var staleDriverRead=driver.Refresh();
+driverSession.SignOut();
+driverSession.InstallVerifiedBinding("b",1,1);
+readReply.SetResult(SliceCodec.Raw(emptyFresh));
+Check((await staleDriverRead).Status==LocalTutorialTransport.Outcome.Superseded&&driverSession.View==null,"late callback fenced");
+Check((await driver.Refresh()).Status==LocalTutorialTransport.Outcome.Superseded,"old login cannot read new UID");
+driverSession.InstallVerifiedBinding("a",1,1);
+Check((await driver.Refresh()).Status==LocalTutorialTransport.Outcome.Superseded,"old driver cannot revive after same UID and epoch rebind");
 // Transport smoke via a real ephemeral loopback listener, not Supabase.
 var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();
 var port=((IPEndPoint)listener.LocalEndpoint).Port;
