@@ -89,10 +89,41 @@ try{
  const original=saved.get('tutorial.feed');
  assert.deepEqual(await wire('tutorial.feed',{...original.req,session_epoch:2}),original.receipt);
  await wire('tutorial.feed',{...original.req,session_epoch:2,payload:{dragon_id:'foreign'}},{status:409});
- await wire('building.collect',envelope({building_id:farm.result.building_id}),{status:503});
- assert.equal(state.wallet.find(w=>w.resource_id==='food').amount,opening.food+150);
+ // Advance the farm production origin in the disposable fixture to ensure a
+ // nonempty buffer independent of the speed of the HTTP test machine.
+ await db.sql("update game.local_tutorial_farms set created_at=created_at-interval '1 minute' where uid="+uid);
+ const harvest=envelope({building_id:farm.result.building_id});
+ const receipts=await Promise.all(Array.from({length:4},()=>wire('building.collect',harvest)));
+ const collected=receipts[0].result.entries[0].collected;
+ assert.ok(collected>0);
+ assert.equal(receipts[0].ledger_ids.length,1);
+ for(const receipt of receipts)assert.deepEqual(receipt,receipts[0]);
+ await refresh();
+ assert.equal(state.wallet.find(w=>w.resource_id==='food').amount,opening.food+150+collected);
  const totals=JSON.parse(await db.sql("select jsonb_build_object('claims',(select count(*) from game.reward_claims where uid="+uid+" and claim_key like 'tutorial:%'),'food',(select sum(delta) from game.ledger_entries where uid="+uid+" and resource='food'),'dragons',(select count(*) from game.local_starter_dragons where uid="+uid+"),'farms',(select count(*) from game.local_tutorial_farms where uid="+uid+"))"));
- assert.deepEqual(totals,{claims:11,food:opening.food+150,dragons:1,farms:1});
+ assert.deepEqual(totals,{claims:11,food:opening.food+150+collected,dragons:1,farms:1});
+ // Race different definitions so the losing command tests cell occupancy,
+ // not the per-definition limit. Omit optional revision to exercise the lock.
+ const build=(def_id,x,y)=>{
+   const req=envelope({def_id,x,y,rotation:0});delete req.expected_revision;return req;
+ };
+ const pair=[build('BLD_005',-15,-15),build('BLD_006',-15,-15)];
+ const placement=await Promise.all(pair.map(req=>wire('building.create',req)));
+ assert.deepEqual(placement.map(r=>r.status).sort(),['committed','rejected']);
+ assert.equal(placement.find(r=>r.status==='rejected').error_code,'CELL_OCCUPIED');
+ const winner=placement.findIndex(r=>r.status==='committed');
+ assert.deepEqual(await wire('building.create',pair[winner]),placement[winner]);
+ const other=pair[1-winner].payload.def_id;
+ assert.equal((await wire('building.create',build(other,15,15))).error_code,'CELL_OCCUPIED');
+ assert.equal((await wire('building.create',build(other,8,8))).status,'committed');
+ assert.equal((await wire('building.create',build('BLD_007',8,-15))).error_code,'NO_BUILDER');
+ await refresh();assert.equal(state.jobs.length,2);
+ await db.sql("update game.local_build_jobs set ready_at=clock_timestamp()-interval '1 minute' where uid="+uid);
+ await refresh();assert.equal(state.jobs.length,0);
+ const made=state.buildings.find(b=>b.building_id===placement[winner].result.building_id);
+ assert.equal(made.level,1);assert.ok(made.buffer_amount>0);
+ const produced=await wire('building.collect',envelope({building_id:made.building_id}));
+ assert.ok(produced.result.entries[0].collected>=made.buffer_amount);
  console.log(JSON.stringify({status:'PASS',tutorial_http:{steps,exact_retries:11,real_local_auth:true,precommit_validation_rollback:true,
   takeover_epoch:2,stale_session_denied:true,changed_payload_denied:true,final_food:totals.food,dragons:totals.dragons,farms:totals.farms,
   final_level:2,age:'baby',revision:state.revision},limits:'Loopback fixture only, privileged disposable psql; not production service or Unity/device evidence'}));

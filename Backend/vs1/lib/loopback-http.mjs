@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 export const isLocalSyncRoute=endpoint=>sync.has(endpoint);
 const sync=new Set(['region.profile_confirm','intro.complete_or_skip','leader.create','tutorial.find_egg',
  'tutorial.place_egg','tutorial.hatch_complete','tutorial.dragon_seen','tutorial.build_farm',
- 'building.collect','tutorial.feed','tutorial.complete']);
+ 'building.collect','building.create','building.upgrade','tutorial.feed','tutorial.complete']);
 const sessions=new Set(['session.bootstrap','session.delta','session.takeover']);
 const MAX=1048576;
 const fail=(status,code)=>Object.assign(new Error(code),{httpStatus:status,publicCode:code});

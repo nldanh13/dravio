@@ -108,7 +108,10 @@ begin
  change:=(snap-'buildings'-'active_dragons'-'eggs'-'jobs'-'quests')||jsonb_build_object(
   'buildings_upsert',snap->'buildings','buildings_removed','[]'::jsonb,
   'dragons_upsert',snap->'active_dragons','dragons_removed','[]'::jsonb,
-  'eggs_upsert','[]'::jsonb,'eggs_removed','[]'::jsonb,'jobs_upsert','[]'::jsonb,'jobs_removed','[]'::jsonb,
+  'eggs_upsert','[]'::jsonb,'eggs_removed','[]'::jsonb,'jobs_upsert',snap->'jobs','jobs_removed',
+  (select coalesce(jsonb_agg(old_job->'job_id'),'[]'::jsonb) from game.read_projections p,
+   lateral jsonb_array_elements(p.snapshot->'jobs') old_job where p.uid=p_uid and not exists
+   (select 1 from jsonb_array_elements(snap->'jobs') j where j->>'job_id'=old_job->>'job_id')),
   'quests_upsert','[]'::jsonb,'quests_removed','[]'::jsonb);
  insert into game.revision_log(uid,revision,config_version,delta) values(p_uid,rev,p_config::text,change);
  perform game.publish_projection(p_uid,p_config,snap,null);
@@ -134,11 +137,15 @@ begin
    perform game.publish_projection(p_uid,p_config,p.snapshot,1000);
    return;
  end if;
- if game.settle_local_farm_idle(p_uid,at_time) then
+ declare buildings_changed boolean;
+ begin
+ buildings_changed:=game.settle_builds(p_uid,at_time);
+ if game.settle_local_farm_idle(p_uid,at_time) or buildings_changed then
    perform game.local_farm_journal(p_uid,p_config,at_time);
  else
    perform game.publish_projection(p_uid,p_config,game.early_tutorial_snapshot(p_uid,at_time),null);
  end if;
+ end;
 end;
 $$;
 
@@ -170,14 +177,36 @@ begin
  select * into d from game.local_starter_dragons where uid=p_uid;
  select * into f from game.local_tutorial_farms where uid=p_uid;
  r:=game.farm_rules();
- -- Only tutorial harvest allowed; all other building.collect uses stay blocked.
+ -- The ordinary owned farm can be harvested again after tutorial completion.
  -- Exact retry precedes current gate and revision; new request needs current read checkpoint.
  admission:=game.admit_sync(p_uid,p_session,p_epoch,p_request,p_endpoint,p_hash,p_config,p_expected,s.config_version,
-   s.fixture_region_until>at_time and (step_no<>9 or s.completed=8)
+   s.fixture_region_until>at_time and (step_no<>9 or s.completed in (8,11))
    and (s.completed<7 or (d.dragon_id is not null and game.projection_ready(p_uid,p_config,d.evaluated_at)
      and extract(epoch from at_time-d.born_at)<=(game.founder_rules()->>'local_idle_limit_seconds')::integer)));
  if admission->>'status'='receipt' then return admission->'receipt';end if;
  if admission->>'status'<>'admitted' then return admission;end if;
+ if step_no=9 and s.completed=11 then
+   if v_id is distinct from f.building_id::text then
+     if exists(select 1 from jsonb_array_elements(s.starter_buildings) b where b->>'building_id'=v_id) then
+       err:='NOT_PRODUCER';
+     else
+       err:='NOT_OWNED';
+     end if;
+     return game.finish_sync(p_uid,p_session,p_epoch,p_request,'rejected',null,err,'{}');
+   end if;
+   perform game.settle_local_farm_idle(p_uid,at_time);
+   select buffer_amount into strict qty from game.local_tutorial_farms where uid=p_uid;
+   result_body:=jsonb_build_object('entries','[]'::jsonb,'wallet_delta','[]'::jsonb);
+   if qty>0 then
+     update game.local_tutorial_farms set buffer_amount=0 where uid=p_uid;
+     perform game.wallet_post(p_uid,p_request,'food',qty,'building_collect',v_id);
+     result_body:=jsonb_build_object(
+       'entries',jsonb_build_array(jsonb_build_object('building_id',v_id,'resource_id','food','collected',qty)),
+       'wallet_delta',jsonb_build_array(jsonb_build_object('resource_id','food','amount',qty)));
+   end if;
+   perform game.local_farm_journal(p_uid,p_config,at_time);
+   return game.finish_sync(p_uid,p_session,p_epoch,p_request,'committed',result_body,null,null);
+ end if;
  step_id:='TUT_'||lpad(step_no::text,3,'0');
  if s.completed>=step_no then err:='ALREADY_CLAIMED';
  elsif s.completed<>step_no-1 then err:='REQ_MISSING';

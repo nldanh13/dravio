@@ -201,6 +201,16 @@ static async Task Run(string[] arguments)
         finalView.TutorialState.Leader?.Name=="Moc Long","typed tutorial state");
     Check(hatchingView.ActiveDragons.Count==0&&hatchingView.Jobs.Count==1,"old view unchanged");
     Check(retries==11&&Food(state)==initial+150&&Steps(state)==11,"final");
+    if(editor)
+    {
+        await Step("building.collect",new{building_id=farmId},11);
+        var built=await Step("building.create",new{def_id="BLD_005",x=-15,y=-15,rotation=0},11);
+        Check(state.Snapshot.GetProperty("jobs").EnumerateArray().Any(j=>
+            Text(j,"job_id")==Text(built.GetProperty("job"),"job_id")),"construction visible after refresh");
+        var outside=await transport.Submit("building.create",Bytes(new{def_id="BLD_006",x=15,y=15,rotation=0}));
+        Check(outside.Receipt.HasValue&&Text(outside.Receipt.Value,"error_code")=="CELL_OCCUPIED","locked land rejected");
+        await Refresh();
+    }
     Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",csharp_tutorial=new{steps=11,exact_retries=retries,epoch,
         food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,typed_read_view_verified=true,client_coordinator_verified=true,local_transport_driver_verified=true,feed_transport_process_recovered=!editor,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
         limits="Disposable backend + .NET 8; CI terminates a feed transport child; parent retains key/ciphertext/auth and prior read; not whole-app restart, durable storage or Unity"}));

@@ -104,6 +104,18 @@ select is(pg_temp.step('37000000-0000-4000-8000-000000000028','tutorial.complete
 select is((select completed::integer from game.local_tutorial),11,'all eleven steps');
 select is((select count(*)::integer from game.reward_claims where claim_key like 'tutorial:%'),11,'one claim each');
 select is((select sum(delta) from game.ledger_entries where resource='food'),650::numeric,'food ledger reconciles');
+savepoint before_general_harvest;
+create temp table general_harvest as
+ select pg_temp.step('37000000-0000-4000-8000-000000000029','building.collect',
+   (select revision from game.accounts),jsonb_build_object('building_id',building_id)) receipt
+ from game.local_tutorial_farms;
+select is((select buffer_amount from game.local_tutorial_farms),0::bigint,'post-tutorial harvest drains the settled producer');
+select is((select completed::integer from game.local_tutorial),11,'ordinary harvest does not advance tutorial');
+select is((select amount from game.balances where resource='food'),
+  650+(select (receipt->'result'->'entries'->0->>'collected')::bigint from general_harvest),'ordinary harvest credits actual production');
+rollback to before_general_harvest;
+select is((select count(*) from game.request_registry where request_id='37000000-0000-4000-8000-000000000029'),0::bigint,'rolled-back harvest leaves no receipt');
+select is((select amount from game.balances where resource='food'),650::bigint,'rolled-back harvest restores wallet');
 select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
 select is((select level from game.local_starter_dragons),2,'reconnect keeps level');
 select throws_ok($q$select game.catch_up_local_founder('17000000-0000-4000-8000-000000000001',1)$q$,'P0001',null,'old idle worker cannot overwrite feed');

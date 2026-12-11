@@ -37,6 +37,7 @@ migrations=(supabase/migrations/*_vs1_foundation.sql)
 [[ ${#migrations[@]} == 1 ]] || { echo 'Expected exactly one CLI-created migration.' >&2; exit 1; }
 cat "$source_dir/schema/001_foundation.sql" "$source_dir/schema/002_sessions.sql" "$source_dir/schema/003_sync_commands.sql" "$source_dir/schema/004_wallet.sql" "$source_dir/schema/005_read_projection.sql" "$source_dir/schema/006_early_tutorial.sql" "$source_dir/schema/007_tutorial_egg.sql" "$source_dir/schema/008_tutorial_hatch.sql" "$source_dir/schema/009_tutorial_farm.sql" "$source_dir/schema/010_local_read_adapter.sql" > "${migrations[0]}"
 node "$source_dir/lib/founder-rules.mjs" >> "${migrations[0]}"
+cat "$source_dir/schema/011_local_build.sql" >> "${migrations[0]}"
 node "$source_dir/lib/tutorial-farm-rules.mjs" >> "${migrations[0]}"
 mkdir -p supabase/tests/database
 cp "$source_dir/tests/foundation.test.sql" "$source_dir/tests/sessions.test.sql" "$source_dir/tests/sync-commands.test.sql" "$source_dir/tests/wallet.test.sql" "$source_dir/tests/read-projection.test.sql" "$source_dir/tests/early-tutorial.test.sql" supabase/tests/database/

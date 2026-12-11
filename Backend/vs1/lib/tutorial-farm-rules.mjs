@@ -23,7 +23,12 @@ export function farmRules(){
  const footprints=Object.fromEntries(data('buildings').filter(x=>['BLD_001','BLD_002','BLD_003','BLD_004'].includes(x.id)).map(x=>[x.id,x.footprint]));
  return {def_id:building.id,initial_buffer:a.structured.reward.initial_buffer_food,first_collect:b.structured.transfer_from_existing_buffer.qty,
   feed_food:c.structured.cost.food,feed_level:c.structured.reward.dragon_level,feed_total_xp:xp.cumulative_xp,
-  rate_per_hour:level.rate_per_hour,capacity:level.capacity,footprints};
+  rate_per_hour:level.rate_per_hour,capacity:level.capacity,footprints,
+  island_grid:data('island_expansions').find(x=>x.id==='EXP_001').grid,
+  builder_unlock:data('builder_rules').unlock,
+  build_defs:Object.fromEntries(data('buildings').filter(x=>manifest.feature_flags[x.feature] && !x.unlock_tech).map(x=>[x.id,x])),
+  build_levels:Object.fromEntries(data('building_levels').map(x=>[x.building_id+'_'+x.level,x])),
+  hq_levels:Object.fromEntries(data('hq_levels').map(x=>[x.id,x]))};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  console.log("insert into game.local_farm_rules(singleton,rules) values(true,'"+JSON.stringify(farmRules()).replaceAll("'","''")+"'::jsonb);");
