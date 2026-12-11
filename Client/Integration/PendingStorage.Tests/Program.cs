@@ -4,6 +4,8 @@ using Dravio.Core.Network;
 using Dravio.Integration.SliceWire;
 using Dravio.Integration.PendingStorage;
 
+if(args.Length!=0){await ProcessRecoveryProbe.Child(args);return;}
+
 static void Check(bool ok,string stage){if(!ok)throw new Exception(stage);}
 static void Deny(Action action)
 {
@@ -65,6 +67,7 @@ Check(store.Load(a)==null,"invalid payload not stored");
 storage.FailCreate=true;
 var failed=new SessionBarrier(store);stamp=failed.InstallVerifiedBinding(a,2);
 Check(failed.AcceptRead(stamp,1,10,true)&&!failed.TryStart("tutorial.complete",Encoding.UTF8.GetBytes("{}"))&&failed.StorageBlocked,"uncertain write fails closed");
+await ProcessRecoveryProbe.Run();
 Console.WriteLine("PASS encrypted pending envelope: exact recovery, AEAD tamper and UID binding, missing key, atomic create/delete contract, terminal read");
 // Test doubles only. No durability or Android/iOS key-vault claim.
 sealed class TestKeys:IAccountPendingKey
