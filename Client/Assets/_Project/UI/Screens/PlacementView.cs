@@ -171,7 +171,7 @@ namespace Dravio.UI.Screens
 
             ActionBinder.Apply(_confirm, _vm.Confirm);
             Ui.FitWidth(_confirm, 160);
-            _world.ShowGhost(_footprint, _x, _y, _rotation, _vm.Valid, 2f);
+            _world.ShowGhost(_footprint, _x, _y, _rotation, _vm.Valid, 2f, _type);
             LateUpdate();
         }
 

@@ -75,7 +75,10 @@ namespace Dravio.UI.World
             var lawn = WorldKit.Box("Lawn", transform, new Vector3(half, -0.015f, half), new Vector3(open, 0.07f, open), WorldKit.Pal("lawn", "#729B55"));
             Destroy(lawn.GetComponent<Collider>());
             WorldKit.ApplyTerrainSurface(lawn.GetComponent<Renderer>(), false);
-            WorldKit.Flat("Grid", transform, new Vector3(half, 0.025f, half), open, new Color(1, 1, 1, 0.22f), WorldKit.GridTexture(), tiles: open);
+            var grid = WorldKit.Flat("Grid", transform, new Vector3(half, 0.025f, half), open,
+                new Color(1, 1, 1, 0.10f), WorldKit.GridTexture(), tiles: open);
+            _gridRenderer = grid.GetComponent<Renderer>();
+            _gridMaterial = _gridRenderer.sharedMaterial;
 
             // Sóng vỗ bờ quanh đảo (MASTER §5: chỉ ngày đêm và sóng).
             ShoreWaves.Create(transform, new Vector3(half, -0.12f, half), size + 4);
@@ -140,6 +143,8 @@ namespace Dravio.UI.World
 
         void OnDestroy()
         {
+            HideGhost();
+            if (_gridMaterial != null) Destroy(_gridMaterial);
             if (Camera != null)
             {
                 if (_ownsCamera) Destroy(Camera.gameObject);
@@ -323,27 +328,52 @@ namespace Dravio.UI.World
         GameObject _ghostPlate;
         Material _ghostMat, _plateMat;
         int _ghostFootprint;
+        string _ghostType;
+        float _ghostHeight;
+        Renderer _gridRenderer;
+        Material _gridMaterial;
+        bool _gridEmphasis;
 
         /// <summary>Hiện khối bán trong suốt tại ô (x, y): lục khi hợp lệ, đỏ khi không (UX08 B7).</summary>
-        public void ShowGhost(int footprint, int x, int y, int rotation, bool valid, float height)
+        public void ShowGhost(int footprint, int x, int y, int rotation, bool valid, float height, string typeId = null)
         {
-            if (_ghost == null || _ghostFootprint != footprint)
+            if (_ghost == null || _ghostFootprint != footprint || _ghostType != typeId)
             {
                 HideGhost();
                 _ghostFootprint = footprint;
+                _ghostType = typeId;
                 _ghost = new GameObject("Ghost");
                 _ghost.transform.SetParent(transform, false);
                 _plateMat = null;
                 var plate = WorldKit.Flat("Plate", _ghost.transform, new Vector3(0, 0.04f, 0), footprint, Color.white, WorldKit.RingTexture());
                 _ghostPlate = plate;
-                var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                body.name = "Body";
-                Destroy(body.GetComponent<Collider>());
-                body.transform.SetParent(_ghost.transform, false);
-                body.transform.localScale = new Vector3(footprint - 0.5f, height, footprint - 0.5f);
-                body.transform.localPosition = new Vector3(0, height / 2f, 0);
                 _ghostMat = WorldKit.TransparentMaterial(Color.white);
-                body.GetComponent<Renderer>().sharedMaterial = _ghostMat;
+                // Use the same cached procedural geometry as the placed
+                // building, with a single validity tint across its submeshes.
+                // Preview is decorative and never participates in raycasts.
+                if (!string.IsNullOrEmpty(typeId))
+                {
+                    var model = MeshKit.Spawn("Body", _ghost.transform, "bld:" + typeId + ":" + footprint + ":1",
+                        () => BuildingShapes.Build(typeId, footprint, 1), _ => Color.white);
+                    model.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+                    var mesh = model.GetComponent<MeshFilter>().sharedMesh;
+                    var mats = new Material[mesh.subMeshCount];
+                    for (int i = 0; i < mats.Length; i++) mats[i] = _ghostMat;
+                    model.sharedMaterials = mats;
+                    _ghostHeight = mesh.bounds.max.y;
+                }
+                else
+                {
+                    var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    body.name = "Body";
+                    var collider = body.GetComponent<Collider>();
+                    if (collider != null) { collider.enabled = false; Destroy(collider); }
+                    body.transform.SetParent(_ghost.transform, false);
+                    body.transform.localScale = new Vector3(footprint - 0.5f, height, footprint - 0.5f);
+                    body.transform.localPosition = new Vector3(0, height / 2f, 0);
+                    body.GetComponent<Renderer>().sharedMaterial = _ghostMat;
+                    _ghostHeight = height;
+                }
                 _plateMat = plate.GetComponent<Renderer>().sharedMaterial;
             }
             _ghost.transform.localPosition = new Vector3(x + footprint / 2f, 0, y + footprint / 2f);
@@ -355,18 +385,39 @@ namespace Dravio.UI.World
 
         public void HideGhost()
         {
-            if (_ghost != null) Destroy(_ghost);
+            if (_ghost != null)
+            {
+                _ghost.SetActive(false);
+                Destroy(_ghost);
+            }
+            if (_ghostMat != null) Destroy(_ghostMat);
+            if (_plateMat != null) Destroy(_plateMat);
             _ghost = null;
             _ghostPlate = null;
+            _ghostMat = _plateMat = null;
         }
 
-        public Vector3? GhostTop => _ghost != null ? _ghost.transform.position + Vector3.up * 2.5f : (Vector3?)null;
+        public Vector3? GhostTop => _ghost != null ? _ghost.transform.position + Vector3.up * (_ghostHeight + 0.5f) : (Vector3?)null;
 
         /// <summary>Lưới ô rõ hơn khi đặt công trình (S24 §2.1: lưới mờ trên toàn vùng đã mở).</summary>
         public void SetGridEmphasis(bool on)
         {
-            var grid = transform.Find("Grid");
-            if (grid != null) grid.GetComponent<Renderer>().sharedMaterial.color = new Color(1, 1, 1, on ? 0.55f : 0.22f);
+            _gridEmphasis = on;
+            UpdateGrid();
+        }
+
+        void LateUpdate() => UpdateGrid();
+
+        void UpdateGrid()
+        {
+            if (_gridMaterial == null || _gridRenderer == null || Camera == null) return;
+            // Normal exploration stays scenic; placement always retains the
+            // full buildable grid, even if the player zooms out.
+            float alpha = _gridEmphasis ? 0.55f : 0.22f *
+                Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1f, Camera.Zoom01));
+            _gridRenderer.enabled = alpha > 0.005f;
+            if (Mathf.Abs(_gridMaterial.color.a - alpha) > 0.001f)
+                _gridMaterial.color = new Color(1, 1, 1, alpha);
         }
 
         /// <summary>Tâm chân công trình (neo lỗ sáng hướng dẫn), null nếu không có.</summary>
