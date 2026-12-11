@@ -220,6 +220,19 @@ select is(pg_temp.p1('mail.claim',jsonb_build_object('entitlement_id',attachment
 delete from game.local_reward_eggs where source_key='test:1';
 select is(pg_temp.p1('mail.claim',jsonb_build_object('entitlement_id',attachment))->>'status','committed','same earned egg moves to storage') from overflow_egg;
 select is(pg_temp.p1('mail.claim',jsonb_build_object('entitlement_id',attachment))->>'error_code','ALREADY_CLAIMED','egg attachment grants once') from overflow_egg;
+-- The rare +10 attempt ramps from 50% to certainty after three failures.
+-- Use the trusted test fixture to quote the later HQ era independently of
+-- affordability. Production callers obtain the snapshot from the account.
+update game.local_gear set level=9,failures=2;
+select is(game.p1_quote(uid,'gear.enhance_preview',jsonb_build_object('gear_id',id,'target_level',10),
+ game.farm_rules()->'p1','{"hq_level":11}')->>'success_probability_bp','8333','pity interpolates in basis points') from game.local_gear;
+update game.local_gear set failures=3;
+select is(game.p1_quote(uid,'gear.enhance_preview',jsonb_build_object('gear_id',id,'target_level',10),
+ game.farm_rules()->'p1','{"hq_level":11}')->>'success_probability_bp','10000','last pity attempt guaranteed') from game.local_gear;
+select is((game.p1_quote(uid,'gear.enhance_preview',jsonb_build_object('gear_id',id,'target_level',10),
+ game.farm_rules()->'p1','{"hq_level":11}')->'cost'->'resources'->0->>'amount')::numeric,
+ 4000*(game.farm_rules()->'p1'->'equipment'->'era_multiplier'->>((game.farm_rules()->'hq_levels'->'11'->>'era')::int-1))::numeric,
+ 'HQ era multiplier applies to level-ten base gold') from game.local_gear;
 set constraints all immediate;
 select * from finish();
 rollback;
