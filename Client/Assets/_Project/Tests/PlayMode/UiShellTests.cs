@@ -722,6 +722,42 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Island_grid_and_ghost_adapt_to_placement()
+        {
+            var world = _root.World;
+            var cam = world.Camera;
+            var grid = world.transform.Find("Grid").GetComponent<Renderer>();
+            cam.MoveTo(cam.Focus, Dravio.UI.World.IslandCamera.FarDistance, true);
+            yield return null;
+            Assert.IsFalse(grid.enabled);
+            world.SetGridEmphasis(true);
+            Assert.IsTrue(grid.enabled);
+            Assert.AreEqual(0.55f, grid.sharedMaterial.color.a, 0.001f);
+            world.ShowGhost(3, 20, 20, 0, true, 2f, "BLD_004");
+            var ghost = world.transform.Find("Ghost");
+            var body = ghost.Find("Body").GetComponent<MeshRenderer>();
+            var mesh = body.GetComponent<MeshFilter>().sharedMesh;
+            Assert.Greater(mesh.subMeshCount, 1);
+            Assert.IsEmpty(ghost.Find("Body").GetComponentsInChildren<Collider>());
+            Assert.IsTrue(body.sharedMaterials.All(m => m == body.sharedMaterial));
+            var material = body.sharedMaterial;
+            var good = material.color;
+            world.ShowGhost(3, 21, 20, 90, false, 2f, "BLD_004");
+            Assert.AreSame(ghost, world.transform.Find("Ghost"));
+            Assert.AreSame(mesh, body.GetComponent<MeshFilter>().sharedMesh);
+            Assert.AreNotEqual(good, material.color);
+            Assert.AreEqual(90f, ghost.localEulerAngles.y, 0.1f);
+            Assert.AreEqual(mesh.bounds.max.y + 0.5f, world.GhostTop.Value.y, 0.001f);
+            world.HideGhost();
+            Assert.IsFalse(ghost.gameObject.activeSelf);
+            world.SetGridEmphasis(false);
+            cam.MoveTo(cam.Focus, Dravio.UI.World.IslandCamera.MidDistance, true);
+            yield return null;
+            Assert.IsTrue(grid.enabled);
+            Assert.Less(grid.sharedMaterial.color.a, 0.22f);
+        }
+
+        [UnityTest]
         public IEnumerator Build_catalog_opens_placement_and_builds()
         {
             _ctx.State.Buildings.RemoveAll(b => b.TypeId == "BLD_005");
