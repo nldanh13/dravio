@@ -85,7 +85,7 @@ namespace Dravio.UI.Screens
     public sealed class HoldHint : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         public string Text;
-        public GameContext Ctx;
+        [System.NonSerialized] public GameContext Ctx;
         float _down = -1;
 
         public void OnPointerDown(PointerEventData e) => _down = Time.unscaledTime;
