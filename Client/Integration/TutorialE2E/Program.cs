@@ -1,11 +1,13 @@
 using System.Net;
+using System.Security.Cryptography;
+using Dravio.Integration.PendingStorage;
 using System.Text.Json;
 using Dravio.Core.Network;
 using Dravio.Integration.SliceWire;
 
 // Disposable integration harness. Synthetic credentials arrive via stdin;
 // C# obtains and verifies tokens from real local Auth. No token persistence.
-// The store is a test double, not secure storage.
+// Actual encrypted envelope; key and atomic blob interfaces use ephemeral test doubles.
 try { await Run(args); }
 catch(Exception e)
 {
@@ -63,7 +65,10 @@ static async Task Run(string[] arguments)
     var login=await auth.Login(email,password);
     var token=login.AccessToken;var uid=login.Uid;
     if(!editor)Check(uid==Text(input,"uid"),"verified uid");
-    var store=new TestStore();var gate=new SessionBarrier(store);
+    using var key=new EphemeralKey(uid);
+    var blobs=new CiphertextFixture();
+    var store=new EncryptedPendingStore(key,blobs,codec);
+    var gate=new SessionBarrier(store);
     var boot=Bytes(new{protocol_version=1,app_version="csharp-local-test"});
     var first=await http.Send("session.bootstrap",boot,token);
     Check(Text(first,"status")=="ready","bootstrap");
@@ -86,6 +91,7 @@ static async Task Run(string[] arguments)
     {
         var bytes=Bytes(payload);codec.ValidatePayload(endpoint,bytes);
         Check(gate.TryStart(endpoint,bytes),"persist "+endpoint);
+        Check(blobs.Count==1,"encrypted pending exists before dispatch");
         Check(gate.TryDispatch(out var ticket),"dispatch "+endpoint);
         return ticket;
     }
@@ -98,7 +104,7 @@ static async Task Run(string[] arguments)
         Check(receipt.GetRawText()==replay.GetRawText(),"exact receipt "+endpoint);retries++;
         Check(gate.AcceptTerminal(ticket,Text(receipt,"request_id"),Number(receipt,"revision")),"terminal");
         await Refresh();
-        Check(Steps(state)==expectedStep&&gate.CanStart&&!gate.HasPending,"reconcile "+endpoint);
+        Check(Steps(state)==expectedStep&&gate.CanStart&&!gate.HasPending&&blobs.Count==0,"reconcile "+endpoint);
         return receipt.GetProperty("result");
     }
     await Step("region.profile_confirm",new{},1);
@@ -135,6 +141,21 @@ static async Task Run(string[] arguments)
     var takeoverRetry=await http.Send("session.takeover",takeover,token);
     Check(takeoverRetry.GetRawText()==replaced.GetRawText(),"takeover replay");
     await ExpectStatus(()=>http.Send("session.delta",Bytes(new{session_epoch=1,config_version=1,since_revision=state.Revision}),oldToken),HttpStatusCode.Conflict);
+    // Reconstruct from ciphertext, not from an object held by the old gate.
+    const string slot="pending-command-v1";
+    var sealedFeed=blobs.Read(uid,slot)??throw new InvalidOperationException("Missing encrypted feed");
+    var damaged=(byte[])sealedFeed.Clone();damaged[^1]^=1;
+    Check(blobs.TryDelete(uid,slot,sealedFeed)&&blobs.TryCreate(uid,slot,damaged),"fixture tamper");
+    var blocked=new SessionBarrier(new EncryptedPendingStore(key,blobs,codec));
+    var blockedStamp=blocked.InstallVerifiedBinding(uid,epoch);
+    Check(blocked.StorageBlocked&&!blocked.CanStart&&!blocked.TryDispatch(out _),"tampered pending blocks writes");
+    Check(blobs.TryDelete(uid,slot,damaged)&&blobs.TryCreate(uid,slot,sealedFeed),"restore test ciphertext");
+    key.Available=false;
+    blocked=new SessionBarrier(new EncryptedPendingStore(key,blobs,codec));
+    blockedStamp=blocked.InstallVerifiedBinding(uid,epoch);
+    Check(blocked.StorageBlocked&&!blocked.CanStart&&!blocked.TryDispatch(out _),"missing key blocks writes");
+    key.Available=true;
+    store=new EncryptedPendingStore(key,blobs,codec);
     gate=new SessionBarrier(store);
     stamp=gate.InstallVerifiedBinding(uid,epoch);
     Check(gate.HasPending&&!gate.CanStart,"restart retained pending");
@@ -145,30 +166,40 @@ static async Task Run(string[] arguments)
     Check(gate.AcceptRead(stamp,state.Config,state.Revision,state.Ready),"restart read");
     Check(Food(state)==initial+150&&Steps(state)==10,"committed before retry");
     Check(gate.TryDispatch(out var retry),"retry after takeover");
-    Check(retry.Command.RequestId==feeding.Command.RequestId&&retry.Command.ConfigVersion==feeding.Command.ConfigVersion&&
+    Check(!ReferenceEquals(retry.Command,feeding.Command)&&retry.Command.RequestId==feeding.Command.RequestId&&retry.Command.ConfigVersion==feeding.Command.ConfigVersion&&
         retry.Command.ExpectedRevision==feeding.Command.ExpectedRevision&&retry.Command.CopyPayload().SequenceEqual(feeding.Command.CopyPayload()),"identity unchanged");
     var recovered=await http.SendMutation(retry,token);
     Check(lost.GetRawText()==recovered.GetRawText(),"same feed receipt");retries++;
     Check(gate.AcceptTerminal(retry,Text(recovered,"request_id"),Number(recovered,"revision")),"recovered receipt");
     await Refresh();
-    Check(gate.CanStart&&Food(state)==initial+150,"no double debit");
+    Check(gate.CanStart&&Food(state)==initial+150&&blobs.Count==0,"no double debit and encrypted pending deleted");
     await Step("tutorial.complete",new{},11);
     var roster=state.Snapshot.GetProperty("active_dragons");
     Check(roster.GetArrayLength()==1&&Text(roster[0],"dragon_id")==dragon&&Number(roster[0],"level")==2&&Text(roster[0],"age")=="baby","founder");
     Check(state.Snapshot.GetProperty("buildings").EnumerateArray().Count(b=>Text(b,"def_id")=="BLD_004")==1,"one farm");
     Check(retries==11&&Food(state)==initial+150&&Steps(state)==11,"final");
     Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",csharp_tutorial=new{steps=11,exact_retries=retries,epoch,
-        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
-        limits="Disposable backend + .NET 8; in-process test store and reconstructed barrier, not process/device restart or Unity"}));
+        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
+        limits="Disposable backend + .NET 8; AES-GCM envelope with in-memory key and blob doubles, not durable storage, process/device restart or Unity"}));
 }
-sealed class TestStore:IPendingCommandStore
+// Ephemeral fixture only. Never use as a platform keystore.
+sealed class EphemeralKey:IAccountPendingKey,IDisposable
 {
-    readonly Dictionary<string,PendingCommand> rows=new(StringComparer.Ordinal);
-    public PendingCommand Load(string uid)=>rows.TryGetValue(uid,out var value)?value:null!;
-    public void Save(PendingCommand value)=>rows.Add(value.Uid,value);
-    public void Delete(string uid,string requestId)
-    {
-        if(!rows.TryGetValue(uid,out var v)||v.RequestId!=requestId)throw new InvalidOperationException("Wrong pending identity");
-        rows.Remove(uid);
-    }
+    readonly string uid;
+    readonly byte[] key=RandomNumberGenerator.GetBytes(32);
+    public bool Available=true;
+    public EphemeralKey(string uid){this.uid=uid;}
+    public byte[] CopyExistingKey(string account)=>
+        Available&&account==uid?(byte[])key.Clone():throw new CryptographicException("Test key unavailable");
+    public void Dispose(){Available=false;CryptographicOperations.ZeroMemory(key);}
+}
+// Atomic operations on a single-threaded test double. Holds ciphertext only.
+sealed class CiphertextFixture:IAtomicPendingBlobStore
+{
+    readonly Dictionary<(string,string),byte[]> rows=new();
+    public int Count=>rows.Count;
+    public byte[]? Read(string uid,string slot)=>rows.TryGetValue((uid,slot),out var value)?(byte[])value.Clone():null;
+    public bool TryCreate(string uid,string slot,byte[] ciphertext)=>rows.TryAdd((uid,slot),(byte[])ciphertext.Clone());
+    public bool TryDelete(string uid,string slot,byte[] expectedCiphertext)=>
+        rows.TryGetValue((uid,slot),out var value)&&value.SequenceEqual(expectedCiphertext)&&rows.Remove((uid,slot));
 }
