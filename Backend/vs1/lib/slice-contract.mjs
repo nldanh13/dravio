@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { decodeRawMutation,mutationIdentity } from './mutation-wire.mjs';
 import { fixtureSchemas } from './p1-fixture.mjs';
+import { fixtureIdentity } from './fixture-identity.mjs';
 
 const contract=JSON.parse(readFileSync(new URL('../../../GameData/contracts/vertical-slice-v1/schema.json',import.meta.url),'utf8'));
 if(contract.id!=='VERTICAL_SLICE_WIRE_V1'||contract.status!=='integration_contract_for_local_review'||contract.production_allowed!==false)throw Error('Unexpected slice contract');
@@ -57,6 +58,9 @@ function shape(endpoint,kind,value){
 export function decodeSliceRequest(endpoint,raw){return shape(endpoint,'request',decodeRawMutation(raw));}
 export function decodeSliceResponse(endpoint,raw){return shape(endpoint,'response',decodeRawMutation(raw));}
 export function decodeSyncCommand(endpoint,raw){
+  if(!Object.hasOwn(contract.endpoints,endpoint)&&Object.hasOwn(fixtureSchemas,endpoint)&&fixtureSchemas[endpoint].operation==='mutation'){
+    return fixtureIdentity(endpoint,decodeSliceRequest(endpoint,raw));
+  }
   const out=mutationIdentity(endpoint,raw);
   shape(endpoint,'request',out.envelope);
   return out;

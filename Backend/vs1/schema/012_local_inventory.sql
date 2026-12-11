@@ -293,17 +293,66 @@ end;
 $$;
 create trigger p1_build_event after delete on game.local_build_jobs for each row execute function game.p1_completed_build();
 
+alter table game.local_tutorial add column leader_xp bigint not null default 0 check(leader_xp>=0);
+create table game.local_reward_eggs(
+ uid uuid references game.accounts,id uuid primary key default gen_random_uuid(),source_key text not null,
+ species_id text not null, genome jsonb not null, rarity text not null, config bigint not null,
+ created_at timestamptz not null default clock_timestamp(), parent_ids uuid[] not null default '{}',
+ stored boolean not null, inbox_id uuid unique, unique(uid,source_key)
+);
+alter table game.local_reward_eggs enable row level security;
+revoke all on game.local_reward_eggs from public,anon,authenticated,service_role;
+create function game.p1_egg_space(p_uid uuid,r jsonb) returns boolean language sql stable set search_path=pg_catalog as $$
+ select (select count(*) from game.local_reward_eggs where uid=p_uid and stored) <
+ least((r->>'max_slots')::int,(r->>'base_slots')::int+((b->>'level')::int/(2))*(r->>'slots_per_two_nest_levels')::int)
+ from game.local_tutorial t,lateral jsonb_array_elements(t.starter_buildings) b
+ where t.uid=p_uid and b->>'def_id'='BLD_003' and t.completed=11
+$$;
+
+create function game.p1_lifetime_rights(p_uid uuid) returns void language plpgsql set search_path=pg_catalog as $$
+declare r jsonb; task jsonb; progress jsonb; state game.local_tutorial%rowtype; hq int;
+begin
+ select * into strict state from game.local_tutorial where uid=p_uid;
+ if state.completed<>11 then return;end if;
+ r:=game.farm_rules()->'p1';
+ select (v->>'level')::int into strict hq from jsonb_array_elements(state.starter_buildings) v where v->>'def_id'='BLD_001';
+ select coalesce(jsonb_object_agg(k,total),'{}') into progress from (
+   select case when ref_type='tutorial_feed' then 'feed_food' else 'collect_'||resource end k,sum(abs(delta)) total
+   from game.ledger_entries where uid=p_uid and ref_type in ('tutorial_feed','tutorial_harvest','building_collect') group by 1
+ ) amounts;
+ progress:=progress||jsonb_build_object('hq_level',hq,'hatch_eggs',(select count(*) from game.local_starter_dragons where uid=p_uid),
+ 'build_steps',(select count(*) from game.local_build_events where uid=p_uid)+(select count(*) from game.local_tutorial_farms where uid=p_uid));
+ for task in select value from jsonb_each(r->'quests') loop
+   if (progress->>(task->>'progress_event_id'))::bigint>=(task->>'threshold')::int
+    and (task->>'previous_milestone_id' is null or exists(select 1 from game.local_reward_rights where
+      uid=p_uid and source_id=task->>'previous_milestone_id' and period_id='lifetime' and claimed)) then
+     perform game.p1_record_task(p_uid,'lifetime',null,task,r);
+   end if;
+ end loop;
+end;
+$$;
+
 create function game.p1_quests(p_uid uuid,p_at timestamptz) returns jsonb language sql stable set search_path=pg_catalog as $$
  select coalesce(jsonb_agg(jsonb_build_object('quest_id',source_id,'period_id',period_id,'progress',progress,
  'claimed',claimed,'claimable',not claimed) order by period_id,source_id),'[]') from game.local_reward_rights
- where uid=p_uid and expires>p_at;
+ where uid=p_uid and (expires is null or expires>p_at);
 $$;
 
 create function game.p1_claim(p_uid uuid,req uuid,ep text,p jsonb,r jsonb,at_time timestamptz)
 returns jsonb language plpgsql set search_path=pg_catalog as $$
 declare right_row game.local_reward_rights%rowtype; k text; v record; i jsonb; resources jsonb:='[]'; items jsonb:='[]';
+ egg game.local_reward_eggs%rowtype; species jsonb; room boolean; attachments jsonb:='[]';
 begin
  if ep='mail.claim' then
+   select * into egg from game.local_reward_eggs where uid=p_uid and inbox_id::text=p->>'entitlement_id';
+   if found then
+     if egg.stored then raise exception 'ALREADY_CLAIMED' using errcode='P1001';end if;
+     if not game.p1_egg_space(p_uid,r->'egg_storage') then raise exception 'FEATURE_LOCKED' using errcode='P1001';end if;
+     k:='egg:'||egg.inbox_id;
+     if not game.claim_once(p_uid,req,k) then raise exception 'ALREADY_CLAIMED' using errcode='P1001';end if;
+     update game.local_reward_eggs set stored=true where id=egg.id;
+     return jsonb_build_object('claim_key',k,'grants',jsonb_build_object('resources',resources,'items',items,'gear_instance_ids','[]'::jsonb,'entitlement_ids',attachments));
+   end if;
    select * into right_row from game.local_reward_rights where uid=p_uid and entitlement_id::text=p->>'entitlement_id'
     and expires<=at_time and period_id like 'day:%';
    if not found then raise exception 'NOT_OWNED' using errcode='P1001';end if;
@@ -315,7 +364,19 @@ begin
  if ep='quest.claim' and right_row.expires<=at_time then raise exception 'NOT_READY' using errcode='P1001';end if;
  k:=right_row.period_id||':'||right_row.source_id;
  if not game.claim_once(p_uid,req,k) then raise exception 'ALREADY_CLAIMED' using errcode='P1001';end if;
- for v in select * from jsonb_each(right_row.reward-'items') loop
+ if right_row.reward ? 'leader_xp' then
+   update game.local_tutorial set leader_xp=leader_xp+(right_row.reward->>'leader_xp')::bigint where uid=p_uid;
+ end if;
+ if right_row.reward ? 'egg_species_id' then
+   species:=r->'species'->(right_row.reward->>'egg_species_id');
+   if species is null then raise exception 'FEATURE_LOCKED' using errcode='P1001';end if;
+   room:=game.p1_egg_space(p_uid,r->'egg_storage');
+   insert into game.local_reward_eggs(uid,source_key,species_id,genome,rarity,config,stored,inbox_id)
+    select p_uid,k,species->>'id',species->'genome_baseline',species->>'base_rarity',config_version,room,
+      case when not room then gen_random_uuid() end from game.local_tutorial where uid=p_uid returning * into egg;
+   if not room then attachments:=jsonb_build_array(egg.inbox_id);end if;
+ end if;
+ for v in select * from jsonb_each(right_row.reward-'items'-'leader_xp'-'egg_species_id') loop
    if v.key not in ('gold','food','wood','stone','crystal','diamond') then raise exception 'Unsupported grant' ;end if;
    perform game.wallet_post(p_uid,req,v.key,v.value::bigint,ep,k);
    resources:=resources||jsonb_build_array(jsonb_build_object('resource_id',v.key,'amount',v.value));
@@ -328,7 +389,7 @@ begin
  end loop;
  update game.local_reward_rights set claimed=true where entitlement_id=right_row.entitlement_id;
  return jsonb_build_object('claim_key',k,'grants',jsonb_build_object('resources',resources,'items',items,
-     'gear_instance_ids','[]'::jsonb,'entitlement_ids','[]'::jsonb));
+     'gear_instance_ids','[]'::jsonb,'entitlement_ids',attachments));
 end;
 $$;
 

@@ -229,6 +229,14 @@ static async Task Run(string[] arguments)
             Text(j,"job_id")==Text(built.GetProperty("job"),"job_id")),"construction visible after refresh");
         var outside=await Place("BLD_006",15);
         Check(Text(outside,"error_code")=="CELL_OCCUPIED","locked land rejected");
+        var earned=TutorialReadView.From(state).Quests.First(q=>q.Id=="QST_021"&&q.Claimable);
+        var claim=Bytes(new{request_id=Guid.NewGuid().ToString("D"),session_epoch=epoch,config_version=state.Config,
+            expected_revision=state.Revision,payload=new{quest_id=earned.Id,period_id=earned.PeriodId}});
+        var reward=await http.SendQuestFixture(claim,token);
+        Check(Text(reward,"status")=="committed","earned quest receipt");
+        Check((await http.SendQuestFixture(claim,token)).GetRawText()==reward.GetRawText(),"quest exact replay");
+        await Refresh();
+        Check(TutorialReadView.From(state).Quests.Single(q=>q.Id==earned.Id).Claimed,"quest recorded in delta");
         Console.WriteLine(JsonSerializer.Serialize(new{post_tutorial_harvest=collected,construction_job=Text(built.GetProperty("job"),"job_id"),
             outside_error=Text(outside,"error_code")}));
     }

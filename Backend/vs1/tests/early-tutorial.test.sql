@@ -155,8 +155,8 @@ create temp table craft_preview as select pg_temp.p1('craft.preview','{"recipe_i
 select is(quote->>'eligible','true','recipe quote eligible') from craft_preview;
 create temp table crafted as select pg_temp.p1('craft.commit',jsonb_build_object('recipe_id','REC_002','quantity',1,'preview_id',quote->>'preview_id')) receipt from craft_preview;
 select is(jsonb_array_length(receipt->'result'->'grants'->'gear_instance_ids'),1,'craft returns one instance') from crafted;
-select is(pg_temp.p1('gear.equip',jsonb_build_object('dragon_id',dragon_id,'slot','attack','gear_id',g.id))->>'error_code',
- 'LEVEL_INVALID','baby founder cannot equip level-five gear') from game.local_starter_dragons cross join game.local_gear g;
+select is(pg_temp.p1('gear.equip',jsonb_build_object('dragon_id',d.dragon_id,'slot','attack','gear_id',g.id))->>'error_code',
+ 'LEVEL_INVALID','baby founder cannot equip level-five gear') from game.local_starter_dragons d cross join game.local_gear g;
 create temp table enhance as select pg_temp.p1('gear.enhance_preview',jsonb_build_object('gear_id',id,'target_level',1))->'result' quote from game.local_gear;
 select is(quote->'cost'->'resources'->0->>'amount','200','era I gold quote') from enhance;
 select is(pg_temp.p1('gear.enhance',jsonb_build_object('gear_id',id,'target_level',1,'preview_id',quote->>'preview_id'))->'result'->>'outcome',

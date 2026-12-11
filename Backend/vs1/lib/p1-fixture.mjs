@@ -24,7 +24,7 @@ export function fixtureRules(){
   const book=rows('item_flows').find(i=>i.sinks.some(s=>s.action==='skill.upgrade'));
   const cost=book.sinks.find(s=>s.action==='skill.upgrade').qty.match(/^(\d+)\/(\d+)\/(\d+)\/(\d+) per target level$/);
   assert.ok(cost);
-  const items=rows('items').filter(active).filter(i=>!i.kind.startsWith('evolution')&&i.kind!=='evolution_essence');
+  const items=rows('items').filter(active).filter(i=>!i.kind.startsWith('evolution'));
   const recipes=rows('recipes').filter(active);
   assert.deepEqual(recipes.map(r=>r.id),fixtureSchemas['craft.commit'].request.properties.payload.properties.recipe_id.enum);
   const rewards=rows('reward_tables');
@@ -32,6 +32,7 @@ export function fixtureRules(){
   assert.equal(weekly.milestones.length,5);
   return {skills:indexed(rows('skills').filter(active)),learning:skills,book:book.id,book_cost:cost.slice(1).map(Number),
     items:indexed(items),gear:indexed(rows('equipment').filter(active)),equipment:rows('equipment_rules'),
-    species:indexed(rows('dragons').filter(active).map(({id,family_id,innate_skill_id})=>({id,family_id,innate_skill_id}))),
+    species:indexed(rows('dragons').filter(active).map(({id,family_id,innate_skill_id,genome_baseline,base_rarity})=>({id,family_id,innate_skill_id,genome_baseline,base_rarity}))),
+    egg_storage:rows('egg_storage_rules'),
     recipes:indexed(recipes),daily:rewards.find(r=>r.id==='DAILY'),weekly,quests:indexed(rows('quests').filter(active))};
 }

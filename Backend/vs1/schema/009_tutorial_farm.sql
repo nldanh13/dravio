@@ -104,11 +104,12 @@ declare rev bigint; snap jsonb; change jsonb;
 begin
  perform game.lock_active_account(p_uid);
  update game.accounts set revision=revision+1 where uid=p_uid returning revision into rev;
+ perform game.p1_lifetime_rights(p_uid);
  snap:=game.early_tutorial_snapshot(p_uid,p_at);
  change:=(snap-'buildings'-'active_dragons'-'eggs'-'jobs'-'quests')||jsonb_build_object(
   'buildings_upsert',snap->'buildings','buildings_removed','[]'::jsonb,
   'dragons_upsert',snap->'active_dragons','dragons_removed','[]'::jsonb,
-  'eggs_upsert','[]'::jsonb,'eggs_removed','[]'::jsonb,'jobs_upsert',snap->'jobs','jobs_removed',
+  'eggs_upsert',snap->'eggs','eggs_removed','[]'::jsonb,'jobs_upsert',snap->'jobs','jobs_removed',
   (select coalesce(jsonb_agg(old_job->'job_id'),'[]'::jsonb) from game.read_projections p,
    lateral jsonb_array_elements(p.snapshot->'jobs') old_job where p.uid=p_uid and not exists
    (select 1 from jsonb_array_elements(snap->'jobs') j where j->>'job_id'=old_job->>'job_id')),

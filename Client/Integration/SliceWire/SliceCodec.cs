@@ -190,7 +190,7 @@ public sealed class SliceCodec
     // Response and tutorial mutation codec are unchanged.
     internal JsonElement FixtureAction(string endpoint,string kind,byte[] raw)
     {
-        if(endpoint is not ("battle.resolve" or "building.create" or "building.upgrade"))throw Invalid();
+        if(endpoint is not ("battle.resolve" or "building.create" or "building.upgrade" or "quest.claim"))throw Invalid();
         if(kind!="request"&&kind!="response")throw Invalid();
         var value=Raw(raw);
         if(!Valid(endpoints.GetProperty(endpoint).GetProperty(kind),value))throw Invalid();

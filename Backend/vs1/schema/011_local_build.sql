@@ -22,6 +22,8 @@ language plpgsql security invoker set search_path=pg_catalog as $$
 declare snap jsonb; jobs jsonb; buildings jsonb; hq int;
 begin
  snap:=game.tutorial_farm_snapshot(p_uid,p_at);
+ snap:=jsonb_set(snap,'{eggs}',(snap->'eggs')||(select coalesce(jsonb_agg(jsonb_build_object('egg_id',id,'species_id',species_id) order by id),'[]')
+  from game.local_reward_eggs where uid=p_uid and stored));
  select coalesce(jsonb_agg(jsonb_build_object('kind','build','state','started','job_id',job_id,
   'target_id',building_id,'end_at',game.wire_time(ready_at)) order by job_id),'[]') into jobs
  from game.local_build_jobs where uid=p_uid;
