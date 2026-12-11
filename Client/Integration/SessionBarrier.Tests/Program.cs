@@ -91,6 +91,36 @@ Check(!replacement.TransportUnknown(retiredTicket), "foreign timeout");
 Check(!replacement.AcceptTerminal(retiredTicket, retiredTicket.Command.RequestId, 1), "foreign receipt");
 Check(replacement.AcceptTerminal(replacementTicket, replacementTicket.Command.RequestId, 1), "own receipt");
 Check(replacement.AcceptRead(replacement.Stamp, 1, 1, true) && replacement.CanStart, "own reconciliation");
+// Rebinding an authenticated UID does not permit an older read, even
+// when the transport epoch or configuration changes.
+var rebindStore = new MemoryStore();
+var rebind = new SessionBarrier(rebindStore);
+var r1 = rebind.InstallVerifiedBinding("uid-r", 1);
+Check(rebind.AcceptRead(r1, 1, 12, true), "known account revision");
+var r2 = rebind.InstallVerifiedBinding("uid-r", 1);
+Check(!rebind.CanStart && rebind.Revision == 12, "refresh retains floor but blocks writes");
+Check(!rebind.AcceptRead(r1, 1, 13, true), "previous generation rejected");
+Check(!rebind.AcceptRead(r2, 1, 11, true) && !rebind.CanStart, "stale refresh read rejected");
+var r3 = rebind.InstallVerifiedBinding("uid-r", 2);
+Check(!rebind.AcceptRead(r3, 2, 11, true), "takeover cannot roll back revision");
+Check(rebind.AcceptRead(r3, 2, 12, true) && rebind.CanStart, "same revision is valid");
+Check(rebind.TryStart("tutorial.feed", Payload("{}")), "persist at revision twelve");
+Check(rebind.TryDispatch(out var pending), "dispatch before restart");
+var recovery = new SessionBarrier(rebindStore);
+var r4 = recovery.InstallVerifiedBinding("uid-r", 3);
+Check(recovery.Revision == 12 && !recovery.CanStart, "pending revision floor recovered");
+Check(!recovery.AcceptRead(r4, 2, 10, true) && !recovery.TryDispatch(out _), "stale read cannot unlock retry");
+Check(!recovery.AcceptRead(r4, 2, 11, false), "stale syncing read also rejected");
+Check(recovery.AcceptRead(r4, 3, 13, false) && !recovery.TryDispatch(out _), "syncing stays blocked");
+Check(recovery.AcceptRead(r4, 3, 13, true) && recovery.TryDispatch(out var recovered), "fresh read enables retry");
+Check(recovered.Command.RequestId == pending.Command.RequestId &&
+    recovered.Command.ExpectedRevision == 12 && recovered.Command.ConfigVersion == 2 &&
+    recovered.Binding.Epoch == 3, "original identity preserved");
+recovery.SignOut();
+var other = recovery.InstallVerifiedBinding("uid-other", 1);
+Check(recovery.Revision == -1 && recovery.AcceptRead(other, 1, 0, true), "no cross-account revision floor");
+var back = recovery.InstallVerifiedBinding("uid-r", 4);
+Check(recovery.Revision == 12 && !recovery.AcceptRead(back, 3, 11, true), "returning UID recovers durable floor");
 Console.WriteLine("PASS session barrier: durable-before-send, exact retry, terminal/read, UID/generation/epoch fences, restart and storage failures");
 
 sealed class MemoryStore : IPendingCommandStore
