@@ -88,4 +88,10 @@ Thành phần chỉ đọc view-model; không gọi mạng, không tự cộng t
 cd Client/DotnetTests && dotnet test     # 203 test logic Core/Domain
 ```
 
+Kiểm tra tương thích Unity 6 không cần Unity Editor:
+
+```bash
+node Client/tools/check-unity6-compat.mjs
+```
+
 Trong Unity: Window → General → Test Runner → EditMode và PlayMode. Chưa chạy trong Unity Editor hay trên máy Android; mới kiểm biên dịch với thư viện tham chiếu UnityEngine và chạy test logic bằng dotnet.
