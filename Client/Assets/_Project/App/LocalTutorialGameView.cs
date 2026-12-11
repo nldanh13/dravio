@@ -30,7 +30,7 @@ namespace Dravio.App
             if (_ctx?.Bus == null) return;
             _experience.Observe();
             if (Input.GetKeyDown(KeyCode.Escape))
-                _experience.Back(_ctx.Startup?.BootCompleted != true && !_confirm, _showP1 || _confirm, () => { _showP1 = false; _confirm = false; });
+                _experience.Back((_ctx.Startup?.BootCompleted != true || _ctx.Startup?.BootChallenge == true) && !_confirm, _showP1 || _confirm, () => { _showP1 = false; _confirm = false; });
         }
 
         void OnGUI()
@@ -57,20 +57,16 @@ namespace Dravio.App
                 GUILayout.EndArea();
                 return;
             }
-            if (_experience.DrawBoot() || _experience.DrawModal())
+            if (_experience.DrawBoot() || _experience.DrawModal() || _experience.DrawFocus())
             { GUILayout.EndScrollView(); GUILayout.EndArea(); return; }
+            _experience.DrawIdentity();
             var s = state.Snapshot;
             if (s != null)
             {
                 GUILayout.Label($"TUT {s.CompletedSteps.Length}/11 · Epoch {s.Epoch} · Revision {s.Revision} · HQ {s.HqLevel}");
                 GUILayout.Label(string.Join("   ", s.Wallet.Select(w => $"{w.Id}: {w.Amount} (reserved {w.Reserved})")));
                 GUILayout.Label($"Rồng hoạt động: {s.ActiveDragons.Length} / sở hữu {s.OwnedCount} · trứng {s.Eggs.Length} · jobs {s.Jobs.Length}");
-                foreach (var b in s.Buildings)
-                    GUILayout.Label($"{b.DefinitionId} · {b.Id} · ({b.X}, {b.Y}) · Lv{b.Level} · buffer {b.BufferAmount}");
-                foreach (var d in s.ActiveDragons)
-                    GUILayout.Label($"{d.SpeciesId} · Lv{d.Level} · {d.Age} · no {d.SatietyMilli} milli");
-                foreach (var j in s.Jobs)
-                    GUILayout.Label($"{j.Kind} · {j.State} · {j.Id}");
+                _experience.DrawFocusLinks();
             }
             if (bus != null)
             {

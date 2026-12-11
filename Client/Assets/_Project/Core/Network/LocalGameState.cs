@@ -95,19 +95,19 @@ namespace Dravio.Core.Network
         }
     }
 
-    // Presentation-only projection of a validated committed building.collect receipt.
+    // Presentation-only projection of a validated committed receipt.
     // Never applied to Wallet. The next verified checkpoint owns all balances.
     [Serializable]
-    public sealed class CollectionReceipt
+    public sealed class RewardReceipt
     {
-        public string RequestId;
+        public string RequestId, Endpoint;
         public long Revision;
         public Entry[] Entries;
-        [Serializable] public sealed class Entry { public string ResourceId; public long Amount; }
-        internal CollectionReceipt Copy() => new CollectionReceipt
+        [Serializable] public sealed class Entry { public string Kind, Id; public long Amount; }
+        internal RewardReceipt Copy() => new RewardReceipt
         {
-            RequestId = RequestId, Revision = Revision,
-            Entries = Entries.Select(e => new Entry { ResourceId = e.ResourceId, Amount = e.Amount }).ToArray()
+            RequestId = RequestId, Endpoint = Endpoint, Revision = Revision,
+            Entries = Entries.Select(e => new Entry { Kind = e.Kind, Id = e.Id, Amount = e.Amount }).ToArray()
         };
     }
 
@@ -115,7 +115,7 @@ namespace Dravio.Core.Network
     public sealed class LocalTransportFrame
     {
         public SliceSnapshot Snapshot;
-        public CollectionReceipt Collection;
+        public RewardReceipt Rewards;
         public bool HasSnapshot, CanStart, Pending, StorageBlocked, TakeoverRequired, CanRecoverTakeover;
         // Human-readable redacted diagnostic; never parsed to determine authority.
         public string Status;
@@ -130,8 +130,8 @@ namespace Dravio.Core.Network
     {
         SliceSnapshot _snapshot;
         readonly HashSet<string> _presentedReceipts = new HashSet<string>(StringComparer.Ordinal);
-        readonly Queue<CollectionReceipt> _collections = new Queue<CollectionReceipt>();
-        public CollectionReceipt TakeCollection() => _collections.Count == 0 ? null : _collections.Dequeue();
+        readonly Queue<RewardReceipt> _rewards = new Queue<RewardReceipt>();
+        public RewardReceipt TakeReward() => _rewards.Count == 0 ? null : _rewards.Dequeue();
         public SliceSnapshot Snapshot => _snapshot?.Copy();
         public bool CanWrite { get; private set; }
         public bool Pending { get; private set; }
@@ -221,16 +221,20 @@ namespace Dravio.Core.Network
             CanRecoverTakeover = frame.CanRecoverTakeover;
             Status = frame.Status;
             CanWrite = frame.CanStart;
-            var receipt = frame.Collection;
+            var receipt = frame.Rewards;
             if (receipt != null && !frame.TakeoverRequired && !frame.CanRecoverTakeover &&
                 Guid.TryParseExact(receipt.RequestId, "D", out var request) && request != Guid.Empty &&
                 request.ToString("D") == receipt.RequestId &&
                 receipt.Revision >= 0 && receipt.Revision <= next.Revision &&
                 receipt.Entries != null && receipt.Entries.Length > 0 &&
-                receipt.Entries.All(e => e != null && e.Amount > 0 && e.Amount <= SessionBarrier.MaxWireInteger &&
-                    next.Wallet.Any(w => w.Id == e.ResourceId)) &&
+                (receipt.Endpoint == "building.collect" || receipt.Endpoint == "battle.resolve" || receipt.Endpoint == "quest.claim") &&
+                receipt.Entries.All(e => e != null && !string.IsNullOrWhiteSpace(e.Id) && e.Id.Length <= 128 &&
+                    e.Amount > 0 && e.Amount <= SessionBarrier.MaxWireInteger &&
+                    (e.Kind == "resource" ? next.Wallet.Any(w => w.Id == e.Id) :
+                        receipt.Endpoint != "building.collect" && (e.Kind == "item" ||
+                        ((e.Kind == "gear" || e.Kind == "entitlement") && e.Amount == 1)))) &&
                 _presentedReceipts.Add(receipt.RequestId))
-                _collections.Enqueue(receipt.Copy());
+                _rewards.Enqueue(receipt.Copy());
             return true;
         }
     }

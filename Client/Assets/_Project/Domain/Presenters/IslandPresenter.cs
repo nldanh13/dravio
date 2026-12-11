@@ -228,6 +228,20 @@ namespace Dravio.Domain.Presenters
         /// Đích của deeplink <c>island?focus=…</c>: <c>building:&lt;id hoặc mã loại&gt;</c>, <c>job:&lt;job_id&gt;</c>,
         /// <c>dragon:&lt;id&gt;</c>. Trả link panel L2 cần mở, "" khi chỉ về đảo, null khi đích không có trên đảo.
         /// </summary>
+        // Resolve only actual checkpoint rows. No definition-ID guessing,
+        // no fabricated panel for a preserved dragon or missing job.
+        public static bool HasSnapshotFocus(Dravio.Core.Network.SliceSnapshot snapshot, DeepLink link)
+        {
+            if (snapshot == null || link == null || !link.TryIslandFocus(out var kind, out var id)) return false;
+            switch (kind)
+            {
+                case "building": return Array.Exists(snapshot.Buildings, b => b.Id == id);
+                case "job": return Array.Exists(snapshot.Jobs, j => j.Id == id);
+                case "dragon": return Array.Exists(snapshot.ActiveDragons, d => d.Id == id);
+                default: return false;
+            }
+        }
+
         public static string FocusLink(IslandState s, string focus)
         {
             if (string.IsNullOrEmpty(focus)) return "";

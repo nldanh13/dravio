@@ -61,6 +61,37 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Snapshot_focus_accepts_actual_instance_ids_and_rejects_missing_targets()
+        {
+            var s = BattleTestData.Snapshot();
+            s.Buildings = new[] { new SliceSnapshot.BuildingRow { Id = "server&farm", DefinitionId = "BLD_004" } };
+            s.Jobs = new[] { new SliceSnapshot.JobRow { Id = "job:1", TargetId = "server&farm", Kind = "build" } };
+            foreach (var target in new[] { ("building", "server&farm"), ("job", "job:1"), ("dragon", BattleTestData.Dragon) })
+                Assert.IsTrue(IslandPresenter.HasSnapshotFocus(s, DeepLink.Parse(DeepLink.IslandFocus(target.Item1, target.Item2))));
+            Assert.IsFalse(IslandPresenter.HasSnapshotFocus(s, DeepLink.Parse("island?focus=building:BLD_004")));
+            s.Jobs = Array.Empty<SliceSnapshot.JobRow>();
+            Assert.IsFalse(IslandPresenter.HasSnapshotFocus(s, DeepLink.Parse(DeepLink.IslandFocus("job", "job:1"))));
+        }
+
+        [Test]
+        public void Welcome_requires_more_than_four_hours_and_actual_ready_job()
+        {
+            var s = BattleTestData.Snapshot();
+            long now = s.AsOfMilliseconds / 1000;
+            s.Jobs = new[] {
+                new SliceSnapshot.JobRow { Id = "ready", State = "ready", HasEndAt = true, EndAtMilliseconds = (now - 10) * 1000 },
+                new SliceSnapshot.JobRow { Id = "started", State = "started", HasEndAt = true, EndAtMilliseconds = (now - 5) * 1000 }
+            };
+            s.ActiveDragons[0].SatietyMilli = 24000;
+            Assert.IsEmpty(SystemPresenter.SnapshotWelcome(s, 0, Dravio.Core.Text.Lang.En, 25));
+            Assert.IsEmpty(SystemPresenter.SnapshotWelcome(s, now - 14400, Dravio.Core.Text.Lang.En, 25));
+            var lines = SystemPresenter.SnapshotWelcome(s, now - 14401, Dravio.Core.Text.Lang.En, 25);
+            CollectionAssert.AreEqual(new[] { "1 jobs finished", "1 dragons hungry" }, lines);
+            s.ServerReady = false;
+            Assert.IsEmpty(SystemPresenter.SnapshotWelcome(s, now - 14401, Dravio.Core.Text.Lang.En, 25));
+        }
+
+        [Test]
         public void Boot_never_advances_on_timer_or_retry()
         {
             var boot = new AuthoritativeBootProgress();
@@ -86,19 +117,19 @@ namespace Dravio.Tests
         {
             var state = new GameState();
             var s = BattleTestData.Snapshot();
-            var receipt = new CollectionReceipt { RequestId = "30000000-0000-4000-8000-000000000001", Revision = s.Revision,
-                Entries = new[] { new CollectionReceipt.Entry { ResourceId = "gold", Amount = 7 } } };
-            var frame = new LocalTransportFrame { HasSnapshot = true, Snapshot = s, CanStart = true, Collection = receipt };
+            var receipt = new RewardReceipt { RequestId = "30000000-0000-4000-8000-000000000001", Revision = s.Revision, Endpoint = "building.collect",
+                Entries = new[] { new RewardReceipt.Entry { Kind = "resource", Id = "gold", Amount = 7 } } };
+            var frame = new LocalTransportFrame { HasSnapshot = true, Snapshot = s, CanStart = true, Rewards = receipt };
             Assert.IsTrue(state.Apply(frame));
-            var view = state.TakeCollection();
+            var view = state.TakeReward();
             Assert.AreEqual(7, view.Entries.Single().Amount);
             Assert.AreEqual(100, state.Snapshot.Wallet.Single(w => w.Id == "gold").Amount);
             Assert.IsTrue(state.Apply(frame));
-            Assert.IsNull(state.TakeCollection());
+            Assert.IsNull(state.TakeReward());
             receipt.RequestId = "30000000-0000-4000-8000-000000000002";
             receipt.Revision = s.Revision + 1;
             Assert.IsTrue(state.Apply(frame));
-            Assert.IsNull(state.TakeCollection(), "Future receipt requires a matching verified read");
+            Assert.IsNull(state.TakeReward(), "Future receipt requires a matching verified read");
         }
     }
 }

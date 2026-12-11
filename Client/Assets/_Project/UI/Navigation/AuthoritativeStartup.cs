@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Dravio.Core.Network;
 using Dravio.Core.Navigation;
 using Dravio.Core.Text;
@@ -76,22 +77,36 @@ namespace Dravio.UI.Navigation
     {
         readonly GameContext _ctx;
         readonly DialogQueue<string> _dialogs = new DialogQueue<string>();
-        CollectionReceipt _receipt;
+        RewardReceipt _receipt;
         string _welcomeBody;
         string _uid;
         long _lastRecorded;
         double _hold = -1;
         string _holdUid;
         bool _copied;
+        DeepLink _focus;
+        bool _focusMissing;
+        public bool FocusOpen => _focus != null;
+        public void ClearFocus() { _focus = null; _focusMissing = false; }
+        public bool OpenIsland(string value)
+        {
+            var link = DeepLink.Parse(value);
+            ClearFocus();
+            if (link.ScreenId != "island" || _ctx.GameState.TakeoverRequired || _ctx.GameState.CanRecoverTakeover) return false;
+            if (link.Arg("focus") == null) return true;
+            if (!IslandPresenter.HasSnapshotFocus(_ctx.GameState.Snapshot, link)) { _focusMissing = true; return false; }
+            _focus = link;
+            return true;
+        }
         public AuthoritativeExperience(GameContext ctx) { _ctx = ctx; }
         public bool ModalOpen => _dialogs.Current != null;
         public bool Back(bool system, bool panel, Action closePanel)
         {
-            switch (BackPolicy.Decide(system, ModalOpen, true, 0, panel))
+            switch (BackPolicy.Decide(system, ModalOpen, true, 0, panel || FocusOpen))
             {
                 case BackTarget.Blocked: return true;
                 case BackTarget.Dialog: if (_dialogs.Current == "reward_popup") _receipt = null; _dialogs.CloseCurrent(); return true;
-                case BackTarget.Panel: closePanel?.Invoke(); return true;
+                case BackTarget.Panel: if (FocusOpen) ClearFocus(); else closePanel?.Invoke(); return true;
                 default: _dialogs.Enqueue("exit_confirm"); return true;
             }
         }
@@ -101,6 +116,9 @@ namespace Dravio.UI.Navigation
         public void Observe()
         {
             var state = _ctx.GameState;
+            if (state.TakeoverRequired || state.CanRecoverTakeover) ClearFocus();
+            if (_focus != null && !IslandPresenter.HasSnapshotFocus(state.Snapshot, _focus))
+            { ClearFocus(); _focusMissing = true; }
             if (_ctx.Bus.LocalBusy || !state.HasSnapshot || state.TakeoverRequired || state.CanRecoverTakeover ||
                 state.StorageBlocked || !state.CanWrite) return;
             var s = state.Snapshot;
@@ -111,18 +129,8 @@ namespace Dravio.UI.Navigation
                 _uid = s.Uid;
                 long.TryParse(PlayerPrefs.GetString(key, ""), out var last);
                 _lastRecorded = last;
-                // Buffer capacity is not part of this checkpoint. Do not infer
-                // "full", or offer collect_all which the runtime cannot execute.
-                if (last > 0 && s.AsOfMilliseconds / 1000 - last > SystemPresenter.WelcomeBackAwaySeconds)
-                {
-                    var ready = System.Linq.Enumerable.Count(s.Jobs, j => j.State == "ready" && j.HasEndAt &&
-                        j.EndAtMilliseconds / 1000 > last && j.EndAtMilliseconds <= s.AsOfMilliseconds);
-                    var hungry = System.Linq.Enumerable.Count(s.ActiveDragons, d => d.SatietyMilli < 25000);
-                    var lines = new System.Collections.Generic.List<string>();
-                    if (ready > 0) lines.Add(Loc.Format("ui.wb.jobs_done", ("n", ready.ToString())));
-                    if (hungry > 0) lines.Add(Loc.Format("ui.wb.hungry", ("n", hungry.ToString())));
-                    if (lines.Count > 0) { _welcomeBody = string.Join("\n", lines); _dialogs.Enqueue("welcome_back"); }
-                }
+                var lines = SystemPresenter.SnapshotWelcome(s, last, Loc.Current, Dravio.Domain.State.P1Rules.Default.HungerNormalMin);
+                if (lines.Length > 0) { _welcomeBody = string.Join("\n", lines); _dialogs.Enqueue("welcome_back"); }
             }
             if (_uid != s.Uid) return;
             long now = s.AsOfMilliseconds / 1000;
@@ -134,7 +142,7 @@ namespace Dravio.UI.Navigation
             }
             if (_receipt == null && !ModalOpen)
             {
-                _receipt = state.TakeCollection();
+                _receipt = state.TakeReward();
                 if (_receipt != null) _dialogs.Enqueue("reward_popup");
             }
         }
@@ -145,8 +153,16 @@ namespace Dravio.UI.Navigation
             if (startup == null || startup.BootCompleted || startup.BootChallenge) return false;
             startup.ObserveBoot();
             GUILayout.Label("DRAVIO");
-            GUILayout.HorizontalSlider(startup.BootProgress, 0f, 1f);
-            GUILayout.Label(Fmt.Percent(startup.BootProgress * 100, Loc.Current));
+            var bar = GUILayoutUtility.GetRect(1f, 18f, GUILayout.ExpandWidth(true));
+            GUI.Box(bar, GUIContent.none);
+            float progress = startup.BootProgress;
+            if (startup.HasCheckpoint && !_ctx.Bus.LocalBusy && Event.current.type == EventType.Repaint)
+            {
+                startup.MarkPresented();
+                progress = startup.BootProgress;
+            }
+            if (progress > 0) GUI.Box(new Rect(bar.x, bar.y, bar.width * progress, bar.height), GUIContent.none);
+            GUILayout.Label(Fmt.Percent(progress * 100, Loc.Current));
             GUILayout.Label(BootPresenter.Tip(0, Loc.Current));
             if (startup.ShowBootRetry)
             {
@@ -155,6 +171,14 @@ namespace Dravio.UI.Navigation
                 if (GUILayout.Button(Loc.Get("ui.btn.retry"), GUILayout.MinHeight(48))) startup.RetryBoot();
                 GUI.enabled = true;
             }
+            DrawIdentity();
+            return true;
+        }
+
+        // Keep the version/verified UID accessible after boot, since the
+        // combined bootstrap does not expose a UID before its checkpoint.
+        public void DrawIdentity()
+        {
             var uid = _ctx.GameState.Snapshot?.Uid;
             var rect = GUILayoutUtility.GetRect(new GUIContent(Loc.Format("ui.boot.version",
                 ("v", Application.version), ("id", LeaderPresenter.ShortUid(uid)))), GUI.skin.label, GUILayout.MinHeight(48));
@@ -162,18 +186,52 @@ namespace Dravio.UI.Navigation
             var e = Event.current;
             if (e.type == EventType.MouseDown && e.button == 0 && rect.Contains(e.mousePosition) && uid != null)
             { _hold = Time.realtimeSinceStartupAsDouble; _holdUid = uid; }
-            if (e.rawType == EventType.MouseUp || e.type == EventType.MouseLeaveWindow || !rect.Contains(e.mousePosition) || uid != _holdUid)
+            if (e.rawType == EventType.MouseUp || e.type == EventType.MouseLeaveWindow || (e.type == EventType.MouseDrag && !rect.Contains(e.mousePosition)) || uid != _holdUid)
                 _hold = -1;
             if (_hold >= 0 && Time.realtimeSinceStartupAsDouble - _hold >= BootPresenter.HoldToCopySeconds)
             { GUIUtility.systemCopyBuffer = _holdUid; _hold = -1; _copied = true; }
             if (_copied) GUILayout.Label(Loc.Get("ui.boot.copied"));
-            if (startup.HasCheckpoint && e.type == EventType.Repaint) startup.MarkPresented();
+        }
+
+        public bool DrawFocus()
+        {
+            if (_focusMissing) { GUILayout.Label(Loc.Get("ui.toast.focus_missing")); _focusMissing = false; }
+            var snapshot = _ctx.GameState.Snapshot;
+            if (_focus == null || !IslandPresenter.HasSnapshotFocus(snapshot, _focus)) return false;
+            _focus.TryIslandFocus(out var kind, out var id);
+            GUILayout.Label(id);
+            if (kind == "building")
+            {
+                var b = snapshot.Buildings.First(x => x.Id == id);
+                GUILayout.Label(b.DefinitionId + " · Lv" + b.Level + " · " + b.BufferAmount);
+            }
+            else if (kind == "job")
+            {
+                var j = snapshot.Jobs.First(x => x.Id == id);
+                GUILayout.Label(j.Kind + " · " + j.State + " · " + j.TargetId);
+            }
+            else
+            {
+                var d = snapshot.ActiveDragons.First(x => x.Id == id);
+                GUILayout.Label(d.SpeciesId + " · Lv" + d.Level + " · " + d.Activity);
+            }
+            if (GUILayout.Button(Loc.Get("ui.wb.home"), GUILayout.MinHeight(48))) ClearFocus();
             return true;
+        }
+
+        public void DrawFocusLinks()
+        {
+            var s = _ctx.GameState.Snapshot;
+            if (s == null || _ctx.GameState.TakeoverRequired || _ctx.GameState.CanRecoverTakeover) return;
+            foreach (var b in s.Buildings) if (GUILayout.Button(b.DefinitionId + " · " + b.Id, GUILayout.MinHeight(48))) OpenIsland(DeepLink.IslandFocus("building", b.Id));
+            foreach (var j in s.Jobs) if (GUILayout.Button(j.Kind + " · " + j.Id, GUILayout.MinHeight(48))) OpenIsland(DeepLink.IslandFocus("job", j.Id));
+            foreach (var d in s.ActiveDragons) if (GUILayout.Button(d.SpeciesId + " · " + d.Id, GUILayout.MinHeight(48))) OpenIsland(DeepLink.IslandFocus("dragon", d.Id));
         }
 
         public bool DrawModal()
         {
             if (!ModalOpen) return false;
+            _hold = -1;
             if (_dialogs.Current == "welcome_back")
             {
                 GUILayout.Label(Loc.Get("ui.wb.title")); GUILayout.Label(_welcomeBody);
@@ -183,7 +241,7 @@ namespace Dravio.UI.Navigation
             {
                 GUILayout.Label(Loc.Get("ui.reward.title"));
                 foreach (var entry in _receipt.Entries)
-                    GUILayout.Label(Loc.Get("res." + entry.ResourceId) + " · " + Fmt.Number(entry.Amount, NumberStyle.Full, Loc.Current));
+                    GUILayout.Label((entry.Kind == "resource" ? Loc.Get("res." + entry.Id) : entry.Id) + " · " + Fmt.Number(entry.Amount, NumberStyle.Full, Loc.Current));
                 if (GUILayout.Button(Loc.Get("ui.btn.claim"), GUILayout.MinHeight(48))) { _dialogs.CloseCurrent(); _receipt = null; }
             }
             else

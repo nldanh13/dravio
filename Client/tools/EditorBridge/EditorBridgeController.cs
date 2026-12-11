@@ -31,7 +31,7 @@ namespace Dravio.LocalEditorBridge
         long staleEpoch, staleConfig, staleRevision;
         PendingCommand? lostCommand;
         string? lostReceipt;
-        CollectionReceipt? collection;
+        RewardReceipt? collection;
         bool drop, disposed;
         int busy;
         string audit = "Local Editor bridge: not connected.";
@@ -65,7 +65,7 @@ namespace Dravio.LocalEditorBridge
         {
             if (disposed || Volatile.Read(ref busy) != 0) throw new InvalidOperationException("Bridge busy");
             var v = session?.View;
-            var display = collection != null && v != null && v.Revision >= collection.Revision && challenge == null && confirmation == null && takeoverReceipt == null ? collection : null;
+            var display = collection != null && v != null && v.Revision >= collection.Revision && session?.IsSynchronized == true && challenge == null && confirmation == null && takeoverReceipt == null ? collection : null;
             var raw = EditorSnapshotMapper.Serialize(new LocalTransportFrame
             {
                 HasSnapshot = v != null, Snapshot = v == null ? null : EditorSnapshotMapper.Map(v),
@@ -74,7 +74,7 @@ namespace Dravio.LocalEditorBridge
                 Pending = session?.HasPending == true, StorageBlocked = session?.StorageBlocked == true,
                 TakeoverRequired = challenge != null,
                 CanRecoverTakeover = confirmation != null || takeoverReceipt != null,
-                Status = Status, Collection = display
+                Status = Status, Rewards = display
             });
             if (display != null) collection = null;
             return raw;
@@ -231,11 +231,11 @@ namespace Dravio.LocalEditorBridge
         {
             if (endpoint != "building.collect" || receipt.GetProperty("status").GetString() != "committed") return;
             var entries = receipt.GetProperty("result").GetProperty("entries").EnumerateArray()
-                .Select(e => new CollectionReceipt.Entry
-                { ResourceId = e.GetProperty("resource_id").GetString(), Amount = e.GetProperty("collected").GetInt64() })
+                .Select(e => new RewardReceipt.Entry
+                { Kind = "resource", Id = e.GetProperty("resource_id").GetString(), Amount = e.GetProperty("collected").GetInt64() })
                 .Where(e => e.Amount > 0).ToArray();
             if (entries.Length == 0) return;
-            collection = new CollectionReceipt { RequestId = receipt.GetProperty("request_id").GetString(),
+            collection = new RewardReceipt { RequestId = receipt.GetProperty("request_id").GetString(), Endpoint = endpoint,
                 Revision = receipt.GetProperty("revision").GetInt64(), Entries = entries };
         }
 

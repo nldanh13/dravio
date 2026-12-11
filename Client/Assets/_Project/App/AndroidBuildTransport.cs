@@ -38,7 +38,7 @@ namespace Dravio.App
             if (_ctx?.Bus == null) return;
             _experience.Observe();
             if (Input.GetKeyDown(KeyCode.Escape))
-                _experience.Back(_ctx.Startup?.BootCompleted != true && !_confirmTakeover, _confirmTakeover, () => _confirmTakeover = false);
+                _experience.Back((_ctx.Startup?.BootCompleted != true || _ctx.Startup?.BootChallenge == true) && !_confirmTakeover, _confirmTakeover, () => _confirmTakeover = false);
         }
 
         void Pve()
@@ -103,8 +103,10 @@ namespace Dravio.App
                 GUILayout.Label("Chưa có cấu hình backend Android và kho pending được nghiệm thu. Không thể kết nối hoặc ghi dữ liệu.");
             else
             {
-                if (_experience.DrawBoot() || _experience.DrawModal())
+                if (_experience.DrawBoot() || _experience.DrawModal() || _experience.DrawFocus())
                 { GUILayout.EndScrollView(); GUILayout.EndArea(); return; }
+                _experience.DrawIdentity();
+                _experience.DrawFocusLinks();
                 GUILayout.Label(_ctx.GameState.Status);
                 GUI.enabled = !_ctx.Bus.LocalBusy;
                 if (GUILayout.Button("Đồng bộ")) _ctx.Bus.LocalAction(LocalOperation.Refresh);
