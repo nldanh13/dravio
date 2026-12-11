@@ -467,6 +467,21 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Level_up_celebrates_with_confetti()
+        {
+            yield return null;
+            var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
+            var vms = Dravio.Domain.Presenters.BuildingPresenter.Scene(_ctx.State, _ctx.Now, Loc.Current, _ctx.Rules.Buildings);
+            var hq = vms.First(v => v.TypeId == BuildingCatalog.Hq);
+            hq.LevelText = (int.Parse(hq.LevelText) + 1).ToString();
+            world.Sync(vms, null);
+            yield return null;
+            Assert.IsNotNull(world.transform.Find("Buildings/Confetti"), "pháo giấy khi lên cấp");
+            yield return new WaitForSeconds(1.8f);
+            Assert.IsNull(world.transform.Find("Buildings/Confetti"), "pháo giấy tự dọn");
+        }
+
+        [UnityTest]
         public IEnumerator Build_catalog_opens_placement_and_builds()
         {
             _ctx.State.Buildings.RemoveAll(b => b.TypeId == "BLD_005");

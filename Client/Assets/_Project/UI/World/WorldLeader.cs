@@ -26,7 +26,9 @@ namespace Dravio.UI.World
         Transform _body;
         System.Random _rng;
         Vector3 _target, _look;
-        float _wait, _wave;
+        float _wait, _wave, _act, _lastPet = -999f;
+        WorldDragon _petting;
+        const float PetCooldown = 60f, PetSeconds = 2f, CheerSeconds = 1.5f;
         bool _moving, _placed;
 
         static readonly Quaternion FaceCamera = Quaternion.Euler(0, IslandCamera.Yaw + 180f, 0);
@@ -55,6 +57,23 @@ namespace Dravio.UI.World
             if (_view == null || !_view.Play("wave")) _view?.Play("idle");
         }
 
+        /// <summary>Reo mừng khi công trình gần đó xong (≤ 8 m, AN06 §3 cheer).</summary>
+        public void Cheer(Vector3 at)
+        {
+            if (NightBorder.Level > 0.6f || (at - transform.localPosition).sqrMagnitude > 64f) return;
+            _moving = false;
+            _petting = null;
+            var face = at - transform.localPosition;
+            face.y = 0;
+            if (face.sqrMagnitude > 0.01f) transform.localRotation = Quaternion.LookRotation(face);
+            _wave = CheerSeconds;
+            _wait = 3f;
+            if (_view == null || !_view.Play("cheer")) _view?.Play("idle");
+        }
+
+        /// <summary>Đang vuốt ve rồng (kiểm thử).</summary>
+        public bool Petting => _act > 0 && _petting != null;
+
         void Update()
         {
             if (!_placed)
@@ -62,6 +81,20 @@ namespace Dravio.UI.World
                 transform.localPosition = Home;
                 transform.localRotation = FaceCamera;
                 _placed = true;
+            }
+            if (_act > 0)
+            {
+                // Vuốt đầu rồng: nghiêng người tới trước rồi đứng thẳng lại.
+                _act -= Time.deltaTime;
+                float lean = DisplaySettings.ReducedMotion ? 0 : Mathf.Sin(Mathf.Clamp01(1f - _act / PetSeconds) * Mathf.PI) * 18f;
+                if (_view == null || !_view.HasClips) _body.localRotation = Quaternion.Euler(lean, 0, 0);
+                if (_act <= 0)
+                {
+                    _body.localRotation = Quaternion.identity;
+                    _petting = null;
+                    _view?.Play("idle");
+                }
+                return;
             }
             if (_wave > 0)
             {
@@ -93,6 +126,15 @@ namespace Dravio.UI.World
                 var pick = pts[_rng.Next(pts.Count)];
                 _target = pick.stand;
                 _look = pick.look;
+                // Vuốt ve rồng tối đa 1 lần/60 s, chỉ ở zoom gần hoặc vừa (AN06 §4.1); rồng đứng chờ trong lúc thủ lĩnh đi tới.
+                _petting = null;
+                bool canPet = pick.dragon != null && Time.time - _lastPet >= PetCooldown && _world.Camera != null && !_world.Camera.Overview;
+                if (canPet)
+                {
+                    _petting = pick.dragon;
+                    float walk = (_target - transform.localPosition).magnitude / WalkSpeed;
+                    _petting.Hold(walk + PetSeconds + 1.5f);
+                }
                 _moving = true;
                 if (_view == null || !_view.Play("walk")) _view?.Play("idle");
             }
@@ -109,6 +151,18 @@ namespace Dravio.UI.World
                 face.y = 0;
                 transform.localRotation = face.sqrMagnitude > 0.01f ? Quaternion.LookRotation(face) : FaceCamera;
                 _body.localPosition = Vector3.zero;
+                if (_petting != null && !_petting.Working)
+                {
+                    _lastPet = Time.time;
+                    _act = PetSeconds;
+                    _wait = 2f + (float)_rng.NextDouble() * 3f;
+                    _petting.Petted(transform.localPosition, PetSeconds);
+                    float head = _petting.HeadHeight;
+                    string clip = head < 0.8f ? "pet_low" : head <= 1.6f ? "pet_mid" : "pet_high";
+                    if (_view == null || !_view.Play(clip)) _view?.Play("idle");
+                    return;
+                }
+                _petting = null;
                 _view?.Play("idle");
                 return;
             }
