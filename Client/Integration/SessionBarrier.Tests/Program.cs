@@ -112,7 +112,8 @@ Check(recovery.Revision == 12 && !recovery.CanStart, "pending revision floor rec
 Check(!recovery.AcceptRead(r4, 2, 10, true) && !recovery.TryDispatch(out _), "stale read cannot unlock retry");
 Check(!recovery.AcceptRead(r4, 2, 11, false), "stale syncing read also rejected");
 Check(recovery.AcceptRead(r4, 3, 13, false) && !recovery.TryDispatch(out _), "syncing stays blocked");
-Check(recovery.AcceptRead(r4, 3, 13, true) && recovery.TryDispatch(out var recovered), "fresh read enables retry");
+Check(recovery.AcceptRead(r4, 3, 13, true), "fresh ready read");
+Check(recovery.TryDispatch(out var recovered), "fresh read enables retry");
 Check(recovered.Command.RequestId == pending.Command.RequestId &&
     recovered.Command.ExpectedRevision == 12 && recovered.Command.ConfigVersion == 2 &&
     recovered.Binding.Epoch == 3, "original identity preserved");
