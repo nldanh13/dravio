@@ -223,6 +223,8 @@ driverSession.InstallVerifiedBinding("b",1,1);
 readReply.SetResult(SliceCodec.Raw(emptyFresh));
 Check((await staleDriverRead).Status==LocalTutorialTransport.Outcome.Superseded&&driverSession.View==null,"late callback fenced");
 Check((await driver.Refresh()).Status==LocalTutorialTransport.Outcome.Superseded,"old login cannot read new UID");
+driverSession.InstallVerifiedBinding("a",1,1);
+Check((await driver.Refresh()).Status==LocalTutorialTransport.Outcome.Superseded,"old driver cannot revive after same UID and epoch rebind");
 // Transport smoke via a real ephemeral loopback listener, not Supabase.
 var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();
 var port=((IPEndPoint)listener.LocalEndpoint).Port;

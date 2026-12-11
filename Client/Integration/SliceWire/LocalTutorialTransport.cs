@@ -19,6 +19,7 @@ public sealed class LocalTutorialTransport
     readonly TutorialClientSession session;
     readonly string uid,appVersion;
     readonly long epoch;
+    readonly object bindingIdentity;
     readonly Func<TutorialClientSession.ReadTicket,CancellationToken,Task<JsonElement>> read;
     readonly Func<DispatchTicket,CancellationToken,Task<JsonElement>> send;
     int busy;
@@ -41,10 +42,11 @@ public sealed class LocalTutorialTransport
         this.read=read??throw new ArgumentNullException(nameof(read));
         this.send=send??throw new ArgumentNullException(nameof(send));
         if(!session.MatchesBinding(uid,epoch))throw new InvalidOperationException("Verified binding required");
+        bindingIdentity=session.BindingIdentity;
     }
     bool Enter()=>Interlocked.CompareExchange(ref busy,1,0)==0;
     void Leave()=>Volatile.Write(ref busy,0);
-    bool Bound()=>session.MatchesBinding(uid,epoch);
+    bool Bound()=>ReferenceEquals(bindingIdentity,session.BindingIdentity)&&session.MatchesBinding(uid,epoch);
     static byte[] Raw(JsonElement e)=>JsonSerializer.SerializeToUtf8Bytes(e);
     static bool Expected(Exception e)=>e is HttpRequestException or OperationCanceledException or FormatException or IOException;
 
