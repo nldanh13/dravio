@@ -84,6 +84,7 @@ namespace Dravio.UI.Screens
             var vms = BuildingPresenter.Scene(Ctx.State, Ctx.Now, Loc.Current, Ctx.Rules.Buildings);
             var link = Ctx.Root.OpenPanelLink;
             string selected = link != null && link.ScreenId == "building" ? link.Arg("id") : null;
+            _world.LeaderModel = Ctx.State.Account.LeaderModel ?? "m";
             _world.Sync(vms, selected);
             foreach (var vm in vms)
             {

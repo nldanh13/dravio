@@ -5,8 +5,8 @@ using System.Text;
 
 namespace Dravio.Core.Skin
 {
-    /// <summary>Loại slot: khung 9-slice co giãn, icon vuông, chân dung, minh họa, nền màn.</summary>
-    public enum SlotKind { Frame9, Icon, Portrait, Illustration, Background }
+    /// <summary>Loại slot: khung 9-slice co giãn, icon vuông, chân dung, minh họa, nền màn, model 3D (FBX) trên đảo.</summary>
+    public enum SlotKind { Frame9, Icon, Portrait, Illustration, Background, Model }
 
     /// <summary>
     /// Một chỗ trong giao diện có thể thay art. Mã slot cố định; màn không biết ảnh nào đang dùng.
@@ -19,6 +19,10 @@ namespace Dravio.Core.Skin
         public int Width, Height;
         public int Border;
         public string Purpose;
+        /// <summary>Slot model: số tam giác tối đa của LOD0 (game từ chối model vượt mức).</summary>
+        public int MaxTris;
+        /// <summary>Slot model: cỡ hiển thị trên đảo (m): chiều dài thân rồng, chiều cao người; 0 = vừa chân công trình.</summary>
+        public float SizeM;
     }
 
     /// <summary>
@@ -50,6 +54,13 @@ namespace Dravio.Core.Skin
             "codex", "progress", "world_map",
         };
         public static readonly string[] SystemScreens = { "force_update", "maintenance", "session_replaced", "offline_full", "takeover_required" };
+
+        /// <summary>Họ rồng có model riêng trên đảo (một rig mỗi họ, AN01).</summary>
+        public static readonly string[] DragonFamilies = { "FAM_001", "FAM_002", "FAM_003", "FAM_004", "FAM_005", "FAM_006" };
+        static readonly string[] DragonFamilyNames = { "Lâm long (QWL)", "Dực long (QWG)", "Thạch long (HQD)", "Xà long (SRP)", "Vũ long (FBP)", "Hải long (AQD)" };
+        /// <summary>Tỷ lệ hiển thị trên đảo theo họ (ART_BIBLE §9, ứng viên), nhân với 1,40 m của Lâm long trưởng thành.</summary>
+        static readonly float[] DragonIslandRatio = { 1f, 1.25f, 1.65f, 1.40f, 1.05f, 1.30f };
+        public const float DragonBaseLengthM = 1.4f;
 
         /// <summary>Mẫu slot theo loài: <c>portrait.species.{species_id}</c> (DRG_001…); kiểm bằng tiền tố.</summary>
         public const string SpeciesPortraitPrefix = "portrait.species.";
@@ -98,6 +109,21 @@ namespace Dravio.Core.Skin
             Add("logo.dravio", SlotKind.Illustration, 320, 160, 0, "Logo Dravio cao 160 trên màn khởi động");
             Add("portrait.leader.m", SlotKind.Portrait, 248, 312, 0, "Thủ lĩnh mẫu nam");
             Add("portrait.leader.f", SlotKind.Portrait, 248, 312, 0, "Thủ lĩnh mẫu nữ");
+            // Model 3D trên đảo (FBX); thiếu thì game dùng mô hình dựng bằng code. Hướng dẫn: Docs/… và SKINS.md.
+            foreach (var b in Buildings)
+                if (b != "other") AddModel("model.building." + b, b == "BLD_001" ? 5000 : 3000, 0, "Công trình " + b + ", vừa chân công trình");
+            for (int i = 0; i < DragonFamilies.Length; i++)
+                AddModel("model.dragon." + DragonFamilies[i], 4500, DragonBaseLengthM * DragonIslandRatio[i], "Rồng họ " + DragonFamilyNames[i] + ", tuổi trưởng thành");
+            AddModel("model.hum.leader.m", 2500, 0.9f, "Thủ lĩnh nam (rig HUM)");
+            AddModel("model.hum.leader.f", 2500, 0.9f, "Thủ lĩnh nữ (rig HUM)");
+            AddModel("model.hum.builder", 2000, 0.9f, "Thợ xây (rig HUM)");
+        }
+
+        static void AddModel(string id, int maxTris, float sizeM, string purpose)
+        {
+            Add(id, SlotKind.Model, 0, 0, 0, purpose);
+            _byId[id].MaxTris = maxTris;
+            _byId[id].SizeM = sizeM;
         }
 
         /// <summary>Slot cố định hoặc mẫu theo loài (cỡ 256 × 256, chân dung).</summary>
@@ -151,14 +177,18 @@ namespace Dravio.Core.Skin
             sb.Append("- **Kiểm duyệt:** game chỉ dùng ảnh có dòng `approve` (người duyệt, ngày, kích thước khớp); ảnh chưa duyệt hoặc sai cỡ thì dùng hình tạm. `node Client/tools/check-skins.mjs` (chạy trong CI) còn so SHA-256: ảnh sửa sau khi duyệt hoặc chưa duyệt làm CI đỏ, nên art chưa duyệt không vào được main.\n");
             sb.Append("- Quy trình duyệt: người làm art thêm PNG → người duyệt xem ảnh trong game (nút Skin) → chạy `node Client/tools/check-skins.mjs --suggest <tên>` để lấy dòng `approve` → dán vào `skin.txt` trong cùng PR.\n");
             sb.Append("- Ảnh được phép ở 1×, 2× hoặc 3× kích thước slot. Khung 9-slice đặt border trong Sprite Editor đúng `border × hệ số`.\n");
-            sb.Append("- Thanh Dev có nút \"Slot\" hiện tên slot trên mọi chỗ thay được, và nút \"Skin\" đổi skin rồi dựng lại giao diện.\n\n");
+            sb.Append("- Thanh Dev có nút \"Slot\" hiện tên slot trên mọi chỗ thay được, và nút \"Skin\" đổi skin rồi dựng lại giao diện.\n");
+            sb.Append("- **Model 3D** (slot `model.*`): tệp `<slot>.fbx` cùng thư mục skin. Dòng duyệt ghi số tam giác LOD0 thay cho kích thước: `approve model.dragon.FAM_001 = sha256:<64 hex> tris:4210 by:<người duyệt> on:2026-12-11`. Game đếm tam giác lúc nạp; chưa duyệt, đổi số tam giác hoặc vượt ngân sách thì dùng mô hình dựng bằng code, và log ghi số tam giác đếm được để điền dòng duyệt. Game tự co giãn đều model theo cỡ ở bảng dưới; clip có tên kết thúc bằng `idle`, `work` (rồng) hoặc `hammer` (thợ xây) được phát trên đảo.\n\n");
             sb.Append("## skin.txt\n\n```\nname = Tên skin\ncolor.brand = #F2C94C\ntint.button.primary = #FFFFFF\napprove icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-09\n```\n\n");
             sb.Append("## Bảng màu\n\n");
             foreach (var k in PaletteKeys()) sb.Append("- `").Append(k).Append("`\n");
             sb.Append("- `tint.<slot>`: màu nhân lên ảnh của slot (mặc định trắng)\n\n");
             sb.Append("## Slot\n\n| Slot | Loại | Cỡ 1× (px) | Border 9-slice | Dùng cho |\n|---|---|---|---|---|\n");
             foreach (var s in All)
-                sb.Append("| `").Append(s.Id).Append("` | ").Append(s.Kind).Append(" | ").Append(s.Width).Append(" × ").Append(s.Height)
+                if (s.Kind == SlotKind.Model)
+                    sb.Append("| `").Append(s.Id).Append("` | Model | ≤ ").Append(s.MaxTris.ToString(CultureInfo.InvariantCulture)).Append(" tam giác")
+                        .Append(s.SizeM > 0 ? ", " + s.SizeM.ToString("0.00", CultureInfo.InvariantCulture) + " m" : ", vừa chân").Append(" | — | ").Append(s.Purpose).Append(" |\n");
+                else sb.Append("| `").Append(s.Id).Append("` | ").Append(s.Kind).Append(" | ").Append(s.Width).Append(" × ").Append(s.Height)
                     .Append(" | ").Append(s.Border > 0 ? s.Border.ToString(CultureInfo.InvariantCulture) : "—").Append(" | ").Append(s.Purpose).Append(" |\n");
             sb.Append("| `").Append(SpeciesPortraitPrefix).Append("{species_id}` | Portrait | 256 × 256 | — | Chân dung loài rồng (DRG_001…) |\n");
             return sb.ToString();
@@ -179,8 +209,9 @@ namespace Dravio.Core.Skin
             {
                 var s = All[i];
                 sb.Append("    {\"id\": \"").Append(s.Id).Append("\", \"kind\": \"").Append(s.Kind).Append("\", \"size\": [")
-                    .Append(s.Width).Append(", ").Append(s.Height).Append("], \"border\": ").Append(s.Border).Append('}')
-                    .Append(i + 1 < All.Count ? ",\n" : "\n");
+                    .Append(s.Width).Append(", ").Append(s.Height).Append("], \"border\": ").Append(s.Border);
+                if (s.Kind == SlotKind.Model) sb.Append(", \"max_tris\": ").Append(s.MaxTris);
+                sb.Append('}').Append(i + 1 < All.Count ? ",\n" : "\n");
             }
             sb.Append("  ]\n}\n");
             return sb.ToString();
