@@ -33,6 +33,9 @@ namespace Dravio.Domain.State
         /// <summary>biology_rules.food_per_hunger_point theo tuổi.</summary>
         public int FoodPerPointBaby = 1, FoodPerPointJuvenile = 2, FoodPerPointAdult = 3;
 
+        /// <summary>biology_rules.day_night_seconds: ngày 4500, hoàng hôn 600, đêm 1500, bình minh 600 (120 phút, D06.48).</summary>
+        public Dravio.Core.DayNightCycle DayNight = new Dravio.Core.DayNightCycle(4500, 600, 1500, 600);
+
         public int FoodPerPoint(AgeStage age) =>
             age == AgeStage.Baby ? FoodPerPointBaby : age == AgeStage.Juvenile ? FoodPerPointJuvenile : FoodPerPointAdult;
 
