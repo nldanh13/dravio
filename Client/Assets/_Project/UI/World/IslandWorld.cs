@@ -609,7 +609,10 @@ namespace Dravio.UI.World
         static readonly Dictionary<string, DragonModel> Shapes = new Dictionary<string, DragonModel>();
 
         float _middleY, _headY, _headZ, _sleep, _hold, _happy;
-        bool _sleepClip;
+        string _visualClip;
+        float _motionPhase, _poseHop, _poseTail, _poseWing;
+        public bool Moving => _moving;
+        public bool Happy => _happy > 0;
         /// <summary>Mức ngủ 0 … 1 (ban đêm, rồng rảnh).</summary>
         public float Sleep => _sleep;
         ModelView _view;
@@ -690,7 +693,7 @@ namespace Dravio.UI.World
             Home = home;
             _working = vm.Working;
             if (_rng == null) _rng = new System.Random(vm.DragonId.GetHashCode());
-            if (_view != null && !_moving && !_view.Play(vm.Working ? "work" : "idle")) _view.Play("idle");
+
             if (selected != _selected)
             {
                 _selected = selected;
@@ -702,6 +705,7 @@ namespace Dravio.UI.World
             // rồng có việc quay về công trình (trái).
             _placed = true;
             _moving = false;
+            _hold = _happy = 0;
             _target = Home;
             _wait = 1.5f + (float)_rng.NextDouble() * 3f;
             transform.localRotation = FaceCamera(vm.Working ? -60f : 0f);
@@ -720,7 +724,7 @@ namespace Dravio.UI.World
         /// <summary>Đứng chờ tại chỗ <paramref name="seconds"/> giây (thủ lĩnh đang đi tới).</summary>
         public void Hold(float seconds)
         {
-            if (_working) return;
+            if (_working || Dravio.UI.Kit.NightBorder.Level > 0.6f) return;
             _hold = Mathf.Max(_hold, seconds);
             _moving = false;
         }
@@ -735,31 +739,38 @@ namespace Dravio.UI.World
         /// <summary>Được thủ lĩnh vuốt ve: quay về phía thủ lĩnh và vui (nhún hai lần, model thật phát happy).</summary>
         public void Petted(Vector3 leaderPos, float seconds)
         {
-            if (_working) return;
+            if (_working || Dravio.UI.Kit.NightBorder.Level > 0.6f || seconds <= 0) return;
+            _moving = false;
             var to = leaderPos - transform.localPosition;
             to.y = 0;
             if (to.sqrMagnitude > 0.01f) transform.localRotation = Quaternion.LookRotation(to);
             _happy = seconds;
             _hold = Mathf.Max(_hold, seconds + 1f);
-            if (_view != null && !_view.Play("happy")) _view.Play("idle");
+
         }
 
         void Wander()
         {
-            if (_hold > 0 && !_working)
+            // Work and night take precedence over a previous pet/hold.
+            bool night = Dravio.UI.Kit.NightBorder.Level > 0.6f;
+            if (_working || night || DisplaySettings.ReducedMotion)
             {
-                _hold -= Time.deltaTime;
-                if (_hold <= 0) { _wait = 1.5f; transform.localRotation = FaceCamera(0); }
-                return;
-            }
-            // Ban đêm rồng nghỉ tại chỗ (D06.47: ngày đêm giới hạn hành vi).
-            if (_working || DisplaySettings.ReducedMotion || Dravio.UI.Kit.NightBorder.Level > 0.6f)
-            {
+                if (_working || night) _hold = _happy = 0;
                 if (_moving || (transform.localPosition - Home).sqrMagnitude > 1e-4f)
                 {
                     _moving = false;
                     transform.localPosition = Home;
                     transform.localRotation = FaceCamera(_working ? -60f : 0f);
+                }
+                return;
+            }
+            if (_hold > 0)
+            {
+                _hold -= Time.deltaTime;
+                if (_hold <= 0)
+                {
+                    _wait = 1.5f;
+                    transform.localRotation = FaceCamera(0);
                 }
                 return;
             }
@@ -772,7 +783,7 @@ namespace Dravio.UI.World
                 // Nửa số lần đi về chỗ nghỉ để không trôi ra mép vòng.
                 if (_rng.NextDouble() < 0.4) _target = Home;
                 _moving = true;
-                if (_view != null && !_view.Play("walk")) _view.Play("idle");
+
             }
             var pos = transform.localPosition;
             var to = _target - pos;
@@ -783,7 +794,7 @@ namespace Dravio.UI.World
                 _moving = false;
                 _wait = 2f + (float)_rng.NextDouble() * 3f;
                 transform.localRotation = FaceCamera(0);
-                if (_view != null) _view.Play("idle");
+
                 return;
             }
             transform.localPosition = pos + to.normalized * step;
@@ -793,60 +804,52 @@ namespace Dravio.UI.World
 
         void Update()
         {
+            if (!_placed || _model == null) return;
             Wander();
-            // Ban đêm rồng rảnh nằm ngủ tại chỗ (D06.07, AN02 sleep): thân hạ thấp, cánh gập, đuôi cuộn, thở chậm.
+            float dt = Time.deltaTime;
+            bool reduced = DisplaySettings.ReducedMotion;
             bool sleep = !_working && Dravio.UI.Kit.NightBorder.Level > 0.6f;
-            _sleep = Mathf.MoveTowards(_sleep, sleep ? 1f : 0f, Time.deltaTime * (DisplaySettings.ReducedMotion ? 100f : 0.8f));
+            _sleep = reduced ? (sleep ? 1f : 0f) : Mathf.MoveTowards(_sleep, sleep ? 1f : 0f, dt * 0.8f);
+            // Advance transient state even when an approved skin owns animation.
+            _happy = Mathf.Max(0, _happy - dt);
             if (_view != null && _view.HasClips)
             {
-                if (sleep != _sleepClip)
+                string desired = _working ? "work" : sleep ? "sleep" : Happy ? "happy" : _moving ? "walk" : "idle";
+                if (_visualClip != desired)
                 {
-                    _sleepClip = sleep;
-                    if (!sleep || !_view.Play("sleep")) _view.Play(_working ? "work" : "idle");
+                    _visualClip = desired;
+                    if (!_view.Play(desired)) _view.Play("idle");
                 }
-                return; // clip của model tự chuyển động
-            }
-            if (_sleep > 0.001f)
-            {
-                float breathe = DisplaySettings.ReducedMotion ? 0 : Mathf.Sin((Time.time + _phase) * 1.2f) * 0.02f;
-                _model.localPosition = new Vector3(0, -_middleY * 0.45f * _scale * _sleep, 0);
-                _model.localScale = new Vector3(_scale, _scale * (1f + breathe * _sleep), _scale);
-                if (_tail != null) _tail.localRotation = Quaternion.Euler(0, 40f * _sleep, 0);
-                if (_wingL != null)
-                {
-                    _wingL.localRotation = Quaternion.Euler(0, 0, 25f * _sleep);
-                    _wingR.localRotation = Quaternion.Euler(0, 0, -25f * _sleep);
-                }
-                if (_sleep > 0.999f) return;
-            }
-            else if (_model.localScale.y != _scale) _model.localScale = Vector3.one * _scale;
-            if (_sleep > 0.001f) return;
-            if (_happy > 0)
-            {
-                _happy -= Time.deltaTime;
-                float hop = DisplaySettings.ReducedMotion ? 0 : Mathf.Abs(Mathf.Sin(_happy * Mathf.PI * 2f)) * 0.14f * _scale;
-                _model.localPosition = new Vector3(0, hop, 0);
-                if (_tail != null) _tail.localRotation = Quaternion.Euler(0, Mathf.Sin(Time.time * 8f) * 25f, 0);
-                if (_happy <= 0 && _view != null) _view.Play("idle");
                 return;
             }
-            if (DisplaySettings.ReducedMotion)
-            {
-                _model.localPosition = Vector3.zero;
-                if (_tail != null) _tail.localRotation = Quaternion.identity;
-                if (_wingL != null) { _wingL.localRotation = Quaternion.identity; _wingR.localRotation = Quaternion.identity; }
-                return;
-            }
+
+            // The phase remains continuous when speed changes. Blend pose
+            // parameters rather than switching transforms at state boundaries.
+            float speed = _working ? 6f : _moving ? 9f : Happy ? 8f : 2f;
+            _motionPhase = Mathf.Repeat(_motionPhase + dt * speed, Mathf.PI * 2f);
             float t = Time.time + _phase;
-            float speed = _working ? 6f : _moving ? 9f : 2f;
-            float h = _working ? 0.18f : _moving ? 0.06f : 0.08f;
-            _model.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(t * speed)) * h * _scale, 0);
-            if (_tail != null) _tail.localRotation = Quaternion.Euler(0, Mathf.Sin(t * (_working ? 3f : 1.3f)) * 14f, 0);
+            float hop = Mathf.Abs(Mathf.Sin(_motionPhase + _phase)) *
+                (_working ? 0.12f : _moving ? 0.045f : Happy ? 0.14f : 0.035f);
+            float tail = Mathf.Sin(t * (_working ? 3f : Happy ? 8f : 1.3f)) * (Happy ? 25f : 14f);
+            float wing = 10f + Mathf.Sin(t * (_working ? 7f : 2.2f)) * (_working ? 28f : 14f);
+            if (reduced) { hop = tail = wing = 0; }
+            float blend = reduced ? 1f : 1f - Mathf.Exp(-dt * 10f);
+            _poseHop = Mathf.Lerp(_poseHop, hop, blend);
+            _poseTail = Mathf.Lerp(_poseTail, tail, blend);
+            _poseWing = Mathf.Lerp(_poseWing, wing, blend);
+
+            float awake = 1f - _sleep;
+            float breathe = reduced ? 0 : Mathf.Sin(t * 1.2f) * 0.02f;
+            // Compress toward the feet instead of lowering the entire mesh
+            // through the ground; wake-up restores the original age scale.
+            _model.localPosition = Vector3.up * (_poseHop * _scale * awake);
+            _model.localScale = new Vector3(_scale, _scale * (1f - 0.25f * _sleep + breathe * _sleep), _scale);
+            if (_tail != null) _tail.localRotation = Quaternion.Euler(0, _poseTail * awake + 40f * _sleep, 0);
             if (_wingL != null)
             {
-                float flap = 10f + Mathf.Sin(t * (_working ? 7f : 2.2f)) * (_working ? 28f : 14f);
-                _wingL.localRotation = Quaternion.Euler(0, 0, -flap);
-                _wingR.localRotation = Quaternion.Euler(0, 0, flap);
+                float angle = -_poseWing * awake + 25f * _sleep;
+                _wingL.localRotation = Quaternion.Euler(0, 0, angle);
+                _wingR.localRotation = Quaternion.Euler(0, 0, -angle);
             }
         }
     }

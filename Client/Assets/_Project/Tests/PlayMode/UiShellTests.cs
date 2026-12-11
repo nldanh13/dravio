@@ -545,6 +545,51 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Dragon_motion_respects_work_sleep_and_reduced_motion()
+        {
+            var world = _root.World;
+            var dragon = world.GetComponentsInChildren<Dravio.UI.World.WorldDragon>().First(d => !d.Working);
+            float? night = Dravio.UI.World.DayNightLight.Forced;
+            bool reduced = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.World.DayNightLight.Forced = 0f;
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                yield return null;
+                yield return null;
+                var model = dragon.transform.Find("Model");
+                float ageScale = model.localScale.x;
+                dragon.Petted(dragon.transform.localPosition + Vector3.forward, 0.1f);
+                Assert.IsTrue(dragon.Happy);
+                yield return new WaitForSeconds(0.2f);
+                Assert.IsFalse(dragon.Happy);
+                Assert.AreEqual(Vector3.zero, model.localPosition);
+                Assert.AreEqual(ageScale, model.localScale.y, 0.001f);
+                dragon.Petted(dragon.transform.localPosition + Vector3.forward, 3f);
+                Dravio.UI.World.DayNightLight.Forced = 1f;
+                yield return null;
+                yield return null;
+                Assert.IsFalse(dragon.Happy);
+                Assert.IsFalse(dragon.Moving);
+                Assert.AreEqual(1f, dragon.Sleep, 0.001f);
+                Assert.GreaterOrEqual(model.localPosition.y, 0);
+                var vm = Dravio.Domain.Presenters.DragonPresenter.Scene(_ctx.State, _ctx.Now, Dravio.Core.Text.Loc.Current, _ctx.Rules)
+                    .First(v => "Drg_" + v.DragonId == dragon.name);
+                vm.Working = true;
+                dragon.Bind(vm, false);
+                yield return null;
+                Assert.AreEqual(0f, dragon.Sleep);
+                Assert.IsFalse(dragon.Moving);
+                Assert.AreEqual(ageScale, model.localScale.y, 0.001f);
+            }
+            finally
+            {
+                Dravio.UI.World.DayNightLight.Forced = night;
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = reduced;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Night_puts_idle_dragons_to_sleep_and_waves_roll()
         {
             var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
