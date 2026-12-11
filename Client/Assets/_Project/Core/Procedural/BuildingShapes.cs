@@ -6,7 +6,7 @@ namespace Dravio.Core.Procedural
     /// Công trình low-poly dựng bằng code (PRODUCTION_PLAN §1: asset 3D stylized dựng procedural), thay khối màu giữ chỗ.
     /// Gốc ở tâm chân, mặt tiền hướng +z (lớp cảnh quay về phía camera). Chiếm trong ô footprint, chừa 0,25 m mỗi bên.
     /// Cấp cao thêm chi tiết (tầng, tháp, kho hàng) để thấy công trình lớn lên khi chưa có mô hình theo cấp.
-    /// Khóa màu: wall, roof, trim, door, window, stone, wood, straw, crop, leaf, gold, flag, metal, crystal.
+    /// Khóa màu: wall, roof, trim, door, window, stone, wood, straw, crop, leaf, gold, flag, metal, crystal, paving.
     /// </summary>
     public static class BuildingShapes
     {
@@ -69,6 +69,28 @@ namespace Dravio.Core.Procedural
             }
         }
 
+        // Decorative entry paving is part of the building mesh, not a road
+        // entity. Leave gaps between slabs and never extend past its footprint.
+        static void EntryPaving(ProcMesh m, float x, float start, float end, float width)
+        {
+            float length = end - start;
+            if (length < 0.20f || width < 0.15f) return;
+            int rows = Math.Min(5, Math.Max(1, (int)Math.Ceiling(length / 0.30f)));
+            float depth = length / rows;
+            for (int i = 0; i < rows; i++)
+            {
+                float z = start + (i + 0.5f) * depth;
+                // Alternate the central seam for a hand-laid stone look.
+                float left = width * (i % 2 == 0 ? 0.42f : 0.58f);
+                float right = width - left;
+                float edge = x - width / 2f;
+                m.Box("paving", P(edge + left / 2f, 0.045f, z),
+                    P(left * 0.92f, 0.06f, depth * 0.90f));
+                m.Box("stone", P(edge + left + right / 2f, 0.045f, z),
+                    P(right * 0.92f, 0.06f, depth * 0.90f));
+            }
+        }
+
         // Nhà chính (5 × 5): nền đá, nhà hai tầng mái hai dốc, ống khói, cửa vòm, cờ; cấp 3+ tháp canh, cấp 6+ tháp thứ hai.
         static void MainHall(ProcMesh m, float hs, int level)
         {
@@ -86,6 +108,18 @@ namespace Dravio.Core.Procedural
             // Entry steps stay within the original stone foundation.
             m.Box("stone", P(0, 0.07f, d / 2 + 0.20f), P(0.75f, 0.14f, 0.32f));
             m.Box("stone", P(0, 0.16f, d / 2 + 0.10f), P(0.65f, 0.16f, 0.22f));
+            EntryPaving(m, 0, d / 2 + 0.36f, hs - 0.04f, Math.Min(0.92f, hs * 0.65f));
+            // A small planter beside the entry on the larger hall footprint.
+            // Keep the flag and doorway clear and use existing wood/leaf keys.
+            if (hs >= 1.5f)
+            {
+                var planter = P(hs * 0.70f, 0, hs * 0.78f);
+                m.Box("wood", planter + P(0, 0.10f, 0), P(hs * 0.30f, 0.20f, hs * 0.25f));
+                m.Box("trim", planter + P(0, 0.20f, 0), P(hs * 0.32f, 0.06f, hs * 0.27f));
+                for (int i = -1; i <= 1; i++)
+                    m.Ellipsoid("leaf", planter + P(i * hs * 0.075f, 0.28f, 0),
+                        P(hs * 0.065f, 0.14f, hs * 0.075f), 5, 3, i * 20);
+            }
             m.Box("stone", P(w * 0.28f, 0.3f + wallH + 0.8f, -d * 0.15f), P(0.32f, 1.1f, 0.32f));      // ống khói
             m.Box("stone", P(w * 0.28f, 0.3f + wallH + 1.31f, -d * 0.15f), P(0.42f, 0.08f, 0.42f));
             m.Box("door", P(0, 0.3f + 0.45f, d / 2 + 0.02f), P(0.55f, 0.9f, 0.06f));
@@ -162,10 +196,16 @@ namespace Dravio.Core.Procedural
                     m.Cone(r == 1 ? "gold" : "crop", P(x, 0.12f, z), Math.Min(0.12f, hs * 0.14f), 0.35f + Math.Min(level, 10) * 0.01f, 5, null, c * 17);
                 }
             }
-            // Hàng rào trước.
-            for (int i = 0; i < 5; i++)
-                m.Box("wood", P(-hs + i * hs * 0.5f, 0.2f, hs), P(0.08f, 0.4f, 0.08f));
-            m.Box("wood", P(0, 0.3f, hs), P(hs * 2, 0.06f, 0.05f));
+            // Leave an entrance aligned with the shed door; the decorative
+            // paving follows the empty strip beside the crop bed.
+            float gate = bc.X, halfGate = hs * 0.20f;
+            float fenceZ = hs;
+            EntryPaving(m, gate, bc.Z + bd / 2 + 0.055f, hs - 0.04f, hs * 0.29f);
+            foreach (float x in new[] { -hs, gate - halfGate, gate + halfGate, hs * 0.45f, hs })
+                m.Box("wood", P(x, 0.2f, fenceZ), P(0.08f, 0.4f, 0.08f));
+            float leftEnd = gate - halfGate, rightStart = gate + halfGate;
+            m.Box("wood", P((-hs + leftEnd) / 2f, 0.3f, fenceZ), P(leftEnd + hs, 0.06f, 0.05f));
+            m.Box("wood", P((rightStart + hs) / 2f, 0.3f, fenceZ), P(hs - rightStart, 0.06f, 0.05f));
         }
 
         // Xưởng gỗ (3 × 3): lán gỗ mái lệch, đống gỗ tròn, gốc cây có rìu.
