@@ -3,9 +3,9 @@ using System;
 namespace Dravio.Core.Text
 {
     /// <summary>
-    /// Chuỗi giao diện cho khung UI. Khóa <c>ui.btn.*</c> chép đúng câu từ gói
-    /// GameData/localization/ui-copy-and-errors-vi-en-v1.json; các khóa còn lại là bản nháp của client,
-    /// chưa có trong gói đã pin, cần LQA và đưa vào gói trước khi dùng thật.
+    /// Chuỗi giao diện cho khung UI. Khóa trùng gói GameData phải giữ đúng VI/EN.
+    /// Khóa chỉ có ở client được liệt kê trong Client/tools/p1-lqa-inventory.json.
+    /// Cả gói GameData lẫn bản nháp client vẫn cần native LQA; không phải copy production.
     /// </summary>
     public static class UiStrings
     {
@@ -468,12 +468,12 @@ namespace Dravio.Core.Text
             add("ui.breed.reason.kin", "Huyết thống gần", "Close kin");
             add("ui.toast.breed_started", "Đã bắt đầu lai", "Breeding started");
             add("ui.toast.breed_done", "Lai xong: 1 trứng vào kho", "Breeding done: 1 egg stored");
-            add("error.PAIR_INVALID", "Cặp này không lai được.", "This pair can't breed.");
-            add("error.KINSHIP_BLOCKED", "Hai rồng có huyết thống gần.", "These dragons are closely related.");
-            add("error.BIOLOGY_LOW", "Rồng cần no, khỏe và đủ năng lượng để lai.", "Dragons must be fed, healthy and rested to breed.");
-            add("error.EGG_CAP_FULL", "Kho trứng đầy.", "Egg storage is full.");
-            add("error.BUSY", "Rồng đang bận.", "This dragon is busy.");
-            add("error.AGE_LOCKED", "Rồng chưa trưởng thành.", "This dragon is not adult yet.");
+            add("error.PAIR_INVALID", "Cặp bố mẹ không hợp lệ.", "This breeding pair is not valid.");
+            add("error.KINSHIP_BLOCKED", "Cặp này có quan hệ huyết thống gần.", "These dragons are closely related.");
+            add("error.BIOLOGY_LOW", "Rồng cần nghỉ ngơi hoặc chăm sóc.", "The dragon needs rest or care.");
+            add("error.EGG_CAP_FULL", "Kho trứng đã đầy.", "Egg storage is full.");
+            add("error.BUSY", "Đang có công việc khác.", "Another task is in progress.");
+            add("error.AGE_LOCKED", "Rồng chưa trưởng thành.", "The dragon has not reached adulthood.");
             add("ui.skills.title", "Kỹ năng · {name}", "Skills · {name}");
             add("ui.skills.books", "Sách: {n}", "Books: {n}");
             add("ui.skills.slots", "Ô trang bị", "Equipped slots");
@@ -546,10 +546,10 @@ namespace Dravio.Core.Text
             add("ui.dev.skin", "Skin: {id}", "Skin: {id}");
             add("ui.dev.slots", "Slot", "Slots");
             add("ui.dev.skin_loaded", "Skin {id} · {n} ảnh chưa duyệt, dùng hình tạm", "Skin {id} · {n} unapproved images, using placeholders");
-            add("ui.sys.takeover_required_title", "Tài khoản đang mở ở máy khác", "Account open on another device");
+            add("ui.sys.takeover_required_title", "Tài khoản mở ở máy khác", "Account open elsewhere");
             add("ui.sys.takeover_required_body", "Tiếp tục ở máy này thì phiên trên máy kia sẽ dừng. Công việc và trận đang chờ không bị mất.", "Continuing here ends the session on the other device. Running jobs and pending battles are kept.");
-            add("ui.sys.btn.takeover", "Tiếp tục trên máy này", "Continue on this device");
-            add("ui.battle.pending", "Máy chủ đang xử lý trận…", "The server is resolving the battle…");
+            add("ui.sys.btn.takeover", "Dùng máy này", "Use this device");
+            add("ui.battle.pending", "Đang xử lý trận…", "Resolving battle…");
             add("ui.banner.syncing", "Đang đồng bộ…", "Syncing…");
             add("ui.reason.syncing", "Đang đồng bộ", "Syncing");
             add("ui.toast.wait_previous", "Đang chờ kết quả thao tác trước", "Waiting for the previous action");
@@ -827,9 +827,9 @@ namespace Dravio.Core.Text
             add("ui.gear.stat.build_pct", "Tốc độ xây", "Build speed");
             add("ui.toast.gear_enh_ok", "Cường hóa thành công: +{n}", "Enhanced to +{n}");
             add("ui.toast.gear_enh_fail", "Chưa thành công · không mất cấp", "Not this time · no level lost");
-            add("error.GEAR_INCOMPATIBLE", "Họ rồng này không mặc được món này.", "This dragon's family can't use this item.");
-            add("error.GEAR_ALREADY_EQUIPPED", "Món đang được mặc.", "This item is already equipped.");
-            add("error.GEAR_NOT_EQUIPPED", "Ô này chưa mặc món nào.", "Nothing is equipped in this slot.");
+            add("error.GEAR_INCOMPATIBLE", "Trang bị không tương thích với rồng hoặc ô.", "This gear is incompatible with the dragon or slot.");
+            add("error.GEAR_ALREADY_EQUIPPED", "Trang bị đang được rồng khác sử dụng.", "Another dragon is using this gear.");
+            add("error.GEAR_NOT_EQUIPPED", "Ô này chưa có trang bị.", "No gear is equipped in this slot.");
             add("ui.dprof.breed", "Lai tạo", "Breed");
             add("error.ALREADY_LEARNED", "Rồng đã học kỹ năng này.", "The dragon already knows this skill.");
             add("error.SKILL_CAP", "Đã đạt giới hạn học.", "The learned skill limit has been reached.");

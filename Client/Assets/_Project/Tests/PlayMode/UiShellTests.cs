@@ -1517,6 +1517,89 @@ namespace Dravio.Tests
             Assert.IsNull(_root.SystemShown);
         }
 
+
+        sealed class P1RejectingTransport : ILocalTutorialCommandTransport
+        {
+            public int Calls;
+            public System.Threading.Tasks.Task<Dravio.Core.Network.LocalTransportFrame> Operate(Dravio.Core.Network.LocalOperation operation)
+            { Calls++; throw new System.InvalidOperationException("Unexpected operation"); }
+            public System.Threading.Tasks.Task<Dravio.Core.Network.LocalTransportFrame> Submit(string endpoint)
+            { Calls++; throw new System.InvalidOperationException("Unexpected submit"); }
+            public void Dispose() { }
+        }
+
+        [UnityTest]
+        public IEnumerator Missing_wire_actions_remain_blocked_in_authoritative_bus()
+        {
+            var transport = new P1RejectingTransport();
+            var host = new GameObject("P1RejectingBus");
+            try
+            {
+                var ctx = new GameContext { GameState = new Dravio.Core.Network.GameState() };
+                var bus = host.AddComponent<CommandBus>();
+                bus.Init(ctx, transport);
+                var routes = Dravio.Core.Network.P1ActionRouter.All.Where(r =>
+                    r.Feature == "P1" && r.Operation != "local" && !r.HasWireContract).ToArray();
+                Assert.IsNotEmpty(routes);
+                foreach (var route in routes)
+                {
+                    var block = bus.P1Block(route.Id);
+                    Assert.AreEqual(Dravio.Core.Network.P1ActionBlock.MissingWireContract, block, route.Id);
+                    Assert.IsNotEmpty(Dravio.Core.Network.P1ActionRouter.Reason(block), route.Id);
+                    Assert.IsFalse(bus.SendP1(route.Id, null), route.Id);
+                    Assert.IsFalse(bus.Send(route.Endpoint, null, route.Id), route.Id);
+                }
+                Assert.AreEqual(0, transport.Calls);
+                Assert.IsFalse(bus.LocalBusy);
+                Assert.IsNull(ctx.State, "No demo state in authoritative mode");
+            }
+            finally { Object.Destroy(host); }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator System_error_buttons_are_measured_in_both_languages_at_accessibility_scales()
+        {
+            var oldLang = Loc.Current;
+            var oldScale = Dravio.UI.Theme.DisplaySettings.TextScale;
+            try
+            {
+                foreach (var lang in new[] { Lang.Vi, Lang.En })
+                foreach (float scale in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f })
+                {
+                    Loc.SetLang(lang);
+                    Dravio.UI.Theme.DisplaySettings.TextScale = scale;
+                    _root.RebuildAll();
+                    foreach (var kind in new[] { Dravio.Domain.Presenters.SystemKind.TakeoverRequired,
+                        Dravio.Domain.Presenters.SystemKind.OfflineFull })
+                    {
+                        _root.ShowSystem(kind);
+                        yield return null;
+                        var layer = _root.LayerRoot(UiRoot.Layer.System);
+                        Canvas.ForceUpdateCanvases();
+                        var issues = Dravio.UI.Dev.TextOverflowProbe.Run(layer);
+                        Assert.IsEmpty(issues, lang + " " + scale + " " + kind + ": " +
+                            string.Join("; ", issues.Select(i => i.ToString())));
+                        foreach (var button in layer.GetComponentsInChildren<UiButton>(false))
+                        {
+                            var rect = ((RectTransform)button.transform).rect;
+                            Assert.GreaterOrEqual(rect.width + 0.5f, 48f, button.name);
+                            Assert.GreaterOrEqual(rect.height + 0.5f, 48f, button.name);
+                        }
+                        _root.HideSystem();
+                        yield return null;
+                    }
+                }
+            }
+            finally
+            {
+                _root.HideSystem();
+                Dravio.UI.Theme.DisplaySettings.TextScale = oldScale;
+                Loc.SetLang(oldLang);
+                _root.RebuildAll();
+            }
+        }
+
         [UnityTest]
         public IEnumerator System_overlay_blocks_back_and_retries()
         {
