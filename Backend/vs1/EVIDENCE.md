@@ -34,3 +34,15 @@ Newer commits must be verified independently. Do not use this report as evidence
 
 ## PR #107 baseline 65d6398
 119/119 pgTAP, lint, race/Auth and logical restore passed: https://github.com/nldanh13/dravio/actions/runs/48124189662. Restore active holds 1, projections 1, local tutorial 1, approved names 0; exact hashes, ledger_mismatch 0. Not evidence for later founder settlement.
+
+## Stage 1 CI evidence — 2026-12-11
+
+Historical blank-log failure root cause remains unknown; current jobs have retrievable logs. No claim that a code change repaired the runner.
+
+- Head `3aaf865c0acade5fa2c68f47271cda552858be5c`: [VS1 race job](https://github.com/nldanh13/dravio/actions/runs/48759411825/job/149895178720). Actual log: "All tests successful.", "Result: PASS"; tutorial_http steps 11, exact_retries 11, final_food 650, revision 11; hatch race n=100, dragon_count=1, claim_count=1; restore exact_table_hashes=true, ledger_mismatch=0; editor_bridge real_local_auth=true, mutation_retry=true, takeover=true, stale_session_denied=true, reconnect_revision=1. This is smoke inside --race, not a standalone --serve-smoke invocation.
+- Main `3736439b5d7ee44c05e95370b404684238a8ae6f`: [raw wire job](https://github.com/nldanh13/dravio/actions/runs/48759999682/job/149897156282), log "# pass 14".
+- Main `8089bfe49199b169a6bcb836a7e3d06bf711292a`: [client tests](https://github.com/nldanh13/dravio/actions/runs/48795491251/job/150019411971). Log: "PASS session barrier: durable-before-send, exact retry, terminal/read, UID/generation/epoch fences, restart and storage failures"; "PASS 32 shared raw vectors and 6 shared request vectors"; "PASS encrypted pending survives killed .NET process; exact retry and coherent deletion (synthetic read/receipt)".
+- Head `8ff52a046ef87f45420891d67aa7f2b8c245cf68`: [pinned tutorial E2E](https://github.com/nldanh13/dravio/actions/runs/48794832412/job/150017111505), backend pinned to 0248e89c962e054d8454487ab996561ae792c191. Log: steps=11, exact_retries=11, encrypted_pending_recovered=true, old_session_denied=true, editor_bridge=false; database reconciliation food=650, farms=1, claims=11, dragons=1, feed_receipts=1.
+- Main `b55326b2f55c1830d4b668854384d97d143421ac`: [GameData job](https://github.com/nldanh13/dravio/actions/runs/48819359638/job/150103673098), check-all step successful; log "PASS validate-p1-freeze.mjs".
+
+These are run head SHAs, not assertions about PR merge checkout SHAs. Separate standalone smoke and C# --editor-bridge on one current checkout remain unverified. No Unity/device/production acceptance.
