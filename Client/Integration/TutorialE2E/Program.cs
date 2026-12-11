@@ -201,6 +201,37 @@ static async Task Run(string[] arguments)
         finalView.TutorialState.Leader?.Name=="Moc Long","typed tutorial state");
     Check(hatchingView.ActiveDragons.Count==0&&hatchingView.Jobs.Count==1,"old view unchanged");
     Check(retries==11&&Food(state)==initial+150&&Steps(state)==11,"final");
+    if(editor)
+    {
+        var deadline=System.Diagnostics.Stopwatch.StartNew();
+        while(TutorialReadView.From(state).Buildings.Single(b=>b.Id==farmId).BufferAmount==0)
+        {
+            Check(deadline.Elapsed<TimeSpan.FromSeconds(45),"farm produced food after tutorial");
+            await Task.Delay(1000);
+            await Refresh();
+        }
+        long before=Food(state);
+        var harvest=await Step("building.collect",new{building_id=farmId},11);
+        long collected=Number(harvest.GetProperty("entries")[0],"collected");
+        Check(collected>0&&Food(state)==before+collected,"post-tutorial harvest reconciles with wallet");
+        async Task<JsonElement> Place(string definition,int coordinate)
+        {
+            string id=Guid.NewGuid().ToString("D");
+            var raw=Bytes(new{request_id=id,session_epoch=epoch,config_version=state.Config,expected_revision=state.Revision,
+                payload=new{def_id=definition,x=coordinate,y=coordinate,rotation=0}});
+            var receipt=await http.SendBuildFixture(raw,token);
+            Check(Text(receipt,"request_id")==id,"build receipt identity");
+            await Refresh();
+            return receipt;
+        }
+        var built=(await Place("BLD_005",-15)).GetProperty("result");
+        Check(state.Snapshot.GetProperty("jobs").EnumerateArray().Any(j=>
+            Text(j,"job_id")==Text(built.GetProperty("job"),"job_id")),"construction visible after refresh");
+        var outside=await Place("BLD_006",15);
+        Check(Text(outside,"error_code")=="CELL_OCCUPIED","locked land rejected");
+        Console.WriteLine(JsonSerializer.Serialize(new{post_tutorial_harvest=collected,construction_job=Text(built.GetProperty("job"),"job_id"),
+            outside_error=Text(outside,"error_code")}));
+    }
     Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",csharp_tutorial=new{steps=11,exact_retries=retries,epoch,
         food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,typed_read_view_verified=true,client_coordinator_verified=true,local_transport_driver_verified=true,feed_transport_process_recovered=!editor,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
         limits="Disposable backend + .NET 8; CI terminates a feed transport child; parent retains key/ciphertext/auth and prior read; not whole-app restart, durable storage or Unity"}));

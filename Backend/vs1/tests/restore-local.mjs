@@ -35,7 +35,7 @@ const dir=await mkdtemp(join(tmpdir(),'dravio-restore-'));
 const dumpPath=join(dir,'game.sql');
 const quote=s=>"'"+s.replaceAll("'","''")+"'";
 const tables=['accounts','sessions','request_registry','balances','ledger_entries','reward_claims',
- 'revision_log','wallet_reservations','read_projections','local_tutorial','local_approved_names','local_founder_rules','local_starter_dragons','local_farm_rules','local_tutorial_farms'];
+ 'revision_log','wallet_reservations','read_projections','local_tutorial','local_approved_names','local_founder_rules','local_starter_dragons','local_farm_rules','local_tutorial_farms','local_build_jobs','local_producers'];
 async function state(target){
   const result={};
   for(const t of tables){
@@ -65,6 +65,8 @@ await sql("begin;insert into auth.users(id) values("+quote(fixtureUid)+");insert
   assert.ok(expected.local_approved_names.count>0);
   assert.ok(expected.local_farm_rules.count===1);
   assert.ok(expected.local_tutorial_farms.count>0);
+  assert.ok(expected.local_build_jobs.count>0);
+  assert.ok(expected.local_producers.count>=2);
   const fixtureIds=JSON.parse(await sql("select coalesce(jsonb_agg(uid),'[]') from game.accounts"));
   const authSessions=JSON.parse(await sql("select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'user_id',s.user_id,'not_after',s.not_after)),'[]') from auth.sessions s join game.accounts a on a.uid=s.user_id"));
   const sourceVersion=await sql('show server_version');
