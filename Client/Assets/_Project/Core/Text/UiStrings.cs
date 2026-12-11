@@ -11,6 +11,43 @@ namespace Dravio.Core.Text
     {
         internal static void Register(Action<string, string, string> add)
         {
+            // Client-only draft: restricted authoritative island presentation, pending native LQA.
+            add("ui.auth_island.title", "Đảo · dữ liệu máy chủ", "Island · server data");
+            add("ui.auth_island.read_only", "Chỉ xem — phiên chưa sẵn sàng", "Read only — session not ready");
+            add("ui.auth_island.complete", "Đã hoàn thành hướng dẫn. Hành động ngoài slice chưa được duyệt.", "Tutorial complete. Actions outside the slice are not approved.");
+            add("ui.auth_island.diagnostics", "Chẩn đoán kết nối", "Connection diagnostics");
+            add("ui.auth_island.return", "Về đảo 3D", "Return to 3D island");
+            add("ui.auth_island.refresh", "Đồng bộ", "Refresh");
+            add("ui.auth_island.buildings", "Công trình", "Buildings");
+            add("ui.auth_island.dragons", "Rồng hoạt động", "Active dragons");
+            add("ui.auth_island.jobs", "Công việc", "Jobs");
+            add("ui.auth_island.eggs", "Trứng", "Eggs");
+            add("ui.auth_island.reserved", "Giữ chỗ: {n}", "Reserved: {n}");
+            add("ui.auth_island.hq", "Nhà chính cấp {n}", "HQ level {n}");
+            add("ui.auth_island.step", "Hướng dẫn {n}/11", "Tutorial {n}/11");
+            add("ui.auth_island.unknown_model", "Chưa có model được ánh xạ", "Model mapping unavailable");
+            add("ui.auth_island.anchor", "Điểm server: ({x}, {y}) · xoay {r}°", "Server anchor: ({x}, {y}) · rotation {r}°");
+            add("ui.auth_island.buffer", "Đệm: {n}", "Buffer: {n}");
+            add("ui.auth_island.preview", "Preview 3D · máy chủ chưa cấp vị trí rồng", "3D preview · no server dragon position");
+            add("ui.auth_island.select_target", "Chọn đúng đối tượng hướng dẫn.", "Select the tutorial target.");
+            add("ui.auth_island.missing_target", "Thiếu đối tượng trong dữ liệu server. Đồng bộ lại.", "Target missing from server data. Refresh.");
+            add("ui.auth_island.wait_read", "Chưa có trạng thái sẵn sàng từ server. Đồng bộ lại.", "Server has not reported ready. Refresh.");
+            add("ui.auth_island.server_build", "Máy chủ chọn vị trí nông trại; không đặt thủ công.", "Server chooses the farm location; no manual placement.");
+            add("ui.auth_island.server_name", "Tên và mẫu thủ lĩnh theo cấu hình local đã duyệt.", "Leader name and template use the reviewed local configuration.");
+            add("ui.auth_island.no_position", "Chưa có tọa độ trứng; tìm trứng bằng bước hướng dẫn.", "Egg position unavailable; find it via the tutorial step.");
+            add("ui.auth_island.no_write", "Chỉ bước hướng dẫn đã duyệt có thể gửi.", "Only the approved tutorial step can be sent.");
+            add("ui.auth_island.step.1", "Xác nhận khu vực", "Confirm region");
+            add("ui.auth_island.step.2", "Bỏ qua cảnh cập đảo", "Skip arrival intro");
+            add("ui.auth_island.step.3", "Tạo thủ lĩnh", "Create leader");
+            add("ui.auth_island.step.4", "Tìm trứng", "Find egg");
+            add("ui.auth_island.step.5", "Đặt trứng vào tổ", "Place egg in nest");
+            add("ui.auth_island.step.6", "Nhận rồng nở", "Claim hatched dragon");
+            add("ui.auth_island.step.7", "Xem rồng", "View dragon");
+            add("ui.auth_island.step.8", "Xây nông trại", "Build farm");
+            add("ui.auth_island.step.9", "Thu hoạch lần đầu", "First collection");
+            add("ui.auth_island.step.10", "Cho rồng ăn", "Feed dragon");
+            add("ui.auth_island.step.11", "Hoàn thành hướng dẫn", "Complete tutorial");
+
             // Nút dùng chung (đã có trong gói ui-copy-and-errors-vi-en-v1).
             add("ui.btn.confirm", "Xác nhận", "Confirm");
             add("ui.btn.cancel", "Hủy", "Cancel");

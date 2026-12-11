@@ -179,9 +179,11 @@ namespace Dravio.App
                 view.Init(ctx, "Local adapter/descriptor unavailable. Rebuild adapter and check local setup. No fake fallback.");
                 return;
             }
+            SettingsStore.ApplyStartup();
+            Dravio.UI.Theme.Skin.Init();
             view.Init(ctx);
             ctx.Startup = new AuthoritativeStartup(ctx);
-                ctx.Startup.Begin();
+            ctx.Startup.Begin();
         }
 #endif
     }

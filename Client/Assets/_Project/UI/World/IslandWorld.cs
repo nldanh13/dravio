@@ -49,6 +49,8 @@ namespace Dravio.UI.World
 
         /// <summary>Mẫu thủ lĩnh ("m"/"f") để chọn model thật <c>model.hum.leader.*</c> khi skin có.</summary>
         public string LeaderModel = "m";
+        // Restricted server snapshot uses the same terrain/model renderer without demo occupancy or actors.
+        bool _authoritative;
 
         readonly Dictionary<string, WorldBuilding> _buildings = new Dictionary<string, WorldBuilding>();
         readonly Dictionary<string, WorldDragon> _dragons = new Dictionary<string, WorldDragon>();
@@ -72,10 +74,11 @@ namespace Dravio.UI.World
 
         const int NatureSeed = 20261211;
 
-        public static IslandWorld Create()
+        public static IslandWorld Create(bool authoritative = false)
         {
             var go = new GameObject("IslandWorld");
             var w = go.AddComponent<IslandWorld>();
+            w._authoritative = authoritative;
             w.Build();
             return w;
         }
@@ -100,6 +103,9 @@ namespace Dravio.UI.World
             var ground = WorldKit.Box("Ground", transform, new Vector3(half, -0.25f, half), new Vector3(size, 0.5f, size), WorldKit.Pal("ground", "#527E48"));
             WorldKit.ApplyTerrainSurface(ground.GetComponent<Renderer>(), false);
 
+            // The slice has no unlocked-area/occupancy read model. Do not depict a gameplay grid in this mode.
+            if (!_authoritative)
+            {
             // Vùng đã mở (Nhà chính 1–4: 32 × 32 ở giữa): cỏ sáng hơn + lưới ô.
             int open = BuildingCatalog.UnlockedGrid;
             var lawn = WorldKit.Box("Lawn", transform, new Vector3(half, -0.015f, half), new Vector3(open, 0.07f, open), WorldKit.Pal("lawn", "#729B55"));
@@ -117,6 +123,7 @@ namespace Dravio.UI.World
             MeshKit.Spawn("Nature", transform, "nature:" + size + ":" + open,
                 () => NatureShapes.Build(NatureShapes.Scatter(size, open, NatureSeed)), MeshKit.Nature);
 
+            }
             _buildingRoot = new GameObject("Buildings").transform;
             _buildingRoot.SetParent(transform, false);
             _dragonRoot = new GameObject("Dragons").transform;
@@ -209,6 +216,9 @@ namespace Dravio.UI.World
             foreach (var vm in vms)
             {
                 seen.Add(vm.BuildingId);
+                if (_buildings.TryGetValue(vm.BuildingId, out var prior) &&
+                    (prior.TypeId != vm.TypeId || prior.Footprint != vm.Footprint))
+                { prior.gameObject.SetActive(false); Destroy(prior.gameObject); _buildings.Remove(vm.BuildingId); }
                 if (!_buildings.TryGetValue(vm.BuildingId, out var wb))
                 {
                     var known = Looks.TryGetValue(vm.TypeId, out var look);
@@ -225,11 +235,14 @@ namespace Dravio.UI.World
             foreach (var kv in _buildings) if (!seen.Contains(kv.Key)) gone.Add(kv.Key);
             foreach (var id in gone)
             {
+                _buildings[id].gameObject.SetActive(false);
                 Destroy(_buildings[id].gameObject);
                 _buildings.Remove(id);
             }
             _selected = selectedId;
 
+            // No leader world position exists in the slice; never spawn a demo leader.
+            if (_authoritative) return;
             // Thủ lĩnh đi dạo quanh đảo khi đã có Nhà chính (AN06 §2.1).
             WorldBuilding hq = null;
             foreach (var b in _buildings.Values) if (b.TypeId == BuildingCatalog.Hq) { hq = b; break; }
@@ -577,7 +590,7 @@ namespace Dravio.UI.World
             wb._roof = roof;
             wb._phase = (vm.BuildingId.GetHashCode() & 0xFF) / 40f;
             float f = vm.Footprint;
-            wb.Center = new Vector3(vm.X + f / 2f, 0, vm.Y + f / 2f);
+            wb.Center = vm.ServerAnchor ? new Vector3(vm.X, 0, vm.Y) : new Vector3(vm.X + f / 2f, 0, vm.Y + f / 2f);
             go.transform.localPosition = wb.Center;
 
             // Bóng đĩa rộng hơn chân một chút, lệch theo hướng nắng.
@@ -664,6 +677,13 @@ namespace Dravio.UI.World
             _selected = selected;
             bool levelUp = _level > 0 && level > _level;
             if (level != _level || _model == null) Rebuild(level);
+            if (vm.ServerAnchor)
+            {
+                Center = new Vector3(vm.X, 0, vm.Y);
+                transform.localPosition = Center;
+                // Relative to existing model-facing convention; presentation only.
+                transform.localRotation = Quaternion.Euler(0, vm.ServerRotation, 0);
+            }
             if (levelUp) Celebrate();
             else if (repaint && _procModel != null) MeshKit.Paint(_procModel, Tint);
             if (Busy != vm.Busy)

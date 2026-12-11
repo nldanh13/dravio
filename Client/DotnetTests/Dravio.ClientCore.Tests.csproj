@@ -16,6 +16,7 @@
     <Compile Include="../Assets/_Project/Tests/EditMode/**/*.cs" />
     <Compile Include="EditorBridgeTests.cs" />
     <Compile Include="LocalGameStateTests.cs" />
+    <Compile Include="AuthoritativeIslandTests.cs" />
     <Compile Include="AndroidPendingAndRoutesTests.cs" />
     <Compile Include="BattleTransportWireTests.cs" />
     <ProjectReference Include="../tools/EditorBridge/Dravio.EditorBridge.csproj" Aliases="editorbridge" />

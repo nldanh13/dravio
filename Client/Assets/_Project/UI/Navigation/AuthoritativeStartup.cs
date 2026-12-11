@@ -42,6 +42,15 @@ namespace Dravio.UI.Navigation
             if (Screen != StartupScreen.Tutorial || !_ctx.GameState.CanWrite) return false;
             return _ctx.Bus.Send(_ctx.GameState.NextEndpoint, null, "tutorial");
         }
+        // The island has an explicit selected instance. The adapter still builds
+        // canonical payloads from its own checkpoint; no client ID injection.
+        public bool NextIslandTutorial(string kind, string id)
+        {
+            if (!_ctx.Bus.TutorialAvailable || _ctx.Bus.LocalBusy ||
+                Dravio.Domain.Presenters.AuthoritativeIslandProjection.Action(_ctx.GameState, kind, id) !=
+                    Dravio.Domain.Presenters.IslandActionBlock.None) return false;
+            return NextTutorial();
+        }
         public bool Battle(BattleSelection selection) => Screen == StartupScreen.Pve && _ctx.Bus.SendBattle(selection);
     }
 }

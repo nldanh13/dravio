@@ -1,0 +1,123 @@
+using System;
+using System.Linq;
+using Dravio.Core.Network;
+using Dravio.Core.Text;
+using Dravio.Domain.Presenters;
+using Dravio.Domain.ViewModels;
+using NUnit.Framework;
+
+namespace Dravio.Tests
+{
+    public sealed class AuthoritativeIslandTests
+    {
+        static SliceSnapshot Snapshot(int step)
+        {
+            var s = BattleTestData.Snapshot();
+            s.CompletedSteps = Enumerable.Range(1, step).Select(i => "TUT_" + i.ToString("D3")).ToArray();
+            s.Buildings = new[] {
+                new SliceSnapshot.BuildingRow { Id = "hq-server", DefinitionId = "BLD_001", X = -6, Y = 0, Level = 1, Rotation = 90 },
+                new SliceSnapshot.BuildingRow { Id = "unknown-server", DefinitionId = "BLD_002", X = 0, Y = 0, Level = 1 },
+                new SliceSnapshot.BuildingRow { Id = "nest-server", DefinitionId = "BLD_003", X = 6, Y = 0, Level = 1 },
+                new SliceSnapshot.BuildingRow { Id = "farm-server", DefinitionId = "BLD_004", X = -6, Y = 6, Level = 1, BufferAmount = 200, BufferResource = "food" }
+            };
+            s.ActiveDragons[0].SpeciesId = "DRG_001"; s.ActiveDragons[0].Age = "baby";
+            s.Eggs = new[] { new SliceSnapshot.EggRow { Id = "egg-server", SpeciesId = "DRG_001" } };
+            s.Jobs = new[] { new SliceSnapshot.JobRow { Id = "hatch-server", Kind = "hatch", State = "ready", TargetId = "egg-server" } };
+            s.TutorialState = new SliceSnapshot.TutorialRow { HasIntroStartedAt = true,
+                IntroStartedAtMilliseconds = s.AsOfMilliseconds - 3000, StarterEggId = "egg-server",
+                StarterHatchJobId = "hatch-server", StarterFarmId = "farm-server", StarterDragonId = BattleTestData.Dragon };
+            return s;
+        }
+
+        static GameState State(SliceSnapshot s, bool ready = true)
+        {
+            var state = new GameState();
+            Assert.IsTrue(state.Apply(new LocalTransportFrame { HasSnapshot = true, Snapshot = s, CanStart = ready }));
+            return state;
+        }
+
+        [Test]
+        public void Signed_anchors_preserve_server_ids_and_rotation_and_do_not_invent_unknown_models()
+        {
+            var s = Snapshot(8);
+            Assert.IsTrue(AuthoritativeIslandProjection.TryBuilding(s, s.Buildings[0], Lang.Vi, out var hq));
+            Assert.AreEqual("hq-server", hq.BuildingId);
+            Assert.AreEqual(26, hq.X); Assert.AreEqual(32, hq.Y);
+            Assert.IsTrue(hq.ServerAnchor); Assert.AreEqual(90, hq.ServerRotation);
+            Assert.IsFalse(hq.Busy); Assert.IsFalse(hq.Bubble);
+            Assert.IsFalse(AuthoritativeIslandProjection.TryBuilding(s, s.Buildings[1], Lang.En, out _));
+            Assert.IsTrue(AuthoritativeIslandProjection.HasSelection(s, "building", "unknown-server"));
+            s.ConfigVersion = 2;
+            Assert.IsFalse(AuthoritativeIslandProjection.TryBuilding(s, s.Buildings[0], Lang.En, out _));
+        }
+
+        [Test]
+        public void Preview_uses_known_species_and_age_but_not_world_placement()
+        {
+            var s = Snapshot(6);
+            var row = s.ActiveDragons[0];
+            Assert.IsTrue(AuthoritativeIslandProjection.TryDragonPreview(s, row, out var vm));
+            Assert.AreEqual(row.Id, vm.DragonId);
+            Assert.AreEqual(AgeSize.Small, vm.Size); Assert.AreEqual("FAM_001", vm.FamilyId);
+            row.Age = "juvenile";
+            Assert.IsTrue(AuthoritativeIslandProjection.TryDragonPreview(s, row, out vm));
+            Assert.AreEqual(AgeSize.Medium, vm.Size);
+            row.SpeciesId = "not-in-catalog";
+            Assert.IsFalse(AuthoritativeIslandProjection.TryDragonPreview(s, row, out _));
+        }
+
+        [TestCase(0, null, null)]
+        [TestCase(1, null, null)]
+        [TestCase(2, null, null)]
+        [TestCase(3, null, null)]
+        [TestCase(4, "building", "nest-server")]
+        [TestCase(5, "job", "hatch-server")]
+        [TestCase(6, "dragon", BattleTestData.Dragon)]
+        [TestCase(7, null, null)]
+        [TestCase(8, "building", "farm-server")]
+        [TestCase(9, "dragon", BattleTestData.Dragon)]
+        [TestCase(10, null, null)]
+        public void Only_the_current_step_with_required_server_target_is_enabled(int step, string kind, string id)
+        {
+            var s = Snapshot(step);
+            var state = State(s);
+            Assert.AreEqual(IslandActionBlock.None, AuthoritativeIslandProjection.Action(state, kind, id));
+            if (kind != null)
+            {
+                Assert.AreEqual(IslandActionBlock.SelectTarget, AuthoritativeIslandProjection.Action(state, kind, "other"));
+                Assert.AreEqual(IslandActionBlock.SelectTarget, AuthoritativeIslandProjection.Action(state, null, null));
+            }
+            state.BlockWrites("offline");
+            Assert.AreEqual(IslandActionBlock.NotReady, AuthoritativeIslandProjection.Action(state, kind, id));
+        }
+
+        [Test]
+        public void Missing_target_waiting_hatch_and_completed_tutorial_fail_closed()
+        {
+            var s = Snapshot(5);
+            s.Jobs[0].State = "started";
+            Assert.AreEqual(IslandActionBlock.WaitRead, AuthoritativeIslandProjection.Action(State(s), "job", "hatch-server"));
+            s.Jobs = Array.Empty<SliceSnapshot.JobRow>();
+            Assert.AreEqual(IslandActionBlock.MissingTarget, AuthoritativeIslandProjection.Action(State(s), "job", "hatch-server"));
+            s = Snapshot(8);
+            s.TutorialState.StarterFarmId = "unknown-server";
+            Assert.AreEqual(IslandActionBlock.MissingTarget, AuthoritativeIslandProjection.Action(State(s), "building", "unknown-server"));
+            s = Snapshot(11);
+            Assert.AreEqual(IslandActionBlock.Finished, AuthoritativeIslandProjection.Action(State(s), "building", "farm-server"));
+        }
+
+        [Test]
+        public void Projection_never_changes_wallet_and_disappeared_rows_cannot_be_selected()
+        {
+            var s = Snapshot(8); var state = State(s);
+            var before = state.Snapshot.Wallet.Select(w => w.Amount).ToArray();
+            foreach (var b in state.Snapshot.Buildings) AuthoritativeIslandProjection.TryBuilding(state.Snapshot, b, Lang.En, out _);
+            CollectionAssert.AreEqual(before, state.Snapshot.Wallet.Select(w => w.Amount));
+            s.Revision++; s.AsOfMilliseconds++;
+            s.Buildings = s.Buildings.Where(x => x.Id != "farm-server").ToArray();
+            Assert.IsTrue(state.Apply(new LocalTransportFrame { HasSnapshot = true, Snapshot = s, CanStart = true }));
+            Assert.IsFalse(AuthoritativeIslandProjection.HasSelection(state.Snapshot, "building", "farm-server"));
+            Assert.AreEqual(IslandActionBlock.MissingTarget, AuthoritativeIslandProjection.Action(state, "building", "farm-server"));
+        }
+    }
+}

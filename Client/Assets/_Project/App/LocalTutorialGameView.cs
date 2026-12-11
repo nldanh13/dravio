@@ -15,6 +15,8 @@ namespace Dravio.App
         Vector2 _scroll;
         string _blocked;
         bool _showP1;
+        bool _diagnostics;
+        AuthoritativeIslandView _island;
         int _screenIndex;
         static readonly string[] P1Screens = P1ActionRouter.All.Where(r => r.Feature == "P1")
             .Select(r => r.Screen).Distinct().ToArray();
@@ -22,13 +24,26 @@ namespace Dravio.App
             "Tìm trứng", "Đặt trứng", "Nhận rồng nở", "Xem rồng", "Xây nông trại", "Thu hoạch", "Cho ăn", "Hoàn thành" };
 
         public void Init(GameContext context, string blocked = null)
-        { _ctx = context; _blocked = blocked; }
+        {
+            _ctx = context; _blocked = blocked;
+            if (blocked == null && context.Bus != null) _island = new AuthoritativeIslandView(context, transform);
+        }
+
+        void Update()
+        {
+            if (_island == null) return;
+            _island.Update(!_diagnostics);
+            if (Input.GetKeyDown(KeyCode.Escape) && !_diagnostics) _island.ClearSelection();
+        }
+
+        void OnDestroy() { _island?.Dispose(); }
 
         void OnGUI()
         {
             if (_ctx == null) return;
             var state = _ctx.GameState;
             var bus = _ctx.Bus;
+            if (!_diagnostics && _island != null && _island.Draw(() => { _diagnostics = true; _island.Update(false); })) return;
             GUILayout.BeginArea(Dravio.UI.Kit.IntegrationSafeArea.Current(), GUI.skin.box);
             _scroll = GUILayout.BeginScrollView(_scroll);
             GUILayout.Label("DRAVIO — LOCAL TUTORIAL (Editor / disposable)");
@@ -49,6 +64,7 @@ namespace Dravio.App
                 return;
             }
             var s = state.Snapshot;
+            if (_diagnostics && _island != null && GUILayout.Button(Dravio.Core.Text.Loc.Get("ui.auth_island.return"), GUILayout.MinHeight(48))) _diagnostics = false;
             if (s != null)
             {
                 GUILayout.Label($"TUT {s.CompletedSteps.Length}/11 · Epoch {s.Epoch} · Revision {s.Revision} · HQ {s.HqLevel}");
