@@ -14,10 +14,16 @@
     <Compile Include="../Assets/_Project/Core/**/*.cs" />
     <Compile Include="../Assets/_Project/Domain/**/*.cs" />
     <Compile Include="../Assets/_Project/Tests/EditMode/**/*.cs" />
+    <Compile Include="EditorBridgeTests.cs" />
+    <ProjectReference Include="../tools/EditorBridge/Dravio.EditorBridge.csproj" Aliases="editorbridge" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
   </ItemGroup>
+  <!-- Run the existing compatibility check with the core tests, including CI. -->
+  <Target Name="CheckUnity6Compatibility" BeforeTargets="VSTest">
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-unity6-compat.mjs&quot;" />
+  </Target>
 </Project>

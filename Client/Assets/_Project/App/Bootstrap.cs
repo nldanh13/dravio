@@ -28,6 +28,17 @@ namespace Dravio.App
 
         internal static void Build()
         {
+#if UNITY_EDITOR
+            // A missing/broken local bridge is never permission to load the
+            // fake wallet. The existing fake UI is a separately chosen demo.
+            var mode = System.Environment.GetEnvironmentVariable("DRAVIO_EDITOR_MODE");
+            var descriptor = System.Environment.GetEnvironmentVariable("DRAVIO_EDITOR_CONNECTION");
+            if (mode != "demo" || !string.IsNullOrEmpty(descriptor))
+            {
+                Debug.LogWarning("[Dravio] Editor local mode: use Dravio/Local Tutorial Bridge. For fake UI explicitly select Dravio/Explicit Fake Demo. No automatic fallback.");
+                return;
+            }
+#endif
 
             // Màn ngang (D21): chỉ cho xoay giữa hai hướng ngang.
             Screen.autorotateToPortrait = false;
@@ -105,7 +116,7 @@ namespace Dravio.App
         void Update()
         {
             if (_alive) return;
-            Debug.LogWarning("[Dravio] Script vừa biên dịch lại khi đang Play, dựng lại UI với dữ liệu giả mới.");
+            Debug.LogWarning("[Dravio] Script vừa biên dịch lại khi đang Play; kiểm tra lại chế độ Editor trước khi dựng UI.");
             // Tắt trước khi Destroy để các Update khác trong frame này không chạy trên trạng thái đã mất.
             foreach (var root in Object.FindObjectsByType<UiRoot>(FindObjectsSortMode.None))
             {

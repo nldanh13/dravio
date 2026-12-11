@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Editor-only managed library. Source-link reviewed wire/session code without
+       changing Integration or importing .NET 8 source into Unity Assets. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Dravio.LocalEditorBridge</AssemblyName>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+    <Compile Include="../../Assets/_Project/Core/Network/SessionBarrier.cs" Link="Reviewed/SessionBarrier.cs" />
+    <Compile Include="../../Integration/SliceWire/SliceCodec.cs" Link="Reviewed/SliceCodec.cs" />
+    <Compile Include="../../Integration/SliceWire/ReadCheckpoint.cs" Link="Reviewed/ReadCheckpoint.cs" />
+    <Compile Include="../../Integration/SliceWire/TutorialReadView.cs" Link="Reviewed/TutorialReadView.cs" />
+    <Compile Include="../../Integration/SliceWire/TutorialClientSession.cs" Link="Reviewed/TutorialClientSession.cs" />
+    <Compile Include="../../Integration/SliceWire/LocalSessionHandshake.cs" Link="Reviewed/LocalSessionHandshake.cs" />
+    <Compile Include="../../Integration/SliceWire/LocalTutorialTransport.cs" Link="Reviewed/LocalTutorialTransport.cs" />
+  </ItemGroup>
+</Project>
