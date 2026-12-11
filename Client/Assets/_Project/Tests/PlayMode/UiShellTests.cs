@@ -477,6 +477,42 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Contact_shadows_share_material_and_soften_at_night()
+        {
+            var world = _root.World;
+            float? previous = Dravio.UI.World.DayNightLight.Forced;
+            try
+            {
+                Dravio.UI.World.DayNightLight.Forced = 0f;
+                yield return null;
+                var hq = world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().First(b => b.Id == "B_HQ");
+                var dragon = world.GetComponentsInChildren<Dravio.UI.World.WorldDragon>()[0];
+                var shadows = new[] { hq.transform.Find("Shadow"), dragon.transform.Find("Shadow"), world.Leader.transform.Find("Shadow") };
+                var material = shadows[0].GetComponent<Renderer>().sharedMaterial;
+                foreach (var shadow in shadows)
+                {
+                    Assert.AreSame(material, shadow.GetComponent<Renderer>().sharedMaterial);
+                    Assert.IsNull(shadow.GetComponent<Collider>());
+                    Assert.That(shadow.localPosition.y, Is.InRange(0.0251f, 0.0299f));
+                }
+                var texture = Dravio.UI.World.WorldKit.ContactShadowTexture();
+                Assert.AreSame(texture, material.mainTexture);
+                Assert.Greater(texture.GetPixel(32, 32).a, 0.95f);
+                Assert.Less(texture.GetPixel(0, 0).a, 0.01f);
+                float day = material.color.a;
+                Dravio.UI.World.DayNightLight.Forced = 0.5f;
+                yield return null;
+                float twilight = material.color.a;
+                Dravio.UI.World.DayNightLight.Forced = 1f;
+                yield return null;
+                Assert.Less(twilight, day);
+                Assert.Less(material.color.a, twilight);
+                Assert.Greater(material.color.a, 0f);
+            }
+            finally { Dravio.UI.World.DayNightLight.Forced = previous; }
+        }
+
+        [UnityTest]
         public IEnumerator Night_dims_island_light_and_shows_panel_border()
         {
             var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();

@@ -465,7 +465,7 @@ namespace Dravio.UI.World
             go.transform.localPosition = wb.Center;
 
             // Bóng đĩa rộng hơn chân một chút, lệch theo hướng nắng.
-            WorldKit.Flat("Shadow", go.transform, new Vector3(0.35f, 0.02f, -0.35f), f * 1.25f, new Color(0, 0, 0, 0.35f), WorldKit.SoftDisc());
+            WorldKit.ContactShadow(go.transform, new Vector2(0.30f, -0.30f), new Vector2(f * 1.35f, f * 1.2f));
             wb._select = WorldKit.Flat("Select", go.transform, new Vector3(0, 0.03f, 0), f + 0.6f, WorldKit.Pal("select", "#F2C94C", 0.85f), WorldKit.RingTexture());
 
             // Collider cả khối theo chân công trình để chạm dễ (≥ 48 dp ở zoom xa), không theo từng mảnh mô hình.
@@ -634,7 +634,7 @@ namespace Dravio.UI.World
             string fam = vm.FamilyId ?? "FAM_001";
 
             float s = wd._scale;
-            WorldKit.Flat("Shadow", go.transform, new Vector3(0.2f, 0.02f, -0.2f), 1.4f * s, new Color(0, 0, 0, 0.35f), WorldKit.SoftDisc());
+            WorldKit.ContactShadow(go.transform, Vector2.zero, new Vector2(1.4f * s, 1.75f * s));
             wd._select = WorldKit.Flat("Select", go.transform, new Vector3(0, 0.03f, 0), 1.9f * s, WorldKit.Pal("select", "#F2C94C", 0.85f), WorldKit.RingTexture());
 
             wd._model = new GameObject("Model").transform;

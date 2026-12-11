@@ -65,6 +65,7 @@ namespace Dravio.UI.World
             RenderSettings.ambientLight = Color.Lerp(_ambDay, _ambNight, lv);
             if (_cam != null) _cam.backgroundColor = Color.Lerp(_skyDay, _skyNight, lv);
             MeshKit.SetNight(lv);
+            WorldKit.SetShadowNight(lv);
         }
     }
 }
