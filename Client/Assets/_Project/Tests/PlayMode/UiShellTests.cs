@@ -865,6 +865,25 @@ namespace Dravio.Tests
                 yield return null;
                 Assert.AreEqual("Bãi quả Lộc", UxId.Find(_root.transform, "world.detail.name").GetComponent<UnityEngine.UI.Text>().text);
                 Assert.IsFalse(UxId.Find(_root.transform, "world.send").GetComponent<UiButton>().Interactable, "chưa gửi đoàn");
+                var poi = UxId.Find(_root.transform, "world.poi.POI_001").transform.parent;
+                var art = poi.Find("Island").GetComponent<UnityEngine.UI.Image>();
+                Assert.AreSame(Dravio.UI.Theme.SpriteFactory.MapIsland("res.food"), art.sprite);
+                Assert.IsFalse(art.raycastTarget);
+                Assert.AreNotSame(art.sprite, Dravio.UI.Theme.SpriteFactory.MapIsland("res.gold"));
+                Assert.IsTrue(UxId.Find(_root.transform, "world.map").transform.parent.GetComponent<UnityEngine.UI.ScrollRect>().vertical);
+                var far = UxId.Find(_root.transform, "world.poi.POI_024");
+                far.GetComponent<UiButton>().SimulateClick();
+                Assert.IsTrue(far.transform.parent.Find("Lock").gameObject.activeSelf);
+                var oldHq = _ctx.State.Account.HqLevel;
+                try
+                {
+                    _ctx.State.Account.HqLevel = 22;
+                    _ctx.State.NotifyChanged();
+                    yield return null;
+                    Assert.IsFalse(far.transform.parent.Find("Lock").gameObject.activeSelf);
+                    Assert.IsFalse(UxId.Find(_root.transform, "world.send").GetComponent<UiButton>().Interactable);
+                }
+                finally { _ctx.State.Account.HqLevel = oldHq; }
             }
             finally
             {

@@ -27,7 +27,8 @@ namespace Dravio.UI.Screens
         ScrollRect _scroll;
         WorldMapVM _vm;
         string _selected;
-        readonly Dictionary<string, (UiButton Button, Image Ring, Text Name)> _nodes = new Dictionary<string, (UiButton, Image, Text)>();
+        readonly Dictionary<string, (UiButton Button, Image Ring, Text Name, Image Island, Image Badge, Text Lock)> _nodes =
+            new Dictionary<string, (UiButton, Image, Text, Image, Image, Text)>();
         readonly List<Rect> _nameBounds = new List<Rect>();
 
         protected override void Build()
@@ -41,7 +42,7 @@ namespace Dravio.UI.Screens
             Ui.Stretch(sea.rectTransform);
             UxId.Tag(sea.gameObject, "world.map");
             _scroll = area.gameObject.AddComponent<ScrollRect>();
-            _scroll.vertical = false;
+            _scroll.vertical = true; // narrow/short viewports must reach every row
             _scroll.movementType = ScrollRect.MovementType.Clamped;
             var viewport = Ui.Node("Viewport", area);
             Ui.Stretch(viewport);
@@ -107,17 +108,28 @@ namespace Dravio.UI.Screens
             root.anchoredPosition = At(n.X, n.Y);
             root.sizeDelta = new Vector2(Tile * 2, Tile);
 
-            var island = Ui.Image(root, "Island", WorldKit.Pal("sand", "#E8D49A"), (Dot + 10) * 0.5f);
-            Ui.Place(island.rectTransform, Ui.Center, Vector2.zero, new Vector2(Dot + 10, Dot + 10));
+            var island = Ui.Image(root, "Island", Color.white);
+            island.sprite = SpriteFactory.MapIsland(n.Kind);
+            island.type = Image.Type.Simple;
+            Ui.Place(island.rectTransform, Ui.Center, Vector2.zero, new Vector2(Dot + 8, Dot + 8));
             island.raycastTarget = false;
             var ring = Ui.Ring(root, "Selected", Tokens.Pal("selected", "#FFD166"), (Dot + 16) * 0.5f, 3);
             Ui.Place(ring.rectTransform, Ui.Center, Vector2.zero, new Vector2(Dot + 16, Dot + 16));
 
-            var b = Ui.Button(root, ButtonKind.Flat, n.Glyph, n.UxId, new Vector2(Dot, Dot));
-            Ui.Place((RectTransform)b.transform, Ui.Center, Vector2.zero, new Vector2(Dot, Dot));
-            b.Background.sprite = SpriteFactory.Circle();
-            b.Background.color = KindColor(n.Kind);
+            // The full grid cell is the target; a small badge leaves the
+            // island art visible and still conveys the original tier/glyph.
+            var b = Ui.Button(root, ButtonKind.Flat, n.Glyph, n.UxId, new Vector2(Tile, Tile));
+            Ui.Place((RectTransform)b.transform, Ui.Center, Vector2.zero, new Vector2(Tile, Tile));
+            b.Background.color = Color.clear;
             if (b.Outline != null) b.Outline.gameObject.SetActive(false);
+            var badge = Ui.Image(b.transform, "KindBadge", KindColor(n.Kind), 10);
+            Ui.Place(badge.rectTransform, Ui.BottomRight, new Vector2(-1, 1), new Vector2(20, 20));
+            badge.raycastTarget = false;
+            b.Label.transform.SetAsLastSibling();
+            Ui.Place(b.Label.rectTransform, Ui.BottomRight, new Vector2(-1, 1), new Vector2(20, 20));
+            b.Label.fontSize = Mathf.Min(b.Label.fontSize, 14);
+            b.Label.fontStyle = FontStyle.Bold;
+            b.Label.raycastTarget = false;
             string id = n.Id;
             b.Clicked += () =>
             {
@@ -134,17 +146,12 @@ namespace Dravio.UI.Screens
             name.verticalOverflow = VerticalWrapMode.Truncate;
             name.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.85f);
             name.raycastTarget = false;
-            if (n.LockText != null)
-            {
-                var lk = Ui.Text(root, "Lock", n.LockText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.LowerCenter);
-                Ui.Place(lk.rectTransform, Ui.BottomCenter, new Vector2(0, Tile * 0.5f + Dot * 0.5f + 2), new Vector2(Tile * 2, 14));
-                lk.raycastTarget = false;
-                // Dim the island marker, not the text or selection outline.
-                island.color = new Color(island.color.r, island.color.g, island.color.b, 0.55f);
-                var fill = b.Background.color;
-                b.Background.color = new Color(fill.r, fill.g, fill.b, 0.65f);
-            }
-            _nodes[n.Id] = (b, ring, name);
+            var lk = Ui.Text(root, "Lock", n.LockText ?? "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.LowerCenter);
+            Ui.Place(lk.rectTransform, Ui.BottomCenter, new Vector2(0, Tile * 0.5f + Dot * 0.5f + 2), new Vector2(Tile * 2, 14));
+            lk.raycastTarget = false;
+            lk.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.85f);
+            _nodes[n.Id] = (b, ring, name, island, badge, lk);
+            ApplyNode(n);
         }
 
         static Color KindColor(string kind)
@@ -164,10 +171,33 @@ namespace Dravio.UI.Screens
             var previous = _vm;
             _vm = WorldMapPresenter.Screen(Ctx.State, WorldCatalog.P2Preview, _selected, Loc.Current);
             _selected = _vm.Detail?.Id;
-            foreach (var n in _vm.Nodes)
-                if (_nodes.TryGetValue(n.Id, out var v)) v.Ring.gameObject.SetActive(n.Selected);
+            foreach (var n in _vm.Nodes) ApplyNode(n);
             LayoutNames();
-            if (previous?.Detail?.Id != _vm.Detail?.Id || _detail.childCount == 0) BuildDetail();
+            if (!SameDetail(previous?.Detail, _vm.Detail) || _detail.childCount == 0) BuildDetail();
+        }
+
+        void ApplyNode(WorldNodeVM n)
+        {
+            if (!_nodes.TryGetValue(n.Id, out var v)) return;
+            v.Ring.gameObject.SetActive(n.Selected);
+            v.Name.text = n.NameText;
+            v.Lock.text = n.LockText ?? "";
+            v.Lock.gameObject.SetActive(n.Locked);
+            v.Island.color = n.Locked ? new Color(0.72f, 0.76f, 0.80f, 0.82f) : Color.white;
+            var fill = KindColor(n.Kind);
+            fill.a = n.Locked ? 0.80f : 1f;
+            v.Badge.color = fill;
+        }
+
+        static bool SameDetail(WorldPoiDetailVM a, WorldPoiDetailVM b)
+        {
+            if (a == null || b == null) return a == b;
+            if (a.Id != b.Id || a.NameText != b.NameText || a.KindText != b.KindText ||
+                a.Send.Enabled != b.Send.Enabled || a.Send.LabelText != b.Send.LabelText ||
+                a.Send.DisabledReasonText != b.Send.DisabledReasonText || a.Lines.Count != b.Lines.Count) return false;
+            for (int i = 0; i < a.Lines.Count; i++)
+                if (a.Lines[i] != b.Lines[i]) return false;
+            return true;
         }
 
         // Selected name is always first. Hide only conflicting decorative text;
