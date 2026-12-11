@@ -144,14 +144,17 @@ static async Task Run(string[] arguments)
     var secondLogin=await auth.Login(email,password);
     Check(secondLogin.Uid==uid&&secondLogin.AccessToken!=token,"second verified login");
     token=secondLogin.AccessToken;
-    var challenge=await http.Send("session.bootstrap",boot,token);
-    Check(Text(challenge,"status")=="takeover_required"&&!challenge.TryGetProperty("snapshot",out _),"explicit challenge");
-    var takeover=Bytes(new{protocol_version=1,request_id=Guid.NewGuid().ToString("D"),expected_previous_epoch=epoch,confirm=true});
-    var replaced=await http.Send("session.takeover",takeover,token);
-    Check(Text(replaced,"status")=="committed","takeover");
-    epoch=Number(replaced,"session_epoch");Check(epoch==2,"epoch advanced");
-    var takeoverRetry=await http.Send("session.takeover",takeover,token);
-    Check(takeoverRetry.GetRawText()==replaced.GetRawText(),"takeover replay");
+    var handshake=new LocalSessionHandshake(codec,http,secondLogin,"csharp-local-test");
+    var challenge=await handshake.Bootstrap();
+    Check(challenge.Checkpoint==null&&challenge.ExpectedPreviousEpoch==epoch,"explicit challenge");
+    var confirmation=handshake.Confirm(challenge);
+    var replaced=await handshake.Execute(confirmation);
+    epoch=replaced.Epoch;Check(epoch==2,"epoch advanced");
+    var takeoverRetry=await http.Send("session.takeover",(byte[])confirmation.Request.Clone(),token);
+    Check(Text(takeoverRetry,"status")=="committed"&&Text(takeoverRetry,"request_id")==confirmation.RequestId&&
+        Number(takeoverRetry,"session_epoch")==epoch&&Number(takeoverRetry,"revision")==replaced.Revision,"takeover replay");
+    var verifiedResume=await handshake.ReadAfterTakeover(replaced);
+    Check(verifiedResume.Ready&&Steps(verifiedResume)==10&&Food(verifiedResume)==initial+150,"verified resume before binding");
     await ExpectStatus(()=>http.Send("session.delta",Bytes(new{session_epoch=1,config_version=1,since_revision=state.Revision}),oldToken),HttpStatusCode.Conflict);
     // Reconstruct from ciphertext, not from an object held by the old gate.
     const string slot="pending-command-v1";
