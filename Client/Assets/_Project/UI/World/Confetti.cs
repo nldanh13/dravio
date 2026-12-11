@@ -1,3 +1,4 @@
+using Dravio.UI.Theme;
 using UnityEngine;
 
 namespace Dravio.UI.World
@@ -6,12 +7,21 @@ namespace Dravio.UI.World
     public sealed class Confetti : MonoBehaviour
     {
         const float Life = 1.6f;
+        public const int MaxBits = 28, MaxBursts = 3;
         Transform[] _bits;
         Vector3[] _vel, _spin;
         float _t;
 
         public static Confetti Burst(Transform parent, Vector3 at, int count)
         {
+            // Decorative feedback only; cap simultaneous effects per island
+            // so several confirmed upgrades cannot create unbounded objects.
+            if (parent == null || count <= 0 || DisplaySettings.ReducedMotion) return null;
+            int active = 0;
+            foreach (Transform child in parent)
+                if (child.gameObject.activeSelf && child.GetComponent<Confetti>() != null) active++;
+            if (active >= MaxBursts) return null;
+            count = Mathf.Min(count, MaxBits);
             var go = new GameObject("Confetti");
             go.transform.SetParent(parent, false);
             go.transform.localPosition = at;
@@ -28,7 +38,12 @@ namespace Dravio.UI.World
             for (int i = 0; i < count; i++)
             {
                 var b = WorldKit.Box("Bit", go.transform, Vector3.zero, new Vector3(0.14f, 0.02f, 0.09f), colors[i % colors.Length]);
-                Destroy(b.GetComponent<Collider>());
+                var collider = b.GetComponent<Collider>();
+                if (collider != null)
+                {
+                    collider.enabled = false;
+                    Destroy(collider);
+                }
                 c._bits[i] = b.transform;
                 double a = rng.NextDouble() * Mathf.PI * 2;
                 float h = 1.2f + (float)rng.NextDouble() * 1.6f;
@@ -40,18 +55,33 @@ namespace Dravio.UI.World
 
         void Update()
         {
-            float dt = Time.deltaTime;
-            _t += dt;
+            if (DisplaySettings.ReducedMotion)
+            {
+                gameObject.SetActive(false);
+                Destroy(gameObject);
+                return;
+            }
+            // A hitch must not reverse particle velocity or keep expired
+            // bursts alive. Use exponential drag and bounded simulation step.
+            _t += Time.unscaledDeltaTime;
+            if (_t >= Life)
+            {
+                gameObject.SetActive(false);
+                Destroy(gameObject);
+                return;
+            }
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            float drag = Mathf.Exp(-1.2f * dt);
             float shrink = Mathf.Clamp01((Life - _t) / 0.4f);
             for (int i = 0; i < _bits.Length; i++)
             {
                 _vel[i] += Vector3.down * 9f * dt;
-                _vel[i] *= 1f - 1.2f * dt; // cản gió cho rơi lả tả
+                _vel[i] *= drag;
                 _bits[i].localPosition += _vel[i] * dt;
                 _bits[i].localRotation *= Quaternion.Euler(_spin[i] * dt);
                 _bits[i].localScale = new Vector3(0.14f, 0.02f, 0.09f) * shrink;
             }
-            if (_t >= Life) Destroy(gameObject);
+
         }
     }
 }
