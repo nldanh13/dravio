@@ -46,6 +46,29 @@ namespace Dravio.Core.Procedural
             }
         }
 
+        // Raised ridge and eave trim remain in the existing roof/trim submeshes.
+        static void RoofDetails(ProcMesh m, V3 at, float w, float d, float h, float overhang)
+        {
+            float z = d + overhang * 2;
+            float x = w / 2 + overhang;
+            m.Box("roof", at + P(0, h + 0.025f, 0), P(0.12f, 0.08f, z));
+            foreach (int side in new[] { -1, 1 })
+                m.Box("trim", at + P(side * (x - 0.025f), -0.025f, 0), P(0.09f, 0.08f, z));
+        }
+
+        // Framed windows on the two visible side walls; the shared window
+        // material still receives the existing day/night glow.
+        static void SideWindows(ProcMesh m, V3 at, float w, float d, float y, float size)
+        {
+            foreach (int side in new[] { -1, 1 })
+            {
+                float x = side * w / 2;
+                m.Box("wood", at + P(x + side * 0.025f, y, 0), P(0.06f, size + 0.10f, size + 0.10f));
+                m.Box("window", at + P(x + side * 0.06f, y, 0), P(0.04f, size, size));
+                m.Box("trim", at + P(x + side * 0.08f, y - size / 2 - 0.035f, 0), P(0.10f, 0.06f, Math.Min(d * 0.8f, size + 0.15f)));
+            }
+        }
+
         // Nhà chính (5 × 5): nền đá, nhà hai tầng mái hai dốc, ống khói, cửa vòm, cờ; cấp 3+ tháp canh, cấp 6+ tháp thứ hai.
         static void MainHall(ProcMesh m, float hs, int level)
         {
@@ -58,7 +81,13 @@ namespace Dravio.Core.Procedural
             foreach (var sz in new[] { -1, 1 })
                 m.Box("trim", P(sx * w / 2, 0.3f + wallH / 2, sz * d / 2), P(0.14f, wallH, 0.14f));
             m.GableRoof("roof", "wall", P(0, 0.3f + wallH, 0), w, d, 1.2f, 0.22f);
+            RoofDetails(m, P(0, 0.3f + wallH, 0), w, d, 1.2f, 0.22f);
+            SideWindows(m, P(0, 0.3f, 0), w, d, wallH * 0.72f, Math.Min(0.38f, d * 0.4f));
+            // Entry steps stay within the original stone foundation.
+            m.Box("stone", P(0, 0.07f, d / 2 + 0.20f), P(0.75f, 0.14f, 0.32f));
+            m.Box("stone", P(0, 0.16f, d / 2 + 0.10f), P(0.65f, 0.16f, 0.22f));
             m.Box("stone", P(w * 0.28f, 0.3f + wallH + 0.8f, -d * 0.15f), P(0.32f, 1.1f, 0.32f));      // ống khói
+            m.Box("stone", P(w * 0.28f, 0.3f + wallH + 1.31f, -d * 0.15f), P(0.42f, 0.08f, 0.42f));
             m.Box("door", P(0, 0.3f + 0.45f, d / 2 + 0.02f), P(0.55f, 0.9f, 0.06f));
             m.GableRoof("roof", "roof", P(0, 0.3f + 0.95f, d / 2 + 0.12f), 0.8f, 0.3f, 0.25f, 0.05f);  // mái hiên cửa
             Windows(m, w * 0.9f, 0.3f + wallH * 0.78f, d / 2 + 0.02f, 3);
@@ -88,6 +117,16 @@ namespace Dravio.Core.Procedural
             }
             m.Segment("straw", P(0, 0, 0), P(0, 0.32f, 0), hs * 0.72f, hs * 0.6f, 10);
             m.Segment("wood", P(0, 0.3f, 0), P(0, 0.36f, 0), hs * 0.5f, hs * 0.5f, 10);
+            // Short straw strands around the eggs, within the stone ring.
+            for (int i = 0; i < 10; i++)
+            {
+                double a = 2 * Math.PI * (i + 0.35) / 10;
+                float x = (float)Math.Cos(a), z = (float)Math.Sin(a);
+                m.Segment(i % 2 == 0 ? "straw" : "wood",
+                    P(x * hs * 0.38f, 0.35f, z * hs * 0.38f),
+                    P(x * hs * 0.65f, 0.39f, z * hs * 0.65f),
+                    0.035f, 0.018f, 4);
+            }
             m.Ellipsoid("crystal", P(-0.22f, 0.62f, 0.05f), P(0.22f, 0.3f, 0.22f), 7, 5);
             m.Ellipsoid("gold", P(0.25f, 0.58f, -0.12f), P(0.2f, 0.27f, 0.2f), 7, 5);
             if (level >= 4)
@@ -105,6 +144,8 @@ namespace Dravio.Core.Procedural
             var bc = P(-hs * 0.45f, 0, -hs * 0.45f);
             m.Box("wall", bc + P(0, bh / 2, 0), P(bw, bh, bd));
             m.GableRoof("roof", "wall", bc + P(0, bh, 0), bw, bd, 0.6f, 0.12f);
+            RoofDetails(m, bc + P(0, bh, 0), bw, bd, 0.6f, 0.12f);
+            SideWindows(m, bc, bw, bd, bh * 0.60f, Math.Min(0.25f, bd * 0.36f));
             m.Box("door", bc + P(0, 0.3f, bd / 2 + 0.02f), P(0.35f, 0.6f, 0.05f));
             // Ruộng: đất + 3 luống cây (cao dần theo cấp).
             var field = P(hs * 0.35f, 0, hs * 0.3f);
@@ -113,10 +154,12 @@ namespace Dravio.Core.Procedural
             for (int r = 0; r < rows; r++)
             {
                 float z = field.Z - hs * 0.4f + r * hs * 0.4f;
+                // Dark furrows distinguish each crop row without new materials.
+                m.Box("door", P(field.X, 0.105f, z), P(hs * 0.96f, 0.02f, hs * 0.22f));
                 for (int c = 0; c < 4; c++)
                 {
                     float x = field.X - hs * 0.42f + c * hs * 0.28f;
-                    m.Cone(r == 1 ? "gold" : "crop", P(x, 0.1f, z), 0.12f, 0.35f + Math.Min(level, 10) * 0.01f, 5, null, c * 17);
+                    m.Cone(r == 1 ? "gold" : "crop", P(x, 0.12f, z), Math.Min(0.12f, hs * 0.14f), 0.35f + Math.Min(level, 10) * 0.01f, 5, null, c * 17);
                 }
             }
             // Hàng rào trước.
