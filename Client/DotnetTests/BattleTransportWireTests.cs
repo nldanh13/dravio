@@ -1,4 +1,3 @@
-extern alias editorbridge;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,7 +9,6 @@ using System.Threading.Tasks;
 using Dravio.Core.Network;
 using Dravio.Domain.Fixtures;
 using NUnit.Framework;
-using Wire = editorbridge::Dravio.Integration.SliceWire;
 
 namespace Dravio.Tests
 {
@@ -51,7 +49,7 @@ namespace Dravio.Tests
 
         sealed class Script : IApprovedBattleWire
         {
-            readonly Wire.SliceCodec _codec;
+            readonly BattleWireReviewCodec _codec;
             public readonly Queue<VerifiedBattleRead> Reads = new Queue<VerifiedBattleRead>();
             public readonly Queue<Func<string, object>> Replies = new Queue<Func<string, object>>();
             public readonly List<JsonElement> Requests = new List<JsonElement>();
@@ -60,7 +58,7 @@ namespace Dravio.Tests
                 for (var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); d != null; d = d.Parent)
                 {
                     string path = Path.Combine(d.FullName, "GameData", "contracts", "vertical-slice-v1", "schema.json");
-                    if (File.Exists(path)) { _codec = new Wire.SliceCodec(File.ReadAllBytes(path)); return; }
+                    if (File.Exists(path)) { _codec = new BattleWireReviewCodec(File.ReadAllBytes(path)); return; }
                 }
                 throw new InvalidOperationException("Contract missing");
             }
@@ -117,6 +115,17 @@ namespace Dravio.Tests
             foreach (string field in new[] { "request_id", "config_version", "expected_revision", "payload" })
                 Assert.AreEqual(first.GetProperty(field).GetRawText(), retry.GetProperty(field).GetRawText(), field);
             Assert.AreEqual(epoch, retry.GetProperty("session_epoch").GetInt64());
+        }
+
+        [Test]
+        public void Battle_review_codec_is_scoped_and_rejects_extra_or_missing_fields()
+        {
+            var script = new Script();
+            script.Validate("battle.resolve", BattleTestData.Selection().BuildPayload(BattleTestData.Snapshot()));
+            Assert.Throws<FormatException>(() => script.Validate("tutorial.feed", System.Text.Encoding.UTF8.GetBytes("{}")));
+            Assert.Throws<FormatException>(() => script.Validate("battle.resolve", System.Text.Encoding.UTF8.GetBytes("{\"stage_id\":\"PVE_005\",\"lineup\":[],\"tactics\":[]}")));
+            var payload = System.Text.Encoding.UTF8.GetString(BattleTestData.Selection().BuildPayload(BattleTestData.Snapshot()));
+            Assert.Throws<FormatException>(() => script.Validate("battle.resolve", System.Text.Encoding.UTF8.GetBytes(payload.Substring(0, payload.Length - 1) + ",\"seed\":123}")));
         }
 
         [Test]

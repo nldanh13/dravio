@@ -25,6 +25,13 @@
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
   </ItemGroup>
+  <!-- Separate test-only review codec; the runtime/tutorial codec remains scoped. -->
+  <Target Name="GenerateBattleReviewCodec" BeforeTargets="CoreCompile">
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/generate-battle-test-codec.mjs&quot; &quot;$(MSBuildProjectDirectory)/$(IntermediateOutputPath)BattleWireReviewCodec.g.cs&quot;" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)BattleWireReviewCodec.g.cs" />
+    </ItemGroup>
+  </Target>
   <!-- Run the existing compatibility check with the core tests, including CI. -->
   <Target Name="CheckUnity6Compatibility" BeforeTargets="VSTest">
     <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-unity6-compat.mjs&quot;" />
