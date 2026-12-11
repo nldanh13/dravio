@@ -30,6 +30,11 @@ public sealed class TutorialClientSession
     public bool CanStart=>synchronized&&outstanding==null&&gate.CanStart;
     public bool HasPending=>gate.HasPending;
     public bool StorageBlocked=>gate.StorageBlocked;
+    internal bool MatchesBinding(string uid,long epoch)
+    {
+        var stamp=gate.Stamp;
+        return gate.IsCurrent(stamp)&&stamp.Uid==uid&&stamp.Epoch==epoch;
+    }
 
     public TutorialClientSession(SliceCodec codec,IPendingCommandStore store,ReadCheckpoint? retained=null)
     {
@@ -62,7 +67,7 @@ public sealed class TutorialClientSession
         outstanding=new ReadTicket(binding,endpoint,raw);
         return outstanding;
     }
-    bool Current(ReadTicket ticket)=>ReferenceEquals(outstanding,ticket)&&gate.IsCurrent(ticket.Binding);
+    internal bool Current(ReadTicket ticket)=>ReferenceEquals(outstanding,ticket)&&gate.IsCurrent(ticket.Binding);
     public bool AcceptRead(ReadTicket ticket,byte[] raw)
     {
         if(!Current(ticket))return false;
