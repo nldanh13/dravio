@@ -161,7 +161,7 @@ try{
  const verified=await verifyLocalAccessToken(db.auth,token);
  async function crashBeforeCommit(endpoint,request){
    const plan=localCommandSql(verified,endpoint,Buffer.from(JSON.stringify(request)));
-   const probe="begin;do $ begin if ("+plan.statement+")->>'status' is distinct from 'committed' then raise exception 'Expected a grant before crash';end if;end $;select pg_terminate_backend(pg_backend_pid());commit";
+   const probe="begin;do $probe$ begin if ("+plan.statement+")->>'status' is distinct from 'committed' then raise exception 'Expected a grant before crash';end if;end $probe$;select pg_terminate_backend(pg_backend_pid());commit";
    await assert.rejects(db.sql(probe),/terminating connection due to administrator command/);
    assert.equal(await db.sql("select count(*) from game.request_registry where uid="+uid+" and request_id="+literal(request.request_id)),'0');
  }
