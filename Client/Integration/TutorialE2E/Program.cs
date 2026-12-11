@@ -72,24 +72,22 @@ static async Task Run(string[] arguments)
     using var key=new EphemeralKey(uid);
     var blobs=new CiphertextFixture();
     var store=new EncryptedPendingStore(key,blobs,codec);
-    var gate=new SessionBarrier(store);
+    var gate=new TutorialClientSession(codec,store);
     var boot=Bytes(new{protocol_version=1,app_version="csharp-local-test"});
     var first=await http.Send("session.bootstrap",boot,token);
     Check(Text(first,"status")=="ready","bootstrap");
     var epoch=Number(first,"session_epoch");Check(epoch==1,"initial epoch");
-    var stamp=gate.InstallVerifiedBinding(uid,epoch);
-    var state=ReadCheckpoint.Accept(codec,uid,"session.bootstrap",Raw(first),epoch,1);
-    Check(gate.AcceptRead(stamp,state.Config,state.Revision,state.Ready)&&gate.CanStart,"initial ready");
+    gate.InstallVerifiedBinding(uid,epoch,1);
+    Check(gate.AcceptRead(gate.BeginRead("csharp-local-test"),Raw(first))&&gate.CanStart,"initial ready");
+    var state=gate.Checkpoint!;
     var initial=editor?Food(state):Number(input,"initial_food");Check(Food(state)==initial&&Steps(state)==0&&state.Revision==0,"fresh initial state");
     int retries=0;
     async Task Refresh()
     {
-        var readStamp=gate.Stamp;
-        var result=await http.Send("session.delta",Bytes(new{session_epoch=epoch,config_version=state.Config,since_revision=state.Revision}),token);
-        var next=ReadCheckpoint.Accept(codec,uid,"session.delta",Raw(result),epoch,state.Config,state);
-        Check(gate.IsCurrent(readStamp),"stale read");
-        Check(gate.AcceptRead(readStamp,next.Config,next.Revision,next.Ready),"read rejected");
-        state=next;
+        var read=gate.BeginRead("csharp-local-test");
+        var result=await http.Send(read.Endpoint,read.CopyRequest(),token);
+        Check(gate.AcceptRead(read,Raw(result)),"read rejected");
+        state=gate.Checkpoint!;
     }
     DispatchTicket Start(string endpoint,object payload)
     {
@@ -106,7 +104,7 @@ static async Task Run(string[] arguments)
         Check(Text(receipt,"status")=="committed","commit "+endpoint);
         var replay=await http.SendMutation(ticket,token);
         Check(receipt.GetRawText()==replay.GetRawText(),"exact receipt "+endpoint);retries++;
-        Check(gate.AcceptTerminal(ticket,Text(receipt,"request_id"),Number(receipt,"revision")),"terminal");
+        Check(gate.AcceptTerminal(ticket,Raw(receipt)),"terminal");
         await Refresh();
         Check(Steps(state)==expectedStep&&gate.CanStart&&!gate.HasPending&&blobs.Count==0,"reconcile "+endpoint);
         return receipt.GetProperty("result");
@@ -167,14 +165,13 @@ static async Task Run(string[] arguments)
     Check(blocked.StorageBlocked&&!blocked.CanStart&&!blocked.TryDispatch(out _),"missing key blocks writes");
     key.Available=true;
     store=new EncryptedPendingStore(key,blobs,codec);
-    gate=new SessionBarrier(store);
-    stamp=gate.InstallVerifiedBinding(uid,epoch);
+    gate=new TutorialClientSession(codec,store,state);
+    gate.InstallVerifiedBinding(uid,epoch,1);
     Check(gate.HasPending&&!gate.CanStart,"restart retained pending");
-    var resume=await http.Send("session.bootstrap",boot,token);
-    // Reconstructed barrier with prior read model still in memory: verify continuity
-    // across the explicit takeover instead of dropping the prior account baseline.
-    state=ReadCheckpoint.AcceptReboundSnapshot(codec,uid,Raw(resume),epoch,1,state);
-    Check(gate.AcceptRead(stamp,state.Config,state.Revision,state.Ready),"restart read");
+    var resumeRead=gate.BeginRead("csharp-local-test");
+    var resume=await http.Send(resumeRead.Endpoint,resumeRead.CopyRequest(),token);
+    Check(gate.AcceptRead(resumeRead,Raw(resume)),"restart read");
+    state=gate.Checkpoint!;
     Check(Food(state)==initial+150&&Steps(state)==10,"committed before retry");
     Check(gate.TryDispatch(out var retry),"retry after takeover");
     Check(!ReferenceEquals(retry.Command,feeding.Command)&&retry.Command.RequestId==feeding.Command.RequestId&&retry.Command.ConfigVersion==feeding.Command.ConfigVersion&&
@@ -183,7 +180,7 @@ static async Task Run(string[] arguments)
         await FeedProcessProbe.Send(Text(input,"origin"),uid,token,epoch,state.Config,
             key,blobs,codec,terminateAfterCommit:false);
     Check(lost.GetRawText()==recovered.GetRawText(),"same feed receipt");retries++;
-    Check(gate.AcceptTerminal(retry,Text(recovered,"request_id"),Number(recovered,"revision")),"recovered receipt");
+    Check(gate.AcceptTerminal(retry,Raw(recovered)),"recovered receipt");
     await Refresh();
     Check(gate.CanStart&&Food(state)==initial+150&&blobs.Count==0,"no double debit and encrypted pending deleted");
     await Step("tutorial.complete",new{},11);
@@ -197,7 +194,7 @@ static async Task Run(string[] arguments)
     Check(hatchingView.ActiveDragons.Count==0&&hatchingView.Jobs.Count==1,"old view unchanged");
     Check(retries==11&&Food(state)==initial+150&&Steps(state)==11,"final");
     Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",csharp_tutorial=new{steps=11,exact_retries=retries,epoch,
-        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,typed_read_view_verified=true,feed_transport_process_recovered=!editor,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
+        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,typed_read_view_verified=true,client_coordinator_verified=true,feed_transport_process_recovered=!editor,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
         limits="Disposable backend + .NET 8; CI terminates a feed transport child; parent retains key/ciphertext/auth and prior read; not whole-app restart, durable storage or Unity"}));
 }
 // Ephemeral fixture only. Never use as a platform keystore.
