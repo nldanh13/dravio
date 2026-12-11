@@ -115,7 +115,8 @@ namespace Dravio.Tests
                 if (!renderer.sharedMaterial.HasProperty("_MainTex")) continue;
                 var block = new MaterialPropertyBlock();
                 renderer.GetPropertyBlock(block);
-                Assert.AreSame(name == "Sand" ? sand : grass, block.GetTexture("_MainTex"), name);
+                Assert.AreSame(name == "Sand" ? sand : name == "Lawn" ?
+                    Dravio.UI.World.WorldKit.MeadowTexture() : grass, block.GetTexture("_MainTex"), name);
             }
             var ground = world.transform.Find("Ground").GetComponent<BoxCollider>();
             Assert.IsNotNull(ground);
@@ -124,7 +125,36 @@ namespace Dravio.Tests
             Assert.IsNull(world.transform.Find("Sand").GetComponent<Collider>());
             Assert.IsNull(world.transform.Find("Lawn").GetComponent<Collider>());
             var shore = Dravio.UI.World.WorldKit.ShoreGradient();
-            Assert.Greater(shore.GetPixel(64, 64).a, shore.GetPixel(0, 64).a);
+            Assert.Greater(shore.GetPixel(64, 64).a, 0.98f);
+            Assert.Less(shore.GetPixel(0, 64).a, 0.01f);
+            var disc = Dravio.UI.World.WorldKit.SoftDisc();
+            Assert.Greater(disc.GetPixel(32, 32).a, 0.98f);
+            Assert.Less(disc.GetPixel(0, 0).a, 0.01f);
+        }
+
+        [UnityTest]
+        public IEnumerator Meadow_and_tutorial_bush_are_visual_only()
+        {
+            var texture = Dravio.UI.World.WorldKit.MeadowTexture();
+            Assert.AreSame(texture, Dravio.UI.World.WorldKit.MeadowTexture());
+            Assert.AreEqual(256, texture.width);
+            Assert.Greater(texture.mipmapCount, 1);
+            Assert.IsTrue(texture.GetPixels32().All(c => c.a == 255));
+            Assert.Greater(texture.GetPixel(128, 128).grayscale, texture.GetPixel(0, 128).grayscale);
+            var world = _root.World;
+            world.SetBush((24, 24));
+            var bush = world.transform.Find("TutorialBush");
+            var mesh = bush.Find("Leaves").GetComponent<MeshFilter>().sharedMesh;
+            Assert.GreaterOrEqual(mesh.subMeshCount, 4);
+            Assert.Less(mesh.triangles.Length / 3, 600);
+            Assert.AreEqual(new Vector3(24.5f, 0, 24.5f), bush.localPosition);
+            Assert.IsTrue(bush.GetComponentsInChildren<Collider>().All(c => !c.enabled));
+            world.SetBush((24, 24));
+            Assert.AreSame(bush, world.transform.Find("TutorialBush"));
+            world.SetBush(null);
+            Assert.IsFalse(bush.gameObject.activeSelf);
+            yield return null;
+            Assert.IsTrue(bush == null);
         }
 
         [UnityTest]
