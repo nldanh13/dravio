@@ -84,24 +84,72 @@ namespace Dravio.UI.World
         /// <summary>Mặt phẳng nằm ngang không collider (bóng đĩa, lưới, tấm chọn), cạnh size (m).</summary>
         public static GameObject Flat(string name, Transform parent, Vector3 pos, float size, Color tint, Texture2D tex, int tiles = 1)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            go.name = name;
-            Object.Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = pos;
-            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            go.transform.localScale = new Vector3(size, size, 1f);
             var mat = new Material(Transparent()) { color = tint, name = "dravio_flat_" + name };
             if (tex != null)
             {
                 mat.mainTexture = tex;
                 mat.mainTextureScale = new Vector2(tiles, tiles);
             }
+            return FlatWithMaterial(name, parent, pos, new Vector2(size, size), mat);
+        }
+
+        static GameObject FlatWithMaterial(string name, Transform parent, Vector3 pos, Vector2 size, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            go.name = name;
+            var collider = go.GetComponent<Collider>();
+            if (collider != null)
+            {
+                collider.enabled = false;
+                Object.Destroy(collider);
+            }
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            go.transform.localScale = new Vector3(size.x, size.y, 1f);
             var r = go.GetComponent<Renderer>();
             r.sharedMaterial = mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
             return go;
+        }
+
+        // One shared unlit shadow material across all buildings and characters.
+        // No shadow maps, new lights or per-object material updates.
+        static Material _contactShadow;
+        static float _shadowNight;
+        public static Texture2D ContactShadowTexture() => Make("contact_shadow", 64, (u, v) =>
+        {
+            float d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.18f, 0.98f, d));
+        });
+
+        public static GameObject ContactShadow(Transform parent, Vector2 offset, Vector2 size)
+        {
+            if (_contactShadow == null)
+            {
+                _contactShadow = new Material(Transparent())
+                {
+                    name = "dravio_contact_shadow",
+                    mainTexture = ContactShadowTexture(),
+                    renderQueue = 3000,
+                };
+                SetShadowNight(_shadowNight);
+            }
+            // Above the lawn/grid (0.025 m), below the selection ring (0.03 m).
+            return FlatWithMaterial("Shadow", parent, new Vector3(offset.x, 0.028f, offset.y), size, _contactShadow);
+        }
+
+        public static void SetShadowNight(float level)
+        {
+            level = Mathf.Clamp01(level);
+            if (_contactShadow != null)
+            {
+                var color = Color.Lerp(new Color(0.08f, 0.12f, 0.09f, 0.42f),
+                    new Color(0.04f, 0.08f, 0.16f, 0.20f), level);
+                if (_contactShadow.color != color) _contactShadow.color = color;
+            }
+            _shadowNight = level;
         }
 
         /// <summary>Đĩa mềm (alpha giảm dần ra mép) cho bóng dưới chân và vùng nước nông.</summary>

@@ -40,7 +40,7 @@ namespace Dravio.UI.World
             var l = go.AddComponent<WorldLeader>();
             l._world = world;
             l._rng = new System.Random(20261211);
-            WorldKit.Flat("Shadow", go.transform, new Vector3(0.08f, 0.02f, -0.08f), 0.7f, new Color(0, 0, 0, 0.3f), WorldKit.SoftDisc());
+            WorldKit.ContactShadow(go.transform, Vector2.zero, new Vector2(0.65f, 0.8f));
             l._view = WorldBuilding.Person(go.transform, "Body", Skin.Model("model.hum.leader." + (leaderModel == "f" ? "f" : "m")),
                 "hum:leader", CharacterShapes.Leader, false, "idle", out l._body);
             l._wait = 2f;
