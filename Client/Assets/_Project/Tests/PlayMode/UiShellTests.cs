@@ -99,6 +99,35 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Terrain_surfaces_reuse_textures_without_changing_ground_collider()
+        {
+            var world = _root.World;
+            Assert.IsNotNull(world);
+            var grass = Dravio.UI.World.WorldKit.TerrainTexture(false);
+            var sand = Dravio.UI.World.WorldKit.TerrainTexture(true);
+            Assert.AreSame(grass, Dravio.UI.World.WorldKit.TerrainTexture(false));
+            Assert.AreNotSame(grass, sand);
+            Assert.Greater(grass.mipmapCount, 1);
+            Assert.AreNotEqual(grass.GetPixels32().Min(c => c.r), grass.GetPixels32().Max(c => c.r));
+            foreach (string name in new[] { "Ground", "Lawn", "Sand" })
+            {
+                var renderer = world.transform.Find(name).GetComponent<Renderer>();
+                if (!renderer.sharedMaterial.HasProperty("_MainTex")) continue;
+                var block = new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(block);
+                Assert.AreSame(name == "Sand" ? sand : grass, block.GetTexture("_MainTex"), name);
+            }
+            var ground = world.transform.Find("Ground").GetComponent<BoxCollider>();
+            Assert.IsNotNull(ground);
+            Assert.AreEqual(0f, ground.bounds.max.y, 0.001f);
+            yield return null;
+            Assert.IsNull(world.transform.Find("Sand").GetComponent<Collider>());
+            Assert.IsNull(world.transform.Find("Lawn").GetComponent<Collider>());
+            var shore = Dravio.UI.World.WorldKit.ShoreGradient();
+            Assert.Greater(shore.GetPixel(64, 64).a, shore.GetPixel(0, 64).a);
+        }
+
+        [UnityTest]
         public IEnumerator Hud_shows_ux08_elements_for_hq4()
         {
             foreach (var id in new[]
