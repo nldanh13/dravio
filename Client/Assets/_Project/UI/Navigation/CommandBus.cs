@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Threading.Tasks;
+using Dravio.Core.Network;
 using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
 using Dravio.Domain.Presenters;
@@ -17,13 +19,69 @@ namespace Dravio.UI.Navigation
         public float FakeLatencySeconds = 0.8f;
 
         GameContext _ctx;
-        FakeServer _server;
+        IDemoCommandTransport _server;
+        IAuthoritativeCommandTransport _local;
         float _advanceTimer;
+        public bool LocalBusy { get; private set; }
 
-        public void Init(GameContext ctx, FakeServer server)
+        public void Init(GameContext ctx, ICommandTransport transport)
         {
+            if (_ctx != null || ctx == null || transport == null) throw new InvalidOperationException("Invalid command bus initialization");
+            var demo = transport as IDemoCommandTransport;
+            var local = transport as IAuthoritativeCommandTransport;
+            if ((demo == null) == (local == null) ||
+                (demo != null && (ctx.State == null || ctx.GameState != null)) ||
+                (local != null && (ctx.GameState == null || ctx.State != null)))
+                throw new InvalidOperationException("Transport/state mode mismatch");
             _ctx = ctx;
-            _server = server;
+            _server = demo;
+            _local = local;
+        }
+
+        public bool LocalAction(LocalOperation operation)
+        {
+            if (_local == null || LocalBusy) return false;
+            var state = _ctx.GameState;
+            if (operation == LocalOperation.ConfirmTakeover && !state.TakeoverRequired && !state.CanRecoverTakeover) return false;
+            if (operation == LocalOperation.RetryPending && !state.Pending) return false;
+            if (operation == LocalOperation.LoseFeedReceipt && !state.Allows("tutorial.feed")) return false;
+            if (operation == LocalOperation.NewSession && state.CanRecoverTakeover) return false;
+            return StartLocal(() => _local.Operate(operation));
+        }
+
+        bool StartLocal(Func<Task<LocalTransportFrame>> start)
+        {
+            if (_local == null || LocalBusy) return false;
+            LocalBusy = true;
+            _ctx.GameState.BlockWrites("Local operation in progress");
+            StartCoroutine(ResolveLocal(start));
+            return true;
+        }
+
+        IEnumerator ResolveLocal(Func<Task<LocalTransportFrame>> start)
+        {
+            Task<LocalTransportFrame> task = null;
+            try { task = start(); }
+            catch (Exception) { _ctx.GameState.BlockWrites("Local transport unavailable; no fallback"); }
+            if (task != null)
+            {
+                while (!task.IsCompleted) yield return null;
+                if (task.Status == TaskStatus.RanToCompletion)
+                    _ctx.GameState.Apply(task.Result);
+                else
+                {
+                    // Observe the exception but never log its body, path, or credentials.
+                    if (task.IsFaulted) _ = task.Exception;
+                    _ctx.GameState.BlockWrites("Local operation failed; recover explicitly");
+                }
+            }
+            LocalBusy = false;
+        }
+
+        void OnDestroy()
+        {
+            _local?.Dispose();
+            _server?.Dispose();
         }
 
         /// <summary>Thời gian giả của session.delta sau khi có mạng lại (trạng thái syncing → ready).</summary>
@@ -45,6 +103,15 @@ namespace Dravio.UI.Navigation
         public bool Send(string endpoint, string targetId, string pendingKey, Action<FakeReceipt> onDone = null, string payload = null,
             bool force = false)
         {
+            if (_local != null)
+            {
+                // Local tutorial uses the validated server-ID plan, not legacy
+                // query strings, fake receipt callbacks or force bypasses.
+                if (force || onDone != null || targetId != null || payload != null ||
+                    !_ctx.GameState.Allows(endpoint)) return false;
+                return StartLocal(() => _local.Submit(endpoint));
+            }
+            if (_server == null) return false;
             var s = _ctx.State;
             string block = SystemPresenter.MutationBlock(s, pendingKey);
             if (force && block != "error.OFFLINE" && block != "") block = null;
@@ -84,7 +151,8 @@ namespace Dravio.UI.Navigation
         /// <summary>Nút "Đồng bộ lại" của hộp lỗi trận: làm mới trạng thái như khi vừa có mạng lại.</summary>
         public void Resync()
         {
-            if (_ctx.State.Online && !_ctx.State.Syncing) StartCoroutine(Reconnect());
+            if (_local != null) { LocalAction(LocalOperation.Reconnect); return; }
+            if (_server != null && _ctx.State.Online && !_ctx.State.Syncing) StartCoroutine(Reconnect());
         }
 
         void Update()

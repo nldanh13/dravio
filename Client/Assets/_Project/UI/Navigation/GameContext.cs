@@ -7,7 +7,9 @@ namespace Dravio.UI.Navigation
     /// <summary>Phụ thuộc dùng chung cho view. Bootstrap dựng một lần (CLIENT_ARCHITECTURE §2 Core/DI).</summary>
     public sealed class GameContext
     {
+        // Legacy demo only. Local slice must not fabricate fields to populate it.
         public IslandState State;
+        public Dravio.Core.Network.GameState GameState;
         public IClock Clock;
         public P1Rules Rules;
         public CommandBus Bus;

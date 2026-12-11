@@ -15,6 +15,7 @@
     <Compile Include="../Assets/_Project/Domain/**/*.cs" />
     <Compile Include="../Assets/_Project/Tests/EditMode/**/*.cs" />
     <Compile Include="EditorBridgeTests.cs" />
+    <Compile Include="LocalGameStateTests.cs" />
     <ProjectReference Include="../tools/EditorBridge/Dravio.EditorBridge.csproj" Aliases="editorbridge" />
   </ItemGroup>
   <ItemGroup>

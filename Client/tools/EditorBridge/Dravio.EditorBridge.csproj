@@ -11,6 +11,7 @@
   <ItemGroup>
     <PackageReference Include="System.Text.Json" Version="8.0.5" />
     <Compile Include="../../Assets/_Project/Core/Network/SessionBarrier.cs" Link="Reviewed/SessionBarrier.cs" />
+    <Compile Include="../../Assets/_Project/Core/Network/LocalGameState.cs" Link="Reviewed/LocalGameState.cs" />
     <Compile Include="../../Integration/SliceWire/SliceCodec.cs" Link="Reviewed/SliceCodec.cs" />
     <Compile Include="../../Integration/SliceWire/ReadCheckpoint.cs" Link="Reviewed/ReadCheckpoint.cs" />
     <Compile Include="../../Integration/SliceWire/TutorialReadView.cs" Link="Reviewed/TutorialReadView.cs" />
