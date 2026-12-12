@@ -43,8 +43,8 @@ namespace Dravio.UI.Screens
         }
 
         readonly Dictionary<string, Item> _items = new Dictionary<string, Item>();
-        readonly Dictionary<string, (RectTransform root, Image bg, Text text)> _dragonBadges =
-            new Dictionary<string, (RectTransform, Image, Text)>();
+        readonly Dictionary<string, (RectTransform root, Image bg, Text text, CanvasGroup group)> _dragonBadges =
+            new Dictionary<string, (RectTransform, Image, Text, CanvasGroup)>();
         IslandWorld _world;
         RectTransform _rect;
         float _bubbleTimer;
@@ -173,8 +173,7 @@ namespace Dravio.UI.Screens
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, sp, null, out var local);
                 kv.Value.root.anchoredPosition = local;
                 bool covered = Covered(sp);
-                var group = kv.Value.root.GetComponent<CanvasGroup>() ?? kv.Value.root.gameObject.AddComponent<CanvasGroup>();
-                group.alpha = covered ? 0f : 1f;
+                kv.Value.group.alpha = covered ? 0f : 1f;
             }
         }
 
@@ -196,9 +195,14 @@ namespace Dravio.UI.Screens
         /// Huy hiệu rồng C-21 (island.scene.dragon_icon): một trạng thái ưu tiên, chữ ngắn trên nền màu (chưa có
         /// icon art). Không nhận chạm: chạm rồng do camera bắt qua <see cref="IslandWorld.PickDragon"/>.
         /// </summary>
-        (RectTransform, Image, Text) CreateBadge(string dragonId)
+        (RectTransform, Image, Text, CanvasGroup) CreateBadge(string dragonId)
         {
             var root = Ui.Node("Drg_" + dragonId, _rect);
+            // Own the group from creation: Unity's missing-component objects do not
+            // use CLR null semantics, so GetComponent ?? AddComponent is unsafe.
+            var group = root.gameObject.AddComponent<CanvasGroup>();
+            group.interactable = false;
+            group.blocksRaycasts = false;
             root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
             root.pivot = new Vector2(0.5f, 0f);
             root.sizeDelta = new Vector2(10, 10);
@@ -208,7 +212,7 @@ namespace Dravio.UI.Screens
             Ui.Place(bg.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(40, 24));
             var t = Ui.Text(bg.rectTransform, "Text", "", Tokens.TypeCaption, Color.white, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(t.rectTransform);
-            return (root, bg, t);
+            return (root, bg, t, group);
         }
 
         Item Create(SceneBuildingVM vm)
