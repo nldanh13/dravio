@@ -25,6 +25,8 @@ namespace Dravio.Tests
         GameObject _eventSystem;
         UiRoot _root;
         GameContext _ctx;
+        System.Action<string> _previousDisabledReason;
+        bool _capturedDisabledReason;
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -47,6 +49,8 @@ namespace Dravio.Tests
             _ctx.Bus.Init(_ctx, new FakeServer(state, P1Rules.Default, () => now));
             _ctx.Portraits = _services.AddComponent<PortraitService>();
             _ctx.Portraits.Init(new PngCodec(), System.IO.Path.Combine(Application.temporaryCachePath, "portraits-test"));
+            _previousDisabledReason = UiButton.ShowDisabledReason;
+            _capturedDisabledReason = true;
             _root = UiRoot.Create(_ctx);
             yield return null;
         }
@@ -54,10 +58,109 @@ namespace Dravio.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            Object.Destroy(_root.gameObject);
-            Object.Destroy(_services);
+            // Create assigns ctx.Root before building the scene. If it throws,
+            // _root has not been assigned, but that partial root still owns a world.
+            var root = _root;
+            if (root == null && _ctx != null) root = _ctx.Root;
+            if (root != null) Object.Destroy(root.gameObject);
+            if (_ctx != null) _ctx.Root = null;
+            if (_capturedDisabledReason)
+            {
+                UiButton.ShowDisabledReason = _previousDisabledReason;
+                _previousDisabledReason = null;
+                _capturedDisabledReason = false;
+            }
+            if (_services != null) Object.Destroy(_services);
             if (_eventSystem != null) Object.Destroy(_eventSystem);
+            _root = null;
+            _services = null;
+            _eventSystem = null;
+            _ctx = null;
             yield return null;
+        }
+
+        [UnityTest, Category("LQA")]
+        public IEnumerator Island_dragon_badges_keep_visibility_and_components_through_refresh()
+        {
+            var scene = _root.LayerRoot(UiRoot.Layer.Scene).GetComponentInChildren<Dravio.UI.Screens.IslandScene>();
+            var badges = UxId.All(scene.transform, true).Where(u => u.Value == "island.scene.dragon_icon").ToArray();
+            Assert.AreEqual(_ctx.State.Dragons.Count, badges.Length);
+            foreach (var badge in badges)
+            {
+                Assert.AreEqual(1, badge.GetComponents<CanvasGroup>().Length, "even an inactive badge owns its group at creation");
+                Assert.IsFalse(badge.GetComponent<CanvasGroup>().interactable);
+                Assert.IsFalse(badge.GetComponent<CanvasGroup>().blocksRaycasts);
+                Assert.IsTrue(badge.GetComponentsInChildren<UnityEngine.UI.Graphic>(true).All(g => !g.raycastTarget));
+            }
+            var hungry = badges.Single(u => u.name == "Drg_DRG_A2");
+            var group = hungry.GetComponent<CanvasGroup>();
+            Assert.IsTrue(hungry.gameObject.activeSelf);
+            _root.LayerRoot(UiRoot.Layer.Hud).gameObject.SetActive(false);
+            Canvas.ForceUpdateCanvases();
+            scene.Refresh();
+            Assert.AreEqual(1f, group.alpha, "an uncovered badge is visible");
+
+            var top = _root.World.DragonTop("DRG_A2");
+            Assert.IsTrue(top.HasValue);
+            var screen = _root.World.Camera.Cam.WorldToScreenPoint(top.Value);
+            var cover = Ui.Image(_root.LayerRoot(UiRoot.Layer.Panel), "BadgeCover", Color.black, raycast: true);
+            Ui.Stretch(cover.rectTransform);
+            Canvas.ForceUpdateCanvases();
+            Assert.IsTrue(_root.CoversScene(screen), "the test panel must cover the projected badge");
+            for (int refresh = 0; refresh < 3; refresh++) scene.Refresh();
+            Assert.AreEqual(0f, group.alpha, "HUD/panel coverage hides the badge without deleting it");
+            Assert.AreSame(group, hungry.GetComponent<CanvasGroup>());
+            Assert.AreEqual(1, hungry.GetComponents<CanvasGroup>().Length);
+            cover.gameObject.SetActive(false);
+            scene.Refresh();
+            Assert.AreEqual(1f, group.alpha);
+
+            var dragon = _ctx.State.Dragon("DRG_A2");
+            dragon.Satiety = 100;
+            scene.Refresh();
+            Assert.IsFalse(hungry.gameObject.activeSelf, "no status means no badge");
+            dragon.Satiety = 18;
+            scene.Refresh();
+            Assert.IsTrue(hungry.gameObject.activeSelf);
+            Assert.AreSame(group, hungry.GetComponent<CanvasGroup>(), "status changes reuse the existing group");
+
+            _root.RebuildAll();
+            yield return null;
+            Assert.IsTrue(group == null, "rebuild destroys the old group with its badge");
+            badges = UxId.All(scene.transform, true).Where(u => u.Value == "island.scene.dragon_icon").ToArray();
+            Assert.AreEqual(_ctx.State.Dragons.Count, badges.Length);
+            Assert.IsTrue(badges.All(u => u.GetComponents<CanvasGroup>().Length == 1));
+            hungry = badges.Single(u => u.name == "Drg_DRG_A2");
+            group = hungry.GetComponent<CanvasGroup>();
+            scene.Refresh();
+            Assert.AreSame(group, hungry.GetComponent<CanvasGroup>());
+
+            _ctx.State.Dragons.Remove(dragon);
+            _ctx.State.Preserved.Add(dragon);
+            scene.Refresh();
+            yield return null;
+            Assert.IsTrue(hungry == null && group == null, "a preserved dragon leaves no island badge or group");
+            Assert.AreEqual(_ctx.State.Dragons.Count,
+                UxId.All(scene.transform, true).Count(u => u.Value == "island.scene.dragon_icon"));
+        }
+
+        [UnityTest, Category("LQA")]
+        public IEnumerator Ui_teardown_recovers_context_root_before_create_returns()
+        {
+            var root = _ctx.Root;
+            var world = root.World;
+            var services = _services;
+            var context = _ctx;
+            var previousDisabledReason = _previousDisabledReason;
+            // The ownership state left when Create throws before assignment.
+            _root = null;
+            yield return TearDown();
+            yield return null; // Root.OnDestroy also destroys its separately created world.
+            Assert.IsTrue(root == null);
+            Assert.IsTrue(world == null);
+            Assert.IsTrue(services == null);
+            Assert.IsNull(context.Root);
+            Assert.AreSame(previousDisabledReason, UiButton.ShowDisabledReason);
         }
 
         // Real Unity layout probe; select category LQA to run the complete

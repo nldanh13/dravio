@@ -7,10 +7,10 @@ Máy cần Git, Node 22+ trong PATH và Unity **6000.6.10f1** đã mở được
 Với checkout `B:\Dravio\Dravio`, chạy một lệnh PowerShell:
 
 ```powershell
-powershell -NoProfile -File B:\Dravio\Dravio\Client\tools\run-unity-validation.ps1
+powershell -NoProfile -File 'B:\Dravio\Dravio\Client\tools\run-unity-validation.ps1' -UnityPath 'B:\Dravio\6000.6.10f1\Editor\Unity.exe'
 ```
 
-Nếu Unity cài khác thư mục mặc định, thêm `-UnityPath 'D:\Unity\6000.6.10f1\Editor\Unity.exe'`. Có thể thêm `-OutputRoot 'B:\Dravio\Dravio-evidence'`; thư mục output phải nằm ngoài repository, kể cả khi đi qua junction/symlink. Nếu PowerShell chặn script theo execution policy, giữ nguyên chính sách và gửi lỗi để chọn cách chạy phù hợp với máy.
+Lệnh trên dùng đường dẫn Unity đã xác nhận trên máy Windows của dự án. Nếu cài ở vị trí khác, thay giá trị `-UnityPath` bằng đường dẫn `Unity.exe` thực tế; có thể bỏ tham số này nếu dùng thư mục mặc định của Unity Hub. Có thể thêm `-OutputRoot 'B:\Dravio\Dravio-evidence'`; thư mục output phải nằm ngoài repository, kể cả khi đi qua junction/symlink. Nếu PowerShell chặn script theo execution policy, giữ nguyên chính sách và gửi lỗi để chọn cách chạy phù hợp với máy.
 
 Runner xác nhận phiên bản bằng `Unity.exe -version`, rồi chạy lần lượt:
 
@@ -30,7 +30,23 @@ Console in `Result`, đường `manifest.json` và **Evidence ZIP** khi đóng g
 - `manifest.json` ghi phiên bản Unity thực tế, thời gian UTC, PID, exit code, số test, trạng thái từng lượt và kết quả đóng gói `archive`. HTTP manual, DPAPI, Android và native LQA vẫn là `not_run`.
 - Mỗi lượt có log Unity, stdout/stderr và NUnit XML. Chỉ PASS khi exit code 0, XML đúng assembly/case, có test thực thi và không failed/skipped/inconclusive. XML thiếu hoặc không parse được là chưa hoàn tất, không phải PASS.
 
-Exit code runner: `0` = cả ba lượt PASS và ZIP hoàn tất; `1` = có test không đạt; `2` = bị chặn/chưa hoàn tất, kể cả ZIP lỗi. Nếu đóng gói lỗi, `archive.status` là `failed`, các log/XML và kết quả từng suite vẫn còn trong thư mục output; gửi `manifest.json` cùng log liên quan, không dùng ZIP dở dang. Nếu ZIP đã hoàn tất thì gửi ZIP; không sửa XML hoặc bỏ các test lỗi để đổi kết quả. ZIP chỉ lấy các tên log/XML/manifest do runner tạo, không gom cả project. Xem lại log trước khi gửi; không thêm descriptor, vault, token hoặc credential. Unity chưa chạy trên Windows trong quá trình chuẩn bị công cụ này; kết quả sẽ được ghi nhận từ lượt chạy của bạn.
+Exit code runner: `0` = cả ba lượt PASS và ZIP hoàn tất; `1` = có test không đạt; `2` = bị chặn/chưa hoàn tất, kể cả ZIP lỗi. Nếu đóng gói lỗi, `archive.status` là `failed`, các log/XML và kết quả từng suite vẫn còn trong thư mục output; gửi `manifest.json` cùng log liên quan, không dùng ZIP dở dang. Nếu ZIP đã hoàn tất thì gửi ZIP; không sửa XML hoặc bỏ các test lỗi để đổi kết quả. ZIP chỉ lấy các tên log/XML/manifest do runner tạo, không gom cả project. Xem lại log trước khi gửi; không thêm descriptor, vault, token hoặc credential.
+
+## Bằng chứng Windows ngày 12/12/2026
+
+Lượt chạy thực tế trên checkout sạch `f4660c7176108f2fac80af868975a1c318244095`, Unity **6000.6.10f1**, Test Framework **1.4.6**, Windows PowerShell **5.1.26100.9818**, từ `2026-12-12T14:57:22.7998724Z` đến `2026-12-12T14:59:39.2309532Z` (21:57–21:59 giờ Việt Nam). Kết quả dưới đây được đối chiếu giữa manifest, NUnit XML và log Unity trong ZIP do người kiểm thử gửi; SHA-256 của ZIP: `fe4cac57b466c2f769d1e752ff72c28ada9b8982c216f78c6bbe9fd53ce5b437`.
+
+| Lượt | Kết quả quan sát | Giới hạn |
+|---|---|---|
+| Xác nhận phiên bản | PASS, exit code 0 | Đúng executable và phiên bản yêu cầu |
+| EditMode | **250/250 PASS**, không bỏ qua, exit code 0 | Assembly EditMode trong Unity Editor |
+| Startup | **6/6 PASS**, không bỏ qua, exit code 0 | PlayMode với checkpoint mock |
+| LQA | **1/1 FAIL**, exit code 2 | Lỗi trong `SetUp`, chưa chạy ma trận đo bố cục |
+| Đóng gói | ZIP được tạo thành công | Manifest tổng thể vẫn là `failed` |
+
+Lỗi đầu tiên là `MissingComponentException`: badge rồng chưa có `CanvasGroup` khi `IslandScene.LateUpdate()` đặt alpha. `UiRoot.Create()` dừng trước khi trả về, khiến `UiShellTests.TearDown()` phát sinh thêm `NullReferenceException` khi dọn root chưa được gán. Đây chưa phải kết quả tràn chữ hay kích thước vùng chạm.
+
+Bản sửa khởi tạo và lưu `CanvasGroup` cùng badge, bổ sung kiểm thử vòng đời/che HUD của badge, và dọn được root khởi tạo dở trong teardown. **Cần chạy lại trên commit chứa bản sửa để xác nhận Unity runtime và toàn bộ LQA**; kết quả CI hoặc kiểm thử .NET không thay cho lượt chạy này. HTTP manual, Windows DPAPI + HTTP, Android/device và native LQA vẫn là `not_run`. Không đưa log Unity thô vào repository vì log có thông tin môi trường máy kiểm thử.
 
 ## Lượt chơi HTTP thật riêng sau đó
 
