@@ -166,37 +166,41 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
-        public IEnumerator Terrain_surfaces_reuse_textures_without_changing_ground_collider()
+        public IEnumerator Organic_surface_has_bounded_mesh_and_unchanged_ground_collider()
         {
             var world = _root.World;
-            Assert.IsNotNull(world);
-            var grass = Dravio.UI.World.WorldKit.TerrainTexture(false);
-            var sand = Dravio.UI.World.WorldKit.TerrainTexture(true);
-            Assert.AreSame(grass, Dravio.UI.World.WorldKit.TerrainTexture(false));
-            Assert.AreNotSame(grass, sand);
-            Assert.Greater(grass.mipmapCount, 1);
-            Assert.AreNotEqual(grass.GetPixels32().Min(c => c.r), grass.GetPixels32().Max(c => c.r));
-            foreach (string name in new[] { "Ground", "Lawn", "Sand" })
-            {
-                var renderer = world.transform.Find(name).GetComponent<Renderer>();
-                if (!renderer.sharedMaterial.HasProperty("_MainTex")) continue;
-                var block = new MaterialPropertyBlock();
-                renderer.GetPropertyBlock(block);
-                Assert.AreSame(name == "Sand" ? sand : name == "Lawn" ?
-                    Dravio.UI.World.WorldKit.MeadowTexture() : grass, block.GetTexture("_MainTex"), name);
-            }
+            var surface = world.transform.Find("OrganicSurface");
+            Assert.IsNotNull(surface);
+            var mesh = surface.GetComponent<MeshFilter>().sharedMesh;
+            Assert.Less(mesh.triangles.Length / 3, 10000);
+            Assert.AreEqual(1, mesh.subMeshCount);
+            Assert.AreEqual(mesh.vertexCount, mesh.colors32.Length);
+            Assert.Greater(mesh.colors32.Distinct().Count(), 20);
+            Assert.IsTrue(mesh.vertices.Any(v => v.x < 0 && v.y == 0));
+            Assert.IsTrue(mesh.vertices.Any(v => v.x > 64 && v.y == 0));
+            Assert.IsNull(surface.GetComponent<Collider>());
+            Assert.AreEqual("Dravio/OrganicSurface", surface.GetComponent<Renderer>().sharedMaterial.shader.name);
             var ground = world.transform.Find("Ground").GetComponent<BoxCollider>();
-            Assert.IsNotNull(ground);
-            Assert.AreEqual(0f, ground.bounds.max.y, 0.001f);
-            yield return null;
-            Assert.IsNull(world.transform.Find("Sand").GetComponent<Collider>());
-            Assert.IsNull(world.transform.Find("Lawn").GetComponent<Collider>());
-            var shore = Dravio.UI.World.WorldKit.ShoreGradient();
-            Assert.Greater(shore.GetPixel(64, 64).a, 0.98f);
-            Assert.Less(shore.GetPixel(0, 64).a, 0.01f);
-            var disc = Dravio.UI.World.WorldKit.SoftDisc();
-            Assert.Greater(disc.GetPixel(32, 32).a, 0.98f);
-            Assert.Less(disc.GetPixel(0, 0).a, 0.01f);
+            Assert.AreEqual(new Vector3(64, .5f, 64), ground.size);
+            Assert.AreEqual(0f, ground.bounds.max.y, .001f);
+            Assert.IsNull(ground.GetComponent<Renderer>());
+            var foam = world.transform.Find("ShoreWaves");
+            Assert.IsNull(foam.GetComponent<Collider>());
+            Assert.AreEqual(1, foam.GetComponentsInChildren<Renderer>().Length);
+            var foamMesh = foam.GetComponent<MeshFilter>().sharedMesh;
+            var foamMat = foam.GetComponent<Renderer>().sharedMaterial;
+            Assert.AreEqual(256, foamMesh.triangles.Length / 3);
+            bool reduced = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                yield return null;
+                Assert.AreEqual(.2f, foamMat.GetFloat("_Phase"), .001f);
+                yield return null;
+                Assert.AreSame(foamMesh, foam.GetComponent<MeshFilter>().sharedMesh);
+                Assert.AreEqual(.2f, foamMat.GetFloat("_Phase"), .001f);
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = reduced; }
         }
 
         [UnityTest]
@@ -828,9 +832,11 @@ namespace Dravio.Tests
             yield return null;
             Assert.IsFalse(grid.enabled);
             world.SetGridEmphasis(true);
-            Assert.IsTrue(grid.enabled);
-            Assert.AreEqual(0.55f, grid.sharedMaterial.color.a, 0.001f);
+            Assert.IsFalse(grid.enabled, "no placement center yet");
             world.ShowGhost(3, 20, 20, 0, true, 2f, "BLD_004");
+            Assert.IsTrue(grid.enabled);
+            Assert.AreEqual(new Vector4(21.5f, 21.5f, 0, 0), grid.sharedMaterial.GetVector("_Center"));
+            Assert.AreEqual(7f, grid.sharedMaterial.GetFloat("_Radius"));
             var ghost = world.transform.Find("Ghost");
             var body = ghost.Find("Body").GetComponent<MeshRenderer>();
             var mesh = body.GetComponent<MeshFilter>().sharedMesh;
@@ -844,14 +850,18 @@ namespace Dravio.Tests
             Assert.AreSame(mesh, body.GetComponent<MeshFilter>().sharedMesh);
             Assert.AreNotEqual(good, material.color);
             Assert.AreEqual(90f, ghost.localEulerAngles.y, 0.1f);
+            Assert.AreEqual(new Vector4(22.5f, 21.5f, 0, 0), grid.sharedMaterial.GetVector("_Center"));
+            world.SetSceneVisible(false);
+            Assert.IsFalse(grid.enabled);
+            world.SetSceneVisible(true);
+            Assert.IsTrue(grid.enabled);
             Assert.AreEqual(mesh.bounds.max.y + 0.5f, world.GhostTop.Value.y, 0.001f);
             world.HideGhost();
             Assert.IsFalse(ghost.gameObject.activeSelf);
             world.SetGridEmphasis(false);
             cam.MoveTo(cam.Focus, Dravio.UI.World.IslandCamera.MidDistance, true);
             yield return null;
-            Assert.IsTrue(grid.enabled);
-            Assert.Less(grid.sharedMaterial.color.a, 0.22f);
+            Assert.IsFalse(grid.enabled, "normal exploration hides grid at every zoom");
         }
 
         [UnityTest]

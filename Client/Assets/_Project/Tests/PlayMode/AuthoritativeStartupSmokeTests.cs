@@ -172,6 +172,11 @@ namespace Dravio.Tests
                 Assert.IsNull(world.Leader);
                 Assert.IsEmpty(world.GetComponentsInChildren<Dravio.UI.World.WorldDragon>());
                 Assert.IsNull(world.transform.Find("Grid"));
+                Assert.IsNull(world.transform.Find("Nature"));
+                Assert.IsNotNull(world.transform.Find("OrganicSurface"));
+                Assert.IsNotNull(world.transform.Find("ShoreWaves"));
+                world.SetGridEmphasis(true);
+                Assert.IsNull(world.transform.Find("Grid"), "no invented unlocked-area contract");
                 Assert.AreEqual(1, world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().Length);
                 known.X = 3; known.Y = -4; known.Rotation = 180;
                 Assert.IsTrue(Dravio.Domain.Presenters.AuthoritativeIslandProjection.TryBuilding(snapshot, known, Dravio.Core.Text.Lang.En, out vm));
