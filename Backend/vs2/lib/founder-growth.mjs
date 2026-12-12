@@ -25,7 +25,7 @@ export function compileFounderGrowth(manifest,loadCatalog){
  return Object.freeze({species_id:d.id,base_baby_ms:age.baby*1000,base_juvenile_ms:age.juvenile*1000,
   baby_ms:age.baby*900,juvenile_ms:age.juvenile*900,well_fed_milli:75000,
   full_milli:100000,idle_loss_milli_per_hour:b.hunger_loss_per_hour.idle*1000,
-  tutorial_checkpoint_limit_ms:900000});
+  tutorial_checkpoint_limit_ms:(b.initial.hunger-75)*3600000/b.hunger_loss_per_hour.idle});
 }
 function loss(r,elapsed){
  return BigInt(elapsed)*BigInt(r.idle_loss_milli_per_hour);
@@ -44,7 +44,7 @@ function stageAt(r,elapsed){
 }
 // Proof is supplied only by an eventual trusted history/DB adapter, never
 // a client request. Scope: born full, continuously idle active founder;
-// exactly one TUT010 full feed inside existing local 900s window, no other
+// exactly one TUT010 full feed inside the proven well-fed interval, no other
 // biology events, research/catalyst/other modifiers. The local feed rule
 // and checkpoint constraints need adapter verification. No assertion here
 // can establish provenance. Refuse any gap outside this narrow history.
@@ -60,7 +60,7 @@ export function projectIdleFounder(r,history,prior,asOfMs){
  const expectedStage=stageAt(r,prev-born);
  if(prior.age!==expectedStage||prior.satiety_milli!==satiety(r,prev-feed)||
     prior.energy_milli!==r.full_milli||prior.health_milli!==r.full_milli||
-    prior.level!==2||prior.activity!=='idle'||prior.active!==true)
+    !int(prior.level,2,64)||prior.activity!=='idle'||prior.active!==true)
    return blocked('CHECKPOINT_MISMATCH');
  const age=stageAt(r,asOfMs-born);
  // Only one elapsed-time calculation; transitions are reported in order, even

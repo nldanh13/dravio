@@ -1,5 +1,5 @@
 -- LOCAL DISPOSABLE REVIEW ONLY. Not part of VS1 or a deployed migration.
--- Depends on VS1 001..004. No real roster, public RPC, combat or reward path.
+-- Base lifecycle also runs in the abort-only HTTP probe. Only the VS2 runner installs settlement.
 begin;
 create table game.local_battle_fixture_roster (
  uid uuid not null references game.accounts(uid),
@@ -26,7 +26,7 @@ create table game.local_battle_jobs (
  foreign key(uid,request_id) references game.request_registry(uid,request_id),
  check((state='prepared' and attempt=0 and lease_until is null)
     or (state='running' and attempt between 1 and 3 and lease_until is not null and lease_until>created_at and lease_until<=deadline_at)
-    or (state='aborted' and lease_until is null))
+    or (state in ('aborted','committed') and lease_until is null))
 );
 create unique index local_battle_one_active_uid on game.local_battle_jobs(uid) where state in ('prepared','running');
 create index local_battle_recovery on game.local_battle_jobs(state,lease_until,deadline_at) where state in ('prepared','running');
@@ -39,8 +39,22 @@ create table game.local_battle_reservations (
 );
 create index local_battle_res_owner on game.local_battle_reservations(uid,battle_id);
 
+-- The immutable result doubles as the progress outbox (one event per battle).
+create table game.local_battle_results(
+ uid uuid not null, battle_id uuid primary key,
+ stage_id text not null check (stage_id in ('PVE_001','PVE_002','PVE_003','PVE_004')),
+ finalized_at timestamptz not null,
+ reward_kind text not null check(reward_kind in ('first_win','repeat_win','none')),
+ receipt jsonb not null, xp_grants jsonb not null,
+ foreign key(uid,battle_id) references game.local_battle_jobs(uid,battle_id)
+);
+alter table game.local_battle_results enable row level security;
+create unique index local_first_win on game.local_battle_results(uid,stage_id) where reward_kind='first_win';
+create trigger local_result_immutable before update or delete on game.local_battle_results
+ for each row execute function game.deny_asset_history_edit();
+
 -- Protect shared namespace for battle rows, including terminal abort identity.
--- No committed state is enabled in this fixture. No receipt pruning procedure.
+-- Committed jobs require the private settlement record and matching receipt.
 create function game.local_battle_registry_guard() returns trigger
 language plpgsql security invoker set search_path=pg_catalog as $$
 begin
@@ -52,11 +66,11 @@ begin
  end if;
  if old.endpoint='battle.resolve' then
    if tg_op='DELETE' then raise exception 'Battle identity immutable' using errcode='23514'; end if;
-   if old.state<>'pending' or new.state<>'rejected' or
+   if old.state<>'pending' or new.state not in ('rejected','committed') or
       (new.uid,new.request_id,new.endpoint,new.payload_hash,new.config_version,new.created_at,new.sync_xid,new.sync_revision_before,new.takeover_session_id)
       is distinct from
       (old.uid,old.request_id,old.endpoint,old.payload_hash,old.config_version,old.created_at,old.sync_xid,old.sync_revision_before,old.takeover_session_id)
-      or new.receipt->>'error_code' is distinct from 'BATTLE_ABORTED'
+      or (new.state='rejected' and new.receipt->>'error_code' is distinct from 'BATTLE_ABORTED')
    then raise exception 'Battle identity or terminal receipt immutable' using errcode='23514'; end if;
  elsif tg_op='UPDATE' and new.endpoint='battle.resolve' then
    raise exception 'Cannot convert other command to battle' using errcode='23514';
@@ -72,11 +86,13 @@ create function game.local_battle_job_guard() returns trigger
 language plpgsql security invoker set search_path=pg_catalog as $$
 begin
  if tg_op='DELETE' then raise exception 'Battle job immutable' using errcode='23514'; end if;
- if old.state='aborted' or
+ if old.state in ('aborted','committed') or
     (new.battle_id,new.uid,new.request_id,new.engine_version,new.config_checksum,new.snapshot,new.snapshot_hash,new.seed_private,new.created_at,new.deadline_at,new.dragon_ids)
     is distinct from
     (old.battle_id,old.uid,old.request_id,old.engine_version,old.config_checksum,old.snapshot,old.snapshot_hash,old.seed_private,old.created_at,old.deadline_at,old.dragon_ids)
     or not ((new.state='running' and new.attempt=old.attempt+1 and (old.state='prepared' or old.lease_until<=clock_timestamp()))
+         or (new.state='committed' and old.state='running' and new.attempt=old.attempt
+             and clock_timestamp()<old.lease_until and clock_timestamp()<old.deadline_at)
          or (new.state='aborted' and new.attempt=old.attempt))
  then raise exception 'Invalid battle transition' using errcode='23514'; end if;
  return new;
@@ -104,6 +120,14 @@ begin
    if r.state<>'pending' or r.sync_xid is not null or reserved is distinct from
      (select array_agg(x order by x) from unnest(j.dragon_ids) as t(x))
    then raise exception 'Incomplete battle reservation' using errcode='23514'; end if;
+ elsif j.state='committed' then
+   if r.state<>'committed' or r.receipt->>'status' is distinct from 'committed'
+      or r.receipt->>'request_id' is distinct from j.request_id::text
+      or r.receipt->'result'->>'battle_id' is distinct from j.battle_id::text
+      or cardinality(reserved)<>0 or not exists(
+       select 1 from game.local_battle_results b where b.uid=j.uid and b.battle_id=j.battle_id
+         and b.receipt=r.receipt and b.finalized_at=r.terminal_at)
+   then raise exception 'Incomplete battle settlement' using errcode='23514'; end if;
  else
    if r.state<>'rejected' or r.receipt->>'status' is distinct from 'rejected'
      or r.receipt->>'request_id' is distinct from j.request_id::text
@@ -212,7 +236,7 @@ begin
  if not found then raise exception 'Missing battle owner' using errcode='P0001'; end if;
  select * into j from game.local_battle_jobs where uid=p_uid and battle_id=p_battle for update;
  if not found then raise exception 'Missing battle fixture job' using errcode='P0001'; end if;
- if j.state='aborted' then
+ if j.state in ('aborted','committed') then
    select receipt into body from game.request_registry where uid=p_uid and request_id=j.request_id;
    return jsonb_build_object('status','receipt','receipt',body);
  end if;
@@ -251,7 +275,7 @@ begin
  if not found then return 'stale_worker'; end if;
  select * into j from game.local_battle_jobs where uid=p_uid and battle_id=p_battle for update;
  if not found then return 'stale_worker'; end if;
- if j.state='aborted' then return 'terminal'; end if;
+ if j.state in ('aborted','committed') then return 'terminal'; end if;
  select config_version into cfg from game.request_registry where uid=j.uid and request_id=j.request_id;
  at_time:=clock_timestamp();
  if j.state<>'running' or p_attempt is distinct from j.attempt or p_snapshot_hash is distinct from j.snapshot_hash or
