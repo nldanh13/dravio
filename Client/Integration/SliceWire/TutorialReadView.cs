@@ -27,6 +27,7 @@ public sealed class TutorialReadView
     public long ConfigVersion {get;}
     public long Revision {get;}
     public DateTimeOffset AsOf {get;}
+    public long ServerTimeMilliseconds {get;}
     // This is the checkpoint's server readiness, not permission to mutate.
     // The session/pending barrier must independently authorize every action.
     public bool ServerReady {get;}
@@ -63,6 +64,7 @@ public sealed class TutorialReadView
     TutorialReadView(ReadCheckpoint c)
     {
         Uid=c.Uid;Epoch=c.Epoch;ConfigVersion=c.Config;Revision=c.Revision;ServerReady=c.Ready;
+        ServerTimeMilliseconds=c.ServerTimeMilliseconds;
         var s=c.Snapshot;
         AsOf=SliceCodec.Time(s.GetProperty("as_of"));
         HqLevel=I(s,"hq_level");OwnedCount=I(s,"owned_count");PreservedCount=I(s,"preserved_count");

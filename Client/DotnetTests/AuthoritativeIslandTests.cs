@@ -36,6 +36,163 @@ namespace Dravio.Tests
             return state;
         }
 
+        static LocalTransportFrame ClockFrame(SliceSnapshot s, long sample, long serverTime)
+            => new LocalTransportFrame { HasSnapshot = true, Snapshot = s, CanStart = true,
+                HasServerTime = true, ServerTimeSample = sample, ServerTimeMilliseconds = serverTime };
+
+        [TestCase(0, "0%", "0%")]
+        [TestCase(75750, "75,8%", "75.8%")]
+        [TestCase(100000, "100%", "100%")]
+        public void Verified_millistats_use_display_units_and_locale(int milli, string vi, string en)
+        {
+            Assert.AreEqual(vi, AuthoritativeIslandPresentation.Stat(milli, Lang.Vi));
+            Assert.AreEqual(en, AuthoritativeIslandPresentation.Stat(milli, Lang.En));
+        }
+
+        [TestCase(-1)]
+        [TestCase(100001)]
+        [TestCase(int.MaxValue)]
+        public void Invalid_millistats_are_not_clamped_to_a_valid_health_reading(int milli)
+        {
+            foreach (var lang in new[] { Lang.Vi, Lang.En })
+                Assert.AreEqual(Loc.Get("ui.auth_island.value_unavailable", lang), AuthoritativeIslandPresentation.Stat(milli, lang));
+        }
+
+        [Test]
+        public void Names_and_labels_do_not_require_a_scene_model_or_invent_unknown_catalog_values()
+        {
+            var s = Snapshot(11);
+            var b = s.Buildings[1]; b.DefinitionId = "BLD_010";
+            Assert.IsFalse(AuthoritativeIslandProjection.TryBuilding(s, b, Lang.En, out _));
+            Assert.AreNotEqual("BLD_010", AuthoritativeIslandPresentation.BuildingName(s, b, Lang.En));
+            Assert.AreNotEqual("DRG_001", AuthoritativeIslandPresentation.SpeciesName(s, "DRG_001", Lang.Vi));
+            Assert.AreEqual("unmapped", AuthoritativeIslandPresentation.SpeciesName(s, "unmapped", Lang.En));
+            s.ConfigVersion = 2;
+            Assert.AreEqual("BLD_010", AuthoritativeIslandPresentation.BuildingName(s, b, Lang.Vi));
+            Assert.AreEqual("DRG_001", AuthoritativeIslandPresentation.SpeciesName(s, "DRG_001", Lang.En));
+            foreach (var lang in new[] { Lang.Vi, Lang.En })
+            {
+                foreach (var value in new[] { "baby", "juvenile", "adult" })
+                    Assert.AreNotEqual("age." + value, AuthoritativeIslandPresentation.Age(value, lang));
+                foreach (var value in new[] { "idle", "assigned", "breeding", "evolving", "battle_reserved", "away_mission" })
+                    Assert.IsFalse(AuthoritativeIslandPresentation.Activity(value, lang).StartsWith("ui."));
+                Assert.AreEqual(Loc.Get("ui.auth_island.value_unavailable", lang), AuthoritativeIslandPresentation.Activity("new-state", lang));
+                Assert.AreEqual(Loc.Get("ui.auth_island.value_unavailable", lang), AuthoritativeIslandPresentation.Age("unknown", lang));
+            }
+        }
+
+        [Test]
+        public void Countdown_uses_read_server_time_and_does_not_restart_on_repeated_frame_or_empty_delta()
+        {
+            var s = Snapshot(11);
+            long server = s.AsOfMilliseconds + 90000;
+            s.Jobs[0].State = "started"; s.Jobs[0].HasEndAt = true; s.Jobs[0].EndAtMilliseconds = server + 1001;
+            var state = new GameState(); var frame = ClockFrame(s, 1, server);
+            Assert.IsTrue(state.Apply(frame));
+            double monotonic = 10;
+            var clock = new ReadPresentationClock(() => monotonic);
+            Assert.IsTrue(clock.TryNow(state, out var now));
+            Assert.AreEqual(server, now, "Snapshot watermark is deliberately 90 seconds older than the envelope clock");
+            Assert.AreEqual(IslandJobTiming.Running, AuthoritativeIslandPresentation.Timing(s.Jobs[0], now, out var remaining));
+            Assert.AreEqual(2, remaining, "A positive fractional second must not look finished");
+            monotonic += 0.5;
+            Assert.IsTrue(state.Apply(frame));
+            Assert.IsTrue(clock.TryNow(state, out now));
+            Assert.AreEqual(server + 500, now, "Re-export of the same verified sample must keep its first monotonic anchor");
+            // Empty delta changes the read envelope time, not snapshot.as_of/revision.
+            Assert.IsTrue(state.Apply(ClockFrame(s, 2, server + 1100)));
+            Assert.IsTrue(clock.TryNow(state, out now));
+            Assert.AreEqual(IslandJobTiming.AwaitServer, AuthoritativeIslandPresentation.Timing(s.Jobs[0], now, out remaining));
+            Assert.AreEqual("started", state.Snapshot.Jobs[0].State);
+            Assert.AreEqual(s.Revision, state.Snapshot.Revision);
+            CollectionAssert.AreEqual(s.Wallet.Select(w => w.Amount), state.Snapshot.Wallet.Select(w => w.Amount));
+        }
+
+        [Test]
+        public void New_read_with_identical_server_timestamp_does_not_restart_countdown()
+        {
+            var s = Snapshot(11); var state = new GameState();
+            long server = s.AsOfMilliseconds + 1000;
+            double monotonic = 10;
+            var clock = new ReadPresentationClock(() => monotonic);
+            Assert.IsTrue(state.Apply(ClockFrame(s, 1, server)));
+            Assert.IsTrue(clock.TryNow(state, out _));
+            monotonic = 12;
+            Assert.IsTrue(state.Apply(ClockFrame(s, 2, server)));
+            Assert.IsTrue(clock.TryNow(state, out var now));
+            Assert.AreEqual(server + 2000, now);
+            monotonic = 13;
+            Assert.IsTrue(clock.TryNow(state, out now));
+            Assert.AreEqual(server + 3000, now);
+            Assert.IsTrue(state.Apply(ClockFrame(s, 1, server)));
+            Assert.IsFalse(clock.TryNow(state, out _), "The newer read identity still fences older exports");
+        }
+
+        [Test]
+        public void Missing_clock_pending_and_bad_samples_never_use_device_time_or_snapshot_watermark()
+        {
+            var s = Snapshot(11); var state = State(s);
+            double monotonic = 100;
+            var clock = new ReadPresentationClock(() => monotonic);
+            Assert.IsFalse(clock.TryNow(state, out _));
+            Assert.IsTrue(state.Apply(ClockFrame(s, 1, s.AsOfMilliseconds + 1000)));
+            Assert.IsTrue(clock.TryNow(state, out _));
+            state.BlockWrites("waiting for read"); monotonic += 10;
+            Assert.IsFalse(clock.TryNow(state, out _));
+            var pending = ClockFrame(s, 2, s.AsOfMilliseconds + 11000);
+            pending.CanStart = false; pending.Pending = true;
+            Assert.IsTrue(state.Apply(pending));
+            Assert.IsFalse(clock.TryNow(state, out _));
+            var beforeSnapshot = ClockFrame(s, 3, s.AsOfMilliseconds - 1);
+            Assert.IsFalse(state.Apply(beforeSnapshot));
+            Assert.IsFalse(state.CanWrite);
+            Assert.IsFalse(clock.TryNow(state, out _));
+            Assert.IsFalse(state.Apply(ClockFrame(s, 0, s.AsOfMilliseconds + 12000)));
+            Assert.IsFalse(state.Apply(ClockFrame(s, 4, long.MaxValue)));
+        }
+
+        [Test]
+        public void Clock_binding_changes_reanchor_but_regressing_samples_or_monotonic_time_fail_closed()
+        {
+            var s = Snapshot(11); var state = new GameState();
+            double monotonic = 30; long server = s.AsOfMilliseconds + 1000;
+            var clock = new ReadPresentationClock(() => monotonic);
+            Assert.IsTrue(state.Apply(ClockFrame(s, 5, server)));
+            Assert.IsTrue(clock.TryNow(state, out _));
+            monotonic = 29;
+            Assert.IsFalse(clock.TryNow(state, out _));
+            monotonic = 31;
+            Assert.IsTrue(state.Apply(ClockFrame(s, 4, server + 1000)));
+            Assert.IsFalse(clock.TryNow(state, out _));
+            Assert.IsTrue(state.Apply(ClockFrame(s, 6, server - 1)));
+            Assert.IsFalse(clock.TryNow(state, out _));
+            Assert.IsTrue(state.Apply(ClockFrame(s, 5, server + 1)));
+            Assert.IsFalse(clock.TryNow(state, out _), "Changing the value of an already seen sample is invalid");
+            s.Epoch++;
+            Assert.IsTrue(state.Apply(ClockFrame(s, 1, server + 1000)));
+            Assert.IsTrue(clock.TryNow(state, out var now));
+            Assert.AreEqual(server + 1000, now);
+        }
+
+        [Test]
+        public void Job_states_deadlines_and_unpublished_targets_are_reported_without_completion_inference()
+        {
+            var s = Snapshot(11); var job = s.Jobs[0];
+            job.State = "started"; job.HasEndAt = true; job.EndAtMilliseconds = s.AsOfMilliseconds + 1000;
+            Assert.AreEqual(IslandJobTiming.NeedClock, AuthoritativeIslandPresentation.Timing(job, null, out _));
+            job.HasEndAt = false;
+            Assert.AreEqual(IslandJobTiming.NoDeadline, AuthoritativeIslandPresentation.Timing(job, s.AsOfMilliseconds, out _));
+            job.State = "queued";
+            Assert.AreEqual(IslandJobTiming.Queued, AuthoritativeIslandPresentation.Timing(job, long.MaxValue, out _));
+            job.State = "ready";
+            Assert.AreEqual(IslandJobTiming.Ready, AuthoritativeIslandPresentation.Timing(job, null, out _));
+            job.Kind = "build"; job.TargetId = "new-building-not-yet-in-snapshot";
+            Assert.AreEqual(job.TargetId, AuthoritativeIslandPresentation.JobTarget(s, job, Lang.Vi));
+            job.TargetId = s.Buildings[0].Id;
+            Assert.AreEqual(AuthoritativeIslandPresentation.BuildingName(s, s.Buildings[0], Lang.En),
+                AuthoritativeIslandPresentation.JobTarget(s, job, Lang.En));
+        }
+
         [Test]
         public void Signed_anchors_preserve_server_ids_and_rotation_and_do_not_invent_unknown_models()
         {

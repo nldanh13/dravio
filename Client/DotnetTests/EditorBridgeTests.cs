@@ -7,6 +7,7 @@ using System.Text.Json;
 using NUnit.Framework;
 using Bridge = editorbridge::Dravio.LocalEditorBridge;
 using Wire = editorbridge::Dravio.Integration.SliceWire;
+using BridgeCore = editorbridge::Dravio.Core.Network;
 
 namespace Dravio.Tests
 {
@@ -126,6 +127,47 @@ namespace Dravio.Tests
                 if (count == 6 || count == 9) Assert.AreEqual("server-dragon", body.GetProperty("dragon_id").GetString());
                 if (count == 8) Assert.AreEqual("server-farm", body.GetProperty("building_id").GetString());
             }
+        }
+
+        [Test]
+        public void Read_clock_samples_only_new_accepted_reads_and_never_snapshot_time()
+        {
+            var codec = Codec();
+            const string at = "2026-12-11T00:00:00.000Z", server = "2026-12-11T00:00:01.000Z";
+            var empty = Array.Empty<object>();
+            var snapshot = new { revision = 0, as_of = at, tutorial_completed = Array.Empty<string>(), hq_level = 1,
+                wallet = new[] { "gold", "food", "wood", "stone", "crystal", "diamond" }
+                    .Select(resource_id => new { resource_id, amount = 100, reserved = 0 }).ToArray(),
+                buildings = empty, active_dragons = empty, owned_count = 0, preserved_count = 0,
+                eggs = empty, jobs = empty, quests = empty,
+                tutorial_state = new { leader = (object)null, intro_started_at = (string)null,
+                    starter_egg_id = (string)null, starter_hatch_job_id = (string)null,
+                    starter_dragon_id = (string)null, starter_farm_id = (string)null } };
+            var raw = JsonSerializer.SerializeToUtf8Bytes(new { status = "ready", server_time = server,
+                session_epoch = 1, config_version = 1, revision = 0, snapshot });
+            var checkpoint = Wire.ReadCheckpoint.Accept(codec, "verified-clock-test", "session.bootstrap", raw, 1, 1);
+            var clock = new Bridge.EditorReadClock();
+            var frame = new BridgeCore.LocalTransportFrame();
+            clock.Attach(frame, checkpoint, true);
+            Assert.IsTrue(frame.HasServerTime);
+            Assert.AreEqual(DateTimeOffset.Parse(server).ToUnixTimeMilliseconds(), frame.ServerTimeMilliseconds);
+            long first = frame.ServerTimeSample;
+            Assert.Greater(first, 0);
+            clock.Attach(frame, checkpoint, true);
+            Assert.AreEqual(first, frame.ServerTimeSample, "exporting the same frame must not reanchor the clock");
+            var delta = JsonSerializer.SerializeToUtf8Bytes(new { status = "delta", server_time = "2026-12-11T00:00:02.000Z",
+                session_epoch = 1, config_version = 1, revision = 0, from_revision = 0, changes = empty });
+            var next = Wire.ReadCheckpoint.Accept(codec, "verified-clock-test", "session.delta", delta, 1, 1, checkpoint);
+            clock.Attach(frame, next, true);
+            Assert.Greater(frame.ServerTimeSample, first);
+            Assert.AreEqual(checkpoint.ServerTimeMilliseconds + 1000, frame.ServerTimeMilliseconds);
+            Assert.AreEqual(at, next.Snapshot.GetProperty("as_of").GetString());
+            long second = frame.ServerTimeSample;
+            clock.Attach(frame, next, false);
+            Assert.IsFalse(frame.HasServerTime);
+            Assert.AreEqual(0, frame.ServerTimeSample);
+            clock.Attach(frame, next, true);
+            Assert.AreEqual(second, frame.ServerTimeSample, "repeated checkpoint is still the same sample");
         }
 
         [Test]

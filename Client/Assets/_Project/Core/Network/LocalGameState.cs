@@ -120,6 +120,10 @@ namespace Dravio.Core.Network
         public RewardReceipt Rewards;
         public LocalActionReceipt ActionReceipt;
         public bool HasSnapshot, CanStart, Pending, StorageBlocked, TakeoverRequired, CanRecoverTakeover;
+        // Optional presentation clock from an accepted read envelope, not snapshot.as_of.
+        // Sample changes only after another verified read in this bridge instance.
+        public bool HasServerTime;
+        public long ServerTimeMilliseconds, ServerTimeSample;
         // Human-readable redacted diagnostic; never parsed to determine authority.
         public string Status;
     }
@@ -143,6 +147,9 @@ namespace Dravio.Core.Network
         public bool StorageBlocked { get; private set; }
         public bool TakeoverRequired { get; private set; }
         public bool CanRecoverTakeover { get; private set; }
+        public bool HasServerTime { get; private set; }
+        public long ServerTimeMilliseconds { get; private set; }
+        public long ServerTimeSample { get; private set; }
         public string Status { get; private set; } = "Not connected";
         public bool HasSnapshot => _snapshot != null;
         public int StepCount => _snapshot?.CompletedSteps.Length ?? 0;
@@ -157,6 +164,7 @@ namespace Dravio.Core.Network
         public void BlockWrites(string status)
         {
             CanWrite = false;
+            HasServerTime = false;
             _lastAction = null;
             Status = status;
         }
@@ -202,7 +210,7 @@ namespace Dravio.Core.Network
             if (frame == null) return false;
             if (!frame.HasSnapshot)
             {
-                if (frame.CanStart) return false;
+                if (frame.CanStart || frame.HasServerTime) return false;
                 Pending = frame.Pending;
                 StorageBlocked = frame.StorageBlocked;
                 TakeoverRequired = frame.TakeoverRequired;
@@ -216,6 +224,10 @@ namespace Dravio.Core.Network
                  candidate.Revision < _snapshot.Revision || candidate.AsOfMilliseconds < _snapshot.AsOfMilliseconds ||
                  candidate.CompletedSteps.Length < _snapshot.CompletedSteps.Length ||
                  (candidate.Revision == _snapshot.Revision && candidate.CompletedSteps.Length != _snapshot.CompletedSteps.Length))) ||
+                (frame.HasServerTime && (!candidate.ServerReady || frame.ServerTimeSample < 1 ||
+                    frame.ServerTimeSample > SessionBarrier.MaxWireInteger || frame.ServerTimeMilliseconds <= 0 ||
+                    frame.ServerTimeMilliseconds > DateTimeOffset.MaxValue.ToUnixTimeMilliseconds() ||
+                    frame.ServerTimeMilliseconds < candidate.AsOfMilliseconds)) ||
                 (frame.CanStart && (!candidate.ServerReady || frame.Pending || frame.StorageBlocked ||
                     frame.TakeoverRequired || frame.CanRecoverTakeover))) return false;
             // Copy before publishing; no partial mutation of the old object.
@@ -227,6 +239,9 @@ namespace Dravio.Core.Network
             CanRecoverTakeover = frame.CanRecoverTakeover;
             Status = frame.Status;
             CanWrite = frame.CanStart;
+            HasServerTime = CanWrite && frame.HasServerTime;
+            ServerTimeMilliseconds = frame.ServerTimeMilliseconds;
+            ServerTimeSample = frame.ServerTimeSample;
             var action = frame.ActionReceipt;
             if (CanWrite && action != null && Guid.TryParseExact(action.RequestId, "D", out var actionId) &&
                 actionId != Guid.Empty && actionId.ToString("D") == action.RequestId &&

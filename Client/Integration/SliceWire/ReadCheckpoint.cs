@@ -23,8 +23,11 @@ public sealed class ReadCheckpoint
     public long Revision=>Snapshot.GetProperty("revision").GetInt64();
     public JsonElement Snapshot {get;}
     public bool Ready {get;}
-    ReadCheckpoint(string uid,long epoch,long config,JsonElement snapshot,bool ready)
-    {Uid=uid;Epoch=epoch;Config=config;Snapshot=snapshot.Clone();Ready=ready;}
+    // Envelope clock, independently validated against the snapshot watermark.
+    // Empty deltas can advance this time without changing snapshot.as_of.
+    public long ServerTimeMilliseconds {get;}
+    ReadCheckpoint(string uid,long epoch,long config,JsonElement snapshot,bool ready,long serverTimeMilliseconds)
+    {Uid=uid;Epoch=epoch;Config=config;Snapshot=snapshot.Clone();Ready=ready;ServerTimeMilliseconds=serverTimeMilliseconds;}
     static FormatException Invalid()=>new("Invalid read checkpoint");
     static string Key(JsonElement e,string id)=>id=="quest_id"?
         JsonSerializer.Serialize(new[]{e.GetProperty(id).GetString(),e.GetProperty("period_id").GetString()}):
@@ -86,7 +89,7 @@ public sealed class ReadCheckpoint
                 (prior!=null&&SliceCodec.Time(snap.GetProperty("as_of"))<SliceCodec.Time(prior.Snapshot.GetProperty("as_of"))))throw Invalid();
             SnapshotSemantics(snap);
             if(prior!=null)TutorialProgress(prior.Snapshot,snap);
-            return new ReadCheckpoint(uid,epoch,config,snap,status=="ready");
+            return new ReadCheckpoint(uid,epoch,config,snap,status=="ready",server.ToUnixTimeMilliseconds());
         }
         if(prior==null||prior.Config!=config||r.GetProperty("from_revision").GetInt64()!=prior.Revision)throw Invalid();
         var changes=r.GetProperty("changes");
@@ -120,6 +123,6 @@ public sealed class ReadCheckpoint
             })).GetProperty("snapshot");
             SnapshotSemantics(state);
         }
-        return new ReadCheckpoint(uid,epoch,config,state,true);
+        return new ReadCheckpoint(uid,epoch,config,state,true,server.ToUnixTimeMilliseconds());
     }
 }
