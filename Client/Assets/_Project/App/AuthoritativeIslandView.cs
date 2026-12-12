@@ -201,6 +201,7 @@ namespace Dravio.App
                 // Wrap exact server wallet values, never add receipt deltas or infer production.
                 Label(string.Join("   ·   ", s.Wallet.Select(w => Loc.Get("res." + w.Id) + " " + N(w.Amount, NumberStyle.Hud))));
                 if (!_ctx.GameState.CanWrite || _ctx.Bus.LocalBusy) Label(T("read_only"));
+                LocalConnectionNotice.Draw(_ctx, _label);
                 drawIdentity?.Invoke();
                 GUILayout.EndScrollView();
                 GUILayout.EndArea();

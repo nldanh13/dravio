@@ -22,6 +22,8 @@ Reports literal Loc.Get/Format missing sites and dynamic sites requiring review,
 
 ## Unity Test Runner
 
+Windows: use [run-unity-validation.ps1 and the log protocol](UNITY-WINDOWS-VALIDATION.md) to run EditMode, startup smoke and LQA sequentially and collect their separate XML/logs outside the repository. The manifest keeps automated mock/demo results separate from manual HTTP and device evidence.
+
 PlayMode: AuthoritativeStartupSmokeTests exercises boot -> session.bootstrap -> all 11 tutorial calls -> PvE navigation, blocked offline bootstrap and safe area geometry. Contract-shaped mock at validated checkpoint boundary, not actual HTTP, backend or strict raw wire verification. Founder stays baby; no fake growth/rewards. Legacy full-screen UI still demo-only. P1_text_overflow_matrix_vi_en_100_to_200 in UiShellTests (category LQA) measures actual Unity Text preferred size and button touch area across named demo routes in VI/EN at 100/125/150/175/200%; prints every issue and fails on findings. Dev overflow probe also runs all eight combinations (the PlayMode matrix additionally covers 175%) for current view. Run at representative landscape resolutions/aspect ratios including cutouts. Matrix covers representative route states, not every modal, tutorial substep, dynamic string, font/device or battle result. Real render and native LQA required; static audit cannot certify absence of overflow. 
 ```sh
 Unity -batchmode -projectPath /absolute/path/dravio/Client -runTests -testPlatform PlayMode -testFilter Dravio.Tests.AuthoritativeStartupSmokeTests -testResults /absolute/path/startup-results.xml -logFile /absolute/path/startup.log

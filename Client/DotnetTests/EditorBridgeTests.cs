@@ -2,8 +2,13 @@ extern alias editorbridge;
 using System;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using Bridge = editorbridge::Dravio.LocalEditorBridge;
 using Wire = editorbridge::Dravio.Integration.SliceWire;
@@ -127,6 +132,122 @@ namespace Dravio.Tests
                 if (count == 6 || count == 9) Assert.AreEqual("server-dragon", body.GetProperty("dragon_id").GetString());
                 if (count == 8) Assert.AreEqual("server-farm", body.GetProperty("building_id").GetString());
             }
+        }
+
+        [Test]
+        public void Local_http_failure_reasons_require_known_status_code_pairs_and_redact_everything_else()
+        {
+            foreach (var test in new[] {
+                (403, "FIXTURE_DENIED", BridgeCore.LocalConnectionReason.FixtureDenied),
+                (409, "SESSION_REPLACED", BridgeCore.LocalConnectionReason.SessionReplaced),
+                (409, "VERSION_MISMATCH", BridgeCore.LocalConnectionReason.VersionMismatch),
+                (409, "REQUEST_CONFLICT", BridgeCore.LocalConnectionReason.RequestConflict),
+                (503, "FIXTURE_BLOCKED", BridgeCore.LocalConnectionReason.FixtureBlocked),
+                (503, "FIXTURE_BUSY", BridgeCore.LocalConnectionReason.FixtureBlocked),
+                (503, "FIXTURE_TIMEOUT", BridgeCore.LocalConnectionReason.Timeout),
+                (500, "FIXTURE_DB_ERROR", BridgeCore.LocalConnectionReason.BackendFailure)
+            })
+            {
+                var error = Bridge.LocalFailure.Http((HttpStatusCode)test.Item1, Bytes("{\"error\":\"" + test.Item2 + "\"}"));
+                Assert.AreEqual(test.Item3, Bridge.LocalFailure.Classify(error));
+                Assert.AreEqual("Local fixture HTTP status", error.Message);
+            }
+            const string secret = "private-token-password-SQL";
+            foreach (var raw in new[] { "<html>" + secret, "{\"error\":\"" + secret + "\"}",
+                "{\"error\":\"FIXTURE_DENIED\",\"detail\":\"" + secret + "\"}",
+                "{\"error\":\"FIXTURE_DENIED\",\"error\":\"FIXTURE_DENIED\"}", new string('x', 4097) })
+            {
+                var error = Bridge.LocalFailure.Http(HttpStatusCode.Forbidden, Bytes(raw));
+                Assert.AreEqual(BridgeCore.LocalConnectionReason.HttpFailure, Bridge.LocalFailure.Classify(error));
+                Assert.IsFalse(error.ToString().Contains(secret));
+            }
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.HttpFailure, Bridge.LocalFailure.Classify(
+                Bridge.LocalFailure.Http(HttpStatusCode.InternalServerError, Bytes("{\"error\":\"SESSION_REPLACED\"}"))));
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.AuthenticationFailed, Bridge.LocalFailure.Classify(
+                Bridge.LocalFailure.Http(HttpStatusCode.BadRequest, Bytes("{\"error\":\"private-auth-details\"}"), authentication: true)));
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.AuthenticationFailed,
+                Bridge.LocalFailure.Classify(Bridge.LocalFailure.Http(HttpStatusCode.Unauthorized)));
+        }
+
+        [Test]
+        public void Network_refusal_timeout_cancellation_and_bad_response_have_separate_reasons()
+        {
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.BackendUnavailable, Bridge.LocalFailure.Classify(
+                new HttpRequestException("private URL", new SocketException((int)SocketError.ConnectionRefused))));
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.NetworkFailure, Bridge.LocalFailure.Classify(new HttpRequestException("private URL")));
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.Timeout, Bridge.LocalFailure.Classify(new TaskCanceledException("private URL")));
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.Cancelled, Bridge.LocalFailure.Classify(new TaskCanceledException("private URL"), cancelled: true));
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.InvalidResponse, Bridge.LocalFailure.Classify(new FormatException("private JSON")));
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.StorageUnavailable, Bridge.LocalFailure.Classify(new PlatformNotSupportedException("private path")));
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.UnknownFailure, Bridge.LocalFailure.Classify(new Exception("private detail")));
+        }
+
+        [Test]
+        public async Task Editor_http_reads_only_bounded_fixture_errors_over_real_loopback_socket()
+        {
+            var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            var serve = Task.Run(async () =>
+            {
+                using var client = await listener.AcceptTcpClientAsync(deadline.Token);
+                using var stream = client.GetStream();
+                var request = new byte[4096];
+                await stream.ReadAsync(request.AsMemory(), deadline.Token);
+                var response = Bytes("HTTP/1.1 403 Forbidden\r\nContent-Type: application/json\r\nContent-Length: 26\r\nConnection: close\r\n\r\n{\"error\":\"FIXTURE_DENIED\"}");
+                await stream.WriteAsync(response.AsMemory(), deadline.Token);
+            });
+            try
+            {
+                using var http = new Wire.LocalSliceHttp(new Uri("http://127.0.0.1:" + port + "/"), Codec());
+                var error = Assert.ThrowsAsync<Wire.LocalStatusException>(async () => await http.Send("session.bootstrap",
+                    Bytes("{\"protocol_version\":1,\"app_version\":\"fixture-test\"}"), "a.b.c", deadline.Token));
+                Assert.AreEqual(BridgeCore.LocalConnectionReason.FixtureDenied, Bridge.LocalFailure.Classify(error));
+                Assert.AreEqual("Local fixture HTTP status", error.Message);
+                await serve;
+            }
+            finally { listener.Stop(); }
+        }
+
+        [Test]
+        public async Task Bridge_exports_typed_auth_failure_without_raw_status_text_or_writable_state()
+        {
+            const string secret = "private-auth-error-and-credential";
+            var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            string directory = Path.Combine(Path.GetTempPath(), "dravio-bridge-test-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            string path = Path.Combine(directory, "editor-connection.json");
+            File.WriteAllText(path, Descriptor.Replace("54321/auth/v1", port + "/auth/v1"));
+            var serve = Task.Run(async () =>
+            {
+                using var client = await listener.AcceptTcpClientAsync(deadline.Token);
+                using var stream = client.GetStream();
+                var request = new byte[4096];
+                await stream.ReadAsync(request.AsMemory(), deadline.Token);
+                byte[] body = Bytes("{\"error_description\":\"" + secret + "\"}");
+                byte[] headers = Bytes("HTTP/1.1 400 Bad Request\r\nContent-Type: application/json\r\nContent-Length: " + body.Length + "\r\nConnection: close\r\n\r\n");
+                await stream.WriteAsync(headers.AsMemory(), deadline.Token);
+                await stream.WriteAsync(body.AsMemory(), deadline.Token);
+            });
+            try
+            {
+                using var bridge = new Bridge.EditorBridgeController(path, Repo());
+                string audit = await bridge.Connect();
+                string raw = bridge.ExportFrame();
+                using var frame = JsonDocument.Parse(raw);
+                Assert.AreEqual((int)BridgeCore.LocalConnectionReason.AuthenticationFailed, frame.RootElement.GetProperty("ConnectionReason").GetInt32());
+                Assert.IsFalse(frame.RootElement.GetProperty("CanStart").GetBoolean());
+                Assert.IsFalse(frame.RootElement.GetProperty("HasSnapshot").GetBoolean());
+                Assert.IsFalse(frame.RootElement.GetProperty("Pending").GetBoolean());
+                Assert.IsFalse((raw + audit).Contains(secret));
+                Assert.IsFalse((raw + audit).Contains(path));
+                await serve;
+            }
+            finally { listener.Stop(); Directory.Delete(directory, true); }
         }
 
         [Test]

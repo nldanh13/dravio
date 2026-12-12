@@ -1163,6 +1163,31 @@ namespace Dravio.Core.Text
             add("ui.dev.overflow", "Kiểm tràn chữ", "Check overflow");
             add("ui.dev.overflow_ok", "Không có chữ tràn (vi + en)", "No text overflow (vi + en)");
             add("ui.dev.overflow_found", "{n} nhãn tràn, xem Console", "{n} labels overflow, see Console");
+
+            // Client-only draft: typed local connection feedback; never raw server errors.
+            add("ui.local_connection.title", "Kết nối bản chơi thử", "Playtest connection");
+            add("ui.local_connection.not_connected", "Chưa có trạng thái máy chủ. Kết nối backend local để bắt đầu.", "No server state yet. Connect to the local backend to begin.");
+            add("ui.local_connection.working", "Đang xử lý yêu cầu. Chờ kết quả trước khi thao tác tiếp.", "Processing the request. Wait for its result before another action.");
+            add("ui.local_connection.pending", "Có thao tác chưa xác định kết quả. Đồng bộ rồi thử lại đúng thao tác đang chờ.", "An action has an unknown result. Synchronize, then retry that same pending action.");
+            add("ui.local_connection.pending_retained", "Yêu cầu đang chờ được giữ để đối soát với máy chủ.", "The pending request is retained for reconciliation with the server.");
+            add("ui.local_connection.synchronizing", "Máy chủ đang đồng bộ trạng thái. Làm mới dữ liệu trước khi thao tác tiếp.", "The server is synchronizing state. Refresh before taking another action.");
+            add("ui.local_connection.read_required", "Cần đọc lại trạng thái máy chủ trước khi thao tác tiếp.", "A fresh server read is required before another action.");
+            add("ui.local_connection.BackendUnavailable", "Chưa kết nối được backend local. Kiểm tra terminal backend còn chạy rồi kết nối lại.", "The local backend cannot be reached. Check that its terminal is still running, then reconnect.");
+            add("ui.local_connection.NetworkFailure", "Kết nối bị gián đoạn. Kết nối lại để kiểm tra trạng thái máy chủ.", "The connection was interrupted. Reconnect to check server state.");
+            add("ui.local_connection.Timeout", "Máy chủ chưa trả lời trong thời gian chờ. Kết nối lại để xác định kết quả.", "The server did not respond before the timeout. Reconnect to determine the result.");
+            add("ui.local_connection.AuthenticationFailed", "Xác thực chưa thành công. Đăng nhập lại và xác nhận chuyển phiên nếu được yêu cầu.", "Authentication did not succeed. Sign in again and confirm session takeover if requested.");
+            add("ui.local_connection.SessionReplaced", "Phiên cần được xác nhận lại. Chỉ tiếp tục sau khi bạn đồng ý chuyển phiên và đồng bộ xong.", "The session needs confirmation. Continue after you explicitly confirm takeover and synchronization completes.");
+            add("ui.local_connection.VersionMismatch", "Cấu hình hoặc trạng thái đã thay đổi. Đọc lại dữ liệu để đối soát thao tác đang chờ.", "Configuration or state has changed. Read fresh data to reconcile any pending action.");
+            add("ui.local_connection.RequestConflict", "Yêu cầu không khớp bản đã lưu trên máy chủ. Giữ yêu cầu đang chờ và kiểm tra chẩn đoán kết nối.", "The request differs from the server's stored request. Keep the pending request and check connection diagnostics.");
+            add("ui.local_connection.FixtureDenied", "Phiên thử chưa được máy chủ cho phép. Dùng công cụ kiểm tra fixture để xác định trạng thái và thời hạn.", "The server has not admitted this trial session. Use the fixture check to inspect its state and enrollment expiry.");
+            add("ui.local_connection.FixtureBlocked", "Backend local chưa thể nhận thao tác này. Làm mới trạng thái; kiểm tra chẩn đoán nếu tình trạng tiếp diễn.", "The local backend cannot accept this action yet. Refresh state; check diagnostics if the problem continues.");
+            add("ui.local_connection.BackendFailure", "Backend local gặp lỗi xử lý. Kiểm tra terminal backend và trạng thái fixture trước khi thử lại.", "The local backend encountered a processing error. Check its terminal and fixture state before retrying.");
+            add("ui.local_connection.HttpFailure", "Máy chủ chưa chấp nhận yêu cầu kết nối. Kiểm tra cấu hình local và kết nối lại.", "The server did not accept the connection request. Check local configuration and reconnect.");
+            add("ui.local_connection.InvalidResponse", "Phản hồi chưa hợp lệ nên thao tác bị khóa. Kiểm tra backend và chuẩn bị lại Editor Bridge cùng phiên bản code.", "The response is invalid, so actions are blocked. Check the backend and rebuild the Editor Bridge from the same code version.");
+            add("ui.local_connection.LocalConfiguration", "Cấu hình local hoặc Editor Bridge chưa sẵn sàng. Dừng Play và kiểm tra thiết lập kết nối.", "Local configuration or the Editor Bridge is not ready. Stop Play and check connection setup.");
+            add("ui.local_connection.StorageUnavailable", "Chưa truy cập được kho yêu cầu đang chờ. Kiểm tra quyền truy cập và đúng tài khoản Windows trước khi tiếp tục.", "Pending-request storage is unavailable. Check access permissions and the Windows account before continuing.");
+            add("ui.local_connection.Cancelled", "Lần kết nối đã dừng. Đọc lại trạng thái máy chủ trước khi tiếp tục.", "The connection attempt stopped. Read fresh server state before continuing.");
+            add("ui.local_connection.UnknownFailure", "Thao tác chưa hoàn tất. Kiểm tra chẩn đoán kết nối và đọc lại trạng thái máy chủ.", "The operation did not complete. Check connection diagnostics and read fresh server state.");
         }
     }
 }

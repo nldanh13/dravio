@@ -196,6 +196,69 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Typed_connection_failure_preserves_pending_and_checkpoint_without_parsing_status()
+        {
+            var state = new GameState();
+            var checkpoint = Bootstrap(Codec());
+            Assert.IsTrue(state.Apply(Frame(checkpoint)));
+            var failed = Frame(checkpoint, false, true);
+            failed.ConnectionReason = LocalConnectionReason.FixtureDenied;
+            failed.Status = "untrusted text: token=secret; expired; session ready";
+            Assert.IsTrue(state.Apply(failed));
+            Assert.IsFalse(state.CanWrite);
+            Assert.IsTrue(state.Pending);
+            Assert.AreEqual(700, state.Snapshot.Wallet.Single(w => w.Id == "food").Amount);
+            Assert.AreEqual("ui.local_connection.FixtureDenied",
+                Dravio.Domain.Presenters.LocalConnectionPresenter.MessageKey(state, false));
+            Assert.IsNull(state.TakeReward());
+
+            // A new typed notice cannot grant permission or clear pending.
+            state.BlockWrites("another untrusted message", LocalConnectionReason.Timeout);
+            Assert.IsTrue(state.Pending);
+            Assert.AreEqual(LocalConnectionReason.Timeout, state.ConnectionReason);
+            Assert.IsTrue(state.Apply(Frame(checkpoint)));
+            Assert.AreEqual(LocalConnectionReason.None, state.ConnectionReason);
+            Assert.IsTrue(state.CanWrite);
+        }
+
+        [Test]
+        public void Malformed_or_writable_failure_frame_cannot_clear_pending_or_unlock_state()
+        {
+            var state = new GameState();
+            var checkpoint = Bootstrap(Codec());
+            Assert.IsTrue(state.Apply(Frame(checkpoint, false, true)));
+            var malformed = Frame(checkpoint);
+            malformed.ConnectionReason = (LocalConnectionReason)999;
+            Assert.IsFalse(state.Apply(malformed));
+            Assert.IsTrue(state.Pending);
+            Assert.IsFalse(state.CanWrite);
+            Assert.AreEqual(LocalConnectionReason.InvalidResponse, state.ConnectionReason);
+            malformed.ConnectionReason = LocalConnectionReason.NetworkFailure;
+            Assert.IsFalse(state.Apply(malformed));
+            Assert.IsTrue(state.Pending);
+            Assert.AreEqual(700, state.Snapshot.Wallet.Single(w => w.Id == "food").Amount);
+        }
+
+        [Test]
+        public void Connection_notice_priority_keeps_storage_and_explicit_takeover_visible()
+        {
+            var state = new GameState();
+            Assert.IsTrue(state.Apply(new LocalTransportFrame {
+                Pending = true, StorageBlocked = true, TakeoverRequired = true,
+                ConnectionReason = LocalConnectionReason.Timeout
+            }));
+            Assert.AreEqual("ui.local_connection.StorageUnavailable",
+                Dravio.Domain.Presenters.LocalConnectionPresenter.MessageKey(state, true));
+            Assert.IsTrue(state.Apply(new LocalTransportFrame {
+                Pending = true, TakeoverRequired = true, ConnectionReason = LocalConnectionReason.Timeout
+            }));
+            Assert.AreEqual("ui.local_connection.SessionReplaced",
+                Dravio.Domain.Presenters.LocalConnectionPresenter.MessageKey(state, false));
+            Assert.IsTrue(state.Pending);
+            Assert.IsFalse(state.CanWrite);
+        }
+
+        [Test]
         public void Fake_server_only_exposes_demo_transport()
         {
             var demo = new Dravio.Domain.Fixtures.FakeServer(

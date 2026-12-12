@@ -69,3 +69,16 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Test logic client Unity (Core + Domain, không cần Editor)
         run: dotnet test Client/DotnetTests/Dravio.ClientCore.Tests.csproj
+
+  unity-validation-tools:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify Windows validation planning and output paths
+        run: node --test Client/tools/tests/unity-validation-plan.test.mjs
+      - name: Verify Windows PowerShell 5.1 runner guards (no Unity)
+        shell: powershell
+        run: .\Client\tools\tests\unity-validation-runner.test.ps1

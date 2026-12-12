@@ -98,6 +98,7 @@ namespace Dravio.App
             _scroll = GUILayout.BeginScrollView(_scroll);
             GUILayout.Label(Loc.Get("ui.local_diag.title"));
             GUILayout.Label(_blocked ?? state.Status);
+            if (_blocked == null) LocalConnectionNotice.Draw(_ctx);
             GUILayout.Label(_ctx.Startup?.Screen.ToString() ?? "Blocked");
             if (_blocked != null)
             {
