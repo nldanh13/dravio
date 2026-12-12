@@ -138,6 +138,17 @@ begin
  end if;
 end;
 $$;
+create function game.require_committed_result() returns trigger
+language plpgsql set search_path=pg_catalog as $$
+begin
+ if not exists(select 1 from game.local_battle_jobs where uid=new.uid and battle_id=new.battle_id
+   and state='committed' and snapshot->>'stage_id'=new.stage_id)
+ then raise exception 'Result without committed battle' using errcode='23514';end if;
+ return null;
+end;
+$$;
+create constraint trigger result_requires_commit after insert on game.local_battle_results
+ deferrable initially deferred for each row execute function game.require_committed_result();
 create function game.local_battle_registry_check() returns trigger
 language plpgsql security invoker set search_path=pg_catalog as $$
 begin

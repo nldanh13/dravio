@@ -30,12 +30,12 @@ export async function disposableDatabase(){
  // No response sent before successful commit, including deferred SQL constraints.
  const transact=(statement,validate)=>new Promise((resolve,reject)=>{
    const marker='END_'+randomUUID().replaceAll('-','');
-   const child=spawn('psql',args,{env,stdio:['pipe','pipe','pipe']});
-   const lines=createInterface({input:child.stdout,crlfDelay:Infinity});
    // A private worker may need several locked reads before its final write.
    // Each yield is one SQL statement returning a single JSON value.
    const steps=typeof statement==='string'?null:statement;
    const first=steps?steps.next().value:statement;
+   const child=spawn('psql',args,{env,stdio:['pipe','pipe','pipe']});
+   const lines=createInterface({input:child.stdout,crlfDelay:Infinity});
    const send=query=>child.stdin.write(query+";\n\\echo "+marker+"\n");
    let raw='',stderr='',value,validationError,received=false,finished=false;
    const finish=(err,result)=>{if(finished)return;finished=true;clearTimeout(timer);lines.close();if(err)reject(err);else resolve(result);};

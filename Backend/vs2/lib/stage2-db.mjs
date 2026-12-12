@@ -53,6 +53,7 @@ export function verifyFounderRead({events,prior,at_ms,snapshot}){
 }
 
 export function* readStage(identity,epoch,config){
+  if(!Number.isSafeInteger(epoch)||!Number.isSafeInteger(config))throw Error("Invalid stage read");
   const row=yield `select game.local_stage_read(${literal(identity.uid)},${literal(identity.sessionId)},${epoch},${config})`;
   verifyFounderRead(row);
   return row;

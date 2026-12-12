@@ -14,7 +14,7 @@ const levels=loadCatalog('dragon_xp_levels').data.map(({level,cumulative_xp})=>(
 const limits=localBattleLifecycle;
 if(limits.lease_ms!==15000||limits.deadline_ms!==120000||limits.max_attempts!==3||
    localPveRewardRules.repeat_cap!==3||!progression.no_xp_bank_at_cap)throw Error('Fixture limits changed');
-const rules={levels,safeLevel,repeat_cap:localPveRewardRules.repeat_cap,stages:Object.fromEntries(localPveRewardRules.stages.map(s=>[s.stage_id,s]))};
+const rules={max_ticks:limits.max_ticks,levels,safeLevel,repeat_cap:localPveRewardRules.repeat_cap,stages:Object.fromEntries(localPveRewardRules.stages.map(s=>[s.stage_id,s]))};
 export const configChecksum=createHash('sha256')
   .update(JSON.stringify({manifest,localPveRules,limits,rules})).digest('hex');
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){

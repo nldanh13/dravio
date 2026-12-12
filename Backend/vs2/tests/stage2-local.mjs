@@ -19,6 +19,7 @@ try {
   const {identity}=await provisionLocalTutorial(db);
   const uid=literal(identity.uid);
   const scalar=sql=>db.sql(sql);
+  console.log('PostgreSQL server '+await scalar('show server_version'));
   const rev=async()=>Number(await scalar('select revision from game.accounts where uid='+uid));
   const command=async(endpoint,body)=>{
     phase=endpoint;
@@ -68,6 +69,7 @@ try {
     and effective_at=(select born_at from game.local_starter_dragons where uid=${uid})+interval '4860 seconds'`),'1');
   console.log('PASS DRG_001 baby -> juvenile, 4860s, immutable events, rollback, concurrent reads and delta');
   const count=async table=>Number(await scalar(`select count(*) from game.${table} where uid=${uid}`));
+  await assert.rejects(scalar(`update game.local_starter_dragons set xp_total=xp_total+1 where uid=${uid}`));
   phase='stage gates';
   assert.equal((await prepare(request('PVE_002'))).error_code,'STAGE_LOCKED');
   async function battle(stage,outcome='win',fault=false){
@@ -129,7 +131,7 @@ try {
   assert.equal(await scalar(`select count(*) from game.local_items where uid=${uid} and item_id in ('ITM_063','ITM_064')`),'0');
   assert.equal(await scalar(`select xp_total from game.local_starter_dragons where uid=${uid}`),'700');
   assert.equal(await scalar(`select count(*) from game.local_battle_results where uid=${uid} and reward_kind='repeat_win'
-    and (finalized_at at time zone 'UTC')::date=(receipt->>'server_time')::timestamptz::date`),'3');
+    and (finalized_at at time zone 'UTC')::date=((receipt->>'server_time')::timestamptz at time zone 'UTC')::date`),'3');
   console.log(JSON.stringify({status:'PASS',stages:4,first:4,repeat:3,loss:1,capped:1,ledger:14,
     eggs:4,xp:700,rollback:true,stale_fenced:true,concurrent_finalize:true,worker_results:'synthetic',hq2:'fixture'}));
 }catch(error){

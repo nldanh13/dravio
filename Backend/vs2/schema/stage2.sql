@@ -52,13 +52,35 @@ alter table game.local_starter_dragons drop constraint local_first_feed_state,
  (level=1 and xp_total=0 and fed_at is null) or
  (level>=2 and xp_total>0 and fed_at is not null and fed_at between born_at and evaluated_at));
 
+create function game.check_stage_xp() returns trigger language plpgsql set search_path=pg_catalog as $$
+declare d game.local_starter_dragons%rowtype; total bigint; expected_level integer;
+begin
+ select * into strict d from game.local_starter_dragons where uid=new.uid;
+ if d.fed_at is null then return null;end if;
+ select (game.farm_rules()->>'feed_total_xp')::bigint + coalesce(sum((grant_row->>'requested_xp')::bigint),0)
+ into total from game.local_battle_results b cross join lateral jsonb_array_elements(b.xp_grants) grant_row
+ where b.uid=new.uid and grant_row->>'dragon_id'=d.dragon_id::text;
+ select max((v->>'level')::integer) into expected_level from game.local_stage_rules s
+ cross join lateral jsonb_array_elements(s.rules->'levels') v where (v->>'cumulative_xp')::bigint<=total;
+ if d.xp_total is distinct from total or d.level is distinct from expected_level then
+   raise exception 'Unreconciled founder XP' using errcode='23514';
+ end if;
+ return null;
+end;
+$$;
+create constraint trigger reconcile_dragon_xp after insert or update of xp_total,level on game.local_starter_dragons
+ deferrable initially deferred for each row execute function game.check_stage_xp();
+create constraint trigger reconcile_result_xp after insert on game.local_battle_results
+ deferrable initially deferred for each row execute function game.check_stage_xp();
+
 create function game.local_stage_read(p_uid uuid,p_session uuid,p_epoch bigint,p_config bigint)
 returns jsonb language plpgsql set search_path=pg_catalog as $$
 declare d game.local_starter_dragons%rowtype; p game.read_projections%rowtype;
- history jsonb; prior jsonb; t game.local_tutorial%rowtype;
+ history jsonb; prior jsonb;
 begin
  perform game.require_session(p_uid,p_session,p_epoch);
- select * into strict t from game.local_tutorial where uid=p_uid and completed=11 and config_version=p_config;
+ perform 1 from game.local_tutorial where uid=p_uid and completed=11 and config_version=p_config;
+ if not found then raise exception 'Tutorial not ready';end if;
  select * into strict d from game.local_starter_dragons where uid=p_uid;
  select jsonb_object_agg(e.event,extract(epoch from e.effective_at)*1000) into history
  from game.local_founder_events e join game.request_registry r using(uid,request_id)
@@ -80,7 +102,7 @@ begin
 end;
 $$;
 
--- The UID lock is acquired in a separate statement before this view is read.
+-- Acquire the UID lock before reading the job, reservations and reward history.
 create function game.local_worker_view(p_uid uuid,p_battle uuid) returns jsonb
 language plpgsql set search_path=pg_catalog as $$
 declare j game.local_battle_jobs%rowtype; r game.request_registry%rowtype;
@@ -99,7 +121,7 @@ begin
    'config_version',r.config_version::bigint,'config_checksum',j.config_checksum,'dragon_ids',j.dragon_ids,
    'created_at_ms',floor(extract(epoch from j.created_at)*1000),
    'deadline_at_ms',floor(extract(epoch from j.deadline_at)*1000),
-   'lease_until_ms',ceil(extract(epoch from j.lease_until)*1000),'state',j.state,'attempt',j.attempt),
+   'lease_until_ms',case when j.lease_until is not null then least(ceil(extract(epoch from j.lease_until)*1000),floor(extract(epoch from j.deadline_at)*1000)) end,'state',j.state,'attempt',j.attempt),
   'snapshot',j.snapshot,'seed',encode(j.seed_private,'hex'),
   'evidence',jsonb_build_object('active_battle_id',j.battle_id,
    'account_eligible',a.status='active' and exists(select 1 from game.local_tutorial where uid=p_uid and fixture_region_until>tick),
@@ -120,7 +142,7 @@ declare
  j game.local_battle_jobs%rowtype; r game.request_registry%rowtype;
  tick timestamptz; reward_day date; stage text; kind text; claim text; repeats int;
  cfg jsonb; catalog jsonb; prize jsonb; entry jsonb; species jsonb; room boolean;
- reward_egg game.local_reward_eggs%rowtype; attachments jsonb:='[]'; ledgers jsonb:='[]';
+ reward_egg game.local_reward_eggs%rowtype; attachments jsonb:='[]'::jsonb; ledgers jsonb:='[]'::jsonb;
  ledger_id uuid; line int:=0; xp bigint; next_level int; revision_after bigint; body jsonb;
 begin
  perform game.lock_active_account(p_uid);
@@ -142,6 +164,12 @@ begin
  reward_day:=(tick at time zone 'UTC')::date;
  if p_plan->>'utc_day' is distinct from reward_day::text then raise exception 'Retry after UTC rollover';end if;
  select rules into strict cfg from game.local_stage_rules where checksum=j.config_checksum;
+ if (p_result->'replay_bytes'='0'::jsonb and jsonb_typeof(p_result->'ticks')='number'
+     and (p_result->>'ticks')::int between 1 and (cfg->>'max_ticks')::int and
+     ((p_result->>'outcome'='win' and p_result->>'reason'='objective_complete') or
+      (p_result->>'outcome'='loss' and (p_result->>'reason'='team_defeated' or
+        (p_result->>'reason'='timeout' and p_result->'ticks'=cfg->'max_ticks'))))) is not true
+ then raise exception 'Invalid worker summary';end if;
  select game.farm_rules()->'p1' into strict catalog from game.local_tutorial
    where uid=p_uid and completed=11 and fixture_region_until>tick;
  stage:=j.snapshot->>'stage_id';
