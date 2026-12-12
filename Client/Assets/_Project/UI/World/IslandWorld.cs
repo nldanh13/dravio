@@ -604,6 +604,8 @@ namespace Dravio.UI.World
             wb._builderModel = Person(wb._scaffold.transform, "Builder", Skin.Model("model.hum.builder"), "hum:builder", CharacterShapes.Builder, true, "hammer", out wb._builder);
             wb._builder.localPosition = new Vector3(-e + 0.35f, 0, -e - 0.05f);
             wb._builder.localRotation = FaceCamera;
+            var builderShadow = WorldKit.ContactShadow(wb._scaffold.transform, new Vector2(-e + .35f, -e - .05f), new Vector2(.7f, .85f));
+            builderShadow.name = "BuilderShadow";
             return wb;
         }
 
@@ -648,7 +650,7 @@ namespace Dravio.UI.World
             _hit.center = new Vector3(0, _top / 2f, 0);
             foreach (Transform pole in _scaffold.transform)
             {
-                if (pole == _builder) continue;
+                if (pole.name != "Pole") continue;
                 pole.localScale = new Vector3(0.12f, _top + 0.4f, 0.12f);
                 pole.localPosition = new Vector3(pole.localPosition.x, (_top + 0.4f) / 2f, pole.localPosition.z);
             }

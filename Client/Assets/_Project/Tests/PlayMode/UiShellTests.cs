@@ -673,6 +673,12 @@ namespace Dravio.Tests
                 Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.On, rocks.shadowCastingMode);
                 Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.On, nature.shadowCastingMode);
                 Assert.IsNotNull(world.transform.Find("NatureContactShadows"));
+                Assert.IsNotNull(world.transform.Find("ShoreRockContacts"));
+                var hq = world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().First(b => b.Id == "B_HQ");
+                Assert.IsTrue(hq.transform.Find("Model").GetComponentsInChildren<Renderer>().Any(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On));
+                world.ShowGhost(3, 20, 20, 0, true, 2f, "BLD_004");
+                Assert.IsTrue(world.transform.Find("Ghost").GetComponentsInChildren<Renderer>().All(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off));
+                world.HideGhost();
                 var details = world.transform.Find("GroundDetails");
                 Assert.IsNull(details.GetComponent<Collider>());
                 Assert.Greater(details.GetComponent<Dravio.UI.World.GroundDetails>().VisibleCount, 0);

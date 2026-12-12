@@ -10,7 +10,7 @@ Shader "Dravio/OrganicSurface"
             #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile_fwdbase
+            #pragma multi_compile_fwdbase nolightmap nodirlightmap nodynlightmap novertexlight
             #pragma multi_compile_fog
             #include "UnityCG.cginc"
             #include "Lighting.cginc"
@@ -49,8 +49,30 @@ Shader "Dravio/OrganicSurface"
             }
             ENDCG
         }
-        // Explicit caster for the forest and rocks; land renderer itself never casts.
-        UsePass "Legacy Shaders/VertexLit/SHADOWCASTER"
+        // Explicit caster for forest/rocks; no dependency on a legacy pass
+        // being present in the player. Land/details renderers never cast.
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            ZWrite On ZTest LEqual
+            CGPROGRAM
+            #pragma target 3.0
+            #pragma vertex vertShadow
+            #pragma fragment fragShadow
+            #pragma multi_compile_shadowcaster
+            #include "UnityCG.cginc"
+            struct appdata { float4 vertex:POSITION; float3 normal:NORMAL; };
+            struct v2f { V2F_SHADOW_CASTER; };
+            v2f vertShadow(appdata v)
+            {
+                v2f o;
+                TRANSFER_SHADOW_CASTER_NORMALOFFSET(o)
+                return o;
+            }
+            float4 fragShadow(v2f i):SV_Target { SHADOW_CASTER_FRAGMENT(i) }
+            ENDCG
+        }
     }
     FallBack Off
 }

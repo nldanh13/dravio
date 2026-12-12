@@ -44,11 +44,12 @@ namespace Dravio.UI.World
             visual._materials.Add(visual.LandMaterial);
             var waterMaterial = MaterialFor("DravioIslandWater");
             visual._materials.Add(waterMaterial);
-            var mesh = visual.BuildSurface(open, out var water, out var rocks);
+            var mesh = visual.BuildSurface(open, out var water, out var rocks, out var rockContacts);
             visual._meshes.Add(mesh);
             Attach(go, mesh, visual.LandMaterial).receiveShadows = true;
             visual.OwnPart(parent, "IslandWater", water, waterMaterial, false, false);
             visual.OwnPart(parent, "ShoreRocks", rocks, visual.LandMaterial, true, true);
+            visual.OwnPart(parent, "ShoreRockContacts", rockContacts, WorldKit.ContactShadowMaterial(), false, false);
             return visual;
         }
 
@@ -71,13 +72,14 @@ namespace Dravio.UI.World
             public Mesh Finish()
             {
                 var m = new Mesh { name = "Organic island V2" };
+                if (_v.Count > 65000) m.indexFormat = IndexFormat.UInt32;
                 m.SetVertices(_v); m.SetColors(_c); m.SetTriangles(_tri, 0);
                 m.RecalculateNormals(); m.RecalculateBounds();
                 return m;
             }
         }
 
-        Mesh BuildSurface(int open, out Mesh water, out Mesh rockMesh)
+        Mesh BuildSurface(int open, out Mesh water, out Mesh rockMesh, out Mesh rockContacts)
         {
             var g = Geometry;
             var forest = WorldKit.Pal("ground", "#629E48");
@@ -138,18 +140,39 @@ namespace Dravio.UI.World
                 float r = .55f + (float)rng.NextDouble() * .65f;
                 rocks.Ellipsoid("rock", new V3(0, .13f, 0), new V3(r, r * .68f, r * .77f), 5, 3, rng.Next(0, 360));
             }
+            var beachShadows = new ContactBuffer();
             for (int i = 0; i < 11; i++)
             {
                 int k = (i * IslandVisualGeometry.Segments / 11 + rng.Next(0, 5)) % IslandVisualGeometry.Segments;
-                var p = V3.Lerp(g.Grass[k], g.Cliff[k], .45f + .25f * (float)rng.NextDouble());
-                rocks.Offset = p;
-                float r = .36f + .48f * (float)rng.NextDouble();
+                int j = (k + 1) % IslandVisualGeometry.Segments;
+                // Match the exact two triangles used by Ring, including slope.
+                // Patch corners stay inside that quad; no terrain raycasts.
+                var a = g.Grass[k]; var b = g.Cliff[k]; var c = g.Cliff[j]; var d = g.Grass[j];
+                V3 Surface(float u, float v) => u <= v
+                    ? a * (1-v) + b * (v-u) + c * u
+                    : a * (1-u) + c * v + d * (u-v);
+                float t = .46f + .12f * (float)rng.NextDouble();
+                rocks.Offset = Surface(.5f, t);
+                float r = .36f + .38f * (float)rng.NextDouble();
                 rocks.Ellipsoid("rock", new V3(0, .12f, 0), new V3(r, r * .72f, r * .83f), 5, 3, rng.Next(0, 360));
+                // A small 4x4 contact patch tessellated across the diagonal,
+                // lifted just above the slope to avoid z-fighting.
+                const int sub = 4;
+                for (int v = 0; v < sub; v++)
+                for (int u = 0; u < sub; u++)
+                {
+                    float u0 = u/(float)sub, u1 = (u+1)/(float)sub;
+                    float v0 = v/(float)sub, v1 = (v+1)/(float)sub;
+                    V3 Point(float x, float y) => Surface(.10f + .80f*x, .10f + .80f*y) + V3.Up*.018f;
+                    beachShadows.Quad(Point(u0,v0), Point(u0,v1), Point(u1,v1), Point(u1,v0),
+                        new Vector2(u0,v0), new Vector2(u0,v1), new Vector2(u1,v1), new Vector2(u1,v0));
+                }
             }
             foreach (var part in rocks.Parts.Values)
                 for (int i = 0; i < part.Count; i += 3)
                     buf.Tri(part[i], part[i + 1], part[i + 2], Rock(part[i]), Rock(part[i + 1]), Rock(part[i + 2]));
             rockMesh = buf.Finish();
+            rockContacts = beachShadows.Finish("Beach rock contact shadows");
             return land;
         }
 
@@ -173,26 +196,44 @@ namespace Dravio.UI.World
             return go;
         }
 
+        sealed class ContactBuffer
+        {
+            readonly List<Vector3> vertices = new List<Vector3>();
+            readonly List<Vector2> uv = new List<Vector2>();
+            readonly List<Color32> colors = new List<Color32>();
+            readonly List<int> indices = new List<int>();
+            public void Quad(V3 a,V3 b,V3 c,V3 d,Vector2 ua,Vector2 ub,Vector2 uc,Vector2 ud)
+            {
+                int k = vertices.Count;
+                foreach (var p in new[] { a,b,c,d })
+                { vertices.Add(new Vector3(p.X,p.Y,p.Z)); colors.Add(new Color32(255,255,255,255)); }
+                uv.Add(ua); uv.Add(ub); uv.Add(uc); uv.Add(ud);
+                indices.Add(k); indices.Add(k+1); indices.Add(k+2); indices.Add(k); indices.Add(k+2); indices.Add(k+3);
+            }
+            public Mesh Finish(string name)
+            {
+                var m = new Mesh { name = name };
+                m.SetVertices(vertices); m.SetUVs(0,uv); m.SetColors(colors); m.SetTriangles(indices,0); m.RecalculateBounds();
+                return m;
+            }
+        }
+
         // One vertex-colored forest draw and one batched contact-shadow draw.
         // No per-tree GameObjects, colliders, or additional materials.
         public void CreateNature(Transform parent, IReadOnlyList<NatureItem> items)
         {
             OwnPart(parent, "Nature", ColoredMesh(NatureShapes.Build(items), MeshKit.Nature, "Island forest"),
                 LandMaterial, true, true);
-            var vertices = new List<Vector3>(); var uv = new List<Vector2>(); var indices = new List<int>();
+            var shadows = new ContactBuffer();
             foreach (var it in items)
             {
                 if (it.Kind == NatureKind.Flowers) continue;
                 float r = (it.Kind == NatureKind.Pine || it.Kind == NatureKind.RoundTree ? .88f : .48f) * it.Scale;
-                float x = it.X + .12f, z = it.Z + .12f; int k = vertices.Count;
-                vertices.Add(new Vector3(x-r,.018f,z-r)); vertices.Add(new Vector3(x-r,.018f,z+r));
-                vertices.Add(new Vector3(x+r,.018f,z+r)); vertices.Add(new Vector3(x+r,.018f,z-r));
-                uv.Add(Vector2.zero); uv.Add(Vector2.up); uv.Add(Vector2.one); uv.Add(Vector2.right);
-                indices.Add(k); indices.Add(k+1); indices.Add(k+2); indices.Add(k); indices.Add(k+2); indices.Add(k+3);
+                float x = it.X + .12f, z = it.Z + .12f;
+                shadows.Quad(new V3(x-r,.018f,z-r),new V3(x-r,.018f,z+r),new V3(x+r,.018f,z+r),new V3(x+r,.018f,z-r),
+                    Vector2.zero,Vector2.up,Vector2.one,Vector2.right);
             }
-            var shadows = new Mesh { name = "Nature contact shadows" };
-            shadows.SetVertices(vertices); shadows.SetUVs(0, uv); shadows.SetTriangles(indices, 0); shadows.RecalculateBounds();
-            OwnPart(parent, "NatureContactShadows", shadows, WorldKit.ContactShadowMaterial(), false, false);
+            OwnPart(parent, "NatureContactShadows", shadows.Finish("Nature contact shadows"), WorldKit.ContactShadowMaterial(), false, false);
         }
 
         public void SetVisible(bool visible)

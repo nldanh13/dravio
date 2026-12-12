@@ -13,6 +13,8 @@ namespace Dravio.UI.Navigation
     public static class SettingsStore
     {
         const string Key = "dravio.settings.v1";
+        // The initial Unity platform quality, not a new hardware classifier.
+        static readonly int PlatformQuality = QualitySettings.GetQualityLevel();
 
         public static SettingsValues Current { get; private set; } = new SettingsValues();
 
@@ -54,14 +56,14 @@ namespace Dravio.UI.Navigation
             AudioListener.volume = v.MuteAll ? 0f : 1f;
             Application.targetFrameRate = SettingsPresenter.TargetFps(v);
             int levels = QualitySettings.names.Length;
-            if (levels > 0 && v.Quality != "auto")
+            if (levels > 0)
             {
                 // Match the named art tier (Android's default is already Medium).
                 // Do not accidentally select Unity's High tier for "medium".
                 string name = v.Quality == "low" ? "Low" : v.Quality == "medium" ? "Medium" : "High";
-                int idx = System.Array.IndexOf(QualitySettings.names, name);
+                int idx = v.Quality == "auto" ? Mathf.Clamp(PlatformQuality, 0, levels - 1) : System.Array.IndexOf(QualitySettings.names, name);
                 if (idx < 0) idx = 0;
-                QualitySettings.SetQualityLevel(idx, true);
+                if (QualitySettings.GetQualityLevel() != idx) QualitySettings.SetQualityLevel(idx, true);
             }
         }
 
