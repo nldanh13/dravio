@@ -6,6 +6,9 @@ using Dravio.Domain.State;
 
 namespace Dravio.Domain.Presenters
 {
+    public enum LocalQuoteBlock { None, InvalidSelection, UnsupportedVersion, UnknownDefinition, Prebuilt,
+        HqRequired, InstanceLimit, UnpublishedConstruction, LevelUnavailable }
+
     // Display-only cost for the pinned config-1 Editor fixture. A quote never
     // reserves currency, predicts builder availability or approves occupancy.
     // Missing rows/version are blocked rather than extrapolated beyond the
@@ -17,10 +20,14 @@ namespace Dravio.Domain.Presenters
         public IReadOnlyList<(string res, long amount)> Cost { get; private set; }
 
         public static bool TryGet(SliceSnapshot shown, LocalP1Command command, out LocalBuildingQuote quote)
+            => TryGet(shown, command, out quote, out _);
+
+        public static bool TryGet(SliceSnapshot shown, LocalP1Command command, out LocalBuildingQuote quote, out LocalQuoteBlock block)
         {
             quote = null;
-            if (shown == null || command == null || shown.ConfigVersion != 1 ||
-                command.Check(shown, true) != LocalP1Block.None) return false;
+            block = LocalQuoteBlock.InvalidSelection;
+            if (shown == null || command == null || command.Check(shown, true) != LocalP1Block.None) return false;
+            if (shown.ConfigVersion != 1) { block = LocalQuoteBlock.UnsupportedVersion; return false; }
             BuildingDef def;
             long target;
             IReadOnlyList<(string res, long amount)> cost;
@@ -29,14 +36,17 @@ namespace Dravio.Domain.Presenters
                 // Snapshot jobs do not include the definition of an unfinished
                 // new structure. Do not quote a first-instance price while an
                 // unseen instance could change that price at admission.
-                if (shown.Jobs.Any(j => j.Kind == "build" && !shown.Buildings.Any(b => b.Id == j.TargetId))) return false;
+                if (shown.Jobs.Any(j => j.Kind == "build" && !shown.Buildings.Any(b => b.Id == j.TargetId)))
+                { block = LocalQuoteBlock.UnpublishedConstruction; return false; }
                 def = BuildingCatalog.P1.Get(command.DefinitionId);
-                if (def == null || def.Prebuilt || def.UnlockHq > shown.HqLevel) return false;
+                if (def == null) { block = LocalQuoteBlock.UnknownDefinition; return false; }
+                if (def.Prebuilt) { block = LocalQuoteBlock.Prebuilt; return false; }
+                if (def.UnlockHq > shown.HqLevel) { block = LocalQuoteBlock.HqRequired; return false; }
                 int count = shown.Buildings.Count(b => b.DefinitionId == def.TypeId);
-                if (count >= BuildingCatalog.MaxAt(def, shown.HqLevel)) return false;
+                if (count >= BuildingCatalog.MaxAt(def, shown.HqLevel)) { block = LocalQuoteBlock.InstanceLimit; return false; }
                 target = 1;
                 var row = def.Level(1);
-                if (row == null || row.Steps != 1) return false;
+                if (row == null || row.Steps != 1) { block = LocalQuoteBlock.LevelUnavailable; return false; }
                 cost = count == 0 && def.FirstBuildFree ? Array.Empty<(string, long)>() :
                     count == 1 && def.SecondInstanceHq > 0 ? def.SecondInstanceCost : row.CostEachStep;
             }
@@ -44,13 +54,16 @@ namespace Dravio.Domain.Presenters
             {
                 var building = shown.Buildings.Single(b => b.Id == command.TargetId);
                 def = BuildingCatalog.P1.Get(building.DefinitionId);
+                if (def == null) { block = LocalQuoteBlock.UnknownDefinition; return false; }
                 target = building.Level + 1;
-                var row = def?.Level((int)target);
-                if (row == null || row.Steps != 1 || row.MinHq > shown.HqLevel || target > def.MaxLevel) return false;
+                var row = def.Level((int)target);
+                if (row == null || row.Steps != 1 || target > def.MaxLevel) { block = LocalQuoteBlock.LevelUnavailable; return false; }
+                if (row.MinHq > shown.HqLevel) { block = LocalQuoteBlock.HqRequired; return false; }
                 cost = row.CostEachStep;
             }
             else return false;
             quote = new LocalBuildingQuote { Definition = def, TargetLevel = target, Cost = cost };
+            block = LocalQuoteBlock.None;
             return true;
         }
     }
