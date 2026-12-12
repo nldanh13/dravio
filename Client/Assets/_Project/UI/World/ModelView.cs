@@ -31,7 +31,7 @@ namespace Dravio.UI.World
         AnimationClipPlayable _playable;
         AnimationClip _clip;
 
-        public static ModelView Spawn(SkinModel model, Transform parent, string name, ModelFit fit, float size)
+        public static ModelView Spawn(SkinModel model, Transform parent, string name, ModelFit fit, float size, bool islandShadow = false)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
@@ -57,8 +57,10 @@ namespace Dravio.UI.World
             }
             foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
             {
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                r.receiveShadows = false;
+                bool opaque = r is MeshRenderer || r is SkinnedMeshRenderer;
+                foreach (var material in r.sharedMaterials)
+                    if (material == null || material.renderQueue >= 3000) opaque = false;
+                IslandAtmosphere.Caster(r, islandShadow && opaque);
             }
             view.Height = b.size.y * k;
             view._animator = inst.GetComponentInChildren<Animator>(true);

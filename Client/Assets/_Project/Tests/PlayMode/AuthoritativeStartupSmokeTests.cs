@@ -179,6 +179,10 @@ namespace Dravio.Tests
                 Assert.IsEmpty(world.GetComponentsInChildren<Dravio.UI.World.WorldDragon>());
                 Assert.IsNull(world.transform.Find("Grid"));
                 Assert.IsNull(world.transform.Find("Nature"));
+                Assert.IsNull(world.transform.Find("NatureContactShadows"));
+                Assert.IsNotNull(world.transform.Find("GroundDetails"));
+                Assert.IsNotNull(world.transform.Find("IslandWater"));
+                Assert.AreEqual(0f, world.DayNight.Level);
                 Assert.IsNotNull(world.transform.Find("OrganicSurface"));
                 Assert.IsNotNull(world.transform.Find("ShoreWaves"));
                 world.SetGridEmphasis(true);

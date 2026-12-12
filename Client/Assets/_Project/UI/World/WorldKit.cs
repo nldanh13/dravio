@@ -115,16 +115,16 @@ namespace Dravio.UI.World
         }
 
         // One shared unlit shadow material across all buildings and characters.
-        // No shadow maps, new lights or per-object material updates.
+        // Soft contact shadows complement tier-limited realtime shadows.
         static Material _contactShadow;
-        static float _shadowNight;
+        static float _shadowNight, _shadowRealtime;
         public static Texture2D ContactShadowTexture() => Make("contact_shadow", 64, (u, v) =>
         {
             float d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
             return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.18f, 0.98f, d));
         });
 
-        public static GameObject ContactShadow(Transform parent, Vector2 offset, Vector2 size)
+        public static Material ContactShadowMaterial()
         {
             if (_contactShadow == null)
             {
@@ -134,22 +134,28 @@ namespace Dravio.UI.World
                     mainTexture = ContactShadowTexture(),
                     renderQueue = 3000,
                 };
-                SetShadowNight(_shadowNight);
+                SetShadowNight(_shadowNight, _shadowRealtime);
             }
-            // Above the lawn/grid (0.025 m), below the selection ring (0.03 m).
-            return FlatWithMaterial("Shadow", parent, new Vector3(offset.x, 0.028f, offset.y), size, _contactShadow);
+            return _contactShadow;
+        }
+        public static GameObject ContactShadow(Transform parent, Vector2 offset, Vector2 size)
+        {
+            // Above grid, below the selection ring.
+            return FlatWithMaterial("Shadow", parent, new Vector3(offset.x, 0.028f, offset.y), size, ContactShadowMaterial());
         }
 
-        public static void SetShadowNight(float level)
+        public static void SetShadowNight(float level, float realtime = 0)
         {
             level = Mathf.Clamp01(level);
             if (_contactShadow != null)
             {
-                var color = Color.Lerp(new Color(0.08f, 0.12f, 0.09f, 0.42f),
-                    new Color(0.04f, 0.08f, 0.16f, 0.20f), level);
+                var color = Color.Lerp(new Color(0.14f, 0.22f, 0.10f, 0.50f),
+                    new Color(0.07f, 0.12f, 0.21f, 0.24f), level);
+                color.a *= Mathf.Lerp(1f, .60f, Mathf.Clamp01(realtime));
                 if (_contactShadow.color != color) _contactShadow.color = color;
             }
             _shadowNight = level;
+            _shadowRealtime = Mathf.Clamp01(realtime);
         }
 
         /// <summary>Đĩa mềm (alpha giảm dần ra mép) cho bóng dưới chân và vùng nước nông.</summary>
