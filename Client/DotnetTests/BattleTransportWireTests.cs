@@ -195,6 +195,25 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Reward_receipt_public_copy_preserves_grants_without_aliasing()
+        {
+            var source = new RewardReceipt
+            {
+                RequestId = "request", Endpoint = "battle.resolve", Revision = 12,
+                Entries = new[] { new RewardReceipt.Entry { Kind = "resource", Id = "gold", Amount = 999 } }
+            };
+            var copy = source.Copy();
+            Assert.AreEqual(source.RequestId, copy.RequestId);
+            Assert.AreEqual(source.Endpoint, copy.Endpoint);
+            Assert.AreEqual(source.Revision, copy.Revision);
+            Assert.AreNotSame(source, copy);
+            Assert.AreNotSame(source.Entries, copy.Entries);
+            Assert.AreNotSame(source.Entries[0], copy.Entries[0]);
+            source.Entries[0].Amount = 1;
+            Assert.AreEqual(999, copy.Entries[0].Amount);
+        }
+
+        [Test]
         public async Task Committed_receipt_grants_never_change_wallet_before_absolute_ready_read()
         {
             var rows = new Dictionary<string, byte[]>(); var key = RandomNumberGenerator.GetBytes(32);

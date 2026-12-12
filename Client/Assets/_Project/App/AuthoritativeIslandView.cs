@@ -336,6 +336,11 @@ namespace Dravio.App
         {
             int step = s.CompletedSteps.Length;
             if (step >= 11) { Label(T("complete")); return; }
+            if (step == 1) Label(T("intro_timer"));
+            if (step == 5) Label(T("hatch_timer"));
+            var last = _ctx.GameState.LastAction;
+            if (last != null && !last.Committed && last.Endpoint == _ctx.GameState.NextEndpoint)
+                Label(Loc.Has("error." + last.ErrorCode) ? Loc.Get("error." + last.ErrorCode) : Loc.Get("ui.local_p1.rejected"));
             if (step == 2) Label(T("server_name"));
             if (step == 3) Label(T("no_position"));
             if (step == 7) Label(T("server_build"));

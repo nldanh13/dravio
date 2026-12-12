@@ -99,8 +99,9 @@ namespace Dravio.Domain.Presenters
                 case "tutorial.build_farm":
                 case "tutorial.complete": break;
                 case "intro.complete_or_skip":
-                    if (!t.HasIntroStartedAt || s.AsOfMilliseconds - t.IntroStartedAtMilliseconds < 3000)
-                        return IslandActionBlock.WaitRead;
+                    // An empty delta preserves snapshot.as_of; it is not the current server clock.
+                    // Explicit attempts remain subject to the server's timer and NOT_READY receipt.
+                    if (!t.HasIntroStartedAt) return IslandActionBlock.MissingTarget;
                     break;
                 case "tutorial.place_egg":
                     var nests = s.Buildings.Where(b => b.DefinitionId == "BLD_003").ToArray();
@@ -110,7 +111,10 @@ namespace Dravio.Domain.Presenters
                 case "tutorial.hatch_complete":
                     var job = s.Jobs.FirstOrDefault(j => j.Id == t.StarterHatchJobId && j.Kind == "hatch");
                     if (job == null) return IslandActionBlock.MissingTarget;
-                    if (job.State != "ready") return IslandActionBlock.WaitRead;
+                    // The local hatch projection stays started until the completion command.
+                    // A known timed job can be submitted explicitly; the server checks its deadline.
+                    if (job.State != "ready" && (job.State != "started" || !job.HasEndAt))
+                        return IslandActionBlock.WaitRead;
                     expectedKind = "job"; target = job.Id; break;
                 case "tutorial.dragon_seen":
                 case "tutorial.feed":

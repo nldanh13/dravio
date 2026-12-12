@@ -98,6 +98,7 @@ namespace Dravio.Tests
         {
             var s = Snapshot(5);
             s.Jobs[0].State = "started";
+            s.Jobs[0].HasEndAt = false;
             Assert.AreEqual(IslandActionBlock.WaitRead, AuthoritativeIslandProjection.Action(State(s), "job", "hatch-server"));
             s.Jobs = Array.Empty<SliceSnapshot.JobRow>();
             Assert.AreEqual(IslandActionBlock.MissingTarget, AuthoritativeIslandProjection.Action(State(s), "job", "hatch-server"));
@@ -106,6 +107,27 @@ namespace Dravio.Tests
             Assert.AreEqual(IslandActionBlock.MissingTarget, AuthoritativeIslandProjection.Action(State(s), "building", "unknown-server"));
             s = Snapshot(11);
             Assert.AreEqual(IslandActionBlock.Finished, AuthoritativeIslandProjection.Action(State(s), "building", "farm-server"));
+        }
+
+        [Test]
+        public void Unchanged_checkpoint_does_not_deadlock_intro_or_started_hatch()
+        {
+            var s = Snapshot(1);
+            s.TutorialState.IntroStartedAtMilliseconds = s.AsOfMilliseconds;
+            var state = State(s);
+            Assert.IsTrue(state.Apply(new LocalTransportFrame { HasSnapshot = true, Snapshot = s, CanStart = true }));
+            Assert.AreEqual(IslandActionBlock.None, AuthoritativeIslandProjection.Action(state, null, null));
+            s.TutorialState.HasIntroStartedAt = false;
+            Assert.AreEqual(IslandActionBlock.MissingTarget, AuthoritativeIslandProjection.Action(State(s), null, null));
+
+            s = Snapshot(5);
+            s.Jobs[0].State = "started"; s.Jobs[0].HasEndAt = true;
+            s.Jobs[0].EndAtMilliseconds = s.AsOfMilliseconds + 7000;
+            state = State(s);
+            Assert.AreEqual(IslandActionBlock.None, AuthoritativeIslandProjection.Action(state, "job", "hatch-server"));
+            Assert.AreEqual(IslandActionBlock.SelectTarget, AuthoritativeIslandProjection.Action(state, "job", "other"));
+            state.BlockWrites("offline");
+            Assert.AreEqual(IslandActionBlock.NotReady, AuthoritativeIslandProjection.Action(state, "job", "hatch-server"));
         }
 
         [Test]
