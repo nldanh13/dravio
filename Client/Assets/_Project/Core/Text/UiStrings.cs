@@ -87,6 +87,8 @@ namespace Dravio.Core.Text
             add("ui.auth_island.preview", "Preview 3D · máy chủ chưa cấp vị trí rồng", "3D preview · no server dragon position");
             add("ui.auth_island.select_target", "Chọn đúng đối tượng hướng dẫn.", "Select the tutorial target.");
             add("ui.auth_island.missing_target", "Thiếu đối tượng trong dữ liệu server. Đồng bộ lại.", "Target missing from server data. Refresh.");
+            add("ui.auth_island.intro_timer", "Chờ ít nhất 3 giây sau bước 1 rồi thử. Máy chủ kiểm tra thời gian.", "Wait at least 3 seconds after step 1, then try. The server checks the timer.");
+            add("ui.auth_island.hatch_timer", "Chờ ít nhất 7 giây sau khi đặt trứng, chọn công việc ấp rồi thử nhận. Máy chủ kiểm tra thời gian.", "Wait at least 7 seconds after placing the egg, select the hatch job, then try claiming. The server checks the timer.");
             add("ui.auth_island.wait_read", "Chưa có trạng thái sẵn sàng từ server. Đồng bộ lại.", "Server has not reported ready. Refresh.");
             add("ui.auth_island.server_build", "Máy chủ chọn vị trí nông trại; không đặt thủ công.", "Server chooses the farm location; no manual placement.");
             add("ui.auth_island.server_name", "Tên và mẫu thủ lĩnh theo cấu hình local đã duyệt.", "Leader name and template use the reviewed local configuration.");
