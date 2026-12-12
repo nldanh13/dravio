@@ -74,7 +74,16 @@ select is(pg_temp.step('37000000-0000-4000-8000-000000000020','tutorial.dragon_s
 select is((select completed::integer from game.local_tutorial),7,'seven ordered steps');
 select is((select count(*)::integer from game.reward_claims where claim_key='tutorial:TUT_006'),1,'one hatch claim');
 select is(game.local_idle_satiety(now(),now()+interval '900 seconds'),99750,'short idle exact absolute math');
-select throws_ok($q$select game.local_idle_satiety(now(),now()+interval '901 seconds')$q$,'P0001',null,'long idle gap fails closed');
+select is(game.local_idle_satiety(now(),now()+interval '901 seconds'),99750,'900s no longer a catch-up cutoff');
+select is(game.local_idle_satiety(now(),now()+interval '2148 seconds'),99404,'reported 2148s idle history');
+select is(game.local_idle_satiety(now(),now()+interval '1 hour'),99000,'one hour idle');
+select is(game.local_idle_satiety(now(),now()+interval '24 hours'),76000,'well-fed mathematical 24h interval');
+select is(game.local_idle_satiety(now(),now()+interval '25 hours'),75000,'exact well-fed bound');
+select throws_ok($q$select game.local_idle_satiety(now(),now()+interval '25 hours 0.001 seconds')$q$,'P0001',null,'below proven well-fed history blocked');
+select throws_ok($q$select game.local_idle_satiety(now(),now()+interval '7 days')$q$,'P0001',null,'general long absence remains unsupported');
+select is(game.local_founder_transition(now(),now()+interval '4859.999 seconds','juvenile'),null::timestamptz,'before exact growth boundary');
+select is(game.local_founder_transition(now(),now()+interval '4860 seconds','juvenile'),now()+interval '4860 seconds','juvenile exact boundary');
+select is(game.local_founder_transition(now(),now()+interval '34020 seconds','adult'),now()+interval '34020 seconds','adult exact boundary');
 select ok(not has_function_privilege('authenticated','game.settle_local_founder(uuid,uuid,bigint)','EXECUTE'),'no public founder settlement');
 select is(pg_temp.step('37000000-0000-4000-8000-000000000021','tutorial.feed',(select revision from game.accounts),jsonb_build_object('dragon_id',dragon_id))->>'error_code','REQ_MISSING','feed cannot skip farm') from game.local_starter_dragons;
 create temp table farm_receipt as select pg_temp.step('37000000-0000-4000-8000-000000000022','tutorial.build_farm',(select revision from game.accounts),'{}') receipt;
@@ -94,6 +103,37 @@ select ok((select buffer_amount>=11 from game.local_tutorial_farms),'extra produ
 select is(pg_temp.step('37000000-0000-4000-8000-000000000024','building.collect',(select (receipt->>'revision')::bigint-1 from harvest_receipt),jsonb_build_object('building_id',building_id)),(select receipt from harvest_receipt),'harvest exact retry') from game.local_tutorial_farms;
 select is(pg_temp.step('37000000-0000-4000-8000-000000000025','building.collect',(select revision from game.accounts),jsonb_build_object('building_id',building_id))->>'status','blocked','no general harvest through tutorial route') from game.local_tutorial_farms;
 select is(pg_temp.step('37000000-0000-4000-8000-000000000026','tutorial.feed',(select revision from game.accounts),'{"dragon_id":"foreign"}')->>'error_code','NOT_OWNED','foreign feed denied');
+-- Regression: shift the trusted fixture birth and matching hatch deadline,
+-- leaving the old evaluated time at birth (coherent full baby checkpoint).
+-- Publish through the normal read path, not by changing wallet or pending IDs.
+savepoint before_long_read;
+create temp table prior_feed_revision as select revision from game.accounts;
+update game.local_tutorial set hatch_end_at=clock_timestamp()-interval '2148 seconds';
+update game.local_starter_dragons set born_at=(select hatch_end_at from game.local_tutorial),
+ evaluated_at=(select hatch_end_at from game.local_tutorial),satiety_milli=100000;
+select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
+select is((select retry_after_ms from game.read_projections),null::integer,'reported 2148s read becomes ready');
+select ok((select revision>(select revision from prior_feed_revision) from game.accounts),'catch-up journal advances revision');
+select is((select amount from game.balances where resource='food'),700::bigint,'read does not spend food');
+create temp table stale_feed as select pg_temp.step('37000000-0000-4000-8000-000000000097','tutorial.feed',
+ (select revision from prior_feed_revision),jsonb_build_object('dragon_id',dragon_id)) receipt from game.local_starter_dragons;
+select is(receipt->>'error_code','VERSION_MISMATCH','unadmitted stale sealed feed has durable rejection') from stale_feed;
+select is(pg_temp.step('37000000-0000-4000-8000-000000000097','tutorial.feed',
+ (select revision from prior_feed_revision),jsonb_build_object('dragon_id',dragon_id)),(select receipt from stale_feed),'exact stale retry returns same rejection') from game.local_starter_dragons;
+select is((select count(*) from game.ledger_entries where request_id='37000000-0000-4000-8000-000000000097'),0::bigint,'rejected feed has no debit');
+-- Move the fixture forward across the first stage. Persisted transition is
+-- the exact deadline and not the read timestamp.
+update game.local_tutorial set hatch_end_at=clock_timestamp()-interval '4861 seconds';
+update game.local_starter_dragons set born_at=(select hatch_end_at from game.local_tutorial),
+ evaluated_at=(select hatch_end_at from game.local_tutorial),satiety_milli=100000;
+select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
+select is((select snapshot->'active_dragons'->0->>'age' from game.read_projections),'juvenile','age advances on server read');
+select is((select juvenile_at-born_at from game.local_starter_dragons),interval '4860 seconds','transition timestamp persisted');
+create temp table delayed_feed as select pg_temp.step('37000000-0000-4000-8000-000000000098','tutorial.feed',(select revision from game.accounts),jsonb_build_object('dragon_id',dragon_id)) receipt from game.local_starter_dragons;
+select is(receipt->'result'->>'age','juvenile','feed receipt preserves actual age') from delayed_feed;
+select is((select amount from game.balances where resource='food'),650::bigint,'delayed feed charged exactly 50');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000098','tutorial.feed',(select (receipt->>'revision')::bigint-1 from delayed_feed),jsonb_build_object('dragon_id',dragon_id)),(select receipt from delayed_feed),'delayed feed exact replay') from game.local_starter_dragons;
+rollback to before_long_read;
 create temp table feed_receipt as select pg_temp.step('37000000-0000-4000-8000-000000000027','tutorial.feed',(select revision from game.accounts),jsonb_build_object('dragon_id',dragon_id)) receipt from game.local_starter_dragons;
 select is(receipt->'result'->>'consumed_food','50','first feed costs 50') from feed_receipt;
 select is((select amount from game.balances where resource='food'),650::bigint,'final food 650');
