@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath} from 'node:url';
 
 export const EDITOR_VERSION = '6000.6.10f1';
 export const TEST_FRAMEWORK_VERSION = '1.4.6';
@@ -87,7 +87,10 @@ export function preparePlan(repositoryRoot, outputRoot) {
   return plan;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync.native(process.argv[1])).href) {
+// ESM's URL can retain an 8.3 spelling even when argv resolves to its long name.
+// Normalize both filesystem paths, including case handling on Windows.
+if (process.argv[1] && path.relative(realpathSync.native(fileURLToPath(import.meta.url)),
+  realpathSync.native(process.argv[1])) === '') {
   try {
     assert.ok(Number(process.versions.node.split('.')[0]) >= 22, 'Node 22 or newer is required');
     const args = process.argv.slice(2), values = {};

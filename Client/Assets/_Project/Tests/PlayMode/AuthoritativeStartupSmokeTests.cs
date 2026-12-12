@@ -157,6 +157,12 @@ namespace Dravio.Tests
         {
             Dravio.UI.Theme.Skin.Init();
             var world = Dravio.UI.World.IslandWorld.Create(authoritative: true);
+            var surface = world.transform.Find("OrganicSurface");
+            var foam = world.transform.Find("ShoreWaves");
+            var surfaceMesh = surface.GetComponent<MeshFilter>().sharedMesh;
+            var foamMesh = foam.GetComponent<MeshFilter>().sharedMesh;
+            var surfaceMat = surface.GetComponent<Renderer>().sharedMaterial;
+            var foamMat = foam.GetComponent<Renderer>().sharedMaterial;
             try
             {
                 var snapshot = new SliceSnapshot { ConfigVersion = 1 };
@@ -172,6 +178,11 @@ namespace Dravio.Tests
                 Assert.IsNull(world.Leader);
                 Assert.IsEmpty(world.GetComponentsInChildren<Dravio.UI.World.WorldDragon>());
                 Assert.IsNull(world.transform.Find("Grid"));
+                Assert.IsNull(world.transform.Find("Nature"));
+                Assert.IsNotNull(world.transform.Find("OrganicSurface"));
+                Assert.IsNotNull(world.transform.Find("ShoreWaves"));
+                world.SetGridEmphasis(true);
+                Assert.IsNull(world.transform.Find("Grid"), "no invented unlocked-area contract");
                 Assert.AreEqual(1, world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().Length);
                 known.X = 3; known.Y = -4; known.Rotation = 180;
                 Assert.IsTrue(Dravio.Domain.Presenters.AuthoritativeIslandProjection.TryBuilding(snapshot, known, Dravio.Core.Text.Lang.En, out vm));
@@ -189,6 +200,8 @@ namespace Dravio.Tests
             }
             finally { UnityEngine.Object.Destroy(world.gameObject); }
             yield return null;
+            Assert.IsTrue(surfaceMesh == null && foamMesh == null, "owned meshes destroyed with world");
+            Assert.IsTrue(surfaceMat == null && foamMat == null, "owned materials destroyed with world");
         }
 
         [UnityTest]

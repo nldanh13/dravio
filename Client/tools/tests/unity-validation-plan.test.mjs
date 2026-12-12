@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync, spawnSync} from 'node:child_process';
-import {mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {copyFileSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -86,6 +86,21 @@ test('CLI invoked through a filesystem alias emits a plan and still rejects an i
   assert.equal(invalid.status, 2);
   assert.equal(invalid.stdout, '');
   assert.match(invalid.stderr, /repository root/);
+});
+
+test('CLI copied into the native TEMP fixture executes instead of silently importing', t => {
+  const f = fixture(t), script = path.join(f.root, 'copied-unity-validation-plan.mjs');
+  copyFileSync(fileURLToPath(new URL('../unity-validation-plan.mjs', import.meta.url)), script);
+  const run = repository => spawnSync(process.execPath, [script, '--repository', repository, '--output', f.output], {encoding: 'utf8'});
+  const valid = run(f.repo);
+  assert.equal(valid.status, 0, valid.stderr);
+  const plan = JSON.parse(valid.stdout);
+  assert.equal(plan.source.commit, f.git('rev-parse', 'HEAD'));
+  assert.deepEqual(JSON.parse(readFileSync(path.join(plan.output, 'plan.json'), 'utf8')), plan);
+  const invalid = run(path.join(f.root, 'nonexistent-checkout'));
+  assert.equal(invalid.status, 2);
+  assert.equal(invalid.stdout, '');
+  assert.match(invalid.stderr, /Unity validation preflight:/);
 });
 
 test('Windows containment handles case, sibling prefix and another drive', () => {
