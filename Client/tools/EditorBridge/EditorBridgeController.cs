@@ -32,6 +32,7 @@ namespace Dravio.LocalEditorBridge
         PendingCommand? lostCommand;
         string? lostReceipt;
         readonly EditorReceiptOutbox receipts = new EditorReceiptOutbox();
+        readonly EditorReadClock readClock = new EditorReadClock();
         bool drop, disposed;
         int busy;
         string audit = "Local Editor bridge: not connected.";
@@ -65,7 +66,7 @@ namespace Dravio.LocalEditorBridge
         {
             if (disposed || Volatile.Read(ref busy) != 0) throw new InvalidOperationException("Bridge busy");
             var v = session?.View;
-            return receipts.Export(new LocalTransportFrame
+            var frame = new LocalTransportFrame
             {
                 HasSnapshot = v != null, Snapshot = v == null ? null : EditorSnapshotMapper.Map(v),
                 CanStart = session?.CanStart == true && driver != null && challenge == null &&
@@ -74,7 +75,9 @@ namespace Dravio.LocalEditorBridge
                 TakeoverRequired = challenge != null,
                 CanRecoverTakeover = confirmation != null || takeoverReceipt != null,
                 Status = Status
-            });
+            };
+            readClock.Attach(frame, session?.Checkpoint, session?.IsSynchronized == true);
+            return receipts.Export(frame);
         }
 
         public Task<string> SendStep(string endpoint) => Run(async () =>

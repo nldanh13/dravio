@@ -111,6 +111,7 @@ var snap=new{revision=0,as_of=at,tutorial_completed=Array.Empty<string>(),hq_lev
 var ready=Bytes(new{status="ready",server_time=server,session_epoch=1,config_version=1,revision=0,snapshot=snap});
 var checkpoint=ReadCheckpoint.Accept(codec,"a",boot,ready,1);
 Check(checkpoint.Ready&&checkpoint.Revision==0,"bootstrap");
+Check(checkpoint.ServerTimeMilliseconds==DateTimeOffset.Parse(server).ToUnixTimeMilliseconds(),"validated envelope clock survives bootstrap");
 var changedConfig=JsonNode.Parse(ready)!;changedConfig["config_version"]=2;
 Reject(()=>ReadCheckpoint.Accept(codec,"a",boot,Raw(changedConfig.ToJsonString()),1,prior:checkpoint));
 var bad=JsonNode.Parse(ready)!;bad["snapshot"]!["wallet"]![0]!["reserved"]=101;
@@ -158,6 +159,11 @@ var emptyStale=Bytes(new{status="delta",server_time=at,session_epoch=1,config_ve
 Reject(()=>ReadCheckpoint.Accept(codec,"a","session.delta",emptyStale,1,1,next));
 var emptyFresh=Bytes(new{status="delta",server_time=server,session_epoch=1,config_version=1,revision=1,from_revision=1,changes=empty});
 Check(ReadCheckpoint.Accept(codec,"a","session.delta",emptyFresh,1,1,next).Revision==1,"fresh empty delta");
+var laterEmpty=Bytes(new{status="delta",server_time="2026-12-08T00:00:02.000Z",session_epoch=1,config_version=1,revision=1,from_revision=1,changes=empty});
+var clockOnly=ReadCheckpoint.Accept(codec,"a","session.delta",laterEmpty,1,1,next);
+Check(clockOnly.Snapshot.GetProperty("as_of").GetString()==next.Snapshot.GetProperty("as_of").GetString()&&
+    clockOnly.ServerTimeMilliseconds==next.ServerTimeMilliseconds+1000,"empty delta advances server clock without snapshot changes");
+Check(TutorialReadView.From(clockOnly).ServerTimeMilliseconds==clockOnly.ServerTimeMilliseconds,"read view retains verified envelope clock");
 Check(checkpoint.Revision==0&&next.Snapshot.GetProperty("tutorial_completed").GetArrayLength()==1,"rejected reads are atomic");
 // A verified rebind requires a full snapshot and preserves account continuity.
 var rebound=JsonNode.Parse(advancing.ToJsonString())!;

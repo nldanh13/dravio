@@ -20,6 +20,7 @@ namespace Dravio.App
     {
         readonly GameContext _ctx;
         readonly Transform _host;
+        readonly ReadPresentationClock _clock = new ReadPresentationClock(() => Time.realtimeSinceStartupAsDouble);
         IslandWorld _world;
         SliceSnapshot _shown;
         string _kind, _id;
@@ -68,6 +69,7 @@ namespace Dravio.App
         internal void Update(bool show)
         {
             var s = _ctx.GameState.Snapshot;
+            _clock.TryNow(_ctx.GameState, out _);
             _visible = show && CanShow(s);
             if (!CanShow(s))
             {
@@ -157,7 +159,14 @@ namespace Dravio.App
         string T(string suffix) => Loc.Get("ui.auth_island." + suffix);
         string N(long n, NumberStyle style = NumberStyle.Full) => Fmt.Number(n, style, Loc.Current);
         string BuildingName(SliceSnapshot s, SliceSnapshot.BuildingRow b)
-            => AuthoritativeIslandProjection.TryBuilding(s, b, Loc.Current, out var vm) ? vm.NameText : b.DefinitionId;
+            => AuthoritativeIslandPresentation.BuildingName(s, b, Loc.Current);
+        string SpeciesName(SliceSnapshot s, string speciesId)
+            => AuthoritativeIslandPresentation.SpeciesName(s, speciesId, Loc.Current);
+        string LevelName(string name, long level)
+            => Loc.Format("ui.bld.title", ("name", name), ("n", N(level)));
+        string SelectedLabel(string kind, string id, string text)
+            => _kind == kind && _id == id ? Loc.Format("ui.auth_island.selected_row", ("name", text)) : text;
+        void Identity(string id) => Label(Loc.Format("ui.auth_island.identity", ("id", id)));
 
         internal bool Draw(Action openDiagnostics, Action drawIdentity = null)
         {
@@ -169,6 +178,7 @@ namespace Dravio.App
             {
                 Styles();
                 var s = _shown;
+                long? serverNow = _clock.TryNow(_ctx.GameState, out var clockNow) ? clockNow : (long?)null;
                 GUILayout.BeginArea(Header, GUI.skin.box);
                 _hudScroll = GUILayout.BeginScrollView(_hudScroll);
                 GUILayout.Label(T("title") + " · " + Loc.Format("ui.auth_island.hq", ("n", N(s.HqLevel))) +
@@ -199,16 +209,19 @@ namespace Dravio.App
                     GUILayout.EndScrollView(); GUILayout.EndArea();
                     return true;
                 }
-                if (_id != null && Button(Loc.Get("ui.btn.close"))) ClearSelection();
+                if (_id != null && Button(T("clear_selection"))) ClearSelection();
+                if (_id == null) Label(T("select_hint"));
                 if (_kind == "building")
                 {
                     var row = s.Buildings.FirstOrDefault(x => x.Id == _id);
                     if (row != null)
                     {
-                        GUILayout.Label(BuildingName(s, row) + " · Lv " + N(row.Level), _header);
-                        Label(row.Id);
+                        Label(T("selected_building"));
+                        GUILayout.Label(LevelName(BuildingName(s, row), row.Level), _header);
+                        Identity(row.Id);
                         Label(Loc.Format("ui.auth_island.anchor", ("x", N(row.X)), ("y", N(row.Y)), ("r", N(row.Rotation))));
-                        if (row.BufferResource != null) Label(Loc.Get("res." + row.BufferResource) + " · " + Loc.Format("ui.auth_island.buffer", ("n", N(row.BufferAmount))));
+                        if (row.BufferResource != null)
+                            Label(Loc.Format("ui.auth_island.stored_resource", ("resource", Loc.Get("res." + row.BufferResource)), ("n", N(row.BufferAmount))));
                         if (!AuthoritativeIslandProjection.TryBuilding(s, row, Loc.Current, out _)) Label(T("unknown_model"));
                         if (s.CompletedSteps.Length == 11)
                         {
@@ -224,6 +237,8 @@ namespace Dravio.App
                     var d = s.ActiveDragons.FirstOrDefault(x => x.Id == _id);
                     if (d != null)
                     {
+                        Label(T("selected_dragon"));
+                        GUILayout.Label(LevelName(SpeciesName(s, d.SpeciesId), d.Level), _header);
                         Label(T("preview"));
                         if (_previewTexture != null && _preview != null)
                         {
@@ -231,29 +246,52 @@ namespace Dravio.App
                             GUI.DrawTexture(rect, _previewTexture, ScaleMode.ScaleToFit);
                         }
                         else Label(T("unknown_model"));
-                        Label(d.SpeciesId + " · Lv " + N(d.Level) + " · " + d.Age + " · " + d.Activity);
-                        Label(d.Id);
-                        Label("satiety: " + N(d.SatietyMilli) + " · energy: " + N(d.EnergyMilli) + " · health: " + N(d.HealthMilli) + " milli");
+                        Label(Loc.Format("ui.auth_island.dragon_stage", ("age", AuthoritativeIslandPresentation.Age(d.Age, Loc.Current))));
+                        Label(Loc.Format("ui.auth_island.dragon_activity", ("activity", AuthoritativeIslandPresentation.Activity(d.Activity, Loc.Current))));
+                        Label(Loc.Format("ui.auth_island.dragon_satiety", ("n", AuthoritativeIslandPresentation.Stat(d.SatietyMilli, Loc.Current))));
+                        Label(Loc.Format("ui.auth_island.dragon_energy", ("n", AuthoritativeIslandPresentation.Stat(d.EnergyMilli, Loc.Current))));
+                        Label(Loc.Format("ui.auth_island.dragon_health", ("n", AuthoritativeIslandPresentation.Stat(d.HealthMilli, Loc.Current))));
+                        Identity(d.Id);
                     }
                 }
                 if (_kind == "job")
                 {
                     var j = s.Jobs.FirstOrDefault(x => x.Id == _id);
-                    if (j != null) { Label(j.Id + " · " + j.Kind + " · " + j.State); Label(j.TargetId ?? ""); }
+                    if (j != null)
+                    {
+                        Label(T("selected_job"));
+                        GUILayout.Label(AuthoritativeIslandPresentation.JobKind(j.Kind, Loc.Current), _header);
+                        Label(Loc.Format("ui.auth_island.job_target", ("name", AuthoritativeIslandPresentation.JobTarget(s, j, Loc.Current))));
+                        Label(AuthoritativeIslandPresentation.JobState(j.State, Loc.Current));
+                        Label(AuthoritativeIslandPresentation.JobTime(j, serverNow, Loc.Current));
+                        Identity(j.Id);
+                    }
                 }
 
                 GUILayout.Label(T("buildings"), _header);
+                if (s.Buildings.Length == 0) Label(T("no_buildings"));
                 foreach (var row in s.Buildings)
-                    if (Button(BuildingName(s, row) + " · Lv " + N(row.Level) + " · (" + row.X + ", " + row.Y + ")"))
+                    if (Button(SelectedLabel("building", row.Id, LevelName(BuildingName(s, row), row.Level) + " · (" + N(row.X) + ", " + N(row.Y) + ")")))
                         Select("building", row.Id);
-                GUILayout.Label(T("dragons") + " " + N(s.ActiveDragons.Length) + "/" + N(s.OwnedCount), _header);
+                GUILayout.Label(T("dragons"), _header);
+                Label(Loc.Format("ui.auth_island.dragon_counts", ("active", N(s.ActiveDragons.Length)), ("owned", N(s.OwnedCount))));
+                if (s.ActiveDragons.Length == 0) Label(T("no_dragons"));
                 foreach (var row in s.ActiveDragons)
-                    if (Button(row.SpeciesId + " · Lv " + N(row.Level) + " · " + row.Id)) Select("dragon", row.Id);
+                    if (Button(SelectedLabel("dragon", row.Id, LevelName(SpeciesName(s, row.SpeciesId), row.Level) + " · " +
+                        AuthoritativeIslandPresentation.Age(row.Age, Loc.Current)))) Select("dragon", row.Id);
                 GUILayout.Label(T("eggs") + " " + N(s.Eggs.Length), _header);
-                foreach (var row in s.Eggs) Label(row.SpeciesId + " · " + row.Id);
+                if (s.Eggs.Length == 0) Label(T("no_eggs"));
+                foreach (var row in s.Eggs)
+                {
+                    Label(Loc.Format("ui.auth_island.egg_name", ("name", SpeciesName(s, row.SpeciesId))));
+                    Identity(row.Id);
+                }
                 GUILayout.Label(T("jobs"), _header);
+                if (s.Jobs.Length == 0) Label(T("no_jobs"));
                 foreach (var row in s.Jobs)
-                    if (Button(row.Kind + " · " + row.State + " · " + row.Id)) Select("job", row.Id);
+                    if (Button(SelectedLabel("job", row.Id, AuthoritativeIslandPresentation.JobKind(row.Kind, Loc.Current) + " · " +
+                        AuthoritativeIslandPresentation.JobTarget(s, row, Loc.Current) + "\n" +
+                        AuthoritativeIslandPresentation.JobTime(row, serverNow, Loc.Current)))) Select("job", row.Id);
                 if (s.CompletedSteps.Length == 11) DrawPostTutorial(s);
                 else Label(T("no_write"));
                 GUILayout.EndScrollView();
