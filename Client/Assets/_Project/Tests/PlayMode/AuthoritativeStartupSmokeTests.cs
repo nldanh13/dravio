@@ -157,6 +157,12 @@ namespace Dravio.Tests
         {
             Dravio.UI.Theme.Skin.Init();
             var world = Dravio.UI.World.IslandWorld.Create(authoritative: true);
+            var surface = world.transform.Find("OrganicSurface");
+            var foam = world.transform.Find("ShoreWaves");
+            var surfaceMesh = surface.GetComponent<MeshFilter>().sharedMesh;
+            var foamMesh = foam.GetComponent<MeshFilter>().sharedMesh;
+            var surfaceMat = surface.GetComponent<Renderer>().sharedMaterial;
+            var foamMat = foam.GetComponent<Renderer>().sharedMaterial;
             try
             {
                 var snapshot = new SliceSnapshot { ConfigVersion = 1 };
@@ -194,6 +200,8 @@ namespace Dravio.Tests
             }
             finally { UnityEngine.Object.Destroy(world.gameObject); }
             yield return null;
+            Assert.IsTrue(surfaceMesh == null && foamMesh == null, "owned meshes destroyed with world");
+            Assert.IsTrue(surfaceMat == null && foamMat == null, "owned materials destroyed with world");
         }
 
         [UnityTest]

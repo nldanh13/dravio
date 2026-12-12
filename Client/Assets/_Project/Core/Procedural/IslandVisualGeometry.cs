@@ -7,6 +7,7 @@ namespace Dravio.Core.Procedural
     public sealed class IslandVisualGeometry
     {
         public const int Segments = 128, GroundDivisions = 32;
+        public const float WaterY = -1.10f, DeepWaterY = WaterY - .035f, FoamY = WaterY + .025f;
         public readonly int Size, Seed;
         public readonly V3[] Boundary, Grass, Cliff, Shore, Shallows;
         public IslandVisualGeometry(int size, int seed)
@@ -31,9 +32,9 @@ namespace Dravio.Core.Procedural
                 float detail = Noise(dir.X * 11f + 13.5f, dir.Z * 11f + 4.3f, seed + 1);
                 float apron = 1.6f + sideBulge + 1.8f * (n + 1f) + 0.65f * detail;
                 Grass[i] = Offset(p, dir, apron, 0);
-                Cliff[i] = Offset(p, dir, apron + 1.1f + 0.65f * (detail + 1f), -0.24f);
-                Shore[i] = Offset(p, dir, apron + 3.0f + 0.75f * (detail + 1f), -0.48f);
-                Shallows[i] = Offset(p, dir, apron + 10f + 0.75f * (detail + 1f), -0.475f);
+                Cliff[i] = Offset(p, dir, apron + 1.1f + 0.65f * (detail + 1f), -.78f - .14f * (n + 1f));
+                Shore[i] = Offset(p, dir, apron + 3.0f + 0.75f * (detail + 1f), WaterY - .005f);
+                Shallows[i] = Offset(p, dir, apron + 10f + 0.75f * (detail + 1f), WaterY);
             }
         }
         static V3 Offset(V3 p, V3 dir, float distance, float y) =>

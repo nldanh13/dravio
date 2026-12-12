@@ -81,8 +81,8 @@ namespace Dravio.UI.World
             var shallow = WorldKit.Pal("shallow", "#5FB3D9");
             Color Tone(Color c, V3 p, float strength)
             {
-                var n = IslandVisualGeometry.Noise(p.X * .18f, p.Z * .18f, g.Seed + 3);
-                var col = c * (1f + n * strength); col.a = 1f; return col;
+                var noise = IslandVisualGeometry.Noise(p.X * .18f, p.Z * .18f, g.Seed + 3);
+                var col = c * (1f + noise * strength); col.a = 1f; return col;
             }
             Color Grass(V3 p) => Tone(Color.Lerp(forest, meadow,
                 IslandVisualGeometry.MeadowWeight(p.X, p.Z, g.Size, open, g.Seed)), p, .19f);
@@ -113,17 +113,17 @@ namespace Dravio.UI.World
             Ring(g.Cliff, g.Shore, Sand, Sand);
             // The shallow apron is flat at water level, using the exact same
             // shoreline xz loop as the sand and foam.
-            var waterEdge = Array.ConvertAll(g.Shore, p => new V3(p.X, -.475f, p.Z));
+            var waterEdge = Array.ConvertAll(g.Shore, p => new V3(p.X, IslandVisualGeometry.WaterY, p.Z));
             Ring(waterEdge, g.Shallows, p => shallow, p => sea);
             float lo = g.Size / 2f - 450f, hi = g.Size / 2f + 450f;
-            buf.Quad(new V3(lo, -.5f, lo), new V3(lo, -.5f, hi), new V3(hi, -.5f, hi), new V3(hi, -.5f, lo), sea, sea, sea, sea);
+            buf.Quad(new V3(lo, IslandVisualGeometry.DeepWaterY, lo), new V3(lo, IslandVisualGeometry.DeepWaterY, hi), new V3(hi, IslandVisualGeometry.DeepWaterY, hi), new V3(hi, IslandVisualGeometry.DeepWaterY, lo), sea, sea, sea, sea);
             // A few seed-stable low-poly offshore rocks, no scene objects/colliders.
             var rng = new System.Random(g.Seed + 9);
             var rocks = new ProcMesh();
             for (int i = 0; i < 9; i++)
             {
                 int index = (i * IslandVisualGeometry.Segments / 9 + rng.Next(0, 5)) % IslandVisualGeometry.Segments;
-                rocks.Offset = g.Offshore(index, 2.5f + (float)rng.NextDouble() * 2.7f, -.42f);
+                rocks.Offset = g.Offshore(index, 2.5f + (float)rng.NextDouble() * 2.7f, IslandVisualGeometry.WaterY + .06f);
                 float r = .55f + (float)rng.NextDouble() * .65f;
                 rocks.Ellipsoid("rock", new V3(0, .13f, 0), new V3(r, r * .68f, r * .77f), 5, 3, rng.Next(0, 360));
             }

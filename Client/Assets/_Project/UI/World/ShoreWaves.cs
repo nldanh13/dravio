@@ -25,8 +25,8 @@ namespace Dravio.UI.World
             for (int i = 0; i <= n; i++)
             {
                 int j = i % n, k = i * 2;
-                var a = geometry.Offshore(j, .08f, -.465f);
-                var b = geometry.Offshore(j, 2.6f, -.465f);
+                var a = geometry.Offshore(j, .08f, IslandVisualGeometry.FoamY);
+                var b = geometry.Offshore(j, 2.6f, IslandVisualGeometry.FoamY);
                 vertices[k] = new Vector3(a.X, a.Y, a.Z);
                 vertices[k + 1] = new Vector3(b.X, b.Y, b.Z);
                 uv[k] = new Vector2(i / (float)n, 0);
