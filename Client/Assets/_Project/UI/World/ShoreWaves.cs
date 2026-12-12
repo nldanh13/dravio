@@ -1,81 +1,61 @@
+using Dravio.Core.Procedural;
 using Dravio.UI.Kit;
 using Dravio.UI.Theme;
 using UnityEngine;
 
 namespace Dravio.UI.World
 {
-    /// <summary>
-    /// Sóng vỗ bờ: ba vệt bọt trắng hình vuông quanh bãi cát, lần lượt loang ra ngoài rồi mờ dần (chu kỳ 6 s, lệch 2 s).
-    /// Ban đêm bọt dịu đi theo mức đêm. Giảm chuyển động thì chỉ còn một vệt đứng yên sát bờ.
-    /// </summary>
+    /// <summary>One static UV strip follows the organic shoreline. Only phase
+    /// and night opacity change; reduced motion freezes the phase.</summary>
     public sealed class ShoreWaves : MonoBehaviour
     {
-        const int Layers = 3;
-        const float Period = 6f, Spread = 7f;
-
-        readonly Transform[] _rings = new Transform[Layers];
-        readonly Material[] _mats = new Material[Layers];
-        float _shore;
+        Mesh _mesh;
+        Material _material;
         Color _foam;
 
-        public static ShoreWaves Create(Transform parent, Vector3 center, float shore)
+        public static ShoreWaves Create(Transform parent, IslandVisualGeometry geometry)
         {
             var go = new GameObject("ShoreWaves");
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = center;
-            var w = go.AddComponent<ShoreWaves>();
-            w._shore = shore;
-            w._foam = WorldKit.Pal("foam", "#F4FBFF");
-            for (int i = 0; i < Layers; i++)
+            var waves = go.AddComponent<ShoreWaves>();
+            int n = IslandVisualGeometry.Segments;
+            var vertices = new Vector3[(n + 1) * 2];
+            var uv = new Vector2[vertices.Length];
+            var indices = new int[n * 6];
+            for (int i = 0; i <= n; i++)
             {
-                var q = WorldKit.Flat("Foam" + i, go.transform, Vector3.up * (0.002f * i), shore, w._foam, Texture());
-                w._rings[i] = q.transform;
-                w._mats[i] = q.GetComponent<Renderer>().sharedMaterial;
+                int j = i % n, k = i * 2;
+                var a = geometry.Offshore(j, .08f, IslandVisualGeometry.FoamY);
+                var b = geometry.Offshore(j, 2.6f, IslandVisualGeometry.FoamY);
+                vertices[k] = new Vector3(a.X, a.Y, a.Z);
+                vertices[k + 1] = new Vector3(b.X, b.Y, b.Z);
+                uv[k] = new Vector2(i / (float)n, 0);
+                uv[k + 1] = new Vector2(i / (float)n, 1);
+                if (i == n) continue;
+                int t = i * 6;
+                indices[t] = k; indices[t + 1] = k + 1; indices[t + 2] = k + 3;
+                indices[t + 3] = k; indices[t + 4] = k + 3; indices[t + 5] = k + 2;
             }
-            w.Update();
-            return w;
+            waves._mesh = new Mesh { name = "Organic shore foam" };
+            waves._mesh.vertices = vertices; waves._mesh.uv = uv; waves._mesh.triangles = indices;
+            waves._mesh.RecalculateBounds();
+            waves._material = OrganicIslandMesh.MaterialFor("DravioShoreFoam");
+            waves._foam = WorldKit.Pal("foam", "#F4FBFF");
+            OrganicIslandMesh.Attach(go, waves._mesh, waves._material);
+            waves.Update();
+            return waves;
         }
-
-        static Texture2D _tex;
-
-        /// <summary>Viền vuông mảnh mềm ở sát mép ảnh (bọt sóng); trong lòng trong suốt.</summary>
-        static Texture2D Texture()
-        {
-            if (_tex != null) return _tex;
-            const int n = 512;
-            _tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "dravio_foam", wrapMode = TextureWrapMode.Clamp };
-            var px = new Color32[n * n];
-            for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float u = (x + 0.5f) / n, v = (y + 0.5f) / n;
-                float e = Mathf.Min(Mathf.Min(u, 1 - u), Mathf.Min(v, 1 - v));
-                float a = Mathf.Clamp01(1f - Mathf.Abs(e - 0.006f) / 0.006f);
-                px[y * n + x] = new Color32(255, 255, 255, (byte)(a * a * 255));
-            }
-            _tex.SetPixels32(px);
-            _tex.Apply();
-            return _tex;
-        }
-
         void Update()
         {
-            float night = Mathf.Clamp01(NightBorder.Level);
-            float strength = 1f - 0.55f * night;
-            for (int i = 0; i < Layers; i++)
-            {
-                float k;
-                if (DisplaySettings.ReducedMotion) k = i == 0 ? 0.15f : -1f;
-                else k = Mathf.Repeat(Time.time / Period + i / (float)Layers, 1f);
-                bool on = k >= 0;
-                _rings[i].gameObject.SetActive(on);
-                if (!on) continue;
-                float size = _shore + 0.6f + k * Spread;
-                _rings[i].localScale = new Vector3(size, size, 1f);
-                // Hiện nhanh ở bờ, mờ dần khi loang ra.
-                float a = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, k * 6f)) * (1f - k) * 0.75f * strength;
-                _mats[i].color = new Color(_foam.r, _foam.g, _foam.b, a);
-            }
+            if (_material == null) return;
+            float phase = DisplaySettings.ReducedMotion ? .2f : Mathf.Repeat(Time.time / 6f, 1f);
+            _material.SetFloat("_Phase", phase);
+            _material.color = new Color(_foam.r, _foam.g, _foam.b, 1f - .55f * Mathf.Clamp01(NightBorder.Level));
+        }
+        void OnDestroy()
+        {
+            if (_mesh != null) Destroy(_mesh);
+            if (_material != null) Destroy(_material);
         }
     }
 }

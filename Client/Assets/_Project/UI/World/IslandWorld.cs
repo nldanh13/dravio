@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Dravio.UI.World
 {
     /// <summary>
-    /// Cảnh đảo 3D giữ chỗ (L0) cho camera 2.5D UX10: biển, đảo 64 × 64 ô, vùng đã mở 32 × 32 có lưới thoi,
+    /// Cảnh đảo 3D giữ chỗ (L0) cho camera 2.5D UX10: biển, đảo logic 64 × 64 ô, bờ tự nhiên và lưới đặt công trình theo ngữ cảnh,
     /// công trình, rồng và người là mô hình low-poly dựng bằng code (Core/Procedural), bóng đĩa dưới chân (UX10 §3),
     /// một đèn hướng từ trên–trái. Khi có art thì thay phần dựng mô hình trong <see cref="WorldBuilding"/>/<see cref="WorldDragon"/>.
     /// </summary>
@@ -18,6 +18,7 @@ namespace Dravio.UI.World
         public IslandCamera Camera { get; private set; }
         public bool SceneVisible { get; private set; } = true;
         GameObject _waves;
+        OrganicIslandMesh _organic;
 
         /// <summary>Suspend only presentation while a full-screen view covers the island.
         /// State synchronization and the day/night clock stay alive.</summary>
@@ -39,6 +40,9 @@ namespace Dravio.UI.World
             _dragonRoot.gameObject.SetActive(visible);
             if (Leader != null) Leader.gameObject.SetActive(visible);
             if (_waves != null) _waves.SetActive(visible);
+            if (_organic != null) _organic.gameObject.SetActive(visible);
+            if (_ghost != null) _ghost.SetActive(visible);
+            UpdateGrid();
             if (Camera != null)
             {
                 Camera.InputEnabled = visible;
@@ -89,39 +93,24 @@ namespace Dravio.UI.World
             float half = size / 2f;
             var center = new Vector3(half, 0, half);
 
-            // Biển: mặt phẳng lớn dưới mép đảo; nền camera cùng màu để không thấy chân trời.
-            var sea = WorldKit.Box("Sea", transform, new Vector3(half, -0.6f, half), new Vector3(900, 0.2f, 900), WorldKit.Pal("sea", "#2E7FB8"));
-            Destroy(sea.GetComponent<Collider>());
-            var shallow = WorldKit.Flat("Shallow", transform, new Vector3(half, -0.48f, half), size + 18, WorldKit.Pal("shallow", "#5FB3D9", 0.55f),
-                WorldKit.ShoreGradient());
-            shallow.name = "Shallow";
+            // The logical square and raycast ground remain exactly unchanged.
+            var ground = new GameObject("Ground");
+            ground.transform.SetParent(transform, false);
+            ground.transform.localPosition = new Vector3(half, -.25f, half);
+            var collider = ground.AddComponent<BoxCollider>();
+            collider.size = new Vector3(size, .5f, size);
 
-            // Bờ cát và thân đảo (mặt trên ở y = 0 để tia chạm đất khớp).
-            var sand = WorldKit.Box("Sand", transform, new Vector3(half, -0.45f, half), new Vector3(size + 4, 0.7f, size + 4), WorldKit.Pal("sand", "#D6C398"));
-            Destroy(sand.GetComponent<Collider>());
-            WorldKit.ApplyTerrainSurface(sand.GetComponent<Renderer>(), true);
-            var ground = WorldKit.Box("Ground", transform, new Vector3(half, -0.25f, half), new Vector3(size, 0.5f, size), WorldKit.Pal("ground", "#527E48"));
-            WorldKit.ApplyTerrainSurface(ground.GetComponent<Renderer>(), false);
-
-            // Decorative shore waves do not depict authoritative occupancy.
-            _waves = ShoreWaves.Create(transform, new Vector3(half, -0.12f, half), size + 4).gameObject;
-            // The slice has no unlocked-area/occupancy read model. Do not depict a gameplay grid in this mode.
+            int open = _authoritative ? 0 : BuildingCatalog.UnlockedGrid;
+            _organic = OrganicIslandMesh.Create(transform, size, open, NatureSeed);
+            _waves = ShoreWaves.Create(transform, _organic.Geometry).gameObject;
+            // Without authoritative unlock/occupancy fields, no demo forest,
+            // unlock tint or placement grid may imply server-approved cells.
             if (!_authoritative)
             {
-            // Vùng đã mở (Nhà chính 1–4: 32 × 32 ở giữa): cỏ sáng hơn + lưới ô.
-            int open = BuildingCatalog.UnlockedGrid;
-            var lawn = WorldKit.Box("Lawn", transform, new Vector3(half, -0.015f, half), new Vector3(open, 0.07f, open), WorldKit.Pal("lawn", "#729B55"));
-            Destroy(lawn.GetComponent<Collider>());
-            WorldKit.ApplyTerrainSurface(lawn.GetComponent<Renderer>(), false, meadow: true);
-            var grid = WorldKit.Flat("Grid", transform, new Vector3(half, 0.025f, half), open,
-                new Color(1, 1, 1, 0.10f), WorldKit.GridTexture(), tiles: open);
-            _gridRenderer = grid.GetComponent<Renderer>();
-            _gridMaterial = _gridRenderer.sharedMaterial;
-
-            // Cây, bụi, đá, hoa ở phần đảo chưa mở (một lưới, hạt giống cố định).
-            MeshKit.Spawn("Nature", transform, "nature:" + size + ":" + open,
-                () => NatureShapes.Build(NatureShapes.Scatter(size, open, NatureSeed)), MeshKit.Nature);
-
+                _gridRenderer = _organic.CreateGrid(transform, open);
+                _gridMaterial = _gridRenderer.sharedMaterial;
+                MeshKit.Spawn("Nature", transform, "organic-nature-v1:" + size + ":" + open,
+                    () => NatureShapes.Build(NatureShapes.Scatter(size, open, NatureSeed, organicEdge: true)), MeshKit.Nature);
             }
             _buildingRoot = new GameObject("Buildings").transform;
             _buildingRoot.SetParent(transform, false);
@@ -182,7 +171,7 @@ namespace Dravio.UI.World
         {
             HideGhost();
             HideBush();
-            if (_gridMaterial != null) Destroy(_gridMaterial);
+            // OrganicIslandMesh owns the generated grid mesh/material.
             if (Camera != null)
             {
                 if (_ownsCamera) Destroy(Camera.gameObject);
@@ -434,6 +423,8 @@ namespace Dravio.UI.World
             var c = valid ? WorldKit.Pal("place_ok", "#6FD39A") : WorldKit.Pal("place_bad", "#FF8A73");
             _ghostMat.color = new Color(c.r, c.g, c.b, 0.55f);
             _plateMat.color = new Color(c.r, c.g, c.b, 0.95f);
+            _ghost.SetActive(SceneVisible);
+            UpdateGrid();
         }
 
         public void HideGhost()
@@ -448,29 +439,27 @@ namespace Dravio.UI.World
             _ghost = null;
             _ghostPlate = null;
             _ghostMat = _plateMat = null;
+            UpdateGrid();
         }
 
         public Vector3? GhostTop => _ghost != null ? _ghost.transform.position + Vector3.up * (_ghostHeight + 0.5f) : (Vector3?)null;
 
-        /// <summary>Lưới ô rõ hơn khi đặt công trình (S24 §2.1: lưới mờ trên toàn vùng đã mở).</summary>
+        /// <summary>Contextual grid: only visible around the current placement ghost.</summary>
         public void SetGridEmphasis(bool on)
         {
             _gridEmphasis = on;
             UpdateGrid();
         }
 
-        void LateUpdate() => UpdateGrid();
-
         void UpdateGrid()
         {
-            if (!SceneVisible || _gridMaterial == null || _gridRenderer == null || Camera == null) return;
-            // Normal exploration stays scenic; placement always retains the
-            // full buildable grid, even if the player zooms out.
-            float alpha = _gridEmphasis ? 0.55f : 0.22f *
-                Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1f, Camera.Zoom01));
-            _gridRenderer.enabled = alpha > 0.005f;
-            if (Mathf.Abs(_gridMaterial.color.a - alpha) > 0.001f)
-                _gridMaterial.color = new Color(1, 1, 1, alpha);
+            if (_gridMaterial == null || _gridRenderer == null) return;
+            bool visible = SceneVisible && _gridEmphasis && _ghost != null && !_authoritative;
+            _gridRenderer.enabled = visible;
+            if (!visible) return;
+            var p = _ghost.transform.localPosition;
+            _gridMaterial.SetVector("_Center", new Vector4(p.x, p.z, 0, 0));
+            _gridMaterial.SetFloat("_Radius", IslandVisualGeometry.GridRadius(_ghostFootprint));
         }
 
         /// <summary>Tâm chân công trình (neo lỗ sáng hướng dẫn), null nếu không có.</summary>

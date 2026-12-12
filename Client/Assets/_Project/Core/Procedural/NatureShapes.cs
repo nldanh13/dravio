@@ -22,7 +22,7 @@ namespace Dravio.Core.Procedural
         static V3 P(float x, float y, float z) => new V3(x, y, z);
 
         /// <summary>Rải vật trang trí trong vành đảo giữa vùng đã mở (cạnh <paramref name="open"/>, ở giữa) và mép đảo.</summary>
-        public static List<NatureItem> Scatter(int islandSize, int open, int seed, int count = 280, float spacing = 1.5f)
+        public static List<NatureItem> Scatter(int islandSize, int open, int seed, int count = 280, float spacing = 1.5f, bool organicEdge = false)
         {
             var rng = new Random(seed);
             var items = new List<NatureItem>();
@@ -32,7 +32,9 @@ namespace Dravio.Core.Procedural
             {
                 float x = 1.2f + (float)rng.NextDouble() * (islandSize - 2.4f);
                 float z = 1.2f + (float)rng.NextDouble() * (islandSize - 2.4f);
-                if (x > lo && x < hi && z > lo && z < hi) continue;
+                if (!organicEdge && x > lo && x < hi && z > lo && z < hi) continue;
+                float signed = IslandVisualGeometry.SignedEdge(x, z, islandSize, open);
+                if (organicEdge && signed < .48f) continue;
                 bool clash = false;
                 foreach (var it in items)
                 {
@@ -48,7 +50,20 @@ namespace Dravio.Core.Procedural
                     : r < 0.40 ? NatureKind.Bush
                     : edge < 0.5f ? (r < 0.8 ? NatureKind.Pine : NatureKind.RoundTree)
                     : (r < 0.62 ? NatureKind.Pine : NatureKind.RoundTree);
-                items.Add(new NatureItem { Kind = kind, X = x, Z = z, Yaw = (float)(rng.NextDouble() * 360), Scale = 0.8f + (float)rng.NextDouble() * 0.45f });
+                float yaw = (float)(rng.NextDouble() * 360);
+                float scale = 0.8f + (float)rng.NextDouble() * 0.45f;
+                // Near the boundary, low decoration follows an irregular band.
+                // Tree centers/canopies retain clearance; never move a collider or a cell.
+                if (organicEdge)
+                {
+                    float edgeNoise = IslandVisualGeometry.Noise(x * .38f, z * .38f, seed) * .45f;
+                    if (signed < 1.25f + edgeNoise)
+                    {
+                        if (kind == NatureKind.Pine || kind == NatureKind.RoundTree) kind = NatureKind.Bush;
+                        scale = Math.Min(scale, .70f);
+                    }
+                }
+                items.Add(new NatureItem { Kind = kind, X = x, Z = z, Yaw = yaw, Scale = scale });
             }
             return items;
         }
