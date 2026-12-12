@@ -42,6 +42,9 @@ namespace Dravio.Core.Skin
         public static readonly string[] World = { "sea", "shallow", "sand", "ground", "lawn", "sun", "ambient", "sky", "place_ok", "place_bad", "glow", "leaves", "egg", "select", "pole",
             // Ngày đêm: trăng, ánh sáng nền và trời ban đêm, cửa sổ sáng đèn.
             "moon", "ambient_night", "sky_night", "window_glow", "foam",
+            // Casual lighting and environment detail palette (skin-overridable).
+            "ambient_sky", "ambient_equator", "ambient_equator_night", "ambient_ground", "ambient_ground_night", "fog", "fog_night",
+            "detail_grass", "detail_grass_light", "detail_flower", "detail_petal", "detail_pebble",
             // Vật liệu mô hình 3D dựng bằng code (nhà, rồng, người).
             "mat.trim", "mat.door", "mat.window", "mat.stone", "mat.wood", "mat.straw", "mat.crop", "mat.leaf", "mat.gold",
             "mat.flag", "mat.metal", "mat.crystal", "mat.trunk", "mat.leaf2", "mat.bush", "mat.rock", "mat.flower", "mat.flower2", "drg.horn", "drg.eye",
