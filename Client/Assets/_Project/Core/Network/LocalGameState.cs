@@ -124,6 +124,7 @@ namespace Dravio.Core.Network
         // Sample changes only after another verified read in this bridge instance.
         public bool HasServerTime;
         public long ServerTimeMilliseconds, ServerTimeSample;
+        public LocalConnectionReason ConnectionReason;
         // Human-readable redacted diagnostic; never parsed to determine authority.
         public string Status;
     }
@@ -150,6 +151,7 @@ namespace Dravio.Core.Network
         public bool HasServerTime { get; private set; }
         public long ServerTimeMilliseconds { get; private set; }
         public long ServerTimeSample { get; private set; }
+        public LocalConnectionReason ConnectionReason { get; private set; }
         public string Status { get; private set; } = "Not connected";
         public bool HasSnapshot => _snapshot != null;
         public int StepCount => _snapshot?.CompletedSteps.Length ?? 0;
@@ -161,12 +163,14 @@ namespace Dravio.Core.Network
         public string NextEndpoint => _snapshot != null && StepCount < Endpoints.Length ? Endpoints[StepCount] : null;
         public bool Allows(string endpoint) => CanWrite && endpoint != null && endpoint == NextEndpoint;
 
-        public void BlockWrites(string status)
+        public void BlockWrites(string status, LocalConnectionReason reason = LocalConnectionReason.None)
         {
             CanWrite = false;
             HasServerTime = false;
             _lastAction = null;
             Status = status;
+            ConnectionReason = System.Enum.IsDefined(typeof(LocalConnectionReason), reason)
+                ? reason : LocalConnectionReason.UnknownFailure;
         }
 
         static bool Unique<T>(T[] items, Func<T, string> key)
@@ -206,8 +210,9 @@ namespace Dravio.Core.Network
         {
             // First fence existing permission; on malformed/old frame retain
             // previous read-only snapshot and never open writes.
-            BlockWrites("Invalid or unavailable local checkpoint");
-            if (frame == null) return false;
+            BlockWrites("Invalid or unavailable local checkpoint", LocalConnectionReason.InvalidResponse);
+            if (frame == null || !System.Enum.IsDefined(typeof(LocalConnectionReason), frame.ConnectionReason) ||
+                (frame.CanStart && frame.ConnectionReason != LocalConnectionReason.None)) return false;
             if (!frame.HasSnapshot)
             {
                 if (frame.CanStart || frame.HasServerTime) return false;
@@ -216,6 +221,7 @@ namespace Dravio.Core.Network
                 TakeoverRequired = frame.TakeoverRequired;
                 CanRecoverTakeover = frame.CanRecoverTakeover;
                 Status = frame.Status;
+                ConnectionReason = frame.ConnectionReason;
                 return true;
             }
             var candidate = frame.Snapshot;
@@ -238,6 +244,7 @@ namespace Dravio.Core.Network
             TakeoverRequired = frame.TakeoverRequired;
             CanRecoverTakeover = frame.CanRecoverTakeover;
             Status = frame.Status;
+            ConnectionReason = frame.ConnectionReason;
             CanWrite = frame.CanStart;
             HasServerTime = CanWrite && frame.HasServerTime;
             ServerTimeMilliseconds = frame.ServerTimeMilliseconds;

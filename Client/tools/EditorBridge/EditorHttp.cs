@@ -17,7 +17,11 @@ namespace Dravio.Integration.SliceWire
     public sealed class LocalStatusException : HttpRequestException
     {
         public HttpStatusCode Code { get; }
+        internal string? FixtureCode { get; }
+        internal bool Authentication { get; }
         public LocalStatusException(HttpStatusCode code) : base("Local fixture HTTP status") { Code = code; }
+        internal LocalStatusException(HttpStatusCode code, string? fixtureCode, bool authentication) : this(code)
+        { FixtureCode = fixtureCode; Authentication = authentication; }
     }
 
     internal sealed class EditorHttp : IDisposable
@@ -28,7 +32,7 @@ namespace Dravio.Integration.SliceWire
         }) { Timeout = TimeSpan.FromSeconds(30) };
 
         public async Task<byte[]> Send(Uri uri, HttpMethod method, byte[]? body,
-            string? key, string? token, CancellationToken cancellation)
+            string? key, string? token, CancellationToken cancellation, bool authentication = false)
         {
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
             deadline.CancelAfter(TimeSpan.FromSeconds(30));
@@ -47,18 +51,37 @@ namespace Dravio.Integration.SliceWire
                 req.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
             }
             using var response = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, deadline.Token).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode) throw new LocalStatusException(response.StatusCode);
+            if (!response.IsSuccessStatusCode)
+            {
+                byte[]? error = null;
+                try
+                {
+                    if (!authentication && response.Content.Headers.ContentType?.MediaType == "application/json" &&
+                        !(response.Content.Headers.ContentLength > LocalFailure.MaxErrorBytes))
+                    {
+                        try { error = await ReadBody(response, LocalFailure.MaxErrorBytes, deadline.Token).ConfigureAwait(false); }
+                        catch (FormatException) { } // Unrecognized/oversized body is still just an HTTP failure.
+                    }
+                    throw LocalFailure.Http(response.StatusCode, error, authentication);
+                }
+                finally { if (error != null) Array.Clear(error, 0, error.Length); }
+            }
             if (response.Content.Headers.ContentType?.MediaType != "application/json" ||
                 response.Content.Headers.ContentLength > SliceCodec.MaxBytes) throw new FormatException("Invalid media/size");
+            return await ReadBody(response, SliceCodec.MaxBytes, deadline.Token).ConfigureAwait(false);
+        }
+
+        static async Task<byte[]> ReadBody(HttpResponseMessage response, int limit, CancellationToken cancellation)
+        {
             using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
             using var output = new MemoryStream();
             var buf = new byte[8192];
             try
             {
                 int n;
-                while ((n = await stream.ReadAsync(buf, 0, buf.Length, deadline.Token).ConfigureAwait(false)) != 0)
+                while ((n = await stream.ReadAsync(buf, 0, buf.Length, cancellation).ConfigureAwait(false)) != 0)
                 {
-                    if (output.Length + n > SliceCodec.MaxBytes) throw new FormatException("Response too large");
+                    if (output.Length + n > limit) throw new FormatException("Response too large");
                     output.Write(buf, 0, n);
                 }
                 return output.ToArray();
@@ -92,7 +115,7 @@ namespace Dravio.Integration.SliceWire
         }
         async Task<JsonElement> Send(HttpMethod method, string suffix, byte[]? raw, string? token, CancellationToken ct)
         {
-            var bytes = await http.Send(new Uri(origin.AbsoluteUri + suffix), method, raw, key, token, ct).ConfigureAwait(false);
+            var bytes = await http.Send(new Uri(origin.AbsoluteUri + suffix), method, raw, key, token, ct, authentication: true).ConfigureAwait(false);
             try { return SliceCodec.Raw(bytes); }
             finally { Array.Clear(bytes, 0, bytes.Length); }
         }

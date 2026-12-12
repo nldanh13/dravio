@@ -128,7 +128,7 @@ namespace Dravio.UI.Navigation
         {
             Task<LocalTransportFrame> task = null;
             try { task = start(); }
-            catch (Exception) { _ctx.GameState.BlockWrites("Local transport unavailable; no fallback"); }
+            catch (Exception) { _ctx.GameState.BlockWrites("Local transport unavailable; no fallback", LocalConnectionReason.UnknownFailure); }
             if (task != null)
             {
                 while (!task.IsCompleted) yield return null;
@@ -138,7 +138,8 @@ namespace Dravio.UI.Navigation
                 {
                     // Observe the exception but never log its body, path, or credentials.
                     if (task.IsFaulted) _ = task.Exception;
-                    _ctx.GameState.BlockWrites("Local operation failed; recover explicitly");
+                    _ctx.GameState.BlockWrites("Local operation failed; recover explicitly",
+                        task.IsCanceled ? LocalConnectionReason.Cancelled : LocalConnectionReason.UnknownFailure);
                 }
             }
             LocalBusy = false;

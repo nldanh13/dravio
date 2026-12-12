@@ -1,0 +1,220 @@
+#requires -Version 5.1
+[CmdletBinding()]
+param(
+    [string]$UnityPath = 'C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Unity.exe',
+    [string]$OutputRoot,
+    [ValidateRange(1, 120)][int]$TimeoutMinutes = 30
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+if ($env:OS -ne 'Windows_NT') { throw 'Run this script on the Windows Unity host.' }
+if (-not (Test-Path -LiteralPath $UnityPath -PathType Leaf)) { throw 'Unity.exe not found. Supply -UnityPath with the 6000.6.10f1 executable.' }
+$UnityPath = (Resolve-Path -LiteralPath $UnityPath).Path
+$repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+$node = (Get-Command node -CommandType Application).Source
+$planArguments = @((Join-Path $PSScriptRoot 'unity-validation-plan.mjs'), '--repository', $repository)
+if ($OutputRoot) { $planArguments += @('--output', $OutputRoot) }
+$planJson = & $node @planArguments
+if ($LASTEXITCODE -ne 0) { throw 'Validation preflight failed; Unity was not started.' }
+$plan = $planJson | ConvertFrom-Json
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+$manifestPath = Join-Path $plan.output 'manifest.json'
+$manifest = [ordered]@{
+    format_version = 1; status = 'running'; source = $plan.source; scope = $plan.scope
+    expected_unity_version = $plan.expected_unity_version; actual_unity_version = $null
+    test_framework_version = $plan.test_framework_version; unity_executable = $UnityPath
+    started_utc = [DateTime]::UtcNow.ToString('o'); finished_utc = $null
+    powershell_version = $PSVersionTable.PSVersion.ToString(); timeout_minutes = $TimeoutMinutes
+    version_probe = $null; suites = @(); failure = $null
+    archive = [ordered]@{ status = 'not_run'; path = ($plan.output + '.zip'); failure = $null }
+}
+$archiveFiles = @((Join-Path $plan.output 'plan.json'), $manifestPath)
+$mutex = $null; $ownsMutex = $false; $runnerExit = 2
+
+function Save-Manifest {
+    [IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 20), $utf8)
+}
+
+function Quote-NativeArgument([string]$Value) {
+    if ($Value -match '[\x00\r\n]') { throw 'Control characters are not allowed in arguments.' }
+    # Windows CommandLineToArgvW quoting; ProcessStartInfo never invokes a shell.
+    $quoted = [regex]::Replace($Value, '(\\*)"', '$1$1\"')
+    return '"' + [regex]::Replace($quoted, '(\\+)$', '$1$1') + '"'
+}
+
+function Assert-ProjectClosed {
+    if (Test-Path -LiteralPath (Join-Path $plan.project 'Temp\UnityLockfile')) {
+        throw 'Project is open or its UnityLockfile remains. Close that Editor normally and check it before retrying. No process or lock was removed.'
+    }
+}
+
+function Invoke-Unity([string[]]$UnityArguments, $Record, [int]$TimeoutSeconds) {
+    $info = New-Object System.Diagnostics.ProcessStartInfo
+    $info.FileName = $UnityPath
+    $info.Arguments = ($UnityArguments | ForEach-Object { Quote-NativeArgument $_ }) -join ' '
+    $info.WorkingDirectory = $plan.project
+    $info.UseShellExecute = $false
+    $info.RedirectStandardOutput = $true
+    $info.RedirectStandardError = $true
+    $info.StandardOutputEncoding = $utf8
+    $info.StandardErrorEncoding = $utf8
+    $info.CreateNoWindow = $true
+    # These tests own their mocks. Never inherit the interactive HTTP descriptor.
+    $info.EnvironmentVariables.Remove('DRAVIO_EDITOR_CONNECTION')
+    $info.EnvironmentVariables.Remove('DRAVIO_EDITOR_MODE')
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $info
+    $Record.started_utc = [DateTime]::UtcNow.ToString('o')
+    $Record.arguments = $UnityArguments
+    $Record.status = 'running'
+    try {
+        if (-not $process.Start()) { throw 'Unity process did not start.' }
+        $Record.process_id = $process.Id
+        Save-Manifest
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        while (-not $process.WaitForExit(1000)) {
+            if ($timer.Elapsed.TotalSeconds -ge $TimeoutSeconds) {
+                $Record.status = 'timed_out_process_left_running'
+                throw ('Unity timed out; PID ' + $process.Id + ' was left running. Inspect it before starting another run.')
+            }
+        }
+        $Record.exit_code = $process.ExitCode
+        [IO.File]::WriteAllText($Record.stdout, $stdout.GetAwaiter().GetResult(), $utf8)
+        [IO.File]::WriteAllText($Record.stderr, $stderr.GetAwaiter().GetResult(), $utf8)
+        $Record.status = 'exited'
+    } finally {
+        $Record.finished_utc = [DateTime]::UtcNow.ToString('o')
+        Save-Manifest
+        $process.Dispose() # Releases this handle; does not terminate Unity.
+    }
+}
+
+function New-RunRecord([string]$Id) {
+    return [ordered]@{
+        id = $Id; status = 'not_run'; started_utc = $null; finished_utc = $null
+        arguments = @(); process_id = $null; exit_code = $null
+        stdout = (Join-Path $plan.output ($Id + '.stdout.log'))
+        stderr = (Join-Path $plan.output ($Id + '.stderr.log')); results = $null
+    }
+}
+
+function Read-TestResult($Suite, $Record) {
+    if (-not (Test-Path -LiteralPath $Suite.xml -PathType Leaf)) {
+        throw ('No NUnit XML for ' + $Suite.id + '; inspect its log for compile, license or test discovery failures.')
+    }
+    $settings = New-Object System.Xml.XmlReaderSettings
+    $settings.DtdProcessing = [System.Xml.DtdProcessing]::Prohibit
+    $settings.XmlResolver = $null
+    $settings.MaxCharactersInDocument = 33554432
+    $reader = [System.Xml.XmlReader]::Create($Suite.xml, $settings)
+    $document = New-Object System.Xml.XmlDocument
+    $document.XmlResolver = $null
+    try { $document.Load($reader) } finally { $reader.Dispose() }
+    $root = $document.DocumentElement
+    if ($root.Name -ne 'test-run') { throw 'Unexpected NUnit result format.' }
+    $cases = @($root.SelectNodes('.//test-case'))
+    $assemblies = @($root.SelectNodes('.//test-suite[@type="Assembly"]'))
+    $hasAssembly = @($assemblies | Where-Object { $_.GetAttribute('name') -in @($Suite.assembly, ($Suite.assembly + '.dll')) }).Count -gt 0
+    $hasRequiredCase = -not $Suite.required_case -or @($cases | Where-Object {
+        $name = $_.GetAttribute('fullname')
+        if ($Suite.required_case.EndsWith('.')) { $name.StartsWith($Suite.required_case, [StringComparison]::Ordinal) }
+        else { $name.Equals($Suite.required_case, [StringComparison]::Ordinal) }
+    }).Count -gt 0
+    $counts = [ordered]@{}
+    foreach ($name in @('total', 'passed', 'failed', 'skipped', 'inconclusive')) {
+        $value = $root.GetAttribute($name)
+        if ($value -notmatch '^\d+$') { throw ('Missing or invalid NUnit count: ' + $name) }
+        $counts[$name] = [long]$value
+    }
+    $allPassed = @($cases | Where-Object { $_.GetAttribute('result') -ne 'Passed' }).Count -eq 0
+    $passed = $Record.exit_code -eq 0 -and $root.GetAttribute('result') -eq 'Passed' -and
+        $counts.total -gt 0 -and $counts.total -eq $cases.Count -and $counts.passed -eq $counts.total -and
+        $counts.failed -eq 0 -and $counts.skipped -eq 0 -and $counts.inconclusive -eq 0 -and
+        $allPassed -and $hasAssembly -and $hasRequiredCase
+    return [ordered]@{ passed = $passed; counts = $counts; required_assembly_found = $hasAssembly; required_case_found = $hasRequiredCase }
+}
+
+function Complete-EvidenceArchive([string[]]$Files, [string]$ManifestPath, $Manifest) {
+    $encoding = New-Object System.Text.UTF8Encoding($false)
+    $archiveExit = 0
+    try {
+        # Add the final manifest only after the payload was archived. A successful
+        # ZIP then contains the same completed archive status as the loose file.
+        $payload = @($Files | Where-Object { $_ -ne $ManifestPath })
+        Compress-Archive -LiteralPath $payload -DestinationPath $Manifest.archive.path -ErrorAction Stop
+        $Manifest.archive.status = 'created'
+        [IO.File]::WriteAllText($ManifestPath, ($Manifest | ConvertTo-Json -Depth 20), $encoding)
+        Compress-Archive -LiteralPath $ManifestPath -DestinationPath $Manifest.archive.path -Update -ErrorAction Stop
+    } catch {
+        $Manifest.archive.status = 'failed'
+        $Manifest.archive.failure = $_.Exception.Message
+        $Manifest.status = 'blocked_or_incomplete'
+        if (-not $Manifest.failure) { $Manifest.failure = 'Evidence ZIP was not completed; the run directory retains the logs.' }
+        $archiveExit = 2
+    } finally {
+        [IO.File]::WriteAllText($ManifestPath, ($Manifest | ConvertTo-Json -Depth 20), $encoding)
+    }
+    return $archiveExit
+}
+
+try {
+    $hash = [Security.Cryptography.SHA256]::Create()
+    try { $key = [BitConverter]::ToString($hash.ComputeHash([Text.Encoding]::UTF8.GetBytes($plan.project.ToLowerInvariant()))).Replace('-', '') }
+    finally { $hash.Dispose() }
+    $mutex = New-Object System.Threading.Mutex($false, ('Local\Dravio_UnityValidation_' + $key))
+    try { $ownsMutex = $mutex.WaitOne(0) }
+    catch [System.Threading.AbandonedMutexException] { $ownsMutex = $true }
+    if (-not $ownsMutex) { throw 'Another Dravio validation runner owns this project.' }
+    Assert-ProjectClosed
+    $manifest.version_probe = New-RunRecord 'version'
+    Invoke-Unity @('-version') $manifest.version_probe 60
+    $versions = @([regex]::Matches([IO.File]::ReadAllText($manifest.version_probe.stdout), '(?<![\w.])\d+\.\d+\.\d+[abfp]\d+(?![\w.])') | ForEach-Object { $_.Value } | Select-Object -Unique)
+    if ($manifest.version_probe.exit_code -ne 0 -or $versions.Count -ne 1 -or $versions[0] -ne $plan.expected_unity_version) {
+        throw 'Unity -version did not confirm the exact project version. See version.stdout.log and version.stderr.log.'
+    }
+    $manifest.actual_unity_version = $versions[0]
+    $manifest.version_probe.status = 'passed'
+    foreach ($suite in $plan.suites) {
+        Assert-ProjectClosed
+        $record = New-RunRecord $suite.id
+        $manifest.suites += ,$record
+        Write-Host ('Running ' + $suite.id + ' -> ' + $suite.log)
+        Invoke-Unity $suite.arguments $record ($TimeoutMinutes * 60)
+        $record.results = Read-TestResult $suite $record
+        $record.status = if ($record.results.passed) { 'passed' } else { 'failed' }
+        Write-Host ($suite.id + ': ' + $record.status + '; tests: ' + $record.results.counts.total)
+        Save-Manifest
+    }
+    $manifest.status = if (@($manifest.suites | Where-Object { $_.status -ne 'passed' }).Count -eq 0 -and $manifest.suites.Count -eq 3) { 'passed' } else { 'failed' }
+    $runnerExit = if ($manifest.status -eq 'passed') { 0 } else { 1 }
+} catch {
+    $manifest.status = 'blocked_or_incomplete'
+    $manifest.failure = $_.Exception.Message
+    Write-Warning $manifest.failure
+} finally {
+    if ($manifest.status -eq 'running') {
+        $manifest.status = 'interrupted'
+        $manifest.failure = 'Runner interrupted; inspect its recorded Unity PID before retrying.'
+    }
+    $manifest.finished_utc = [DateTime]::UtcNow.ToString('o')
+    Save-Manifest
+    if ($ownsMutex) { $mutex.ReleaseMutex() }
+    if ($null -ne $mutex) { $mutex.Dispose() }
+    # Explicit allowlist only: never zip the project, descriptor, vault or environment.
+    $archiveFiles += @('version.stdout.log', 'version.stderr.log') | ForEach-Object { Join-Path $plan.output $_ }
+    foreach ($suite in $plan.suites) {
+        $archiveFiles += @($suite.xml, $suite.log, (Join-Path $plan.output ($suite.id + '.stdout.log')), (Join-Path $plan.output ($suite.id + '.stderr.log')))
+    }
+    $existing = @($archiveFiles | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+    $archiveExit = Complete-EvidenceArchive $existing $manifestPath $manifest
+    if ($archiveExit -eq 0) { Write-Host ('Evidence ZIP: ' + $manifest.archive.path) }
+    else {
+        $runnerExit = $archiveExit
+        Write-Warning ('Evidence ZIP was not completed. Logs remain in ' + $plan.output + '; see manifest.archive.failure.')
+    }
+    Write-Host ('Result: ' + $manifest.status + '; manifest: ' + $manifestPath)
+}
+exit $runnerExit

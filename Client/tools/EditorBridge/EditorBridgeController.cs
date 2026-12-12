@@ -35,6 +35,8 @@ namespace Dravio.LocalEditorBridge
         readonly EditorReadClock readClock = new EditorReadClock();
         bool drop, disposed;
         int busy;
+        long failureVersion;
+        LocalConnectionReason connectionReason;
         string audit = "Local Editor bridge: not connected.";
 
         public EditorBridgeController(string descriptorPath, string repositoryRoot)
@@ -47,6 +49,7 @@ namespace Dravio.LocalEditorBridge
         }
 
         CancellationToken Ct => lifetime.Token;
+        LocalConnectionReason Reason => session?.StorageBlocked == true ? LocalConnectionReason.StorageUnavailable : connectionReason;
         public string Status
         {
             get
@@ -70,11 +73,11 @@ namespace Dravio.LocalEditorBridge
             {
                 HasSnapshot = v != null, Snapshot = v == null ? null : EditorSnapshotMapper.Map(v),
                 CanStart = session?.CanStart == true && driver != null && challenge == null &&
-                    confirmation == null && takeoverReceipt == null,
+                    confirmation == null && takeoverReceipt == null && Reason == LocalConnectionReason.None,
                 Pending = session?.HasPending == true, StorageBlocked = session?.StorageBlocked == true,
                 TakeoverRequired = challenge != null,
                 CanRecoverTakeover = confirmation != null || takeoverReceipt != null,
-                Status = Status
+                Status = Status, ConnectionReason = Reason
             };
             readClock.Attach(frame, session?.Checkpoint, session?.IsSynchronized == true);
             return receipts.Export(frame);
@@ -111,7 +114,9 @@ namespace Dravio.LocalEditorBridge
             if (session?.CanStart != true || session.View == null || driver == null)
                 throw new InvalidOperationException("No coherent writable checkpoint");
             var plan = EditorP1Plan.Build(session.View, selection);
+            long observed = failureVersion;
             var result = await driver.Submit(plan.Endpoint, plan.Payload, Ct);
+            ObserveOutcome(result.Status, observed);
             if (result.Status == LocalTutorialTransport.Outcome.Terminal)
             {
                 CaptureReceipt(plan.Endpoint, result.Receipt!.Value);
@@ -124,20 +129,46 @@ namespace Dravio.LocalEditorBridge
         {
             if (disposed || Interlocked.CompareExchange(ref busy, 1, 0) != 0)
                 return "Unavailable or operation in progress.";
+            long observed = failureVersion;
             try { await operation(); }
             catch (Exception e)
             {
                 // Never emit exception.Message, request body, URL, path, JWT,
                 // credentials or SQL. Failure is not a terminal game receipt.
-                audit = e is LocalStatusException status ? "HTTP " + (int)status.Code + "; writes blocked pending recovery." :
-                    e.GetType().Name + "; operation did not complete.";
+                if (failureVersion == observed) RecordFailure(e);
+                audit = Reason + "; writes blocked pending recovery.";
             }
             finally
             {
+                if (Reason != LocalConnectionReason.None) session?.InvalidateTransport();
                 Volatile.Write(ref busy, 0);
                 if (disposed) Release();
             }
             return disposed ? "Closed." : Status;
+        }
+
+        void RecordFailure(Exception error, LocalConnectionReason? known = null)
+        {
+            connectionReason = known ?? LocalFailure.Classify(error, Ct.IsCancellationRequested);
+            failureVersion++;
+        }
+
+        // The transport deliberately turns expected I/O exceptions into an
+        // Unknown/ReadFailed outcome. Capture only the typed redacted reason
+        // before it does so, without consuming or changing its sealed command.
+        async Task<T> Observe<T>(Func<Task<T>> operation)
+        {
+            try { return await operation(); }
+            catch (Exception error) { RecordFailure(error); throw; }
+        }
+
+        void ObserveOutcome(LocalTutorialTransport.Outcome outcome, long observed)
+        {
+            if (outcome == LocalTutorialTransport.Outcome.Ready || outcome == LocalTutorialTransport.Outcome.Syncing)
+                connectionReason = LocalConnectionReason.None;
+            else if ((outcome == LocalTutorialTransport.Outcome.ReadFailed || outcome == LocalTutorialTransport.Outcome.Unknown) &&
+                     failureVersion == observed)
+                RecordFailure(new FormatException("Unaccepted local response"));
         }
 
         public Task<string> Connect() => Run(async () =>
@@ -168,7 +199,11 @@ namespace Dravio.LocalEditorBridge
                 staleConfig = session.Checkpoint.Config; staleRevision = session.Checkpoint.Revision;
             }
             login = next;
-            if (store == null) store = new WindowsPendingStore(next.Uid, codec);
+            if (store == null)
+            {
+                try { store = new WindowsPendingStore(next.Uid, codec); }
+                catch (Exception error) { RecordFailure(error, LocalConnectionReason.StorageUnavailable); throw; }
+            }
             if (session == null) session = new TutorialClientSession(codec, store);
             handshake = new LocalSessionHandshake(codec, http, next, Version);
             var p = await handshake.Bootstrap(Ct);
@@ -176,9 +211,10 @@ namespace Dravio.LocalEditorBridge
             else if (p.ExpectedPreviousEpoch.HasValue)
             {
                 challenge = p;
+                connectionReason = LocalConnectionReason.None;
                 audit = "takeover_required: no new binding. Confirm explicitly.";
             }
-            else audit = "Bootstrap rejected; no binding.";
+            else { connectionReason = LocalConnectionReason.FixtureDenied; audit = "Bootstrap rejected; no binding."; }
         }
 
         async Task Bind(ReadCheckpoint checkpoint)
@@ -189,8 +225,8 @@ namespace Dravio.LocalEditorBridge
             var bound = login;
             var epoch = checkpoint.Epoch;
             driver = new LocalTutorialTransport(session, bound.Uid, epoch, Version,
-                (ticket, ct) => http.Send(ticket.Endpoint, ticket.CopyRequest(), bound.AccessToken, ct),
-                async (ticket, ct) =>
+                (ticket, ct) => Observe(() => http.Send(ticket.Endpoint, ticket.CopyRequest(), bound.AccessToken, ct)),
+                (ticket, ct) => Observe(async () =>
                 {
                     var receipt = await http.SendMutation(ticket, bound.AccessToken, ct);
                     if (drop && ticket.Command.Endpoint == "tutorial.feed" && receipt.GetProperty("status").GetString() == "committed")
@@ -212,7 +248,7 @@ namespace Dravio.LocalEditorBridge
                         lostCommand = null; lostReceipt = null;
                     }
                     return receipt;
-                });
+                }));
             boundLogin = bound;
             await Read(true);
         }
@@ -220,7 +256,9 @@ namespace Dravio.LocalEditorBridge
         async Task Read(bool full)
         {
             if (driver == null || session == null) throw new InvalidOperationException("No verified binding");
+            long observed = failureVersion;
             var r = await driver.Refresh(full, Ct);
+            ObserveOutcome(r.Status, observed);
             audit = "Read " + r.Status + (full ? " (bootstrap)" : " (delta)");
         }
         public Task<string> Refresh() => Run(() => Read(false));
@@ -297,7 +335,9 @@ namespace Dravio.LocalEditorBridge
             drop = loseFeed;
             try
             {
+                long observed = failureVersion;
                 var result = await driver.Submit(next.Endpoint, next.Payload, Ct);
+                ObserveOutcome(result.Status, observed);
                 if (result.Status == LocalTutorialTransport.Outcome.Terminal)
                 {
                     var receipt = result.Receipt!.Value;
@@ -325,7 +365,9 @@ namespace Dravio.LocalEditorBridge
             var saved = store!.Load(login!.Uid);
             if (saved == null) throw new InvalidOperationException("Sealed identity absent");
             bool probe = lostCommand != null;
+            long observed = failureVersion;
             var r = await driver.RetryPending(Ct);
+            ObserveOutcome(r.Status, observed);
             if (r.Status == LocalTutorialTransport.Outcome.Terminal)
             {
                 var receipt = r.Receipt!.Value;

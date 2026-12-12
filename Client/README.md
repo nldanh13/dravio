@@ -4,7 +4,9 @@ Client có hai chế độ Editor rõ ràng: **local authoritative** nhận tr�
 
 Bố cục theo [06-UX-UI](../Docs/GDD-2.0/06-UX-UI/README.md), bàn giao [H01–H08](../Docs/GDD-2.0/06-UX-UI/handoff/README.md) và [CLIENT_ARCHITECTURE](../Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md). Xem [hướng dẫn integration](Integration/README.md) và [bằng chứng backend](../Backend/vs1/EVIDENCE.md) để biết phạm vi từng lần chạy; dấu check .NET không thay nghiệm thu Unity/Android.
 
-Local mode có tutorial 11 bước, đảo 3D đọc snapshot và bốn thao tác sau tutorial: thu hoạch, xây, nâng cấp, nhận nhiệm vụ. Các lệnh có kiểu rõ ràng đi qua cùng cơ chế lưu pending/retry; lựa chọn và xác nhận bị chặn nếu checkpoint đã thay đổi. Báo giá xây/nâng dùng subset release config 1 đã đối chiếu catalog, còn vị trí signed-coordinate, footprint, thợ và điều kiện cuối do server kiểm tra. Xem [phạm vi Editor Bridge](tools/EditorBridge/README.md). Giới hạn sinh học 900 giây của fixture vẫn còn; full P1 và Android cần các điều kiện trong [integration gaps](../Backend/vs2/INTEGRATION_GAPS.md).
+Local mode có tutorial 11 bước, đảo 3D đọc snapshot và bốn thao tác sau tutorial: thu hoạch, xây, nâng cấp, nhận nhiệm vụ. Các lệnh có kiểu rõ ràng đi qua cùng cơ chế lưu pending/retry; lựa chọn và xác nhận bị chặn nếu checkpoint đã thay đổi. Báo giá xây/nâng dùng subset release config 1 đã đối chiếu catalog, còn vị trí signed-coordinate, footprint, thợ và điều kiện cuối do server kiểm tra. Xem [phạm vi Editor Bridge](tools/EditorBridge/README.md).
+
+Backend hiện có migration `013_founder_catchup` hỗ trợ lịch sử DRG_001 active/idle đã được kiểm chứng qua mốc 900 giây và lưu thời điểm chuyển tuổi. Giới hạn toán 25 giờ không gia hạn enrollment của fixture: enrollment vẫn 2 giờ, founder sau lần cho ăn tutorial vẫn Lv2. Chưa có cho ăn/XP tổng quát, auto-feed, làm việc hoặc preserved; xem [integration gaps](../Backend/vs2/INTEGRATION_GAPS.md). `git pull` chỉ cập nhật mã; DB đang chạy cần được kiểm tra phiên bản riêng theo [hướng dẫn backend](../Backend/vs1/README.md#upgrade-an-existing-disposable-local-database).
 
 ## Mở và chạy
 
@@ -12,6 +14,10 @@ Local mode có tutorial 11 bước, đảo 3D đọc snapshot và bốn thao tá
 2. Chọn **Dravio → Setup → Create and register boot scene**. Công cụ tạo `Assets/_Project/Scenes/Boot.unity` bằng serializer của Editor, đăng ký scene mà không thay các scene đã có và giữ nguyên scene đang mở. Scene trống; `Bootstrap` dựng đối tượng theo chế độ được chọn khi Play. Có thể gọi `Dravio.Editor.BootSceneSetup.Configure` bằng `-executeMethod` trong batch.
 3. Chuẩn bị backend/descriptor và Editor Bridge theo hướng dẫn integration; chọn **Dravio → Local Tutorial Bridge** để cấu hình local. Muốn xem dữ liệu mẫu, chủ động chọn **Dravio → Explicit Fake Demo**.
 4. Mở `Boot.unity`, bấm **Play**; đặt Game view ngang 1920 × 1080 hoặc 2400 × 1080. File scene và `.meta` mới được tạo trong bước setup cần được review trước khi commit; không commit `Library` hoặc descriptor.
+
+## Kiểm thử Unity trên Windows
+
+[Runner và cách lấy log](tools/UNITY-WINDOWS-VALIDATION.md) chạy EditMode, PlayMode smoke và LQA bằng Editor 6000.6.10f1, ghi SHA/version/exit/XML và ZIP bên ngoài repository. Smoke dùng checkpoint mock; lượt chơi Editor Bridge qua HTTP thật và thử thiết bị được ghi riêng.
 
 ## Build Android từ checkout sạch
 

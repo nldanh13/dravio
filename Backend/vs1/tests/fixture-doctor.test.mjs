@@ -1,0 +1,112 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,writeFile,chmod,rm,symlink} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {tables,expectedInspection,inspectFixture,metadataSql,stateSql,guardedMigration} from '../lib/fixture-inspection.mjs';
+import {parseArguments,inspectProject,localDockerHost,checkedContainer,diagnose} from '../dev/fixture-doctor.mjs';
+
+const id='a'.repeat(64),project='fixture_test';
+const container={id,name:'/supabase_db_'+project,running:true,networks:{['supabase_network_'+project]:{}}};
+const options={project:'/tmp/dravio-vs1.test',container:container.name.slice(1),apply:false};
+function fixture(kind='current'){
+ const expected=expectedInspection()[kind];
+ return {meta:{database:'postgres',user:'postgres',tables:Object.fromEntries(tables.map(name=>[name,true])),
+  functions:Object.entries(expected.functions).map(([name,hash])=>({name,hash,invoker:true})),
+  stage_columns:kind==='current'?{juvenile_at:true,adult_at:true}:{},stage_constraint:kind==='current'},
+  state:{rules:expected.rules,enrollment:{total:1,active:1,expired:0},legacy_history_exceeded:0,founders_beyond_proven_window:0,pending_requests:1}};
+}
+function harness(kind='current'){
+ let current=fixture(kind),writes=0;
+ const calls=[];
+ return {calls,get writes(){return writes;},set value(v){current=v;},io:{inspectProject:async()=>({project,root:options.project}),
+  command:async(executable,args,input)=>{
+   assert.equal(executable,'docker');calls.push({args,input});
+   if(args[0]==='context')return JSON.stringify('unix:///var/run/docker.sock');
+   if(args[2]==='inspect')return JSON.stringify(container);
+   assert.deepEqual(args.slice(0,5),['--host','unix:///var/run/docker.sock','exec','-i',id]);
+   if(input===metadataSql)return JSON.stringify(current.meta);
+   if(input===stateSql)return JSON.stringify(current.state);
+   assert.equal(input,guardedMigration());writes++;current=fixture('current');return '';
+  }}};
+}
+
+test('current, exact legacy, changed function and partial migration are distinct',()=>{
+ for(const [kind,schema,migration] of [['current','current_013','already_applied'],['legacy','legacy_012','available']]){
+  const {meta,state}=fixture(kind);assert.equal(inspectFixture(meta,state).schema,schema);assert.equal(inspectFixture(meta,state).migration,migration);
+ }
+ for(const change of [f=>f.meta.functions[0].hash='b'.repeat(64),f=>f.meta.functions.push(f.meta.functions[0]),
+  f=>f.meta.stage_columns={juvenile_at:true},f=>f.meta.tables.accounts=false,f=>f.meta.functions[0].invoker=false,
+  f=>f.state.rules.local_idle_limit_seconds++,f=>f.meta.database='other']){
+  const f=fixture();change(f);assert.equal(inspectFixture(f.meta,f.state).schema,'incompatible');
+ }
+ const history=fixture('legacy');history.state.legacy_history_exceeded=1;
+ assert.equal(inspectFixture(history.meta,history.state).migration,'history_unsupported');
+});
+
+test('enrollment and pending counts are authoritative summaries, not a permission grant',()=>{
+ const f=fixture();f.state.enrollment={total:2,active:0,expired:2};f.state.founders_beyond_proven_window=1;
+ const result=inspectFixture(f.meta,f.state);
+ assert.equal(result.enrollment,'expired');assert.equal(result.schema,'current_013');assert.equal(result.pending_requests,1);
+ assert.equal(result.founders_beyond_proven_window,1);assert.ok(!JSON.stringify(result).includes('rules'));
+ f.state.enrollment={total:2,active:1,expired:1};assert.equal(inspectFixture(f.meta,f.state).enrollment,'mixed');
+ f.state.enrollment={total:2,active:2,expired:2};assert.equal(inspectFixture(f.meta,f.state).enrollment,'unknown');
+});
+
+test('default doctor and already-applied explicit command never write',async()=>{
+ for(const kind of ['legacy','current']){
+  const h=harness(kind);const result=await diagnose(options,h.io);
+  assert.equal(result.schema,kind==='legacy'?'legacy_012':'current_013');assert.equal(h.writes,0);
+  assert.ok(h.calls.filter(c=>c.input).every(c=>c.input.startsWith('begin read only;')));
+ }
+ const h=harness();const result=await diagnose({...options,apply:true},h.io);
+ assert.equal(result.migration,'already_applied');assert.equal(h.writes,0);
+});
+
+test('explicit legacy application is guarded, verified and refuses unsupported states',async()=>{
+ const h=harness('legacy');assert.equal((await diagnose({...options,apply:true},h.io)).migration,'applied');assert.equal(h.writes,1);
+ const unsafe=harness('legacy'),f=fixture('legacy');f.state.legacy_history_exceeded=1;unsafe.value=f;
+ await assert.rejects(diagnose({...options,apply:true},unsafe.io),{safeCode:'MIGRATION_NOT_ADMITTED'});assert.equal(unsafe.writes,0);
+ const sql=guardedMigration();assert.ok(sql.startsWith('begin;\n'));assert.ok(sql.trimEnd().endsWith('commit;'));
+ assert.match(sql,/lock table game\.local_founder_rules,game\.local_starter_dragons/);
+ assert.match(sql,/prosrc/);assert.match(sql,/Existing founder history exceeds old checkpoint bound/);
+ const topLevel=sql.replace(/\$\$[\s\S]*?\$\$/g,'$$ function-or-guard-body $$');
+ assert.ok(!/update game\.(accounts|balances|local_tutorial|request_registry)\s+set/i.test(topLevel),'migration does not rewrite player rows');
+});
+
+test('local Docker endpoint and exact project/container identity are mandatory',()=>{
+ assert.equal(localDockerHost('unix:///var/run/docker.sock'),'unix:///var/run/docker.sock');
+ assert.equal(localDockerHost('npipe:////./pipe/docker_engine'),'npipe:////./pipe/docker_engine');
+ for(const bad of ['tcp://127.0.0.1:2375','ssh://host','unix://remote/socket',null])assert.throws(()=>localDockerHost(bad),{safeCode:'DOCKER_CONTEXT_NOT_LOCAL'});
+ assert.equal(checkedContainer(container,project,id),id);
+ for(const bad of [{...container,name:'/supabase_db_other'},{...container,networks:{}},{...container,id:'not-an-id'}])
+  assert.throws(()=>checkedContainer(bad,project,options.container),{safeCode:'CONTAINER_PROJECT_MISMATCH'});
+ assert.throws(()=>checkedContainer({...container,running:false},project,id),{safeCode:'CONTAINER_STOPPED'});
+ assert.throws(()=>parseArguments(['--project','relative','--container',options.container]),{safeCode:'ARGUMENTS_INVALID'});
+ assert.throws(()=>parseArguments(['--project',options.project,'--container','x;secret']),{safeCode:'ARGUMENTS_INVALID'});
+ assert.deepEqual(parseArguments(['--project',options.project,'--container',options.container]),options);
+});
+
+test('project inspection rejects hosted links, writable directories and aliases',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'dravio-vs1.'));
+ try{
+  await chmod(root,0o700);await mkdir(join(root,'supabase'));await writeFile(join(root,'.dravio-vs1-disposable'),'');
+  await writeFile(join(root,'supabase','config.toml'),'project_id = "'+project+'"\n');
+  assert.equal((await inspectProject(root)).project,project);
+  await chmod(root,0o755);await assert.rejects(inspectProject(root),{safeCode:'PROJECT_NOT_DISPOSABLE'});await chmod(root,0o700);
+  await mkdir(join(root,'supabase','.temp'));await writeFile(join(root,'supabase','.temp','project-ref'),'private-hosted-reference');
+  await assert.rejects(inspectProject(root),{safeCode:'HOSTED_PROJECT_DENIED'});
+  await rm(join(root,'supabase','.temp','project-ref'));
+  await rm(join(root,'.dravio-vs1-disposable'));await symlink(join(root,'supabase','config.toml'),join(root,'.dravio-vs1-disposable'));
+  await assert.rejects(inspectProject(root),{safeCode:'PROJECT_NOT_DISPOSABLE'});
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('CLI failure output is bounded and never echoes paths, credentials or tool messages',()=>{
+ const privateText='private-secret-SQL-and-credential';
+ const result=spawnSync(process.execPath,[new URL('../dev/fixture-doctor.mjs',import.meta.url).pathname,'--project','/'+privateText,'--container','invalid'],{encoding:'utf8'});
+ assert.equal(result.status,1);assert.equal(result.stdout,'');
+ const error=JSON.parse(result.stderr);assert.deepEqual(error,{scope:'disposable_local_only',status:'blocked',reason:'ARGUMENTS_INVALID'});
+ assert.ok(!result.stderr.includes(privateText));
+});

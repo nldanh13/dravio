@@ -2,6 +2,17 @@
 
 Status: verified fixture baseline, NOT VS1 gate acceptance or production readiness.
 
+## PR #242 — restricted founder catch-up verified in the disposable DB
+
+Tested PR [#242](https://github.com/nldanh13/dravio/pull/242) head `beec49882760072bb70d139af23f351e71a03547`, Actions merge checkout `910e51802bb55a2c8eeb947f28e81a76f46c3f5c` over base `0a78535af2f6d2f8172dce3aca4f3576c4254ddb`. The completed [raw DB job log](https://github.com/nldanh13/dravio/actions/runs/48916380792/job/150444325577) was read to establish these observations; the checkout SHA is printed by the checkout step.
+
+- The `--race` stack and the independently created `--serve-smoke` stack each reported `Files=6, Tests=230`, `Result: PASS`; `early-tutorial.test.sql` passed in both. The added SQL cases use controlled fixture timestamps for 901s/2148s catch-up, the 25h well-fed bound, exact juvenile/adult threshold arithmetic, a persisted juvenile read, a delayed tutorial feed, and exact replay of the stale-feed rejection without a debit. This is not a real-time adult journey or a general activity-history test.
+- The actual loopback tutorial completed 11 steps and 11 exact retries, with one founder still `age:"baby"`, `final_level:2`. Inventory fault probes rolled back `craft.commit`, `gear.enhance` and `mail.claim`; the concurrent checks reported one craft instance, one enhance debit and one mail grant. Both local bridge smoke runs reported verified local Auth, bootstrap, mutation retry, delta, explicit takeover and stale-session denial. They did not run Unity.
+- PostgreSQL `17.11` restored dump SHA-256 `4c31c56228f627ab74dd8be2818c85135dd5625ad9c734c52f9f0ed707d6fa7b`. It included two starter dragons, one preview and seven reward eggs. Exact table hashes, `ledger_mismatch:0`, unchanged receipt replay and RLS passed. Restored preview binding/once-only consumption and pending-egg identity/delivery checks passed. The log does not establish restore of an already-grown founder or full Supabase recovery.
+- The runner recorded Node `v22.23.5` and Supabase CLI `2.122.1`. GameData finished with 114 JSON and `OK`; standalone freeze reported PASS, 91 pins, 53 baseline catalogs, 15 contracts and `production_allowed:false`.
+
+Enrollment still expires after 2h. The 25h mathematical bound does not provide a longer-lived account, general feeding/XP, reachable Lv5 equip, playable PvE, Windows DPAPI/Unity or Android evidence. Those require their own implementation and executed evidence.
+
 ## PR #240 — cross-language P1 and nonempty inventory restore verified
 
 Tested PR [#240](https://github.com/nldanh13/dravio/pull/240) head `672fa8a80f254d33ee4c689d1f8be61bd9b2ddf5`, Actions merge checkout `6609ec303d50980ff705d08adb72a95670d40b9e` over base `325798e84df8e52d7d67dcfee819b0e6c9d70ffb`. The raw logs below were read after the jobs completed successfully. Scope is the disposable local Auth/HTTP/PostgreSQL/.NET fixtures, not a deployed service, full bag/inbox projection, general leveling, playable PvE, Unity/device or Alpha acceptance.
