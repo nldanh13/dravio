@@ -56,7 +56,11 @@ namespace Dravio.UI.Navigation
             int levels = QualitySettings.names.Length;
             if (levels > 0 && v.Quality != "auto")
             {
-                int idx = v.Quality == "low" ? 0 : v.Quality == "medium" ? levels / 2 : levels - 1;
+                // Match the named art tier (Android's default is already Medium).
+                // Do not accidentally select Unity's High tier for "medium".
+                string name = v.Quality == "low" ? "Low" : v.Quality == "medium" ? "Medium" : "High";
+                int idx = System.Array.IndexOf(QualitySettings.names, name);
+                if (idx < 0) idx = 0;
                 QualitySettings.SetQualityLevel(idx, true);
             }
         }

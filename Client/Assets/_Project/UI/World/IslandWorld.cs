@@ -19,6 +19,9 @@ namespace Dravio.UI.World
         public bool SceneVisible { get; private set; } = true;
         GameObject _waves;
         OrganicIslandMesh _organic;
+        GroundDetails _details;
+        IslandAtmosphere _atmosphere;
+        public IslandAtmosphere Atmosphere => _atmosphere;
 
         /// <summary>Suspend only presentation while a full-screen view covers the island.
         /// State synchronization and the day/night clock stay alive.</summary>
@@ -40,7 +43,9 @@ namespace Dravio.UI.World
             _dragonRoot.gameObject.SetActive(visible);
             if (Leader != null) Leader.gameObject.SetActive(visible);
             if (_waves != null) _waves.SetActive(visible);
-            if (_organic != null) _organic.gameObject.SetActive(visible);
+            if (_organic != null) _organic.SetVisible(visible);
+            if (_atmosphere != null) _atmosphere.SetVisible(visible);
+            UpdateDetailsVisibility();
             if (_ghost != null) _ghost.SetActive(visible);
             UpdateGrid();
             if (Camera != null)
@@ -62,7 +67,6 @@ namespace Dravio.UI.World
         Transform _dragonRoot;
         string _selected;
         bool _ownsCamera;
-        Light _ownLight;
 
         static readonly Dictionary<string, (string body, string roof, float height)> Looks =
             new Dictionary<string, (string, string, float)>
@@ -109,44 +113,21 @@ namespace Dravio.UI.World
             {
                 _gridRenderer = _organic.CreateGrid(transform, open);
                 _gridMaterial = _gridRenderer.sharedMaterial;
-                MeshKit.Spawn("Nature", transform, "organic-nature-v1:" + size + ":" + open,
-                    () => NatureShapes.Build(NatureShapes.Scatter(size, open, NatureSeed, organicEdge: true)), MeshKit.Nature);
+                _organic.CreateNature(transform, NatureShapes.Scatter(size, open, NatureSeed, organicEdge: true));
             }
+            // In authoritative mode the detail distribution is neutral across the
+            // logical map; it conveys no ownership/unlock/occupancy information.
+            _details = GroundDetails.Create(transform, size, _authoritative ? size : open, NatureSeed + 23, _organic.LandMaterial);
             _buildingRoot = new GameObject("Buildings").transform;
             _buildingRoot.SetParent(transform, false);
             _dragonRoot = new GameObject("Dragons").transform;
             _dragonRoot.SetParent(transform, false);
 
-            SetupLight();
             SetupCamera(center);
         }
 
         /// <summary>Ánh sáng theo chu kỳ ngày đêm; nối đồng hồ bằng <see cref="DayNightLight.Bind"/>.</summary>
         public DayNightLight DayNight { get; private set; }
-        Light _sun;
-
-        void SetupLight()
-        {
-            Light sun = null;
-            foreach (var l in FindObjectsByType<Light>())
-                if (l.type == LightType.Directional) { sun = l; break; }
-            if (sun == null)
-            {
-                sun = new GameObject("Sun").AddComponent<Light>();
-                sun.type = LightType.Directional;
-                sun.transform.SetParent(transform, false);
-                _ownLight = sun;
-            }
-            // Từ trên–trái màn hình (camera nhìn theo hướng 45°), bóng thật tắt: dùng bóng đĩa (UX10 §3).
-            sun.transform.rotation = Quaternion.Euler(55f, IslandCamera.Yaw - 55f, 0f);
-            sun.intensity = 1.05f;
-            sun.color = WorldKit.Pal("sun", "#FFF4E0");
-            sun.shadows = LightShadows.None;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = WorldKit.Pal("ambient", "#9DB4C8");
-            _sun = sun;
-        }
-
         void SetupCamera(Vector3 center)
         {
             var cam = UnityEngine.Camera.main;
@@ -157,13 +138,13 @@ namespace Dravio.UI.World
                 _ownsCamera = true;
             }
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = WorldKit.Pal("sky", "#2E7FB8");
             Camera = cam.GetComponent<IslandCamera>();
             if (Camera == null) Camera = cam.gameObject.AddComponent<IslandCamera>();
             // Trượt trong toàn đảo; mặc định nhìn giữa vùng đã mở ở mức vừa.
             Camera.Init(new Rect(0, 0, BuildingCatalog.IslandSize, BuildingCatalog.IslandSize), center);
             Camera.MoveTo(center, IslandCamera.MidDistance, instant: true);
-            DayNight = DayNightLight.Attach(gameObject, _sun, cam);
+            _atmosphere = IslandAtmosphere.Attach(gameObject, Camera);
+            DayNight = DayNightLight.Attach(gameObject, _atmosphere);
             if (_authoritative) DayNight.enabled = false; // No simulated day/night state; use neutral preview lighting.
         }
 
@@ -182,7 +163,7 @@ namespace Dravio.UI.World
                     Destroy(Camera);
                 }
             }
-            if (_ownLight != null) Destroy(_ownLight.gameObject);
+            if (_atmosphere != null) _atmosphere.SetVisible(false);
         }
 
         // ── Công trình ───────────────────────────────────────────────────────────
@@ -229,6 +210,7 @@ namespace Dravio.UI.World
                 _buildings.Remove(id);
             }
             _selected = selectedId;
+            RefreshGroundDetails();
 
             // No leader world position exists in the slice; never spawn a demo leader.
             if (_authoritative) return;
@@ -249,6 +231,21 @@ namespace Dravio.UI.World
                 }
                 Leader.Home = hq.Front(0.6f) + new Vector3(0.8f, 0, 0);
             }
+        }
+
+        void RefreshGroundDetails()
+        {
+            if (_details == null) return;
+            var clearance = new List<VisualClearance>(_buildings.Count);
+            foreach (var b in _buildings.Values)
+                clearance.Add(new VisualClearance(b.Center.x, b.Center.z, b.Footprint / 2f));
+            _details.Refresh(clearance);
+            UpdateDetailsVisibility();
+        }
+
+        void UpdateDetailsVisibility()
+        {
+            if (_details != null) _details.gameObject.SetActive(SceneVisible && !_gridEmphasis && _ghost == null);
         }
 
         /// <summary>Thủ lĩnh trên đảo, null khi chưa có Nhà chính.</summary>
@@ -425,6 +422,7 @@ namespace Dravio.UI.World
             _plateMat.color = new Color(c.r, c.g, c.b, 0.95f);
             _ghost.SetActive(SceneVisible);
             UpdateGrid();
+            UpdateDetailsVisibility();
         }
 
         public void HideGhost()
@@ -440,6 +438,7 @@ namespace Dravio.UI.World
             _ghostPlate = null;
             _ghostMat = _plateMat = null;
             UpdateGrid();
+            UpdateDetailsVisibility();
         }
 
         public Vector3? GhostTop => _ghost != null ? _ghost.transform.position + Vector3.up * (_ghostHeight + 0.5f) : (Vector3?)null;
@@ -449,6 +448,7 @@ namespace Dravio.UI.World
         {
             _gridEmphasis = on;
             UpdateGrid();
+            UpdateDetailsVisibility();
         }
 
         void UpdateGrid()
@@ -516,7 +516,7 @@ namespace Dravio.UI.World
                 m.Ellipsoid("straw", new V3(-0.44f, 0.06f, -0.65f), new V3(0.43f, 0.08f, 0.39f), 8, 2);
                 return m;
             }, key => key == "egg" ? WorldKit.Pal("egg", "#F4F1E8") :
-                key == "straw" ? WorldKit.Pal("mat.straw", "#E3C26B") : MeshKit.Nature(key));
+                key == "straw" ? WorldKit.Pal("mat.straw", "#E3C26B") : MeshKit.Nature(key), islandShadow: true);
         }
 
         /// <summary>Đưa một công trình vào giữa khung ở mức vừa (khi mở panel từ ô thợ hoặc todo).</summary>
@@ -596,6 +596,7 @@ namespace Dravio.UI.World
             foreach (var (x, z) in new[] { (-e, -e), (e, -e), (-e, e), (e, e) })
             {
                 var p = WorldKit.Box("Pole", wb._scaffold.transform, Vector3.zero, new Vector3(0.12f, 1, 0.12f), pole);
+                IslandAtmosphere.Caster(p.GetComponent<Renderer>(), true);
                 p.transform.localPosition = new Vector3(x, 0, z);
                 Object.Destroy(p.GetComponent<Collider>());
             }
@@ -612,11 +613,11 @@ namespace Dravio.UI.World
             ModelView view = null;
             if (model != null)
             {
-                view = ModelView.Spawn(model, parent, name, ModelFit.Height, SkinCatalog.Get(model.Slot).SizeM);
+                view = ModelView.Spawn(model, parent, name, ModelFit.Height, SkinCatalog.Get(model.Slot).SizeM, islandShadow: parent.GetComponentInParent<IslandWorld>() != null);
                 view.Play(clip);
                 t = view.transform;
             }
-            else t = MeshKit.Spawn(name, parent, cacheKey, build, k => MeshKit.Human(k, builder)).transform;
+            else t = MeshKit.Spawn(name, parent, cacheKey, build, k => MeshKit.Human(k, builder), islandShadow: parent.GetComponentInParent<IslandWorld>() != null).transform;
             return view;
         }
 
@@ -631,13 +632,13 @@ namespace Dravio.UI.World
             var skin = Skin.Model("model.building." + type);
             if (skin != null)
             {
-                var view = ModelView.Spawn(skin, transform, "Model", ModelFit.Footprint, fp - 0.5f);
+                var view = ModelView.Spawn(skin, transform, "Model", ModelFit.Footprint, fp - 0.5f, islandShadow: true);
                 _model = view.transform;
                 _top = view.Height;
             }
             else
             {
-                _procModel = MeshKit.Spawn("Model", transform, "bld:" + type + ":" + fp + ":" + lv, () => BuildingShapes.Build(type, fp, lv), Tint);
+                _procModel = MeshKit.Spawn("Model", transform, "bld:" + type + ":" + fp + ":" + lv, () => BuildingShapes.Build(type, fp, lv), Tint, islandShadow: true);
                 _model = _procModel.transform;
                 _top = _procModel.GetComponent<MeshFilter>().sharedMesh.bounds.max.y;
             }
@@ -797,7 +798,7 @@ namespace Dravio.UI.World
             if (skin != null)
             {
                 // Model thật: một mesh skin theo rig của họ; tuổi chỉ thu nhỏ đều (đầu to hơn là BlendShape trong model).
-                wd._view = ModelView.Spawn(skin, wd._model, "Body", ModelFit.Length, SkinCatalog.Get(skin.Slot).SizeM);
+                wd._view = ModelView.Spawn(skin, wd._model, "Body", ModelFit.Length, SkinCatalog.Get(skin.Slot).SizeM, islandShadow: parent.GetComponentInParent<IslandWorld>() != null);
                 wd._headY = wd._view.Height;
                 wd._middleY = wd._view.Height * 0.5f;
                 wd._headZ = SkinCatalog.Get(skin.Slot).SizeM * 0.45f;
@@ -809,7 +810,7 @@ namespace Dravio.UI.World
                 wd._headY = shape.HeadTop.Y;
                 wd._middleY = shape.Middle.Y;
                 wd._headZ = shape.HeadTop.Z;
-                rs.Add(MeshKit.Spawn("Body", wd._model, key + ":body", () => shape.Body, wd.Tint));
+                rs.Add(MeshKit.Spawn("Body", wd._model, key + ":body", () => shape.Body, wd.Tint, islandShadow: parent.GetComponentInParent<IslandWorld>() != null));
                 wd._tail = wd.Part("Tail", key + ":tail", shape.Tail, shape.TailPivot, rs);
                 if (shape.WingL != null)
                 {
@@ -823,7 +824,7 @@ namespace Dravio.UI.World
 
         Transform Part(string name, string cacheKey, ProcMesh mesh, V3 pivot, List<MeshRenderer> rs)
         {
-            var r = MeshKit.Spawn(name, _model, cacheKey, () => mesh, Tint);
+            var r = MeshKit.Spawn(name, _model, cacheKey, () => mesh, Tint, islandShadow: GetComponentInParent<IslandWorld>() != null);
             r.transform.localPosition = new Vector3(pivot.X, pivot.Y, pivot.Z);
             rs.Add(r);
             return r.transform;

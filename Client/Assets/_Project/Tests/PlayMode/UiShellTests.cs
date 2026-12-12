@@ -640,19 +640,83 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Island_lighting_tiers_water_and_decoration_are_isolated()
+        {
+            var world = _root.World;
+            int original = QualitySettings.GetQualityLevel();
+            float? night = Dravio.UI.World.DayNightLight.Forced;
+            try
+            {
+                Dravio.UI.World.DayNightLight.Forced = 0f;
+                foreach (var name in new[] { "Low", "Medium", "High" })
+                {
+                    int index = System.Array.IndexOf(QualitySettings.names, name);
+                    Assert.GreaterOrEqual(index, 0);
+                    QualitySettings.SetQualityLevel(index, true);
+                    yield return null;
+                    yield return null;
+                    var sun = world.Atmosphere.Sun;
+                    Assert.AreEqual(name == "Low" ? LightShadows.None : name == "Medium" ? LightShadows.Hard : LightShadows.Soft, sun.shadows);
+                    Assert.AreEqual(48f, sun.transform.eulerAngles.x, .1f);
+                    Assert.AreEqual(1.15f, sun.intensity, .001f);
+                    Assert.AreEqual(UnityEngine.Rendering.AmbientMode.Trilight, RenderSettings.ambientMode);
+                }
+                var land = world.transform.Find("OrganicSurface").GetComponent<Renderer>();
+                var water = world.transform.Find("IslandWater").GetComponent<Renderer>();
+                var rocks = world.transform.Find("ShoreRocks").GetComponent<Renderer>();
+                var nature = world.transform.Find("Nature").GetComponent<Renderer>();
+                Assert.IsTrue(land.receiveShadows);
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, land.shadowCastingMode);
+                Assert.IsFalse(water.receiveShadows);
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, water.shadowCastingMode);
+                Assert.AreEqual("Dravio/IslandWater", water.sharedMaterial.shader.name);
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.On, rocks.shadowCastingMode);
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.On, nature.shadowCastingMode);
+                Assert.IsNotNull(world.transform.Find("NatureContactShadows"));
+                var details = world.transform.Find("GroundDetails");
+                Assert.IsNull(details.GetComponent<Collider>());
+                Assert.Greater(details.GetComponent<Dravio.UI.World.GroundDetails>().VisibleCount, 0);
+                var mesh = details.GetComponent<MeshFilter>().sharedMesh;
+                Assert.Less(mesh.triangles.Length / 3, 6000);
+                yield return null;
+                Assert.AreSame(mesh, details.GetComponent<MeshFilter>().sharedMesh);
+                world.SetGridEmphasis(true);
+                Assert.IsFalse(details.gameObject.activeSelf);
+                world.SetGridEmphasis(false);
+                Assert.IsTrue(details.gameObject.activeSelf);
+                world.Camera.MoveTo(world.Camera.Focus, Dravio.UI.World.IslandCamera.FarDistance, true);
+                yield return null;
+                yield return null;
+                Assert.Greater(RenderSettings.fogStartDistance, world.Camera.Distance);
+                Assert.IsTrue(RenderSettings.fog);
+                world.SetSceneVisible(false);
+                Assert.IsFalse(world.Atmosphere.Sun.enabled);
+                Assert.IsFalse(water.gameObject.activeInHierarchy);
+                world.SetSceneVisible(true);
+                Assert.IsTrue(world.Atmosphere.Sun.enabled);
+            }
+            finally
+            {
+                world.SetGridEmphasis(false); world.SetSceneVisible(true);
+                QualitySettings.SetQualityLevel(original, true);
+                Dravio.UI.World.DayNightLight.Forced = night;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Night_dims_island_light_and_shows_panel_border()
         {
             var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
             Dravio.UI.World.DayNightLight.Forced = 0f;
             yield return null;
-            var dayAmbient = RenderSettings.ambientLight;
+            var dayAmbient = RenderSettings.ambientSkyColor;
             Dravio.UI.World.DayNightLight.Forced = 1f;
             yield return null;
             try
             {
                 Assert.AreEqual(1f, Dravio.UI.Kit.NightBorder.Level, 1e-4f);
-                Assert.Less(RenderSettings.ambientLight.grayscale, dayAmbient.grayscale, "đêm tối hơn");
-                Assert.Greater(RenderSettings.ambientLight.grayscale, 0.15f, "ART_BIBLE §4: đêm không tối đen");
+                Assert.Less(RenderSettings.ambientSkyColor.grayscale, dayAmbient.grayscale, "đêm tối hơn");
+                Assert.Greater(RenderSettings.ambientSkyColor.grayscale, 0.15f, "ART_BIBLE §4: đêm không tối đen");
                 Assert.AreEqual(1f, world.DayNight.Level, 1e-4f);
             }
             finally { Dravio.UI.World.DayNightLight.Forced = null; }

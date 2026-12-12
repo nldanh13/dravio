@@ -49,15 +49,14 @@ namespace Dravio.UI.World
         }
 
         /// <summary>Tạo GameObject có MeshFilter + MeshRenderer, màu từng khóa lấy qua <paramref name="color"/>.</summary>
-        public static MeshRenderer Spawn(string name, Transform parent, string cacheKey, Func<ProcMesh> build, Func<string, Color> color)
+        public static MeshRenderer Spawn(string name, Transform parent, string cacheKey, Func<ProcMesh> build, Func<string, Color> color, bool islandShadow = false)
         {
             var e = Get(cacheKey, build);
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = e.Mesh;
             var r = go.AddComponent<MeshRenderer>();
-            r.shadowCastingMode = ShadowCastingMode.Off;
-            r.receiveShadows = false;
+            IslandAtmosphere.Caster(r, islandShadow);
             Paint(r, e.Keys, color);
             return r;
         }
