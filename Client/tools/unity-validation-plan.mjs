@@ -31,14 +31,17 @@ function canonicalFutureDirectory(input) {
     ancestor = parent;
   }
   assert.ok(statSync(ancestor).isDirectory(), 'Output ancestor must be a directory');
-  return path.join(realpathSync(ancestor), ...suffix);
+  return path.join(realpathSync.native(ancestor), ...suffix);
 }
 
 export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = randomUUID()} = {}) {
-  const repo = realpathSync(repositoryRoot);
+  // Native resolution expands Windows 8.3 names as well as junctions. Use it
+  // consistently: Git may report the long name for a short-name TEMP checkout.
+  const repo = realpathSync.native(repositoryRoot);
   const git = (...args) => execFileSync('git', ['-C', repo, ...args], {encoding: 'utf8', windowsHide: true}).trim();
-  assert.equal(realpathSync(git('rev-parse', '--show-toplevel')), repo, 'Run from the Dravio repository root');
-  const project = realpathSync(path.join(repo, 'Client'));
+  const gitRoot = realpathSync.native(git('rev-parse', '--show-toplevel'));
+  assert.equal(path.relative(repo, gitRoot), '', 'Run from the Dravio repository root');
+  const project = realpathSync.native(path.join(repo, 'Client'));
   assert.ok(isWithin(repo, project), 'Client must be inside this checkout');
   const version = readFileSync(path.join(project, 'ProjectSettings/ProjectVersion.txt'), 'utf8')
     .match(/^m_EditorVersion:\s*(\S+)\s*$/m)?.[1];
@@ -84,7 +87,7 @@ export function preparePlan(repositoryRoot, outputRoot) {
   return plan;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync.native(process.argv[1])).href) {
   try {
     assert.ok(Number(process.versions.node.split('.')[0]) >= 22, 'Node 22 or newer is required');
     const args = process.argv.slice(2), values = {};

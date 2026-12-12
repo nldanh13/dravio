@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {execFileSync, spawnSync} from 'node:child_process';
+import {mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {EDITOR_VERSION, consoleJson, isWithin, makePlan, preparePlan} from '../unity-validation-plan.mjs';
 
 function fixture(t) {
@@ -48,10 +49,43 @@ test('output inside checkout or project, and relative output, fail before creati
   assert.throws(() => makePlan(f.repo, 'relative-evidence'), /absolute path/);
 });
 
+test('native identity normalizes checkout aliases and output ancestors without admitting subdirectories', t => {
+  const f = fixture(t), repoAlias = path.join(f.root, 'checkout-alias'), outputAlias = path.join(f.root, 'evidence-alias');
+  const linkType = process.platform === 'win32' ? 'junction' : 'dir';
+  mkdirSync(f.output);
+  symlinkSync(f.repo, repoAlias, linkType);
+  symlinkSync(f.output, outputAlias, linkType);
+  // On Windows the real TEMP can itself contain RUNNER~1. Preserve that input;
+  // exercise a case variant too rather than relocating or skipping the fixture.
+  const input = process.platform === 'win32' ? repoAlias.toUpperCase() : repoAlias;
+  const plan = makePlan(input, path.join(outputAlias, 'new-subdirectory'));
+  assert.equal(plan.repository, realpathSync.native(input));
+  assert.equal(path.relative(realpathSync.native(f.repo), plan.repository), '');
+  assert.equal(plan.project, realpathSync.native(path.join(f.repo, 'Client')));
+  assert.equal(path.dirname(plan.output), path.join(realpathSync.native(f.output), 'new-subdirectory'));
+  assert.equal(plan.source.commit, f.git('rev-parse', 'HEAD'));
+  assert.throws(() => makePlan(path.join(input, 'Client'), f.output), /repository root/);
+});
+
 test('existing output junction/symlink cannot redirect artifacts into the checkout', t => {
   const f = fixture(t), alias = path.join(f.root, 'outside-looking-link');
   symlinkSync(f.repo, alias, process.platform === 'win32' ? 'junction' : 'dir');
-  assert.throws(() => preparePlan(f.repo, path.join(alias, 'new-output/subdir')), /outside the repository/);
+  const input = process.platform === 'win32' ? alias.toUpperCase() : alias;
+  assert.throws(() => preparePlan(f.repo, path.join(input, 'new-output/subdir')), /outside the repository/);
+});
+
+test('CLI invoked through a filesystem alias emits a plan and still rejects an invalid checkout', t => {
+  const f = fixture(t), alias = path.join(f.root, 'tool-entry-alias');
+  symlinkSync(fileURLToPath(new URL('..', import.meta.url)), alias, process.platform === 'win32' ? 'junction' : 'dir');
+  const script = path.join(alias, 'unity-validation-plan.mjs');
+  const run = repository => spawnSync(process.execPath, [script, '--repository', repository, '--output', f.output], {encoding: 'utf8'});
+  const valid = run(f.repo);
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.equal(JSON.parse(valid.stdout).source.commit, f.git('rev-parse', 'HEAD'));
+  const invalid = run(path.join(f.repo, 'Client'));
+  assert.equal(invalid.status, 2);
+  assert.equal(invalid.stdout, '');
+  assert.match(invalid.stderr, /repository root/);
 });
 
 test('Windows containment handles case, sibling prefix and another drive', () => {
