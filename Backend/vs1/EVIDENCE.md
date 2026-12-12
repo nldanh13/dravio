@@ -2,6 +2,27 @@
 
 Status: verified fixture baseline, NOT VS1 gate acceptance or production readiness.
 
+## PR #249 — VS2 local founder and battle settlement, 2026-12-12
+
+Tested [PR #249](https://github.com/nldanh13/dravio/pull/249) code head `0949b6ea45c950da87b5223a621884bef7f8ca8d`, Actions checkout `002867a21c6e730c3b7d5c2d50bfd07ff3d01230` against main `9bfe54810282ddb0ec9ad35c426b16822e75aaae`. The first [DB attempt](https://github.com/nldanh13/dravio/actions/runs/48990058072/job/150682294294) passed pgTAP and failed lint on one unused variable and two JSONB initializers. The corrected job kept warning-level lint enabled.
+
+- [Node 22 preflight](https://github.com/nldanh13/dravio/actions/runs/48990446283/job/150683506131) ran `node --test Backend/vs2/tests/*.test.mjs` with 21 passed, 0 failed and 0 skipped. `node GameData/check-all.mjs` ended with 114 JSON files and OK.
+- [Disposable DB log](https://github.com/nldanh13/dravio/actions/runs/48990446274/job/150683506153) ran `bash Backend/vs2/run-local-db.sh` with Node v22.23.5, Docker client/server 29.4.2, Supabase CLI 2.122.1, psql 18.7 and PostgreSQL 17.11. The separate synthetic race suite reported 100 same identities, 100 competing identities, 10 worker claims and 100 abort retries. Both killed transactions rolled back and were retried. No grants were written by the abort suite.
+- The standalone local Node v22.24.0 run of `node GameData/GCD-1.0/validate-p1-freeze.mjs` returned PASS, 91 source pins, 53 baseline catalogs, 15 contracts and `production_allowed:false`.
+
+Selected lines copied from the completed DB job
+
+```text
+2026-12-12T15:18:55.2307826Z Files=1, Tests=37,  0 wallclock secs ( 0.02 usr +  0.01 sys =  0.03 CPU)
+2026-12-12T15:18:55.2308654Z Result: PASS
+2026-12-12T15:18:56.8710730Z No schema errors found
+2026-12-12T15:19:06.7209225Z PostgreSQL server 17.11
+2026-12-12T15:19:16.8947460Z PASS DRG_001 baby -> juvenile, 4860s, immutable events, rollback, concurrent reads and delta
+2026-12-12T15:19:21.7959722Z {"status":"PASS","stages":4,"first":4,"repeat":3,"loss":1,"capped":1,"ledger":14,"eggs":4,"xp":700,"rollback":true,"stale_fenced":true,"concurrent_finalize":true,"worker_results":"synthetic","hq2":"fixture"}
+```
+
+The scenario uses disposable Supabase Auth and real PostgreSQL transactions. It sets the hatch deadline before birth, waits across the actual juvenile boundary and checks one immutable transition, revision rollback and delta. It runs PVE_001–004 with scripted worker outputs and a controlled HQ2 for the last two stages. It checks seven paid claims, terminal replay, concurrent finalization and a shared UTC repeat cap on one day. It does not wait across UTC midnight, simulate combat, demonstrate normal HQ progression or enable a gameplay route. The Editor and separate abort-only HTTP probe retain their existing boundaries.
+
 ## PR #242 — restricted founder catch-up verified in the disposable DB
 
 Tested PR [#242](https://github.com/nldanh13/dravio/pull/242) head `beec49882760072bb70d139af23f351e71a03547`, Actions merge checkout `910e51802bb55a2c8eeb947f28e81a76f46c3f5c` over base `0a78535af2f6d2f8172dce3aca4f3576c4254ddb`. The completed [raw DB job log](https://github.com/nldanh13/dravio/actions/runs/48916380792/job/150444325577) was read to establish these observations; the checkout SHA is printed by the checkout step.
