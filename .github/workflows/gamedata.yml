@@ -67,6 +67,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - name: Verify Unity layout API source guards (no Editor)
+        run: node --test Client/tools/tests/unity6-compat.test.mjs
       - name: Test logic client Unity (Core + Domain, không cần Editor)
         run: dotnet test Client/DotnetTests/Dravio.ClientCore.Tests.csproj
 

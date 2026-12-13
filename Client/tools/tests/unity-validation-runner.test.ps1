@@ -34,6 +34,47 @@ try {
     Check ((Quote-NativeArgument 'a\"b') -ceq '"a\\\"b"') 'backslash before quote is doubled'
     Must-Throw { Quote-NativeArgument "line`nbreak" } 'newline rejected'
 
+    # Execute the actual manifest initializer with a diagnostic plan, without
+    # launching Unity or running the script's preflight/process entry point.
+    $plan = @'
+{
+  "source":{"commit":"0123456789012345678901234567890123456789","dirty_at_start":false},
+  "scope":{"automated":"fixture only","manual_http_playtest":"not_run"},
+  "expected_unity_version":"6000.6.10f1",
+  "test_framework_version":"1.4.6",
+  "test_framework_version_source":"Client/Packages/manifest.json",
+  "output":"B:\\Fixture-evidence\\run",
+  "package_versions":{
+    "observed_at":"preflight_before_unity",
+    "declared_source":"Client/Packages/manifest.json",
+    "resolved_source":"Client/Packages/packages-lock.json",
+    "lock_status":"read",
+    "entries":{
+      "com.unity.test-framework":{"declared":"1.4.6","resolved_from_lock":"1.8.0","lock_package_source":"builtin"},
+      "com.unity.ugui":{"declared":"2.0.0","resolved_from_lock":"2.6.0","lock_package_source":"builtin"}
+    }
+  }
+}
+'@ | ConvertFrom-Json
+    $UnityPath = 'B:\Fixture\Editor\Unity.exe'
+    $TimeoutMinutes = 30
+    $initializers = @($ast.FindAll({ param($node)
+        $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and $node.Left.Extent.Text -eq '$manifest'
+    }, $false))
+    Check ($initializers.Count -eq 1) 'actual manifest initializer is unique'
+    $manifest = & ([scriptblock]::Create($initializers[0].Right.Extent.Text))
+    Check ($manifest.test_framework_version -eq '1.4.6' -and $manifest.test_framework_version_source -eq 'Client/Packages/manifest.json') 'legacy framework field stays explicitly declared'
+    Check ($manifest.package_versions.entries.'com.unity.test-framework'.resolved_from_lock -eq '1.8.0') 'framework resolution stays distinct from its declaration'
+    Check ($manifest.package_versions.entries.'com.unity.ugui'.declared -eq '2.0.0' -and $manifest.package_versions.entries.'com.unity.ugui'.resolved_from_lock -eq '2.6.0') 'uGUI declaration and lock version both survive manifest initialization'
+    Check ($manifest.package_versions.observed_at -eq 'preflight_before_unity' -and $manifest.package_versions.resolved_source -eq 'Client/Packages/packages-lock.json') 'lock observation identifies its timing and file source'
+    Check ($null -eq $manifest.actual_unity_version -and $null -eq $manifest.version_probe -and $manifest.suites.Count -eq 0) 'package metadata does not invent a Unity runtime result'
+    $packageEvidence = $manifest.package_versions
+    $manifestPath = Join-Path $temp 'package-manifest.json'
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    Save-Manifest
+    $saved = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+    Check (($saved.package_versions | ConvertTo-Json -Depth 20 -Compress) -ceq ($packageEvidence | ConvertTo-Json -Depth 20 -Compress)) 'saved JSON preserves selected package evidence exactly'
+
     # Actual Windows file-sharing checks. Merely retaining the lock file after
     # a child exits must not block the next suite; an open handle still must.
     $lockProject = Join-Path $temp 'lock-project'
@@ -130,6 +171,7 @@ try {
     [IO.File]::WriteAllText($logPath, 'original Unity evidence')
     [IO.File]::WriteAllText($zipPath, 'existing archive must remain untouched')
     $manifest = [ordered]@{ status = 'passed'; failure = $null; suites = @(@{ status = 'passed' });
+        test_framework_version = '1.4.6'; test_framework_version_source = 'Client/Packages/manifest.json'; package_versions = $packageEvidence;
         archive = [ordered]@{ status = 'not_run'; path = $zipPath; failure = $null } }
     Check ((Complete-EvidenceArchive @($logPath, $manifestPath) $manifestPath $manifest) -eq 2) 'actual ZIP failure returns nonzero status'
     $saved = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
@@ -140,6 +182,7 @@ try {
 
     $zipPath = Join-Path $temp 'complete.zip'
     $manifest = [ordered]@{ status = 'passed'; failure = $null; suites = @(@{ status = 'passed' });
+        test_framework_version = '1.4.6'; test_framework_version_source = 'Client/Packages/manifest.json'; package_versions = $packageEvidence;
         archive = [ordered]@{ status = 'not_run'; path = $zipPath; failure = $null } }
     Check ((Complete-EvidenceArchive @($logPath, $manifestPath) $manifestPath $manifest) -eq 0) 'new ZIP is created successfully'
     Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -149,6 +192,8 @@ try {
         $reader = New-Object IO.StreamReader($archive.GetEntry('manifest.json').Open())
         try { $packedText = $reader.ReadToEnd(); $packed = $packedText | ConvertFrom-Json } finally { $reader.Dispose() }
         Check ($packed.status -eq 'passed' -and $packed.archive.status -eq 'created') 'ZIP contains the completed manifest'
+        Check ($packed.test_framework_version -eq '1.4.6' -and $packed.package_versions.entries.'com.unity.test-framework'.resolved_from_lock -eq '1.8.0') 'ZIP keeps declared and resolved framework versions separate'
+        Check (($packed.package_versions | ConvertTo-Json -Depth 20 -Compress) -ceq ($packageEvidence | ConvertTo-Json -Depth 20 -Compress)) 'ZIP preserves the complete selected package snapshot'
     } finally { $archive.Dispose() }
     Check ([IO.File]::ReadAllText($manifestPath) -ceq $packedText) 'loose manifest matches the archived result'
     Write-Host ('PASS ' + $checks + ' runner guards (PowerShell ' + $PSVersionTable.PSVersion + '); no Unity Editor/runtime claim')
