@@ -2,6 +2,23 @@
 
 Status: verified fixture baseline, NOT VS1 gate acceptance or production readiness.
 
+## PR #249 — combined manual feeding and battle XP, 2026-12-13
+
+Tested [code head](https://github.com/nldanh13/dravio/commit/edd430169ec1d25534a90505ab672c882717f91d) `edd430169ec1d25534a90505ab672c882717f91d` on main `fc754f310edb7954aa5dd4e9d808242b90ed77bf`. Actions checked out `ebd24a62c85724ea1e008a31afaaa3a260e55967`. An [earlier VS1 run](https://github.com/nldanh13/dravio/actions/runs/49124655213/job/151113567906) detected the wrong diagnostic for a missing receipt result (test 142). The fix validates receipt provenance before revision order and checks the admission revision. The regression assertion remains unchanged.
+
+The [VS2 database job](https://github.com/nldanh13/dravio/actions/runs/49124965278/job/151114535157) ran `bash Backend/vs2/run-local-db.sh` with Node v22.23.5, Docker 29.4.2, Supabase CLI 2.122.1, psql 18.7 and PostgreSQL 17.11. All 37 pgTAP checks passed, lint found no schema errors and both crash probes recovered. Raw scenario output follows.
+
+```text
+2026-12-13T15:03:17.0548857Z PASS DRG_001 baby -> juvenile, 4860s, immutable events, rollback, concurrent reads and delta
+2026-12-13T15:03:22.5829456Z {"status":"PASS","stages":4,"first":4,"repeat":3,"loss":1,"capped":1,"ledger":14,"eggs":4,"xp":703,"manual_feeds":2,"busy_denied":true,"rollback":true,"stale_fenced":true,"concurrent_finalize":true,"worker_results":"synthetic","hq2":"fixture"}
+```
+
+One disposable Auth account completed the tutorial and crossed the juvenile boundary. The two manual feeds spent 1 and 2 food. Between them PVE_001 awarded 30 XP, so the second feed recorded 131 XP before its debit. Duplicate requests, including concurrent retries, preserved the receipts. A new feed during reservation was denied. After nine scripted outcomes and a same-session bootstrap, the DB retained 100 tutorial XP + 3 manual XP + 600 battle XP. A direct write omitting manual XP was rejected. Hatch origin, worker outcomes and HQ2 were controlled test inputs. This run covers persistence and replay only, without a real combat engine or a fresh sign-in.
+
+[VS2 preflight](https://github.com/nldanh13/dravio/actions/runs/49124965377/job/151114536006) passed 21/21 Node tests and 114 JSON checks. Standalone freeze passed locally with 91 pins, 53 baseline catalogs, 15 contracts and `production_allowed:false`.
+
+All six workflows passed on that code head. The [VS1 DB job](https://github.com/nldanh13/dravio/actions/runs/49124965318/job/151114536014) reported `Files=6, Tests=292`, `Result: PASS` and clean lint independently for `--race` and `--serve-smoke`. The [Client integration workflow](https://github.com/nldanh13/dravio/actions/runs/49124965280) passed the battle lifecycle, inventory/manual care and tutorial/Editor bridge jobs.
+
 ## PR #249 — VS2 local founder and battle settlement, 2026-12-12
 
 Tested [PR #249](https://github.com/nldanh13/dravio/pull/249) code head `0949b6ea45c950da87b5223a621884bef7f8ca8d`, Actions checkout `002867a21c6e730c3b7d5c2d50bfd07ff3d01230` against main `9bfe54810282ddb0ec9ad35c426b16822e75aaae`. The first [DB attempt](https://github.com/nldanh13/dravio/actions/runs/48990058072/job/150682294294) passed pgTAP and failed lint on one unused variable and two JSONB initializers. The corrected job kept warning-level lint enabled.
