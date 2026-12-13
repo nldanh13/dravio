@@ -19,7 +19,9 @@ try
 catch(Exception e)
 {
     // Deliberately omit message, stack, response body and credentials.
-    Console.Error.WriteLine("Tutorial E2E failed: "+e.GetType().Name);
+    Console.Error.WriteLine(e is ManualCareProbe.Failure careFailure
+        ? "Manual care E2E failed: "+careFailure.Stage
+        : "Tutorial E2E failed: "+e.GetType().Name);
     Environment.ExitCode=1;
 }
 static void Check(bool condition,string stage)
@@ -59,13 +61,14 @@ static async Task<JsonElement> ReadInput()
 static async Task Run(string[] arguments)
 {
     bool editor=arguments.Length==1&&arguments[0]=="--editor-bridge";
-    Check(editor||arguments.Length==0,"mode");
+    bool care=arguments.Length==1&&arguments[0]=="--care-fixture";
+    Check(editor||care||arguments.Length==0,"mode");
     var input=await ReadInput();
     if(editor){
         Check(Text(input,"scope")=="disposable_editor_only"&&Text(input,"approved_name")=="Moc Long"&&
             Number(input,"protocol_version")==1&&Number(input,"config_version")==1,"descriptor");
     }
-    var codec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")));
+    var codec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")),allowLocalP1:editor||care);
     using var http=new LocalSliceHttp(new Uri(Text(input,editor?"api_base":"origin")),codec);
     using var auth=new LocalPasswordAuth(new Uri(Text(input,"auth_base")),Text(input,"auth_public_key"));
     var email=Text(input,"email");var password=Text(input,"password");
@@ -203,7 +206,7 @@ static async Task Run(string[] arguments)
         finalView.TutorialState.Leader?.Name=="Moc Long","typed tutorial state");
     Check(hatchingView.ActiveDragons.Count==0&&hatchingView.Jobs.Count==1,"old view unchanged");
     Check(retries==11&&Food(state)==initial+150&&Steps(state)==11,"final");
-    if(editor)
+    if(editor||care)
     {
         var deadline=System.Diagnostics.Stopwatch.StartNew();
         while(TutorialReadView.From(state).Buildings.Single(b=>b.Id==farmId).BufferAmount==0)
@@ -242,8 +245,15 @@ static async Task Run(string[] arguments)
         Console.WriteLine(JsonSerializer.Serialize(new{post_tutorial_harvest=collected,construction_job=Text(built.GetProperty("job"),"job_id"),
             outside_error=Text(outside,"error_code")}));
     }
+    object? careResult=null;
+    if(care)
+    {
+        var completed=await ManualCareProbe.Run(http,Text(input,"origin"),codec,secondLogin,
+            ()=>auth.Login(email,password),state,key,blobs,dragon,feeding.Command,lost);
+        state=completed.Checkpoint;epoch=completed.Epoch;careResult=completed.Summary;
+    }
     Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",csharp_tutorial=new{steps=11,exact_retries=retries,epoch,
-        food=Food(state),level=2,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,typed_read_view_verified=true,client_coordinator_verified=true,local_transport_driver_verified=true,feed_transport_process_recovered=!editor,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},
+        food=Food(state),level=TutorialReadView.From(state).ActiveDragons.Single(d=>d.Id==dragon).Level,age="baby",revision=state.Revision,unknown_commit_recovered=true,rebound_checkpoint_verified=true,encrypted_pending_recovered=true,typed_read_view_verified=true,client_coordinator_verified=true,local_transport_driver_verified=true,feed_transport_process_recovered=!editor,tamper_blocked=true,missing_key_blocked=true,old_session_denied=true,csharp_password_auth=true,editor_bridge=editor},care=careResult,
         limits="Disposable backend + .NET 8; CI terminates a feed transport child; parent retains key/ciphertext/auth and prior read; not whole-app restart, durable storage or Unity"}));
 }
 // Ephemeral fixture only. Never use as a platform keystore.

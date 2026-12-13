@@ -17,14 +17,16 @@ static class FeedProcessProbe
     static string Text(JsonElement value,string field)=>value.GetProperty(field).GetString()!;
     static long Number(JsonElement value,string field)=>value.GetProperty(field).GetInt64();
     public static async Task<JsonElement> Send(string origin,string uid,string token,long epoch,long config,
-        IAccountPendingKey keys,IAtomicPendingBlobStore blobs,SliceCodec codec,bool terminateAfterCommit)
+        IAccountPendingKey keys,IAtomicPendingBlobStore blobs,SliceCodec codec,bool terminateAfterCommit,
+        string endpoint="tutorial.feed")
     {
+        Check(endpoint is "tutorial.feed" or "dragon.feed","allowed feed endpoint");
         var encrypted=blobs.Read(uid,Slot)??throw new InvalidOperationException("Missing encrypted command");
         var key=keys.CopyExistingKey(uid);
         byte[]? input=null;
         try
         {
-            input=Bytes(new{origin,uid,token,epoch,config,key,encrypted,terminate=terminateAfterCommit});
+            input=Bytes(new{origin,uid,token,epoch,config,key,encrypted,endpoint,terminate=terminateAfterCommit});
             var info=new ProcessStartInfo("dotnet"){
                 UseShellExecute=false,RedirectStandardInput=true,RedirectStandardOutput=true,
                 RedirectStandardError=true,CreateNoWindow=true
@@ -39,7 +41,7 @@ static class FeedProcessProbe
                 child.StandardInput.Close();
                 var line=await child.StandardOutput.ReadLineAsync(deadline.Token)
                     ??throw new InvalidOperationException("Feed process returned no receipt");
-                var receipt=codec.Response("tutorial.feed",System.Text.Encoding.UTF8.GetBytes(line));
+                var receipt=codec.Response(endpoint,System.Text.Encoding.UTF8.GetBytes(line));
                 Check(Text(receipt,"status")=="committed","feed committed");
                 if(terminateAfterCommit)
                 {
@@ -73,25 +75,28 @@ static class FeedProcessProbe
     public static async Task Child(JsonElement input)
     {
         var uid=Text(input,"uid");var token=Text(input,"token");
+        var endpoint=Text(input,"endpoint");
+        Check(endpoint is "tutorial.feed" or "dragon.feed","allowed feed endpoint");
+        bool manual=endpoint=="dragon.feed";
         var epoch=Number(input,"epoch");var config=Number(input,"config");
         var key=input.GetProperty("key").GetBytesFromBase64();
         try
         {
             Check(key.Length==32,"fixture key size");
             var encrypted=input.GetProperty("encrypted").GetBytesFromBase64();
-            var codec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")));
+            var codec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")),allowLocalP1:manual);
             using var http=new LocalSliceHttp(new Uri(Text(input,"origin")),codec);
             var blobs=new CiphertextFixture();
             Check(blobs.TryCreate(uid,Slot,encrypted),"restore ciphertext");
             var store=new EncryptedPendingStore(new ChildKey(uid,key),blobs,codec);
-            var gate=new SessionBarrier(store);
+            var gate=new SessionBarrier(store,allowLocalP1:manual);
             var binding=gate.InstallVerifiedBinding(uid,epoch);
             Check(gate.HasPending&&!gate.StorageBlocked&&!gate.CanStart,"reconstructed pending");
             var ready=await http.Send("session.bootstrap",Bytes(new{protocol_version=1,app_version="csharp-local-test"}),token);
             var checkpoint=ReadCheckpoint.Accept(codec,uid,"session.bootstrap",Bytes(ready),epoch,config);
             Check(checkpoint.Ready&&gate.AcceptRead(binding,checkpoint.Config,checkpoint.Revision,true),"verified parent binding");
             Check(gate.TryDispatch(out var ticket),"dispatch restored command");
-            Check(ticket.Command.Endpoint=="tutorial.feed","feed only");
+            Check(ticket.Command.Endpoint==endpoint,"expected feed only");
             var receipt=await http.SendMutation(ticket,token);
             Check(Text(receipt,"status")=="committed","real server receipt");
             Console.WriteLine(receipt.GetRawText());

@@ -139,7 +139,11 @@ jobs:
           psql --version
       - run: dotnet build Client/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
       - run: bash -n Backend/vs1/run-local.sh
-      - name: Current checkout P1 inventory C# / HTTP / DB
+      - name: Check manual care fixture entrypoints
+        run: |
+          node --check Client/Integration/TutorialE2E/care-expectations.mjs
+          node --check Client/Integration/TutorialE2E/orchestrate-care.mjs
+      - name: Current checkout P1 inventory and manual care C# / HTTP / DB
         env:
           DRAVIO_E2E_DLL: ${{ github.workspace }}/Client/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll
         run: bash Backend/vs1/run-local.sh --p1-e2e
