@@ -46,6 +46,10 @@ namespace Dravio.Core.Text
             add("ui.local_p1.block.InvalidInput", "Chọn công trình và nhập tọa độ nguyên hợp lệ; không vượt giới hạn cấp.", "Choose a structure and valid integer coordinates; stay within the level limit.");
             add("ui.local_p1.block.NotClaimable", "Nhiệm vụ chưa nhận được hoặc đã nhận.", "This quest is not claimable or was already claimed.");
             add("ui.local_p1.block.BusyTarget", "Công trình còn việc đang chạy; làm mới khi máy chủ chốt xong.", "This structure has an active job; refresh after the server completes it.");
+            add("ui.local_p1.block.InvalidFoodQuantity", "Nhập lượng thức ăn là số nguyên dương hợp lệ, không dùng dấu phân cách hay số thập phân.", "Enter a valid positive whole food quantity without separators or decimals.");
+            add("ui.local_p1.block.FoodUnavailable", "Chưa xác nhận được thức ăn khả dụng. Đồng bộ trước khi cho ăn.", "Available food is unverified. Refresh before feeding.");
+            add("ui.local_p1.block.InsufficientFood", "Không đủ thức ăn khả dụng cho lượng đã chọn. Phần giữ chỗ không thể dùng.", "There is not enough available food for this quantity. Reserved food cannot be used.");
+            add("ui.local_p1.block.DragonBusy", "Rồng chưa ở trạng thái rảnh trong dữ liệu server. Đồng bộ rồi kiểm tra lại.", "The server state does not show this dragon as idle. Refresh and check again.");
             add("ui.local_p1.back_overview", "Về tổng quan đảo", "Back to island overview");
             add("ui.local_p1.view_job", "Xem công việc", "View job");
             add("ui.local_p1.view_jobs", "Xem các công việc", "View jobs");

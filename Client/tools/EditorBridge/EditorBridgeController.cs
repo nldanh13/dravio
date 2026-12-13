@@ -108,6 +108,13 @@ namespace Dravio.LocalEditorBridge
             Run(() => SubmitP1(Selection(LocalP1Action.UpgradeBuilding, uid, epoch, config, revision, asOf, target: id)));
         public Task<string> ClaimQuest(string uid, long epoch, long config, long revision, long asOf, string id, string period) =>
             Run(() => SubmitP1(Selection(LocalP1Action.ClaimQuest, uid, epoch, config, revision, asOf, target: id, period: period)));
+        public Task<string> FeedDragon(string uid, long epoch, long config, long revision, long asOf, string id, long foodQuantity) =>
+            Run(() =>
+            {
+                var command = Selection(LocalP1Action.FeedDragon, uid, epoch, config, revision, asOf, target: id);
+                command.FoodQuantity = foodQuantity;
+                return SubmitP1(command);
+            });
 
         async Task SubmitP1(LocalP1Command selection)
         {
@@ -119,7 +126,7 @@ namespace Dravio.LocalEditorBridge
             ObserveOutcome(result.Status, observed);
             if (result.Status == LocalTutorialTransport.Outcome.Terminal)
             {
-                CaptureReceipt(plan.Endpoint, result.Receipt!.Value);
+                CaptureReceipt(plan.Endpoint, result.Receipt!.Value, plan.Payload, selection.ConfigVersion);
                 await Read(false);
             }
             audit = plan.Endpoint + " " + result.Status + "; " + audit;
@@ -296,12 +303,11 @@ namespace Dravio.LocalEditorBridge
 
         // Called only after the strict tutorial transport accepted a terminal
         // receipt. Project actual collected rows; no wallet-delta arithmetic.
-        void CaptureReceipt(string endpoint, JsonElement receipt)
+        void CaptureReceipt(string endpoint, JsonElement receipt, byte[]? payload = null, long? requestConfigVersion = null)
         {
             bool committed = receipt.GetProperty("status").GetString() == "committed";
-            receipts.RecordAction(new LocalActionReceipt { RequestId = receipt.GetProperty("request_id").GetString()!, Endpoint = endpoint,
-                Revision = receipt.GetProperty("revision").GetInt64(), Committed = committed,
-                ErrorCode = committed ? null! : receipt.GetProperty("error_code").GetString()! });
+            var action = EditorActionReceipt.Project(session!.View!, endpoint, receipt, payload, requestConfigVersion);
+            receipts.RecordAction(action);
             if (!committed || (endpoint != "building.collect" && endpoint != "quest.claim")) return;
             var result = receipt.GetProperty("result");
             RewardReceipt.Entry[] entries;
@@ -323,7 +329,7 @@ namespace Dravio.LocalEditorBridge
             }
             if (entries.Length == 0) return;
             receipts.RecordReward(new RewardReceipt { RequestId = receipt.GetProperty("request_id").GetString()!, Endpoint = endpoint,
-                Revision = receipt.GetProperty("revision").GetInt64(), Entries = entries });
+                Revision = receipt.GetProperty("revision").GetInt64(), Entries = entries }, action);
         }
 
         async Task Submit(bool loseFeed)
@@ -374,7 +380,7 @@ namespace Dravio.LocalEditorBridge
                 if (receipt.GetProperty("request_id").GetString() != saved.RequestId)
                     throw new FormatException("Retry ID changed");
                 bool matched = probe && lostCommand == null;
-                CaptureReceipt(saved.Endpoint, receipt);
+                CaptureReceipt(saved.Endpoint, receipt, saved.CopyPayload(), saved.ConfigVersion);
                 await Read(false);
                 audit = (matched ? "Exact lost-receipt replay verified. " : "Pending retry returned matching request_id. ") +
                     saved.RequestId + "; " + audit;

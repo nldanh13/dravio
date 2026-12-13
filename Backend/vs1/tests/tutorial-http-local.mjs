@@ -50,7 +50,7 @@ try{
  const malformed=await wire('session.bootstrap','{"protocol_version":1,"protocol_version":1,"app_version":"x"}',{status:400});assert.equal(malformed.error,'FIXTURE_MALFORMED');
  const tampered=token.split('.');tampered[2]=(tampered[2][0]==='A'?'B':'A')+tampered[2].slice(1);
  await wire('session.bootstrap',{protocol_version:1,app_version:'local-test'},{auth:tampered.join('.'),status:401});
- await wire('dragon.feed',{}, {status:404});
+ await wire('dragon.feed',{}, {status:400});
  await step('region.profile_confirm');
  await sleep(3100);
  await step('intro.complete_or_skip',{mode:'skip'});

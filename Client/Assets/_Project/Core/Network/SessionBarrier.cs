@@ -109,7 +109,7 @@ namespace Dravio.Core.Network
         }
 
         public static bool IsLocalP1Endpoint(string endpoint) =>
-            endpoint == "building.create" || endpoint == "building.upgrade" || endpoint == "quest.claim";
+            endpoint == "building.create" || endpoint == "building.upgrade" || endpoint == "quest.claim" || endpoint == "dragon.feed";
 
         // Call ONLY after successful verified bootstrap or explicit takeover.
         // A takeover challenge is not a binding. Never choose an epoch locally.
