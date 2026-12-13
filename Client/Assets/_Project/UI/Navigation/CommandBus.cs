@@ -110,7 +110,8 @@ namespace Dravio.UI.Navigation
             if (operation == LocalOperation.RetryPending && !state.Pending) return false;
             if ((operation == LocalOperation.LoseFeedReceipt || operation == LocalOperation.CheckStaleSession) &&
                 !(_local is ILocalTutorialCommandTransport)) return false;
-            if (operation == LocalOperation.LoseFeedReceipt && !state.Allows("tutorial.feed")) return false;
+            if (operation == LocalOperation.LoseFeedReceipt && !state.Allows("tutorial.feed") &&
+                !(LocalP1Available && state.CanWrite && state.StepCount == 11)) return false;
             if (operation == LocalOperation.NewSession && state.CanRecoverTakeover) return false;
             return StartLocal(() => _local.Operate(operation));
         }

@@ -46,6 +46,10 @@ namespace Dravio.Core.Text
             add("ui.local_p1.block.InvalidInput", "Chọn công trình và nhập tọa độ nguyên hợp lệ; không vượt giới hạn cấp.", "Choose a structure and valid integer coordinates; stay within the level limit.");
             add("ui.local_p1.block.NotClaimable", "Nhiệm vụ chưa nhận được hoặc đã nhận.", "This quest is not claimable or was already claimed.");
             add("ui.local_p1.block.BusyTarget", "Công trình còn việc đang chạy; làm mới khi máy chủ chốt xong.", "This structure has an active job; refresh after the server completes it.");
+            add("ui.local_p1.block.InvalidFoodQuantity", "Nhập lượng thức ăn là số nguyên dương hợp lệ, không dùng dấu phân cách hay số thập phân.", "Enter a valid positive whole food quantity without separators or decimals.");
+            add("ui.local_p1.block.FoodUnavailable", "Chưa xác nhận được thức ăn khả dụng. Đồng bộ trước khi cho ăn.", "Available food is unverified. Refresh before feeding.");
+            add("ui.local_p1.block.InsufficientFood", "Không đủ thức ăn khả dụng cho lượng đã chọn. Phần giữ chỗ không thể dùng.", "There is not enough available food for this quantity. Reserved food cannot be used.");
+            add("ui.local_p1.block.DragonBusy", "Rồng chưa ở trạng thái rảnh trong dữ liệu server. Đồng bộ rồi kiểm tra lại.", "The server state does not show this dragon as idle. Refresh and check again.");
             add("ui.local_p1.back_overview", "Về tổng quan đảo", "Back to island overview");
             add("ui.local_p1.view_job", "Xem công việc", "View job");
             add("ui.local_p1.view_jobs", "Xem các công việc", "View jobs");
@@ -1163,6 +1167,28 @@ namespace Dravio.Core.Text
             add("ui.dev.overflow", "Kiểm tràn chữ", "Check overflow");
             add("ui.dev.overflow_ok", "Không có chữ tràn (vi + en)", "No text overflow (vi + en)");
             add("ui.dev.overflow_found", "{n} nhãn tràn, xem Console", "{n} labels overflow, see Console");
+
+            // Client-only draft: manual care in the disposable local Editor slice.
+            add("ui.local_care.title", "Cho rồng ăn", "Feed this dragon");
+            add("ui.local_care.quantity", "Lượng thức ăn", "Food quantity");
+            add("ui.local_care.available", "Thức ăn khả dụng: {n}", "Available food: {n}");
+            add("ui.local_care.review", "Xem lại lượng cho ăn", "Review feeding");
+            add("ui.local_care.confirm", "Xác nhận cho ăn", "Confirm feeding");
+            add("ui.local_care.cost", "Chi phí: {n} thức ăn", "Cost: {n} food");
+            add("ui.local_care.scope", "Bản local kiểm tra lịch sử rồng và giới hạn XP trên máy chủ. Một số rồng hoặc lượng cho ăn chưa được hỗ trợ.", "The local server checks dragon history and XP limits. Some dragons or quantities are not supported yet.");
+            add("ui.local_care.full", "Cho ăn vẫn tốn thức ăn khi đã no. XP nhận được sẽ có trong kết quả máy chủ.", "Feeding still consumes food when full. The server result reports the XP granted.");
+            add("ui.local_care.read_state", "Độ no và cấp hiện tại ở hồ sơ lấy từ lần đồng bộ máy chủ. Chưa có dữ liệu tổng XP để hiển thị thanh tiến độ.", "Current satiety and level in the profile come from the server read. Total XP is not available for a progress bar.");
+            add("ui.local_care.result_title", "Kết quả cho ăn", "Feeding result");
+            add("ui.local_care.result", "Rồng {id}: đã dùng {food} thức ăn, nhận {xp} XP. Độ no trong lần cho ăn: {before} → {after}.", "Dragon {id}: consumed {food} food and received {xp} XP. Satiety during this feeding: {before} → {after}.");
+            add("ui.local_care.result_hint", "Đây là biên nhận của một lần cho ăn. Xem hồ sơ đã đồng bộ để biết độ no và cấp hiện tại.", "This is the receipt for one feeding. Check the synchronized profile for current satiety and level.");
+            add("ui.local_care.view_dragon", "Xem rồng đã cho ăn", "View the fed dragon");
+            add("ui.local_care.hint_scope", "Lần cho ăn này nằm ngoài phạm vi lịch sử hoặc XP mà backend local xác nhận được. Không có thay đổi tài sản từ biên nhận bị từ chối.", "This feeding is outside the history or XP range verified by the local backend. This rejected receipt changes no assets.");
+            add("ui.local_care.hint_food", "Làm mới số dư, giảm lượng cho ăn hoặc thu hoạch thức ăn. Phần giữ chỗ không thể dùng.", "Refresh the balance, reduce the quantity, or collect food. Reserved food cannot be used.");
+            add("ui.local_care.hint_busy", "Rồng đang bận theo máy chủ. Làm mới dữ liệu rồi chọn lại khi rồng rảnh.", "The server reports that this dragon is busy. Refresh and select it again when idle.");
+            add("ui.local_care.hint_target", "Làm mới danh sách rồi chọn lại rồng thuộc tài khoản hiện tại.", "Refresh the roster and select a dragon owned by the current account.");
+            add("ui.local_care.hint_refresh", "Làm mới dữ liệu và xem lại lượng cho ăn trước khi gửi thao tác mới.", "Refresh state and review the quantity before sending a new action.");
+            add("ui.local_diag.arm_manual_feed", "Thử mất biên nhận: chuẩn bị cho lần cho ăn kế tiếp", "Lost-receipt test: arm the next manual feeding");
+            add("ui.local_diag.manual_feed_probe", "Sau khi chuẩn bị, về đảo, chọn rồng và xác nhận lượng cho ăn. Chỉ biên nhận cho ăn thành công kế tiếp bị giữ lại; đồng bộ rồi thử lại đúng yêu cầu đang chờ.", "After arming, return to the island, select a dragon and confirm the quantity. Only the next committed feeding receipt is withheld; synchronize, then retry that same pending request.");
 
             // Client-only draft: typed local connection feedback; never raw server errors.
             add("ui.local_connection.title", "Kết nối bản chơi thử", "Playtest connection");

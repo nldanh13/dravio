@@ -25,7 +25,7 @@ public sealed class SliceCodec
     readonly JsonElement endpoints;
     readonly JsonElement inventoryFixtures;
     public bool LocalP1Enabled {get;}
-    static bool LocalP1Endpoint(string endpoint)=>endpoint is "building.create" or "building.upgrade" or "quest.claim";
+    static bool LocalP1Endpoint(string endpoint)=>SessionBarrier.IsLocalP1Endpoint(endpoint);
     internal bool MutationEnabled(string endpoint)=>SessionBarrier.IsTutorialEndpoint(endpoint)||(LocalP1Enabled&&LocalP1Endpoint(endpoint));
     internal static readonly string[] InventoryFixtureEndpoints={"skill.learn","skill.upgrade","skill.equip",
         "gear.equip","gear.unequip","gear.enhance_preview","gear.enhance","craft.preview","craft.commit","mail.claim"};
@@ -234,6 +234,16 @@ public sealed class SliceCodec
     }
     public JsonElement Request(string endpoint,byte[] raw)=>Decode(endpoint,"request",raw);
     public JsonElement Response(string endpoint,byte[] raw)=>Decode(endpoint,"response",raw);
+    internal void ValidateResult(PendingCommand command,JsonElement receipt)
+    {
+        if(command.Endpoint!="dragon.feed"||receipt.GetProperty("status").GetString()!="committed")return;
+        var sent=Raw(command.CopyPayload());
+        var result=receipt.GetProperty("result");
+        if(result.GetProperty("dragon_id").GetString()!=sent.GetProperty("dragon_id").GetString()||
+            result.GetProperty("consumed_food").GetInt64()!=sent.GetProperty("food_qty").GetInt64()||
+            result.GetProperty("xp_granted").GetInt64()!=result.GetProperty("consumed_food").GetInt64()||
+            result.GetProperty("satiety_after_milli").GetInt64()<result.GetProperty("satiety_before_milli").GetInt64())throw Invalid();
+    }
     public byte[] Mutation(DispatchTicket ticket)
     {
         var cmd=ticket.Command;

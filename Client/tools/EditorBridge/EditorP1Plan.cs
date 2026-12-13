@@ -6,7 +6,7 @@ using Dravio.Integration.SliceWire;
 
 namespace Dravio.LocalEditorBridge
 {
-    // Four named actions from the existing generated slice contract. Inputs
+    // Named actions from the existing generated slice contract. Inputs
     // are tied to the displayed checkpoint; targets and next level are resolved
     // again from the adapter's independent, verified read model before saving.
     public static class EditorP1Plan
@@ -32,6 +32,10 @@ namespace Dravio.LocalEditorBridge
                 case LocalP1Action.ClaimQuest:
                     var quest = view.Quests.Single(q => q.Id == command.TargetId && q.PeriodId == command.PeriodId);
                     payload = new { quest_id = quest.Id, period_id = quest.PeriodId };
+                    break;
+                case LocalP1Action.FeedDragon:
+                    payload = new { dragon_id = view.ActiveDragons.Single(d => d.Id == command.TargetId).Id,
+                        food_qty = command.FoodQuantity };
                     break;
                 default: throw new InvalidOperationException("Unsupported local P1 action");
             }

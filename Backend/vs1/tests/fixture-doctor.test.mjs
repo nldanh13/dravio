@@ -4,7 +4,7 @@ import {mkdtemp,mkdir,writeFile,chmod,rm,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {tables,expectedInspection,inspectFixture,metadataSql,stateSql,guardedMigration} from '../lib/fixture-inspection.mjs';
+import {tables,careTables,careTriggerState,expectedInspection,inspectFixture,metadataSql,stateSql,careStateSql,guardedMigration,guardedCareMigration} from '../lib/fixture-inspection.mjs';
 import {parseArguments,inspectProject,localDockerHost,checkedContainer,diagnose} from '../dev/fixture-doctor.mjs';
 
 const id='a'.repeat(64),project='fixture_test';
@@ -14,8 +14,11 @@ function fixture(kind='current'){
  const expected=expectedInspection()[kind];
  return {meta:{database:'postgres',user:'postgres',tables:Object.fromEntries(tables.map(name=>[name,true])),
   functions:Object.entries(expected.functions).map(([name,hash])=>({name,hash,invoker:true})),
-  stage_columns:kind==='current'?{juvenile_at:true,adult_at:true}:{},stage_constraint:kind==='current'},
-  state:{rules:expected.rules,enrollment:{total:1,active:1,expired:0},legacy_history_exceeded:0,founders_beyond_proven_window:0,pending_requests:1}};
+  care_tables:kind==='care'?Object.fromEntries(careTables.map(name=>[name,true])):{},
+  care_triggers:kind==='care'?structuredClone(careTriggerState):{},
+  stage_columns:kind!=='legacy'?{juvenile_at:true,adult_at:true}:{},stage_constraint:kind!=='legacy'},
+  state:{rules:expected.rules,enrollment:{total:1,active:1,expired:0},legacy_history_exceeded:0,founders_beyond_proven_window:0,pending_requests:1},
+  care:kind==='care'?{rules:expected.care_rules,feeds:2}:null};
 }
 function harness(kind='current'){
  let current=fixture(kind),writes=0;
@@ -28,6 +31,8 @@ function harness(kind='current'){
    assert.deepEqual(args.slice(0,5),['--host','unix:///var/run/docker.sock','exec','-i',id]);
    if(input===metadataSql)return JSON.stringify(current.meta);
    if(input===stateSql)return JSON.stringify(current.state);
+   if(input===careStateSql)return JSON.stringify(current.care);
+   if(input===guardedCareMigration()){writes++;current=fixture('care');return '';}
    assert.equal(input,guardedMigration());writes++;current=fixture('current');return '';
   }}};
 }
@@ -109,4 +114,40 @@ test('CLI failure output is bounded and never echoes paths, credentials or tool 
  assert.equal(result.status,1);assert.equal(result.stdout,'');
  const error=JSON.parse(result.stderr);assert.deepEqual(error,{scope:'disposable_local_only',status:'blocked',reason:'ARGUMENTS_INVALID'});
  assert.ok(!result.stderr.includes(privateText));
+});
+
+test('014 is distinct from 013 and care proof/trigger drift blocks admission',()=>{
+ const f=fixture('care'),report=inspectFixture(f.meta,f.state,f.care);
+ assert.equal(report.schema,'current_014');assert.equal(report.manual_care_migration,'already_applied');assert.equal(report.manual_feeds,2);
+ assert.equal(inspectFixture(fixture().meta,fixture().state).manual_care_migration,'available');
+ for(const change of [v=>delete v.meta.care_tables.local_manual_feeds,
+  v=>v.meta.care_tables.local_care_rules=false,v=>v.meta.care_triggers.manual_care_checkpoint.enabled='D',
+  v=>v.meta.care_triggers.manual_care_checkpoint.relation='local_manual_feeds',
+  v=>v.meta.care_triggers.manual_care_checkpoint.events=5,
+  v=>v.meta.care_triggers.manual_feeds_immutable.function_schema='public',
+  v=>v.meta.care_triggers.manual_care_committed.function='other',v=>v.care.rules.history_version++,
+  v=>v.care.rules.food_per_hunger_point.adult++,v=>v.care.feeds=-1]){
+  const bad=fixture('care');change(bad);assert.equal(inspectFixture(bad.meta,bad.state,bad.care).schema,'incompatible');
+ }
+});
+test('manual care upgrade is separate, explicit, guarded and idempotent',async()=>{
+ const args=['--project',options.project,'--container',options.container,'--apply-manual-care'];
+ assert.deepEqual(parseArguments(args),{...options,applyCare:true});
+ assert.throws(()=>parseArguments([...args,'--apply-founder-catchup']),{safeCode:'ARGUMENTS_INVALID'});
+ assert.throws(()=>parseArguments([...args,'--apply-manual-care']),{safeCode:'ARGUMENTS_INVALID'});
+ const old=harness('legacy');
+ await assert.rejects(diagnose({...options,applyCare:true},old.io),{safeCode:'MIGRATION_NOT_ADMITTED'});assert.equal(old.writes,0);
+ const ready=harness('current');
+ const applied=await diagnose({...options,applyCare:true},ready.io);
+ assert.equal(applied.schema,'current_014');assert.equal(applied.manual_care_migration,'applied');assert.equal(ready.writes,1);
+ for(const request of [options,{...options,apply:true},{...options,applyCare:true}]){
+  const current=harness('care'),report=await diagnose(request,current.io);
+  assert.equal(report.schema,'current_014');assert.equal(current.writes,0);
+  assert.ok(current.calls.filter(c=>c.input).every(c=>c.input.startsWith('begin read only;')));
+ }
+ const sql=guardedCareMigration();
+ assert.match(sql,/lock table game\.accounts,game\.local_founder_rules,game\.local_starter_dragons/);
+ assert.match(sql,/local_founder_events/);assert.match(sql,/Not the expected disposable 013 care source/);
+ const topLevel=sql.replace(/\$\$[\s\S]*?\$\$/g,'$$ function-or-guard-body $$');
+ assert.ok(!/update game\.(accounts|balances|local_tutorial|request_registry)\s+set/i.test(topLevel));
 });

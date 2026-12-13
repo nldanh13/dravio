@@ -250,11 +250,7 @@ namespace Dravio.Core.Network
             ServerTimeMilliseconds = frame.ServerTimeMilliseconds;
             ServerTimeSample = frame.ServerTimeSample;
             var action = frame.ActionReceipt;
-            if (CanWrite && action != null && Guid.TryParseExact(action.RequestId, "D", out var actionId) &&
-                actionId != Guid.Empty && actionId.ToString("D") == action.RequestId &&
-                action.Revision >= 0 && action.Revision <= next.Revision &&
-                (SessionBarrier.IsTutorialEndpoint(action.Endpoint) || SessionBarrier.IsLocalP1Endpoint(action.Endpoint)) &&
-                (action.Committed ? action.ErrorCode == null : !string.IsNullOrEmpty(action.ErrorCode)))
+            if (CanWrite && action != null && action.Matches(next))
                 _lastAction = action.Copy();
             var receipt = frame.Rewards;
             if (CanWrite && receipt != null && !frame.TakeoverRequired && !frame.CanRecoverTakeover &&

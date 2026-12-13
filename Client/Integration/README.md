@@ -4,7 +4,7 @@
 
 Tutorial/Auth/HTTP/PostgreSQL/.NET integration is implemented and the historical “not yet executed” notes below do not describe the latest recorded baseline. PR #240 head `672fa8a80f254d33ee4c689d1f8be61bd9b2ddf5`, merge checkout `6609ec303d50980ff705d08adb72a95670d40b9e`, has raw tutorial/editor bridge and P1 inventory results in [Backend evidence](../../Backend/vs1/EVIDENCE.md). Device keystores, IL2CPP and real Unity/Android execution remain separate evidence.
 
-`SliceCodec` keeps its ordinary tutorial/read allowlist by default. An explicit `allowLocalP1: true` instance accepts only the already generated `building.create`, `building.upgrade` and `quest.claim` shapes for the scoped local post-tutorial adapter; collect already shares the tutorial endpoint and the server checks progression. This option does not enable inventory, battle or companion actions.
+`SliceCodec` keeps its ordinary tutorial/read allowlist by default. An explicit `allowLocalP1: true` instance accepts the already generated `building.create`, `building.upgrade`, `quest.claim` and `dragon.feed` shapes for the scoped local post-tutorial adapter; collect already shares the tutorial endpoint and the server checks progression. This option does not enable inventory, battle, feed-all or companion actions.
 
 Inventory integration tests use a separate internal constructor with the existing `design_candidate_not_runtime` P1 schema. Closed three-slot gear tuples are validated with draft 2020-12 `prefixItems`/`items:false`; ordinary codec methods remain closed for those actions. `P1FixtureProbe` covers actual local HTTP skill learn/upgrade/equip, craft preview/commit, enhance preview/commit, expired earned mail claim, exact/late replay, stale preview revision/epoch, takeover and authoritative wallet/skill deltas. Node separately checks items, gear and ledger/claim state because a full bag projection is still absent.
 
@@ -14,7 +14,25 @@ export DRAVIO_E2E_DLL="$PWD/Client/Integration/TutorialE2E/bin/Release/net8.0/Tu
 bash Backend/vs1/run-local.sh --p1-e2e
 ```
 
-The ordinary Lv2 founder must reject gear equip. A separate probe uses a tightly scoped synthetic UID/level/XP fixture for positive equip/unequip, then restores the original level and database constraint; it does not prove playable leveling. The PR #240 [P1 inventory job](https://github.com/nldanh13/dravio/actions/runs/48900205827/job/150388998570) passed against the real disposable DB: the ordinary phase recorded 6 commits, 5 rejections and 22 exact retries; the seeded gear phase recorded 2 commits, 2 rejections and 8 exact retries. Node confirmed one craft instance, one enhance debit, one mail grant, ledger mismatch zero and the original founder constraint restored. Full bag projection, Unity and production remained explicitly false.
+The ordinary Lv2 founder must reject gear equip. The historical PR #240 [P1 inventory job](https://github.com/nldanh13/dravio/actions/runs/48900205827/job/150388998570) used a separate synthetic level/XP phase within its disposable account for positive equip/unequip and then restored its constraint; its ordinary phase recorded 6 commits, 5 rejections and 22 exact retries, and its seeded gear phase recorded 2 commits, 2 rejections and 8 exact retries. With migration 014, the current positive gear probe instead supplies explicitly synthetic, ledger-backed food to its isolated account and uses the manual-feed transaction to reach the required level; it does not bypass the history guard. Its C# output identifies this phase with `gear_fixture`; Node reports the synthetic food input and verifies the manual-feed journal. That injected-food scenario remains separate from the ordinary-account care scenario below. Full bag projection, Unity and production are separate acceptance work.
+
+## Manual care after tutorial
+
+The local adapter exposes the named `FeedDragon` command after tutorial completion. A selection retains its UID/epoch/config/revision/as-of checkpoint, dragon ID and exact food quantity. Known missing food or stale selections are blocked before dispatch; the server verifies ownership, history, supported XP range and actual availability under its UID lock. The immutable terminal feed result is published only after a coherent read and pending reconciliation. UI uses server-read level and satiety; the receipt can report the food spent and XP granted, but it is not used to reconstruct assets or a total-XP bar.
+
+This is the bounded migration-014 manual DRG_001 history described in [backend scope](../../Backend/vs1/README.md). It preserves the one-time tutorial feed receipt, catalog values and fixture enrollment. It does not enable auto-feed, arbitrary activity/preserved histories or the unresolved individual potential cap.
+
+```sh
+dotnet build Client/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
+export DRAVIO_E2E_DLL="$PWD/Client/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll"
+bash Backend/vs1/run-local.sh --care-e2e
+```
+
+The existing `--p1-e2e` run also executes this care scenario after the separate inventory probes on the same disposable stack with a new account. `orchestrate-care.mjs` provisions only the ordinary tutorial account and opening wallet. The C# `--care-fixture` mode completes tutorial, harvests food, exercises the existing build/quest path, and feeds the resolver-derived amount needed for the next level. No extra food, direct XP/level update or backdated birth is supplied to that account.
+
+The scenario deliberately terminates a feed transport child after the server commit, performs verified login and explicit takeover, reconstructs the encrypted pending command, and checks the original receipt after retry. It separately covers payload conflict, insufficient food, unowned dragon and a saved-but-never-sent request made stale by a real read; a durable `VERSION_MISMATCH` must let that pending command reconcile. The original TUT010 receipt must still replay unchanged. Node independently checks journal/debit counts, stored XP/level and wallet/ledger consistency.
+
+`manual-care-expectations.json` is generated during the test build from the manifest resolver. It is test input only, not a runtime rule file. Execution results and tested SHAs belong in [Backend evidence](../../Backend/vs1/EVIDENCE.md); a successful build alone does not prove these scenarios passed. The parent retains an ephemeral key and ciphertext test store, so process-probe evidence does not establish Windows DPAPI, whole-app durable storage, Unity or Android behavior.
 
 ## Session and recovery architecture
 

@@ -2,7 +2,7 @@
 # Run only in a fresh disposable directory. Never link or use a hosted project.
 set -euo pipefail
 source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-case "${1:-}" in ""|--race|--serve|--serve-smoke|--battle-e2e|--p1-e2e) ;; *) echo "Usage: run-local.sh [--race|--serve|--serve-smoke|--battle-e2e|--p1-e2e]" >&2; exit 2;; esac
+case "${1:-}" in ""|--race|--serve|--serve-smoke|--battle-e2e|--p1-e2e|--care-e2e) ;; *) echo "Usage: run-local.sh [--race|--serve|--serve-smoke|--battle-e2e|--p1-e2e|--care-e2e]" >&2; exit 2;; esac
 [[ $# -le 1 ]] || exit 2
 command -v supabase >/dev/null || { echo 'Install Supabase CLI first.' >&2; exit 1; }
 command -v docker >/dev/null || { echo 'Docker is required.' >&2; exit 1; }
@@ -41,6 +41,7 @@ cat "$source_dir/schema/011_local_build.sql" >> "${migrations[0]}"
 cat "$source_dir/schema/012_local_inventory.sql" >> "${migrations[0]}"
 node "$source_dir/lib/tutorial-farm-rules.mjs" >> "${migrations[0]}"
 node "$source_dir/lib/founder-catchup-migration.mjs" >> "${migrations[0]}"
+node "$source_dir/lib/manual-care-migration.mjs" >> "${migrations[0]}"
 mkdir -p supabase/tests/database
 cp "$source_dir/tests/foundation.test.sql" "$source_dir/tests/sessions.test.sql" "$source_dir/tests/sync-commands.test.sql" "$source_dir/tests/wallet.test.sql" "$source_dir/tests/read-projection.test.sql" "$source_dir/tests/early-tutorial.test.sql" supabase/tests/database/
 docker network create -o com.docker.network.bridge.host_binding_ipv4=127.0.0.1 "$network" >/dev/null
@@ -65,6 +66,11 @@ elif [[ "${1:-}" == "--p1-e2e" ]]; then
   command -v psql >/dev/null || { echo 'psql is required for P1 integration tests.' >&2; exit 1; }
   command -v dotnet >/dev/null || { echo '.NET 8 is required for P1 integration tests.' >&2; exit 1; }
   node "$source_dir/tests/p1-http-csharp-local.mjs"
+  node "$source_dir/../../Client/Integration/TutorialE2E/orchestrate-care.mjs"
+elif [[ "${1:-}" == "--care-e2e" ]]; then
+  command -v psql >/dev/null || { echo 'psql is required for manual-care integration tests.' >&2; exit 1; }
+  command -v dotnet >/dev/null || { echo '.NET 8 is required for manual-care integration tests.' >&2; exit 1; }
+  node "$source_dir/../../Client/Integration/TutorialE2E/orchestrate-care.mjs"
 elif [[ "${1:-}" == "--battle-e2e" ]]; then
   # Keep VS1's exact foundation-table assertion intact. Install the extra
   # private battle fixture only AFTER baseline DB tests and lint pass.
