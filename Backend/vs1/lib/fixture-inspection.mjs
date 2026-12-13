@@ -32,7 +32,7 @@ function declarations(text,functions={}){
 const legacyAll=files.reduce((known,file)=>declarations(source(file),known),{});
 const founderAll=declarations(source('013_founder_catchup'),{...legacyAll});
 const careAll=declarations(source('014_manual_care'),{...founderAll});
-const revised=new Set([...Object.keys(declarations(source('013_founder_catchup'))),
+const revised=new Set(['deny_asset_history_edit',...Object.keys(declarations(source('013_founder_catchup'))),
  ...Object.keys(declarations(source('014_manual_care'),{settle_local_founder_idle:founderAll.settle_local_founder_idle}))]);
 export const functionNames=[...revised].sort();
 const select=all=>Object.fromEntries(functionNames.filter(name=>all[name]).map(name=>[name,all[name]]));
@@ -45,9 +45,9 @@ export function expectedInspection(){
 const names=functionNames.map(quote).join(',');
 const tableNames=tables.map(quote).join(',');
 const careTableNames=careTables.map(quote).join(',');
-export const careTriggerState={manual_feeds_immutable:{enabled:'O',deferrable:false,deferred:false,function:'deny_asset_history_edit'},
- manual_care_checkpoint:{enabled:'O',deferrable:true,deferred:true,function:'check_local_manual_care'},
- manual_care_committed:{enabled:'O',deferrable:true,deferred:true,function:'check_local_manual_care'}};
+export const careTriggerState={manual_feeds_immutable:{enabled:'O',deferrable:false,deferred:false,function:'deny_asset_history_edit',function_schema:'game',relation:'local_manual_feeds',events:27},
+ manual_care_checkpoint:{enabled:'O',deferrable:true,deferred:true,function:'check_local_manual_care',function_schema:'game',relation:'local_starter_dragons',events:21},
+ manual_care_committed:{enabled:'O',deferrable:true,deferred:true,function:'check_local_manual_care',function_schema:'game',relation:'local_manual_feeds',events:5}};
 export const metadataSql=`begin read only;
 set local statement_timeout='5s';
 select jsonb_build_object('database',current_database(),'user',current_user,
@@ -57,8 +57,10 @@ select jsonb_build_object('database',current_database(),'user',current_user,
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='game' and p.proname in (${names})),'[]'::jsonb),
  'care_tables',coalesce((select jsonb_object_agg(c.relname,c.relrowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='game' and c.relkind='r' and c.relname in (${careTableNames})),'{}'::jsonb),
- 'care_triggers',coalesce((select jsonb_object_agg(t.tgname,jsonb_build_object('enabled',t.tgenabled,'deferrable',t.tgdeferrable,'deferred',t.tginitdeferred,'function',p.proname))
-  from pg_trigger t join pg_proc p on p.oid=t.tgfoid where t.tgrelid in (to_regclass('game.local_starter_dragons'),to_regclass('game.local_manual_feeds'))
+ 'care_triggers',coalesce((select jsonb_object_agg(t.tgname,jsonb_build_object('enabled',t.tgenabled,'deferrable',t.tgdeferrable,'deferred',t.tginitdeferred,'function',p.proname,
+  'function_schema',n.nspname,'relation',c.relname,'events',t.tgtype))
+  from pg_trigger t join pg_proc p on p.oid=t.tgfoid join pg_namespace n on n.oid=p.pronamespace join pg_class c on c.oid=t.tgrelid
+  where t.tgrelid in (to_regclass('game.local_starter_dragons'),to_regclass('game.local_manual_feeds'))
    and t.tgname in ('manual_feeds_immutable','manual_care_checkpoint','manual_care_committed')),'{}'::jsonb),
  'stage_columns',coalesce((select jsonb_object_agg(attname,atttypid=1184 and not attnotnull) from pg_attribute
   where attrelid=to_regclass('game.local_starter_dragons') and not attisdropped and attname in ('juvenile_at','adult_at')),'{}'::jsonb),

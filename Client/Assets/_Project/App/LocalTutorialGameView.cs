@@ -149,6 +149,13 @@ namespace Dravio.App
                     _ctx.Startup?.NextTutorial();
                 if (state.NextEndpoint == "tutorial.feed" && GUILayout.Button(Loc.Get("ui.local_diag.lost_receipt")))
                     bus.LocalAction(LocalOperation.LoseFeedReceipt);
+                GUI.enabled = !bus.LocalBusy && state.CanWrite && bus.LocalP1Available;
+                if (state.StepCount == 11)
+                {
+                    if (GUILayout.Button(Loc.Get("ui.local_diag.arm_manual_feed")))
+                        bus.LocalAction(LocalOperation.LoseFeedReceipt);
+                    GUILayout.Label(Loc.Get("ui.local_diag.manual_feed_probe"));
+                }
                 GUI.enabled = true;
             }
             _showP1 = GUILayout.Toggle(_showP1, Loc.Get("ui.local_diag.contracts"));
