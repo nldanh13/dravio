@@ -54,10 +54,11 @@ Mở lại Editor theo [Editor Bridge](EditorBridge/README.md#manual-editor-evid
 
 1. Hoàn thành TUT001–011 bằng trạng thái server; quan sát timer và đồng bộ, food chỉ đổi sau read xác nhận.
 2. Thu hoạch, xây, nâng một cấp và nhận quest đang claimable; công việc hoàn tất sau đồng bộ, không đổi level/vị trí/tài sản trước server.
-3. Giữ xác nhận chi phí qua một lần refresh; lựa chọn cũ phải bị chặn. Nếu thiếu số dư khả dụng đã biết (`amount - reserved`), xác nhận phải bị khóa và không tạo pending. Thử ô bị chiếm hoặc điều kiện chỉ server biết; ghi rejected receipt và trạng thái sau read.
-4. Dùng probe mất receipt hiện có, reconnect/explicit takeover và retry đúng pending ID; không debit/grant lần hai. Ghi rõ probe này không phải một lần ngắt mạng vật lý.
-5. Thử Back/Home, modal che input đảo, camera và VI/EN ở 100/150/200%; ghi màn/scale/ảnh của chữ tràn hoặc nút khó bấm.
+3. Với backend đã áp dụng migration 014, chọn rồng sau tutorial, nhập lượng thức ăn, xem xác nhận và cho ăn. Ghi số dư trước/sau, lượng đã dùng, XP trong kết quả và cấp/độ no sau read. Cấp phải theo máy chủ; rồng đã no vẫn có thể ăn để nhận XP trong phạm vi được hỗ trợ. Chỉ dùng thức ăn khởi tạo/thu hoạch bình thường cho lượt nghiệm thu này.
+4. Giữ xác nhận chi phí qua một lần refresh; lựa chọn cũ phải bị chặn. Nếu thiếu số dư khả dụng đã biết (`amount - reserved`), xác nhận phải bị khóa và không tạo pending. Thử ô bị chiếm hoặc điều kiện chỉ server biết; ghi rejected receipt và trạng thái sau read.
+5. Dùng probe mất receipt hiện có, reconnect/explicit takeover và retry đúng pending ID; kiểm cả cho ăn sau tutorial để thức ăn và XP chỉ ghi một lần. Ghi rõ probe này không phải một lần ngắt mạng vật lý. Kiểm riêng trường hợp mất kết nối trước khi server nhận lệnh rồi checkpoint đổi: pending phải nhận kết quả từ chối cuối cùng để đồng bộ được, không cần xóa lệnh thủ công.
+6. Thử Back/Home, modal che input đảo, camera và VI/EN ở 100/150/200%, gồm form cho ăn và kết quả; ghi màn/scale/ảnh của chữ tràn hoặc nút khó bấm.
 
-Đây là lượt thử 15–30 phút, không yêu cầu chờ trưởng thành. 013 đã bỏ cutoff 900s cho lịch sử founder được hỗ trợ; enrollment vẫn 2h, tuổi sinh học không tự nâng Lv2 lên Lv5. Không ghi nhận thiết bị Android hay PvE thật từ các bước trên. Gửi ghi chú và ảnh/video manual riêng; runner không tự biến chúng thành PASS.
+Đây là lượt thử 15–30 phút, không yêu cầu chờ trưởng thành. 013 đã bỏ cutoff 900s cho lịch sử founder được hỗ trợ; 014 thêm lịch sử cho ăn thủ công và XP. Enrollment vẫn 2h, tuổi sinh học không tự nâng cấp rồng. `git pull` không tự nâng DB đang chạy lên 014; dùng hướng dẫn doctor trong backend để kiểm tra và áp dụng đúng migration. Không ghi nhận thiết bị Android hay PvE thật từ các bước trên. Gửi ghi chú và ảnh/video manual riêng; runner không tự biến chúng thành PASS.
 
 Tham chiếu CLI: [Unity Test Framework 1.4.6](https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/reference-command-line.html), [Unity 6000.6 command line](https://docs.unity3d.com/6000.6/Documentation/Manual/EditorCommandLineArguments.html).
