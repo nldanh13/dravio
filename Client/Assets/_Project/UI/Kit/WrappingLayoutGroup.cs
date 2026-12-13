@@ -41,7 +41,8 @@ namespace Dravio.UI.Kit
             preferred += Mathf.Max(0, rectChildren.Count - 1) * spacing.x;
             // A long control label may wrap inside this row; it must not make
             // an enclosing vertical list wider than its viewport.
-            SetLayoutInputForAxis(padding.horizontal + Mathf.Min(48, minimum), padding.horizontal + preferred, -1, 0);
+            SetLayoutInputForAxis(padding.horizontal + Mathf.Min(48, minimum), LayoutUtility.DefaultMaxSize,
+                padding.horizontal + preferred, -1, 0);
         }
 
         public override void SetLayoutHorizontal()
@@ -84,7 +85,7 @@ namespace Dravio.UI.Kit
         public override void CalculateLayoutInputVertical()
         {
             float height = MeasureLines();
-            SetLayoutInputForAxis(height, height, -1, 1);
+            SetLayoutInputForAxis(height, LayoutUtility.DefaultMaxSize, height, -1, 1);
         }
 
         public override void SetLayoutVertical()

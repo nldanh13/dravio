@@ -9,6 +9,40 @@ import {fileURLToPath} from 'node:url';
 export const EDITOR_VERSION = '6000.6.10f1';
 export const TEST_FRAMEWORK_VERSION = '1.4.6';
 
+// Diagnostic snapshot of selected checkout files, not a claim about packages
+// loaded by the Editor. Unity can update its resolution after this preflight.
+function packageVersionEvidence(project, manifest) {
+  let locked = null, lockStatus;
+  try {
+    const data = JSON.parse(readFileSync(path.join(project, 'Packages/packages-lock.json'), 'utf8'));
+    if (data?.dependencies && typeof data.dependencies === 'object' && !Array.isArray(data.dependencies)) {
+      locked = data.dependencies;
+      lockStatus = 'read';
+    } else lockStatus = 'invalid';
+  } catch (error) {
+    lockStatus = error.code === 'ENOENT' ? 'missing' : error instanceof SyntaxError ? 'invalid' : 'unavailable';
+  }
+  // Package references may be file paths or repository URLs. Record versions
+  // only, and never copy registry URLs or unrelated package metadata into logs.
+  const version = value => typeof value === 'string' && /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(value) ? value : null;
+  const entries = {};
+  for (const id of ['com.unity.test-framework', 'com.unity.ugui']) {
+    const item = locked?.[id];
+    entries[id] = {
+      declared: version(manifest.dependencies?.[id]),
+      resolved_from_lock: version(item?.version),
+      lock_package_source: ['builtin', 'registry', 'git', 'local', 'embedded'].includes(item?.source) ? item.source : null,
+    };
+  }
+  return {
+    observed_at: 'preflight_before_unity',
+    declared_source: 'Client/Packages/manifest.json',
+    resolved_source: 'Client/Packages/packages-lock.json',
+    lock_status: lockStatus,
+    entries,
+  };
+}
+
 // Windows PowerShell 5.1 may decode native stdout using its console code page.
 // ASCII JSON escapes preserve Unicode paths without changing the user's console.
 export const consoleJson = value => JSON.stringify(value).replace(/[^\x00-\x7f]/g,
@@ -72,7 +106,11 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
   return {
     format_version: 1, repository: repo, project, output: run, created_utc: now.toISOString(),
     source: {commit, dirty_at_start: git('status', '--porcelain', '--untracked-files=normal').length > 0},
-    expected_unity_version: version, test_framework_version: packages.dependencies['com.unity.test-framework'],
+    expected_unity_version: version,
+    // Legacy field remains the manifest declaration for existing consumers.
+    test_framework_version: packages.dependencies['com.unity.test-framework'],
+    test_framework_version_source: 'Client/Packages/manifest.json',
+    package_versions: packageVersionEvidence(project, packages),
     scope: {automated: 'Editor EditMode, mock checkpoint smoke, demo-screen LQA; not live HTTP',
       manual_http_playtest: 'not_run', windows_dpapi_http: 'not_run', android_device: 'not_run', native_lqa: 'not_run'},
     suites,

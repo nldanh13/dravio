@@ -14,7 +14,12 @@ function fixture(t) {
   mkdirSync(path.join(repo, 'Client/ProjectSettings'), {recursive: true});
   mkdirSync(path.join(repo, 'Client/Packages'), {recursive: true});
   writeFileSync(path.join(repo, 'Client/ProjectSettings/ProjectVersion.txt'), 'm_EditorVersion: ' + EDITOR_VERSION + '\n');
-  writeFileSync(path.join(repo, 'Client/Packages/manifest.json'), '{"dependencies":{"com.unity.test-framework":"1.4.6"}}\n');
+  writeFileSync(path.join(repo, 'Client/Packages/manifest.json'), '{"dependencies":{"com.unity.test-framework":"1.4.6","com.unity.ugui":"2.0.0"}}\n');
+  writeFileSync(path.join(repo, 'Client/Packages/packages-lock.json'), JSON.stringify({dependencies: {
+    'com.unity.test-framework': {version: '1.8.0', source: 'builtin'},
+    'com.unity.ugui': {version: '2.6.0', source: 'builtin'},
+    'com.example.unlisted': {version: '7.8.9', url: 'https://example.invalid/unrelated'},
+  }}));
   const git = (...args) => execFileSync('git', ['-C', repo, ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim();
   git('init'); git('add', '.');
   const hooks = path.join(root, 'empty-hooks'); mkdirSync(hooks);
@@ -26,6 +31,17 @@ test('three exact Editor suites retain path arguments and exclude premature exit
   const f = fixture(t), plan = makePlan(f.repo, f.output);
   assert.equal(plan.expected_unity_version, EDITOR_VERSION);
   assert.equal(plan.test_framework_version, '1.4.6');
+  assert.equal(plan.test_framework_version_source, 'Client/Packages/manifest.json');
+  assert.deepEqual(plan.package_versions, {
+    observed_at: 'preflight_before_unity',
+    declared_source: 'Client/Packages/manifest.json',
+    resolved_source: 'Client/Packages/packages-lock.json',
+    lock_status: 'read',
+    entries: {
+      'com.unity.test-framework': {declared: '1.4.6', resolved_from_lock: '1.8.0', lock_package_source: 'builtin'},
+      'com.unity.ugui': {declared: '2.0.0', resolved_from_lock: '2.6.0', lock_package_source: 'builtin'},
+    },
+  });
   assert.deepEqual(plan.suites.map(s => [s.id, s.platform]), [['editmode', 'EditMode'], ['startup', 'PlayMode'], ['lqa', 'PlayMode']]);
   for (const s of plan.suites) {
     assert.ok(s.arguments.includes('-runTests') && s.arguments.includes('-batchmode'));
@@ -39,6 +55,38 @@ test('three exact Editor suites retain path arguments and exclude premature exit
   assert.equal(plan.suites[2].arguments[plan.suites[2].arguments.indexOf('-testCategory') + 1], 'LQA');
   assert.equal(plan.scope.manual_http_playtest, 'not_run');
   assert.equal(plan.scope.android_device, 'not_run');
+});
+
+test('missing or malformed package lock remains explicit file evidence without changing suite selection', t => {
+  const f = fixture(t), lock = path.join(f.repo, 'Client/Packages/packages-lock.json');
+  const suites = makePlan(f.repo, f.output, {now: new Date('2026-12-13T00:00:00Z'), nonce: 'same-plan'}).suites;
+  for (const value of [null, '{', 'null', '{"dependencies":[]}']) {
+    if (value === null) rmSync(lock);
+    else writeFileSync(lock, value);
+    const plan = makePlan(f.repo, f.output, {now: new Date('2026-12-13T00:00:00Z'), nonce: 'same-plan'});
+    assert.equal(plan.package_versions.lock_status, value === null ? 'missing' : 'invalid');
+    assert.equal(plan.package_versions.entries['com.unity.test-framework'].declared, '1.4.6');
+    assert.equal(plan.package_versions.entries['com.unity.test-framework'].resolved_from_lock, null);
+    assert.equal(plan.package_versions.entries['com.unity.ugui'].declared, '2.0.0');
+    assert.equal(plan.package_versions.entries['com.unity.ugui'].resolved_from_lock, null);
+    assert.deepEqual(plan.suites, suites);
+  }
+});
+
+test('package evidence allows only selected versions and excludes arbitrary package references', t => {
+  const f = fixture(t), lock = path.join(f.repo, 'Client/Packages/packages-lock.json');
+  writeFileSync(lock, JSON.stringify({dependencies: {
+    'com.unity.test-framework': {version: '1.8.1-pre.2+build.4', source: 'registry', url: 'https://example.invalid/registry'},
+    'com.unity.ugui': {version: 'file:/private/local-package', source: 'unrecognized-source'},
+    'com.example.unlisted': {version: '9.9.9'},
+  }}));
+  const metadata = makePlan(f.repo, f.output).package_versions;
+  assert.equal(metadata.entries['com.unity.test-framework'].resolved_from_lock, '1.8.1-pre.2+build.4');
+  assert.equal(metadata.entries['com.unity.test-framework'].lock_package_source, 'registry');
+  assert.equal(metadata.entries['com.unity.ugui'].resolved_from_lock, null);
+  assert.equal(metadata.entries['com.unity.ugui'].lock_package_source, null);
+  assert.deepEqual(Object.keys(metadata.entries), ['com.unity.test-framework', 'com.unity.ugui']);
+  assert.doesNotMatch(JSON.stringify(metadata), /example\.invalid|private|com\.example\.unlisted/);
 });
 
 test('output inside checkout or project, and relative output, fail before creating evidence', t => {

@@ -41,10 +41,14 @@ namespace Dravio.UI.Kit
         internal float RoundDiameter = 64;
 
         public float minWidth => Tokens.TouchMin;
+        // uGUI 2.6 requires maximum sizes. Leave the button unconstrained so
+        // its wrapped label can grow; parent layout elements may set a cap.
+        public float maxWidth => LayoutUtility.DefaultMaxSize;
         public float preferredWidth => Mathf.Max(WidthFloor,
             Kind == ButtonKind.Round ? 0 : (Label != null ? Label.preferredWidth + 24 : 0));
         public float flexibleWidth => 0;
         public float minHeight => Tokens.TouchMin;
+        public float maxHeight => LayoutUtility.DefaultMaxSize;
         public float preferredHeight
         {
             get

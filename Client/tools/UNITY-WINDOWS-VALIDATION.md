@@ -30,13 +30,14 @@ Console in `Result`, đường `manifest.json` và **Evidence ZIP** khi đóng g
 
 - `plan.json` ghi checkout SHA, trạng thái có sửa local, phiên bản project/framework và các tham số test.
 - `manifest.json` ghi phiên bản Unity thực tế, thời gian UTC, PID, exit code, số test, trạng thái từng lượt, kết quả kiểm tra khóa và kết quả đóng gói `archive`. HTTP manual, DPAPI, Android và native LQA vẫn là `not_run`.
+- `test_framework_version` giữ nghĩa cũ là bản khai báo trong `Client/Packages/manifest.json`, được chỉ rõ bằng `test_framework_version_source`. Mục `package_versions` ghi riêng bản khai báo và `resolved_from_lock` của Test Framework/uGUI, nguồn tệp và `lock_status`. Đây là snapshot **trước khi gọi Unity**; phiên bản thực tế Unity đăng ký phải đối chiếu trong log. Lock thiếu/không đọc được/không hợp lệ được ghi rõ, không tự thành kết quả package runtime hoặc một gate chạy mới.
 - Mỗi lượt có log Unity, stdout/stderr và NUnit XML. Chỉ PASS khi exit code 0, XML đúng assembly/case, có test thực thi và không failed/skipped/inconclusive. XML thiếu hoặc không parse được là chưa hoàn tất, không phải PASS.
 
 Exit code runner: `0` = cả ba lượt PASS và ZIP hoàn tất; `1` = có test không đạt; `2` = bị chặn/chưa hoàn tất, kể cả ZIP lỗi. Nếu đóng gói lỗi, `archive.status` là `failed`, các log/XML và kết quả từng suite vẫn còn trong thư mục output; gửi `manifest.json` cùng log liên quan, không dùng ZIP dở dang. Nếu ZIP đã hoàn tất thì gửi ZIP; không sửa XML hoặc bỏ các test lỗi để đổi kết quả. ZIP chỉ lấy các tên log/XML/manifest do runner tạo, không gom cả project. Xem lại log trước khi gửi; không thêm descriptor, vault, token hoặc credential.
 
 ## Bằng chứng Windows ngày 12/12/2026
 
-Lượt chạy thực tế trên checkout sạch `f4660c7176108f2fac80af868975a1c318244095`, Unity **6000.6.10f1**, Test Framework **1.4.6**, Windows PowerShell **5.1.26100.9818**, từ `2026-12-12T14:57:22.7998724Z` đến `2026-12-12T14:59:39.2309532Z` (21:57–21:59 giờ Việt Nam). Kết quả dưới đây được đối chiếu giữa manifest, NUnit XML và log Unity trong ZIP do người kiểm thử gửi; SHA-256 của ZIP: `fe4cac57b466c2f769d1e752ff72c28ada9b8982c216f78c6bbe9fd53ce5b437`.
+Lượt chạy thực tế trên checkout sạch `f4660c7176108f2fac80af868975a1c318244095`, Unity **6000.6.10f1**, Windows PowerShell **5.1.26100.9818**, từ `2026-12-12T14:57:22.7998724Z` đến `2026-12-12T14:59:39.2309532Z` (21:57–21:59 giờ Việt Nam). Trường Test Framework **1.4.6** trong manifest của runner là bản khai báo của project, không phải xác nhận package thực tế đã nạp. Kết quả dưới đây được đối chiếu giữa manifest, NUnit XML và log Unity trong ZIP do người kiểm thử gửi; SHA-256 của ZIP: `fe4cac57b466c2f769d1e752ff72c28ada9b8982c216f78c6bbe9fd53ce5b437`.
 
 | Lượt | Kết quả quan sát | Giới hạn |
 |---|---|---|
@@ -72,7 +73,7 @@ ZIP cũ nhận được còn chứa một bản sao ZIP mới giống hoàn toà
 
 ZIP `unity-2026-12-13T14-35-01-417Z-fc754f31-7a1c7174-5ba5-4d9c-9988-777638e65adf.zip` đã kiểm CRC và đối chiếu manifest, cả ba NUnit XML cùng log. SHA-256: `953976d2ee279c0a55dc26c9ba45cb1cb8aa137b7d4e9fcbfeef7eb72014ebd6`.
 
-Lượt này ghi checkout `fc754f310edb7954aa5dd4e9d808242b90ed77bf`, Unity **6000.6.10f1**, Test Framework **1.4.6**, Windows PowerShell **5.1.26100.9818**, từ `2026-12-13T14:35:02.1064417Z` đến `2026-12-13T14:38:50.3414803Z` (21:35–21:38 giờ Việt Nam).
+Lượt này ghi checkout `fc754f310edb7954aa5dd4e9d808242b90ed77bf`, Unity **6000.6.10f1**, Windows PowerShell **5.1.26100.9818**, từ `2026-12-13T14:35:02.1064417Z` đến `2026-12-13T14:38:50.3414803Z` (21:35–21:38 giờ Việt Nam). Cả ba log Unity đăng ký **uGUI 2.6.0**, **Test Framework 1.8.0** và **ext.nunit 2.1.0** từ built-in packages. Trường `test_framework_version: 1.4.6` của runner cũ lấy từ khai báo project; không dùng trường đó để mô tả phiên bản thực tế đã nạp.
 
 | Lượt | Kết quả quan sát |
 |---|---|
@@ -93,6 +94,23 @@ Bản sửa bố cục cho phép nút, nhãn, hàng và thẻ tăng chiều cao 
 
 Các test hồi quy mới kiểm chiều cao cha/con, phân cách header/body/footer, caption/badge, hàng nút xuống dòng với raycast vào phần đã nở, và thu hồi chiều cao sau khi nhãn ngắn lại. **Mã sửa và test mới cần chạy lại bằng Unity trên Windows; chưa có bằng chứng PASS cho LQA sau sửa.** CI, kiểm tra cú pháp và .NET không thay cho kết quả này. HTTP manual, DPAPI + HTTP, Android/device và native LQA vẫn là `not_run`.
 
+## Lượt dừng ở biên dịch trên `35d734a`, ngày 13/12/2026
+
+ZIP `unity-2026-12-13T15-30-48-994Z-35d734ac-3ba36c9f-d327-48e8-ba63-ea07719f61aa.zip` đã kiểm CRC; SHA-256: `eb6603fef33bcd0f3b2e0542b7cb4f810316838f5fcedb98e63788b79d9204b1`. Manifest ghi working checkout `35d734acea82a257bbecaad4a5404b9c588534c0`, `dirty_at_start: true`, từ `2026-12-13T15:30:49.5465800Z` đến `2026-12-13T15:31:34.3099013Z` (22:30–22:31 giờ Việt Nam). ZIP không kèm danh sách hoặc diff thay đổi local.
+
+| Bước | Kết quả quan sát |
+|---|---|
+| Phiên bản / khóa project | Đúng Unity **6000.6.10f1**, version probe exit 0; cả hai kiểm tra khóa đều `absent` |
+| EditMode | Unity exit **1** khi biên dịch `Dravio.UI.dll`; **chưa có NUnit XML**, không có số test thực thi để kết luận PASS/FAIL |
+| Startup và LQA | Chưa được khởi động; không có log/XML |
+| Đóng gói / tổng thể | ZIP được tạo; trạng thái **`blocked_or_incomplete`** |
+
+Hai chẩn đoán riêng biệt trong log là **CS0535** tại `UiButton`: thiếu `ILayoutElement.maxWidth` và `ILayoutElement.maxHeight`. Đây là thiếu sót của bản sửa UI trong PR #252. Log mới đăng ký cùng uGUI 2.6.0, Test Framework 1.8.0 và ext.nunit 2.1.0 như lượt `fc754f3`; không có bằng chứng môi trường package vừa thay đổi.
+
+Bản sửa bổ sung hai getter bằng `LayoutUtility.DefaultMaxSize` để không giới hạn chiều cao chữ. Khi đối chiếu thêm [API LayoutGroup 2.6](https://docs.unity.cn/Packages/com.unity.ugui@2.6/api/UnityEngine.UI.LayoutGroup.html), cả hai lời gọi `SetLayoutInputForAxis` trong `WrappingLayoutGroup` cũng được cập nhật sang năm tham số, có `totalMax`. Đây là lỗi tương thích tìm được khi review API, chưa phải chẩn đoán xuất hiện trong ZIP. Tham chiếu: [ILayoutElement 2.6](https://docs.unity.cn/Packages/com.unity.ugui@2.6/api/UnityEngine.UI.ILayoutElement.html), [LayoutUtility.DefaultMaxSize](https://docs.unity.cn/Packages/com.unity.ugui@2.6/api/UnityEngine.UI.LayoutUtility.html).
+
+CI bổ sung guard source cho đúng các API này và kiểm thử bằng cách bỏ getter hoặc đưa lời gọi về dạng bốn tham số trên nguồn thật. Các guard này không biên dịch toàn bộ Unity UI. **Cần chạy lại runner trên Windows sau sửa; chưa xác nhận Unity compilation, startup hoặc LQA sau bản sửa tương thích.** Giữ các thiết lập local hiện có; không cần đổi Unity/package hoặc xóa khóa để xử lý hai lỗi CS0535 này.
+
 ## Lượt chơi HTTP thật riêng sau đó
 
 Mở lại Editor theo [Editor Bridge](EditorBridge/README.md#manual-editor-evidence-protocol-requires-unity-and-windows). `git pull` không cập nhật DB đang chạy; kiểm tra fixture theo [backend](../../Backend/vs1/README.md#upgrade-an-existing-disposable-local-database). Giữ backend foreground hoạt động trong lượt chơi. Ghi commit, phiên bản Editor, ngày giờ, ảnh/video và kết quả cho từng mục:
@@ -108,4 +126,4 @@ Trường hợp lưu pending nhưng server chưa nhận lệnh, rồi một read
 
 Đây là lượt thử 15–30 phút, không yêu cầu chờ trưởng thành. 013 đã bỏ cutoff 900s cho lịch sử founder được hỗ trợ; 014 thêm lịch sử cho ăn thủ công và XP. Enrollment vẫn 2h, tuổi sinh học không tự nâng cấp rồng. `git pull` không tự nâng DB đang chạy lên 014; dùng hướng dẫn doctor trong backend để kiểm tra và áp dụng đúng migration. Không ghi nhận thiết bị Android hay PvE thật từ các bước trên. Gửi ghi chú và ảnh/video manual riêng; runner không tự biến chúng thành PASS.
 
-Tham chiếu CLI: [Unity Test Framework 1.4.6](https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/reference-command-line.html), [Unity 6000.6 command line](https://docs.unity3d.com/6000.6/Documentation/Manual/EditorCommandLineArguments.html).
+Tham chiếu CLI của bản khai báo: [Unity Test Framework 1.4.6](https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/reference-command-line.html); phiên bản package Unity đã nạp được ghi riêng ở các lượt bằng chứng phía trên. Tham chiếu Editor: [Unity 6000.6 command line](https://docs.unity3d.com/6000.6/Documentation/Manual/EditorCommandLineArguments.html).

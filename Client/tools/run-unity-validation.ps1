@@ -23,7 +23,11 @@ $manifestPath = Join-Path $plan.output 'manifest.json'
 $manifest = [ordered]@{
     format_version = 1; status = 'running'; source = $plan.source; scope = $plan.scope
     expected_unity_version = $plan.expected_unity_version; actual_unity_version = $null
-    test_framework_version = $plan.test_framework_version; unity_executable = $UnityPath
+    # Legacy version is declared in manifest.json; the separate lock snapshot is
+    # preflight file evidence and does not assert what this Unity process loaded.
+    test_framework_version = $plan.test_framework_version
+    test_framework_version_source = $plan.test_framework_version_source
+    package_versions = $plan.package_versions; unity_executable = $UnityPath
     started_utc = [DateTime]::UtcNow.ToString('o'); finished_utc = $null
     powershell_version = $PSVersionTable.PSVersion.ToString(); timeout_minutes = $TimeoutMinutes
     version_probe = $null; project_checks = @(); suites = @(); failure = $null
