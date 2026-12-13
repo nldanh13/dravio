@@ -7,14 +7,16 @@ import { authCall,verifyLocalAccessToken } from '../lib/local-auth.mjs';
 import { decodeReadResponse,applyReadDelta } from '../lib/read-model.mjs';
 import { disposableDatabase,literal,localCommandSql,startLocalHttp } from './local-http-fixture.mjs';
 import { provisionLocalTutorial } from './local-tutorial-account.mjs';
+import { exerciseManualCare } from './manual-care-http-fixture.mjs';
 const db=await disposableDatabase();
 const {credentials,signup,identity,opening}=await provisionLocalTutorial(db);
 const uid=literal(identity.uid);
-let rejectFarmResponse=false,rejectBuildResponse=false;
+let rejectFarmResponse=false,rejectBuildResponse=false,rejectCareResponse=false;
 const server=await startLocalHttp({auth:db.auth,transact:(statement,validate)=>db.transact(statement,raw=>{
  const result=validate(raw);
  if(rejectFarmResponse&&statement.includes('tutorial.build_farm')){rejectFarmResponse=false;throw Error('Synthetic validation failure');}
  if(rejectBuildResponse&&statement.includes('building.create')){rejectBuildResponse=false;throw Error('Synthetic build validation failure');}
+ if(rejectCareResponse&&statement.includes('run_local_manual_feed')){rejectCareResponse=false;throw Error('Synthetic care validation failure');}
  return result;
 })});
 let token=signup.access_token,epoch=1,state,steps=0;
@@ -189,10 +191,13 @@ try{
  assert.deepEqual(mails.map(r=>r.status).sort(),['committed','rejected']);
  assert.equal(mails.find(r=>r.status==='rejected').error_code,'ALREADY_CLAIMED');
  assert.equal((await wire('mail.read',{}, {status:404})).error,'FIXTURE_ROUTE_DISABLED');
+ const care=await exerciseManualCare({db,uid:identity.uid,dragonId:dragon_id,epoch,wire,refresh,crashBeforeCommit,
+  rejectNextValidation:()=>{rejectCareResponse=true;}});
+ console.log(JSON.stringify({manual_care:care}));
  console.log(JSON.stringify({p1_inventory:{crash_rolled_back:['craft.commit','gear.enhance','mail.claim'],concurrent_craft_instances:1,enhance_debits:1,mail_grants:1,skill_level:2}}));
  console.log(JSON.stringify({construction:{overlap:placement.map(r=>r.status),last_worker:lastWorker.map(r=>r.status),
    build_crash_before_commit:'rolled back',completed_producers:2,collected:produced.result.entries[0],pending_restore_jobs:1}}));
  console.log(JSON.stringify({status:'PASS',tutorial_http:{steps,exact_retries:11,real_local_auth:true,precommit_validation_rollback:true,
-  takeover_epoch:2,stale_session_denied:true,changed_payload_denied:true,final_food:totals.food,dragons:totals.dragons,farms:totals.farms,
-  final_level:2,age:'baby',revision:state.revision},limits:'Loopback fixture only, privileged disposable psql; not production service or Unity/device evidence'}));
+  takeover_epoch:2,stale_session_denied:true,changed_payload_denied:true,level_after_tutorial:2,final_food:care.final_food,dragons:totals.dragons,farms:totals.farms,
+  final_level:care.final_level,age:'baby',revision:state.revision},limits:'Loopback fixture only, privileged disposable psql; not production service or Unity/device evidence'}));
 }finally{await server.close();}
