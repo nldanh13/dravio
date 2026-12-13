@@ -128,9 +128,13 @@ namespace Dravio.UI.Kit
         {
             var rt = Node("Btn_" + (uxId ?? label), parent);
             Vector2 sz = size ?? DefaultSize(kind);
+            sz = new Vector2(Mathf.Max(Tokens.TouchMin, sz.x), Mathf.Max(Tokens.TouchMin, sz.y));
             rt.sizeDelta = sz;
             var b = rt.gameObject.AddComponent<UiButton>();
             b.Kind = kind;
+            b.WidthFloor = sz.x;
+            b.HeightFloor = sz.y;
+            b.RoundDiameter = sz.x;
 
             float radius = kind == ButtonKind.Round || kind == ButtonKind.Icon ? sz.y / 2f : Tokens.RadiusM;
             var bgRt = Node("Bg", rt);
@@ -168,21 +172,22 @@ namespace Dravio.UI.Kit
                 // Biểu tượng 32 dp trong vòng tròn + nhãn 12 sp bên dưới (C-01c).
                 b.Label = Text(bgRt, "Icon", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Stretch(b.Label.rectTransform);
-                b.Caption = Text(rt, "Caption", label, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperCenter);
-                Place(b.Caption.rectTransform, TopCenter, new Vector2(0, -(bgHeight + 2)), new Vector2(sz.x + 24, 16));
+                b.Caption = Text(rt, "Caption", label, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperCenter, true);
+                Place(b.Caption.rectTransform, TopCenter, new Vector2(0, -(bgHeight + 2)), new Vector2(sz.x, 16));
                 var shadow = b.Caption.gameObject.AddComponent<Shadow>();
                 shadow.effectColor = new Color(0, 0, 0, 0.8f);
             }
             else
             {
                 int sp = kind == ButtonKind.Primary ? Tokens.TypeLabel : Tokens.TypeBody;
-                b.Label = Text(rt, "Label", label, sp, Tokens.TextPrimary, TextAnchor.MiddleCenter, false,
+                b.Label = Text(rt, "Label", label, sp, Tokens.TextPrimary, TextAnchor.MiddleCenter, kind != ButtonKind.Icon,
                     kind == ButtonKind.Primary ? FontStyle.Bold : FontStyle.Normal);
                 Stretch(b.Label.rectTransform, 12, 12, 0, 0);
             }
             b.SetLabel(b.IconArt != null ? "" : kind == ButtonKind.Round ? IconGlyph(uxId) : label);
             UxId.Tag(rt.gameObject, uxId);
             b.SetEnabled(true);
+            b.RefreshLayout();
             return b;
         }
 
@@ -213,8 +218,12 @@ namespace Dravio.UI.Kit
         {
             var le = Le(b);
             float w = Mathf.Max(minWidth, b.Label.preferredWidth + 32);
-            le.minWidth = le.preferredWidth = w;
-            le.minHeight = le.preferredHeight = ((RectTransform)b.transform).sizeDelta.y;
+            le.minWidth = Mathf.Max(Tokens.TouchMin, minWidth);
+            le.preferredWidth = w;
+            // Retain the declared floor, not the height allocated by a previous
+            // wrapped layout; otherwise a later shorter label could never shrink.
+            le.minHeight = Mathf.Max(Mathf.Max(Tokens.TouchMin, b.HeightFloor), le.minHeight);
+            le.preferredHeight = -1;
             var rt = (RectTransform)b.transform;
             rt.sizeDelta = new Vector2(w, rt.sizeDelta.y);
         }
@@ -249,8 +258,8 @@ namespace Dravio.UI.Kit
                 Ring(bg.rectTransform, "Outline", Tokens.DarkElementOutline, 12, 2);
             var le = Le(bg);
             le.preferredWidth = t.preferredWidth + 16;
-            le.preferredHeight = 24;
-            bg.rectTransform.sizeDelta = new Vector2(le.preferredWidth, 24);
+            le.preferredHeight = TextHeight(t, le.preferredWidth - 16, 24);
+            bg.rectTransform.sizeDelta = new Vector2(le.preferredWidth, le.preferredHeight);
             return bg.rectTransform;
         }
 
@@ -264,6 +273,14 @@ namespace Dravio.UI.Kit
             h.childForceExpandWidth = false;
             h.childForceExpandHeight = false;
             return h;
+        }
+
+        /// <summary>Opt-in rows that reflow instead of placing long actions outside their container.</summary>
+        public static WrappingLayoutGroup WrapRow(RectTransform rt, float spacing)
+        {
+            var group = rt.gameObject.AddComponent<WrappingLayoutGroup>();
+            group.spacing = new Vector2(spacing, spacing);
+            return group;
         }
 
         public static VerticalLayoutGroup Column(RectTransform rt, float spacing, TextAnchor align = TextAnchor.UpperLeft)
@@ -289,10 +306,28 @@ namespace Dravio.UI.Kit
         public static LayoutElement Size(Component c, float? width = null, float? height = null, float flexW = -1)
         {
             var le = Le(c);
-            if (width.HasValue) le.minWidth = le.preferredWidth = width.Value;
-            if (height.HasValue) le.minHeight = le.preferredHeight = height.Value;
+            if (width.HasValue)
+                le.minWidth = le.preferredWidth = c.GetComponent<UiButton>() != null ? Mathf.Max(Tokens.TouchMin, width.Value) : width.Value;
+            // A requested height is a floor. Text, buttons and nested layout
+            // groups must still contribute their measured preferred height.
+            // Plain nodes without another layout provider retain this floor.
+            if (height.HasValue)
+            {
+                le.minHeight = c.GetComponent<UiButton>() != null ? Mathf.Max(Tokens.TouchMin, height.Value) : height.Value;
+                le.preferredHeight = -1;
+            }
             le.flexibleWidth = flexW;
             return le;
+        }
+
+        /// <summary>Measure text at its real font size and constrained width; callers grow the containing row as well.</summary>
+        public static float TextHeight(Text text, float width, float minimum = 0)
+        {
+            if (text == null || string.IsNullOrEmpty(text.text)) return minimum;
+            var settings = text.GetGenerationSettings(new Vector2(Mathf.Max(1, width), 0));
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            float height = text.cachedTextGeneratorForLayout.GetPreferredHeight(text.text, settings) / text.pixelsPerUnit;
+            return Mathf.Max(minimum, Mathf.Ceil(height));
         }
 
         /// <summary>Vùng cuộn dọc; trả về Content để thêm phần tử (có VerticalLayoutGroup + ContentSizeFitter).</summary>

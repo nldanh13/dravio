@@ -19,7 +19,9 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class PedigreeScreen : ViewBase
     {
-        const float NodeW = 160, NodeH = 48, ColGap = 24, LegendH = 24;
+        const float LegendH = 24;
+        static float NodeW => 200 * DisplaySettings.TextScale;
+        static float ColGap => 40 * DisplaySettings.TextScale + Tokens.Space2;
 
         ScreenChrome _chrome;
         RectTransform _canvas;
@@ -51,15 +53,18 @@ namespace Dravio.UI.Screens
             _scroll.movementType = ScrollRect.MovementType.Clamped;
             UxId.Tag(view.gameObject, "gtree");
 
-            _legend = Ui.Text(_chrome.Body, "Legend", "", Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft);
-            Ui.Place(_legend.rectTransform, Ui.BottomLeft, Vector2.zero, new Vector2(520, LegendH));
+            _legend = Ui.Text(_chrome.Body, "Legend", "", Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
+            _legend.rectTransform.anchorMin = Vector2.zero;
+            _legend.rectTransform.anchorMax = new Vector2(1, 0);
+            _legend.rectTransform.pivot = new Vector2(0.5f, 0);
+            _legend.rectTransform.sizeDelta = new Vector2(0, LegendH);
             UxId.Tag(_legend.gameObject, "gtree.legend");
 
-            var center = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.gtree.center"), "gtree.center", new Vector2(104, 40));
-            Ui.Size(center, 104, 40);
+            var center = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.gtree.center"), "gtree.center", new Vector2(104, Tokens.TouchMin));
+            Ui.Size(center, 104, Tokens.TouchMin);
             center.Clicked += () => _scroll.normalizedPosition = new Vector2(0, 0.5f);
-            _expand = Ui.Button(_chrome.TopRight, ButtonKind.Primary, "", "gtree.expand", new Vector2(160, 40));
-            Ui.Size(_expand, 160, 40);
+            _expand = Ui.Button(_chrome.TopRight, ButtonKind.Primary, "", "gtree.expand", new Vector2(160, Tokens.TouchMin));
+            Ui.Size(_expand, 160, Tokens.TouchMin);
             _expand.Clicked += () =>
             {
                 _depth++;
@@ -89,79 +94,92 @@ namespace Dravio.UI.Screens
             BuildTree();
         }
 
-        /// <summary>Cột theo đời; mỗi nút canh giữa khoảng của mình (đời g có 2^g ô).</summary>
+        void LateUpdate()
+        {
+            if (_legend == null || _scroll == null) return;
+            float height = Ui.TextHeight(_legend, Mathf.Max(1, _legend.rectTransform.rect.width), LegendH);
+            _legend.rectTransform.sizeDelta = new Vector2(0, height);
+            _scroll.viewport.offsetMin = new Vector2(0, height + Tokens.Space2);
+        }
+
+        /// <summary>Each generation keeps its column; measured node heights reserve space for complete names.</summary>
         void BuildTree()
         {
             Pve.Clear(_canvas);
-            int gens = _vm.Depth + 1;
-            float leafSlots = 1 << _vm.Depth;
-            float height = Mathf.Max(leafSlots * (NodeH + Tokens.Space2), NodeH + Tokens.Space2);
-            float width = gens * NodeW + (gens - 1) * ColGap;
-            _canvas.sizeDelta = new Vector2(width, height);
-
-            var pos = new Dictionary<(int, int), Vector2>();
+            var boxes = new Dictionary<(int, int), RectTransform>();
+            float nodeHeight = 48;
+            float trailingWidth = 0;
             foreach (var n in _vm.Nodes)
             {
-                float span = height / (1 << n.Generation);
-                float y = -(n.Slot + 0.5f) * span;
-                float x = n.Generation * (NodeW + ColGap);
-                pos[(n.Generation, n.Slot)] = new Vector2(x, y);
-            }
-            // Đường nối con → bố mẹ (vẽ trước để nằm dưới nút).
-            foreach (var n in _vm.Nodes)
-            {
-                if (n.Generation == 0 || !pos.TryGetValue((n.Generation - 1, n.Slot / 2), out var child)) continue;
-                var p = pos[(n.Generation, n.Slot)];
-                var line = Ui.Image(_canvas, "Link", Tokens.TextTertiary, 0);
-                var rt = line.rectTransform;
-                rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
-                rt.pivot = new Vector2(0, 0.5f);
-                float x0 = child.x + NodeW, x1 = p.x;
-                rt.anchoredPosition = new Vector2(x0, (child.y + p.y) / 2);
-                rt.sizeDelta = new Vector2(x1 - x0, 2);
-                rt.localRotation = Quaternion.identity;
-                // Đoạn dọc ở giữa khoảng cột.
-                var v = Ui.Image(_canvas, "LinkV", Tokens.TextTertiary, 0);
-                var vr = v.rectTransform;
-                vr.anchorMin = vr.anchorMax = new Vector2(0, 1);
-                vr.pivot = new Vector2(0.5f, 0.5f);
-                vr.anchoredPosition = new Vector2(x0 + (x1 - x0) / 2, (child.y + p.y) / 2);
-                vr.sizeDelta = new Vector2(2, Mathf.Abs(child.y - p.y));
-            }
-            foreach (var n in _vm.Nodes)
-            {
-                var p = pos[(n.Generation, n.Slot)];
                 var box = Ui.Image(_canvas, "Node_" + n.DragonId, n.Released ? Tokens.BgPanelOpaque : Tokens.BgRaised, Tokens.RadiusM, raycast: true);
                 var rt = box.rectTransform;
-                rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
-                rt.pivot = new Vector2(0, 0.5f);
-                rt.anchoredPosition = p;
-                rt.sizeDelta = new Vector2(NodeW, NodeH);
+                boxes[(n.Generation, n.Slot)] = rt;
                 UxId.Tag(box.gameObject, n.Released ? "gtree.node.released" : "gtree.node");
+                Ui.Column(rt, 2).padding = new RectOffset(26, 8, 6, 6);
                 if (n.Generation == 0) Ui.Ring(rt, "Self", Tokens.BrandPrimary, Tokens.RadiusM, 2);
                 if (n.ElementId != null)
                 {
                     var dot = Ui.Image(rt, "Element", Tokens.Element(n.ElementId), 6);
                     Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(8, 0), new Vector2(12, 12));
+                    Ui.Le(dot).ignoreLayout = true;
                 }
                 var fg = n.Released ? Tokens.TextSecondary : Tokens.TextPrimary;
-                var name = Ui.Text(rt, "Name", n.NameText, Tokens.TypeCaption, fg, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-                Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(26, -4), new Vector2(NodeW - 32, 18));
+                var name = Ui.Text(rt, "Name", n.NameText, Tokens.TypeCaption, fg, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                 string sub = n.SpeciesText + (n.Released ? " · " + Loc.Get("ui.gene.released") : "");
-                var st = Ui.Text(rt, "Species", sub, Tokens.TypeCaption, Tokens.TextTertiary);
-                Ui.Place(st.rectTransform, Ui.BottomLeft, new Vector2(26, 4), new Vector2(NodeW - 32, 18));
+                var species = Ui.Text(rt, "Species", sub, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
+                nodeHeight = Mathf.Max(nodeHeight, Ui.TextHeight(name, NodeW - 34) + Ui.TextHeight(species, NodeW - 34) + 14);
                 if (n.Owned && n.Generation > 0)
                 {
                     string target = "dragon_profile?id=" + n.DragonId;
-                    var btn = box.gameObject.AddComponent<Button>();
-                    btn.transition = Selectable.Transition.None;
-                    btn.onClick.AddListener(() => Ctx.Root.Open(target));
+                    var button = box.gameObject.AddComponent<Button>();
+                    button.transition = Selectable.Transition.None;
+                    button.onClick.AddListener(() => Ctx.Root.Open(target));
                 }
                 if (n.CanExpand)
                 {
-                    var plus = Ui.Text(rt, "More", "+", Tokens.TypeHeading, Tokens.BrandPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                    Ui.Place(plus.rectTransform, Ui.MiddleRight, new Vector2(18, 0), new Vector2(16, 24));
+                    var more = Ui.Text(rt, "More", "+", Tokens.TypeHeading, Tokens.BrandPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                    float size = Mathf.Max(more.preferredWidth, more.preferredHeight) + 8;
+                    if (n.Generation == _vm.Depth) trailingWidth = Mathf.Max(trailingWidth, size);
+                    Ui.Place(more.rectTransform, Ui.MiddleRight, new Vector2(size, 0), new Vector2(size, size));
+                    Ui.Le(more).ignoreLayout = true;
                 }
+            }
+            int generations = _vm.Depth + 1;
+            float leafSlots = 1 << _vm.Depth;
+            float height = Mathf.Max(leafSlots * (nodeHeight + Tokens.Space2), nodeHeight + Tokens.Space2);
+            float width = generations * NodeW + (generations - 1) * ColGap + trailingWidth;
+            _canvas.sizeDelta = new Vector2(width, height);
+            var positions = new Dictionary<(int, int), Vector2>();
+            foreach (var n in _vm.Nodes)
+            {
+                float span = height / (1 << n.Generation);
+                var position = new Vector2(n.Generation * (NodeW + ColGap), -(n.Slot + 0.5f) * span);
+                positions[(n.Generation, n.Slot)] = position;
+                var rt = boxes[(n.Generation, n.Slot)];
+                rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
+                rt.pivot = new Vector2(0, 0.5f);
+                rt.anchoredPosition = position;
+                rt.sizeDelta = new Vector2(NodeW, nodeHeight);
+            }
+            foreach (var n in _vm.Nodes)
+            {
+                if (n.Generation == 0 || !positions.TryGetValue((n.Generation - 1, n.Slot / 2), out var child)) continue;
+                var parent = positions[(n.Generation, n.Slot)];
+                float x0 = child.x + NodeW, x1 = parent.x;
+                var line = Ui.Image(_canvas, "Link", Tokens.TextTertiary);
+                var rt = line.rectTransform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
+                rt.pivot = new Vector2(0, 0.5f);
+                rt.anchoredPosition = new Vector2(x0, (child.y + parent.y) / 2);
+                rt.sizeDelta = new Vector2(x1 - x0, 2);
+                rt.SetAsFirstSibling();
+                var vertical = Ui.Image(_canvas, "LinkV", Tokens.TextTertiary);
+                var vr = vertical.rectTransform;
+                vr.anchorMin = vr.anchorMax = new Vector2(0, 1);
+                vr.pivot = new Vector2(0.5f, 0.5f);
+                vr.anchoredPosition = new Vector2(x0 + (x1 - x0) / 2, (child.y + parent.y) / 2);
+                vr.sizeDelta = new Vector2(2, Mathf.Abs(child.y - parent.y));
+                vr.SetAsFirstSibling();
             }
         }
     }

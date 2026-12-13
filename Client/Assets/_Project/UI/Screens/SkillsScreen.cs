@@ -17,8 +17,7 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class SkillsScreen : ViewBase
     {
-        const float SideW = 324, SlotW = 72, SlotH = 80, CardW = 88, CardH = 72;
-        const int PerRow = 4;
+        const float SlotH = 80, CardH = 72;
 
         ScreenChrome _chrome;
         Text _books, _known;
@@ -31,43 +30,42 @@ namespace Dravio.UI.Screens
         {
             _dragonId = Link.Arg("id");
             _chrome = ScreenChrome.Build((RectTransform)transform, "skills", Ctx.Root);
-            _books = Ui.Text(_chrome.TopRight, "Books", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
+            _books = Ui.Text(_chrome.TopRight, "Books", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
             UxId.Tag(_books.gameObject, "skills.books");
             Ui.Size(_books, 120, 48);
 
             var left = Ui.Node("Left", _chrome.Body);
-            Ui.Stretch(left, 0, SideW + Tokens.Space3, 0, 0);
-            var slotsLabel = Ui.Text(left, "SlotsLabel", Loc.Get("ui.skills.slots"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-            Ui.Place(slotsLabel.rectTransform, Ui.TopLeft, Vector2.zero, new Vector2(200, 20));
-            _slots = Ui.Node("Slots", left);
-            Ui.Place(_slots, Ui.TopLeft, new Vector2(0, -24), new Vector2(5 * SlotW + 4 * Tokens.Space2, SlotH));
-            Ui.Row(_slots, Tokens.Space2);
-
-            float knownTop = 24 + SlotH + Tokens.Space3;
-            _known = Ui.Text(left, "Known", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            left.anchorMin = Vector2.zero;
+            left.anchorMax = new Vector2(0.52f, 1);
+            left.offsetMin = Vector2.zero;
+            left.offsetMax = new Vector2(-Tokens.Space2, 0);
+            var leftContent = Ui.ScrollV(left, Tokens.Space2, out _);
+            Ui.Text(leftContent, "SlotsLabel", Loc.Get("ui.skills.slots"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            _slots = Ui.Node("Slots", leftContent);
+            Ui.Column(_slots, Tokens.Space2);
+            _known = Ui.Text(leftContent, "Known", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             UxId.Tag(_known.gameObject, "skills.known");
-            Ui.Place(_known.rectTransform, Ui.TopLeft, new Vector2(0, -knownTop), new Vector2(200, 20));
-            var area = Ui.Node("Grid", left);
-            Ui.Stretch(area, 0, 0, knownTop + 24, 0);
-            _grid = Ui.ScrollV(area, Tokens.Space2, out _);
+            _grid = Ui.Node("Grid", leftContent);
+            Ui.Column(_grid, Tokens.Space2);
 
             var side = Ui.Panel(_chrome.Body, "Detail", Tokens.RadiusL);
             var srt = side.rectTransform;
-            srt.anchorMin = new Vector2(1, 0);
-            srt.anchorMax = new Vector2(1, 1);
-            srt.pivot = new Vector2(1, 0.5f);
-            srt.sizeDelta = new Vector2(SideW, 0);
-            srt.anchoredPosition = Vector2.zero;
+            srt.anchorMin = new Vector2(0.52f, 0);
+            srt.anchorMax = Vector2.one;
+            srt.offsetMin = new Vector2(Tokens.Space2, 0);
+            srt.offsetMax = Vector2.zero;
             UxId.Tag(side.gameObject, "skills.detail");
             var sideArea = Ui.Node("List", srt);
-            Ui.Stretch(sideArea, 12, 12, 12, 12 + Tokens.TouchPrimary + Tokens.Space2);
-            _detail = Ui.ScrollV(sideArea, Tokens.Space1, out _);
+            Ui.Stretch(sideArea, 12, 12, 12, 12);
+            var sideContent = Ui.ScrollV(sideArea, Tokens.Space2, out _);
+            _detail = Ui.Node("Values", sideContent);
+            Ui.Column(_detail, Tokens.Space1);
 
-            _equip = Ui.Button(srt, ButtonKind.Secondary, "", "skills.equip");
-            Ui.Place((RectTransform)_equip.transform, Ui.BottomLeft, new Vector2(12, 12 + 8), new Vector2(104, Tokens.TouchMin));
+            _equip = Ui.Button(sideContent, ButtonKind.Secondary, "", "skills.equip");
+            Ui.Size(_equip, null, Tokens.TouchMin);
             _equip.Clicked += () => ActionBinder.Run(Ctx, _vm?.Equip);
-            _upgrade = Ui.Button(srt, ButtonKind.Primary, "", "skills.upgrade");
-            Ui.Place((RectTransform)_upgrade.transform, Ui.BottomRight, new Vector2(-12, 12), new Vector2(SideW - 104 - 36, Tokens.TouchPrimary));
+            _upgrade = Ui.Button(sideContent, ButtonKind.Primary, "", "skills.upgrade");
+            Ui.Size(_upgrade, null, Tokens.TouchPrimary);
             _upgrade.Clicked += () => ActionBinder.Run(Ctx, _vm?.Upgrade);
         }
 
@@ -113,30 +111,32 @@ namespace Dravio.UI.Screens
             foreach (var x in _vm.Slots)
             {
                 var box = Ui.Image(_slots, "Slot" + x.Index, x.Locked ? Tokens.BgPanelOpaque : x.SkillId != null ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
-                Ui.Size(box, SlotW, SlotH);
+                Ui.Size(box, null, SlotH);
                 UxId.Tag(box.gameObject, "skills.slot." + x.Index);
                 var rt = box.rectTransform;
+                var layout = Ui.Column(rt, Tokens.Space1);
+                layout.padding = new RectOffset(8, 8, 8, 8);
                 if (x.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
                 if (x.Locked)
                 {
-                    var t = Ui.Text(rt, "Lock", x.LockText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
-                    Ui.Stretch(t.rectTransform, 4, 4, 4, 4);
+                    Ui.Text(rt, "Lock", x.LockText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
                     continue;
                 }
                 if (x.SkillId == null)
                 {
                     Ui.Ring(rt, "Dashed", Tokens.TextTertiary, Tokens.RadiusM, 1);
-                    var t = Ui.Text(rt, "Empty", x.NameText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
-                    Ui.Stretch(t.rectTransform, 4, 4, 4, 4);
+                    Ui.Text(rt, "Empty", x.NameText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
                     continue;
                 }
-                var icon = Ui.Image(rt, "Icon", Tokens.Placeholder, 8);
-                Ui.Place(icon.rectTransform, Ui.TopCenter, new Vector2(0, -6), new Vector2(32, 32));
-                var name = Ui.Text(rt, "Name", x.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperCenter, true);
-                name.verticalOverflow = VerticalWrapMode.Truncate;
-                Ui.Place(name.rectTransform, Ui.TopCenter, new Vector2(0, -40), new Vector2(SlotW - 6, 24));
-                var lv = Ui.Text(rt, "Level", x.LevelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter);
-                Ui.Place(lv.rectTransform, Ui.BottomCenter, new Vector2(0, 2), new Vector2(SlotW - 6, 14));
+                var row = Ui.Node("Item", rt);
+                Ui.Row(row, Tokens.Space2, TextAnchor.UpperLeft);
+                var icon = Ui.Image(row, "Icon", Tokens.Placeholder, 8);
+                Ui.Size(icon, 32, 32);
+                var info = Ui.Node("Info", row);
+                Ui.Size(info, 0, null, 1);
+                Ui.Column(info, Tokens.Space1);
+                Ui.Text(info, "Name", x.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
+                Ui.Text(info, "Level", x.LevelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 string id = x.SkillId;
                 var btn = box.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
@@ -147,45 +147,29 @@ namespace Dravio.UI.Screens
         void BuildGrid()
         {
             Pve.Clear(_grid);
-            RectTransform row = null;
-            int n = 0;
             foreach (var k in _vm.Known)
             {
-                if (n++ % PerRow == 0) row = NewRow();
-                var card = Ui.Image(row, "Skill_" + k.SkillId, k.Selected ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
-                Ui.Size(card, CardW, CardH);
+                var card = Ui.Image(_grid, "Skill_" + k.SkillId, k.Selected ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
+                Ui.Size(card, null, CardH);
                 UxId.Tag(card.gameObject, "skills.known.card");
                 var rt = card.rectTransform;
+                var layout = Ui.Column(rt, Tokens.Space1);
+                layout.padding = new RectOffset(8, 8, 8, 8);
                 if (k.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
-                var name = Ui.Text(rt, "Name", k.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
-                name.verticalOverflow = VerticalWrapMode.Truncate;
-                Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(6, -4), new Vector2(CardW - 12, 32));
-                var info = Ui.Text(rt, "Info", k.LevelText + " · " + k.KindText, Tokens.TypeCaption, Tokens.TextSecondary);
-                Ui.Place(info.rectTransform, Ui.BottomLeft, new Vector2(6, 18), new Vector2(CardW - 12, 14));
+                Ui.Text(rt, "Name", k.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
+                Ui.Text(rt, "Info", k.LevelText + " · " + k.KindText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 if (k.Equipped)
-                {
-                    var eq = Ui.Text(rt, "Equipped", "✓", Tokens.TypeCaption, Tokens.SuccessText, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-                    Ui.Place(eq.rectTransform, Ui.BottomLeft, new Vector2(6, 2), new Vector2(20, 14));
-                }
+                    Ui.Text(rt, "Equipped", "✓", Tokens.TypeCaption, Tokens.SuccessText, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                 string id = k.SkillId;
                 var btn = card.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
                 btn.onClick.AddListener(() => Select(id));
             }
-            if (n % PerRow == 0) row = NewRow();
-            var learn = Ui.Button(row, ButtonKind.Flat, "+ " + _vm.LearnSlot.LabelText, "skills.learn_slot", new Vector2(CardW, CardH));
-            Ui.Size(learn, CardW, CardH);
+            var learn = Ui.Button(_grid, ButtonKind.Flat, "+ " + _vm.LearnSlot.LabelText, "skills.learn_slot");
+            Ui.Size(learn, null, Tokens.TouchPrimary);
             ActionBinder.Apply(learn, _vm.LearnSlot);
             Ui.Ring((RectTransform)learn.transform, "Dashed", Tokens.TextTertiary, Tokens.RadiusM, 1);
             learn.Clicked += OpenLearn;
-        }
-
-        RectTransform NewRow()
-        {
-            var row = Ui.Node("Row", _grid);
-            Ui.Row(row, Tokens.Space2);
-            Ui.Size(row, null, CardH);
-            return row;
         }
 
         void BuildDetail()
@@ -200,8 +184,7 @@ namespace Dravio.UI.Screens
             var title = Ui.Text(_detail, "Title", d.NameText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             UxId.Tag(title.gameObject, "skills.detail.title");
             var chips = Ui.Node("Chips", _detail);
-            Ui.Row(chips, Tokens.Space2);
-            Ui.Size(chips, null, 24);
+            Ui.Column(chips, Tokens.Space1);
             Chip(chips, d.LevelText, Tokens.BgRaised);
             Chip(chips, d.KindText, Tokens.Placeholder);
             Chip(chips, d.ContextText, Tokens.BgPanelOpaque);
@@ -209,38 +192,32 @@ namespace Dravio.UI.Screens
 
             // Hiện tại → cấp kế: số tăng tô lục ▲.
             var table = Ui.Node("Compare", _detail);
-            Ui.Size(table, null, d.CooldownNow != null ? 64 : 44);
-            Column(table, 0f, 0.5f, Loc.Get("ui.skills.now"), d.EffectNow, d.CooldownNow, Tokens.TextPrimary);
-            Column(table, 0.5f, 1f, d.NextLabel, d.EffectNext != null ? d.EffectNext + " ▲" : null, d.CooldownNext, Tokens.SuccessText);
+            Ui.Column(table, Tokens.Space2);
+            Column(table, Loc.Get("ui.skills.now"), d.EffectNow, d.CooldownNow, Tokens.TextPrimary);
+            Column(table, d.NextLabel, d.EffectNext != null ? d.EffectNext + " ▲" : null, d.CooldownNext, Tokens.SuccessText);
             if (d.BooksText != null)
             {
-                var books = Ui.Text(_detail, "Books", d.BooksText, Tokens.TypeCaption, Tokens.TextPrimary);
+                var books = Ui.Text(_detail, "Books", d.BooksText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
                 UxId.Tag(books.gameObject, "skills.upgrade_info");
             }
-            Ui.Text(_detail, "Source", d.SourceText, Tokens.TypeCaption, Tokens.TextTertiary);
+            Ui.Text(_detail, "Source", d.SourceText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
         }
 
-        static void Column(RectTransform table, float from, float to, string head, string effect, string cooldown, Color accent)
+        static void Column(RectTransform table, string head, string effect, string cooldown, Color accent)
         {
             var col = Ui.Node("Col", table);
-            col.anchorMin = new Vector2(from, 0);
-            col.anchorMax = new Vector2(to, 1);
-            col.offsetMin = col.offsetMax = Vector2.zero;
-            var v = Ui.Column(col, 2);
-            v.childForceExpandHeight = false;
-            Ui.Text(col, "Head", head, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            Ui.Column(col, Tokens.Space1);
+            Ui.Text(col, "Head", head, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             if (effect != null) Ui.Text(col, "Effect", effect, Tokens.TypeCaption, accent, TextAnchor.MiddleLeft, true);
             if (cooldown != null) Ui.Text(col, "Cooldown", cooldown, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
         }
 
         static void Chip(RectTransform parent, string text, Color bg)
         {
-            var c = Ui.Image(parent, "Chip", bg, 12);
-            var t = Ui.Text(c.rectTransform, "Text", text, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter);
-            Ui.Stretch(t.rectTransform, 8, 8, 0, 0);
-            var le = Ui.Le(c);
-            le.preferredWidth = t.preferredWidth + 16;
-            le.preferredHeight = 24;
+            var chip = Ui.Image(parent, "Chip", bg, 12);
+            var layout = Ui.Column(chip.rectTransform, 0);
+            layout.padding = new RectOffset(8, 8, 4, 4);
+            Ui.Text(chip.rectTransform, "Text", text, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
         }
 
         /// <summary>Hộp học (W31): chọn cuộn trong túi; học tức thời 100%, không tự trang bị.</summary>
@@ -262,14 +239,13 @@ namespace Dravio.UI.Screens
                         Ui.Size(row, null, 56);
                         UxId.Tag(row.gameObject, "skills.learn.option");
                         var rt = row.rectTransform;
-                        var name = Ui.Text(rt, "Name", o.NameText + "  " + o.QtyText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-                        Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(10, -4), new Vector2(240, 22));
-                        var desc = Ui.Text(rt, "Desc", o.DescText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
-                        desc.verticalOverflow = VerticalWrapMode.Truncate;
-                        Ui.Place(desc.rectTransform, Ui.TopLeft, new Vector2(10, -26), new Vector2(250, 28));
-                        var b = Ui.Button(rt, ButtonKind.Secondary, o.Learn.LabelText, "skills.learn.confirm", new Vector2(96, Tokens.TouchMin));
+                        var layout = Ui.Column(rt, Tokens.Space1);
+                        layout.padding = new RectOffset(10, 10, 8, 8);
+                        Ui.Text(rt, "Name", o.NameText + "  " + o.QtyText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                        Ui.Text(rt, "Desc", o.DescText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
+                        var b = Ui.Button(rt, ButtonKind.Secondary, o.Learn.LabelText, "skills.learn.confirm");
+                        Ui.Size(b, null, Tokens.TouchMin);
                         ActionBinder.Apply(b, o.Learn);
-                        Ui.Place((RectTransform)b.transform, Ui.MiddleRight, new Vector2(-4, 0), new Vector2(96, Tokens.TouchMin));
                         var a = o.Learn;
                         b.Clicked += () =>
                         {

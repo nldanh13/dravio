@@ -25,7 +25,7 @@ namespace Dravio.UI.Kit
     /// Nút chung: mặc định · nhấn · khóa · chờ · chọn (UX06 §1). Nút khóa vẫn chạm được để nói lý do
     /// (C-01, D21.31). Trạng thái chờ khóa chạm đôi. Lún 0,96 trong 80 ms khi nhấn.
     /// </summary>
-    public sealed class UiButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler
+    public sealed class UiButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler, ILayoutElement
     {
         public ButtonKind Kind;
         public Image Background;
@@ -36,6 +36,44 @@ namespace Dravio.UI.Kit
         public Image Outline;
         public Text Label;
         public Text Caption;
+        internal float WidthFloor = Tokens.TouchMin;
+        internal float HeightFloor = Tokens.TouchMin;
+        internal float RoundDiameter = 64;
+
+        public float minWidth => Tokens.TouchMin;
+        public float preferredWidth => Mathf.Max(WidthFloor,
+            Kind == ButtonKind.Round ? 0 : (Label != null ? Label.preferredWidth + 24 : 0));
+        public float flexibleWidth => 0;
+        public float minHeight => Tokens.TouchMin;
+        public float preferredHeight
+        {
+            get
+            {
+                float width = Mathf.Max(Tokens.TouchMin, ((RectTransform)transform).rect.width);
+                if (Kind == ButtonKind.Round)
+                    return Mathf.Max(HeightFloor, RoundDiameter + 2 + Ui.TextHeight(Caption, width, 16));
+                return Mathf.Max(HeightFloor, Ui.TextHeight(Label, width - 24) + 12);
+            }
+        }
+        public float flexibleHeight => 0;
+        public int layoutPriority => 0;
+        public void CalculateLayoutInputHorizontal() { }
+        public void CalculateLayoutInputVertical() => RefreshLayout();
+
+        /// <summary>Keep a round caption inside its allocated tile at the current text scale.</summary>
+        public void RefreshLayout()
+        {
+            if (Kind != ButtonKind.Round || Caption == null) return;
+            float width = Mathf.Max(Tokens.TouchMin, ((RectTransform)transform).rect.width);
+            float height = Ui.TextHeight(Caption, width, 16);
+            var rt = Caption.rectTransform;
+            var size = new Vector2(width, height);
+            var position = new Vector2(0, -(RoundDiameter + 2));
+            if (rt.sizeDelta != size || rt.anchoredPosition != position)
+                Ui.Place(rt, Ui.TopCenter, position, size);
+        }
+
+        void OnRectTransformDimensionsChange() => RefreshLayout();
 
         public event Action Clicked;
 
@@ -57,6 +95,8 @@ namespace Dravio.UI.Kit
         {
             _labelText = text;
             if (Label != null && !_pending) Label.text = text;
+            RefreshLayout();
+            LayoutRebuilder.MarkLayoutForRebuild((RectTransform)transform);
         }
 
         public void SetEnabled(bool enabled, string disabledReason = null)
@@ -209,6 +249,7 @@ namespace Dravio.UI.Kit
         void OnEnable()
         {
             ApplyVisual();
+            RefreshLayout();
             if (_pending && _spin == null) _spin = StartCoroutine(Spin());
         }
 

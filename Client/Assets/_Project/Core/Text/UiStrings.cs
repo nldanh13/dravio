@@ -284,6 +284,8 @@ namespace Dravio.Core.Text
             add("ui.reason.offline", "Chờ mạng", "Waiting for network");
             add("ui.reason.busy", "Đang bận", "Busy");
             add("ui.reason.hungry", "Đang đói", "Hungry");
+            add("ui.reason.quantity_min", "Đã ở số lượng tối thiểu.", "Minimum quantity reached.");
+            add("ui.reason.quantity_max", "Đã ở số lượng tối đa.", "Maximum quantity reached.");
 
             add("ui.ledger.title", "Tài nguyên", "Resources");
 

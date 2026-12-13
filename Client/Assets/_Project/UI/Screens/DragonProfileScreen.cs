@@ -16,7 +16,7 @@ namespace Dravio.UI.Screens
     /// <summary>
     /// Hồ sơ rồng, mẫu K4 (H01 §4, H04 §3, S32, UX08 C3) theo DRAGON_DISCLOSURE_V1:
     /// mặc định Đơn giản (danh tính/cấp · chăm sóc/việc · một hành động chính); sau tutorial_done có lối
-    /// "Chi tiết rồng" với 5 tab dọc 132 × 56. Lựa chọn nhớ cục bộ theo UID, không gọi máy chủ.
+    /// "Chi tiết rồng" với các tab tự xuống hàng. Lựa chọn nhớ cục bộ theo UID, không gọi máy chủ.
     /// </summary>
     public sealed class DragonProfileScreen : ViewBase
     {
@@ -31,6 +31,7 @@ namespace Dravio.UI.Screens
         UiButton _modeToggle;
         UiButton _feed;
         RectTransform _tabColumn;
+        RectTransform _profileList;
         RectTransform _content;
         readonly List<UiButton> _tabButtons = new List<UiButton>();
         /// <summary>Tab đang hiện: Tiến hóa ẩn khi hồ sơ phát hành tắt tiến hóa.</summary>
@@ -73,11 +74,12 @@ namespace Dravio.UI.Screens
 
             // TopRight: số dư thức ăn (chỉ tài nguyên màn này dùng) + nút đổi chế độ.
             var food = Ui.Image(_chrome.TopRight, "FoodBalance", Tokens.BgRaised, 20);
-            Ui.Size(food, 120, 40);
+            Ui.Row(food.rectTransform, Tokens.Space2).padding = new RectOffset(8, 12, 6, 6);
+            Ui.Size(food, 120, Tokens.TouchMin);
             var icon = ResourceIcon.Create(food.rectTransform, "food", 24);
-            Ui.Place(icon, Ui.MiddleLeft, new Vector2(8, 0), new Vector2(24, 24));
-            _foodBalance = Ui.Text(food.rectTransform, "Amount", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
-            Ui.Stretch(_foodBalance.rectTransform, 36, 12, 0, 0);
+            Ui.Size(icon, 24, 24);
+            _foodBalance = Ui.Text(food.rectTransform, "Amount", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
+            Ui.Size(_foodBalance, null, null, 1);
             UxId.Tag(food.gameObject, "dragon_profile.top.balance");
 
             if (Ctx.State.Account.TutorialDone)
@@ -86,11 +88,11 @@ namespace Dravio.UI.Screens
                 _modeToggle.Clicked += ToggleMode;
             }
 
+            _profileList = Ui.ScrollV(_chrome.Body, Tokens.Space3, out _);
             BuildModelColumn();
 
-            _tabColumn = Ui.Node("Tabs", _chrome.Body);
-            Ui.Place(_tabColumn, Ui.TopLeft, new Vector2(248 + Tokens.Space4, 0), new Vector2(132, _tabIds.Count * Tokens.TabHeight));
-            Ui.Column(_tabColumn, 0);
+            _tabColumn = Ui.Node("Tabs", _profileList);
+            Ui.WrapRow(_tabColumn, Tokens.Space2);
             UxId.Tag(_tabColumn.gameObject, "dprof.tabs");
             foreach (var t in _tabIds)
             {
@@ -103,7 +105,8 @@ namespace Dravio.UI.Screens
                 _tabButtons.Add(b);
             }
 
-            _content = Ui.Node("Content", _chrome.Body);
+            _content = Ui.Node("Content", _profileList);
+            Ui.Column(_content, Tokens.Space3);
 
             // dragon.roster_move (S30 §9): nút phụ bên trái nút chính; đàn đầy thì mở bảng chọn rồng đổi chỗ.
             _roster = Ui.Button(_chrome.PrimaryHost, ButtonKind.Secondary, "", "dprof.roster");
@@ -128,8 +131,8 @@ namespace Dravio.UI.Screens
 
         void BuildModelColumn()
         {
-            var col = Ui.Node("Model", _chrome.Body);
-            Ui.Place(col, Ui.TopLeft, Vector2.zero, new Vector2(248, 312));
+            var col = Ui.Node("Model", _profileList);
+            Ui.Size(col, null, 312);
             var frame = Ui.Skinned(col, "Frame", "frame.raised", Tokens.BgRaised, Tokens.RadiusL);
             Ui.Stretch(frame.rectTransform);
             _portraitRing = Ui.Ring(frame.rectTransform, "Rarity", Tokens.TextSecondary, Tokens.RadiusL, 2);
@@ -207,8 +210,6 @@ namespace Dravio.UI.Screens
 
             _tabColumn.gameObject.SetActive(advanced);
             for (int i = 0; i < _tabIds.Count; i++) _tabButtons[i].SetSelected(_tabIds[i] == _tab);
-            float left = 248 + Tokens.Space4 + (advanced ? 132 + Tokens.Space4 : 0);
-            Ui.Stretch(_content, left, 0, 0, Tokens.TouchPrimary + Tokens.Space2);
 
             string key = _dragonId + "|" + advanced + "|" + preserved + "|" + _tab + "|" + lang + "|" + TabSignature(d);
             if (key != _builtFor)
@@ -274,7 +275,7 @@ namespace Dravio.UI.Screens
 
         static RectTransform Heading2(RectTransform list, string text)
         {
-            var t = Ui.Text(list, "Heading", text, Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            var t = Ui.Text(list, "Heading", text, Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             Ui.Size(t, null, 22);
             return t.rectTransform;
         }
@@ -282,7 +283,7 @@ namespace Dravio.UI.Screens
         static RectTransform Flow(RectTransform list, string name, float h)
         {
             var row = Ui.Node(name, list);
-            Ui.Row(row, Tokens.Space2);
+            Ui.WrapRow(row, Tokens.Space2);
             Ui.Size(row, null, h);
             return row;
         }
@@ -296,19 +297,16 @@ namespace Dravio.UI.Screens
             var head = Heading2(list, vm.KnownHeadText);
             UxId.Tag(head.gameObject, "dprof.gen.known");
 
-            // Chip gen 3 mỗi hàng; gen chưa biết là "?" (gộp một chip đếm để không lộ gen nào).
-            RectTransform row = null;
-            int n = 0;
+            // Chip tự xuống hàng; gen chưa biết vẫn gộp lại, không lộ gen nào.
+            var row = Flow(list, "Genes", Tokens.TouchMin);
             foreach (var g in vm.Genes)
             {
-                if (n++ % 3 == 0) row = Flow(list, "Genes", 44);
                 var chip = Ui.Image(row, "Gene_" + g.GeneId, Tokens.BgRaised, 10, raycast: true);
-                Ui.Size(chip, 104, 44);
+                Ui.Column(chip.rectTransform, 2).padding = new RectOffset(8, 8, 6, 6);
+                Ui.Size(chip, 160, Tokens.TouchMin);
                 UxId.Tag(chip.gameObject, "dprof.gen.chip");
-                var name = Ui.Text(chip.rectTransform, "Name", g.NameText, Tokens.TypeCaption, Tokens.TextSecondary);
-                Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(8, -2), new Vector2(92, 18));
-                var val = Ui.Text(chip.rectTransform, "Value", g.ValueText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-                Ui.Place(val.rectTransform, Ui.BottomLeft, new Vector2(8, 4), new Vector2(92, 18));
+                Ui.Text(chip.rectTransform, "Name", g.NameText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                Ui.Text(chip.rectTransform, "Value", g.ValueText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                 string desc = g.NameText + ": " + g.DescText;
                 var btn = chip.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
@@ -316,31 +314,31 @@ namespace Dravio.UI.Screens
             }
             if (vm.UnknownCount > 0)
             {
-                if (n % 3 == 0) row = Flow(list, "Genes", 44);
                 var unk = Ui.Image(row, "Unknown", Tokens.BgPanelOpaque, 10);
-                Ui.Size(unk, 104, 44);
+                Ui.Column(unk.rectTransform, 0).padding = new RectOffset(8, 8, 6, 6);
+                Ui.Size(unk, 160, Tokens.TouchMin);
                 UxId.Tag(unk.gameObject, "dprof.gen.unknown");
-                var t = Ui.Text(unk.rectTransform, "Text", "? ×" + vm.UnknownCount, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                Ui.Stretch(t.rectTransform);
+                Ui.Text(unk.rectTransform, "Text", "? ×" + vm.UnknownCount, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
             }
 
             Heading2(list, Loc.Get("ui.gene.parents"));
-            var parents = Flow(list, "Parents", 64);
+            var parents = Ui.Node("Parents", list);
+            Ui.Column(parents, Tokens.Space2);
             UxId.Tag(parents.gameObject, "dprof.gen.parents");
             foreach (var p in vm.Parents)
             {
                 var card = Ui.Image(parents, "Parent", p.Target != null ? Tokens.BgRaised : Tokens.BgPanelOpaque, Tokens.RadiusM, raycast: true);
-                Ui.Size(card, 156, 64);
+                Ui.Column(card.rectTransform, Tokens.Space1).padding = new RectOffset(26, 8, 8, 8);
+                Ui.Size(card, null, 64);
                 if (p.ElementId != null)
                 {
                     var dot = Ui.Image(card.rectTransform, "Element", Tokens.Element(p.ElementId), 6);
+                    Ui.Le(dot).ignoreLayout = true;
                     Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(8, 0), new Vector2(12, 12));
                 }
-                var name = Ui.Text(card.rectTransform, "Name", p.NameText, Tokens.TypeCaption, p.Target != null ? Tokens.TextPrimary : Tokens.TextSecondary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-                Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(26, -6), new Vector2(124, 18));
+                Ui.Text(card.rectTransform, "Name", p.NameText, Tokens.TypeCaption, p.Target != null ? Tokens.TextPrimary : Tokens.TextSecondary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                 var sub = Ui.Text(card.rectTransform, "Sub", p.TagText != null && p.SpeciesText != null ? p.SpeciesText + " · " + p.TagText : p.SpeciesText ?? p.TagText ?? "",
-                    Tokens.TypeCaption, Tokens.TextTertiary);
-                Ui.Place(sub.rectTransform, Ui.BottomLeft, new Vector2(26, 6), new Vector2(124, 18));
+                    Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
                 if (p.Target != null)
                 {
                     string target = p.Target;
@@ -372,10 +370,10 @@ namespace Dravio.UI.Screens
             Ui.Row(row, Tokens.Space2);
             Ui.Size(row, null, 18);
             var color = head ? Tokens.TextSecondary : Tokens.TextPrimary;
-            foreach (var (text, w) in new[] { (a, 88f), (b, 72f), (c, 72f), (d, 60f) })
+            foreach (var text in new[] { a, b, c, d })
             {
-                var t = Ui.Text(row, "Cell", text, Tokens.TypeCaption, color, TextAnchor.MiddleLeft, false, head ? FontStyle.Bold : FontStyle.Normal);
-                Ui.Size(t, w, 18);
+                var t = Ui.Text(row, "Cell", text, Tokens.TypeCaption, color, TextAnchor.MiddleLeft, true, head ? FontStyle.Bold : FontStyle.Normal);
+                Ui.Size(t, 48, 18, 1);
             }
         }
 
@@ -389,14 +387,13 @@ namespace Dravio.UI.Screens
             foreach (var x in vm.Slots)
             {
                 var box = Ui.Image(slots, "Slot" + x.Index, x.Locked ? Tokens.BgPanelOpaque : x.SkillId != null ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM);
-                Ui.Size(box, 60, 96);
+                Ui.Column(box.rectTransform, 0).padding = new RectOffset(8, 8, 8, 8);
+                Ui.Size(box, 160, 96);
                 if (x.SkillId == null && !x.Locked) Ui.Ring(box.rectTransform, "Dashed", Tokens.TextTertiary, Tokens.RadiusM, 1);
                 string text = x.Locked ? x.LockText : x.SkillId != null ? x.NameText + "\n" + x.LevelText : x.NameText;
                 var t = Ui.Text(box.rectTransform, "Text", text, Tokens.TypeCaption, x.SkillId != null ? Tokens.TextPrimary : Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
-                t.verticalOverflow = VerticalWrapMode.Truncate;
-                Ui.Stretch(t.rectTransform, 4, 4, 4, 4);
             }
-            var known = Ui.Text(list, "Known", vm.KnownText, Tokens.TypeBody, Tokens.TextSecondary);
+            var known = Ui.Text(list, "Known", vm.KnownText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             UxId.Tag(known.gameObject, "dprof.sk.known");
         }
 
@@ -410,22 +407,20 @@ namespace Dravio.UI.Screens
             foreach (var p in vm.Presets)
             {
                 var chip = Ui.Image(presets, "Preset", p.Selected ? Tokens.BrandPrimary : Tokens.BgRaised, 14);
-                Ui.Size(chip, 72, 28);
-                var t = Ui.Text(chip.rectTransform, "Text", p.LabelText, Tokens.TypeCaption, p.Selected ? Tokens.TextOnBrand : Tokens.TextSecondary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                Ui.Stretch(t.rectTransform);
+                Ui.Column(chip.rectTransform, 0).padding = new RectOffset(8, 8, 6, 6);
+                Ui.Size(chip, 120, 28);
+                Ui.Text(chip.rectTransform, "Text", p.LabelText, Tokens.TypeCaption, p.Selected ? Tokens.TextOnBrand : Tokens.TextSecondary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
             }
             foreach (var x in vm.Slots)
             {
                 var row = Ui.Image(list, "Slot_" + x.Slot, x.Locked ? Tokens.BgPanelOpaque : Tokens.BgRaised, Tokens.RadiusM);
+                Ui.Column(row.rectTransform, Tokens.Space1).padding = new RectOffset(10, 10, 8, 8);
                 Ui.Size(row, null, 48);
                 UxId.Tag(row.gameObject, "dprof.gear.slot");
-                var label = Ui.Text(row.rectTransform, "Label", x.LabelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-                Ui.Place(label.rectTransform, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(84, 20));
+                Ui.Text(row.rectTransform, "Label", x.LabelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                 string text = x.Locked ? x.LockText : x.GearId != null ? x.NameText + " " + x.LevelText + " · " + x.StatText : x.NameText;
                 var t = Ui.Text(row.rectTransform, "Text", text, Tokens.TypeCaption, x.GearId != null ? Tokens.TextPrimary : Tokens.TextTertiary, TextAnchor.MiddleLeft);
                 t.horizontalOverflow = HorizontalWrapMode.Wrap;
-                t.verticalOverflow = VerticalWrapMode.Truncate;
-                Ui.Stretch(t.rectTransform, 100, 8, 4, 4);
             }
             var total = Ui.Text(list, "Total", vm.TotalText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
             UxId.Tag(total.gameObject, "dprof.gear.total");
@@ -450,10 +445,8 @@ namespace Dravio.UI.Screens
             _xpBar = null;
             _statsSkeleton = null;
 
-            var area = Ui.Node("Scroll", _content);
-            Ui.Stretch(area);
             // Chữ lớn thì cuộn/xuống dòng, không giấu nút xác nhận hay thu chữ dưới chuẩn (DRAGON_DISCLOSURE §4).
-            var list = Ui.ScrollV(area, Tokens.Space3, out _);
+            var list = _content;
 
             _tabAction = null;
             if (_tab != "overview")
@@ -469,14 +462,14 @@ namespace Dravio.UI.Screens
             // Nhóm 1: danh tính và cấp.
             _identity = Line(list, "dprof.ov.identity", Tokens.TypeBody, Tokens.TextPrimary);
             var levelRow = Ui.Node("Level", list);
-            Ui.Row(levelRow, Tokens.Space3);
+            Ui.Column(levelRow, Tokens.Space2);
             UxId.Tag(levelRow.gameObject, "dprof.ov.level");
-            _level = Ui.Text(levelRow, "Level", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-            Ui.Size(_level, 80, 24);
+            _level = Ui.Text(levelRow, "Level", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            Ui.Size(_level, null, 24);
             _xpBar = Ui.Bar(levelRow, "Xp", Tokens.BrandPrimary);
             Ui.Size(_xpBar, null, 12, 1);
-            _xp = Ui.Text(levelRow, "XpText", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
-            Ui.Size(_xp, 96, 24);
+            _xp = Ui.Text(levelRow, "XpText", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
+            Ui.Size(_xp, null, 24);
 
             // Nhóm 2: chăm sóc (ba chỉ số luôn hiện đủ, kèm chữ trạng thái và lý do) + việc hiện tại.
             Heading(list, Loc.Get("ui.dprof.group.care"));
@@ -486,14 +479,16 @@ namespace Dravio.UI.Screens
             for (int i = 0; i < 3; i++)
             {
                 var row = Ui.Node("BioRow" + i, bioCol);
-                Ui.Row(row, Tokens.Space3);
+                Ui.Column(row, Tokens.Space2);
                 Ui.Size(row, null, 40);
-                var label = Ui.Text(row, "Label", "", Tokens.TypeBody, Tokens.TextSecondary);
-                Ui.Size(label, 120, 24);
+                var values = Ui.Node("Values", row);
+                Ui.Row(values, Tokens.Space2);
+                var label = Ui.Text(values, "Label", "", Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                Ui.Size(label, 120, 24, 1);
+                var value = Ui.Text(values, "Value", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
+                Ui.Size(value, 112, 24);
                 var bar = Ui.Bar(row, "Bar", Tokens.SuccessText);
-                Ui.Size(bar, null, 12, 1);
-                var value = Ui.Text(row, "Value", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
-                Ui.Size(value, 88, 24);
+                Ui.Size(bar, null, 12);
                 _bio.Add((label, bar, value));
             }
             _bioStatus = Line(list, "dprof.ov.bio.status", Tokens.TypeBody, Tokens.TextPrimary);
@@ -505,19 +500,16 @@ namespace Dravio.UI.Screens
                 Heading(list, Loc.Get("ui.dprof.group.combat"));
                 var grid = Ui.Node("Combat", list);
                 UxId.Tag(grid.gameObject, "dprof.ov.combat");
-                var g = grid.gameObject.AddComponent<GridLayoutGroup>();
-                g.cellSize = new Vector2(150, 40);
-                g.spacing = new Vector2(Tokens.Space2, Tokens.Space2);
-                g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-                g.constraintCount = 2;
-                Ui.Size(grid, null, 3 * 40 + 2 * Tokens.Space2);
+                Ui.Column(grid, Tokens.Space2);
                 for (int i = 0; i < 6; i++)
                 {
                     var cell = Ui.Image(grid, "Stat" + i, Tokens.BgRaised, Tokens.RadiusS);
-                    var l = Ui.Text(cell.rectTransform, "Label", "", Tokens.TypeCaption, Tokens.TextSecondary);
-                    Ui.Stretch(l.rectTransform, 8, 64, 0, 0);
-                    var v = Ui.Text(cell.rectTransform, "Value", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
-                    Ui.Stretch(v.rectTransform, 64, 8, 0, 0);
+                    Ui.Row(cell.rectTransform, Tokens.Space2).padding = new RectOffset(8, 8, 6, 6);
+                    Ui.Size(cell, null, 40);
+                    var l = Ui.Text(cell.rectTransform, "Label", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                    Ui.Size(l, 80, 24, 1);
+                    var v = Ui.Text(cell.rectTransform, "Value", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
+                    Ui.Size(v, 112, 24);
                     _stats.Add((l, v));
                 }
                 // Khung xương C-26 giữ đúng bố cục khi chỉ số chưa về.
@@ -586,18 +578,18 @@ namespace Dravio.UI.Screens
                     foreach (var (card, pick) in vm.Options)
                     {
                         var row = Ui.Image(list, "Option_" + card.DragonId, Tokens.BgRaised, Tokens.RadiusM);
+                        Ui.Column(row.rectTransform, Tokens.Space1).padding = new RectOffset(30, 8, 8, 8);
                         Ui.Size(row, null, 56);
                         UxId.Tag(row.gameObject, "roster_swap.option");
                         var dot = Ui.Image(row.rectTransform, "Element", Tokens.Element(card.ElementIds[0]), 6);
+                        Ui.Le(dot).ignoreLayout = true;
                         Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(12, 12));
-                        var n = Ui.Text(row.rectTransform, "Name", card.NameText + " · " + card.LevelText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, false, FontStyle.Bold);
-                        Ui.Place(n.rectTransform, Ui.TopLeft, new Vector2(30, -6), new Vector2(280, 22));
+                        Ui.Text(row.rectTransform, "Name", card.NameText + " · " + card.LevelText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
                         var sub = Ui.Text(row.rectTransform, "Reason", pick.Enabled ? card.TaskText ?? card.AgeText : pick.DisabledReasonText,
-                            Tokens.TypeCaption, pick.Enabled ? Tokens.TextSecondary : Tokens.TextTertiary);
-                        Ui.Place(sub.rectTransform, Ui.BottomLeft, new Vector2(30, 6), new Vector2(280, 18));
-                        var b = Ui.Button(row.rectTransform, ButtonKind.Secondary, "", pick.UxId, new Vector2(112, 44));
+                            Tokens.TypeCaption, pick.Enabled ? Tokens.TextSecondary : Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
+                        var b = Ui.Button(row.rectTransform, ButtonKind.Secondary, "", pick.UxId);
                         ActionBinder.Apply(b, pick);
-                        Ui.Place((RectTransform)b.transform, Ui.MiddleRight, new Vector2(-6, 0), new Vector2(112, 44));
+                        Ui.Size(b, null, Tokens.TouchMin);
                         var chosen = pick;
                         b.Clicked += () =>
                         {

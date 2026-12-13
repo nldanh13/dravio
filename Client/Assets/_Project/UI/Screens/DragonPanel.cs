@@ -17,7 +17,7 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class DragonPanel : ViewBase
     {
-        RectTransform _sheet;
+        RectTransform _sheet, _head, _bodyArea;
         Text _title;
         RectTransform _chips;
         string _chipsFor;
@@ -39,26 +39,24 @@ namespace Dravio.UI.Screens
             bg.color = opaque;
             _sheet = bg.rectTransform;
             _sheet.anchorMin = new Vector2(0, 0);
-            _sheet.anchorMax = new Vector2(1, 0.45f);
+            _sheet.anchorMax = new Vector2(1, Mathf.Min(0.8f, 0.45f * DisplaySettings.TextScale));
             _sheet.pivot = new Vector2(0.5f, 0);
             _sheet.offsetMin = new Vector2(Tokens.HudMargin, 0);
             _sheet.offsetMax = new Vector2(-Tokens.HudMargin, 0);
             UxId.Tag(bg.gameObject, "dragon_panel");
 
             // Thanh đầu: dpanel.name (tên, cấp, chip hệ) · Hồ sơ · đóng.
-            var head = Ui.Node("Head", _sheet);
+            var head = _head = Ui.Node("Head", _sheet);
             head.anchorMin = new Vector2(0, 1);
             head.anchorMax = new Vector2(1, 1);
             head.pivot = new Vector2(0.5f, 1);
             head.sizeDelta = new Vector2(0, Tokens.TopBarHeight);
             var row = Ui.Row(head, Tokens.Space2);
             row.padding = new RectOffset(16, 8, 4, 4);
-            _title = Ui.Text(head, "Title", "", Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            _title = Ui.Text(head, "Title", "", Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             UxId.Tag(_title.gameObject, "dpanel.name");
             Ui.Size(_title, null, 48, 1);
-            _chips = Ui.Node("Elements", head);
-            Ui.Row(_chips, Tokens.Space1);
-            Ui.Size(_chips, 120, 26);
+
             _profile = Ui.Button(head, ButtonKind.Flat, Loc.Get("ui.dpanel.profile"), "dpanel.profile");
             Ui.FitWidth(_profile, 112);
             _profile.Clicked += () => ActionBinder.Run(Ctx, _vm?.Profile);
@@ -66,13 +64,16 @@ namespace Dravio.UI.Screens
             Ui.Size(close, 48, 48);
             close.Clicked += Ctx.Root.ClosePanel;
 
-            var body = Ui.Node("Body", _sheet);
-            Ui.Stretch(body, 16, 16, Tokens.TopBarHeight, 12);
+            _bodyArea = Ui.Node("Body", _sheet);
+            Ui.Stretch(_bodyArea, 16, 16, Tokens.TopBarHeight, 12);
+            var body = Ui.ScrollV(_bodyArea, Tokens.Space2, out _);
+            _chips = Ui.Node("Elements", body);
+            Ui.WrapRow(_chips, Tokens.Space1);
 
             // Trái 55%: dpanel.bio, ba hàng 40.
             var left = Column(body, "Bio", 0, 0.55f);
             var bio = Ui.Node("Rows", left);
-            Ui.Stretch(bio, 0, 16, 0, 0);
+
             Ui.Column(bio, 0);
             UxId.Tag(bio.gameObject, "dpanel.bio");
             for (int i = 0; i < 3; i++)
@@ -80,11 +81,11 @@ namespace Dravio.UI.Screens
                 var r = Ui.Node("BioRow" + i, bio);
                 Ui.Row(r, Tokens.Space3);
                 Ui.Size(r, null, 40);
-                var label = Ui.Text(r, "Label", "", Tokens.TypeBody, Tokens.TextSecondary);
-                Ui.Size(label, 112, 24);
+                var label = Ui.Text(r, "Label", "", Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                Ui.Size(label, 112, 24, 1);
                 var bar = Ui.Bar(r, "Bar", Tokens.SuccessText);
                 Ui.Size(bar, null, 12, 1);
-                var value = Ui.Text(r, "Value", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
+                var value = Ui.Text(r, "Value", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
                 Ui.Size(value, 72, 24);
                 _bio.Add((label, bar, value));
             }
@@ -92,15 +93,12 @@ namespace Dravio.UI.Screens
             // Phải 45%: dpanel.task + trạng thái ở trên, Giao việc · Cho ăn ở dưới.
             var right = Column(body, "Right", 0.55f, 1f);
             var info = Ui.Node("Info", right);
-            info.anchorMin = new Vector2(0, 1);
-            info.anchorMax = new Vector2(1, 1);
-            info.pivot = new Vector2(0.5f, 1);
-            info.sizeDelta = new Vector2(0, 48);
+            Ui.Size(info, null, 48);
             Ui.Column(info, 2);
-            _task = Ui.Text(info, "Task", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft);
+            _task = Ui.Text(info, "Task", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
             UxId.Tag(_task.gameObject, "dpanel.task");
             Ui.Size(_task, null, 22);
-            _status = Ui.Text(info, "Status", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+            _status = Ui.Text(info, "Status", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             UxId.Tag(_status.gameObject, "dpanel.bio.status");
             Ui.Size(_status, null, 20);
 
@@ -113,10 +111,16 @@ namespace Dravio.UI.Screens
         static RectTransform Column(RectTransform body, string name, float from, float to)
         {
             var col = Ui.Node(name, body);
-            col.anchorMin = new Vector2(from, 0);
-            col.anchorMax = new Vector2(to, 1);
-            col.offsetMin = col.offsetMax = Vector2.zero;
+            Ui.Column(col, Tokens.Space2);
             return col;
+        }
+
+        void LateUpdate()
+        {
+            if (_head == null || _bodyArea == null) return;
+            float height = Mathf.Max(Tokens.TopBarHeight, LayoutUtility.GetPreferredHeight(_head));
+            _head.sizeDelta = new Vector2(0, height);
+            _bodyArea.offsetMax = new Vector2(-16, -(height + Tokens.Space2));
         }
 
         void Update()
@@ -145,7 +149,7 @@ namespace Dravio.UI.Screens
                 float w = 0;
                 foreach (var e in _vm.Card.ElementIds)
                     w += Ui.ElementChip(_chips, e, Loc.Get("element." + e)).sizeDelta.x + Tokens.Space1;
-                Ui.Size(_chips, w, 26);
+                Ui.Size(_chips, null, 26);
             }
 
             for (int i = 0; i < _bio.Count && i < _vm.Bio.Count; i++)
@@ -162,10 +166,10 @@ namespace Dravio.UI.Screens
             ActionBinder.Apply(_profile, _vm.Profile);
             ActionBinder.Apply(_assign, _vm.Assign);
             Ui.FitWidth(_assign, 120);
-            Ui.Place((RectTransform)_assign.transform, Ui.BottomLeft, Vector2.zero, ((RectTransform)_assign.transform).sizeDelta);
+            Ui.Size(_assign, null, Tokens.TouchMin);
             ActionBinder.Apply(_feed, _vm.Feed);
             Ui.FitWidth(_feed, 160);
-            Ui.Place((RectTransform)_feed.transform, Ui.BottomRight, Vector2.zero, ((RectTransform)_feed.transform).sizeDelta);
+            Ui.Size(_feed, null, Tokens.TouchPrimary);
         }
     }
 }

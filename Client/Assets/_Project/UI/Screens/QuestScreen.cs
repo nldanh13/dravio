@@ -47,32 +47,18 @@ namespace Dravio.UI.Screens
             Ui.FitWidth(progress, 96);
             progress.Clicked += () => Ctx.Root.Open("progress");
 
-            var tabsRow = Ui.Node("TabsRow", _chrome.Body);
-            tabsRow.anchorMin = new Vector2(0, 1);
-            tabsRow.anchorMax = new Vector2(1, 1);
-            tabsRow.pivot = new Vector2(0.5f, 1);
-            tabsRow.sizeDelta = new Vector2(0, Tokens.TabHeight);
-            Ui.Row(tabsRow, Tokens.Space2);
-            _tabs = Ui.Node("Tabs", tabsRow);
-            Ui.Row(_tabs, Tokens.Space2);
-            Ui.Size(_tabs, null, Tokens.TabHeight, 0);
+            var content = Ui.ScrollV(_chrome.Body, Tokens.Space2, out _);
+            _tabs = Ui.Node("Tabs", content);
+            Ui.WrapRow(_tabs, Tokens.Space2);
             UxId.Tag(_tabs.gameObject, "quest.tabs");
-            _reset = Ui.Text(tabsRow, "Reset", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
+            _reset = Ui.Text(content, "Reset", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             UxId.Tag(_reset.gameObject, "quest.reset");
-            Ui.Size(_reset, null, 24, 1);
-
-            _points = Ui.Node("Points", _chrome.Body);
-            _points.anchorMin = new Vector2(0, 1);
-            _points.anchorMax = new Vector2(1, 1);
-            _points.pivot = new Vector2(0.5f, 1);
-            _points.sizeDelta = new Vector2(0, 48);
-            _points.anchoredPosition = new Vector2(0, -(Tokens.TabHeight + Tokens.Space2));
+            Ui.Size(_reset, null, 24);
+            _points = Ui.Node("Points", content);
             UxId.Tag(_points.gameObject, "quest.points");
-            Ui.Row(_points, Tokens.Space3).padding = new RectOffset(4, 0, 0, 0);
-
-            var area = Ui.Node("List", _chrome.Body);
-            Ui.Stretch(area, 0, 0, Tokens.TabHeight + Tokens.Space2, 0);
-            _list = Ui.ScrollV(area, Tokens.Space2, out _);
+            Ui.Column(_points, Tokens.Space2);
+            _list = Ui.Node("List", content);
+            Ui.Column(_list, Tokens.Space2);
         }
 
         public override void Tick()
@@ -98,12 +84,10 @@ namespace Dravio.UI.Screens
             _signature = sig;
 
             Clear(_tabs);
-            float tabsW = 0;
             foreach (var t in _vm.Tabs)
             {
                 var b = Ui.Button(_tabs, ButtonKind.Flat, t.LabelText, "quest.tab." + t.Id);
                 Ui.FitWidth(b, 96);
-                tabsW += ((RectTransform)b.transform).sizeDelta.x + Tokens.Space2;
                 b.SetSelected(t.Selected);
                 if (t.Dot)
                 {
@@ -122,24 +106,19 @@ namespace Dravio.UI.Screens
             // Tab thứ tư "Hành trình" mở màn story (S27 §1); chấm khi có nhiệm vụ hành trình nhận được.
             var story = Ui.Button(_tabs, ButtonKind.Flat, Loc.Get("ui.quest.tab.story"), "quest.tab.story");
             Ui.FitWidth(story, 96);
-            tabsW += ((RectTransform)story.transform).sizeDelta.x + Tokens.Space2;
             if (StoryPresenter.ClaimableCount(Ctx.State, Ctx.Rules.Story) > 0)
             {
                 var dot = Ui.Image(story.transform, "Dot", Tokens.BrandPrimary, 5);
                 Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-8, -8), new Vector2(10, 10));
             }
             story.Clicked += () => Ctx.Root.Open("story");
-            Ui.Size(_tabs, tabsW, Tokens.TabHeight, 0);
 
             BuildPoints(_vm.Points);
-            var listRt = (RectTransform)_list.parent.parent; // List area
-            float top = Tokens.TabHeight + Tokens.Space2 + (_vm.Points != null ? 48 + Tokens.Space2 : 0);
-            listRt.offsetMax = new Vector2(listRt.offsetMax.x, -top);
 
             Clear(_list);
             if (_vm.EmptyText != null)
             {
-                var empty = Ui.Text(_list, "Empty", _vm.EmptyText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter);
+                var empty = Ui.Text(_list, "Empty", _vm.EmptyText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
                 Ui.Size(empty, null, RowH);
             }
             foreach (var r in _vm.Rows) AddRow(r);
@@ -172,8 +151,8 @@ namespace Dravio.UI.Screens
             Clear(_points);
             _points.gameObject.SetActive(p != null);
             if (p == null) return;
-            var text = Ui.Text(_points, "Text", p.Text, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft);
-            Ui.Size(text, 220, 24);
+            var text = Ui.Text(_points, "Text", p.Text, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
+            Ui.Size(text, null, 24);
             var barHost = Ui.Node("BarHost", _points);
             Ui.Size(barHost, null, 12, 1);
             var bar = Ui.Bar(barHost, "Bar", Tokens.BrandPrimary, 12);
@@ -209,100 +188,80 @@ namespace Dravio.UI.Screens
             Ui.Size(row, null, RowH);
             UxId.Tag(row.gameObject, "quest.row");
             var rt = row.rectTransform;
+            Ui.Column(rt, Tokens.Space1).padding = new RectOffset(12, 12, 8, 8);
 
-            // Trái: biểu tượng loại (khối màu giữ chỗ).
+            var heading = Ui.Node("Heading", rt);
+            Ui.Row(heading, Tokens.Space3);
             var kind = KindColors.TryGetValue(r.Kind ?? "other", out var hex) ? Tokens.Pal("quest." + (r.Kind ?? "other"), hex) : Tokens.BgPanelOpaque;
-            var icon = Ui.Image(rt, "Kind", dim ? Color.Lerp(kind, Tokens.BgPanelOpaque, 0.6f) : kind, 12);
-            Ui.Place(icon.rectTransform, Ui.MiddleLeft, new Vector2(12, 0), new Vector2(48, 48));
-
-            // Phải: nút theo trạng thái.
-            float rightW = 0;
-            if (r.Claim != null)
-            {
-                var claim = Ui.Button(rt, ButtonKind.Primary, r.Claim.LabelText, "quest.row.claim");
-                ActionBinder.Apply(claim, r.Claim);
-                Ui.FitWidth(claim, 112);
-                var size = ((RectTransform)claim.transform).sizeDelta;
-                Ui.Place((RectTransform)claim.transform, Ui.MiddleRight, new Vector2(-4, 0), size);
-                rightW = size.x + 8;
-                var a = r.Claim;
-                claim.Clicked += () => ActionBinder.Run(Ctx, a);
-            }
-            else if (r.Go != null)
-            {
-                var go = Ui.Button(rt, ButtonKind.Secondary, r.Go.LabelText, "quest.row.go");
-                Ui.FitWidth(go, 112);
-                var size = ((RectTransform)go.transform).sizeDelta;
-                Ui.Place((RectTransform)go.transform, Ui.MiddleRight, new Vector2(-12, 0), size);
-                rightW = size.x + 16;
-                string target = r.Go.Target;
-                go.Clicked += () => GoTo(target);
-            }
-            else
-            {
-                string label = r.State == QuestRowState.Claimed ? Loc.Get("ui.quest.claimed") : r.LockText ?? "";
-                var t = Ui.Text(rt, "State", label, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
-                Ui.Place(t.rectTransform, Ui.MiddleRight, new Vector2(-12, 0), new Vector2(120, 40));
-                rightW = 136;
-            }
-
-            // Phải-giữa: tối đa 3 thưởng + "+n".
-            var rewards = Ui.Node("Rewards", rt);
-            Ui.Row(rewards, Tokens.Space2, TextAnchor.MiddleRight);
-            float rw = r.Rewards.Count * 64 + (r.MoreRewardsText != null ? 28 : 0);
-            Ui.Place(rewards, Ui.MiddleRight, new Vector2(-rightW, 0), new Vector2(rw, 40));
-            foreach (var w in r.Rewards) AddReward(rewards, w, dim);
-            if (r.MoreRewardsText != null)
-            {
-                var more = Ui.Text(rewards, "More", r.MoreRewardsText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter);
-                Ui.Size(more, 24, 24);
-            }
-
-            // Giữa: tên, mô tả (một dòng), thanh "a/b".
-            var mid = Ui.Node("Text", rt);
-            mid.anchorMin = new Vector2(0, 0);
-            mid.anchorMax = new Vector2(1, 1);
-            mid.offsetMin = new Vector2(72, 6);
-            mid.offsetMax = new Vector2(-(rightW + rw + 8), -6);
-            Ui.Column(mid, 2);
-            var name = Ui.Text(mid, "Name", r.NameText, Tokens.TypeBody, dim ? Tokens.TextSecondary : Tokens.TextPrimary,
-                TextAnchor.MiddleLeft, false, FontStyle.Bold);
-            Ui.Size(name, null, 22);
+            var icon = Ui.Image(heading, "Kind", dim ? Color.Lerp(kind, Tokens.BgPanelOpaque, 0.6f) : kind, 12);
+            Ui.Size(icon, 48, 48);
+            var name = Ui.Text(heading, "Name", r.NameText, Tokens.TypeBody, dim ? Tokens.TextSecondary : Tokens.TextPrimary,
+                TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            Ui.Size(name, null, 22, 1);
             if (r.DescText != null)
             {
-                var desc = Ui.Text(mid, "Desc", r.DescText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
-                desc.horizontalOverflow = HorizontalWrapMode.Wrap;
-                desc.verticalOverflow = VerticalWrapMode.Truncate;
+                var desc = Ui.Text(rt, "Desc", r.DescText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 Ui.Size(desc, null, 16);
             }
-            var progress = Ui.Node("Progress", mid);
+            var progress = Ui.Node("Progress", rt);
             Ui.Row(progress, Tokens.Space2);
             Ui.Size(progress, null, 16);
             var bar = Ui.Bar(progress, "Bar", r.State == QuestRowState.Claimable ? Tokens.SuccessText : Tokens.BrandPrimary, 8);
             Ui.Size(bar, null, 8, 1);
             bar.Set(r.Progress01);
             var pt = Ui.Text(progress, "Value", r.ProgressText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
-            Ui.Size(pt, 96, 16);
+            Ui.Size(pt, Mathf.Max(96, pt.preferredWidth), 16);
+
+            var rewards = Ui.Node("Rewards", rt);
+            Ui.WrapRow(rewards, Tokens.Space2);
+            foreach (var w in r.Rewards) AddReward(rewards, w, dim);
+            if (r.MoreRewardsText != null)
+            {
+                var more = Ui.Text(rewards, "More", r.MoreRewardsText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter);
+                Ui.Size(more, Mathf.Max(24, more.preferredWidth), 24);
+            }
+            if (r.Claim != null)
+            {
+                var claim = Ui.Button(rt, ButtonKind.Primary, r.Claim.LabelText, "quest.row.claim");
+                ActionBinder.Apply(claim, r.Claim);
+                Ui.Size(claim, null, Tokens.TouchPrimary);
+                var action = r.Claim;
+                claim.Clicked += () => ActionBinder.Run(Ctx, action);
+            }
+            else if (r.Go != null)
+            {
+                var go = Ui.Button(rt, ButtonKind.Secondary, r.Go.LabelText, "quest.row.go");
+                Ui.Size(go, null, Tokens.TouchMin);
+                string target = r.Go.Target;
+                go.Clicked += () => GoTo(target);
+            }
+            else
+            {
+                string label = r.State == QuestRowState.Claimed ? Loc.Get("ui.quest.claimed") : r.LockText ?? "";
+                Ui.Text(rt, "State", label, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+            }
         }
 
         internal static void AddReward(RectTransform parent, RewardVM w, bool dim)
         {
             var cell = Ui.Node("Reward_" + w.Id, parent);
-            Ui.Size(cell, 56, 40);
+            var column = Ui.Column(cell, 2, TextAnchor.UpperCenter);
+            column.childForceExpandWidth = false;
             if (w.IsResource)
             {
                 var icon = ResourceIcon.Create(cell, w.Id, 22);
-                Ui.Place(icon, Ui.TopCenter, Vector2.zero, new Vector2(22, 22));
+                Ui.Size(icon, 22, 22);
             }
             else
             {
                 var chip = Ui.Image(cell, "Chip", dim ? Tokens.BgPanelOpaque : Tokens.Placeholder, 6);
-                Ui.Place(chip.rectTransform, Ui.TopCenter, Vector2.zero, new Vector2(28, 22));
-                var t = Ui.Text(chip.rectTransform, "Initial", w.Initial ?? "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                Ui.Stretch(t.rectTransform);
+                var initial = Ui.Text(chip.rectTransform, "Initial", w.Initial ?? "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                Ui.Size(chip, Mathf.Max(28, initial.preferredWidth + 8), Mathf.Max(22, initial.preferredHeight + 4));
+                Ui.Stretch(initial.rectTransform, 4, 4, 2, 2);
             }
-            var amount = Ui.Text(cell, "Amount", w.AmountText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.LowerCenter);
-            Ui.Place(amount.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(56, 16));
+            var amount = Ui.Text(cell, "Amount", w.AmountText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true);
+            Ui.Size(amount, null, 16);
+            Ui.Size(cell, Mathf.Max(56, amount.preferredWidth + 8), 40);
         }
 
         /// <summary>UI_quest_track: chỉ điều hướng. Đích là panel đảo thì đóng các màn để về đảo trước (H01 §6).</summary>

@@ -68,6 +68,31 @@ SHA-256 của các tệp **đã nhận**:
 
 ZIP cũ nhận được còn chứa một bản sao ZIP mới giống hoàn toàn về byte; không tính thành lượt chạy thứ ba. Bản sửa runner kiểm tra khả năng mở độc quyền của tệp và giữ nguyên việc chặn lỗi truy cập. Kiểm thử runner trên Windows không thay cho lượt chạy Unity tiếp theo. Lưu scene, đóng project bình thường, cập nhật mã rồi chạy lại lệnh ở đầu trang; gửi ZIP do runner tạo trực tiếp. Nếu vẫn bị chặn, gửi thêm kết quả `git status --short --branch` cùng ZIP để đối chiếu thay đổi local, không xóa khóa hoặc bỏ thay đổi local để ép kết quả PASS.
 
+## Lượt Unity hoàn tất cả ba suite ngày 13/12/2026
+
+ZIP `unity-2026-12-13T14-35-01-417Z-fc754f31-7a1c7174-5ba5-4d9c-9988-777638e65adf.zip` đã kiểm CRC và đối chiếu manifest, cả ba NUnit XML cùng log. SHA-256: `953976d2ee279c0a55dc26c9ba45cb1cb8aa137b7d4e9fcbfeef7eb72014ebd6`.
+
+Lượt này ghi checkout `fc754f310edb7954aa5dd4e9d808242b90ed77bf`, Unity **6000.6.10f1**, Test Framework **1.4.6**, Windows PowerShell **5.1.26100.9818**, từ `2026-12-13T14:35:02.1064417Z` đến `2026-12-13T14:38:50.3414803Z` (21:35–21:38 giờ Việt Nam).
+
+| Lượt | Kết quả quan sát |
+|---|---|
+| Kiểm tra khóa | Preflight và EditMode mở độc quyền được tệp hiện có; startup và LQA không có tệp khóa. Cả ba suite được khởi động. |
+| EditMode | **285/285 PASS**, không bỏ qua, exit code 0 |
+| Startup | **7/7 PASS**, không bỏ qua, exit code 0 |
+| LQA | **1/3 PASS, 2/3 FAIL**, không bỏ qua, exit code 2 |
+| Đóng gói | ZIP hoàn tất; manifest tổng thể vẫn là `failed` |
+
+`dirty_at_start` vẫn là `true`. Người kiểm thử gửi thêm `git status --short --branch`: nhánh `main...origin/main`, `M Client/ProjectSettings/ProjectSettings.asset` và `?? Client/ProjectSettings/SceneTemplateSettings.json`. Kết quả status này không liệt kê C# thay đổi, nhưng không kèm diff thiết lập hoặc snapshot tại thời điểm bắt đầu; vì vậy vẫn ghi nhận bằng chứng của working checkout. Giữ nguyên các tệp local đó, không reset/xóa để làm sạch kết quả.
+
+Hai lỗi LQA:
+
+1. `Island_dragon_badges_keep_visibility_and_components_through_refresh` dừng ở tiền điều kiện panel thử nghiệm phải phủ điểm chiếu badge. Những kiểm tra sau đó về che badge, refresh và rebuild chưa chạy tới; lỗi này chưa chứng minh cơ chế che HUD của runtime sai. Fixture được sửa để đưa rồng vào khung camera, đợi một frame render bình thường và xác nhận điểm chiếu, vùng phủ, độ sâu/raycast trước khi kiểm hành vi. Giữ nguyên các kiểm tra alpha, thành phần và vòng đời badge.
+2. `P1_text_overflow_matrix_vi_en_100_to_200` ghi **4.852 finding thô**, in **3.200 dòng phân biệt** sau `Distinct()`. HUD chung lặp lại qua nhiều route, và 7 nút chạm nhỏ được kiểm hai lần mỗi ngôn ngữ/mức chữ; không gọi đây là 4.852 lỗi độc lập. Ma trận có **35 route × 2 ngôn ngữ × 5 mức chữ**, chưa có ma trận độ phân giải và ZIP này chưa ghi viewport thực tế. Các hộp chữ cố định 16/18/24 dp cùng hàng/thẻ không tăng theo chữ là nguyên nhân cụ thể trong mã.
+
+Bản sửa bố cục cho phép nút, nhãn, hàng và thẻ tăng chiều cao theo chữ; nhóm điều khiển xuống hàng và nội dung dài có vùng cuộn. Header/footer giữ chỗ theo kích thước thực, các nút 40 dp được nâng lên tối thiểu 48 dp. Không thu chữ, bỏ case VI/EN/200%, tăng dung sai hoặc đổi gate gameplay. Probe vùng chạm kiểm cả hai chiều ≥48 dp với dung sai cũ; bỏ vòng kiểm trùng trong ma trận. Test in kích thước màn hình, safe area, canvas/UI scale và kích thước content để lần chạy tiếp theo đối chiếu được môi trường.
+
+Các test hồi quy mới kiểm chiều cao cha/con, phân cách header/body/footer, caption/badge, hàng nút xuống dòng với raycast vào phần đã nở, và thu hồi chiều cao sau khi nhãn ngắn lại. **Mã sửa và test mới cần chạy lại bằng Unity trên Windows; chưa có bằng chứng PASS cho LQA sau sửa.** CI, kiểm tra cú pháp và .NET không thay cho kết quả này. HTTP manual, DPAPI + HTTP, Android/device và native LQA vẫn là `not_run`.
+
 ## Lượt chơi HTTP thật riêng sau đó
 
 Mở lại Editor theo [Editor Bridge](EditorBridge/README.md#manual-editor-evidence-protocol-requires-unity-and-windows). `git pull` không cập nhật DB đang chạy; kiểm tra fixture theo [backend](../../Backend/vs1/README.md#upgrade-an-existing-disposable-local-database). Giữ backend foreground hoạt động trong lượt chơi. Ghi commit, phiên bản Editor, ngày giờ, ảnh/video và kết quả cho từng mục:

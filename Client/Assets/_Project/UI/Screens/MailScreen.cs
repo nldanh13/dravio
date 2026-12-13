@@ -161,19 +161,18 @@ namespace Dravio.UI.Screens
                 Ui.Place(dot.rectTransform, Ui.TopLeft, new Vector2(6, -6), new Vector2(10, 10));
             }
 
-            var title = Ui.Text(rt, "Title", r.TitleText, Tokens.TypeBody, dim ? Tokens.TextSecondary : Tokens.TextPrimary, TextAnchor.MiddleLeft,
-                false, r.Unread ? FontStyle.Bold : FontStyle.Normal);
-            Ui.Place(title.rectTransform, Ui.TopLeft, new Vector2(60, -10), new Vector2(0, 22));
-            title.rectTransform.anchorMax = new Vector2(1, 1);
-            title.rectTransform.offsetMax = new Vector2(-8, -10);
-
+            Ui.Column(rt, Tokens.Space1).padding = new RectOffset(60, 8, 10, 10);
+            Ui.Le(icon).ignoreLayout = true;
+            foreach (var image in rt.GetComponentsInChildren<Image>(false))
+                if (image.transform.parent == rt && image != row) Ui.Le(image).ignoreLayout = true;
+            var title = Ui.Text(rt, "Title", r.TitleText, Tokens.TypeBody, dim ? Tokens.TextSecondary : Tokens.TextPrimary,
+                TextAnchor.MiddleLeft, true, r.Unread ? FontStyle.Bold : FontStyle.Normal);
+            Ui.Size(title, null, 22);
             string sub = r.State == MailRowState.Claimed ? r.AgeText + " · " + Loc.Get("ui.quest.claimed")
                 : r.WaitingText ?? (r.ExpiresText != null ? r.AgeText + " · " + r.ExpiresText : r.AgeText);
             var color = r.WaitingText != null ? Tokens.Pal("waiting", "#F2C94C") : r.ExpiresSoon ? Tokens.Warning : Tokens.TextSecondary;
-            var meta = Ui.Text(rt, "Meta", sub, Tokens.TypeCaption, color, TextAnchor.MiddleLeft);
-            Ui.Place(meta.rectTransform, Ui.BottomLeft, new Vector2(60, 10), new Vector2(0, 18));
-            meta.rectTransform.anchorMax = new Vector2(1, 0);
-            meta.rectTransform.offsetMax = new Vector2(-8, 28);
+            var meta = Ui.Text(rt, "Meta", sub, Tokens.TypeCaption, color, TextAnchor.MiddleLeft, true);
+            Ui.Size(meta, null, 18);
 
             var btn = row.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
@@ -187,12 +186,12 @@ namespace Dravio.UI.Screens
 
         void BuildDetail(MailDetailVM d)
         {
-            var col = Ui.Node("Content", _detail);
-            Ui.Stretch(col, 16, 16, 12, RowH + 8);
-            Ui.Column(col, Tokens.Space2);
-            var title = Ui.Text(col, "Title", d.TitleText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            var area = Ui.Node("ContentArea", _detail);
+            Ui.Stretch(area, 16, 16, 12, 12);
+            var col = Ui.ScrollV(area, Tokens.Space2, out _);
+            var title = Ui.Text(col, "Title", d.TitleText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             Ui.Size(title, null, 28);
-            var meta = Ui.Text(col, "Meta", d.MetaText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+            var meta = Ui.Text(col, "Meta", d.MetaText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             Ui.Size(meta, null, 18);
             var body = Ui.Text(col, "Body", d.BodyText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
             Ui.Size(body, null, 64);
@@ -200,16 +199,14 @@ namespace Dravio.UI.Screens
             if (d.Rewards.Count > 0)
             {
                 var rewards = Ui.Node("Rewards", col);
-                Ui.Row(rewards, Tokens.Space3);
+                Ui.WrapRow(rewards, Tokens.Space3);
                 Ui.Size(rewards, null, 48);
                 UxId.Tag(rewards.gameObject, "mail.rewards");
                 foreach (var w in d.Rewards) AddReward(rewards, w);
             }
 
-            var actions = Ui.Node("Actions", _detail);
-            Ui.Place(actions, Ui.BottomRight, new Vector2(-12, 8), new Vector2(10, RowH - 8));
-            Ui.Row(actions, Tokens.Space2, TextAnchor.MiddleRight).childForceExpandHeight = false;
-            actions.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var actions = Ui.Node("Actions", col);
+            Ui.Column(actions, Tokens.Space2);
             if (d.GoFree != null)
             {
                 var go = Ui.Button(actions, ButtonKind.Secondary, d.GoFree.LabelText, d.GoFree.UxId);
@@ -249,22 +246,23 @@ namespace Dravio.UI.Screens
         static void AddReward(RectTransform parent, RewardVM w)
         {
             var cell = Ui.Image(parent, "Reward_" + w.Id, Tokens.BgRaised, 8);
-            Ui.Size(cell, 96, 48);
+            Ui.Row(cell.rectTransform, Tokens.Space2).padding = new RectOffset(8, 8, 6, 6);
             if (w.IsResource)
             {
                 var icon = ResourceIcon.Create(cell.rectTransform, w.Id, 24);
-                Ui.Place(icon, Ui.MiddleLeft, new Vector2(8, 0), new Vector2(24, 24));
+                Ui.Size(icon, 24, 24);
             }
             else
             {
                 var chip = Ui.Image(cell.rectTransform, "Chip", Tokens.Placeholder, 6);
-                Ui.Place(chip.rectTransform, Ui.MiddleLeft, new Vector2(8, 0), new Vector2(28, 24));
-                var t = Ui.Text(chip.rectTransform, "Initial", w.Initial ?? "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                Ui.Stretch(t.rectTransform);
+                var initial = Ui.Text(chip.rectTransform, "Initial", w.Initial ?? "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                Ui.Size(chip, Mathf.Max(28, initial.preferredWidth + 8), Mathf.Max(24, initial.preferredHeight + 4));
+                Ui.Stretch(initial.rectTransform, 4, 4, 2, 2);
             }
             var amount = Ui.Text(cell.rectTransform, "Amount", w.IsResource || w.Id.StartsWith("ITM") ? "×" + w.AmountText : w.NameText,
-                Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft);
-            Ui.Stretch(amount.rectTransform, 40, 4, 0, 0);
+                Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
+            Ui.Size(amount, null, 24, 1);
+            Ui.Size(cell, 96, 48);
         }
 
         /// <summary>UI_mail_claim_all: chỉ thư an toàn; tóm tắt "Đã nhận {n} thư · {m} thư cần mở" (S51 §4).</summary>

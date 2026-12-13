@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace Dravio.UI.Screens
 {
     /// <summary>
-    /// Chế độ đặt công trình (S24 §2, H03 §7, UX08 B7) đè lên đảo: HUD ẩn, thẻ thông tin trên giữa 360 × 96, khối bóng
+    /// Chế độ đặt công trình (S24 §2, H03 §7, UX08 B7) đè lên đảo: HUD ẩn, thẻ thông tin cuộn trên giữa, khối bóng
     /// trên lưới đi theo ngón tay (lệch lên 48 dp để ngón không che), chip lý do trên khối, thanh dưới phải
     /// Xoay · Hủy · Đặt. Đặt gửi <c>UI_building_build</c> (def_id, x, y, rotation); không hợp lệ thì không gửi gì.
     /// Deeplink: <c>placement?type=BLD_xxx</c>.
@@ -84,25 +84,27 @@ namespace Dravio.UI.Screens
         void BuildInfoCard()
         {
             var card = Ui.Panel(_rect, "Info", Tokens.RadiusM);
+            _info = card.rectTransform;
             Ui.Place(card.rectTransform, Ui.TopCenter, new Vector2(0, -Tokens.HudMargin), new Vector2(360, 96));
             UxId.Tag(card.gameObject, "place.info");
-            _name = Ui.Text(card.rectTransform, "Name", "", Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.UpperLeft, false, FontStyle.Bold);
-            Ui.Place(_name.rectTransform, Ui.TopLeft, new Vector2(16, -10), new Vector2(328, 26));
-            _cost = Ui.Text(card.rectTransform, "Cost", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft);
-            Ui.Place(_cost.rectTransform, Ui.TopLeft, new Vector2(16, -40), new Vector2(328, 22));
-            _time = Ui.Text(card.rectTransform, "Time", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft);
-            Ui.Place(_time.rectTransform, Ui.TopLeft, new Vector2(16, -66), new Vector2(160, 18));
-            _hint = Ui.Text(card.rectTransform, "Hint", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperRight);
-            Ui.Place(_hint.rectTransform, Ui.TopRight, new Vector2(-16, -66), new Vector2(170, 18));
+            var area = Ui.Node("Details", card.rectTransform);
+            Ui.Stretch(area, 16, 16, 10, 10);
+            _infoContent = Ui.ScrollV(area, Tokens.Space1, out _);
+            _name = Ui.Text(_infoContent, "Name", "", Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
+            Ui.Size(_name, null, 26);
+            _cost = Ui.Text(_infoContent, "Cost", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
+            Ui.Size(_cost, null, 22);
+            _time = Ui.Text(_infoContent, "Time", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
+            Ui.Size(_time, null, 18);
+            _hint = Ui.Text(_infoContent, "Hint", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperRight, true);
+            Ui.Size(_hint, null, 18);
         }
 
         void BuildBar()
         {
-            var bar = Ui.Node("Bar", _rect);
+            var bar = _bar = Ui.Node("Bar", _rect);
             Ui.Place(bar, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin), new Vector2(10, Tokens.TouchPrimary));
-            Ui.Row(bar, Tokens.TouchGap, TextAnchor.MiddleRight).childForceExpandHeight = false;
-            var fit = bar.gameObject.AddComponent<ContentSizeFitter>();
-            fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            Ui.WrapRow(bar, Tokens.TouchGap);
 
             var rotate = Ui.Button(bar, ButtonKind.Secondary, Loc.Get("ui.place.rotate"), "place.rotate");
             Ui.FitWidth(rotate, 96);
@@ -127,8 +129,8 @@ namespace Dravio.UI.Screens
             _reasonChip.pivot = new Vector2(0.5f, 0f);
             _reasonChip.sizeDelta = new Vector2(10, 40);
             UxId.Tag(_reasonBg.gameObject, "place.reason");
-            _reason = Ui.Text(_reasonChip, "Text", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-            Ui.Stretch(_reason.rectTransform, 14, 14, 0, 0);
+            _reason = Ui.Text(_reasonChip, "Text", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+            Ui.Stretch(_reason.rectTransform, 14, 14, 6, 6);
         }
 
         /// <summary>Ngón tay trên cảnh: khối đi theo, lệch lên 48 dp, bắt theo ô (S24 §2.3).</summary>
@@ -167,10 +169,10 @@ namespace Dravio.UI.Screens
 
             _reason.text = _vm.ReasonText;
             _reason.color = _vm.Valid ? Tokens.SuccessText : Tokens.DangerText;
-            _reasonChip.sizeDelta = new Vector2(_reason.preferredWidth + 28, 40);
 
             ActionBinder.Apply(_confirm, _vm.Confirm);
             Ui.FitWidth(_confirm, 160);
+            Layout();
             _world.ShowGhost(_footprint, _x, _y, _rotation, _vm.Valid, 2f, _type);
             LateUpdate();
         }
@@ -178,11 +180,48 @@ namespace Dravio.UI.Screens
         void LateUpdate()
         {
             if (_world == null || _reasonChip == null) return;
+            if (_rect.rect.size != _layoutSize) Layout();
             var top = _world.GhostTop;
             if (!top.HasValue) return;
             var sp = _world.Camera.Cam.WorldToScreenPoint(top.Value);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, sp, null, out var local);
+            float halfWidth = _reasonChip.rect.width * .5f;
+            var bounds = _rect.rect;
+            local.x = Mathf.Clamp(local.x, bounds.xMin + Tokens.HudMargin + halfWidth, bounds.xMax - Tokens.HudMargin - halfWidth);
+            float bottom = bounds.yMin + Tokens.HudMargin + _bar.rect.height + Tokens.Space2;
+            float topEdge = bounds.yMax - Tokens.HudMargin - _info.rect.height - Tokens.Space2;
+            if (topEdge - bottom >= _reasonChip.rect.height)
+                local.y = Mathf.Clamp(local.y, bottom, topEdge - _reasonChip.rect.height);
             _reasonChip.anchoredPosition = local;
+        }
+
+        RectTransform _info, _infoContent, _bar;
+        Vector2 _layoutSize;
+
+        void Layout()
+        {
+            if (_info == null || _bar == null || _reasonChip == null) return;
+            _layoutSize = _rect.rect.size;
+            float width = _rect.rect.width > 0 ? _rect.rect.width : Tokens.CanvasDp.x;
+            float height = _rect.rect.height > 0 ? _rect.rect.height : Tokens.CanvasDp.y;
+            float availableWidth = Mathf.Max(1, width - 2 * Tokens.HudMargin);
+            float actionWidth = 0;
+            foreach (var button in _bar.GetComponentsInChildren<UiButton>(false))
+                actionWidth += Mathf.Max(Tokens.TouchMin, LayoutUtility.GetPreferredWidth((RectTransform)button.transform)) + Tokens.TouchGap;
+            actionWidth = Mathf.Min(availableWidth, Mathf.Max(Tokens.TouchMin, actionWidth - Tokens.TouchGap));
+            Ui.Place(_bar, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin), new Vector2(actionWidth, Tokens.TouchPrimary));
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_bar);
+            float actionHeight = Mathf.Max(Tokens.TouchPrimary, LayoutUtility.GetPreferredHeight(_bar));
+            _bar.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, actionHeight);
+
+            float cardWidth = Mathf.Min(360, availableWidth);
+            _info.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, cardWidth);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_infoContent);
+            float contentHeight = LayoutUtility.GetPreferredHeight(_infoContent) + 20;
+            float cardHeight = Mathf.Min(Mathf.Max(96, contentHeight), Mathf.Max(96, height * .45f));
+            Ui.Place(_info, Ui.TopCenter, new Vector2(0, -Tokens.HudMargin), new Vector2(cardWidth, cardHeight));
+            float reasonWidth = Mathf.Min(availableWidth, _reason.preferredWidth + 28);
+            _reasonChip.sizeDelta = new Vector2(reasonWidth, Ui.TextHeight(_reason, reasonWidth - 28, 28) + 12);
         }
 
         void Confirm()

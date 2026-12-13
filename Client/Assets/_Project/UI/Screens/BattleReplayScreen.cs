@@ -20,6 +20,9 @@ namespace Dravio.UI.Screens
         const float CardW = 136, CardH = 88;
 
         RectTransform _safe, _field, _enemy, _cardRow;
+        RectTransform _stats, _controls, _cardsArea;
+        UiButton _skip;
+        Vector2 _layoutSize;
         Text _timer, _enemyName;
         ProgressBar _enemyHp;
         readonly UiButton[] _speed = new UiButton[3];
@@ -40,18 +43,19 @@ namespace Dravio.UI.Screens
             Ui.Stretch(_safe);
             _safe.gameObject.AddComponent<SafeAreaFitter>();
 
-            _timer = Ui.Text(_safe, "Timer", "0:00", Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            _stats = Ui.Node("Stats", _safe);
+            _timer = Ui.Text(_stats, "Timer", "0:00", Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
             Ui.Place(_timer.rectTransform, Ui.TopCenter, new Vector2(0, -8), new Vector2(120, 32));
             UxId.Tag(_timer.gameObject, "replay.timer");
-            _enemyName = Ui.Text(_safe, "Enemy", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter);
+            _enemyName = Ui.Text(_stats, "Enemy", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
             Ui.Place(_enemyName.rectTransform, Ui.TopCenter, new Vector2(0, -40), new Vector2(280, 16));
-            _enemyHp = Ui.Bar(_safe, "EnemyHp", Tokens.DangerBg, 12);
+            _enemyHp = Ui.Bar(_stats, "EnemyHp", Tokens.DangerBg, 12);
             Ui.Place((RectTransform)_enemyHp.transform, Ui.TopCenter, new Vector2(0, -60), new Vector2(280, 12));
             UxId.Tag(_enemyHp.gameObject, "replay.enemy_hp");
 
-            var speeds = Ui.Node("Speeds", _safe);
+            var speeds = _controls = Ui.Node("Controls", _safe);
             Ui.Place(speeds, Ui.TopRight, new Vector2(-Tokens.HudMargin - 120 - Tokens.TouchGap, -Tokens.HudMargin), new Vector2(3 * 48 + 2 * Tokens.Space1, 48));
-            Ui.Row(speeds, Tokens.Space1, TextAnchor.MiddleRight);
+            Ui.WrapRow(speeds, Tokens.Space1);
             for (int i = 0; i < ReplayPresenter.Speeds.Length; i++)
             {
                 int sp = ReplayPresenter.Speeds[i];
@@ -60,7 +64,7 @@ namespace Dravio.UI.Screens
                 b.Clicked += () => SetSpeed(sp);
                 _speed[i] = b;
             }
-            var skip = Ui.Button(_safe, ButtonKind.Primary, Loc.Get("ui.replay.skip"), "replay.skip");
+            var skip = _skip = Ui.Button(speeds, ButtonKind.Primary, Loc.Get("ui.replay.skip"), "replay.skip");
             Ui.Place((RectTransform)skip.transform, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin), new Vector2(120, Tokens.TouchPrimary));
             skip.Clicked += Finish;
 
@@ -70,10 +74,25 @@ namespace Dravio.UI.Screens
             _enemy = enemy.rectTransform;
             Ui.Place(_enemy, Ui.Center, new Vector2(0, 8), new Vector2(120, 120));
 
-            _cardRow = Ui.Node("Cards", _safe);
-            Ui.Place(_cardRow, Ui.BottomCenter, new Vector2(0, Tokens.HudMargin), new Vector2(5 * CardW + 4 * Tokens.Space2, CardH));
-            Ui.Row(_cardRow, Tokens.Space2, TextAnchor.MiddleCenter);
+            _cardsArea = Ui.Node("Cards", _safe);
+            var scroll = _cardsArea.gameObject.AddComponent<ScrollRect>();
+            scroll.vertical = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            var viewport = Ui.Node("Viewport", _cardsArea);
+            Ui.Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            viewport.gameObject.AddComponent<Image>().color = Color.clear;
+            _cardRow = Ui.Node("Content", viewport);
+            _cardRow.anchorMin = new Vector2(0, 0);
+            _cardRow.anchorMax = new Vector2(0, 1);
+            _cardRow.pivot = new Vector2(0, .5f);
+            _cardRow.offsetMin = _cardRow.offsetMax = Vector2.zero;
+            Ui.Row(_cardRow, Tokens.Space2, TextAnchor.MiddleLeft);
+            _cardRow.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll.viewport = viewport;
+            scroll.content = _cardRow;
             Highlight();
+            Layout();
         }
 
         public override void Tick() { } // Update tự chạy theo khung hình.
@@ -87,10 +106,12 @@ namespace Dravio.UI.Screens
             _tick += Time.unscaledDeltaTime * ReplayPresenter.TicksPerSecond * SettingsStore.Current.ReplaySpeed;
             var vm = ReplayPresenter.Frame(Ctx.State, o, _shown, (int)_tick, Loc.Current, Ctx.Rules);
             _shown = (int)_tick;
+            bool textChanged = _timer.text != vm.TimerText || _enemyName.text != vm.EnemyText;
             _timer.text = vm.TimerText;
             _enemyName.text = vm.EnemyText;
             _enemyHp.Set(vm.EnemyHp01);
             if (_cards.Count == 0) BuildCards(vm);
+            if (textChanged) Layout();
             for (int i = 0; i < _cards.Count && i < vm.Cards.Count; i++)
             {
                 var c = vm.Cards[i];
@@ -111,19 +132,27 @@ namespace Dravio.UI.Screens
                 Ui.Size(card, CardW, CardH);
                 UxId.Tag(card.gameObject, c.UxId);
                 var rt = card.rectTransform;
-                var name = Ui.Text(rt, "Name", c.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-                Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(8, -6), new Vector2(CardW - 16, 18));
+                var column = Ui.Column(rt, Tokens.Space1);
+                column.padding = new RectOffset(8, 8, 8, 8);
+                var name = Ui.Text(rt, "Name", c.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                Ui.Size(name, null, 18);
+                float width = CardW, elementHeight = 0;
                 if (c.ElementId != null)
                 {
                     var chip = Ui.ElementChip(rt, c.ElementId, Loc.Get("element." + c.ElementId));
-                    Ui.Place(chip, Ui.TopLeft, new Vector2(8, -28), new Vector2(64, 20));
+                    width = Mathf.Max(width, chip.sizeDelta.x + 16);
+                    elementHeight = chip.sizeDelta.y + Tokens.Space1;
                 }
                 var hp = Ui.Bar(rt, "Hp", Tokens.SuccessText, 8);
-                Ui.Place((RectTransform)hp.transform, Ui.BottomLeft, new Vector2(8, 10), new Vector2(CardW - 16, 8));
+                Ui.Size(hp, null, 8);
                 var cross = Ui.Image(rt, "Down", Tokens.Pal("down", "#000000", 0.55f), Tokens.RadiusM);
                 Ui.Stretch(cross.rectTransform);
-                var x = Ui.Text(cross.rectTransform, "X", "✕ " + Loc.Get("ui.replay.defeated"), Tokens.TypeLabel, Tokens.DangerText, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                Ui.Stretch(x.rectTransform);
+                Ui.Le(cross).ignoreLayout = true;
+                var x = Ui.Text(cross.rectTransform, "X", "✕ " + Loc.Get("ui.replay.defeated"), Tokens.TypeLabel, Tokens.DangerText, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+                Ui.Stretch(x.rectTransform, 8, 8, 8, 8);
+                float height = 16 + Ui.TextHeight(name, width - 16, 18) + Tokens.Space1 + elementHeight + 8;
+                height = Mathf.Max(height, Ui.TextHeight(x, width - 16) + 16);
+                Ui.Size(card, width, Mathf.Max(CardH, height));
                 cross.gameObject.SetActive(false);
                 var btn = card.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
@@ -131,6 +160,53 @@ namespace Dravio.UI.Screens
                 btn.onClick.AddListener(() => Ctx.Root.Toast(label, ToastKind.Info)); // chạm thẻ: hiện tên 2 giây
                 _cards.Add((rt, hp, name, cross, c.DragonId));
             }
+            Layout();
+        }
+
+        void LateUpdate()
+        {
+            if (_safe != null && _safe.rect.size != _layoutSize) Layout();
+        }
+
+        void Layout()
+        {
+            if (_cardsArea == null) return;
+            _layoutSize = _safe.rect.size;
+            float safeWidth = _safe.rect.width > 0 ? _safe.rect.width : Tokens.CanvasDp.x;
+            float safeHeight = _safe.rect.height > 0 ? _safe.rect.height : Tokens.CanvasDp.y;
+            float available = Mathf.Max(1, safeWidth - 2 * Tokens.HudMargin);
+            float controlsWidth = 0;
+            foreach (var button in _controls.GetComponentsInChildren<UiButton>(false))
+            {
+                float width = Mathf.Max(button == _skip ? 120 : Tokens.TouchMin, button.Label.preferredWidth + 24);
+                Ui.Size(button, width, button == _skip ? Tokens.TouchPrimary : Tokens.TouchMin);
+                controlsWidth += width + Tokens.Space1;
+            }
+            controlsWidth = Mathf.Min(available, Mathf.Max(0, controlsWidth - Tokens.Space1));
+            bool stack = available - controlsWidth - Tokens.Space4 < 280;
+            float statsWidth = stack ? available : available - controlsWidth - Tokens.Space4;
+            float timerHeight = Ui.TextHeight(_timer, statsWidth, 32);
+            float nameHeight = Ui.TextHeight(_enemyName, statsWidth, 16);
+            float statsHeight = timerHeight + Tokens.Space1 + nameHeight + Tokens.Space1 + 12;
+            Ui.Place(_stats, Ui.TopLeft, new Vector2(Tokens.HudMargin, -Tokens.HudMargin), new Vector2(statsWidth, statsHeight));
+            Ui.Place(_timer.rectTransform, Ui.TopCenter, Vector2.zero, new Vector2(statsWidth, timerHeight));
+            Ui.Place(_enemyName.rectTransform, Ui.TopCenter, new Vector2(0, -timerHeight - Tokens.Space1), new Vector2(statsWidth, nameHeight));
+            Ui.Place((RectTransform)_enemyHp.transform, Ui.BottomCenter, Vector2.zero, new Vector2(statsWidth, 12));
+            Ui.Place(_controls, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin - (stack ? statsHeight + Tokens.Space2 : 0)),
+                new Vector2(controlsWidth, Tokens.TouchPrimary));
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_controls);
+            float controlsHeight = Mathf.Max(Tokens.TouchPrimary, LayoutUtility.GetPreferredHeight(_controls));
+            _controls.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, controlsHeight);
+            float headerHeight = stack ? statsHeight + Tokens.Space2 + controlsHeight : Mathf.Max(statsHeight, controlsHeight);
+            _cardsArea.gameObject.SetActive(_cards.Count > 0);
+            float cardsHeight = 0;
+            foreach (var card in _cards) cardsHeight = Mathf.Max(cardsHeight, LayoutUtility.GetPreferredHeight(card.rt));
+            Ui.Place(_cardsArea, Ui.BottomCenter, new Vector2(0, Tokens.HudMargin), new Vector2(available, cardsHeight));
+            Ui.Stretch(_field, Tokens.HudMargin, Tokens.HudMargin, Tokens.HudMargin + headerHeight + Tokens.Space2,
+                Tokens.HudMargin + (cardsHeight > 0 ? cardsHeight + Tokens.Space2 : 0));
+            float fieldHeight = Mathf.Max(1, safeHeight - 2 * Tokens.HudMargin - headerHeight - cardsHeight - 2 * Tokens.Space2);
+            float enemySize = Mathf.Min(120, fieldHeight);
+            Ui.Place(_enemy, Ui.Center, Vector2.zero, new Vector2(enemySize, enemySize));
         }
 
         void SpawnFloat(ReplayFloatVM f)
@@ -147,11 +223,14 @@ namespace Dravio.UI.Screens
             if (reduce && !f.Crit && f.Tag == null) return; // giảm chuyển động: chỉ giữ chí mạng và khắc chế
             var t = Ui.Text(_field, "Float", f.Tag != null ? f.Text + " " + f.Tag : f.Text,
                 f.Crit ? Tokens.TypeHeading : Tokens.TypeLabel,
-                f.Heal ? Tokens.SuccessText : f.Crit ? Tokens.BrandPrimary : Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                f.Heal ? Tokens.SuccessText : f.Crit ? Tokens.BrandPrimary : Tokens.TextPrimary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
             t.raycastTarget = false;
             var rt = t.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(200, 28);
+            float width = Mathf.Min(Mathf.Max(1, _field.rect.width), Mathf.Max(200, t.preferredWidth));
+            rt.sizeDelta = new Vector2(width, Ui.TextHeight(t, width, 28));
+            at.x = Mathf.Clamp(at.x, _field.rect.xMin + width * .5f, _field.rect.xMax - width * .5f);
+            at.y = Mathf.Clamp(at.y, _field.rect.yMin + rt.sizeDelta.y * .5f, _field.rect.yMax - rt.sizeDelta.y * .5f);
             rt.anchoredPosition = at;
             UxId.Tag(t.gameObject, "replay.float");
             _floats.Add((rt, Time.unscaledTime));
@@ -165,7 +244,12 @@ namespace Dravio.UI.Screens
                 var (rt, born) = _floats[i];
                 float age = Time.unscaledTime - born;
                 if (age > 0.9f) { Destroy(rt.gameObject); _floats.RemoveAt(i); continue; }
-                if (!DisplaySettings.ReducedMotion) rt.anchoredPosition += new Vector2(0, 40 * Time.unscaledDeltaTime);
+                if (!DisplaySettings.ReducedMotion)
+                {
+                    var position = rt.anchoredPosition + new Vector2(0, 40 * Time.unscaledDeltaTime);
+                    position.y = Mathf.Min(position.y, _field.rect.yMax - rt.rect.height * .5f);
+                    rt.anchoredPosition = position;
+                }
             }
         }
 

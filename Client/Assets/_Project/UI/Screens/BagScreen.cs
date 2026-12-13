@@ -11,15 +11,15 @@ using UnityEngine.UI;
 namespace Dravio.UI.Screens
 {
     /// <summary>
-    /// Túi đồ, mẫu K3 (S52, H06 §7, UX08 E4). Thanh trên: ‹ · "Túi đồ" · "Sắp xếp: {kiểu}" · ×. Trái: tab dọc 132 × 56
-    /// (chấm "Mới"). Giữa: lưới ô 96 (×n góc dưới phải, chấm "Mới"; cuộn kỹ năng gom một ô nhóm). Phải: thẻ chi tiết
-    /// 280 rộng (S52 ghi 560; khung 768 dp không đủ chỗ cho lưới) với nguồn kiếm "Đi tới" và nút theo loại.
+    /// Túi đồ, mẫu K3 (S52, H06 §7, UX08 E4). Thanh trên: ‹ · "Túi đồ" · "Sắp xếp: {kiểu}" · ×. Trái: tab dọc
+    /// (chấm "Mới"). Giữa: lưới ô rộng 96, chiều cao theo số lượng (chấm "Mới"; cuộn kỹ năng gom một ô nhóm).
+    /// Phải: thẻ chi tiết với nguồn kiếm "Đi tới" và nút theo loại; cả ba vùng cuộn độc lập.
     /// Tăng tốc mở hộp Sử dụng W39. Nút "Tìm" (bag.search) mở ô tìm trên lưới: gõ tới đâu lọc tới đó theo tên,
     /// không phân biệt dấu. Deeplink: <c>bag?tab=…</c>.
     /// </summary>
     public sealed class BagScreen : ViewBase
     {
-        const float Cell = 96, TabW = 132, DetailW = 280, SearchH = 44;
+        const float Cell = 96, SearchH = 48;
 
         ScreenChrome _chrome;
         UiButton _sort, _searchToggle;
@@ -60,29 +60,27 @@ namespace Dravio.UI.Screens
                 Refresh();
             };
 
-            _tabs = Ui.Node("Tabs", _chrome.Body);
-            _tabs.anchorMin = new Vector2(0, 0);
-            _tabs.anchorMax = new Vector2(0, 1);
-            _tabs.pivot = new Vector2(0, 1);
-            _tabs.offsetMin = Vector2.zero;
-            _tabs.offsetMax = new Vector2(TabW, 0);
-            Ui.Column(_tabs, Tokens.Space1);
+            var tabArea = Ui.Node("Tabs", _chrome.Body);
+            tabArea.anchorMin = Vector2.zero;
+            tabArea.anchorMax = new Vector2(0.20f, 1);
+            tabArea.offsetMin = Vector2.zero;
+            tabArea.offsetMax = new Vector2(-Tokens.Space2, 0);
+            _tabs = Ui.ScrollV(tabArea, Tokens.Space1, out _);
             UxId.Tag(_tabs.gameObject, "bag.tabs");
 
             var gridArea = _gridArea = Ui.Node("GridArea", _chrome.Body);
-            gridArea.anchorMin = new Vector2(0, 0);
-            gridArea.anchorMax = new Vector2(1, 1);
-            gridArea.offsetMin = new Vector2(TabW + Tokens.Space3, 0);
-            gridArea.offsetMax = new Vector2(-(DetailW + Tokens.Space3), 0);
+            gridArea.anchorMin = new Vector2(0.20f, 0);
+            gridArea.anchorMax = new Vector2(0.62f, 1);
+            gridArea.offsetMin = new Vector2(Tokens.Space1, 0);
+            gridArea.offsetMax = new Vector2(-Tokens.Space2, 0);
             _grid = Ui.ScrollV(gridArea, Tokens.Space2, out _scroll);
             BuildSearchBar();
 
             var detail = Ui.Panel(_chrome.Body, "Detail", Tokens.RadiusM);
             _detail = detail.rectTransform;
-            _detail.anchorMin = new Vector2(1, 0);
-            _detail.anchorMax = new Vector2(1, 1);
-            _detail.pivot = new Vector2(1, 0.5f);
-            _detail.offsetMin = new Vector2(-DetailW, 0);
+            _detail.anchorMin = new Vector2(0.62f, 0);
+            _detail.anchorMax = Vector2.one;
+            _detail.offsetMin = new Vector2(Tokens.Space1, 0);
             _detail.offsetMax = Vector2.zero;
             UxId.Tag(detail.gameObject, "bag.detail");
         }
@@ -92,11 +90,11 @@ namespace Dravio.UI.Screens
         void BuildSearchBar()
         {
             _searchBar = Ui.Node("SearchBar", _chrome.Body);
-            _searchBar.anchorMin = new Vector2(0, 1);
-            _searchBar.anchorMax = new Vector2(1, 1);
+            _searchBar.anchorMin = new Vector2(0.20f, 1);
+            _searchBar.anchorMax = new Vector2(0.62f, 1);
             _searchBar.pivot = new Vector2(0.5f, 1);
-            _searchBar.offsetMin = new Vector2(TabW + Tokens.Space3, -SearchH);
-            _searchBar.offsetMax = new Vector2(-(DetailW + Tokens.Space3), 0);
+            _searchBar.offsetMin = new Vector2(Tokens.Space1, -SearchH);
+            _searchBar.offsetMax = new Vector2(-Tokens.Space2, 0);
 
             var bg = Ui.Image(_searchBar, "Input", Tokens.BgRaised, Tokens.RadiusM, raycast: true);
             Ui.Stretch(bg.rectTransform, 0, SearchH + Tokens.Space1, 0, 0);
@@ -262,6 +260,7 @@ namespace Dravio.UI.Screens
                 _cells.Remove(id);
             }
             int index = 0;
+            float cellHeight = Cell;
             foreach (var c in _vm.Cells)
             {
                 if (!_cells.TryGetValue(c.ItemId, out var view))
@@ -270,11 +269,15 @@ namespace Dravio.UI.Screens
                 view.Icon.color = CategoryColor(c.Category);
                 view.Initial.text = c.Initial;
                 view.Qty.text = c.QtyText;
+                float qtyHeight = Ui.TextHeight(view.Qty, Cell - 12, 20);
+                view.Qty.rectTransform.sizeDelta = new Vector2(Cell - 12, qtyHeight);
+                cellHeight = Mathf.Max(cellHeight, 10 + 56 + Tokens.Space1 + qtyHeight + 4);
                 view.Selection.gameObject.SetActive(c.Selected);
                 view.Dot.gameObject.SetActive(c.New);
                 if (view.Root.GetSiblingIndex() != index) view.Root.SetSiblingIndex(index);
                 index++;
             }
+            _cellsRoot.GetComponent<GridLayoutGroup>().cellSize = new Vector2(Cell, cellHeight);
         }
 
         static bool SameDetail(BagDetailVM a, BagDetailVM b)
@@ -325,7 +328,7 @@ namespace Dravio.UI.Screens
             Ui.Place(icon.rectTransform, Ui.TopCenter, new Vector2(0, -10), new Vector2(56, 56));
             var initial = Ui.Text(icon.rectTransform, "Initial", c.Initial, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(initial.rectTransform);
-            var qty = Ui.Text(rt, "Qty", c.QtyText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.LowerRight, false, FontStyle.Bold);
+            var qty = Ui.Text(rt, "Qty", c.QtyText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.LowerRight, true, FontStyle.Bold);
             Ui.Place(qty.rectTransform, Ui.BottomRight, new Vector2(-6, 4), new Vector2(Cell - 12, 20));
             var dot = Ui.Image(rt, "New", Tokens.BrandPrimary, 5);
             Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-6, -6), new Vector2(10, 10));
@@ -345,19 +348,19 @@ namespace Dravio.UI.Screens
 
         void BuildDetail(BagDetailVM d)
         {
-            var col = Ui.Node("Content", _detail);
-            Ui.Stretch(col, 14, 14, 12, 64 + 20);
-            Ui.Column(col, Tokens.Space1);
+            var area = Ui.Node("Content", _detail);
+            Ui.Stretch(area, 14, 14, 12, 12);
+            var col = Ui.ScrollV(area, Tokens.Space1, out _);
             var name = Ui.Text(col, "Name", d.NameText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             Ui.Size(name, null, 28);
-            var catText = Ui.Text(col, "Category", d.CategoryText + " · " + d.OwnedText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+            var catText = Ui.Text(col, "Category", d.CategoryText + " · " + d.OwnedText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             Ui.Size(catText, null, 18);
             var desc = Ui.Text(col, "Desc", d.DescText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
             Ui.Size(desc, null, 44);
 
             if (d.Sources.Count > 0)
             {
-                var head = Ui.Text(col, "SourcesHead", Loc.Get("ui.bag.sources"), Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+                var head = Ui.Text(col, "SourcesHead", Loc.Get("ui.bag.sources"), Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                 Ui.Size(head, null, 18);
                 var list = Ui.Node("Sources", col);
                 Ui.Column(list, 2);
@@ -365,29 +368,28 @@ namespace Dravio.UI.Screens
                 foreach (var s in d.Sources)
                 {
                     var row = Ui.Node("Source", list);
-                    Ui.Row(row, Tokens.Space2);
-                    Ui.Size(row, null, 48);
+                    Ui.Column(row, Tokens.Space1);
+                    Ui.Size(row, null, Tokens.TouchMin);
                     var t = Ui.Text(row, "Text", s.Text, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
-                    Ui.Size(t, null, 40, 1);
+                    Ui.Size(t, null, 40);
                     if (s.Target != null)
                     {
                         var go = Ui.Button(row, ButtonKind.Flat, Loc.Get("ui.quest.go"), "bag.sources.go");
-                        Ui.Size(go, 80, 48);
+                        Ui.Size(go, null, Tokens.TouchMin);
                         string target = s.Target;
                         go.Clicked += () => Ctx.Root.Open(target);
                     }
                 }
                 if (d.MoreSourcesText != null)
                 {
-                    var more = Ui.Text(col, "More", d.MoreSourcesText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+                    var more = Ui.Text(col, "More", d.MoreSourcesText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                     Ui.Size(more, null, 16);
                 }
             }
 
-            var action = Ui.Button(_detail, ButtonKind.Primary, d.Action.LabelText, "bag.action");
+            var action = Ui.Button(col, ButtonKind.Primary, d.Action.LabelText, "bag.action");
             ActionBinder.Apply(action, d.Action);
-            Ui.FitWidth(action, DetailW - 28);
-            Ui.Place((RectTransform)action.transform, Ui.BottomCenter, new Vector2(0, 12), ((RectTransform)action.transform).sizeDelta);
+            Ui.Size(action, null, Tokens.TouchPrimary);
             action.Clicked += () =>
             {
                 var current = _vm.Detail;
@@ -418,16 +420,16 @@ namespace Dravio.UI.Screens
                 UxId.Tag(row.gameObject, "bag.use.qty");
                 var minus = Ui.Button(row, ButtonKind.Secondary, "−", "bag.use.minus");
                 Ui.Size(minus, 48, 48);
-                minus.SetEnabled(qty > 1, null);
+                minus.SetEnabled(qty > 1, Loc.Get("ui.reason.quantity_min"));
                 minus.Clicked += () => { qty--; Rebuild(body, ctx); };
                 var n = Ui.Text(row, "Value", current.QtyText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleCenter);
                 Ui.Size(n, null, 48, 1);
                 var plus = Ui.Button(row, ButtonKind.Secondary, "+", "bag.use.plus");
                 Ui.Size(plus, 48, 48);
-                plus.SetEnabled(qty < current.MaxQty, null);
+                plus.SetEnabled(qty < current.MaxQty, Loc.Get("ui.reason.quantity_max"));
                 plus.Clicked += () => { qty++; Rebuild(body, ctx); };
-                var max = Ui.Button(row, ButtonKind.Flat, Loc.Get("ui.bag.max"), "bag.use.max");
-                Ui.Size(max, 72, 48);
+                var max = Ui.Button(body, ButtonKind.Flat, Loc.Get("ui.bag.max"), "bag.use.max");
+                Ui.Size(max, null, Tokens.TouchMin);
                 max.Clicked += () => { qty = current.MaxQty; Rebuild(body, ctx); };
 
                 foreach (var (jobId, text, selected) in current.Targets)
@@ -446,7 +448,7 @@ namespace Dravio.UI.Screens
                 }
                 if (current.WasteText != null)
                 {
-                    var w = Ui.Text(body, "Waste", current.WasteText, Tokens.TypeBody, Tokens.Warning, TextAnchor.MiddleLeft);
+                    var w = Ui.Text(body, "Waste", current.WasteText, Tokens.TypeBody, Tokens.Warning, TextAnchor.MiddleLeft, true);
                     UxId.Tag(w.gameObject, "bag.use.waste");
                     Ui.Size(w, null, 22);
                     var enough = Ui.Button(body, ButtonKind.Secondary, Loc.Get("ui.bag.just_enough"), "bag.use.enough");

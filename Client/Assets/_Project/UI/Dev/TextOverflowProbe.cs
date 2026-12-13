@@ -28,9 +28,8 @@ namespace Dravio.UI.Dev
             {
                 string id = b.GetComponent<UxId>() != null ? b.GetComponent<UxId>().Value : b.name;
                 var rt = (RectTransform)b.transform;
-                float hit = b.Kind == ButtonKind.Round ? rt.rect.width : rt.rect.height;
-                if (hit + 0.5f < 48f)
-                    issues.Add(new Issue { UxId = id, Text = b.Label != null ? b.Label.text : "", Problem = $"vùng chạm {hit:0} dp < 48 dp" });
+                if (rt.rect.width + 0.5f < 48f || rt.rect.height + 0.5f < 48f)
+                    issues.Add(new Issue { UxId = id, Text = b.Label != null ? b.Label.text : "", Problem = $"vùng chạm {rt.rect.width:0} × {rt.rect.height:0} dp < 48 × 48 dp" });
                 Check(b.Label, id, issues);
                 Check(b.Caption, id + ".caption", issues);
                 if (b.Label != null) checkedText.Add(b.Label);
