@@ -22,7 +22,7 @@ namespace Dravio.UI.Screens
         static string _lastTab = "audio";
 
         ScreenChrome _chrome;
-        RectTransform _tabs, _rows;
+        RectTransform _tabs, _rows, _tabsArea, _rowsArea;
         Text _footer;
         string _tab;
 
@@ -33,6 +33,7 @@ namespace Dravio.UI.Screens
             _chrome.Title.text = Loc.Get("ui.set.title");
 
             var tabsArea = Ui.Node("TabsArea", _chrome.Body);
+            _tabsArea = tabsArea;
             tabsArea.anchorMin = new Vector2(0, 0);
             tabsArea.anchorMax = new Vector2(0, 1);
             tabsArea.pivot = new Vector2(0, 0.5f);
@@ -42,18 +43,35 @@ namespace Dravio.UI.Screens
             UxId.Tag(tabsArea.gameObject, "settings.tabs");
 
             var rowsArea = Ui.Node("RowsArea", _chrome.Body);
+            _rowsArea = rowsArea;
             rowsArea.anchorMin = new Vector2(0, 0);
             rowsArea.anchorMax = new Vector2(1, 1);
             rowsArea.offsetMin = new Vector2(TabW + Tokens.Space3, 24);
             rowsArea.offsetMax = Vector2.zero;
             _rows = Ui.ScrollV(rowsArea, Tokens.Space2, out _);
 
-            _footer = Ui.Text(_chrome.Body, "Footer", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
+            _footer = Ui.Text(_chrome.Body, "Footer", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
             Ui.Place(_footer.rectTransform, Ui.BottomRight, Vector2.zero, new Vector2(520, 20));
             UxId.Tag(_footer.gameObject, "settings.footer");
         }
 
         public override void Tick() { }
+
+        void LateUpdate()
+        {
+            if (_footer == null) return;
+            float width = _chrome.Body.rect.width;
+            if (width <= 0) return;
+            float height = Ui.TextHeight(_footer, width, 20);
+            if (_footer.rectTransform.sizeDelta != new Vector2(width, height))
+                Ui.Place(_footer.rectTransform, Ui.BottomRight, Vector2.zero, new Vector2(width, height));
+            var tabsOffset = _tabsArea.offsetMin;
+            tabsOffset.y = height + Tokens.Space2;
+            if (_tabsArea.offsetMin != tabsOffset) _tabsArea.offsetMin = tabsOffset;
+            var rowsOffset = _rowsArea.offsetMin;
+            rowsOffset.y = height + Tokens.Space2;
+            if (_rowsArea.offsetMin != rowsOffset) _rowsArea.offsetMin = rowsOffset;
+        }
 
         public override void Refresh()
         {
@@ -105,29 +123,21 @@ namespace Dravio.UI.Screens
             UxId.Tag(row.gameObject, r.UxId);
             var rt = row.rectTransform;
 
-            float labelTop = r.DescText != null || r.WarningText != null ? -12 : 0;
-            var label = Ui.Text(rt, "Label", r.LabelText, r.Kind == SettingKind.Note ? Tokens.TypeCaption : Tokens.TypeBody,
-                r.Kind == SettingKind.Note ? Tokens.TextSecondary : Tokens.TextPrimary, TextAnchor.MiddleLeft, r.Kind == SettingKind.Note);
-            label.rectTransform.anchorMin = new Vector2(0, 0);
-            label.rectTransform.anchorMax = new Vector2(r.Kind == SettingKind.Note ? 1 : 0.42f, 1);
-            label.rectTransform.offsetMin = new Vector2(16, -labelTop);
-            label.rectTransform.offsetMax = new Vector2(-8, labelTop);
+            Ui.Column(rt, Tokens.Space2).padding = new RectOffset(16, 16, 12, 12);
+            Ui.Text(rt, "Label", r.LabelText, r.Kind == SettingKind.Note ? Tokens.TypeCaption : Tokens.TypeBody,
+                r.Kind == SettingKind.Note ? Tokens.TextSecondary : Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
             if (r.DescText != null || r.WarningText != null)
             {
-                var desc = Ui.Text(rt, "Desc", r.WarningText ?? r.DescText, Tokens.TypeCaption, r.WarningText != null ? Tokens.Warning : Tokens.TextSecondary,
-                    TextAnchor.UpperLeft);
-                desc.rectTransform.anchorMin = new Vector2(0, 0);
-                desc.rectTransform.anchorMax = new Vector2(0.42f, 0.5f);
-                desc.rectTransform.offsetMin = new Vector2(16, 4);
-                desc.rectTransform.offsetMax = new Vector2(-8, -2);
+                Ui.Text(rt, "Desc", r.WarningText ?? r.DescText, Tokens.TypeCaption, r.WarningText != null ? Tokens.Warning : Tokens.TextSecondary,
+                    TextAnchor.UpperLeft, true);
             }
 
+            if (r.Kind == SettingKind.Note) return;
+
             var ctrl = Ui.Node("Control", rt);
-            ctrl.anchorMin = new Vector2(0.42f, 0);
-            ctrl.anchorMax = new Vector2(1, 1);
-            ctrl.offsetMin = new Vector2(0, 12);
-            ctrl.offsetMax = new Vector2(-12, -12);
-            Ui.Row(ctrl, Tokens.Space2, TextAnchor.MiddleRight).childForceExpandWidth = false;
+            if (r.Kind == SettingKind.Slider) Ui.Row(ctrl, Tokens.Space2, TextAnchor.MiddleRight);
+            else Ui.WrapRow(ctrl, Tokens.Space2);
+            Ui.Size(ctrl, null, Tokens.TouchMin);
 
             switch (r.Kind)
             {
@@ -138,10 +148,14 @@ namespace Dravio.UI.Screens
                     minus.SetEnabled(r.Enabled && r.Value > 0, r.DisabledReasonText);
                     minus.Clicked += () => Change(r.Key, delta: -SettingsPresenter.SliderStep);
                     var bar = Ui.Bar(ctrl, "Bar", r.Enabled ? Tokens.BrandPrimary : Tokens.TextDisabled, 12);
-                    Ui.Size(bar, 160, 12);
+                    Ui.Size(bar, null, 12, 1);
                     bar.Set(r.Value / 100f);
-                    var v = Ui.Text(ctrl, "Value", r.ValueText, Tokens.TypeNumber, r.Enabled ? Tokens.TextPrimary : Tokens.TextDisabled, TextAnchor.MiddleCenter);
-                    Ui.Size(v, 44, 48);
+                    // Reserve all three digits while dragging; changing from 0
+                    // to 100 must not outgrow the initial value's narrow slot.
+                    var v = Ui.Text(ctrl, "Value", "100", Tokens.TypeNumber, r.Enabled ? Tokens.TextPrimary : Tokens.TextDisabled, TextAnchor.MiddleCenter);
+                    float valueWidth = Mathf.Max(44, v.preferredWidth + 8);
+                    v.text = r.ValueText;
+                    Ui.Size(v, valueWidth, 48);
                     if (r.Enabled)
                     {
                         // Kéo/chạm thẳng lên thanh (vùng chạm cao 48 dp quanh thanh 12 dp); thả tay mới lưu.
@@ -168,7 +182,7 @@ namespace Dravio.UI.Screens
                     {
                         var b = Ui.Button(ctrl, ButtonKind.Flat, o.LabelText, r.UxId + "." + o.Id);
                         Ui.FitWidth(b, 64);
-                        Ui.Size(b, ((RectTransform)b.transform).sizeDelta.x, 48);
+                        Ui.Size(b, null, 48);
                         b.SetSelected(o.Selected);
                         b.SetEnabled(r.Enabled, r.DisabledReasonText);
                         string id = o.Id;
@@ -186,7 +200,7 @@ namespace Dravio.UI.Screens
                 }
                 case SettingKind.Info:
                 {
-                    var v = Ui.Text(ctrl, "Value", r.ValueText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
+                    var v = Ui.Text(ctrl, "Value", r.ValueText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
                     Ui.Size(v, 180, 48);
                     var b = Ui.Button(ctrl, ButtonKind.Secondary, r.ButtonText, r.UxId + ".copy");
                     Ui.FitWidth(b, 112);

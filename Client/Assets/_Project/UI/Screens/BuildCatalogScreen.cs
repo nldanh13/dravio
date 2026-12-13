@@ -13,7 +13,7 @@ namespace Dravio.UI.Screens
     /// <summary>
     /// Danh mục xây, mẫu K3 (S24 §1, H03 §6, UX08 B6): thanh trên "Xây" + "Thợ rảnh a/b", 5 tab ngang 56 (tab không có
     /// mục thì ẩn), một hàng thẻ cuộn ngang. Thẻ mở → chế độ đặt; thẻ khóa/đủ/có sẵn → toast lý do.
-    /// Thẻ 240 × 280 (UX08 ghi 300; trừ thanh trên và tab thì khung 432 dp chỉ còn ~296 dp).
+    /// Thẻ rộng 240 dp, chiều cao theo nội dung; vùng danh mục cuộn để giữ cỡ chữ đã chọn.
     /// </summary>
     public sealed class BuildCatalogScreen : ViewBase
     {
@@ -23,6 +23,8 @@ namespace Dravio.UI.Screens
         Text _builders;
         RectTransform _tabs;
         RectTransform _row;
+        RectTransform _area;
+        Vector2 _layoutSize;
         string _tab;
         string _signature;
 
@@ -31,7 +33,7 @@ namespace Dravio.UI.Screens
             _tab = Link.Arg("tab");
             _chrome = ScreenChrome.Build((RectTransform)transform, "build_catalog", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.catalog.title");
-            _builders = Ui.Text(_chrome.TopRight, "Builders", "", Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleRight);
+            _builders = Ui.Text(_chrome.TopRight, "Builders", "", Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
             UxId.Tag(_builders.gameObject, "catalog.builders");
             Ui.Size(_builders, 180, 48);
 
@@ -40,26 +42,27 @@ namespace Dravio.UI.Screens
             _tabs.anchorMax = new Vector2(1, 1);
             _tabs.pivot = new Vector2(0.5f, 1);
             _tabs.sizeDelta = new Vector2(0, Tokens.TabHeight);
-            Ui.Row(_tabs, Tokens.Space2);
+            Ui.WrapRow(_tabs, Tokens.Space2);
             UxId.Tag(_tabs.gameObject, "catalog.tabs");
 
-            var area = Ui.Node("Cards", _chrome.Body);
+            var area = _area = Ui.Node("Cards", _chrome.Body);
             Ui.Stretch(area, 0, 0, Tokens.TabHeight + Tokens.Space2, 0);
             var scroll = area.gameObject.AddComponent<ScrollRect>();
-            scroll.vertical = false;
+            scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             var viewport = Ui.Node("Viewport", area);
             Ui.Stretch(viewport);
             viewport.gameObject.AddComponent<RectMask2D>();
             viewport.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, 0);
             _row = Ui.Node("Content", viewport);
-            _row.anchorMin = new Vector2(0, 0);
-            _row.anchorMax = new Vector2(0, 1);
-            _row.pivot = new Vector2(0, 0.5f);
+            _row.anchorMin = _row.anchorMax = new Vector2(0, 1);
+            _row.pivot = new Vector2(0, 1);
             _row.offsetMin = _row.offsetMax = Vector2.zero;
             var h = Ui.Row(_row, Tokens.Space4, TextAnchor.UpperLeft);
-            h.childControlHeight = false;
-            _row.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            h.childControlHeight = true;
+            var fit = _row.gameObject.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.viewport = viewport;
             scroll.content = _row;
         }
@@ -99,6 +102,21 @@ namespace Dravio.UI.Screens
 
             Clear(_row);
             foreach (var c in vm.Cards) AddCard(c);
+            LayoutTabs();
+        }
+
+        void LateUpdate()
+        {
+            if (_chrome != null && _chrome.Body.rect.size != _layoutSize) LayoutTabs();
+        }
+
+        void LayoutTabs()
+        {
+            _layoutSize = _chrome.Body.rect.size;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_tabs);
+            float height = Mathf.Max(Tokens.TabHeight, LayoutUtility.GetPreferredHeight(_tabs));
+            _tabs.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            Ui.Stretch(_area, 0, 0, height + Tokens.Space2, 0);
         }
 
         static void Clear(RectTransform rt)
@@ -117,34 +135,35 @@ namespace Dravio.UI.Screens
             var card = Ui.Image(_row, "Card_" + c.TypeId, Tokens.BgRaised, Tokens.RadiusM, raycast: true);
             card.rectTransform.sizeDelta = new Vector2(CardW, CardH);
             Ui.Size(card, CardW, CardH);
+            var column = Ui.Column(card.rectTransform, Tokens.Space2);
+            column.padding = new RectOffset(12, 12, 12, 12);
             UxId.Tag(card.gameObject, c.UxId);
 
             // Ảnh giữ chỗ: khối màu theo loại + chữ cái đầu; xám khi khóa.
             var color = IslandScene.ColorOf(c.TypeId);
             var img = Ui.Image(card.rectTransform, "Image", dim ? Color.Lerp(color, Tokens.BgPanelOpaque, 0.6f) : color, Tokens.RadiusM);
-            Ui.Place(img.rectTransform, Ui.TopCenter, new Vector2(0, -12), new Vector2(CardW - 24, 112));
+            Ui.Size(img, CardW - 24, 112);
             var initial = Ui.Text(img.rectTransform, "Initial", c.NameText.Substring(0, 1), Tokens.TypeDisplay, Tokens.TextPrimary,
                 TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(initial.rectTransform);
             if (c.LockText != null || c.State == CatalogCardState.Owned)
             {
-                var tag = Ui.Image(img.rectTransform, "Lock", Tokens.BgPanelOpaque, 12);
-                Ui.Place(tag.rectTransform, Ui.BottomCenter, new Vector2(0, 8), new Vector2(CardW - 56, 26));
-                var lt = Ui.Text(tag.rectTransform, "Text", c.LockText ?? c.CountText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter);
-                Ui.Stretch(lt.rectTransform);
+                var tag = Ui.Image(card.rectTransform, "Lock", Tokens.BgPanelOpaque, 12);
+                var lt = Ui.Text(tag.rectTransform, "Text", c.LockText ?? c.CountText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true);
+                Ui.Stretch(lt.rectTransform, 8, 8, 4, 4);
+                Ui.Size(tag, CardW - 24, Ui.TextHeight(lt, CardW - 40, 18) + 8);
             }
 
             var name = Ui.Text(card.rectTransform, "Name", c.NameText, Tokens.TypeHeading, dim ? Tokens.TextSecondary : Tokens.TextPrimary,
-                TextAnchor.UpperLeft, false, FontStyle.Bold);
-            Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(12, -132), new Vector2(CardW - 24, 26));
+                TextAnchor.UpperLeft, true, FontStyle.Bold);
+            Ui.Size(name, CardW - 24, 26);
 
             // Giá: biểu tượng + số, thiếu thì đỏ + × (S24 §1.3).
             var costs = Ui.Node("Cost", card.rectTransform);
-            Ui.Place(costs, Ui.TopLeft, new Vector2(12, -164), new Vector2(CardW - 24, 48));
             Ui.Column(costs, 2);
             if (c.FreeText != null)
             {
-                var free = Ui.Text(costs, "Free", c.FreeText, Tokens.TypeBody, Tokens.SuccessText, TextAnchor.MiddleLeft);
+                var free = Ui.Text(costs, "Free", c.FreeText, Tokens.TypeBody, Tokens.SuccessText, TextAnchor.MiddleLeft, true);
                 Ui.Size(free, null, 22);
             }
             foreach (var l in c.Cost)
@@ -155,14 +174,14 @@ namespace Dravio.UI.Screens
                 var icon = ResourceIcon.Create(line, l.ResourceId, 18);
                 Ui.Size(icon, 18, 18);
                 var t = Ui.Text(line, "Amount", l.NeedText + (l.IsShort ? "  ×" : ""), Tokens.TypeBody,
-                    l.IsShort ? Tokens.DangerText : Tokens.TextPrimary, TextAnchor.MiddleLeft);
+                    l.IsShort ? Tokens.DangerText : Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
                 Ui.Size(t, null, 22, 1);
             }
 
-            var time = Ui.Text(card.rectTransform, "Time", c.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.LowerLeft);
-            Ui.Place(time.rectTransform, Ui.BottomLeft, new Vector2(12, 12), new Vector2(110, 18));
-            var count = Ui.Text(card.rectTransform, "Count", c.CountText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.LowerRight);
-            Ui.Place(count.rectTransform, Ui.BottomRight, new Vector2(-12, 12), new Vector2(110, 18));
+            var time = Ui.Text(card.rectTransform, "Time", c.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+            Ui.Size(time, CardW - 24, 18);
+            var count = Ui.Text(card.rectTransform, "Count", c.CountText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
+            Ui.Size(count, CardW - 24, 18);
 
             var btn = card.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;

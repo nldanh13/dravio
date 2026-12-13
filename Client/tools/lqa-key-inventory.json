@@ -921,6 +921,8 @@
     "ui.reason.no_assign_action",
     "ui.reason.no_food",
     "ui.reason.offline",
+    "ui.reason.quantity_max",
+    "ui.reason.quantity_min",
     "ui.reason.roster_busy",
     "ui.reason.roster_cooldown",
     "ui.reason.roster_last",

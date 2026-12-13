@@ -20,7 +20,7 @@ namespace Dravio.UI.Screens
     public sealed class BuildingPanel : ViewBase
     {
         RectTransform _sheet;
-        RectTransform _body;
+        RectTransform _body, _head, _bodyArea;
         Text _title;
         UiButton _tabInfo, _tabUp;
         float _slide;
@@ -44,20 +44,20 @@ namespace Dravio.UI.Screens
             var bg = Ui.Panel(root, "Sheet", Tokens.RadiusL);
             _sheet = bg.rectTransform;
             _sheet.anchorMin = new Vector2(0, 0);
-            _sheet.anchorMax = new Vector2(1, 0.45f);
+            _sheet.anchorMax = new Vector2(1, Mathf.Min(0.8f, 0.45f * DisplaySettings.TextScale));
             _sheet.pivot = new Vector2(0.5f, 0);
             _sheet.offsetMin = new Vector2(Tokens.HudMargin, 0);
             _sheet.offsetMax = new Vector2(-Tokens.HudMargin, 0);
             UxId.Tag(bg.gameObject, "building");
 
-            var head = Ui.Node("Head", _sheet);
+            var head = _head = Ui.Node("Head", _sheet);
             head.anchorMin = new Vector2(0, 1);
             head.anchorMax = new Vector2(1, 1);
             head.pivot = new Vector2(0.5f, 1);
             head.sizeDelta = new Vector2(0, Tokens.TopBarHeight);
             var row = Ui.Row(head, Tokens.Space2);
             row.padding = new RectOffset(16, 8, 4, 4);
-            _title = Ui.Text(head, "Title", "", Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            _title = Ui.Text(head, "Title", "", Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             UxId.Tag(_title.gameObject, "bld.title");
             Ui.Size(_title, null, 48, 1);
             _tabInfo = Ui.Button(head, ButtonKind.Flat, Loc.Get("ui.bld.tab.info"), "bld.tabs.info");
@@ -70,8 +70,17 @@ namespace Dravio.UI.Screens
             Ui.Size(close, 48, 48);
             close.Clicked += Ctx.Root.ClosePanel;
 
-            _body = Ui.Node("Body", _sheet);
-            Ui.Stretch(_body, 16, 16, Tokens.TopBarHeight, 12);
+            _bodyArea = Ui.Node("Body", _sheet);
+            Ui.Stretch(_bodyArea, 16, 16, Tokens.TopBarHeight, 12);
+            _body = Ui.ScrollV(_bodyArea, Tokens.Space3, out _);
+        }
+
+        void LateUpdate()
+        {
+            if (_head == null || _bodyArea == null) return;
+            float height = Mathf.Max(Tokens.TopBarHeight, LayoutUtility.GetPreferredHeight(_head));
+            _head.sizeDelta = new Vector2(0, height);
+            _bodyArea.offsetMax = new Vector2(-16, -(height + Tokens.Space2));
         }
 
         void SetTab(string tab)
@@ -161,16 +170,14 @@ namespace Dravio.UI.Screens
         RectTransform Column(string name, float from, float to)
         {
             var col = Ui.Node(name, _body);
-            col.anchorMin = new Vector2(from, 0);
-            col.anchorMax = new Vector2(to, 1);
-            col.offsetMin = col.offsetMax = Vector2.zero;
+            Ui.Column(col, Tokens.Space2);
             return col;
         }
 
         RectTransform Stack(RectTransform parent, float left)
         {
             var v = Ui.Node("Stack", parent);
-            Ui.Stretch(v, left, 8, 0, 0);
+
             Ui.Column(v, Tokens.Space1);
             return v;
         }
@@ -180,7 +187,9 @@ namespace Dravio.UI.Screens
         void BuildInfo(BuildingPanelVM vm)
         {
             var left = Column("Left", 0, 0.6f);
-            var img = Ui.Image(left, "Image", IslandSceneColor(vm.TypeId), Tokens.RadiusM);
+            var portrait = Ui.Node("Portrait", left);
+            Ui.Size(portrait, null, 104);
+            var img = Ui.Image(portrait, "Image", IslandSceneColor(vm.TypeId), Tokens.RadiusM);
             Ui.Place(img.rectTransform, Ui.MiddleLeft, Vector2.zero, new Vector2(104, 104));
             UxId.Tag(img.gameObject, "bld.info.image");
             var initial = Ui.Text(img.rectTransform, "Initial", vm.Initial, Tokens.TypeDisplay, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
@@ -198,13 +207,13 @@ namespace Dravio.UI.Screens
                 _bufferBar = Ui.Bar(stack, "Buffer", Tokens.Info, 12);
                 UxId.Tag(_bufferBar.gameObject, "bld.info.buffer");
                 Ui.Size(_bufferBar, null, 12);
-                _bufferText = Ui.Text(stack, "BufferText", vm.BufferText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+                _bufferText = Ui.Text(stack, "BufferText", vm.BufferText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 Ui.Size(_bufferText, null, 18);
             }
             if (vm.Storage.Count > 0) AddStorage(stack, vm, compact: vm.Job != null);
             foreach (var line in vm.InfoLines)
             {
-                var t = Ui.Text(stack, "Info", line, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft);
+                var t = Ui.Text(stack, "Info", line, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
                 UxId.Tag(t.gameObject, "bld.info.line");
                 Ui.Size(t, null, 22);
             }
@@ -215,7 +224,7 @@ namespace Dravio.UI.Screens
             {
                 var hatch = Ui.Button(right, ButtonKind.Secondary, vm.Hatch.LabelText, vm.Hatch.UxId);
                 Ui.FitWidth(hatch, 160);
-                Ui.Place((RectTransform)hatch.transform, Ui.TopRight, Vector2.zero, ((RectTransform)hatch.transform).sizeDelta);
+                Ui.Size(hatch, null, Tokens.TouchMin);
                 var a = vm.Hatch;
                 hatch.Clicked += () => ActionBinder.Run(Ctx, a);
             }
@@ -224,7 +233,7 @@ namespace Dravio.UI.Screens
                 var collect = Ui.Button(right, ButtonKind.Secondary, vm.Collect.LabelText, "bld.info.collect");
                 ActionBinder.Apply(collect, vm.Collect);
                 Ui.FitWidth(collect, 160);
-                Ui.Place((RectTransform)collect.transform, Ui.TopRight, Vector2.zero, ((RectTransform)collect.transform).sizeDelta);
+                Ui.Size(collect, null, Tokens.TouchMin);
                 var a = vm.Collect;
                 collect.Clicked += () => ActionBinder.Run(Ctx, a);
             }
@@ -232,7 +241,7 @@ namespace Dravio.UI.Screens
             {
                 var craft = Ui.Button(right, ButtonKind.Secondary, vm.Craft.LabelText, vm.Craft.UxId);
                 Ui.FitWidth(craft, 160);
-                Ui.Place((RectTransform)craft.transform, Ui.TopRight, Vector2.zero, ((RectTransform)craft.transform).sizeDelta);
+                Ui.Size(craft, null, Tokens.TouchMin);
                 var a = vm.Craft;
                 craft.Clicked += () => ActionBinder.Run(Ctx, a);
             }
@@ -257,7 +266,7 @@ namespace Dravio.UI.Screens
             }
             void Cell(RectTransform r, string text, float w, Color color, TextAnchor align, FontStyle style = FontStyle.Normal)
             {
-                var t = Ui.Text(r, "Cell", text, Tokens.TypeCaption, color, align, false, style);
+                var t = Ui.Text(r, "Cell", text, Tokens.TypeCaption, color, align, true, style);
                 Ui.Size(t, w, rowH);
             }
 
@@ -273,16 +282,16 @@ namespace Dravio.UI.Screens
                 Ui.Row(nameCell, Tokens.Space1);
                 var icon = ResourceIcon.Create(nameCell, r.ResourceId, 14);
                 Ui.Size(icon, 14, 14);
-                var n = Ui.Text(nameCell, "Label", r.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft);
+                var n = Ui.Text(nameCell, "Label", r.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
                 Ui.Size(n, nameW - 18, rowH);
                 Cell(row, r.BalanceText, numW, Tokens.TextPrimary, TextAnchor.MiddleRight, FontStyle.Bold);
                 // Trong ngưỡng thì thêm √, không chỉ dựa vào màu.
                 Cell(row, (r.Safe ? "√ " : "") + r.ProtectedText, numW, r.Safe ? Tokens.SuccessText : Tokens.TextSecondary, TextAnchor.MiddleRight);
             }
             if (compact) return;
-            var br = Ui.Text(stack, "Breakdown", vm.StorageBreakdownText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+            var br = Ui.Text(stack, "Breakdown", vm.StorageBreakdownText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             Ui.Size(br, null, 14);
-            var note = Ui.Text(stack, "Note", vm.StorageNoteText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft);
+            var note = Ui.Text(stack, "Note", vm.StorageNoteText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
             UxId.Tag(note.gameObject, "bld.info.storage_note");
             Ui.Size(note, null, 14);
         }
@@ -290,10 +299,10 @@ namespace Dravio.UI.Screens
         void AddJob(RectTransform stack, JobSlotVM job, ActionVM cancel)
         {
             var row = Ui.Node("JobRow", stack);
-            Ui.Row(row, Tokens.Space1, TextAnchor.MiddleLeft);
+            Ui.Column(row, Tokens.Space1);
             Ui.Size(row, null, cancel != null ? Tokens.TouchMin : 22);
             _jobText = Ui.Text(row, "Job", job.DetailText, Tokens.TypeBody,
-                job.State == SlotState.Done ? Tokens.SuccessText : Tokens.TextPrimary, TextAnchor.MiddleLeft);
+                job.State == SlotState.Done ? Tokens.SuccessText : Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
             UxId.Tag(_jobText.gameObject, job.UxId);
             Ui.Size(_jobText, null, 22, 1);
             if (cancel != null)
@@ -369,7 +378,7 @@ namespace Dravio.UI.Screens
             var b = Ui.Button(parent, ButtonKind.Primary, a.LabelText, a.UxId);
             ActionBinder.Apply(b, a);
             Ui.FitWidth(b, 176);
-            Ui.Place((RectTransform)b.transform, Ui.BottomRight, Vector2.zero, ((RectTransform)b.transform).sizeDelta);
+            Ui.Size(b, null, Tokens.TouchPrimary);
             b.Clicked += () =>
             {
                 // "Xem tiến độ" mở tab Nâng cấp của chính công trình này: đổi tab tại chỗ, không mở lại panel.
@@ -387,10 +396,10 @@ namespace Dravio.UI.Screens
             UxId.Tag(compare.gameObject, "bld.up.compare");
             foreach (var r in vm.Compare)
             {
-                var label = Ui.Text(compare, "Label", r.LabelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+                var label = Ui.Text(compare, "Label", r.LabelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 Ui.Size(label, null, 16);
                 string value = r.NextText == null ? r.CurrentText + "  (" + Loc.Get("ui.bld.max") + ")" : r.CurrentText + " → " + r.NextText + (r.Up ? " ▲" : "");
-                var v = Ui.Text(compare, "Value", value, Tokens.TypeBody, r.Up ? Tokens.SuccessText : Tokens.TextPrimary, TextAnchor.MiddleLeft);
+                var v = Ui.Text(compare, "Value", value, Tokens.TypeBody, r.Up ? Tokens.SuccessText : Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
                 Ui.Size(v, null, 22);
             }
             if (vm.Compare.Count == 0 && !vm.MaxLevel)
@@ -400,7 +409,7 @@ namespace Dravio.UI.Screens
             }
             if (vm.StepsText != null)
             {
-                var steps = Ui.Text(compare, "Steps", vm.StepsText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+                var steps = Ui.Text(compare, "Steps", vm.StepsText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 UxId.Tag(steps.gameObject, "bld.up.steps");
                 Ui.Size(steps, null, 18);
             }
@@ -410,7 +419,7 @@ namespace Dravio.UI.Screens
             UxId.Tag(cost.gameObject, "bld.up.cost");
             if (vm.MaxLevel)
             {
-                var max = Ui.Text(cost, "Max", Loc.Get("ui.reason.max_level"), Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+                var max = Ui.Text(cost, "Max", Loc.Get("ui.reason.max_level"), Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 Ui.Size(max, null, 22);
             }
             else if (vm.Job != null)
@@ -420,12 +429,12 @@ namespace Dravio.UI.Screens
             else
             {
                 foreach (var c in vm.Cost) AddCostLine(cost, c);
-                var time = Ui.Text(cost, "Time", vm.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+                var time = Ui.Text(cost, "Time", vm.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 Ui.Size(time, null, 18);
             }
             if (vm.ReqText != null)
             {
-                var req = Ui.Text(cost, "Req", vm.ReqText, Tokens.TypeBody, vm.ReqMet ? Tokens.SuccessText : Tokens.DangerText, TextAnchor.MiddleLeft);
+                var req = Ui.Text(cost, "Req", vm.ReqText, Tokens.TypeBody, vm.ReqMet ? Tokens.SuccessText : Tokens.DangerText, TextAnchor.MiddleLeft, true);
                 UxId.Tag(req.gameObject, "bld.up.req");
                 Ui.Size(req, null, 22);
             }
@@ -443,7 +452,7 @@ namespace Dravio.UI.Screens
             Ui.Size(icon, 18, 18);
             // Cần / có; thiếu thì đỏ + ×, không chỉ dựa vào màu (C-16).
             string text = c.NeedText + " / " + c.HaveText + (c.IsShort ? "  ×" : "");
-            var t = Ui.Text(line, "Amount", text, Tokens.TypeBody, c.IsShort ? Tokens.DangerText : Tokens.TextPrimary, TextAnchor.MiddleLeft);
+            var t = Ui.Text(line, "Amount", text, Tokens.TypeBody, c.IsShort ? Tokens.DangerText : Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
             Ui.Size(t, null, 22, 1);
         }
 

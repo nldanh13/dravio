@@ -21,6 +21,7 @@ namespace Dravio.UI.Screens
         Image _xpFill;
         Text _level;
         Text _leaderName;
+        RectTransform _levelChip;
         readonly Dictionary<string, (RectTransform go, Text amount)> _res = new Dictionary<string, (RectTransform, Text)>();
         readonly HashSet<string> _seenResources = new HashSet<string>();
         RectTransform _resRow;
@@ -53,6 +54,7 @@ namespace Dravio.UI.Screens
             var root = (RectTransform)transform;
             BuildAvatar(root);
             BuildResources(root);
+            BuildLeftDock(root);
             BuildSide(root);
             BuildBuilders(root);
             BuildMain(root);
@@ -62,6 +64,8 @@ namespace Dravio.UI.Screens
 
         RectTransform _avatar, _buildersCol, _journey, _journeyChip;
         RectTransform _mainRow, _mainAbove, _mainCorner;
+        RectTransform _leftDock, _leftContent, _side, _sideContent;
+        Vector2 _layoutSize;
         bool _detailFocus;
         Text _journeyStep, _journeyReward, _journeyChipText;
         UiButton _journeyGo;
@@ -69,25 +73,31 @@ namespace Dravio.UI.Screens
         int _journeyNumber = -1;
         JourneyCardVM _journeyVm;
 
+        void BuildLeftDock(RectTransform root)
+        {
+            // Text scaling can make the journey plus three jobs taller than the
+            // safe area. Keep complete cards in a bounded scroll column rather
+            // than shrinking their text or drawing over the avatar/resources.
+            _leftDock = Ui.Node("LeftHud", root);
+            Ui.Place(_leftDock, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin), new Vector2(208, 208));
+            _leftContent = Ui.ScrollV(_leftDock, Tokens.Space2, out _);
+        }
+
         /// <summary>
-        /// Thẻ "Hành trình đầu tiên" (S04 §5): 320 × 96 góc trái dưới, trên thanh thợ; "Bước n/10 · mục tiêu" + thưởng
-        /// + Đi tới; ˅ thu gọn thành chip "Hành trình n/10".
+        /// Thẻ "Hành trình đầu tiên" (S04 §5) nằm trên thanh thợ trong cột trái; chiều cao theo chữ và hành động.
+        /// ˅ thu gọn thành chip "Hành trình n/10"; cột cuộn khi vượt vùng an toàn.
         /// </summary>
         void BuildJourney(RectTransform root)
         {
-            float y = Tokens.HudMargin + 3 * 64 + 2 * Tokens.Space2 + Tokens.Space2;
-            var card = Ui.Panel(root, "Journey", Tokens.RadiusM);
+            var card = Ui.Panel(_leftContent, "Journey", Tokens.RadiusM);
             _journey = card.rectTransform;
-            // Ba vùng không chồng nhau: tiêu đề hai dòng trên trái (chừa chỗ ˅), ˅ góc trên phải, hàng dưới gồm thưởng + Đi tới.
-            // Bản cũ 96 dp để ˅ (cao 48) đè lên nút Đi tới và dòng hai của tiêu đề chui dưới nút.
-            Ui.Place(_journey, Ui.BottomLeft, new Vector2(Tokens.HudMargin, y), new Vector2(JourneyW, JourneyH));
+            _journey.SetAsFirstSibling();
+            Ui.Size(card, JourneyW, JourneyH);
             UxId.Tag(card.gameObject, "journey.card");
             _journeyStep = Ui.Text(_journey, "Step", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
             Ui.Place(_journeyStep.rectTransform, Ui.TopLeft, new Vector2(12, -8), new Vector2(JourneyW - 12 - JourneyCollapse - 8, 44));
-            FitInBox(_journeyStep);
             _journeyReward = Ui.Text(_journey, "Reward", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             Ui.Place(_journeyReward.rectTransform, Ui.BottomLeft, new Vector2(12, 8), new Vector2(JourneyW - 12 - JourneyGoW - 16, 40));
-            FitInBox(_journeyReward);
             _journeyGo = Ui.Button(_journey, ButtonKind.Primary, "", "journey.go");
             Ui.Place((RectTransform)_journeyGo.transform, Ui.BottomRight, new Vector2(-8, 8), new Vector2(JourneyGoW, 40));
             _journeyGo.Clicked += () => { if (_journeyVm?.Go != null) Ctx.Root.Open(_journeyVm.Go.Target); };
@@ -95,25 +105,17 @@ namespace Dravio.UI.Screens
             Ui.Place((RectTransform)collapse.transform, Ui.TopRight, new Vector2(-4, -4), new Vector2(JourneyCollapse, JourneyCollapse));
             collapse.Clicked += () => { _journeyCollapsed = true; Refresh(); };
 
-            var chip = Ui.Button(root, ButtonKind.Secondary, "", "journey.chip", new Vector2(160, 48));
+            var chip = Ui.Button(_leftContent, ButtonKind.Secondary, "", "journey.chip", new Vector2(160, 48));
             _journeyChip = (RectTransform)chip.transform;
-            Ui.Place(_journeyChip, Ui.BottomLeft, new Vector2(Tokens.HudMargin, y), new Vector2(160, 48));
+            _journeyChip.SetSiblingIndex(1);
+            Ui.Size(chip, 160, Tokens.TouchMin);
             _journeyChipText = chip.Label;
             chip.Clicked += () => { _journeyCollapsed = false; Refresh(); };
             _journey.gameObject.SetActive(false);
             _journeyChip.gameObject.SetActive(false);
         }
 
-        const float JourneyW = 320, JourneyH = 112, JourneyGoW = 104, JourneyCollapse = 40;
-
-        /// <summary>Chữ dài (tiếng Anh, cỡ chữ 200%) thu nhỏ trong khung thay vì tràn sang nút bên cạnh.</summary>
-        static void FitInBox(Text t)
-        {
-            t.resizeTextForBestFit = true;
-            t.resizeTextMaxSize = t.fontSize;
-            t.resizeTextMinSize = Mathf.Max(9, t.fontSize / 2);
-            t.verticalOverflow = VerticalWrapMode.Truncate;
-        }
+        const float JourneyW = 320, JourneyH = 112, JourneyGoW = 104, JourneyCollapse = Tokens.TouchMin;
 
         void RefreshJourney(bool reminderShown)
         {
@@ -130,24 +132,26 @@ namespace Dravio.UI.Screens
             _journeyReward.text = _journeyVm.RewardText;
             _journeyChipText.text = _journeyVm.ChipText;
             _journeyGo.gameObject.SetActive(_journeyVm.Go != null);
-            // Without a destination action the reward uses the whole bottom row.
-            Ui.Place(_journeyReward.rectTransform, Ui.BottomLeft, new Vector2(12, 8),
-                new Vector2(_journeyVm.Go == null ? JourneyW - 24 : JourneyW - 12 - JourneyGoW - 16, 40));
             if (_journeyVm.Go != null) _journeyGo.SetLabel(_journeyVm.Go.LabelText);
         }
 
         RectTransform _reminder;
+        Text _reminderBody;
+        UiButton _reminderLater, _reminderLink;
 
-        /// <summary>link_reminder (S59 §4): thẻ 320 × 120 không chặn, góc trái giữa; Liên kết · Để sau 7 ngày.</summary>
+        /// <summary>link_reminder (S59 §4): thẻ không chặn trong cột trái; Liên kết · Để sau 7 ngày.</summary>
         void BuildReminder(RectTransform root)
         {
-            var card = Ui.Panel(root, "LinkReminder", Tokens.RadiusL);
+            var card = Ui.Panel(_leftContent, "LinkReminder", Tokens.RadiusL);
             _reminder = card.rectTransform;
-            Ui.Place(_reminder, Ui.MiddleLeft, new Vector2(Tokens.HudMargin, 0), new Vector2(320, 120));
+            _reminder.SetAsFirstSibling();
+            Ui.Size(card, 320, 120);
             UxId.Tag(card.gameObject, "link_reminder");
             var body = Ui.Text(_reminder, "Body", Loc.Get("ui.remind.body"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
+            _reminderBody = body;
             Ui.Stretch(body.rectTransform, 12, 12, 10, 64);
             var later = Ui.Button(_reminder, ButtonKind.Flat, Loc.Get("ui.remind.later"), "link_reminder.later");
+            _reminderLater = later;
             Ui.Place((RectTransform)later.transform, Ui.BottomLeft, new Vector2(8, 8), new Vector2(148, Tokens.TouchMin));
             later.Clicked += () =>
             {
@@ -157,6 +161,7 @@ namespace Dravio.UI.Screens
                 Refresh();
             };
             var link = Ui.Button(_reminder, ButtonKind.Primary, Loc.Get("ui.remind.link"), "link_reminder.link");
+            _reminderLink = link;
             Ui.Place((RectTransform)link.transform, Ui.BottomRight, new Vector2(-8, 8), new Vector2(148, Tokens.TouchMin));
             link.Clicked += () =>
             {
@@ -176,7 +181,7 @@ namespace Dravio.UI.Screens
             UxId.Tag(holder.gameObject, "island.hud.avatar");
             var bg = Ui.Image(holder, "Portrait", Tokens.BgPanel, 32, raycast: true);
             bg.sprite = SpriteFactory.Circle();
-            Ui.Stretch(bg.rectTransform, 4, 4, 4, 4);
+            Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -4), new Vector2(56, 56));
             _leaderName = Ui.Text(bg.rectTransform, "Initial", "", Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(_leaderName.rectTransform);
 
@@ -187,11 +192,12 @@ namespace Dravio.UI.Screens
             ring.fillMethod = Image.FillMethod.Radial360;
             ring.fillOrigin = (int)Image.Origin360.Top;
             ring.fillClockwise = true;
-            Ui.Stretch(ring.rectTransform);
+            Ui.Place(ring.rectTransform, Ui.TopCenter, Vector2.zero, new Vector2(64, 64));
             _xpFill = ring;
 
             var chip = Ui.Image(holder, "LevelChip", Tokens.BrandPrimary, 10);
-            Ui.Place(chip.rectTransform, Ui.BottomRight, new Vector2(10, -6), new Vector2(44, 20));
+            _levelChip = chip.rectTransform;
+            Ui.Place(chip.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(44, 20));
             _level = Ui.Text(chip.rectTransform, "Level", "", Tokens.TypeCaption, Tokens.TextOnBrand, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(_level.rectTransform, 2, 2, 0, 0);
 
@@ -202,13 +208,9 @@ namespace Dravio.UI.Screens
 
         void BuildResources(RectTransform root)
         {
-            // S20: hàng tài nguyên 84 × 36 dp; tăng theo chữ, xuống hai hàng khi cần.
+            // Reserve the right shortcut column; resources wrap by measured size.
             _resRow = Ui.Node("Resources", root);
-            _resRow.anchorMin = new Vector2(0, 1);
-            _resRow.anchorMax = new Vector2(1, 1);
-            _resRow.pivot = new Vector2(1, 1);
-            _resRow.offsetMin = new Vector2(104, -Tokens.HudMargin - 80);
-            _resRow.offsetMax = new Vector2(-Tokens.HudMargin, -Tokens.HudMargin);
+            Ui.Place(_resRow, Ui.TopLeft, new Vector2(104, -Tokens.HudMargin), new Vector2(480, Tokens.TouchMin));
         }
 
         RectTransform ResourceChip(string id)
@@ -217,8 +219,8 @@ namespace Dravio.UI.Screens
             UxId.Tag(bg.gameObject, "island.hud.res." + id);
             var icon = ResourceIcon.Create(bg.rectTransform, id, 32);
             Ui.Place(icon, Ui.MiddleLeft, new Vector2(4, 0), new Vector2(28, 28));
-            var amount = Ui.Text(bg.rectTransform, "Amount", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
-            Ui.Stretch(amount.rectTransform, 34, 6, 0, 0);
+            var amount = Ui.Text(bg.rectTransform, "Amount", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
+            Ui.Stretch(amount.rectTransform, 34, 6, 4, 4);
             var btn = bg.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
             btn.onClick.AddListener(() => Ctx.Root.Open("resource_ledger"));
@@ -226,40 +228,43 @@ namespace Dravio.UI.Screens
             return bg.rectTransform;
         }
 
-        void LayoutResources()
+        float LayoutResources(float rootWidth, float sideWidth)
         {
-            if (_vm == null || _vm.Resources.Count == 0) return;
-            float available = _resRow.rect.width;
-            if (available <= 0) available = Tokens.CanvasDp.x - 104 - Tokens.HudMargin;
+            if (_vm == null || _vm.Resources.Count == 0) return 0;
+            float left = Tokens.HudMargin + (_avatar.gameObject.activeSelf ? _avatar.sizeDelta.x : 64) + Tokens.Space5;
+            float available = Mathf.Max(84, rootWidth - left - Tokens.HudMargin - sideWidth - Tokens.TouchGap);
             float width = 84;
             foreach (var chip in _vm.Resources)
                 width = Mathf.Max(width, _res[chip.ResourceId].amount.preferredWidth + 44);
             int count = _vm.Resources.Count;
             float gap = Tokens.Space2;
-            int columns = count;
-            // Second row stays clear of the side shortcuts (48 dp + 8 dp gap).
-            if (count > 3 && count * width + (count - 1) * gap > available)
-            {
-                columns = 3;
-                available -= Tokens.TouchMin + gap;
-            }
-            width = Mathf.Max(1, Mathf.Min(width, (available - (columns - 1) * gap) / columns));
+            int columns = Mathf.Clamp(Mathf.FloorToInt((available + gap) / (width + gap)), 1, count);
+            width = Mathf.Min(width, (available - (columns - 1) * gap) / columns);
+            float height = Tokens.TouchMin;
+            foreach (var chip in _vm.Resources)
+                height = Mathf.Max(height, Ui.TextHeight(_res[chip.ResourceId].amount, width - 40) + 8);
+            int rows = (count + columns - 1) / columns;
+            float totalHeight = rows * height + (rows - 1) * gap;
+            Ui.Place(_resRow, Ui.TopLeft, new Vector2(left, -Tokens.HudMargin), new Vector2(available, totalHeight));
             for (int i = 0; i < count; i++)
             {
                 var item = _res[_vm.Resources[i].ResourceId].go;
                 Ui.Place(item, Ui.TopLeft, new Vector2((i % columns) * (width + gap),
-                    -(i / columns) * (36 + gap)), new Vector2(width, 36));
+                    -(i / columns) * (height + gap)), new Vector2(width, height));
             }
+            return totalHeight;
         }
 
         void BuildSide(RectTransform root)
         {
-            var col = Ui.Node("Side", root);
-            Ui.Place(col, Ui.TopRight, new Vector2(-Tokens.HudMargin, -64), new Vector2(48, 5 * 48 + 4 * Tokens.TouchGap));
-            var v = Ui.Column(col, Tokens.TouchGap, TextAnchor.UpperRight);
-            v.childForceExpandWidth = false;
+            _side = Ui.Node("Side", root);
+            Ui.Place(_side, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin), new Vector2(48, 5 * 48 + 4 * Tokens.TouchGap));
+            _sideContent = Ui.ScrollV(_side, Tokens.TouchGap, out _);
+            // Notification badges extend 6 dp above/right of their button.
+            // Keep that decoration inside the scroll viewport's clipping area.
+            _sideContent.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 8, 8, 0);
             foreach (var id in new[] { "quest", "mail", "bag", "codex", "settings" })
-                AddHudButton(col, ButtonKind.Icon, "island.side." + id, SideGlyph(id), new Vector2(48, 48));
+                AddHudButton(_sideContent, ButtonKind.Icon, "island.side." + id, SideGlyph(id), new Vector2(48, 48));
         }
 
         static string SideGlyph(string id)
@@ -289,9 +294,9 @@ namespace Dravio.UI.Screens
 
         void BuildBuilders(RectTransform root)
         {
-            var col = Ui.Node("Builders", root);
+            var col = Ui.Node("Builders", _leftContent);
             _buildersCol = col;
-            Ui.Place(col, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin), new Vector2(208, 3 * 64 + 2 * Tokens.Space2));
+            Ui.Size(col, 208, 3 * 64 + 2 * Tokens.Space2);
             var v = Ui.Column(col, Tokens.Space2, TextAnchor.LowerLeft);
             v.childForceExpandHeight = false;
             for (int i = 0; i < 3; i++)
@@ -371,8 +376,6 @@ namespace Dravio.UI.Screens
                     }
             }
 
-            LayoutResources();
-
             foreach (var b in _vm.Side) ApplyButton(b);
             foreach (var b in _vm.Main) ApplyButton(b);
             for (int i = 0; i < _builders.Count && i < _vm.Builders.Count; i++) _builders[i].Bind(_vm.Builders[i]);
@@ -385,6 +388,7 @@ namespace Dravio.UI.Screens
             _avatar.gameObject.SetActive(!_vm.TutorialMode);
             ApplyDetailFocus();
             RefreshJourney(_reminder.gameObject.activeSelf);
+            LayoutHud();
         }
 
         // A bottom context sheet already owns the action area. Keep the avatar,
@@ -394,6 +398,7 @@ namespace Dravio.UI.Screens
         {
             _detailFocus = focused;
             ApplyDetailFocus();
+            LayoutHud();
         }
 
         void ApplyDetailFocus()
@@ -402,6 +407,151 @@ namespace Dravio.UI.Screens
             _mainRow.gameObject.SetActive(!_detailFocus);
             _mainAbove.gameObject.SetActive(!_detailFocus);
             _mainCorner.gameObject.SetActive(!_detailFocus);
+        }
+
+        void LateUpdate()
+        {
+            var size = ((RectTransform)transform).rect.size;
+            if (_vm != null && size != _layoutSize) LayoutHud();
+        }
+
+        void LayoutHud()
+        {
+            if (_vm == null || _leftDock == null) return;
+            var root = (RectTransform)transform;
+            _layoutSize = root.rect.size;
+            float rootWidth = root.rect.width > 0 ? root.rect.width : Tokens.CanvasDp.x;
+            float rootHeight = root.rect.height > 0 ? root.rect.height : Tokens.CanvasDp.y;
+
+            float levelWidth = Mathf.Max(44, Mathf.Ceil(_level.preferredWidth) + 8);
+            float levelHeight = Mathf.Max(20, Ui.TextHeight(_level, levelWidth - 4) + 4);
+            Ui.Place(_levelChip, Ui.BottomCenter, Vector2.zero, new Vector2(levelWidth, levelHeight));
+            _avatar.sizeDelta = new Vector2(Mathf.Max(64, levelWidth), 64 + levelHeight - 6);
+
+            float sideWidth = Tokens.TouchMin;
+            foreach (var vm in _vm.Side)
+                if (_buttons.TryGetValue(vm.UxId, out var entry) && entry.btn.gameObject.activeSelf)
+                    sideWidth = Mathf.Max(sideWidth, entry.btn.Label.preferredWidth + 24);
+            float resourcesHeight = LayoutResources(rootWidth, sideWidth + 8);
+
+            float dockWidth = 208;
+            foreach (var builder in _builders) dockWidth = Mathf.Max(dockWidth, builder.NaturalWidth);
+            if (_journey.gameObject.activeSelf || _journeyChip.gameObject.activeSelf || _reminder.gameObject.activeSelf)
+                dockWidth = Mathf.Max(dockWidth, JourneyW);
+            dockWidth = Mathf.Min(dockWidth, Mathf.Max(208, rootWidth * .42f));
+            // Preserve a real gutter to the three minimum-size main controls.
+            // Narrower safe areas wrap the left cards and let the column scroll.
+            dockWidth = Mathf.Min(dockWidth, Mathf.Max(1, rootWidth - 3 * Tokens.HudMargin - 3 * 64 - 2 * Tokens.Space4));
+
+            float mainWidth = Mathf.Max(3 * 64 + 2 * Tokens.Space4, rootWidth - dockWidth - 3 * Tokens.HudMargin);
+            float tileWidth = 64;
+            foreach (var vm in _vm.Main)
+                if (_buttons.TryGetValue(vm.UxId, out var entry) && entry.btn.Caption != null && entry.btn.gameObject.activeSelf)
+                    tileWidth = Mathf.Max(tileWidth, entry.btn.Caption.preferredWidth + 4);
+            tileWidth = Mathf.Min(tileWidth, Mathf.Min(144, (mainWidth - 2 * Tokens.Space4) / 3));
+            float tileHeight = 80;
+            foreach (var vm in _vm.Main)
+            {
+                if (!_buttons.TryGetValue(vm.UxId, out var entry) || entry.btn.Kind != ButtonKind.Round) continue;
+                var rt = (RectTransform)entry.btn.transform;
+                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, tileWidth);
+                tileHeight = Mathf.Max(tileHeight, entry.btn.preferredHeight);
+            }
+            float rowWidth = 0;
+            foreach (var id in new[] { "pve", "dragons", "todo", "build", "world" })
+            {
+                var button = _buttons["island.main." + id].btn;
+                var rt = (RectTransform)button.transform;
+                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, tileWidth);
+                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, tileHeight);
+                Ui.Size(button, tileWidth, tileHeight);
+                button.RefreshLayout();
+                if ((id == "pve" || id == "dragons" || id == "todo") && button.gameObject.activeSelf)
+                    rowWidth += tileWidth + Tokens.Space4;
+            }
+            rowWidth = Mathf.Max(0, rowWidth - Tokens.Space4);
+            Ui.Place(_mainRow, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin), new Vector2(rowWidth, tileHeight));
+            Ui.Place(_mainAbove, Ui.BottomRight, new Vector2(-Tokens.HudMargin - tileWidth - Tokens.Space4,
+                Tokens.HudMargin + tileHeight + Tokens.Space2), new Vector2(tileWidth, tileHeight));
+            Ui.Place(_mainCorner, Ui.BottomRight, new Vector2(-Tokens.HudMargin,
+                Tokens.HudMargin + tileHeight + Tokens.Space2), new Vector2(tileWidth, tileHeight));
+            Ui.Place((RectTransform)_buttons["island.main.build"].btn.transform, Ui.BottomRight, Vector2.zero, new Vector2(tileWidth, tileHeight));
+            Ui.Place((RectTransform)_buttons["island.main.world"].btn.transform, Ui.BottomRight, Vector2.zero, new Vector2(tileWidth, tileHeight));
+
+            float sideHeight = 0;
+            foreach (var vm in _vm.Side)
+            {
+                if (!_buttons.TryGetValue(vm.UxId, out var entry) || !entry.btn.gameObject.activeSelf) continue;
+                var rt = (RectTransform)entry.btn.transform;
+                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, sideWidth);
+                float height = Mathf.Max(Tokens.TouchMin, entry.btn.preferredHeight);
+                Ui.Size(entry.btn, sideWidth, height);
+                sideHeight += height + Tokens.TouchGap;
+            }
+            sideHeight = sideHeight > 0 ? sideHeight - Tokens.TouchGap + 8 : 0;
+            float sideBottom = !_detailFocus ? tileHeight + Tokens.Space2 : 0;
+            if (!_detailFocus && _buttons["island.main.world"].btn.gameObject.activeSelf)
+                sideBottom += tileHeight + Tokens.Space2;
+            float sideAvailable = Mathf.Max(Tokens.TouchMin, rootHeight - 2 * Tokens.HudMargin - sideBottom);
+            Ui.Place(_side, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin),
+                new Vector2(sideWidth + 8, Mathf.Min(sideHeight, sideAvailable)));
+            _side.gameObject.SetActive(sideHeight > 0);
+
+            float jobsHeight = 0;
+            foreach (var builder in _builders) jobsHeight += builder.LayoutForWidth(dockWidth) + Tokens.Space2;
+            jobsHeight = Mathf.Max(0, jobsHeight - Tokens.Space2);
+            Ui.Size(_buildersCol, dockWidth, jobsHeight);
+            float contentHeight = _buildersCol.gameObject.activeSelf ? jobsHeight : 0;
+            if (_journey.gameObject.activeSelf) contentHeight += LayoutJourney(dockWidth) + (contentHeight > 0 ? Tokens.Space2 : 0);
+            if (_journeyChip.gameObject.activeSelf)
+            {
+                float chipHeight = Mathf.Max(Tokens.TouchMin, Ui.TextHeight(_journeyChipText, dockWidth - 24) + 12);
+                Ui.Size(_journeyChip, dockWidth, chipHeight);
+                contentHeight += chipHeight + (contentHeight > 0 ? Tokens.Space2 : 0);
+            }
+            if (_reminder.gameObject.activeSelf) contentHeight += LayoutReminder(dockWidth) + (contentHeight > 0 ? Tokens.Space2 : 0);
+            float top = Tokens.HudMargin + Mathf.Max(_avatar.gameObject.activeSelf ? _avatar.sizeDelta.y : 0, resourcesHeight) + Tokens.Space2;
+            float availableHeight = Mathf.Max(Tokens.TouchMin, rootHeight - top - Tokens.HudMargin);
+            Ui.Place(_leftDock, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin),
+                new Vector2(dockWidth, Mathf.Min(contentHeight, availableHeight)));
+            _leftDock.gameObject.SetActive(contentHeight > 0);
+        }
+
+        float LayoutJourney(float width)
+        {
+            float titleWidth = width - 12 - JourneyCollapse - 8;
+            float headerHeight = Mathf.Max(JourneyCollapse, Ui.TextHeight(_journeyStep, titleWidth));
+            Ui.Place(_journeyStep.rectTransform, Ui.TopLeft, new Vector2(12, -8), new Vector2(titleWidth, headerHeight));
+            float rewardHeight = Ui.TextHeight(_journeyReward, width - 24, 16);
+            Ui.Place(_journeyReward.rectTransform, Ui.TopLeft, new Vector2(12, -8 - headerHeight - Tokens.Space2),
+                new Vector2(width - 24, rewardHeight));
+            float height = 8 + headerHeight + Tokens.Space2 + rewardHeight + 8;
+            if (_journeyGo.gameObject.activeSelf)
+            {
+                var rt = (RectTransform)_journeyGo.transform;
+                float buttonWidth = Mathf.Min(width - 24, Mathf.Max(JourneyGoW, _journeyGo.Label.preferredWidth + 24));
+                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, buttonWidth);
+                float buttonHeight = _journeyGo.preferredHeight;
+                Ui.Place(rt, Ui.BottomRight, new Vector2(-12, 8), new Vector2(buttonWidth, buttonHeight));
+                height += Tokens.Space2 + buttonHeight;
+            }
+            Ui.Size(_journey, width, height);
+            return height;
+        }
+
+        float LayoutReminder(float width)
+        {
+            float bodyHeight = Ui.TextHeight(_reminderBody, width - 24);
+            float buttonWidth = (width - 24 - Tokens.Space2) * .5f;
+            ((RectTransform)_reminderLater.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, buttonWidth);
+            ((RectTransform)_reminderLink.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, buttonWidth);
+            float buttonHeight = Mathf.Max(_reminderLater.preferredHeight, _reminderLink.preferredHeight);
+            float height = 12 + bodyHeight + Tokens.Space2 + buttonHeight + 12;
+            Ui.Place(_reminderBody.rectTransform, Ui.TopLeft, new Vector2(12, -12), new Vector2(width - 24, bodyHeight));
+            Ui.Place((RectTransform)_reminderLater.transform, Ui.BottomLeft, new Vector2(12, 12), new Vector2(buttonWidth, buttonHeight));
+            Ui.Place((RectTransform)_reminderLink.transform, Ui.BottomRight, new Vector2(-12, 12), new Vector2(buttonWidth, buttonHeight));
+            Ui.Size(_reminder, width, height);
+            return height;
         }
 
         void BindBalance(ResourceChipVM chip, Text label, bool wasVisible)
@@ -428,6 +578,7 @@ namespace Dravio.UI.Screens
 
         void Update()
         {
+            bool balanceChanged = false;
             foreach (var motion in _balances.Values)
             {
                 if (motion.Elapsed >= Tokens.MotionNumber) continue;
@@ -440,8 +591,9 @@ namespace Dravio.UI.Screens
                 if (next == motion.Current) continue;
                 motion.Current = next;
                 string text = Fmt.Number(next, NumberStyle.Hud, motion.Language);
-                if (motion.Label.text != text) motion.Label.text = text;
+                if (motion.Label.text != text) { motion.Label.text = text; balanceChanged = true; }
             }
+            if (balanceChanged) LayoutHud();
 
             for (int i = _flights.Count - 1; i >= 0; i--)
             {
@@ -487,13 +639,14 @@ namespace Dravio.UI.Screens
                 Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
             // Use actual text width for the confirmed amount, within the canvas.
             float width = Mathf.Clamp(label.preferredWidth + 46f, 112f, Mathf.Max(112f, root.rect.width - 16f));
-            node.sizeDelta = new Vector2(width, 32);
-            Ui.Stretch(label.rectTransform, 38, 8, 0, 0);
-            FitInBox(label);
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            float height = Mathf.Max(32, Ui.TextHeight(label, width - 46) + 8);
+            node.sizeDelta = new Vector2(width, height);
+            Ui.Stretch(label.rectTransform, 38, 8, 4, 4);
             var bounds = root.rect;
             float halfWidth = width * 0.5f;
             start.x = Mathf.Clamp(start.x, bounds.xMin + halfWidth, bounds.xMax - halfWidth);
-            start.y = Mathf.Clamp(start.y, bounds.yMin + 16f, bounds.yMax - 16f);
+            start.y = Mathf.Clamp(start.y, bounds.yMin + height * .5f, bounds.yMax - height * .5f);
             node.anchoredPosition = start;
             _flights.Add(new HarvestFlight { Node = node, Destination = chip.go, Group = group, Start = start });
         }
@@ -548,15 +701,17 @@ namespace Dravio.UI.Screens
         Image _bg;
         JobSlotVM _vm;
 
+        public float NaturalWidth => Mathf.Max(208, Mathf.Max(_title.preferredWidth, _detail.preferredWidth) + 24);
+
         public static BuilderSlotView Create(RectTransform parent, int index, IslandHud hud)
         {
             var bg = Ui.Panel(parent, "Builder_" + (index + 1), Tokens.RadiusM);
             Ui.Size(bg, 208, 64);
             var v = bg.gameObject.AddComponent<BuilderSlotView>();
             v._bg = bg;
-            v._title = Ui.Text(bg.rectTransform, "Title", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft);
+            v._title = Ui.Text(bg.rectTransform, "Title", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
             Ui.Place(v._title.rectTransform, Ui.TopLeft, new Vector2(12, -8), new Vector2(184, 22));
-            v._detail = Ui.Text(bg.rectTransform, "Detail", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft);
+            v._detail = Ui.Text(bg.rectTransform, "Detail", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
             Ui.Place(v._detail.rectTransform, Ui.TopLeft, new Vector2(12, -30), new Vector2(184, 16));
             v._bar = Ui.Bar(bg.rectTransform, "Progress", Tokens.BrandPrimary, 6);
             Ui.Place((RectTransform)v._bar.transform, Ui.BottomLeft, new Vector2(12, 8), new Vector2(184, 6));
@@ -577,6 +732,20 @@ namespace Dravio.UI.Screens
             if (running) _bar.Set(vm.Progress01, vm.State == SlotState.Done ? Tokens.SuccessText : Tokens.BrandPrimary);
             _title.color = vm.State == SlotState.Locked ? Tokens.TextDisabled : Tokens.TextPrimary;
             _detail.color = vm.State == SlotState.Done ? Tokens.SuccessText : Tokens.TextSecondary;
+        }
+
+        public float LayoutForWidth(float width)
+        {
+            float textWidth = Mathf.Max(1, width - 24);
+            float titleHeight = Ui.TextHeight(_title, textWidth, 22);
+            float detailHeight = string.IsNullOrEmpty(_detail.text) ? 0 : Ui.TextHeight(_detail, textWidth, 16);
+            float detailTop = 8 + titleHeight + (detailHeight > 0 ? 4 : 0);
+            float height = Mathf.Max(64, detailTop + detailHeight + 8 + (_bar.gameObject.activeSelf ? 14 : 0));
+            Ui.Place(_title.rectTransform, Ui.TopLeft, new Vector2(12, -8), new Vector2(textWidth, titleHeight));
+            Ui.Place(_detail.rectTransform, Ui.TopLeft, new Vector2(12, -detailTop), new Vector2(textWidth, detailHeight));
+            Ui.Place((RectTransform)_bar.transform, Ui.BottomLeft, new Vector2(12, 8), new Vector2(textWidth, 6));
+            Ui.Size(_bg, width, height);
+            return height;
         }
     }
 }

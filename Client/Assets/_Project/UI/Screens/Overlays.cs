@@ -36,6 +36,10 @@ namespace Dravio.UI.Screens
     {
         DialogSpec _spec;
         RectTransform _body;
+        RectTransform _safe, _panel, _head, _viewport, _content, _actions;
+        Text _title;
+        UiButton _close, _primary, _secondary;
+        Vector2 _layoutSize;
 
         public static DialogView Create(RectTransform layer, DialogSpec spec, UiRoot root, GameContext ctx)
         {
@@ -54,47 +58,47 @@ namespace Dravio.UI.Screens
             var safe = Ui.Node("Safe", host);
             Ui.Stretch(safe);
             safe.gameObject.AddComponent<SafeAreaFitter>();
+            view._safe = safe;
 
             var panel = Ui.Panel(safe, "Box", Tokens.RadiusL);
             var prt = panel.rectTransform;
+            view._panel = prt;
             if (spec.AnchorTopRight)
                 Ui.Place(prt, Ui.TopRight, new Vector2(-Tokens.HudMargin, -64), new Vector2(256, 10));
             else
                 Ui.Place(prt, Ui.Center, Vector2.zero, new Vector2(spec.Width, 10));
             UxId.Tag(panel.gameObject, spec.Id);
-            var col = Ui.Column(prt, Tokens.Space2);
-            col.padding = new RectOffset(16, 16, 16, 16);
-            var fit = panel.gameObject.AddComponent<ContentSizeFitter>();
-            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
             var head = Ui.Node("Head", prt);
-            Ui.Row(head, Tokens.Space2);
+            view._head = head;
             var title = Ui.Text(head, "Title", spec.Title, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-            Ui.Size(title, null, 48, 1);
+            view._title = title;
             if (spec.Closable)
             {
                 var close = Ui.Button(head, ButtonKind.Icon, "×", spec.Id + ".close");
+                view._close = close;
                 Ui.Size(close, 48, 48);
                 close.Clicked += () => root.CloseDialog(spec);
             }
 
+            view._viewport = Ui.Node("Details", prt);
+            view._content = Ui.ScrollV(view._viewport, Tokens.Space2, out _);
             if (!string.IsNullOrEmpty(spec.Body))
-                Ui.Text(prt, "Body", spec.Body, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
+                Ui.Text(view._content, "Body", spec.Body, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
 
             if (spec.BuildBody != null)
             {
-                view._body = Ui.Node("Custom", prt);
+                view._body = Ui.Node("Custom", view._content);
                 Ui.Column(view._body, Tokens.Space1);
             }
 
             if (spec.PrimaryLabel != null || spec.SecondaryLabel != null)
             {
                 var row = Ui.Node("Actions", prt);
-                Ui.Row(row, Tokens.TouchGap, TextAnchor.MiddleRight);
+                view._actions = row;
                 if (spec.SecondaryLabel != null)
                 {
                     var b = Ui.Button(row, ButtonKind.Secondary, spec.SecondaryLabel, spec.Id + ".secondary");
-                    Ui.FitWidth(b, 96);
+                    view._secondary = b;
                     b.Clicked += () =>
                     {
                         if (root.CloseDialog(spec)) spec.OnSecondary?.Invoke();
@@ -103,8 +107,8 @@ namespace Dravio.UI.Screens
                 if (spec.PrimaryLabel != null)
                 {
                     var b = Ui.Button(row, ButtonKind.Primary, spec.PrimaryLabel, spec.Id + ".primary");
+                    view._primary = b;
                     if (spec.PrimaryDanger) b.SetDanger(true);
-                    Ui.FitWidth(b, 120);
                     b.Clicked += () =>
                     {
                         if (root.CloseDialog(spec)) spec.OnPrimary?.Invoke();
@@ -117,18 +121,81 @@ namespace Dravio.UI.Screens
 
         public void Refresh(GameContext ctx)
         {
-            if (_body == null || _spec.BuildBody == null) return;
-            for (int i = _body.childCount - 1; i >= 0; i--)
+            if (_body != null && _spec.BuildBody != null)
             {
-                var child = _body.GetChild(i).gameObject;
-                child.SetActive(false);
-                Destroy(child);
+                for (int i = _body.childCount - 1; i >= 0; i--)
+                {
+                    var child = _body.GetChild(i).gameObject;
+                    child.SetActive(false);
+                    Destroy(child);
+                }
+                _spec.BuildBody(_body, ctx);
             }
-            _spec.BuildBody(_body, ctx);
+            Layout();
+        }
+
+        void LateUpdate()
+        {
+            if (_safe != null && _safe.rect.size != _layoutSize) Layout();
+        }
+
+        void Layout()
+        {
+            _layoutSize = _safe.rect.size;
+            float safeWidth = _safe.rect.width > 0 ? _safe.rect.width : Tokens.CanvasDp.x;
+            float safeHeight = _safe.rect.height > 0 ? _safe.rect.height : Tokens.CanvasDp.y;
+            float requestedWidth = _spec.AnchorTopRight ? Mathf.Max(256, Mathf.Min(480, 256 * DisplaySettings.TextScale)) : _spec.Width;
+            float width = Mathf.Max(1, Mathf.Min(requestedWidth, safeWidth - 2 * Tokens.HudMargin));
+            float innerWidth = Mathf.Max(1, width - 32);
+            float closeWidth = _close != null ? Mathf.Max(Tokens.TouchMin, _close.Label.preferredWidth + 24) : 0;
+            float titleWidth = Mathf.Max(1, innerWidth - (closeWidth > 0 ? closeWidth + Tokens.Space2 : 0));
+            float headerHeight = Ui.TextHeight(_title, titleWidth, Tokens.TouchMin);
+            Ui.Place(_title.rectTransform, Ui.TopLeft, Vector2.zero, new Vector2(titleWidth, headerHeight));
+            if (_close != null)
+            {
+                var rt = (RectTransform)_close.transform;
+                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, closeWidth);
+                headerHeight = Mathf.Max(headerHeight, _close.preferredHeight);
+                Ui.Place(rt, Ui.TopRight, Vector2.zero, new Vector2(closeWidth, _close.preferredHeight));
+            }
+            float primaryWidth = _primary != null ? Mathf.Min(innerWidth, Mathf.Max(120, _primary.Label.preferredWidth + 24)) : 0;
+            float secondaryWidth = _secondary != null ? Mathf.Min(innerWidth, Mathf.Max(96, _secondary.Label.preferredWidth + 24)) : 0;
+            bool stack = _primary != null && _secondary != null && primaryWidth + secondaryWidth + Tokens.TouchGap > innerWidth;
+            if (stack) primaryWidth = secondaryWidth = innerWidth;
+            if (_primary != null) ((RectTransform)_primary.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, primaryWidth);
+            if (_secondary != null) ((RectTransform)_secondary.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, secondaryWidth);
+            float primaryHeight = _primary != null ? _primary.preferredHeight : 0;
+            float secondaryHeight = _secondary != null ? _secondary.preferredHeight : 0;
+            float actionsHeight = stack ? primaryHeight + Tokens.TouchGap + secondaryHeight : Mathf.Max(primaryHeight, secondaryHeight);
+
+            // Establish the real constrained width before measuring wrapped/custom
+            // body content. Only the body scrolls; close and explicit actions stay visible.
+            _panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            _viewport.gameObject.SetActive(true);
+            Ui.Place(_viewport, Ui.TopLeft, new Vector2(16, -16 - headerHeight - Tokens.Space2), new Vector2(innerWidth, 1));
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_content);
+            float bodyHeight = LayoutUtility.GetPreferredHeight(_content);
+            float fixedHeight = 32 + headerHeight + (bodyHeight > 0 ? Tokens.Space2 : 0) + (actionsHeight > 0 ? Tokens.Space2 + actionsHeight : 0);
+            float availableHeight = Mathf.Max(1, safeHeight - (_spec.AnchorTopRight ? 64 : Tokens.HudMargin) - Tokens.HudMargin);
+            float viewportHeight = Mathf.Min(bodyHeight, Mathf.Max(0, availableHeight - fixedHeight));
+            float height = fixedHeight + viewportHeight;
+            if (_spec.AnchorTopRight)
+                Ui.Place(_panel, Ui.TopRight, new Vector2(-Tokens.HudMargin, -64), new Vector2(width, height));
+            else
+                Ui.Place(_panel, Ui.Center, Vector2.zero, new Vector2(width, height));
+            Ui.Place(_head, Ui.TopLeft, new Vector2(16, -16), new Vector2(innerWidth, headerHeight));
+            Ui.Place(_viewport, Ui.TopLeft, new Vector2(16, -16 - headerHeight - Tokens.Space2), new Vector2(innerWidth, viewportHeight));
+            _viewport.gameObject.SetActive(bodyHeight > 0);
+            if (_actions != null) Ui.Place(_actions, Ui.BottomLeft, new Vector2(16, 16), new Vector2(innerWidth, actionsHeight));
+            if (_primary != null)
+                Ui.Place((RectTransform)_primary.transform, Ui.BottomRight, Vector2.zero, new Vector2(primaryWidth, primaryHeight));
+            if (_secondary != null)
+                Ui.Place((RectTransform)_secondary.transform, Ui.BottomLeft, new Vector2(0, stack ? primaryHeight + Tokens.TouchGap : 0),
+                    new Vector2(secondaryWidth, secondaryHeight));
         }
     }
 
-    /// <summary>C-17 toast: neo trên giữa, rộng ≤ 640 dp, ≤ 2 dòng.</summary>
+    /// <summary>C-17 toast: neo trên giữa, rộng theo vùng an toàn tới 640 dp; chiều cao theo chữ ở cỡ đã chọn.</summary>
     public static class ToastView
     {
         public static GameObject Create(RectTransform layer, string text, ToastKind kind)
@@ -139,14 +206,15 @@ namespace Dravio.UI.Screens
             string glyph = kind == ToastKind.Error ? "!" : kind == ToastKind.Success ? "✓" : "i";
             Color accent = kind == ToastKind.Error ? Tokens.DangerText : kind == ToastKind.Success ? Tokens.SuccessText : Tokens.Info;
             var icon = Ui.Text(rt, "Icon", glyph, Tokens.TypeLabel, accent, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-            Ui.Place(icon.rectTransform, Ui.MiddleLeft, new Vector2(12, 0), new Vector2(24, 24));
+            float iconWidth = Mathf.Max(24, icon.preferredWidth);
+            Ui.Place(icon.rectTransform, Ui.MiddleLeft, new Vector2(12, 0), new Vector2(iconWidth, Ui.TextHeight(icon, iconWidth, 24)));
             var t = Ui.Text(rt, "Text", text, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
-            // Rộng theo chữ trong khoảng 240–640 dp; tối đa 2 dòng (C-17).
-            float width = Mathf.Clamp(t.preferredWidth + 64, 240, 640);
-            int lines = Mathf.Clamp(Mathf.CeilToInt(t.preferredWidth / (width - 60)), 1, 2);
-            float height = Mathf.Max(48, lines * t.fontSize * 1.35f + 16);
+            float available = layer.rect.width > 0 ? layer.rect.width : Tokens.CanvasDp.x;
+            float left = 12 + iconWidth + 8;
+            float width = Mathf.Min(Mathf.Clamp(t.preferredWidth + left + 16, 240, 640), Mathf.Max(1, available - 2 * Tokens.HudMargin));
+            float height = Mathf.Max(48, Ui.TextHeight(t, width - left - 16) + 16);
             Ui.Place(rt, Ui.TopCenter, new Vector2(0, -Tokens.HudMargin), new Vector2(width, height));
-            Ui.Stretch(t.rectTransform, 44, 16, 8, 8);
+            Ui.Stretch(t.rectTransform, left, 16, 8, 8);
             return bg.gameObject;
         }
     }
@@ -169,8 +237,8 @@ namespace Dravio.UI.Screens
             UxId.Tag(bg.gameObject, "island.banner");
             var b = bg.gameObject.AddComponent<NetworkBanner>();
             b._bg = bg;
-            b._text = Ui.Text(bg.rectTransform, "Text", "", Tokens.TypeBody, Tokens.TextOnBrand, TextAnchor.MiddleCenter);
-            Ui.Stretch(b._text.rectTransform, 12, 12, 0, 0);
+            b._text = Ui.Text(bg.rectTransform, "Text", "", Tokens.TypeBody, Tokens.TextOnBrand, TextAnchor.MiddleCenter, true);
+            Ui.Stretch(b._text.rectTransform, 12, 12, 8, 8);
             bg.gameObject.SetActive(false);
             return b;
         }
@@ -206,6 +274,20 @@ namespace Dravio.UI.Screens
                 _hide = StartCoroutine(HideAfter(2f));
             }
             else gameObject.SetActive(false);
+            Layout();
+        }
+
+        void Layout()
+        {
+            var parent = (RectTransform)transform.parent;
+            float available = parent.rect.width > 0 ? parent.rect.width : Tokens.CanvasDp.x;
+            float width = Mathf.Min(360, Mathf.Max(1, available - 2 * Tokens.HudMargin));
+            Ui.Place(_bg.rectTransform, Ui.TopCenter, new Vector2(0, -64), new Vector2(width, Mathf.Max(40, Ui.TextHeight(_text, width - 24) + 16)));
+        }
+
+        void OnRectTransformDimensionsChange()
+        {
+            if (_text != null) Layout();
         }
 
         IEnumerator HideAfter(float s)
@@ -267,15 +349,17 @@ namespace Dravio.UI.Screens
                 foreach (var row in Domain.Presenters.IslandPresenter.Ledger(c.State, Loc.Current, c.Rules))
                 {
                     var r = Ui.Node("Row_" + row.ResourceId, body);
-                    Ui.Row(r, Tokens.Space2);
+                    Ui.Column(r, Tokens.Space1);
                     Ui.Size(r, null, 32);
                     UxId.Tag(r.gameObject, row.UxId);
-                    var icon = ResourceIcon.Create(r, row.ResourceId, 24);
+                    var heading = Ui.Node("Heading", r);
+                    Ui.Row(heading, Tokens.Space2);
+                    var icon = ResourceIcon.Create(heading, row.ResourceId, 24);
                     Ui.Size(icon, 24, 24);
-                    var name = Ui.Text(r, "Name", row.NameText, Tokens.TypeBody, Tokens.TextSecondary);
+                    var name = Ui.Text(heading, "Name", row.NameText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                     Ui.Size(name, null, null, 1);
-                    var amount = Ui.Text(r, "Amount", row.AmountText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
-                    Ui.Size(amount, null, null, 0);
+                    var amount = Ui.Text(r, "Amount", row.AmountText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
+                    Ui.Size(amount, null, null, 1);
                 }
                 var hint = Ui.Text(body, "ProtectHint", Loc.Get("ui.ledger.protect_hint"), Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
                 UxId.Tag(hint.gameObject, "ledger.protect_hint");

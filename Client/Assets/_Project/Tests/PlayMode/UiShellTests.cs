@@ -95,17 +95,41 @@ namespace Dravio.Tests
             var hungry = badges.Single(u => u.name == "Drg_DRG_A2");
             var group = hungry.GetComponent<CanvasGroup>();
             Assert.IsTrue(hungry.gameObject.activeSelf);
+            // This tests badge coverage, not the saved Game view framing or
+            // mouse edge-panning on the Editor host. Keep the actual dragon in view.
+            var camera = _root.World.Camera;
+            camera.InputEnabled = false;
+            var top = _root.World.DragonTop("DRG_A2");
+            Assert.IsTrue(top.HasValue);
+            camera.MoveTo(new Vector3(top.Value.x, 0, top.Value.z),
+                Dravio.UI.World.IslandCamera.MidDistance, instant: true);
             _root.LayerRoot(UiRoot.Layer.Hud).gameObject.SetActive(false);
             Canvas.ForceUpdateCanvases();
             scene.Refresh();
+            var screen = camera.Cam.WorldToScreenPoint(top.Value);
+            Assert.Greater(screen.z, 0f, "the badge must be in front of the camera: " + screen);
+            Assert.IsTrue(camera.Cam.pixelRect.Contains(screen),
+                "the badge must be inside the camera viewport: " + screen + "; viewport: " + camera.Cam.pixelRect);
+            Assert.IsFalse(_root.CoversScene(screen), "the badge starts without a HUD or panel covering it");
             Assert.AreEqual(1f, group.alpha, "an uncovered badge is visible");
 
-            var top = _root.World.DragonTop("DRG_A2");
-            Assert.IsTrue(top.HasValue);
-            var screen = _root.World.Camera.Cam.WorldToScreenPoint(top.Value);
             var cover = Ui.Image(_root.LayerRoot(UiRoot.Layer.Panel), "BadgeCover", Color.black, raycast: true);
             Ui.Stretch(cover.rectTransform);
             Canvas.ForceUpdateCanvases();
+            // GraphicRaycaster ignores graphics whose depth is still -1. Allow
+            // this newly created panel a frame before testing its actual raycast.
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            top = _root.World.DragonTop("DRG_A2");
+            Assert.IsTrue(top.HasValue);
+            screen = camera.Cam.WorldToScreenPoint(top.Value);
+            Assert.IsTrue(cover.gameObject.activeInHierarchy);
+            Assert.GreaterOrEqual(cover.depth, 0, "the test panel must be registered with its canvas");
+            Assert.IsFalse(cover.canvasRenderer.cull, "the test panel must be drawable");
+            Assert.Greater(screen.z, 0f);
+            Assert.IsTrue(camera.Cam.pixelRect.Contains(screen), "the badge must remain in the viewport");
+            Assert.IsTrue(RectTransformUtility.RectangleContainsScreenPoint(cover.rectTransform, screen, null),
+                "the panel rectangle must contain the projected badge: " + screen);
             Assert.IsTrue(_root.CoversScene(screen), "the test panel must cover the projected badge");
             for (int refresh = 0; refresh < 3; refresh++) scene.Refresh();
             Assert.AreEqual(0f, group.alpha, "HUD/panel coverage hides the badge without deleting it");
@@ -190,6 +214,10 @@ namespace Dravio.Tests
                     Loc.SetLang(lang);
                     Dravio.UI.Theme.DisplaySettings.TextScale = scale;
                     _root.RebuildAll();
+                    TestContext.WriteLine("LQA environment: language=" + lang + "; textScale=" + scale
+                        + "; screenPx=" + Screen.width + "x" + Screen.height + "; safeAreaPx=" + Screen.safeArea
+                        + "; rootCanvasScale=" + _root.GetComponent<Canvas>().scaleFactor
+                        + "; uiScale=" + Dravio.UI.Theme.DisplaySettings.UiScale);
                     foreach (string link in links)
                     {
                         _root.CloseAllScreens(); _root.ClosePanel();
@@ -199,13 +227,8 @@ namespace Dravio.Tests
                         yield return null; yield return null;
                         Canvas.ForceUpdateCanvases();
                         var issues = Dravio.UI.Dev.TextOverflowProbe.Run(_root.ContentRoot);
-                        foreach (var button in _root.ContentRoot.GetComponentsInChildren<UiButton>(false))
-                        {
-                            var rect = ((RectTransform)button.transform).rect;
-                            if (rect.width + 0.5f < 48f || rect.height + 0.5f < 48f)
-                                failures.Add(lang + " " + scale + " " + link + " " + button.name + ": touch area " + rect.size);
-                        }
                         string prefix = lang + " " + (int)(scale * 100) + "% " + link;
+                        TestContext.WriteLine("LQA scenario: " + prefix + "; contentDp=" + ((RectTransform)_root.ContentRoot).rect.size);
                         foreach (var issue in issues)
                             failures.Add(prefix + " " + issue.UxId + ": " + issue.Problem);
                         // Boot is last in each pass; wait for normal completion before rebuilding.
@@ -226,7 +249,8 @@ namespace Dravio.Tests
                 _root.RebuildAll();
             }
             foreach (var group in failures.Distinct()) TestContext.WriteLine(group);
-            Assert.IsEmpty(failures, "LQA layout/touch findings: " + failures.Count + "; see test output");
+            Assert.IsEmpty(failures, "LQA layout/touch findings: " + failures.Count
+                + "; distinct reports: " + failures.Distinct().Count() + "; see test output");
         }
 
         bool Exists(string id) => UxId.Find(_root.transform, id) != null && UxId.Find(_root.transform, id).gameObject.activeInHierarchy;

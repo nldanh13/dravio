@@ -36,6 +36,8 @@ namespace Dravio.UI.Screens
             public RectTransform Pill;
             public string TypeId;
             public Text Level;
+            public RectTransform LevelChip;
+            public float LabelHeight, FullWidth, CompactWidth;
             public ProgressBar JobBar;
             public RectTransform Bubble;
             public Image BubbleBg;
@@ -115,7 +117,8 @@ namespace Dravio.UI.Screens
                 if (d.BadgeText == null) continue;
                 b.text.text = d.BadgeText;
                 b.bg.color = d.Badge == DragonBadge.Done || d.Badge == DragonBadge.Evolving ? Tokens.SuccessBg : Tokens.DangerBg;
-                b.bg.rectTransform.sizeDelta = new Vector2(Mathf.Max(40, b.text.preferredWidth + 16), 24);
+                float badgeWidth = Mathf.Max(40, b.text.preferredWidth + 16);
+                b.bg.rectTransform.sizeDelta = new Vector2(badgeWidth, Ui.TextHeight(b.text, badgeWidth - 16, 16) + 8);
             }
             var gone = new List<string>();
             foreach (var k in _dragonBadges.Keys) if (!seen.Contains(k)) gone.Add(k);
@@ -155,13 +158,13 @@ namespace Dravio.UI.Screens
                 if (!visible) continue;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, sp, null, out var local);
                 it.Root.anchoredPosition = local;
-                float fullWidth = 37 + it.Name.preferredWidth;
-                bool name = !overview && CanPlaceLabel(local, fullWidth);
-                float width = name ? fullWidth : 33;
-                bool show = name || CanPlaceLabel(local, width);
+                bool name = !overview && CanPlaceLabel(local, it.FullWidth, it.LabelHeight);
+                float width = name ? it.FullWidth : it.CompactWidth;
+                bool show = name || CanPlaceLabel(local, width, it.LabelHeight);
+                it.Pill.sizeDelta = new Vector2(width, it.LabelHeight);
                 if (it.Name.gameObject.activeSelf != name) it.Name.gameObject.SetActive(name);
                 if (it.Pill.gameObject.activeSelf != show) it.Pill.gameObject.SetActive(show);
-                if (show) _labelBounds.Add(LabelBounds(local, width));
+                if (show) _labelBounds.Add(LabelBounds(local, width, it.LabelHeight));
             }
             foreach (var kv in _dragonBadges)
             {
@@ -177,12 +180,12 @@ namespace Dravio.UI.Screens
             }
         }
 
-        static Rect LabelBounds(Vector2 at, float width) =>
-            new Rect(at.x - width * 0.5f - 2, at.y - 2, width + 4, 26);
+        static Rect LabelBounds(Vector2 at, float width, float height) =>
+            new Rect(at.x - width * 0.5f - 2, at.y - 2, width + 4, height + 4);
 
-        bool CanPlaceLabel(Vector2 at, float width)
+        bool CanPlaceLabel(Vector2 at, float width, float height)
         {
-            var bounds = LabelBounds(at, width);
+            var bounds = LabelBounds(at, width, height);
             if (!_rect.rect.Contains(bounds.min) || !_rect.rect.Contains(bounds.max)) return false;
             foreach (var occupied in _labelBounds)
                 if (occupied.Overlaps(bounds)) return false;
@@ -211,7 +214,7 @@ namespace Dravio.UI.Screens
             var bg = Ui.Image(root, "Bg", Tokens.DangerBg, 12);
             Ui.Place(bg.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(40, 24));
             var t = Ui.Text(bg.rectTransform, "Text", "", Tokens.TypeCaption, Color.white, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-            Ui.Stretch(t.rectTransform);
+            Ui.Stretch(t.rectTransform, 8, 8, 4, 4);
             return (root, bg, t, group);
         }
 
@@ -228,19 +231,14 @@ namespace Dravio.UI.Screens
             var pill = Ui.Image(it.Root, "Pill", Tokens.BgPanel, 11);
             it.Pill = pill.rectTransform;
             Ui.Place(pill.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(10, 22));
-            var row = Ui.Row(pill.rectTransform, 4, TextAnchor.MiddleCenter);
-            row.padding = new RectOffset(3, 8, 3, 3);
-            var fit = pill.gameObject.AddComponent<ContentSizeFitter>();
-            fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             var chip = Ui.Image(pill.rectTransform, "LevelChip", ColorOf(vm.TypeId), 8);
-            Ui.Size(chip, 22, 16);
+            it.LevelChip = chip.rectTransform;
             it.Level = Ui.Text(chip.rectTransform, "Level", vm.LevelText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-            Ui.Stretch(it.Level.rectTransform);
+            Ui.Stretch(it.Level.rectTransform, 4, 4, 0, 0);
             it.Name = Ui.Text(pill.rectTransform, "Name", vm.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft);
-            Ui.Size(it.Name, it.Name.preferredWidth, 16);
 
             it.JobBar = Ui.Bar(it.Root, "Job", Tokens.BrandPrimary, 5);
-            Ui.Place((RectTransform)it.JobBar.transform, Ui.TopCenter, new Vector2(0, -3), new Vector2(56, 5));
+            Ui.Place((RectTransform)it.JobBar.transform, Ui.BottomCenter, new Vector2(0, -8), new Vector2(56, 5));
 
             // Bong bóng C-20: 40 dp, vùng chạm 48, nằm trên nhãn.
             it.Bubble = Ui.Node("Bubble", it.Root);
@@ -260,7 +258,9 @@ namespace Dravio.UI.Screens
             var markBg = Ui.Image(it.Bubble, "FullBg", Tokens.BrandPrimary, 9);
             Ui.Place(markBg.rectTransform, Ui.TopRight, new Vector2(-2, -2), new Vector2(18, 18));
             var mark = Ui.Text(markBg.rectTransform, "Full", "!", Tokens.TypeCaption, Tokens.TextOnBrand, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-            Ui.Stretch(mark.rectTransform);
+            float markWidth = Mathf.Max(18, mark.preferredWidth + 6);
+            markBg.rectTransform.sizeDelta = new Vector2(markWidth, Ui.TextHeight(mark, markWidth - 6, 14) + 4);
+            Ui.Stretch(mark.rectTransform, 3, 3, 2, 2);
             it.FullMark = markBg.gameObject;
             UxId.Tag(it.Bubble.gameObject, "island.scene.bubble");
             var id = vm.BuildingId;
@@ -278,7 +278,15 @@ namespace Dravio.UI.Screens
         {
             it.Level.text = vm.LevelText;
             it.Name.text = vm.NameText;
-            Ui.Size(it.Name, it.Name.preferredWidth, 16);
+            float levelWidth = Mathf.Max(22, Mathf.Ceil(it.Level.preferredWidth) + 8);
+            float nameWidth = Mathf.Ceil(it.Name.preferredWidth);
+            float textHeight = Mathf.Max(Ui.TextHeight(it.Level, levelWidth - 8, 16), Ui.TextHeight(it.Name, nameWidth, 16));
+            it.LabelHeight = textHeight + 6;
+            it.CompactWidth = 3 + levelWidth + 8;
+            it.FullWidth = it.CompactWidth + 4 + nameWidth;
+            Ui.Place(it.LevelChip, Ui.MiddleLeft, new Vector2(3, 0), new Vector2(levelWidth, textHeight));
+            Ui.Place(it.Name.rectTransform, Ui.MiddleLeft, new Vector2(3 + levelWidth + 4, 0), new Vector2(nameWidth, textHeight));
+            Ui.Place(it.Bubble, Ui.BottomCenter, new Vector2(0, it.LabelHeight + 2), new Vector2(48, 48));
             it.JobBar.gameObject.SetActive(vm.Busy);
             if (vm.Busy) it.JobBar.Set(vm.Job01);
             it.Bubble.gameObject.SetActive(vm.Bubble);

@@ -31,6 +31,8 @@ namespace Dravio.UI.Screens
         Text _tipText, _status, _version;
         UiButton _retry;
         CanvasGroup _group;
+        RectTransform _safe, _viewport, _content, _logo, _footer;
+        Vector2 _layoutSize;
 
         public static BootScreen Create(RectTransform layer, GameContext ctx, Action onDone)
         {
@@ -49,9 +51,17 @@ namespace Dravio.UI.Screens
             o._onDone = onDone;
             o._group = host.gameObject.AddComponent<CanvasGroup>();
             o._tip = UnityEngine.Random.Range(0, BootPresenter.TipCount);
+            o._safe = safe;
+            o._viewport = Ui.Node("BootDetails", safe);
+            o._content = Ui.ScrollV(o._viewport, Tokens.Space4, out _);
+            var column = o._content.GetComponent<VerticalLayoutGroup>();
+            column.childAlignment = TextAnchor.UpperCenter;
+            column.childForceExpandWidth = false;
+            o._footer = Ui.Node("Footer", safe);
 
-            var logo = Ui.Image(safe, "Logo", Color.clear);
-            Ui.Place(logo.rectTransform, Ui.Center, new Vector2(0, 56), new Vector2(320, 160));
+            var logo = Ui.Image(o._content, "Logo", Color.clear);
+            o._logo = logo.rectTransform;
+            Ui.Size(logo, 320, 160);
             UxId.Tag(logo.gameObject, "boot.logo");
             if (!Skin.Apply(logo, "logo.dravio"))
             {
@@ -60,27 +70,21 @@ namespace Dravio.UI.Screens
                 Ui.Stretch(word.rectTransform);
             }
 
-            o._bar = Ui.Bar(safe, "Progress", Tokens.BrandPrimary, 12);
-            var barRt = (RectTransform)o._bar.transform;
-            barRt.anchorMin = new Vector2(0.25f, 0);
-            barRt.anchorMax = new Vector2(0.75f, 0);
-            barRt.pivot = new Vector2(0.5f, 0);
-            barRt.anchoredPosition = new Vector2(0, 112);
-            barRt.sizeDelta = new Vector2(0, 12);
+            o._bar = Ui.Bar(o._content, "Progress", Tokens.BrandPrimary, 12);
+            Ui.Size(o._bar, 320, 12);
             UxId.Tag(o._bar.gameObject, "boot.progress");
 
-            o._tipText = Ui.Text(safe, "Tip", "", Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
-            Ui.Place(o._tipText.rectTransform, Ui.BottomCenter, new Vector2(0, 76), new Vector2(560, 24));
+            o._tipText = Ui.Text(o._content, "Tip", "", Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
             UxId.Tag(o._tipText.gameObject, "boot.tip");
 
-            o._status = Ui.Text(safe, "Status", "", Tokens.TypeCaption, Tokens.Warning, TextAnchor.MiddleCenter, true);
-            Ui.Place(o._status.rectTransform, Ui.BottomCenter, new Vector2(0, 132), new Vector2(560, 18));
+            o._status = Ui.Text(o._content, "Status", "", Tokens.TypeCaption, Tokens.Warning, TextAnchor.MiddleCenter, true);
+            o._status.transform.SetSiblingIndex(1);
 
-            o._retry = Ui.Button(safe, ButtonKind.Secondary, Loc.Get("ui.btn.retry"), "boot.retry", new Vector2(160, 48));
+            o._retry = Ui.Button(o._footer, ButtonKind.Secondary, Loc.Get("ui.btn.retry"), "boot.retry", new Vector2(160, 48));
             Ui.Place((RectTransform)o._retry.transform, Ui.BottomCenter, new Vector2(0, 20), new Vector2(160, 48));
             o._retry.Clicked += o.Retry;
 
-            o._version = Ui.Text(safe, "Version", "", Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.LowerRight);
+            o._version = Ui.Text(o._footer, "Version", "", Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleRight, true);
             Ui.Place(o._version.rectTransform, Ui.BottomRight, new Vector2(-12, 8), new Vector2(240, 48));
             o._version.raycastTarget = true;
             UxId.Tag(o._version.gameObject, "boot.version");
@@ -135,12 +139,42 @@ namespace Dravio.UI.Screens
         {
             var vm = BootPresenter.View(_step, _failed, Time.unscaledTime - _stepStart, _tip, Application.version,
                 _ctx.State.Account.Uid, Loc.Current);
+            bool changed = _tipText.text != vm.TipText || _status.text != (vm.StatusText ?? "") ||
+                _version.text != vm.VersionText || _retry.gameObject.activeSelf != vm.ShowRetry || _safe.rect.size != _layoutSize;
             _bar.Set(_step == BootStep.Done ? 1f : vm.Progress01);
             _tipText.text = vm.TipText;
             _status.text = vm.StatusText ?? "";
+            _status.gameObject.SetActive(!string.IsNullOrEmpty(_status.text));
             _retry.SetLabel(Loc.Get("ui.btn.retry"));
             _retry.gameObject.SetActive(vm.ShowRetry);
             _version.text = vm.VersionText;
+            if (changed) Layout();
+        }
+
+        void Layout()
+        {
+            _layoutSize = _safe.rect.size;
+            float safeWidth = _safe.rect.width > 0 ? _safe.rect.width : Tokens.CanvasDp.x;
+            float safeHeight = _safe.rect.height > 0 ? _safe.rect.height : Tokens.CanvasDp.y;
+            float width = Mathf.Max(1, Mathf.Min(560, safeWidth - 2 * Tokens.HudMargin));
+            bool retry = _retry.gameObject.activeSelf;
+            float retryWidth = Mathf.Min(width, Mathf.Max(160, _retry.Label.preferredWidth + 24));
+            ((RectTransform)_retry.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, retryWidth);
+            float retryHeight = retry ? _retry.preferredHeight : 0;
+            bool stacked = retry && width - retryWidth - Tokens.Space4 < 160;
+            float versionWidth = !retry || stacked ? width : width - retryWidth - Tokens.Space4;
+            float versionHeight = Mathf.Max(Tokens.TouchMin, Ui.TextHeight(_version, versionWidth));
+            float footerHeight = stacked ? versionHeight + Tokens.Space2 + retryHeight : Mathf.Max(versionHeight, retryHeight);
+            Ui.Place(_footer, Ui.BottomCenter, new Vector2(0, Tokens.HudMargin), new Vector2(width, footerHeight));
+            Ui.Place(_version.rectTransform, Ui.BottomRight, new Vector2(0, stacked ? retryHeight + Tokens.Space2 : 0),
+                new Vector2(versionWidth, versionHeight));
+            Ui.Place((RectTransform)_retry.transform, Ui.BottomLeft, Vector2.zero, new Vector2(retryWidth, retryHeight));
+            float detailsHeight = Mathf.Max(1, safeHeight - 2 * Tokens.HudMargin - footerHeight - Tokens.Space4);
+            Ui.Place(_viewport, Ui.TopCenter, new Vector2(0, -Tokens.HudMargin), new Vector2(width, detailsHeight));
+            Ui.Size(_logo, Mathf.Min(320, width), 160);
+            Ui.Size(_bar, Mathf.Min(width, safeWidth * .5f), 12);
+            Ui.Size(_tipText, width, Ui.TextHeight(_tipText, width));
+            Ui.Size(_status, width, Ui.TextHeight(_status, width));
         }
 
         /// <summary>Giữ 2 giây trên dòng phiên bản: sao chép mã người chơi đầy đủ (hỗ trợ khi không vào được game).</summary>

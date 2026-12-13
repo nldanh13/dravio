@@ -29,7 +29,7 @@ namespace Dravio.UI.Screens
             _chrome = ScreenChrome.Build((RectTransform)transform, "progress", Ctx.Root);
 
             var left = Ui.Panel(_chrome.Body, "NextHq", Tokens.RadiusL);
-            Ui.Stretch(left.rectTransform, 0, SideW + Tokens.Space3, 0, Tokens.TouchPrimary + Tokens.Space2);
+            Ui.Stretch(left.rectTransform, 0, SideW + Tokens.Space3, 0, 0);
             UxId.Tag(left.gameObject, "progress.next_hq");
             var area = Ui.Node("Body", left.rectTransform);
             Ui.Stretch(area, 12, 12, 12, 12);
@@ -40,7 +40,7 @@ namespace Dravio.UI.Screens
             srt.anchorMin = new Vector2(1, 0);
             srt.anchorMax = new Vector2(1, 1);
             srt.pivot = new Vector2(1, 0.5f);
-            srt.offsetMin = new Vector2(-SideW, Tokens.TouchPrimary + Tokens.Space2);
+            srt.offsetMin = new Vector2(-SideW, 0);
             srt.offsetMax = Vector2.zero;
             UxId.Tag(side.gameObject, "progress.unlocks");
             var sideArea = Ui.Node("Body", srt);
@@ -85,7 +85,7 @@ namespace Dravio.UI.Screens
         void BuildCard()
         {
             Pve.Clear(_card);
-            Ui.Text(_card, "Current", _vm.CurrentText, Tokens.TypeLabel, Tokens.TextSecondary);
+            Ui.Text(_card, "Current", _vm.CurrentText, Tokens.TypeLabel, Tokens.TextSecondary, wrap: true);
             if (_vm.MaxText != null)
             {
                 var max = Ui.Text(_card, "Max", _vm.MaxText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
@@ -109,11 +109,11 @@ namespace Dravio.UI.Screens
                 Ui.Size(icon, 20, 20);
                 // Cần / có; thiếu thì đỏ + ✕, không chỉ dựa vào màu (C-16).
                 var t = Ui.Text(line, "Amount", c.NameText + "  " + c.NeedText + " / " + c.HaveText + (c.IsShort ? "  ✕" : "  √"),
-                    Tokens.TypeBody, c.IsShort ? Tokens.DangerText : Tokens.TextPrimary);
+                    Tokens.TypeBody, c.IsShort ? Tokens.DangerText : Tokens.TextPrimary, wrap: true);
                 Ui.Size(t, null, 24, 1);
                 UxId.Tag(line.gameObject, c.IsShort ? "progress.cost.short" : "progress.cost");
             }
-            Ui.Text(_card, "Time", _vm.TimeText, Tokens.TypeBody, Tokens.TextSecondary);
+            Ui.Text(_card, "Time", _vm.TimeText, Tokens.TypeBody, Tokens.TextSecondary, wrap: true);
             foreach (var (met, text) in _vm.Conditions)
             {
                 var t = Ui.Text(_card, "Condition", (met ? "√ " : "✕ ") + text, Tokens.TypeBody, met ? Tokens.SuccessText : Tokens.DangerText, TextAnchor.UpperLeft, true);
@@ -132,10 +132,11 @@ namespace Dravio.UI.Screens
                 var row = Ui.Image(_unlocks, "Unlock_" + kind, Tokens.BgRaised, Tokens.RadiusM);
                 Ui.Size(row, null, 44);
                 UxId.Tag(row.gameObject, "progress.unlock");
+                Ui.Row(row.rectTransform, Tokens.Space2).padding = new RectOffset(10, 8, 4, 4);
                 var dot = Ui.Image(row.rectTransform, "Kind", KindColor(kind), 6);
-                Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(12, 12));
+                Ui.Size(dot, 12, 12);
                 var t = Ui.Text(row.rectTransform, "Text", text, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
-                Ui.Stretch(t.rectTransform, 30, 8, 2, 2);
+                Ui.Size(t, null, 36, 1);
             }
         }
 

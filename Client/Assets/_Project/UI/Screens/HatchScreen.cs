@@ -17,13 +17,12 @@ namespace Dravio.UI.Screens
 {
     /// <summary>
     /// Ấp trứng, mẫu K5 (S36, H04 §7, UX09 §2, wireframe W09). Thanh trên: ‹ · "Ấp trứng" · Sở hữu · Hoạt động · Kho trứng · ×.
-    /// Trái trên: ô ấp 144 × 96 (P1 có 1 ô). Trái dưới: kho trứng (ô 64) + nút sắp xếp. Phải: thẻ trứng đang chọn 280 dp
-    /// và nút chính Ấp (64). Nhận rồng mở hộp rồng nở (S39, L4). Deeplink: <c>hatch</c>.
+    /// Trái: ô ấp (P1 có 1 ô), kho trứng và nút sắp xếp. Phải: thẻ trứng đang chọn và nút chính Ấp.
+    /// Hai vùng cuộn độc lập, thẻ tăng chiều cao theo chữ. Nhận rồng mở hộp rồng nở (S39, L4). Deeplink: <c>hatch</c>.
     /// </summary>
     public sealed class HatchScreen : ViewBase
     {
-        const float CardW = 280, SlotW = 144, SlotH = 96, EggW = 64, EggH = 80;
-        const int EggsPerRow = 6;
+        const float SlotH = 96, EggH = 80;
 
         ScreenChrome _chrome;
         Text _caps, _storage;
@@ -41,51 +40,47 @@ namespace Dravio.UI.Screens
         {
             _chrome = ScreenChrome.Build((RectTransform)transform, "hatch", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.hatch.title");
-            _caps = Ui.Text(_chrome.TopRight, "Caps", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
+            _caps = Ui.Text(_chrome.TopRight, "Caps", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
             UxId.Tag(_caps.gameObject, "hatch.caps");
             Ui.Size(_caps, 360, 48);
 
             var left = Ui.Node("Left", _chrome.Body);
-            Ui.Stretch(left, 0, CardW + Tokens.Space3, 0, 0);
-
-            var slotsLabel = Ui.Text(left, "SlotsLabel", Loc.Get("ui.hatch.slots"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-            Ui.Place(slotsLabel.rectTransform, Ui.TopLeft, Vector2.zero, new Vector2(200, 20));
-            _slots = Ui.Node("Slots", left);
-            Ui.Place(_slots, Ui.TopLeft, new Vector2(0, -24), new Vector2(3 * SlotW + 2 * Tokens.Space2, SlotH));
-            Ui.Row(_slots, Tokens.Space2);
-
-            float storageTop = 24 + SlotH + Tokens.Space3;
-            _storage = Ui.Text(left, "Storage", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            left.anchorMin = Vector2.zero;
+            left.anchorMax = new Vector2(0.58f, 1);
+            left.offsetMin = Vector2.zero;
+            left.offsetMax = new Vector2(-Tokens.Space2, 0);
+            var leftContent = Ui.ScrollV(left, Tokens.Space2, out _);
+            Ui.Text(leftContent, "SlotsLabel", Loc.Get("ui.hatch.slots"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            _slots = Ui.Node("Slots", leftContent);
+            Ui.Column(_slots, Tokens.Space2);
+            _storage = Ui.Text(leftContent, "Storage", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             UxId.Tag(_storage.gameObject, "hatch.storage");
-            Ui.Place(_storage.rectTransform, Ui.TopLeft, new Vector2(0, -storageTop), new Vector2(200, Tokens.TouchMin));
-            _sort = Ui.Button(left, ButtonKind.Secondary, "", "hatch.sort");
-            Ui.Place((RectTransform)_sort.transform, Ui.TopRight, new Vector2(0, -storageTop), new Vector2(168, Tokens.TouchMin));
+            _sort = Ui.Button(leftContent, ButtonKind.Secondary, "", "hatch.sort");
+            Ui.Size(_sort, null, Tokens.TouchMin);
             _sort.Clicked += () =>
             {
                 int i = Array.IndexOf(HatchPresenter.Sorts, _sortId);
                 _sortId = HatchPresenter.Sorts[(i + 1) % HatchPresenter.Sorts.Length];
                 Refresh();
             };
-
-            var area = Ui.Node("Eggs", left);
-            Ui.Stretch(area, 0, 0, storageTop + Tokens.TouchMin + Tokens.Space2, 0);
-            _eggs = Ui.ScrollV(area, Tokens.Space2, out _);
-            UxId.Tag(area.gameObject, "hatch.eggs");
+            _eggs = Ui.Node("Eggs", leftContent);
+            Ui.Column(_eggs, Tokens.Space2);
+            UxId.Tag(_eggs.gameObject, "hatch.eggs");
 
             var card = Ui.Panel(_chrome.Body, "Card", Tokens.RadiusL);
             var crt = card.rectTransform;
-            crt.anchorMin = new Vector2(1, 0);
-            crt.anchorMax = new Vector2(1, 1);
-            crt.pivot = new Vector2(1, 0.5f);
-            crt.sizeDelta = new Vector2(CardW, 0);
-            crt.anchoredPosition = Vector2.zero;
+            crt.anchorMin = new Vector2(0.58f, 0);
+            crt.anchorMax = Vector2.one;
+            crt.offsetMin = new Vector2(Tokens.Space2, 0);
+            crt.offsetMax = Vector2.zero;
             UxId.Tag(card.gameObject, "hatch.preview");
             var cardArea = Ui.Node("List", crt);
-            Ui.Stretch(cardArea, 12, 12, 12, 12 + Tokens.TouchPrimary + Tokens.Space2);
-            _card = Ui.ScrollV(cardArea, Tokens.Space2, out _);
-
-            _start = Ui.Button(crt, ButtonKind.Primary, "", "hatch.start");
-            Ui.Place((RectTransform)_start.transform, Ui.BottomCenter, new Vector2(0, 12), new Vector2(CardW - 24, Tokens.TouchPrimary));
+            Ui.Stretch(cardArea, 12, 12, 12, 12);
+            var cardContent = Ui.ScrollV(cardArea, Tokens.Space2, out _);
+            _card = Ui.Node("Values", cardContent);
+            Ui.Column(_card, Tokens.Space2);
+            _start = Ui.Button(cardContent, ButtonKind.Primary, "", "hatch.start");
+            Ui.Size(_start, null, Tokens.TouchPrimary);
             _start.Clicked += () => ActionBinder.Run(Ctx, _vm?.Start);
         }
 
@@ -141,26 +136,29 @@ namespace Dravio.UI.Screens
             {
                 var vm = _vm.Slots[i];
                 var box = Ui.Image(_slots, "Slot" + i, vm.State == HatchSlotState.Empty ? Tokens.BgPanel : Tokens.BgRaised, Tokens.RadiusM);
-                Ui.Size(box, SlotW, SlotH);
+                Ui.Size(box, null, SlotH);
                 UxId.Tag(box.gameObject, "hatch.slot." + (i + 1));
                 var rt = box.rectTransform;
+                var layout = Ui.Column(rt, Tokens.Space1);
+                layout.padding = new RectOffset(10, 10, 8, 8);
                 if (vm.State == HatchSlotState.Empty)
                 {
                     Ui.Ring(rt, "Dashed", Tokens.TextTertiary, Tokens.RadiusM, 2);
-                    var t = Ui.Text(rt, "Empty", vm.EggText, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter);
-                    Ui.Stretch(t.rectTransform);
+                    Ui.Text(rt, "Empty", vm.EggText, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
                     _slotBindings.Add((null, null, null));
                     continue;
                 }
-                var egg = EggArt(rt, "Egg", vm.ElementId);
-                Ui.Place(egg.rectTransform, Ui.TopLeft, new Vector2(10, -10), new Vector2(28, 36));
-                var name = Ui.Text(rt, "Name", vm.EggText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
-                Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(44, -8), new Vector2(SlotW - 50, 34));
+                var header = Ui.Node("Header", rt);
+                Ui.Row(header, Tokens.Space2, TextAnchor.UpperLeft);
+                var egg = EggArt(header, "Egg", vm.ElementId);
+                Ui.Size(egg, 44, 56);
+                var name = Ui.Text(header, "Name", vm.EggText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
+                Ui.Size(name, 0, null, 1);
                 if (vm.Claim != null)
                 {
-                    var claim = Ui.Button(rt, ButtonKind.Primary, vm.Claim.LabelText, "hatch.claim", new Vector2(SlotW - 16, Tokens.TouchMin));
+                    var claim = Ui.Button(rt, ButtonKind.Primary, vm.Claim.LabelText, "hatch.claim");
                     ActionBinder.Apply(claim, vm.Claim);
-                    Ui.Place((RectTransform)claim.transform, Ui.BottomCenter, new Vector2(0, 6), new Vector2(SlotW - 16, Tokens.TouchMin));
+                    Ui.Size(claim, null, Tokens.TouchMin);
                     int slotIndex = i;
                     claim.Clicked += () =>
                     {
@@ -171,10 +169,9 @@ namespace Dravio.UI.Screens
                 }
                 else
                 {
-                    var time = Ui.Text(rt, "Time", vm.TimeText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                    Ui.Place(time.rectTransform, Ui.BottomCenter, new Vector2(0, 22), new Vector2(SlotW - 16, 20));
+                    var time = Ui.Text(rt, "Time", vm.TimeText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
                     var bar = Ui.Bar(rt, "Progress", Tokens.BrandPrimary, 8);
-                    Ui.Place((RectTransform)bar.transform, Ui.BottomCenter, new Vector2(0, 10), new Vector2(SlotW - 20, 8));
+                    Ui.Size(bar, null, 8);
                     bar.Set(vm.Progress01);
                     _slotBindings.Add((time, bar, null));
                 }
@@ -215,37 +212,28 @@ namespace Dravio.UI.Screens
                 go.Clicked += () => ActionBinder.Run(Ctx, a);
                 return;
             }
-            RectTransform row = null;
-            for (int i = 0; i < _vm.Eggs.Count; i++)
-            {
-                if (i % EggsPerRow == 0)
-                {
-                    row = Ui.Node("Row", _eggs);
-                    Ui.Row(row, Tokens.Space2);
-                    Ui.Size(row, null, EggH);
-                }
-                AddEgg(row, _vm.Eggs[i]);
-            }
+            foreach (var egg in _vm.Eggs) AddEgg(_eggs, egg);
         }
 
         void AddEgg(RectTransform row, EggCardVM e)
         {
             var cell = Ui.Image(row, "Egg_" + e.EggId, e.Selected ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
-            Ui.Size(cell, EggW, EggH);
+            Ui.Size(cell, null, EggH);
             UxId.Tag(cell.gameObject, "hatch.egg");
             var rt = cell.rectTransform;
             var ring = Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
             _eggBindings[e.EggId] = (cell, ring);
+            var layout = Ui.Row(rt, Tokens.Space2, TextAnchor.UpperLeft);
+            layout.padding = new RectOffset(8, 8, 8, 8);
             var egg = EggArt(rt, "Shape", e.ElementId);
-            Ui.Place(egg.rectTransform, Ui.TopCenter, new Vector2(0, -6), new Vector2(32, 40));
+            Ui.Size(egg, 44, 56);
             var rarity = Ui.Image(egg.rectTransform, "Rarity", Tokens.Rarity(e.RarityId), 3);
             Ui.Place(rarity.rectTransform, Ui.BottomCenter, new Vector2(0, -2), new Vector2(24, 6));
-            var name = Ui.Text(rt, "Name", e.SpeciesText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter);
-            name.horizontalOverflow = HorizontalWrapMode.Wrap;
-            name.verticalOverflow = VerticalWrapMode.Truncate;
-            Ui.Place(name.rectTransform, Ui.BottomCenter, new Vector2(0, 16), new Vector2(EggW - 4, 16));
-            var time = Ui.Text(rt, "Time", e.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter);
-            Ui.Place(time.rectTransform, Ui.BottomCenter, new Vector2(0, 2), new Vector2(EggW - 4, 14));
+            var info = Ui.Node("Info", rt);
+            Ui.Size(info, 0, null, 1);
+            Ui.Column(info, Tokens.Space1);
+            Ui.Text(info, "Name", e.SpeciesText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
+            Ui.Text(info, "Time", e.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
 
             string id = e.EggId;
             var btn = cell.gameObject.AddComponent<Button>();
@@ -273,7 +261,7 @@ namespace Dravio.UI.Screens
                 Ui.Size(title, null, Mathf.Max(64, 48 * DisplaySettings.TextScale), 1);
                 UxId.Tag(title.gameObject, "hatch.preview.title");
                 var chips = Ui.Node("Chips", _card);
-                Ui.Row(chips, Tokens.Space2);
+                Ui.WrapRow(chips, Tokens.Space2);
                 Ui.Size(chips, null, 24);
                 RarityChip(chips, d.RarityId, d.RarityText);
                 if (d.ElementId != null) Ui.ElementChip(chips, d.ElementId, d.ElementText);
@@ -294,12 +282,10 @@ namespace Dravio.UI.Screens
             // Độ hiếm bằng chữ, viền màu (không chỉ dựa vào màu).
             var bg = Ui.Image(parent, "Rarity", Tokens.BgPanelOpaque, 12);
             Ui.Ring(bg.rectTransform, "Outline", Tokens.Rarity(rarityId), 12, 2);
-            var t = Ui.Text(bg.rectTransform, "Text", text, Tokens.TypeCaption, Tokens.Rarity(rarityId), TextAnchor.MiddleCenter, false, FontStyle.Bold);
-            Ui.Stretch(t.rectTransform, 8, 8, 0, 0);
-            var le = Ui.Le(bg);
-            le.preferredWidth = t.preferredWidth + 16;
-            le.preferredHeight = 24;
-            bg.rectTransform.sizeDelta = new Vector2(le.preferredWidth, 24);
+            var layout = Ui.Column(bg.rectTransform, 0);
+            layout.padding = new RectOffset(8, 8, 4, 4);
+            var label = Ui.Text(bg.rectTransform, "Text", text, Tokens.TypeCaption, Tokens.Rarity(rarityId), TextAnchor.MiddleCenter, true, FontStyle.Bold);
+            Ui.Le(bg).preferredWidth = label.preferredWidth + 16;
         }
 
         void Claim(ActionVM a)
@@ -344,28 +330,27 @@ namespace Dravio.UI.Screens
                     var name = Ui.Text(body, "Name", vm.NameText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                     UxId.Tag(name.gameObject, "reveal.card");
                     var chips = Ui.Node("Chips", body);
-                    Ui.Row(chips, Tokens.Space2);
+                    Ui.WrapRow(chips, Tokens.Space2);
                     Ui.Size(chips, null, 24);
                     RarityChip(chips, vm.RarityId, vm.RarityText);
                     Ui.ElementChip(chips, vm.ElementId, vm.ElementText);
                     if (vm.NewCodex)
                     {
                         var chip = Ui.Image(chips, "NewCodex", Tokens.SuccessBg, 12);
-                        var t = Ui.Text(chip.rectTransform, "Text", vm.NewCodexText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                        Ui.Stretch(t.rectTransform, 8, 8, 0, 0);
-                        var le = Ui.Le(chip);
-                        le.preferredWidth = t.preferredWidth + 16;
-                        le.preferredHeight = 24;
+                        var layout = Ui.Column(chip.rectTransform, 0);
+                        layout.padding = new RectOffset(8, 8, 4, 4);
+                        var text = Ui.Text(chip.rectTransform, "Text", vm.NewCodexText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+                        Ui.Le(chip).preferredWidth = text.preferredWidth + 16;
                         UxId.Tag(chip.gameObject, "reveal.new_codex");
                     }
-                    if (vm.FamilyText != null) Ui.Text(body, "Family", vm.FamilyText, Tokens.TypeCaption, Tokens.TextSecondary);
+                    if (vm.FamilyText != null) Ui.Text(body, "Family", vm.FamilyText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                     if (vm.PreservedText != null)
                     {
                         var p = Ui.Text(body, "Preserved", vm.PreservedText, Tokens.TypeCaption, Tokens.Info, TextAnchor.UpperLeft, true);
                         UxId.Tag(p.gameObject, "reveal.preserved");
                     }
                     var actions = Ui.Node("Actions", body);
-                    Ui.Row(actions, Tokens.TouchGap, TextAnchor.MiddleRight);
+                    Ui.WrapRow(actions, Tokens.TouchGap);
                     Ui.Size(actions, null, Tokens.TouchPrimary);
                     if (vm.Profile != null) AddAction(actions, c, vm.Profile, ButtonKind.Secondary);
                     AddAction(actions, c, vm.Primary, ButtonKind.Primary);

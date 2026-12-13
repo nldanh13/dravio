@@ -58,7 +58,7 @@ namespace Dravio.UI.Screens
             Row("acc.status", Loc.Get("ui.acc.status"), _vm.StatusText, _vm.Guest ? Tokens.Warning : Tokens.TextPrimary);
             var uidRow = Row("acc.uid", Loc.Get("ui.acc.uid"), _vm.UidText, Tokens.TextPrimary);
             var copy = Ui.Button(uidRow, ButtonKind.Secondary, Loc.Get("ui.leader.copy"), "acc.uid.copy", new Vector2(96, Tokens.TouchMin));
-            Ui.Place((RectTransform)copy.transform, Ui.MiddleRight, Vector2.zero, new Vector2(96, Tokens.TouchMin));
+            Ui.Size(copy, null, Tokens.TouchMin);
             string uid = _vm.Uid;
             copy.Clicked += () =>
             {
@@ -74,10 +74,9 @@ namespace Dravio.UI.Screens
             var row = Ui.Node("Row", _list);
             Ui.Size(row, null, 56);
             UxId.Tag(row.gameObject, uxId);
-            var l = Ui.Text(row, "Label", label, Tokens.TypeCaption, Tokens.TextSecondary);
-            Ui.Place(l.rectTransform, Ui.TopLeft, new Vector2(0, -4), new Vector2(PanelW - 140, 18));
-            var v = Ui.Text(row, "Value", value, Tokens.TypeBody, valueColor, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-            Ui.Place(v.rectTransform, Ui.TopLeft, new Vector2(0, -24), new Vector2(PanelW - 140, 28));
+            Ui.Column(row, Tokens.Space1).padding = new RectOffset(0, 0, 4, 4);
+            Ui.Text(row, "Label", label, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+            Ui.Text(row, "Value", value, Tokens.TypeBody, valueColor, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             return row;
         }
 

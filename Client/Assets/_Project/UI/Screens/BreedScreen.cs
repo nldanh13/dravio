@@ -14,13 +14,13 @@ namespace Dravio.UI.Screens
 {
     /// <summary>
     /// Lai tạo, mẫu K5 (S37, H04 §8, UX08 C9, wireframe W10). Thanh trên: ‹ · "Lai tạo" · "Kho trứng c/d" · ×.
-    /// Trái: ô Bố · + · Mẹ (144 × 168), dưới là danh sách ứng viên (mờ + một lý do; đã chọn một bên thì chỉ hiện cùng họ).
-    /// Phải 300 dp: dự báo (loài con, độ hiếm, nguyên tố, câu "không đảm bảo"), giá, thời gian, hồi phục; nút chính
+    /// Trái: ô Bố · + · Mẹ, dưới là danh sách ứng viên (mờ + một lý do; đã chọn một bên thì chỉ hiện cùng họ).
+    /// Phải: dự báo (loài con, độ hiếm, nguyên tố, câu "không đảm bảo"), giá, thời gian, hồi phục; mỗi vùng cuộn và thẻ tự tăng chiều cao. Nút chính
     /// Bắt đầu lai → hộp xác nhận giá → <c>UI_breed_confirm</c>. Deeplink: <c>breed?a=DRG_x</c>.
     /// </summary>
     public sealed class BreedScreen : ViewBase
     {
-        const float SideW = 300, ParentW = 144, ParentH = 168, RowH = 64;
+        const float ParentH = 168, RowH = 64;
 
         ScreenChrome _chrome;
         Text _storage, _filter;
@@ -38,44 +38,38 @@ namespace Dravio.UI.Screens
             _b = Link.Arg("b");
             _chrome = ScreenChrome.Build((RectTransform)transform, "breed", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.breed.title");
-            _storage = Ui.Text(_chrome.TopRight, "Storage", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
+            _storage = Ui.Text(_chrome.TopRight, "Storage", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
             UxId.Tag(_storage.gameObject, "breed.storage");
             Ui.Size(_storage, 200, 48);
 
             var left = Ui.Node("Left", _chrome.Body);
-            Ui.Stretch(left, 0, SideW + Tokens.Space3, 0, 0);
-            _parents = Ui.Node("Parents", left);
-            Ui.Place(_parents, Ui.TopLeft, Vector2.zero, new Vector2(2 * ParentW + 40, ParentH));
+            left.anchorMin = Vector2.zero;
+            left.anchorMax = new Vector2(0.55f, 1);
+            left.offsetMin = Vector2.zero;
+            left.offsetMax = new Vector2(-Tokens.Space2, 0);
+            var leftContent = Ui.ScrollV(left, Tokens.Space2, out _);
+            _parents = Ui.Node("Parents", leftContent);
             Ui.Row(_parents, Tokens.Space2);
-
-            var head = Ui.Text(left, "Candidates", Loc.Get("ui.breed.candidates"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-            Ui.Place(head.rectTransform, Ui.TopLeft, new Vector2(0, -(ParentH + Tokens.Space2)), new Vector2(120, 20));
-            _filter = Ui.Text(left, "Filter", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
-            _filter.rectTransform.anchorMin = new Vector2(0, 1);
-            _filter.rectTransform.anchorMax = new Vector2(1, 1);
-            _filter.rectTransform.pivot = new Vector2(1, 1);
-            _filter.rectTransform.sizeDelta = new Vector2(-128, 20);
-            _filter.rectTransform.anchoredPosition = new Vector2(0, -(ParentH + Tokens.Space2));
-
-            var area = Ui.Node("List", left);
-            Ui.Stretch(area, 0, 0, ParentH + Tokens.Space2 + 24, 0);
-            _list = Ui.ScrollV(area, Tokens.Space1, out _);
-            UxId.Tag(area.gameObject, "breed.candidates");
+            Ui.Text(leftContent, "Candidates", Loc.Get("ui.breed.candidates"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            _filter = Ui.Text(leftContent, "Filter", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+            _list = Ui.Node("List", leftContent);
+            Ui.Column(_list, Tokens.Space1);
+            UxId.Tag(_list.gameObject, "breed.candidates");
 
             var side = Ui.Panel(_chrome.Body, "Forecast", Tokens.RadiusL);
             var srt = side.rectTransform;
-            srt.anchorMin = new Vector2(1, 0);
-            srt.anchorMax = new Vector2(1, 1);
-            srt.pivot = new Vector2(1, 0.5f);
-            srt.sizeDelta = new Vector2(SideW, 0);
-            srt.anchoredPosition = Vector2.zero;
+            srt.anchorMin = new Vector2(0.55f, 0);
+            srt.anchorMax = Vector2.one;
+            srt.offsetMin = new Vector2(Tokens.Space2, 0);
+            srt.offsetMax = Vector2.zero;
             UxId.Tag(side.gameObject, "breed.forecast");
             var sideArea = Ui.Node("List", srt);
-            Ui.Stretch(sideArea, 12, 12, 12, 12 + Tokens.TouchPrimary + Tokens.Space2);
-            _side = Ui.ScrollV(sideArea, Tokens.Space1, out _);
-
-            _start = Ui.Button(srt, ButtonKind.Primary, "", "breed.confirm");
-            Ui.Place((RectTransform)_start.transform, Ui.BottomCenter, new Vector2(0, 12), new Vector2(SideW - 24, Tokens.TouchPrimary));
+            Ui.Stretch(sideArea, 12, 12, 12, 12);
+            var sideContent = Ui.ScrollV(sideArea, Tokens.Space2, out _);
+            _side = Ui.Node("Values", sideContent);
+            Ui.Column(_side, Tokens.Space1);
+            _start = Ui.Button(sideContent, ButtonKind.Primary, "", "breed.confirm");
+            Ui.Size(_start, null, Tokens.TouchPrimary);
             _start.Clicked += Confirm;
         }
 
@@ -126,27 +120,29 @@ namespace Dravio.UI.Screens
             Pve.Clear(_parents);
             AddParent(_vm.ParentA, "breed.parent_a", () => _a = null);
             var plus = Ui.Text(_parents, "Plus", "+", Tokens.TypeTitle, Tokens.TextSecondary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-            Ui.Size(plus, 24, ParentH);
+            Ui.Size(plus, Mathf.Max(24, plus.preferredWidth), Tokens.TouchMin);
             AddParent(_vm.ParentB, "breed.parent_b", () => _b = null);
         }
 
         void AddParent(BreedParentVM p, string uxId, System.Action clear)
         {
             var card = Ui.Image(_parents, "Parent", p.DragonId == null ? Tokens.BgPanel : Tokens.BgRaised, Tokens.RadiusL, raycast: true);
-            Ui.Size(card, ParentW, ParentH);
+            Ui.Size(card, Tokens.TouchMin, ParentH, 1);
             UxId.Tag(card.gameObject, uxId);
             var rt = card.rectTransform;
-            var label = Ui.Text(rt, "Label", p.LabelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter);
-            Ui.Place(label.rectTransform, Ui.TopCenter, new Vector2(0, -6), new Vector2(ParentW - 12, 16));
+            var layout = Ui.Column(rt, Tokens.Space1);
+            layout.padding = new RectOffset(8, 8, 8, 8);
+            Ui.Text(rt, "Label", p.LabelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
             if (p.DragonId == null)
             {
                 Ui.Ring(rt, "Dashed", Tokens.TextTertiary, Tokens.RadiusL, 2);
-                var t = Ui.Text(rt, "Empty", p.EmptyText, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter);
-                Ui.Stretch(t.rectTransform);
+                Ui.Text(rt, "Empty", p.EmptyText, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
                 return;
             }
-            var frame = Ui.Image(rt, "PortraitFrame", Tokens.BgPanelOpaque, Tokens.RadiusM);
-            Ui.Place(frame.rectTransform, Ui.TopCenter, new Vector2(0, -24), new Vector2(60, 60));
+            var portraitRow = Ui.Node("PortraitRow", rt);
+            Ui.Row(portraitRow, 0, TextAnchor.MiddleCenter);
+            var frame = Ui.Image(portraitRow, "PortraitFrame", Tokens.BgPanelOpaque, Tokens.RadiusM);
+            Ui.Size(frame, 60, 60);
             Ui.Ring(frame.rectTransform, "Rarity", Tokens.Rarity(p.RarityId), Tokens.RadiusM, 2);
             var portrait = Ui.Image(frame.rectTransform, "Portrait", Color.clear);
             Ui.Stretch(portrait.rectTransform, 3, 3, 3, 3);
@@ -157,13 +153,10 @@ namespace Dravio.UI.Screens
                 {
                     SpeciesId = dragon.SpeciesId, Element = p.ElementId, Rarity = p.RarityId, SizePx = 96,
                 }, portrait, urgent: true);
-            var name = Ui.Text(rt, "Name", p.NameText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-            Ui.Place(name.rectTransform, Ui.TopCenter, new Vector2(0, -88), new Vector2(ParentW - 8, 20));
-            var lv = Ui.Text(rt, "Level", p.LevelText + " · " + p.ElementText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter);
-            Ui.Place(lv.rectTransform, Ui.TopCenter, new Vector2(0, -110), new Vector2(ParentW - 8, 16));
+            Ui.Text(rt, "Name", p.NameText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+            Ui.Text(rt, "Level", p.LevelText + " · " + p.ElementText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
             var chipHost = Ui.Node("Rarity", rt);
-            Ui.Place(chipHost, Ui.BottomCenter, new Vector2(0, 12), new Vector2(ParentW - 16, 24));
-            Ui.Row(chipHost, 0, TextAnchor.MiddleCenter);
+            Ui.Column(chipHost, 0);
             HatchScreen.RarityChip(chipHost, p.RarityId, p.RarityText);
             var btn = card.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
@@ -178,30 +171,25 @@ namespace Dravio.UI.Screens
             {
                 var row = Ui.Image(_list, "Cand_" + c.DragonId,
                     c.Selected || !c.Eligible ? Tokens.BgPanelOpaque : Tokens.BgRaised, Tokens.RadiusM, raycast: true);
-                float h = RowH * DisplaySettings.TextScale;
-                Ui.Size(row, null, h);
+                Ui.Size(row, null, RowH);
                 UxId.Tag(row.gameObject, "breed.candidate");
                 var rt = row.rectTransform;
+                var layout = Ui.Row(rt, Tokens.Space2, TextAnchor.UpperLeft);
+                layout.padding = new RectOffset(12, 12, 8, 8);
                 if (c.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
                 var color = Tokens.Element(c.ElementId);
                 if (!c.Eligible && !c.Selected) color.a = 0.45f;
                 var dot = Ui.Image(rt, "Element", color, 12);
-                Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(12, 0), new Vector2(24, 24));
-                float right = c.ReasonText == null ? 12 : 156;
-                var name = Ui.Text(rt, "Name", c.NameText, Tokens.TypeBody,
+                Ui.Size(dot, 24, 24);
+                var info = Ui.Node("Info", rt);
+                Ui.Size(info, 0, null, 1);
+                Ui.Column(info, Tokens.Space1);
+                Ui.Text(info, "Name", c.NameText, Tokens.TypeBody,
                     c.Eligible || c.Selected ? Tokens.TextPrimary : Tokens.TextSecondary, TextAnchor.UpperLeft, true, FontStyle.Bold);
-                Ui.Stretch(name.rectTransform, 44, right, 4, h * 0.5f);
-                name.verticalOverflow = VerticalWrapMode.Truncate;
-                var info = Ui.Text(rt, "Info", c.InfoText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
-                Ui.Stretch(info.rectTransform, 44, right, h * 0.5f, 4);
-                info.verticalOverflow = VerticalWrapMode.Truncate;
+                Ui.Text(info, "Info", c.InfoText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
                 Text reason = null;
                 if (c.ReasonText != null)
-                {
-                    // Keep the reason fully legible instead of dimming the entire row.
-                    reason = Ui.Text(rt, "Reason", c.ReasonText, Tokens.TypeCaption, Tokens.Warning, TextAnchor.MiddleRight, true);
-                    Ui.Place(reason.rectTransform, Ui.MiddleRight, new Vector2(-12, 0), new Vector2(136, h - 8));
-                }
+                    reason = Ui.Text(info, "Reason", c.ReasonText, Tokens.TypeCaption, Tokens.Warning, TextAnchor.MiddleLeft, true);
                 _reasonBindings.Add(reason);
                 string id = c.DragonId;
                 var btn = row.gameObject.AddComponent<Button>();
@@ -260,19 +248,17 @@ namespace Dravio.UI.Screens
         static void Odds(RectTransform parent, OddsRowVM o, string uxId)
         {
             var row = Ui.Node("Odds_" + o.Id, parent);
-            float h = 32 * DisplaySettings.TextScale;
-            Ui.Size(row, null, h);
+            Ui.Column(row, Tokens.Space1);
+            Ui.Size(row, null, 32);
             UxId.Tag(row.gameObject, uxId);
-            var name = Ui.Text(row, "Name", o.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
-            Ui.Stretch(name.rectTransform, 0, 68, 0, 12);
-            var pct = Ui.Text(row, "Pct", o.PercentText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperRight, false, FontStyle.Bold);
-            Ui.Place(pct.rectTransform, Ui.TopRight, Vector2.zero, new Vector2(64, h - 12));
+            var labels = Ui.Node("Labels", row);
+            Ui.Row(labels, Tokens.Space2, TextAnchor.UpperLeft);
+            var name = Ui.Text(labels, "Name", o.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
+            Ui.Size(name, 0, null, 1);
+            var pct = Ui.Text(labels, "Pct", o.PercentText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperRight, true, FontStyle.Bold);
+            Ui.Size(pct, Mathf.Max(48, pct.preferredWidth), null);
             var bar = Ui.Bar(row, "Bar", o.ElementId != null ? Tokens.Element(o.ElementId) : Tokens.BrandPrimary, 6);
-            var brt = (RectTransform)bar.transform;
-            brt.anchorMin = new Vector2(0, 0);
-            brt.anchorMax = new Vector2(1, 0);
-            brt.offsetMin = new Vector2(0, 2);
-            brt.offsetMax = new Vector2(0, 8);
+            Ui.Size(bar, null, 6);
             bar.Set(o.Value01);
         }
 

@@ -30,7 +30,8 @@ namespace Dravio.UI.Kit
             {
                 gameObject.SetActive(true);
                 _text.text = count > 9 ? "9+" : count.ToString();
-                rt.sizeDelta = new Vector2(Mathf.Max(20, _text.preferredWidth + 10), 20);
+                float width = Mathf.Max(20, _text.preferredWidth + 10);
+                rt.sizeDelta = new Vector2(width, Mathf.Max(20, Ui.TextHeight(_text, width) + 4));
             }
             else if (dot)
             {

@@ -1,6 +1,7 @@
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
 using Dravio.UI.Theme;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,6 +19,10 @@ namespace Dravio.UI.Screens
         public RectTransform TopRight;
         public RectTransform Body;
         public RectTransform PrimaryHost;
+        ScreenChromeLayout _layout;
+
+        /// <summary>Also used by focused layout tests before the next rendered frame.</summary>
+        public void RefreshLayout() { if (_layout != null) _layout.Reflow(); }
 
         public static ScreenChrome Build(RectTransform host, string screenId, UiRoot root)
         {
@@ -40,19 +45,15 @@ namespace Dravio.UI.Screens
             c.TopBar.pivot = new Vector2(0.5f, 1);
             c.TopBar.sizeDelta = new Vector2(0, Tokens.TopBarHeight);
             c.TopBar.anchoredPosition = Vector2.zero;
-            var row = Ui.Row(c.TopBar, Tokens.Space2);
-            row.padding = new RectOffset(8, 8, 4, 4);
-
             var back = Ui.Button(c.TopBar, ButtonKind.Icon, "‹", screenId + ".top.back");
             Ui.Size(back, 48, 48);
             back.Clicked += root.Back;
 
-            c.Title = Ui.Text(c.TopBar, "Title", "", Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            c.Title = Ui.Text(c.TopBar, "Title", "", Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             UxId.Tag(c.Title.gameObject, screenId + ".top.title");
             Ui.Size(c.Title, null, 48, 1);
 
             c.TopRight = Ui.Node("TopRight", c.TopBar);
-            Ui.Row(c.TopRight, Tokens.Space2, TextAnchor.MiddleRight);
             Ui.Size(c.TopRight, null, 48, 0);
 
             var close = Ui.Button(c.TopBar, ButtonKind.Icon, "×", screenId + ".top.close");
@@ -63,11 +64,147 @@ namespace Dravio.UI.Screens
             Ui.Stretch(c.Body, Tokens.HudMargin, Tokens.HudMargin, Tokens.TopBarHeight + Tokens.Space2, Tokens.HudMargin);
 
             c.PrimaryHost = Ui.Node("PrimaryAction", c.Safe);
-            Ui.Place(c.PrimaryHost, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin), new Vector2(10, Tokens.TouchPrimary));
-            Ui.Row(c.PrimaryHost, Tokens.TouchGap, TextAnchor.MiddleRight).childForceExpandHeight = false;
-            var fit = c.PrimaryHost.gameObject.AddComponent<ContentSizeFitter>();
-            fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            Ui.Place(c.PrimaryHost, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin), new Vector2(10, 0));
+            c._layout = c.Safe.gameObject.AddComponent<ScreenChromeLayout>();
+            c._layout.Init(c, back, close);
             return c;
+        }
+    }
+
+    /// <summary>Titles and actions share one row when they fit, otherwise actions receive complete extra rows.</summary>
+    public sealed class ScreenChromeLayout : MonoBehaviour
+    {
+        ScreenChrome _chrome;
+        UiButton _back, _close;
+        readonly List<RectTransform> _actions = new List<RectTransform>();
+        readonly List<RectTransform> _primary = new List<RectTransform>();
+        readonly List<float> _widths = new List<float>();
+        readonly List<float> _heights = new List<float>();
+
+        public void Init(ScreenChrome chrome, UiButton back, UiButton close)
+        {
+            _chrome = chrome; _back = back; _close = close;
+            Reflow();
+        }
+
+        void LateUpdate() => Reflow();
+
+        static void Children(RectTransform host, List<RectTransform> result)
+        {
+            result.Clear();
+            for (int i = 0; i < host.childCount; i++)
+            {
+                var child = host.GetChild(i) as RectTransform;
+                if (child == null || !child.gameObject.activeSelf) continue;
+                var element = child.GetComponent<LayoutElement>();
+                if (element != null && element.ignoreLayout) continue;
+                result.Add(child);
+            }
+        }
+
+        static float DesiredWidth(RectTransform child)
+        {
+            return Mathf.Max(1, LayoutUtility.GetPreferredWidth(child));
+        }
+
+        float Flow(List<RectTransform> children, float width, bool rightAligned)
+        {
+            _widths.Clear(); _heights.Clear();
+            foreach (var child in children)
+            {
+                float w = Mathf.Min(width, DesiredWidth(child));
+                var text = child.GetComponent<Text>();
+                if (text != null)
+                {
+                    text.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    text.verticalOverflow = VerticalWrapMode.Overflow;
+                }
+                child.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, w);
+                float h = text != null ? Ui.TextHeight(text, w, LayoutUtility.GetMinHeight(child))
+                    : LayoutUtility.GetPreferredHeight(child);
+                if (child.GetComponent<UiButton>() != null) h = Mathf.Max(Tokens.TouchMin, h);
+                _widths.Add(w); _heights.Add(Mathf.Max(1, h));
+            }
+            float top = 0;
+            int begin = 0;
+            while (begin < children.Count)
+            {
+                int end = begin;
+                float rowWidth = 0, rowHeight = 0;
+                while (end < children.Count)
+                {
+                    float next = rowWidth + (end > begin ? Tokens.Space2 : 0) + _widths[end];
+                    if (end > begin && next > width + 0.01f) break;
+                    rowWidth = next;
+                    rowHeight = Mathf.Max(rowHeight, _heights[end]);
+                    end++;
+                }
+                float x = rightAligned ? width - rowWidth : 0;
+                for (int i = begin; i < end; i++)
+                {
+                    Place(children[i], Ui.TopLeft, new Vector2(x, -top - (rowHeight - _heights[i]) * 0.5f),
+                        new Vector2(_widths[i], _heights[i]));
+                    var button = children[i].GetComponent<UiButton>();
+                    if (button != null) button.RefreshLayout();
+                    x += _widths[i] + Tokens.Space2;
+                }
+                top += rowHeight;
+                begin = end;
+                if (begin < children.Count) top += Tokens.Space2;
+            }
+            return top;
+        }
+
+        static void Place(RectTransform target, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            if (target.anchorMin != anchor || target.anchorMax != anchor || target.pivot != anchor ||
+                target.anchoredPosition != position || target.sizeDelta != size)
+                Ui.Place(target, anchor, position, size);
+        }
+
+        public void Reflow()
+        {
+            if (_chrome == null) return;
+            var c = _chrome;
+            float width = c.Safe.rect.width;
+            if (width <= 0) return;
+            float innerWidth = Mathf.Max(1, width - 16);
+            bool back = _back.gameObject.activeSelf, close = _close.gameObject.activeSelf;
+            float left = back ? Tokens.TouchMin + Tokens.Space2 : 0;
+            float right = close ? Tokens.TouchMin + Tokens.Space2 : 0;
+            float titleWidth = Mathf.Max(1, innerWidth - left - right);
+            Children(c.TopRight, _actions);
+            float actionWidth = 0;
+            foreach (var action in _actions) actionWidth += DesiredWidth(action);
+            if (_actions.Count > 1) actionWidth += (_actions.Count - 1) * Tokens.Space2;
+            bool inline = _actions.Count > 0 && c.Title.preferredWidth + Tokens.Space2 + actionWidth <= titleWidth;
+            if (inline) titleWidth -= actionWidth + Tokens.Space2;
+            float titleHeight = Ui.TextHeight(c.Title, titleWidth, Tokens.TouchMin);
+            float actionHeight = _actions.Count == 0 ? 0 : Flow(_actions, inline ? actionWidth : innerWidth, true);
+            float firstHeight = inline ? Mathf.Max(titleHeight, actionHeight) : titleHeight;
+            Place(c.Title.rectTransform, Ui.TopLeft, new Vector2(8 + left, -4), new Vector2(titleWidth, firstHeight));
+            Place((RectTransform)_back.transform, Ui.TopLeft, new Vector2(8, -4 - (firstHeight - 48) * 0.5f), new Vector2(48, 48));
+            Place((RectTransform)_close.transform, Ui.TopRight, new Vector2(-8, -4 - (firstHeight - 48) * 0.5f), new Vector2(48, 48));
+            float headerHeight = firstHeight + 8;
+            if (inline)
+                Place(c.TopRight, Ui.TopLeft, new Vector2(8 + left + titleWidth + Tokens.Space2, -4 - (firstHeight - actionHeight) * 0.5f), new Vector2(actionWidth, actionHeight));
+            else
+            {
+                Place(c.TopRight, Ui.TopLeft, new Vector2(8, -(headerHeight + Tokens.Space2)), new Vector2(innerWidth, actionHeight));
+                if (_actions.Count > 0) headerHeight += Tokens.Space2 + actionHeight;
+            }
+            var headerSize = new Vector2(0, headerHeight);
+            if (c.TopBar.sizeDelta != headerSize) c.TopBar.sizeDelta = headerSize;
+
+            Children(c.PrimaryHost, _primary);
+            float primaryWidth = Mathf.Max(1, width - 2 * Tokens.HudMargin);
+            float primaryHeight = Flow(_primary, primaryWidth, true);
+            Place(c.PrimaryHost, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin), new Vector2(primaryWidth, primaryHeight));
+            var bottom = new Vector2(Tokens.HudMargin,
+                Tokens.HudMargin + (_primary.Count > 0 ? primaryHeight + Tokens.Space2 : 0));
+            var topOffset = new Vector2(-Tokens.HudMargin, -(headerHeight + Tokens.Space2));
+            if (c.Body.offsetMin != bottom) c.Body.offsetMin = bottom;
+            if (c.Body.offsetMax != topOffset) c.Body.offsetMax = topOffset;
         }
     }
 }

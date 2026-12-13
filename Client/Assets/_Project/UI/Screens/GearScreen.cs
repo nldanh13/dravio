@@ -12,15 +12,14 @@ namespace Dravio.UI.Screens
 {
     /// <summary>
     /// Trang bị một rồng (S35, H04 §6, UX08 C6, wireframe W08/W32). Thanh trên: ‹ · "Trang bị · {rồng}" · tab Bộ 1/2/3 · ×.
-    /// Trái: 3 ô dọc 200 × 80 (ô khóa ghi cấp mở). Giữa: lưới túi lọc theo ô đang chọn, 3 cột. Phải: thẻ so sánh 2 cột +
-    /// dòng thay đổi lên rồng; dưới: Cường hóa (48) và Mặc/Tháo (64). Menu ⋯ (khảm ngọc, nâng độ hiếm P2; phân rã thiếu
+    /// Ba vùng cuộn độc lập: ô trang bị (ô khóa ghi cấp mở), túi lọc theo ô đang chọn, so sánh và hành động.
+    /// Thẻ và chữ tăng chiều cao theo nội dung. Menu ⋯ (khảm ngọc, nâng độ hiếm P2; phân rã thiếu
     /// thao tác) chưa hiện. Deeplink: <c>gear?id=DRG_x</c>.
     /// </summary>
     public sealed class GearScreen : ViewBase
     {
-        // Lưới giữa 3 cột 88 dp (S35 ghi 120 dp): thân 736 dp không đủ cho 200 + 3 × 120 + thẻ so sánh.
-        const float SlotW = 200, SlotH = 80, SideW = 232, CardW = 88, CardH = 88;
-        const int PerRow = 3;
+        // Each pane scrolls independently; cards grow with localized text.
+        const float SlotH = 80;
 
         ScreenChrome _chrome;
         RectTransform _slots, _grid, _compare;
@@ -38,8 +37,8 @@ namespace Dravio.UI.Screens
             for (int i = 0; i < _presets.Length; i++)
             {
                 int index = i;
-                var b = Ui.Button(_chrome.TopRight, ButtonKind.Flat, "", "gear.preset." + (i + 1), new Vector2(64, 40));
-                Ui.Size(b, 64, 40);
+                var b = Ui.Button(_chrome.TopRight, ButtonKind.Flat, "", "gear.preset." + (i + 1), new Vector2(64, Tokens.TouchMin));
+                Ui.Size(b, 64, Tokens.TouchMin);
                 b.Clicked += () =>
                 {
                     if (_vm == null || index == _vm.ActivePreset) return;
@@ -48,36 +47,42 @@ namespace Dravio.UI.Screens
                 _presets[i] = b;
             }
 
-            _slots = Ui.Node("Slots", _chrome.Body);
-            Ui.Place(_slots, Ui.TopLeft, Vector2.zero, new Vector2(SlotW, 3 * SlotH + 2 * Tokens.Space2));
-            Ui.Column(_slots, Tokens.Space2);
+            var slotArea = Ui.Node("Slots", _chrome.Body);
+            slotArea.anchorMin = Vector2.zero;
+            slotArea.anchorMax = new Vector2(0.25f, 1);
+            slotArea.offsetMin = Vector2.zero;
+            slotArea.offsetMax = new Vector2(-Tokens.Space2, 0);
+            _slots = Ui.ScrollV(slotArea, Tokens.Space2, out _);
 
             var mid = Ui.Node("Bag", _chrome.Body);
-            Ui.Stretch(mid, SlotW + Tokens.Space3, SideW + Tokens.Space3, 0, 0);
-            _listTitle = Ui.Text(mid, "Title", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            mid.anchorMin = new Vector2(0.25f, 0);
+            mid.anchorMax = new Vector2(0.63f, 1);
+            mid.offsetMin = new Vector2(Tokens.Space1, 0);
+            mid.offsetMax = new Vector2(-Tokens.Space2, 0);
+            var bagContent = Ui.ScrollV(mid, Tokens.Space2, out _);
+            _listTitle = Ui.Text(bagContent, "Title", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             UxId.Tag(_listTitle.gameObject, "gear.list");
-            Ui.Place(_listTitle.rectTransform, Ui.TopLeft, Vector2.zero, new Vector2(280, 20));
-            var area = Ui.Node("Grid", mid);
-            Ui.Stretch(area, 0, 0, 24, 0);
-            _grid = Ui.ScrollV(area, Tokens.Space2, out _);
+            _grid = Ui.Node("Items", bagContent);
+            Ui.Column(_grid, Tokens.Space2);
 
             var side = Ui.Panel(_chrome.Body, "Compare", Tokens.RadiusL);
             var srt = side.rectTransform;
-            srt.anchorMin = new Vector2(1, 0);
-            srt.anchorMax = new Vector2(1, 1);
-            srt.pivot = new Vector2(1, 0.5f);
-            srt.sizeDelta = new Vector2(SideW, 0);
-            srt.anchoredPosition = Vector2.zero;
+            srt.anchorMin = new Vector2(0.63f, 0);
+            srt.anchorMax = Vector2.one;
+            srt.offsetMin = new Vector2(Tokens.Space1, 0);
+            srt.offsetMax = Vector2.zero;
             UxId.Tag(side.gameObject, "gear.compare");
             var sideArea = Ui.Node("List", srt);
-            Ui.Stretch(sideArea, 12, 12, 12, 12 + Tokens.TouchPrimary + Tokens.Space2);
-            _compare = Ui.ScrollV(sideArea, Tokens.Space1, out _);
+            Ui.Stretch(sideArea, 12, 12, 12, 12);
+            var sideContent = Ui.ScrollV(sideArea, Tokens.Space2, out _);
+            _compare = Ui.Node("Values", sideContent);
+            Ui.Column(_compare, Tokens.Space2);
 
-            _enhance = Ui.Button(srt, ButtonKind.Secondary, "", "gear.enhance");
-            Ui.Place((RectTransform)_enhance.transform, Ui.BottomLeft, new Vector2(12, 12 + 8), new Vector2(96, Tokens.TouchMin));
+            _enhance = Ui.Button(sideContent, ButtonKind.Secondary, "", "gear.enhance");
+            Ui.Size(_enhance, null, Tokens.TouchMin);
             _enhance.Clicked += OpenEnhance;
-            _primary = Ui.Button(srt, ButtonKind.Primary, "", "gear.equip");
-            Ui.Place((RectTransform)_primary.transform, Ui.BottomRight, new Vector2(-12, 12), new Vector2(SideW - 96 - 32, Tokens.TouchPrimary));
+            _primary = Ui.Button(sideContent, ButtonKind.Primary, "", "gear.equip");
+            Ui.Size(_primary, null, Tokens.TouchPrimary);
             _primary.Clicked += OnPrimary;
         }
 
@@ -123,29 +128,29 @@ namespace Dravio.UI.Screens
             foreach (var x in _vm.Slots)
             {
                 var box = Ui.Image(_slots, "Slot_" + x.Slot, x.Locked ? Tokens.BgPanelOpaque : x.Selected ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
-                Ui.Size(box, SlotW, SlotH);
+                Ui.Size(box, null, SlotH);
                 UxId.Tag(box.gameObject, "gear.slot." + x.Slot);
                 var rt = box.rectTransform;
+                var layout = Ui.Column(rt, Tokens.Space1);
+                layout.padding = new RectOffset(10, 10, 8, 8);
                 if (x.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
-                var label = Ui.Text(rt, "Label", x.LabelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
-                Ui.Place(label.rectTransform, Ui.TopLeft, new Vector2(10, -6), new Vector2(SlotW - 20, 16));
-                var icon = Ui.Image(rt, "Icon", x.RarityId != null ? Tokens.Rarity(x.RarityId) : Tokens.BgPanelOpaque, 8);
-                Ui.Place(icon.rectTransform, Ui.BottomLeft, new Vector2(10, 8), new Vector2(44, 44));
+                Ui.Text(rt, "Label", x.LabelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                var row = Ui.Node("Item", rt);
+                Ui.Row(row, Tokens.Space2, TextAnchor.UpperLeft);
+                var icon = Ui.Image(row, "Icon", x.RarityId != null ? Tokens.Rarity(x.RarityId) : Tokens.BgPanelOpaque, 8);
+                Ui.Size(icon, 44, 44);
+                var info = Ui.Node("Info", row);
+                Ui.Size(info, 0, null, 1);
+                Ui.Column(info, Tokens.Space1);
                 if (x.Locked)
                 {
-                    var t = Ui.Text(rt, "Lock", x.LockText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
-                    Ui.Place(t.rectTransform, Ui.BottomLeft, new Vector2(62, 8), new Vector2(SlotW - 72, 44));
+                    Ui.Text(info, "Lock", x.LockText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
                     continue;
                 }
-                var name = Ui.Text(rt, "Name", x.GearId != null ? x.NameText + " " + x.LevelText : x.NameText, Tokens.TypeBody,
+                Ui.Text(info, "Name", x.GearId != null ? x.NameText + " " + x.LevelText : x.NameText, Tokens.TypeBody,
                     x.GearId != null ? Tokens.TextPrimary : Tokens.TextTertiary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-                name.verticalOverflow = VerticalWrapMode.Truncate;
-                Ui.Place(name.rectTransform, Ui.BottomLeft, new Vector2(62, 28), new Vector2(SlotW - 72, 24));
                 if (x.StatText != null)
-                {
-                    var stat = Ui.Text(rt, "Stat", x.StatText, Tokens.TypeCaption, Tokens.TextSecondary);
-                    Ui.Place(stat.rectTransform, Ui.BottomLeft, new Vector2(62, 8), new Vector2(SlotW - 72, 18));
-                }
+                    Ui.Text(info, "Stat", x.StatText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 int index = x.Index;
                 var btn = box.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
@@ -175,37 +180,22 @@ namespace Dravio.UI.Screens
                 }
                 return;
             }
-            RectTransform row = null;
-            int n = 0;
             foreach (var g in _vm.Items)
             {
-                if (n++ % PerRow == 0)
-                {
-                    row = Ui.Node("Row", _grid);
-                    Ui.Row(row, Tokens.Space2);
-                    Ui.Size(row, null, CardH);
-                }
-                var card = Ui.Image(row, "Gear_" + g.GearId, g.Selected ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
-                Ui.Size(card, CardW, CardH);
+                var card = Ui.Image(_grid, "Gear_" + g.GearId, g.Selected ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
+                Ui.Size(card, null, SlotH);
                 UxId.Tag(card.gameObject, "gear.list.card");
                 var rt = card.rectTransform;
+                var layout = Ui.Column(rt, Tokens.Space1);
+                layout.padding = new RectOffset(8, 8, 8, 8);
                 Ui.Ring(rt, "Rarity", Tokens.Rarity(g.RarityId), Tokens.RadiusM, g.Selected ? 3 : 1);
-                var name = Ui.Text(rt, "Name", g.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
-                name.verticalOverflow = VerticalWrapMode.Truncate;
-                Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(6, -4), new Vector2(CardW - 12, 30));
-                var lv = Ui.Text(rt, "Level", g.LevelText + " · " + g.RarityText, Tokens.TypeCaption, Tokens.Rarity(g.RarityId));
-                lv.horizontalOverflow = HorizontalWrapMode.Wrap;
-                lv.verticalOverflow = VerticalWrapMode.Truncate;
-                Ui.Place(lv.rectTransform, Ui.TopLeft, new Vector2(6, -34), new Vector2(CardW - 12, 16));
-                var stat = Ui.Text(rt, "Stat", g.StatText, Tokens.TypeCaption, Tokens.TextSecondary);
-                stat.verticalOverflow = VerticalWrapMode.Truncate;
-                Ui.Place(stat.rectTransform, Ui.TopLeft, new Vector2(6, -50), new Vector2(CardW - 12, 16));
+                Ui.Text(rt, "Name", g.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
+                Ui.Text(rt, "Level", g.LevelText + " · " + g.RarityText, Tokens.TypeCaption, Tokens.Rarity(g.RarityId), TextAnchor.MiddleLeft, true);
+                Ui.Text(rt, "Stat", g.StatText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 if (g.WornText != null)
                 {
-                    var w = Ui.Text(rt, "Worn", g.WornText, Tokens.TypeCaption, g.OnThis ? Tokens.SuccessText : Tokens.Warning);
-                    w.verticalOverflow = VerticalWrapMode.Truncate;
-                    UxId.Tag(w.gameObject, "gear.list.worn");
-                    Ui.Place(w.rectTransform, Ui.BottomLeft, new Vector2(6, 4), new Vector2(CardW - 12, 16));
+                    var worn = Ui.Text(rt, "Worn", g.WornText, Tokens.TypeCaption, g.OnThis ? Tokens.SuccessText : Tokens.Warning, TextAnchor.MiddleLeft, true);
+                    UxId.Tag(worn.gameObject, "gear.list.worn");
                 }
                 string id = g.GearId;
                 var btn = card.gameObject.AddComponent<Button>();
@@ -222,10 +212,8 @@ namespace Dravio.UI.Screens
         void BuildCompare()
         {
             Pve.Clear(_compare);
-            var table = Ui.Node("Columns", _compare);
-            Ui.Size(table, null, 92);
-            Column(table, 0f, 0.5f, _vm.Current);
-            if (_vm.Chosen != null) Column(table, 0.5f, 1f, _vm.Chosen);
+            Column(_compare, _vm.Current);
+            if (_vm.Chosen != null) Column(_compare, _vm.Chosen);
             if (_vm.DeltaText != null)
             {
                 var color = _vm.DeltaSign > 0 ? Tokens.SuccessText : _vm.DeltaSign < 0 ? Tokens.DangerText : Tokens.TextPrimary;
@@ -234,23 +222,18 @@ namespace Dravio.UI.Screens
             }
         }
 
-        static void Column(RectTransform table, float from, float to, GearColumnVM c)
+        static void Column(RectTransform parent, GearColumnVM c)
         {
-            var col = Ui.Node("Col", table);
-            col.anchorMin = new Vector2(from, 0);
-            col.anchorMax = new Vector2(to, 1);
-            col.offsetMin = Vector2.zero;
-            col.offsetMax = new Vector2(-4, 0);
-            var v = Ui.Column(col, 2);
-            v.childForceExpandHeight = false;
-            Ui.Text(col, "Head", c.HeadText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            var col = Ui.Node("Col", parent);
+            Ui.Column(col, Tokens.Space1);
+            Ui.Text(col, "Head", c.HeadText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             if (c.EmptyText != null)
             {
-                Ui.Text(col, "Empty", c.EmptyText, Tokens.TypeCaption, Tokens.TextTertiary);
+                Ui.Text(col, "Empty", c.EmptyText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
                 return;
             }
             Ui.Text(col, "Name", c.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-            Ui.Text(col, "Rarity", c.RarityText, Tokens.TypeCaption, Tokens.TextSecondary);
+            Ui.Text(col, "Rarity", c.RarityText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             Ui.Text(col, "Stat", c.StatText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
         }
 
@@ -301,7 +284,7 @@ namespace Dravio.UI.Screens
                     Ui.Text(body, "Next", Loc.Get("ui.gear.enh_next") + ": " + e.AfterText + " ▲", Tokens.TypeCaption, Tokens.SuccessText, TextAnchor.MiddleLeft, true);
                     Ui.Text(body, "Cost", Loc.Get("ui.gear.enh_cost") + ": " + e.GoldText + " · " + e.StoneText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
                     Ui.Text(body, "After", e.BalanceText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
-                    var chance = Ui.Text(body, "Chance", e.ChanceText, Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                    var chance = Ui.Text(body, "Chance", e.ChanceText, Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
                     UxId.Tag(chance.gameObject, "gear.enh.chance");
                     if (e.PityText != null)
                     {

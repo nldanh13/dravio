@@ -6,6 +6,7 @@ using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
 using Dravio.UI.Theme;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Dravio.UI.Screens
 {
@@ -16,7 +17,7 @@ namespace Dravio.UI.Screens
     public sealed class TodoPanel : ViewBase
     {
         RectTransform _list;
-        RectTransform _sheet;
+        RectTransform _sheet, _head, _listArea;
         string _signature;
         float _slide;
 
@@ -34,23 +35,34 @@ namespace Dravio.UI.Screens
             _sheet.offsetMax = new Vector2(-Tokens.HudMargin, 0);
             UxId.Tag(bg.gameObject, "todo");
 
-            var head = Ui.Node("Head", _sheet);
+            var head = _head = Ui.Node("Head", _sheet);
             head.anchorMin = new Vector2(0, 1);
             head.anchorMax = new Vector2(1, 1);
             head.pivot = new Vector2(0.5f, 1);
             head.sizeDelta = new Vector2(0, Tokens.TopBarHeight);
             var row = Ui.Row(head, Tokens.Space2);
             row.padding = new RectOffset(16, 8, 4, 4);
-            var title = Ui.Text(head, "Title", Loc.Get("ui.todo.title"), Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            var title = Ui.Text(head, "Title", Loc.Get("ui.todo.title"), Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             UxId.Tag(title.gameObject, "todo.title");
             Ui.Size(title, null, 48, 1);
             var close = Ui.Button(head, ButtonKind.Icon, "×", "todo.close");
             Ui.Size(close, 48, 48);
             close.Clicked += Ctx.Root.ClosePanel;
 
-            var area = Ui.Node("List", _sheet);
+            var area = _listArea = Ui.Node("List", _sheet);
             Ui.Stretch(area, 16, 16, Tokens.TopBarHeight, 8);
             _list = Ui.ScrollV(area, Tokens.Space1, out _);
+        }
+
+        void LateUpdate()
+        {
+            if (_head == null || _listArea == null) return;
+            float header = Mathf.Max(Tokens.TopBarHeight, LayoutUtility.GetPreferredHeight(_head));
+            _head.sizeDelta = new Vector2(0, header);
+            _listArea.offsetMax = new Vector2(-16, -(header + Tokens.Space2));
+            float screenHeight = Mathf.Max(1, ((RectTransform)transform).rect.height);
+            float needed = header + LayoutUtility.GetPreferredHeight(_list) + 24;
+            _sheet.anchorMax = new Vector2(1, Mathf.Clamp(needed / screenHeight, MinFraction, MaxFraction));
         }
 
         void Update()

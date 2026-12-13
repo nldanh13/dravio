@@ -18,13 +18,14 @@ namespace Dravio.UI.Screens
     public sealed class CodexScreen : ViewBase
     {
         const float SideW = 280, CellW = 96, CellH = 104;
-        const int PerRow = 4;
         static readonly string[] Families = { null, "FAM_001", "FAM_002", "FAM_003", "FAM_004", "FAM_005", "FAM_006" };
 
         ScreenChrome _chrome;
         UiButton _famBtn, _elemBtn;
         Text _progress;
         RectTransform _grid, _detail;
+        RectTransform _left, _gridArea, _side, _sideArea;
+        Vector2 _layoutSize;
         UiButton _view;
         string _selected, _family, _element, _signature;
         CodexScreenVM _vm;
@@ -47,24 +48,24 @@ namespace Dravio.UI.Screens
                 Refresh();
             };
 
-            var left = Ui.Node("Left", _chrome.Body);
+            var left = _left = Ui.Node("Left", _chrome.Body);
             Ui.Stretch(left, 0, SideW + Tokens.Space3, 0, 0);
-            _progress = Ui.Text(left, "Progress", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            _progress = Ui.Text(left, "Progress", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             UxId.Tag(_progress.gameObject, "codex.progress");
             Ui.Place(_progress.rectTransform, Ui.TopLeft, Vector2.zero, new Vector2(360, 20));
-            var area = Ui.Node("Grid", left);
+            var area = _gridArea = Ui.Node("Grid", left);
             Ui.Stretch(area, 0, 0, 28, 0);
             _grid = Ui.ScrollV(area, Tokens.Space2, out _);
 
             var side = Ui.Panel(_chrome.Body, "Detail", Tokens.RadiusL);
-            var srt = side.rectTransform;
+            var srt = _side = side.rectTransform;
             srt.anchorMin = new Vector2(1, 0);
             srt.anchorMax = new Vector2(1, 1);
             srt.pivot = new Vector2(1, 0.5f);
             srt.sizeDelta = new Vector2(SideW, 0);
             srt.anchoredPosition = Vector2.zero;
             UxId.Tag(side.gameObject, "codex.detail");
-            var sideArea = Ui.Node("List", srt);
+            var sideArea = _sideArea = Ui.Node("List", srt);
             Ui.Stretch(sideArea, 12, 12, 12, 12 + Tokens.TouchMin + Tokens.Space2);
             _detail = Ui.ScrollV(sideArea, Tokens.Space2, out _);
             _view = Ui.Button(srt, ButtonKind.Secondary, "", "codex.view_dragons");
@@ -91,6 +92,30 @@ namespace Dravio.UI.Screens
             _signature = sig;
             BuildGrid();
             BuildDetail();
+            Layout();
+        }
+
+        void LateUpdate()
+        {
+            if (_chrome != null && _chrome.Body.rect.size != _layoutSize) Layout();
+        }
+
+        void Layout()
+        {
+            _layoutSize = _chrome.Body.rect.size;
+            float available = _chrome.Body.rect.width > 0 ? _chrome.Body.rect.width : Tokens.CanvasDp.x - 32;
+            float sideWidth = Mathf.Min(SideW, Mathf.Max(120, available * .4f));
+            _side.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, sideWidth);
+            Ui.Stretch(_left, 0, sideWidth + Tokens.Space3, 0, 0);
+            float leftWidth = Mathf.Max(1, available - sideWidth - Tokens.Space3);
+            float progressHeight = Ui.TextHeight(_progress, leftWidth, 20);
+            Ui.Place(_progress.rectTransform, Ui.TopLeft, Vector2.zero, new Vector2(leftWidth, progressHeight));
+            Ui.Stretch(_gridArea, 0, 0, progressHeight + Tokens.Space2, 0);
+            var action = (RectTransform)_view.transform;
+            action.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, sideWidth - 24);
+            float actionHeight = _view.gameObject.activeSelf ? _view.preferredHeight : 0;
+            Ui.Place(action, Ui.BottomCenter, new Vector2(0, 12), new Vector2(sideWidth - 24, actionHeight));
+            Ui.Stretch(_sideArea, 12, 12, 12, 12 + (actionHeight > 0 ? actionHeight + Tokens.Space2 : 0));
         }
 
         void BuildGrid()
@@ -103,18 +128,13 @@ namespace Dravio.UI.Screens
             }
             foreach (var g in _vm.Groups)
             {
-                var head = Ui.Text(_grid, "Family_" + g.FamilyId, g.HeaderText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+                var head = Ui.Text(_grid, "Family_" + g.FamilyId, g.HeaderText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                 UxId.Tag(head.gameObject, "codex.family_header");
                 Ui.Size(head, null, 28);
-                RectTransform row = null;
+                var row = Ui.Node("FamilyCells", _grid);
+                Ui.WrapRow(row, Tokens.Space2);
                 for (int i = 0; i < g.Cells.Count; i++)
                 {
-                    if (i % PerRow == 0)
-                    {
-                        row = Ui.Node("Row", _grid);
-                        Ui.Row(row, Tokens.Space2);
-                        Ui.Size(row, null, CellH);
-                    }
                     AddCell(row, g.Cells[i]);
                 }
             }
@@ -127,19 +147,22 @@ namespace Dravio.UI.Screens
             Ui.Size(cell, CellW, CellH);
             UxId.Tag(cell.gameObject, unknown ? "codex.cell.unknown" : "codex.cell");
             var rt = cell.rectTransform;
+            var column = Ui.Column(rt, Tokens.Space1, TextAnchor.UpperCenter);
+            column.padding = new RectOffset(6, 6, 8, 8);
+            column.childForceExpandWidth = false;
             if (c.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
             // Chưa biết: bóng đen, không lộ màu nguyên tố hay tên.
             var shape = Ui.Image(rt, "Shape", unknown ? Tokens.Pal("unknown", "#0E1418") : Tokens.Element(c.ElementId), 26);
-            Ui.Place(shape.rectTransform, Ui.TopCenter, new Vector2(0, -8), new Vector2(52, 52));
+            Ui.Size(shape, 52, 52);
             if (c.State == CodexState.Seen) shape.color = Color.Lerp(shape.color, Tokens.BgPanelOpaque, 0.5f);
             var name = Ui.Text(rt, "Name", c.NameText, Tokens.TypeCaption, unknown ? Tokens.TextTertiary : Tokens.TextPrimary, TextAnchor.UpperCenter, true);
-            name.verticalOverflow = VerticalWrapMode.Truncate;
-            Ui.Place(name.rectTransform, Ui.TopCenter, new Vector2(0, -64), new Vector2(CellW - 6, 30));
+            Ui.Size(name, CellW - 12, 30);
             if (c.BadgeText != null)
             {
                 var badge = Ui.Text(rt, "Badge", c.BadgeText, Tokens.TypeCaption,
-                    c.State == CodexState.Owned ? Tokens.SuccessText : Tokens.TextSecondary, TextAnchor.MiddleRight, false, FontStyle.Bold);
-                Ui.Place(badge.rectTransform, Ui.TopRight, new Vector2(-6, -4), new Vector2(CellW - 12, 16));
+                    c.State == CodexState.Owned ? Tokens.SuccessText : Tokens.TextSecondary, TextAnchor.MiddleRight, true, FontStyle.Bold);
+                Ui.Size(badge, CellW - 12, 16);
+                badge.transform.SetAsFirstSibling();
             }
             string id = c.SpeciesId;
             var btn = cell.gameObject.AddComponent<Button>();
@@ -164,7 +187,7 @@ namespace Dravio.UI.Screens
             if (d.ElementId != null)
             {
                 var chips = Ui.Node("Chips", _detail);
-                Ui.Row(chips, Tokens.Space2);
+                Ui.WrapRow(chips, Tokens.Space2);
                 Ui.Size(chips, null, 24);
                 Ui.ElementChip(chips, d.ElementId, d.ElementText);
             }

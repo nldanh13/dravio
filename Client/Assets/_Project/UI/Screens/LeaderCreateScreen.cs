@@ -16,7 +16,7 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class LeaderCreateScreen : ViewBase
     {
-        const float CardW = 240, CardH = 320, ColW = 224;
+        const float CardW = 240, CardH = 320;
 
         ScreenChrome _chrome;
         readonly UiButton[] _cards = new UiButton[2];
@@ -36,9 +36,9 @@ namespace Dravio.UI.Screens
                 if (b != null) b.gameObject.SetActive(false);
             }
 
-            var cards = Ui.Node("Models", _chrome.Body);
-            Ui.Place(cards, Ui.TopLeft, Vector2.zero, new Vector2(CardW * 2 + Tokens.Space4, CardH));
-            Ui.Row(cards, Tokens.Space4);
+            var content = Ui.ScrollV(_chrome.Body, Tokens.Space4, out _);
+            var cards = Ui.Node("Models", content);
+            Ui.WrapRow(cards, Tokens.Space4);
             for (int i = 0; i < 2; i++)
             {
                 string t = LeaderCreatePresenter.Templates[i];
@@ -68,8 +68,7 @@ namespace Dravio.UI.Screens
                 _cards[i] = c;
             }
 
-            var col = Ui.Node("NameColumn", _chrome.Body);
-            Ui.Place(col, Ui.TopRight, Vector2.zero, new Vector2(ColW, CardH - Tokens.TouchPrimary - Tokens.Space2));
+            var col = Ui.Node("NameColumn", content);
             Ui.Column(col, Tokens.Space2);
             _nameLabel = Ui.Text(col, "Label", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             _name = Input(col);
@@ -89,7 +88,7 @@ namespace Dravio.UI.Screens
             var text = Ui.Text(bg.rectTransform, "Text", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleLeft);
             Ui.Stretch(text.rectTransform, 12, 12, 4, 4);
             text.supportRichText = false;
-            var hint = Ui.Text(bg.rectTransform, "Placeholder", Loc.Get("ui.lc.name"), Tokens.TypeLabel, Tokens.TextDisabled, TextAnchor.MiddleLeft);
+            var hint = Ui.Text(bg.rectTransform, "Placeholder", Loc.Get("ui.lc.name"), Tokens.TypeLabel, Tokens.TextDisabled, TextAnchor.MiddleLeft, true);
             Ui.Stretch(hint.rectTransform, 12, 12, 4, 4);
             var f = bg.gameObject.AddComponent<InputField>();
             f.textComponent = text;
@@ -112,12 +111,25 @@ namespace Dravio.UI.Screens
             {
                 _cards[i].SetLabel(_vm.Models[i].LabelText);
                 _cards[i].SetSelected(_vm.Models[i].Selected);
+                float labelHeight = Ui.TextHeight(_cards[i].Label, CardW - 16);
+                Ui.Size(_cards[i], CardW, Mathf.Max(CardH, 292 + labelHeight));
+                Ui.Place(_cards[i].Label.rectTransform, Ui.BottomCenter, new Vector2(0, 16), new Vector2(CardW - 16, labelHeight));
             }
             _nameLabel.text = _vm.NameLabelText;
             _hint.text = _vm.NameHintText;
             _error.text = _vm.ErrorText != null ? "! " + _vm.ErrorText : "";
             ActionBinder.Apply(_confirm, _vm.Confirm);
             Ui.FitWidth(_confirm, 160);
+        }
+
+        void LateUpdate()
+        {
+            if (_name == null) return;
+            var rect = (RectTransform)_name.transform;
+            if (rect.rect.width <= 24) return;
+            float width = Mathf.Max(1, rect.rect.width - 24);
+            float height = Mathf.Max(56, Ui.TextHeight(_name.placeholder as Text, width) + 8);
+            Ui.Size(_name, null, height);
         }
 
         void Submit()
