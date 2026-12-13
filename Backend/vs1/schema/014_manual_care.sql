@@ -77,8 +77,13 @@ begin
  cursor_at:=d.fed_at;units:=(r->>'max_units')::bigint;xp:=(game.farm_rules()->>'feed_total_xp')::bigint;
  for e in select j.* from game.local_manual_feeds j where j.uid=p_uid order by j.ordinal loop
   select * into strict q from game.request_registry where uid=p_uid and request_id=e.request_id;
+  if jsonb_typeof(q.receipt->'result') is distinct from 'object'
+   or jsonb_typeof(q.receipt->'revision') is distinct from 'number'
+   or (q.receipt->>'revision') !~ '^[1-9][0-9]{0,15}$' then
+   raise exception 'Manual care request provenance mismatch' using errcode='23514';
+  end if;
   feed_revision:=(q.receipt->>'revision')::bigint;
-  if feed_revision is null or feed_revision<=previous_revision then
+  if feed_revision<=previous_revision or feed_revision is distinct from q.sync_revision_before+1 then
    raise exception 'Invalid manual feed revision' using errcode='23514';
   end if;
   previous_revision:=feed_revision;
