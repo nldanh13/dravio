@@ -8,7 +8,7 @@ export function manualCareRules(){
  const progression=loadCatalog('progression_rules').data;
  const dragon=loadCatalog('dragons').data.find(x=>x.id===founder.species_id);
  const expression=loadCatalog('genome_expression_rules').data;
- const action=loadCatalog('screen_actions').data.find(x=>x.endpoint==='dragon.feed');
+ const action=loadCatalog('screen_actions',{role:'contract'}).data.find(x=>x.endpoint==='dragon.feed');
  const levels=loadCatalog('dragon_xp_levels').data;
  assert.equal(manifest.deployment_allowed,false);
  assert.equal(dragon.base_rarity,'Common');

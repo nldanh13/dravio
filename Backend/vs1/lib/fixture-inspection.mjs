@@ -5,6 +5,8 @@ import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {founderRules} from './founder-rules.mjs';
 import {catchupRules,migration} from './founder-catchup-migration.mjs';
+import {manualCareRules} from './manual-care-rules.mjs';
+import {careMigration} from './manual-care-migration.mjs';
 
 const files=['001_foundation','002_sessions','003_sync_commands','004_wallet','005_read_projection',
  '006_early_tutorial','007_tutorial_egg','008_tutorial_hatch','009_tutorial_farm','010_local_read_adapter',
@@ -16,6 +18,7 @@ export const tables=['accounts','sessions','request_registry','balances','ledger
  'local_founder_rules','local_starter_dragons','local_farm_rules','local_tutorial_farms','local_build_jobs',
  'local_producers','local_items','local_skills','local_gear','local_previews','local_reward_rights',
  'local_build_events','local_reward_eggs'];
+export const careTables=['local_care_rules','local_manual_feeds'];
 
 function declarations(text,functions={}){
  // These are explicit reviewed SQL sources, not arbitrary SQL or directory discovery.
@@ -26,17 +29,25 @@ function declarations(text,functions={}){
  }
  return functions;
 }
-const currentFunctions=declarations(source('013_founder_catchup'));
 const legacyAll=files.reduce((known,file)=>declarations(source(file),known),{});
-export const functionNames=Object.keys(currentFunctions).sort();
-const legacyFunctions=Object.fromEntries(functionNames.filter(name=>legacyAll[name]).map(name=>[name,legacyAll[name]]));
-if(functionNames.length!==10||Object.keys(legacyFunctions).length!==8)throw Error('Reviewed founder function set changed');
+const founderAll=declarations(source('013_founder_catchup'),{...legacyAll});
+const careAll=declarations(source('014_manual_care'),{...founderAll});
+const revised=new Set([...Object.keys(declarations(source('013_founder_catchup'))),
+ ...Object.keys(declarations(source('014_manual_care'),{settle_local_founder_idle:founderAll.settle_local_founder_idle}))]);
+export const functionNames=[...revised].sort();
+const select=all=>Object.fromEntries(functionNames.filter(name=>all[name]).map(name=>[name,all[name]]));
+const legacyFunctions=select(legacyAll),founderFunctions=select(founderAll),careFunctions=select(careAll);
 export function expectedInspection(){
  return {legacy:{rules:founderRules(),functions:{...legacyFunctions}},
-  current:{rules:catchupRules(),functions:{...currentFunctions}}};
+  current:{rules:catchupRules(),functions:{...founderFunctions}},
+  care:{rules:catchupRules(),care_rules:manualCareRules(),functions:{...careFunctions}}};
 }
 const names=functionNames.map(quote).join(',');
 const tableNames=tables.map(quote).join(',');
+const careTableNames=careTables.map(quote).join(',');
+export const careTriggerState={manual_feeds_immutable:{enabled:'O',deferrable:false,deferred:false,function:'deny_asset_history_edit'},
+ manual_care_checkpoint:{enabled:'O',deferrable:true,deferred:true,function:'check_local_manual_care'},
+ manual_care_committed:{enabled:'O',deferrable:true,deferred:true,function:'check_local_manual_care'}};
 export const metadataSql=`begin read only;
 set local statement_timeout='5s';
 select jsonb_build_object('database',current_database(),'user',current_user,
@@ -44,6 +55,11 @@ select jsonb_build_object('database',current_database(),'user',current_user,
   where n.nspname='game' and c.relkind='r' and c.relname in (${tableNames})),'{}'::jsonb),
  'functions',coalesce((select jsonb_agg(jsonb_build_object('name',p.proname,'hash',encode(sha256(convert_to(p.prosrc,'UTF8')),'hex'),'invoker',not p.prosecdef))
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='game' and p.proname in (${names})),'[]'::jsonb),
+ 'care_tables',coalesce((select jsonb_object_agg(c.relname,c.relrowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='game' and c.relkind='r' and c.relname in (${careTableNames})),'{}'::jsonb),
+ 'care_triggers',coalesce((select jsonb_object_agg(t.tgname,jsonb_build_object('enabled',t.tgenabled,'deferrable',t.tgdeferrable,'deferred',t.tginitdeferred,'function',p.proname))
+  from pg_trigger t join pg_proc p on p.oid=t.tgfoid where t.tgrelid in (to_regclass('game.local_starter_dragons'),to_regclass('game.local_manual_feeds'))
+   and t.tgname in ('manual_feeds_immutable','manual_care_checkpoint','manual_care_committed')),'{}'::jsonb),
  'stage_columns',coalesce((select jsonb_object_agg(attname,atttypid=1184 and not attnotnull) from pg_attribute
   where attrelid=to_regclass('game.local_starter_dragons') and not attisdropped and attname in ('juvenile_at','adult_at')),'{}'::jsonb),
  'stage_constraint',exists(select 1 from pg_constraint where conrelid=to_regclass('game.local_starter_dragons') and conname='local_founder_stage_history' and convalidated));
@@ -63,14 +79,20 @@ select jsonb_build_object('rules',(select rules from game.local_founder_rules wh
  'pending_requests',(select count(*) from game.request_registry where state='pending'));
 rollback;`;
 
+export const careStateSql=`begin read only;
+set local statement_timeout='5s';
+select jsonb_build_object('rules',(select rules from game.local_care_rules where singleton),
+ 'feeds',(select count(*) from game.local_manual_feeds));
+rollback;`;
+
 function functionsMatch(rows,expected){
  if(!Array.isArray(rows)||rows.length!==Object.keys(expected).length)return false;
  const seen=new Set();
  return rows.every(row=>row?.invoker===true&&expected[row.name]===row.hash&&!seen.has(row.name)&&seen.add(row.name));
 }
 const count=n=>Number.isSafeInteger(n)&&n>=0;
-export function inspectFixture(meta,state){
- const out={scope:'disposable_local_only',schema:'incompatible',migration:'blocked',enrollment:'unknown',
+export function inspectFixture(meta,state,care){
+ const out={scope:'disposable_local_only',schema:'incompatible',migration:'blocked',manual_care_migration:'blocked',enrollment:'unknown',
   enrollment_counts:null,pending_requests:null,founders_beyond_proven_window:null};
  if(!compatibleBase(meta)||!state)return out;
  const enrollment=state.enrollment;
@@ -82,11 +104,17 @@ export function inspectFixture(meta,state){
  out.pending_requests=state.pending_requests;
  out.founders_beyond_proven_window=state.founders_beyond_proven_window;
  const legacy=isDeepStrictEqual(state.rules,founderRules())&&isDeepStrictEqual(meta.stage_columns,{})&&
-  meta.stage_constraint===false&&functionsMatch(meta.functions,legacyFunctions);
+  meta.stage_constraint===false&&functionsMatch(meta.functions,legacyFunctions)&&
+  isDeepStrictEqual(meta.care_tables,{})&&isDeepStrictEqual(meta.care_triggers,{});
  const current=isDeepStrictEqual(state.rules,catchupRules())&&
   isDeepStrictEqual(meta.stage_columns,{juvenile_at:true,adult_at:true})&&meta.stage_constraint===true&&
-  functionsMatch(meta.functions,currentFunctions);
- if(current){out.schema='current_013';out.migration='already_applied';}
+  functionsMatch(meta.functions,founderFunctions)&&isDeepStrictEqual(meta.care_tables,{})&&isDeepStrictEqual(meta.care_triggers,{});
+ const currentCare=isDeepStrictEqual(state.rules,catchupRules())&&
+  isDeepStrictEqual(meta.stage_columns,{juvenile_at:true,adult_at:true})&&meta.stage_constraint===true&&
+  functionsMatch(meta.functions,careFunctions)&&careTables.every(name=>meta.care_tables?.[name]===true)&&
+  isDeepStrictEqual(meta.care_triggers,careTriggerState)&&isDeepStrictEqual(care?.rules,manualCareRules())&&count(care?.feeds);
+ if(currentCare){out.schema='current_014';out.migration='already_applied';out.manual_care_migration='already_applied';out.manual_feeds=care.feeds;}
+ else if(current){out.schema='current_013';out.migration='already_applied';out.manual_care_migration='available';}
  else if(legacy){out.schema='legacy_012';out.migration=state.legacy_history_exceeded===0?'available':'history_unsupported';}
  return out;
 }
@@ -108,6 +136,25 @@ do $$ begin
    and (p.prosecdef or (${expected}->>p.proname) is distinct from encode(sha256(convert_to(p.prosrc,'UTF8')),'hex')))
   or exists(select 1 from pg_attribute where attrelid='game.local_starter_dragons'::regclass and not attisdropped and attname in ('juvenile_at','adult_at')) then
   raise exception 'Disposable fixture inspection changed; no changes applied';
+ end if;
+end $$;
+`;
+ return 'begin;\n'+guard+original.slice('begin;\n'.length);
+}
+
+export function guardedCareMigration(){
+ const original=careMigration();
+ if(!original.startsWith('begin;\n'))throw Error('Reviewed care migration transaction changed');
+ const expected=quote(JSON.stringify(founderFunctions))+'::jsonb';
+ const guard=`set local lock_timeout='3s';
+set local statement_timeout='15s';
+lock table game.accounts,game.local_founder_rules,game.local_starter_dragons in share row exclusive mode;
+do $$ begin
+ if (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='game' and c.relkind='r' and c.relrowsecurity and c.relname in (${tableNames}))<>${tables.length}
+  or (select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='game' and p.proname in (${names}))<>${Object.keys(founderFunctions).length}
+  or exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='game' and p.proname in (${names})
+   and (p.prosecdef or (${expected}->>p.proname) is distinct from encode(sha256(convert_to(p.prosrc,'UTF8')),'hex'))) then
+  raise exception 'Disposable care inspection changed; no changes applied';
  end if;
 end $$;
 `;

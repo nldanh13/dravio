@@ -4,7 +4,7 @@ import {spawn} from 'node:child_process';
 import {lstat,readFile,realpath} from 'node:fs/promises';
 import {basename,isAbsolute,join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {metadataSql,stateSql,compatibleBase,inspectFixture,guardedMigration} from '../lib/fixture-inspection.mjs';
+import {metadataSql,stateSql,careStateSql,careTables,compatibleBase,inspectFixture,guardedMigration,guardedCareMigration} from '../lib/fixture-inspection.mjs';
 
 const fail=code=>Object.assign(new Error('Local fixture diagnostic failed'),{safeCode:code});
 const absent=async path=>{try{await lstat(path);return false;}catch(e){if(e.code==='ENOENT')return true;throw e;}};
@@ -12,7 +12,8 @@ export function parseArguments(args){
  const options={apply:false};
  for(let i=0;i<args.length;i++){
   const key=args[i];
-  if(key==='--apply-founder-catchup'&&!options.apply){options.apply=true;continue;}
+  if(key==='--apply-founder-catchup'&&!options.apply&&!options.applyCare){options.apply=true;continue;}
+  if(key==='--apply-manual-care'&&!options.apply&&!options.applyCare){options.applyCare=true;continue;}
   if((key==='--project'||key==='--container')&&typeof args[i+1]==='string'&&!args[i+1].startsWith('--')&&!options[key.slice(2)]){
    options[key.slice(2)]=args[++i];continue;
   }
@@ -78,10 +79,20 @@ export async function diagnose(options,io={command,inspectProject}){
  const sql=statement=>io.command('docker',[...base,'exec','-i',container,'psql','-X','-qAt','-v','ON_ERROR_STOP=1','-v','VERBOSITY=terse','-U','postgres','-d','postgres'],statement);
  const read=async()=>{
   const meta=JSON.parse(await sql(metadataSql));
-  return inspectFixture(meta,compatibleBase(meta)?JSON.parse(await sql(stateSql)):null);
+  const state=compatibleBase(meta)?JSON.parse(await sql(stateSql)):null;
+  const care=state&&careTables.every(name=>meta.care_tables?.[name]===true)?JSON.parse(await sql(careStateSql)):null;
+  return inspectFixture(meta,state,care);
  };
  const report=await read();
- report.mode=options.apply?'apply':'inspect';
+ report.mode=options.apply||options.applyCare?'apply':'inspect';
+ if(options.applyCare){
+  if(report.manual_care_migration==='already_applied')return report;
+  if(report.schema!=='current_013'||report.manual_care_migration!=='available')throw fail('MIGRATION_NOT_ADMITTED');
+  await sql(guardedCareMigration());
+  const after=await read();
+  if(after.schema!=='current_014')throw fail('MIGRATION_VERIFICATION_FAILED');
+  return {...after,mode:'apply',manual_care_migration:'applied'};
+ }
  if(!options.apply||report.migration==='already_applied')return report;
  if(report.migration!=='available')throw fail('MIGRATION_NOT_ADMITTED');
  // The original 013 guard and a fresh source fingerprint check run atomically.
@@ -93,8 +104,8 @@ export async function diagnose(options,io={command,inspectProject}){
 
 export async function main(args){
  if(args.length===1&&args[0]==='--help'){
-  console.log('Usage: node Backend/vs1/dev/fixture-doctor.mjs --project /absolute/dravio-vs1.ID --container supabase_db_PROJECT [--apply-founder-catchup]');
-  console.log('Default: read-only inspection. Apply explicitly upgrades only the exact legacy disposable fixture; it never renews enrollment or resets progress.');
+  console.log('Usage: node Backend/vs1/dev/fixture-doctor.mjs --project /absolute/dravio-vs1.ID --container supabase_db_PROJECT [--apply-founder-catchup|--apply-manual-care]');
+  console.log('Default: read-only inspection. Each explicit apply upgrades one exact disposable schema (012 to 013, or 013 to 014); it never renews enrollment or resets progress.');
   return;
  }
  try{console.log(JSON.stringify(await diagnose(parseArguments(args))));}

@@ -1,9 +1,10 @@
 // Current-checkout C# / Auth / HTTP / DB fixture. No hosted URL or public seed.
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { existsSync,realpathSync,statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { disposableDatabase,startLocalHttp,literal } from './local-http-fixture.mjs';
+import { disposableDatabase,startLocalHttp,literal,localCommandSql } from './local-http-fixture.mjs';
 import { provisionLocalTutorial } from './local-tutorial-account.mjs';
 import { fixtureRules } from '../lib/p1-fixture.mjs';
 import { farmRules } from '../lib/tutorial-farm-rules.mjs';
@@ -78,32 +79,38 @@ try {
     assert.equal(await db.sql('select claimed from game.local_reward_rights where entitlement_id='+literal(mailId)),'t');
     assert.equal(await db.sql('select level from game.local_starter_dragons where uid='+uid),'2','ordinary gameplay never levels beyond tutorial');
 
-    stage='isolated synthetic gear equip fixture';
+    stage='real feed with explicit synthetic food input for gear fixture';
     const equipLevel=Math.max(rules.equipment.slot_unlock_level[gearDefinition.slot],gearDefinition.min_dragon_level);
     const xp=loadCatalog('dragon_xp_levels').data.find(row=>row.level===equipLevel).cumulative_xp;
+    const tutorial=farmRules(),feedQty=xp-tutorial.feed_total_xp;
+    assert.ok(feedQty>0);
     const originalCheck=await db.sql("select pg_get_constraintdef(oid) from pg_constraint where conrelid='game.local_starter_dragons'::regclass and conname='local_first_feed_state'");
-    assert.match(originalCheck,/^CHECK \(.+\)$/s);
-    // Only this explicit test mode admits one synthetic UID at the pinned
-    // equip level. Keep the default migration and every other UID's constraint.
-    // This is not evidence of earning XP or of a playable level-five founder.
-    const fixtureCheck='CHECK ('+originalCheck.slice(6)+' OR (uid='+uid+' AND level='+equipLevel+' AND xp_total='+xp+' AND fed_at IS NOT NULL AND fed_at>=born_at AND fed_at<=evaluated_at))';
-    await db.sql('begin;select game.lock_active_account('+uid+');alter table game.local_starter_dragons drop constraint local_first_feed_state;alter table game.local_starter_dragons add constraint local_first_feed_state '+fixtureCheck+';update game.local_starter_dragons set level='+equipLevel+',xp_total='+xp+' where uid='+uid+";select game.local_farm_journal("+uid+",1,date_trunc('milliseconds',clock_timestamp()));commit;");
-    try {
-      await child('--p1-gear-fixture',{...common,previous_epoch:await epoch(),equip_level:equipLevel,gear_id:gear.id});
-      const afterGear=await sqlJson('select to_jsonb(g) from game.local_gear g where uid='+uid);
-      assert.deepEqual(afterGear,gear,'equip then unequip preserves gear identity, level and pity');
-      assert.equal(await count('request_registry'," and state='committed' and endpoint='gear.equip'"),1);
-      assert.equal(await count('request_registry'," and state='committed' and endpoint='gear.unequip'"),1);
-      assert.equal(await gold(),beforeGold-recipe.cost.gold-rules.equipment.enhance_gold_base[0]*rules.equipment.era_multiplier[0]+mailGold);
-    } finally {
-      const tutorial=farmRules();
-      await db.sql('begin;select game.lock_active_account('+uid+');update game.local_starter_dragons set level='+tutorial.feed_level+',xp_total='+tutorial.feed_total_xp+' where uid='+uid+';alter table game.local_starter_dragons drop constraint local_first_feed_state;alter table game.local_starter_dragons add constraint local_first_feed_state '+originalCheck+";select game.local_farm_journal("+uid+",1,date_trunc('milliseconds',clock_timestamp()));commit;");
-    }
+    const session=await sqlJson('select jsonb_build_object(\'sessionId\',verified_session_id,\'epoch\',epoch) from game.sessions where uid='+uid);
+    const inputRequest=literal(randomUUID());
+    // A private disposable test input, recorded in the ledger. Real manual
+    // feeding earns the level; no XP write or constraint exception is used.
+    await db.sql('begin;select game.admit_sync('+[uid,literal(session.sessionId),session.epoch,inputRequest,"'quest.claim'","repeat('b',64)",1,'null',1,'true'].join(',')+');'+
+      'select game.wallet_post('+[uid,inputRequest,"'food'",feedQty,"'care_fixture_input'","'gear-equip'"].join(',')+');'+
+      'select game.local_farm_journal('+uid+",1,date_trunc('milliseconds',clock_timestamp()));"+
+      'select game.finish_sync('+[uid,literal(session.sessionId),session.epoch,inputRequest,"'committed'","'{}'::jsonb",'null','null'].join(',')+');commit;');
+    const careRequest={request_id:randomUUID(),session_epoch:session.epoch,config_version:1,payload:{dragon_id:dragonId,food_qty:feedQty}};
+    const carePlan=localCommandSql({uid:account.identity.uid,sessionId:session.sessionId},'dragon.feed',Buffer.from(JSON.stringify(careRequest)));
+    const careReceipt=await db.transact(carePlan.statement,carePlan.validate);
+    assert.equal(careReceipt.status,'committed');assert.equal(careReceipt.result.xp_granted,feedQty);
+    assert.deepEqual(await db.transact(carePlan.statement,carePlan.validate),careReceipt);
+    assert.equal(await db.sql('select xp_total from game.local_starter_dragons where uid='+uid),String(xp));
+    assert.equal(await count('local_manual_feeds'),1);
+    await child('--p1-gear-fixture',{...common,previous_epoch:await epoch(),equip_level:equipLevel,gear_id:gear.id});
+    const afterGear=await sqlJson('select to_jsonb(g) from game.local_gear g where uid='+uid);
+    assert.deepEqual(afterGear,gear,'equip then unequip preserves gear identity, level and pity');
+    assert.equal(await count('request_registry'," and state='committed' and endpoint='gear.equip'"),1);
+    assert.equal(await count('request_registry'," and state='committed' and endpoint='gear.unequip'"),1);
+    assert.equal(await gold(),beforeGold-recipe.cost.gold-rules.equipment.enhance_gold_base[0]*rules.equipment.era_multiplier[0]+mailGold);
     assert.equal(await db.sql("select pg_get_constraintdef(oid) from pg_constraint where conrelid='game.local_starter_dragons'::regclass and conname='local_first_feed_state'"),originalCheck);
     assert.equal(await db.sql('select count(*) from game.balances b where uid='+uid+' and amount<>(select coalesce(sum(delta),0) from game.ledger_entries l where l.uid=b.uid and l.resource=b.resource)'),'0');
     console.log(JSON.stringify({status:'PASS',scope:'disposable_inventory_only',real_tutorial:true,real_local_auth:true,
-      committed_actions:8,craft_instances:1,enhance_debits:1,mail_grants:1,skill_level:2,equip_requires_synthetic_level:equipLevel,
-      default_founder_constraint_restored:true,ledger_mismatch:0,full_bag_projection:false,unity_or_production:false}));
+      inventory_committed_actions:8,craft_instances:1,enhance_debits:1,mail_grants:1,skill_level:2,equip_level:equipLevel,
+      equip_reached_by_manual_feed:true,synthetic_food_input:feedQty,manual_feeds:1,founder_constraints_unchanged:true,ledger_mismatch:0,full_bag_projection:false,unity_or_production:false}));
   } finally {await server.close();}
 } catch(error) {
   console.error('P1 HTTP C# fixture failed at '+stage+': '+error.name);

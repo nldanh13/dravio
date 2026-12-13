@@ -224,7 +224,7 @@ end;
 $$;
 
 -- Feed progress uses the existing catalog tasks; exact debit identity deduplicates progress.
-create function game.p1_collection_rights() returns trigger language plpgsql set search_path=pg_catalog as $$
+create or replace function game.p1_collection_rights() returns trigger language plpgsql set search_path=pg_catalog as $$
 declare r jsonb; task jsonb; period_start timestamptz; period_end timestamptz; period_key text; done bigint; frequency text;
 begin
  if new.ref_type not in ('tutorial_harvest','building_collect','tutorial_feed','dragon_feed') then return new;end if;
@@ -247,7 +247,7 @@ begin
 end;
 $$;
 
-create function game.p1_lifetime_rights(p_uid uuid) returns void language plpgsql set search_path=pg_catalog as $$
+create or replace function game.p1_lifetime_rights(p_uid uuid) returns void language plpgsql set search_path=pg_catalog as $$
 declare r jsonb; task jsonb; progress jsonb; state game.local_tutorial%rowtype; hq int;
 begin
  select * into strict state from game.local_tutorial where uid=p_uid;
@@ -377,5 +377,5 @@ begin
 end;
 $$;
 
-revoke all on all tables in schema game from public,anon,authenticated;
-revoke all on all functions in schema game from public,anon,authenticated;
+revoke all on all tables in schema game from public,anon,authenticated,service_role;
+revoke all on all functions in schema game from public,anon,authenticated,service_role;
