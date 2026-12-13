@@ -273,6 +273,10 @@ select is((game.p1_quote(uid,'gear.enhance_preview',jsonb_build_object('gear_id'
  game.farm_rules()->'p1','{"hq_level":11}')->'cost'->'resources'->0->>'amount')::numeric,
  4000*(game.farm_rules()->'p1'->'equipment'->'era_multiplier'->>((game.farm_rules()->'hq_levels'->'11'->>'era')::int-1))::numeric,
  'HQ era multiplier applies to level-ten base gold') from game.local_gear;
+-- The synthetic slot-cap actor above never leaves this rollback-only test.
+-- Restore its canonical tutorial XP before validating all deferred guards.
+update game.local_starter_dragons set level=(game.farm_rules()->>'feed_level')::int,
+ xp_total=(game.farm_rules()->>'feed_total_xp')::bigint;
 set constraints all immediate;
 select * from finish();
 rollback;
