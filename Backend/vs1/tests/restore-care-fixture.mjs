@@ -11,6 +11,14 @@ const checkpointSql="select coalesce(jsonb_agg(jsonb_build_object('uid',d.uid,'s
  "from game.local_starter_dragons d where exists(select 1 from game.local_manual_feeds e where e.uid=d.uid)";
 const json=async(sql,text)=>JSON.parse(await sql(text));
 
+export function assertExactCareReplay(plan,raw,storedReceipt){
+ // The strict raw decoder intentionally creates null-prototype objects. Check
+ // both sides through that decoder so prototypes cannot mask an exact-value
+ // mismatch or make an identical PostgreSQL JSON receipt fail comparison.
+ assert.deepEqual(plan.validate(Buffer.from(raw)),plan.validate(Buffer.from(JSON.stringify(storedReceipt))),
+  'restore replay returns the exact original feed receipt');
+}
+
 export async function captureCareRestore(sql){
  const history=await json(sql,historySql),checkpoints=await json(sql,checkpointSql);
  assert.ok(history.length>=2,'backup must contain multiple committed ordinary feeds');
@@ -32,7 +40,7 @@ export async function verifyCareRestore(sql,expected){
    .find(bytes=>decodeSyncCommand('dragon.feed',bytes).payloadHash===event.payload_hash);
   assert.ok(raw,'restored request hash has a supported exact command preimage');
   const plan=localCommandSql({uid:event.uid,sessionId:record.sessionId},'dragon.feed',raw);
-  assert.deepEqual(plan.validate(Buffer.from(await sql(plan.statement))),record.receipt,'restore replay returns the exact original feed receipt');
+  assertExactCareReplay(plan,await sql(plan.statement),record.receipt);
  }
  assert.deepEqual(await json(sql,"begin;set local timezone='Asia/Ho_Chi_Minh';"+checkpointSql+";rollback;"),expected.checkpoints,
   'restore proof is independent of the PostgreSQL connection timezone');
