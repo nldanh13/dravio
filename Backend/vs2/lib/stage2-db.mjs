@@ -1,5 +1,6 @@
 // Private disposable worker. Each generator runs to completion inside one
 // transaction. The worker computes between claim and finalize without psql.
+import { manualCareRules } from '../../vs1/lib/manual-care-rules.mjs';
 import { literal } from '../../vs1/tests/local-http-fixture.mjs';
 import { decodeSliceResponse } from '../../vs1/lib/slice-contract.mjs';
 import { battleFixtureIdentity } from './battle-http-fixture.mjs';
@@ -18,6 +19,7 @@ import { configChecksum } from './stage2-rules.mjs';
 const json=value=>literal(JSON.stringify(value))+'::jsonb';
 const workerView=(uid,id)=>`select game.local_worker_view(${literal(uid)},${literal(id)})`;
 const engine='local-worker-v1';
+const care=manualCareRules();
 
 function rest(checkpoint,end){
   const from=checkpoint.as_of_ms;
@@ -30,19 +32,31 @@ function rest(checkpoint,end){
 
 // SQL 013 owns the journal. Recompute from immutable event anchors before
 // allowing COMMIT, including natural health via settleDragonNeeds.
-export function verifyFounderRead({events,prior,at_ms,snapshot}){
+export function verifyFounderRead({events,feeds,prior,at_ms,snapshot}){
   const [dragon]=snapshot.active_dragons;
   if(snapshot.active_dragons.length!==1||snapshot.tutorial_completed.length!==11||
      !Number.isSafeInteger(events.birth)||!Number.isSafeInteger(events.feed)||
      at_ms-events.birth>localFounderGrowth.tutorial_checkpoint_limit_ms)throw Error('Unsupported history');
-  const history={born_at_ms:events.birth,first_feed_at_ms:events.feed,species_id:dragon.species_id,
+  const history={manual_checkpoint:feeds.at(-1),born_at_ms:events.birth,first_feed_at_ms:events.feed,species_id:dragon.species_id,
     proof:'idle-active-founder-only',tutorial_completed:11,first_feed_full:true,
     other_growth_modifiers:false,other_biology_events:false};
   const projection=projectIdleFounder(localFounderGrowth,history,{...prior,active:true,activity:dragon.activity},at_ms);
   if(projection.status!=='projected')throw Error('Founder checkpoint mismatch');
   const newborn=needsCheckpoint(localDragonNeeds,{hunger:100,energy:100,health:100},events.birth);
   const fed=rest(newborn,events.feed);
-  const now=rest({...fed,hunger_units:localDragonNeeds.max_units},at_ms);
+  let cursor={...fed,hunger_units:localDragonNeeds.max_units};
+  for(const f of feeds){
+    const before=rest(cursor,f.at);
+    const elapsed=f.at-events.birth;
+    const {baby_ms,juvenile_ms}=localFounderGrowth;
+    const age=elapsed<baby_ms?'baby':elapsed<baby_ms+juvenile_ms?'juvenile':'adult';
+    const cost=care.food_per_hunger_point[age];
+    const hunger=Math.min(localDragonNeeds.max_units,before.hunger_units+f.qty*localDragonNeeds.max_units/100/cost);
+    if(!Number.isSafeInteger(f.qty)||f.qty<=0||before.hunger_units*1000!==f.before||hunger*1000!==f.after)
+      throw Error('Manual care history divergence');
+    cursor={...before,hunger_units:hunger};
+  }
+  const now=rest(cursor,at_ms);
   // VS1 displays full minus floor(loss), i.e. ceil(remaining exact hunger).
   if(dragon.age!==projection.snapshot.age||dragon.level!==prior.level||
      dragon.satiety_milli!==projection.snapshot.satiety_milli||

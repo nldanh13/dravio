@@ -70,6 +70,13 @@ try {
   console.log('PASS DRG_001 baby -> juvenile, 4860s, immutable events, rollback, concurrent reads and delta');
   const count=async table=>Number(await scalar(`select count(*) from game.${table} where uid=${uid}`));
   await assert.rejects(scalar(`update game.local_starter_dragons set xp_total=xp_total+1 where uid=${uid}`));
+  const feedRequest=async qty=>({session_epoch:1,request_id:randomUUID(),config_version:1,
+    expected_revision:await rev(),payload:{dragon_id,food_qty:qty}});
+  const feed=body=>command('dragon.feed',body);
+  const firstFeed=await feedRequest(1);
+  const fed=await feed(firstFeed);
+  assert.equal(fed.status,'committed');
+  assert.equal(fed.result.xp_granted,1);
   phase='stage gates';
   assert.equal((await prepare(request('PVE_002'))).error_code,'STAGE_LOCKED');
   async function battle(stage,outcome='win',fault=false){
@@ -81,6 +88,10 @@ try {
     assert.equal((await prepare(request(stage))).error_code,'BATTLE_BUSY');
     await assert.rejects(prepare({...e,expected_revision:0}),/REQUEST_CONFLICT/);
     assert.equal(await count('local_battle_reservations'),1);
+    if(fault){
+      assert.equal((await feed(await feedRequest(1))).error_code,'DRAGON_BUSY');
+      assert.deepEqual(await feed(firstFeed),fed);
+    }
     phase=stage+' claim';
     const worker=await run(claimBattle(identity.uid,pending.battle_id));
     const {ticket}=worker;
@@ -111,6 +122,12 @@ try {
   }
   const first=await battle('PVE_001','win',true);
   assert.equal(first.result.grants.resources[0].amount,80);
+  const secondFeed=await feedRequest(2);
+  const [a,b]=await Promise.all([feed(secondFeed),feed(secondFeed)]);
+  assert.deepEqual(a,b);
+  assert.equal(a.result.xp_granted,2);
+  assert.equal(await scalar(`select xp_before from game.local_manual_feeds where uid=${uid} and ordinal=2`),'131');
+  await run(readStage(identity,1,1));
   assert.equal((await battle('PVE_001','loss')).ledger_ids.length,0);
   await battle('PVE_002');
   assert.equal((await prepare(request('PVE_003'))).error_code,'STAGE_LOCKED');
@@ -129,11 +146,18 @@ try {
   assert.equal(await scalar(`select count(*) from game.reward_claims where uid=${uid} and claim_key like 'pve:%'`),'7');
   assert.equal(await scalar(`select count(*) from game.ledger_entries where uid=${uid} and ref_type='battle.resolve'`),'14');
   assert.equal(await scalar(`select count(*) from game.local_items where uid=${uid} and item_id in ('ITM_063','ITM_064')`),'0');
-  assert.equal(await scalar(`select xp_total from game.local_starter_dragons where uid=${uid}`),'700');
+  await command('session.bootstrap',{protocol_version:1,app_version:'local-stage2'});
+  assert.deepEqual(await feed(firstFeed),fed);
+  assert.deepEqual(await feed(secondFeed),a);
+  assert.equal(await count('local_manual_feeds'),2);
+  assert.equal(await scalar(`select sum(delta) from game.ledger_entries where uid=${uid} and ref_type='dragon_feed'`),'-3');
+  assert.equal(await scalar(`select xp_total from game.local_starter_dragons where uid=${uid}`),'703');
+  await assert.rejects(scalar(`update game.local_starter_dragons set xp_total=700 where uid=${uid}`));
+  await run(readStage(identity,1,1));
   assert.equal(await scalar(`select count(*) from game.local_battle_results where uid=${uid} and reward_kind='repeat_win'
     and (finalized_at at time zone 'UTC')::date=((receipt->>'server_time')::timestamptz at time zone 'UTC')::date`),'3');
   console.log(JSON.stringify({status:'PASS',stages:4,first:4,repeat:3,loss:1,capped:1,ledger:14,
-    eggs:4,xp:700,rollback:true,stale_fenced:true,concurrent_finalize:true,worker_results:'synthetic',hq2:'fixture'}));
+    eggs:4,xp:703,manual_feeds:2,busy_denied:true,rollback:true,stale_fenced:true,concurrent_finalize:true,worker_results:'synthetic',hq2:'fixture'}));
 }catch(error){
   // Redact SQL, credentials and worker state.
   console.error('Stage 2 failure at '+phase+': '+error.name+' '+(error.code??'')+' '+(error.stack?.split('\n').find(l=>l.includes('stage2-local.mjs:'))??''));

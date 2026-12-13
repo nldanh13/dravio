@@ -89,7 +89,7 @@ export function localCommandSql(identity,endpoint,raw){
  if(isLocalSyncRoute(endpoint)||p1Queries.includes(endpoint)){
    const query=p1Queries.includes(endpoint);
    const {envelope:e,payloadHash}=query?{envelope:decodeSliceRequest(endpoint,raw)}:decodeSyncCommand(endpoint,raw);
-   const handler=query||p1Mutations.includes(endpoint)?'p1_action':'run_local_tutorial';
+   const handler=endpoint==='dragon.feed'?'run_local_manual_feed':query||p1Mutations.includes(endpoint)?'p1_action':'run_local_tutorial';
    return {statement:"select game."+handler+"("+[u,s,e.session_epoch,query?'null':literal(e.request_id),literal(endpoint),query?'null':literal(payloadHash),
     e.config_version,e.expected_revision??'null',literal(JSON.stringify(e.payload))+'::jsonb'].join(',')+")",
     validate:body=>{

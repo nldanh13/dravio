@@ -49,15 +49,14 @@ namespace Dravio.UI.World
         }
 
         /// <summary>Tạo GameObject có MeshFilter + MeshRenderer, màu từng khóa lấy qua <paramref name="color"/>.</summary>
-        public static MeshRenderer Spawn(string name, Transform parent, string cacheKey, Func<ProcMesh> build, Func<string, Color> color)
+        public static MeshRenderer Spawn(string name, Transform parent, string cacheKey, Func<ProcMesh> build, Func<string, Color> color, bool islandShadow = false)
         {
             var e = Get(cacheKey, build);
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = e.Mesh;
             var r = go.AddComponent<MeshRenderer>();
-            r.shadowCastingMode = ShadowCastingMode.Off;
-            r.receiveShadows = false;
+            IslandAtmosphere.Caster(r, islandShadow);
             Paint(r, e.Keys, color);
             return r;
         }
@@ -139,10 +138,10 @@ namespace Dravio.UI.World
             switch (key)
             {
                 case "trunk": return WorldKit.Pal("mat.trunk", "#7A5235");
-                case "leaf": return WorldKit.Pal("mat.leaf", "#4E8C3A");
-                case "leaf2": return WorldKit.Pal("mat.leaf2", "#3B7A4A");
-                case "bush": return WorldKit.Pal("mat.bush", "#5DA04A");
-                case "rock": return WorldKit.Pal("mat.rock", "#A7ADA8");
+                case "leaf": return WorldKit.Pal("mat.leaf", "#78B84C");
+                case "leaf2": return WorldKit.Pal("mat.leaf2", "#4F9D52");
+                case "bush": return WorldKit.Pal("mat.bush", "#82B950");
+                case "rock": return WorldKit.Pal("mat.rock", "#B6B3A0");
                 case "flower": return WorldKit.Pal("mat.flower", "#F2A0B6");
                 case "flower2": return WorldKit.Pal("mat.flower2", "#F7E27A");
                 default: return WorldKit.Pal("mat.leaf", "#4E8C3A");

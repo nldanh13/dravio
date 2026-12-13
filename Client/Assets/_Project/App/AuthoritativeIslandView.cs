@@ -40,6 +40,7 @@ namespace Dravio.App
         string _selectionNotice;
         string _buildDefinition, _buildX = "", _buildY = "";
         int _buildRotation;
+        string _feedQuantity = "1";
 
         internal bool Prepared => _world != null && _shown != null && CanShow(_ctx.GameState.Snapshot);
         internal bool HasSelection => _id != null || _confirmAction != null || _panelView != PanelView.Overview;
@@ -56,7 +57,7 @@ namespace Dravio.App
         {
             _kind = _id = null; _dirty = true; ReleasePreview();
             _confirmAction = null; _confirmSnapshot = null; _panelView = PanelView.Overview; _selectionNotice = null;
-            _scroll = Vector2.zero;
+            _scroll = Vector2.zero; _feedQuantity = "1";
         }
 
         internal void Back()
@@ -127,7 +128,7 @@ namespace Dravio.App
         {
             var s = _ctx.GameState.Snapshot;
             if (!_visible || !AuthoritativeIslandProjection.HasSelection(s, kind, id)) return;
-            if (_kind != kind || _id != id) { _kind = kind; _id = id; _dirty = true; }
+            if (_kind != kind || _id != id) { _kind = kind; _id = id; _dirty = true; _feedQuantity = "1"; }
             OpenPanel(PanelView.Overview);
             if (kind == "building")
             {
@@ -286,6 +287,7 @@ namespace Dravio.App
                         Label(Loc.Format("ui.auth_island.dragon_energy", ("n", AuthoritativeIslandPresentation.Stat(d.EnergyMilli, Loc.Current))));
                         Label(Loc.Format("ui.auth_island.dragon_health", ("n", AuthoritativeIslandPresentation.Stat(d.HealthMilli, Loc.Current))));
                         Identity(d.Id);
+                        if (s.CompletedSteps.Length == 11) DrawCare(s, d);
                     }
                 }
                 if (_kind == "job")
@@ -355,6 +357,7 @@ namespace Dravio.App
         void DrawConfirmation()
         {
             var command = _confirmAction;
+            if (command.Action == LocalP1Action.FeedDragon) { DrawCareConfirmation(command); return; }
             bool quoted = LocalBuildingQuote.TryGet(_confirmSnapshot, command, out var quote, out var quoteBlock);
             GUILayout.Label(Loc.Get(command.Action == LocalP1Action.CreateBuilding ? "ui.local_p1.confirm_build" : "ui.local_p1.confirm_upgrade"), _header);
             if (quoted)
@@ -378,6 +381,50 @@ namespace Dravio.App
             if (Button(Loc.Get("ui.btn.cancel"))) { _confirmAction = null; _confirmSnapshot = null; }
         }
 
+        void DrawCare(SliceSnapshot s, SliceSnapshot.DragonRow dragon)
+        {
+            GUILayout.Label(Loc.Get("ui.local_care.title"), _header);
+            Label(Loc.Get("ui.local_care.quantity"));
+            _feedQuantity = GUILayout.TextField(_feedQuantity, 24, _field, GUILayout.MinHeight(48));
+            var input = LocalDragonCarePresentation.Draft(s, dragon.Id, _feedQuantity, out var command);
+            var cost = LocalDragonCarePresentation.Cost(s, command?.FoodQuantity ?? 0);
+            Label(Loc.Format("ui.local_care.available", ("n", cost.Known ? N(cost.Available) : T("value_unavailable"))));
+            if (command != null) Label(Loc.Format("ui.local_care.cost", ("n", N(command.FoodQuantity))));
+            Label(Loc.Get("ui.local_care.full"));
+            Label(Loc.Get("ui.local_care.scope"));
+            Label(Loc.Get("ui.local_care.read_state"));
+            var block = input == LocalP1Block.None ? _ctx.Bus.LocalP1Block(command) : input;
+            GUI.enabled = block == LocalP1Block.None;
+            if (Button(Loc.Get("ui.local_care.review")))
+            {
+                _confirmAction = command.Copy(); _confirmSnapshot = s;
+                _scroll = Vector2.zero; _world.Camera.InputEnabled = false;
+            }
+            GUI.enabled = true;
+            if (block != LocalP1Block.None) Label(Loc.Get("ui.local_p1.block." + block));
+        }
+
+        void DrawCareConfirmation(LocalP1Command command)
+        {
+            GUILayout.Label(Loc.Get("ui.local_care.confirm"), _header);
+            var dragon = _confirmSnapshot?.ActiveDragons.FirstOrDefault(d => d.Id == command.TargetId);
+            if (dragon != null)
+                Label(LevelName(SpeciesName(_confirmSnapshot, dragon.SpeciesId), dragon.Level));
+            Identity(command.TargetId);
+            Label(Loc.Format("ui.local_care.cost", ("n", N(command.FoodQuantity))));
+            var cost = LocalDragonCarePresentation.Cost(_confirmSnapshot, command.FoodQuantity);
+            Label(Loc.Format("ui.local_care.available", ("n", cost.Known ? N(cost.Available) : T("value_unavailable"))));
+            Label(Loc.Get("ui.local_care.full"));
+            Label(Loc.Get("ui.local_care.scope"));
+            var block = _ctx.Bus.LocalP1Block(command);
+            GUI.enabled = block == LocalP1Block.None;
+            if (Button(Loc.Get("ui.btn.confirm")) && _ctx.Bus.SendLocalP1(command))
+            { _confirmAction = null; _confirmSnapshot = null; OpenPanel(PanelView.Overview); }
+            GUI.enabled = true;
+            if (block != LocalP1Block.None) Label(Loc.Get("ui.local_p1.block." + block));
+            if (Button(Loc.Get("ui.btn.cancel"))) { _confirmAction = null; _confirmSnapshot = null; }
+        }
+
         void DrawCosts(SliceSnapshot s, LocalBuildingQuote quote)
         {
             Label(Loc.Format("ui.local_p1.cost", ("cost", quote.Cost.Count == 0 ? Loc.Get("ui.local_p1.free") :
@@ -398,6 +445,9 @@ namespace Dravio.App
             // Navigation only; a committed receipt is not authority to start or
             // finish another job, identify a new target, or add any reward.
             if (_confirmAction != null) return;
+            var feed = _ctx.GameState.LastAction?.Feed;
+            if (feed != null && _shown.ActiveDragons.Any(d => d.Id == feed.DragonId) &&
+                Button(Loc.Get("ui.local_care.view_dragon"))) Select("dragon", feed.DragonId);
             if (feedback.Destination == LocalActionDestination.Jobs && _panelView != PanelView.Jobs && Button(Loc.Get("ui.local_p1.view_jobs")))
                 OpenPanel(PanelView.Jobs);
             if (feedback.Destination == LocalActionDestination.Quests && _panelView != PanelView.Quests && Button(Loc.Get("ui.local_p1.view_quests")))

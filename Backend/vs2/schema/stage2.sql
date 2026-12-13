@@ -4,7 +4,7 @@ create table game.local_stage_rules(checksum text primary key, rules jsonb not n
 alter table game.local_stage_rules enable row level security;
 
 -- A fixed record of each accepted biology event. The only supported history is
--- one active, idle founder, with one full feed and no other care transitions.
+-- one active, idle founder, with one tutorial feed and journaled manual feeds.
 create table game.local_founder_events(
  uid uuid not null, dragon_id uuid not null references game.local_starter_dragons(dragon_id),
  event text not null check(event in ('birth','feed','juvenile','adult')),
@@ -45,33 +45,21 @@ $$;
 create trigger founder_events after insert or update on game.local_starter_dragons
  for each row execute function game.record_founder_events();
 
--- VS2 can earn XP after the tutorial. Every change beyond the first feed
--- is reconciled with immutable per-battle XP entries before commit.
-alter table game.local_starter_dragons drop constraint local_first_feed_state,
- add constraint local_stage_feed_state check(
- (level=1 and xp_total=0 and fed_at is null) or
- (level>=2 and xp_total>0 and fed_at is not null and fed_at between born_at and evaluated_at));
-
-create function game.check_stage_xp() returns trigger language plpgsql set search_path=pg_catalog as $$
-declare d game.local_starter_dragons%rowtype; total bigint; expected_level integer;
-begin
- select * into strict d from game.local_starter_dragons where uid=new.uid;
- if d.fed_at is null then return null;end if;
- select (game.farm_rules()->>'feed_total_xp')::bigint + coalesce(sum((grant_row->>'requested_xp')::bigint),0)
- into total from game.local_battle_results b cross join lateral jsonb_array_elements(b.xp_grants) grant_row
- where b.uid=new.uid and grant_row->>'dragon_id'=d.dragon_id::text;
- select max((v->>'level')::integer) into expected_level from game.local_stage_rules s
- cross join lateral jsonb_array_elements(s.rules->'levels') v where (v->>'cumulative_xp')::bigint<=total;
- if d.xp_total is distinct from total or d.level is distinct from expected_level then
-   raise exception 'Unreconciled founder XP' using errcode='23514';
- end if;
- return null;
-end;
+-- Order by published revision, including when feed and battle share a millisecond.
+-- The result and registry guards require the exact committed receipt.
+create or replace function game.local_battle_xp_before(p_uid uuid,p_dragon uuid,p_revision bigint)
+returns bigint language sql stable security invoker set search_path=pg_catalog as $$
+ select coalesce(sum((g->>'requested_xp')::bigint),0)::bigint
+ from game.local_battle_results b
+ join game.local_battle_jobs j using(uid,battle_id)
+ join game.request_registry r using(uid,request_id)
+ cross join lateral jsonb_array_elements(b.xp_grants) g
+ where b.uid=p_uid and j.state='committed' and r.state='committed' and r.receipt=b.receipt
+   and g->>'dragon_id'=p_dragon::text
+   and (p_revision is null or (b.receipt->>'revision')::bigint<p_revision)
 $$;
-create constraint trigger reconcile_dragon_xp after insert or update of xp_total,level on game.local_starter_dragons
- deferrable initially deferred for each row execute function game.check_stage_xp();
 create constraint trigger reconcile_result_xp after insert on game.local_battle_results
- deferrable initially deferred for each row execute function game.check_stage_xp();
+ deferrable initially deferred for each row execute function game.check_local_manual_care();
 
 create function game.local_stage_read(p_uid uuid,p_session uuid,p_epoch bigint,p_config bigint)
 returns jsonb language plpgsql set search_path=pg_catalog as $$
@@ -95,7 +83,10 @@ begin
    'age',case when d.adult_at is not null then 'adult' when d.juvenile_at is not null then 'juvenile' else 'baby' end);
  perform game.refresh_early_tutorial(p_uid,p_config);
  select * into strict p from game.read_projections where uid=p_uid and retry_after_ms is null;
- return jsonb_build_object('events',history,'prior',prior,'at_ms',extract(epoch from p.as_of)*1000,
+ return jsonb_build_object('events',history,'feeds',coalesce((
+  select jsonb_agg(jsonb_build_object('at',extract(epoch from m.fed_at)*1000,'qty',m.food_qty,
+   'before',m.hunger_before_units,'after',m.hunger_after_units) order by m.ordinal)
+  from game.local_manual_feeds m where m.uid=p_uid and m.dragon_id=d.dragon_id),'[]'::jsonb),'prior',prior,'at_ms',extract(epoch from p.as_of)*1000,
   'snapshot',p.snapshot,'won_stages',coalesce((select jsonb_agg(stage_id) from game.local_battle_results
     where uid=p_uid and reward_kind='first_win'),'[]'::jsonb),
   'active',exists(select 1 from game.local_battle_jobs where uid=p_uid and state in ('prepared','running')));
@@ -189,6 +180,7 @@ begin
  if p_plan->>'kind' is distinct from kind or p_plan->>'battle_id' is distinct from p_battle::text
    or p_plan->>'stage_id' is distinct from stage or p_plan->>'uid' is distinct from p_uid::text
  then raise exception 'Reward classification mismatch';end if;
+ perform game.settle_local_farm_idle(p_uid,tick);
  if kind<>'none' then
    prize:=cfg->'stages'->stage->kind;
    if p_plan->'grants'->'resources' is distinct from prize->'resources'

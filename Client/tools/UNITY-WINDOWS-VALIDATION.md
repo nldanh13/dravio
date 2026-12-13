@@ -7,10 +7,10 @@ Máy cần Git, Node 22+ trong PATH và Unity **6000.6.10f1** đã mở được
 Với checkout `B:\Dravio\Dravio`, chạy một lệnh PowerShell:
 
 ```powershell
-powershell -NoProfile -File B:\Dravio\Dravio\Client\tools\run-unity-validation.ps1
+powershell -NoProfile -File 'B:\Dravio\Dravio\Client\tools\run-unity-validation.ps1' -UnityPath 'B:\Dravio\6000.6.10f1\Editor\Unity.exe'
 ```
 
-Nếu Unity cài khác thư mục mặc định, thêm `-UnityPath 'D:\Unity\6000.6.10f1\Editor\Unity.exe'`. Có thể thêm `-OutputRoot 'B:\Dravio\Dravio-evidence'`; thư mục output phải nằm ngoài repository, kể cả khi đi qua junction/symlink. Nếu PowerShell chặn script theo execution policy, giữ nguyên chính sách và gửi lỗi để chọn cách chạy phù hợp với máy.
+Lệnh trên dùng đường dẫn Unity đã xác nhận trên máy Windows của dự án. Nếu cài ở vị trí khác, thay giá trị `-UnityPath` bằng đường dẫn `Unity.exe` thực tế; có thể bỏ tham số này nếu dùng thư mục mặc định của Unity Hub. Có thể thêm `-OutputRoot 'B:\Dravio\Dravio-evidence'`; thư mục output phải nằm ngoài repository, kể cả khi đi qua junction/symlink. Nếu PowerShell chặn script theo execution policy, giữ nguyên chính sách và gửi lỗi để chọn cách chạy phù hợp với máy.
 
 Runner xác nhận phiên bản bằng `Unity.exe -version`, rồi chạy lần lượt:
 
@@ -22,15 +22,51 @@ Runner xác nhận phiên bản bằng `Unity.exe -version`, rồi chạy lần 
 
 Không dùng `-quit`, `-nographics` hay `-runSynchronously`. Mỗi lượt có một Editor process riêng. Chỉ môi trường của process con được bỏ `DRAVIO_EDITOR_CONNECTION`/`DRAVIO_EDITOR_MODE`; môi trường terminal của bạn giữ nguyên. Runner không đọc descriptor, vault hoặc credential, không đóng Editor đang mở và không xóa lock. Nếu quá 30 phút/lượt, runner ghi PID và dừng các lượt sau; process đang chạy được để nguyên để bạn kiểm tra.
 
+Trước khi xác nhận phiên bản và trước mỗi suite, runner kiểm tra `Client\Temp\UnityLockfile` bằng cách thử mở tệp hiện có với quyền độc quyền rồi đóng ngay. Tệp không tồn tại hoặc mở độc quyền được thì cho phép tiếp tục; runner không tạo, sửa nội dung hoặc xóa tệp khóa. Tệp đang bị giữ hoặc lỗi quyền truy cập/I/O làm lượt chạy dừng và ghi chẩn đoán trong `manifest.json`. Tệp còn tồn tại sau khi một Editor process đã thoát không còn là lý do duy nhất để chặn suite kế tiếp. Đây là quan sát tại thời điểm kiểm tra; Unity vẫn tự kiểm soát khóa khi khởi động, nên giữ project đóng trong toàn bộ lượt chạy.
+
 ## Gửi kết quả
 
 Console in `Result`, đường `manifest.json` và **Evidence ZIP** khi đóng gói thành công. Mặc định chúng nằm trong `B:\Dravio\Dravio-evidence\unity-<UTC>-<commit>-<id>` và ZIP cùng tên bên cạnh.
 
 - `plan.json` ghi checkout SHA, trạng thái có sửa local, phiên bản project/framework và các tham số test.
-- `manifest.json` ghi phiên bản Unity thực tế, thời gian UTC, PID, exit code, số test, trạng thái từng lượt và kết quả đóng gói `archive`. HTTP manual, DPAPI, Android và native LQA vẫn là `not_run`.
+- `manifest.json` ghi phiên bản Unity thực tế, thời gian UTC, PID, exit code, số test, trạng thái từng lượt, kết quả kiểm tra khóa và kết quả đóng gói `archive`. HTTP manual, DPAPI, Android và native LQA vẫn là `not_run`.
 - Mỗi lượt có log Unity, stdout/stderr và NUnit XML. Chỉ PASS khi exit code 0, XML đúng assembly/case, có test thực thi và không failed/skipped/inconclusive. XML thiếu hoặc không parse được là chưa hoàn tất, không phải PASS.
 
-Exit code runner: `0` = cả ba lượt PASS và ZIP hoàn tất; `1` = có test không đạt; `2` = bị chặn/chưa hoàn tất, kể cả ZIP lỗi. Nếu đóng gói lỗi, `archive.status` là `failed`, các log/XML và kết quả từng suite vẫn còn trong thư mục output; gửi `manifest.json` cùng log liên quan, không dùng ZIP dở dang. Nếu ZIP đã hoàn tất thì gửi ZIP; không sửa XML hoặc bỏ các test lỗi để đổi kết quả. ZIP chỉ lấy các tên log/XML/manifest do runner tạo, không gom cả project. Xem lại log trước khi gửi; không thêm descriptor, vault, token hoặc credential. Unity chưa chạy trên Windows trong quá trình chuẩn bị công cụ này; kết quả sẽ được ghi nhận từ lượt chạy của bạn.
+Exit code runner: `0` = cả ba lượt PASS và ZIP hoàn tất; `1` = có test không đạt; `2` = bị chặn/chưa hoàn tất, kể cả ZIP lỗi. Nếu đóng gói lỗi, `archive.status` là `failed`, các log/XML và kết quả từng suite vẫn còn trong thư mục output; gửi `manifest.json` cùng log liên quan, không dùng ZIP dở dang. Nếu ZIP đã hoàn tất thì gửi ZIP; không sửa XML hoặc bỏ các test lỗi để đổi kết quả. ZIP chỉ lấy các tên log/XML/manifest do runner tạo, không gom cả project. Xem lại log trước khi gửi; không thêm descriptor, vault, token hoặc credential.
+
+## Bằng chứng Windows ngày 12/12/2026
+
+Lượt chạy thực tế trên checkout sạch `f4660c7176108f2fac80af868975a1c318244095`, Unity **6000.6.10f1**, Test Framework **1.4.6**, Windows PowerShell **5.1.26100.9818**, từ `2026-12-12T14:57:22.7998724Z` đến `2026-12-12T14:59:39.2309532Z` (21:57–21:59 giờ Việt Nam). Kết quả dưới đây được đối chiếu giữa manifest, NUnit XML và log Unity trong ZIP do người kiểm thử gửi; SHA-256 của ZIP: `fe4cac57b466c2f769d1e752ff72c28ada9b8982c216f78c6bbe9fd53ce5b437`.
+
+| Lượt | Kết quả quan sát | Giới hạn |
+|---|---|---|
+| Xác nhận phiên bản | PASS, exit code 0 | Đúng executable và phiên bản yêu cầu |
+| EditMode | **250/250 PASS**, không bỏ qua, exit code 0 | Assembly EditMode trong Unity Editor |
+| Startup | **6/6 PASS**, không bỏ qua, exit code 0 | PlayMode với checkpoint mock |
+| LQA | **1/1 FAIL**, exit code 2 | Lỗi trong `SetUp`, chưa chạy ma trận đo bố cục |
+| Đóng gói | ZIP được tạo thành công | Manifest tổng thể vẫn là `failed` |
+
+Lỗi đầu tiên là `MissingComponentException`: badge rồng chưa có `CanvasGroup` khi `IslandScene.LateUpdate()` đặt alpha. `UiRoot.Create()` dừng trước khi trả về, khiến `UiShellTests.TearDown()` phát sinh thêm `NullReferenceException` khi dọn root chưa được gán. Đây chưa phải kết quả tràn chữ hay kích thước vùng chạm.
+
+Bản sửa khởi tạo và lưu `CanvasGroup` cùng badge, bổ sung kiểm thử vòng đời/che HUD của badge, và dọn được root khởi tạo dở trong teardown. **Cần chạy lại trên commit chứa bản sửa để xác nhận Unity runtime và toàn bộ LQA**; kết quả CI hoặc kiểm thử .NET không thay cho lượt chạy này. HTTP manual, Windows DPAPI + HTTP, Android/device và native LQA vẫn là `not_run`. Không đưa log Unity thô vào repository vì log có thông tin môi trường máy kiểm thử.
+
+## Hai lượt dừng ở kiểm tra khóa ngày 12–13/12/2026
+
+Hai ZIP nhận tiếp theo đã được kiểm CRC và đối chiếu plan, manifest, XML và log có trong từng tệp:
+
+| Checkout được ghi trong manifest | Thời gian Việt Nam | Kết quả thực tế | Phần chưa chạy |
+|---|---|---|---|
+| `9bfe54810282ddb0ec9ad35c426b16822e75aaae` | 22:16–22:17, 12/12/2026 | Đúng Unity 6000.6.10f1; **261/261 EditMode PASS**, không bỏ qua, exit code 0 | Startup và LQA chưa được khởi động vì guard khóa chặn giữa các suite |
+| `023873bbe6399f045ec723c906a58cac326f5f6f` | 21:12:24, 13/12/2026 | `blocked_or_incomplete` ngay ở preflight; `version_probe: null`, `suites: []` | Chưa gọi Unity, chưa xác nhận phiên bản hoặc chạy suite nào |
+
+Cả hai ghi `dirty_at_start: true`; kết quả mô tả working checkout đã chạy, chưa chứng minh một checkout sạch đúng commit vì ZIP không kèm diff local. Log cũ xác nhận EditMode hoàn tất và thoát với code 0. Thông báo guard cũ chỉ cho biết tệp khóa tồn tại; các ZIP không đủ để kết luận tệp đang bị một Editor khác giữ hay chỉ còn lại sau khi thoát. Không ghi nhận đây là lỗi gameplay, compile hoặc LQA mới.
+
+SHA-256 của các tệp **đã nhận**:
+
+- ZIP ngày 12/12, `9bfe548`: `719ee0b42659c97d6f3df43b25f5c212919973f71361e48ba689970cb9ed9ede`.
+- ZIP ngày 13/12, `023873b`: `da0705301819a06333d31c04d27bb24d8697bde3fb4a85f248f75e0c3478c8c0`.
+
+ZIP cũ nhận được còn chứa một bản sao ZIP mới giống hoàn toàn về byte; không tính thành lượt chạy thứ ba. Bản sửa runner kiểm tra khả năng mở độc quyền của tệp và giữ nguyên việc chặn lỗi truy cập. Kiểm thử runner trên Windows không thay cho lượt chạy Unity tiếp theo. Lưu scene, đóng project bình thường, cập nhật mã rồi chạy lại lệnh ở đầu trang; gửi ZIP do runner tạo trực tiếp. Nếu vẫn bị chặn, gửi thêm kết quả `git status --short --branch` cùng ZIP để đối chiếu thay đổi local, không xóa khóa hoặc bỏ thay đổi local để ép kết quả PASS.
 
 ## Lượt chơi HTTP thật riêng sau đó
 
@@ -38,10 +74,13 @@ Mở lại Editor theo [Editor Bridge](EditorBridge/README.md#manual-editor-evid
 
 1. Hoàn thành TUT001–011 bằng trạng thái server; quan sát timer và đồng bộ, food chỉ đổi sau read xác nhận.
 2. Thu hoạch, xây, nâng một cấp và nhận quest đang claimable; công việc hoàn tất sau đồng bộ, không đổi level/vị trí/tài sản trước server.
-3. Giữ xác nhận chi phí qua một lần refresh; lựa chọn cũ phải bị chặn. Nếu thiếu số dư khả dụng đã biết (`amount - reserved`), xác nhận phải bị khóa và không tạo pending. Thử ô bị chiếm hoặc điều kiện chỉ server biết; ghi rejected receipt và trạng thái sau read.
-4. Dùng probe mất receipt hiện có, reconnect/explicit takeover và retry đúng pending ID; không debit/grant lần hai. Ghi rõ probe này không phải một lần ngắt mạng vật lý.
-5. Thử Back/Home, modal che input đảo, camera và VI/EN ở 100/150/200%; ghi màn/scale/ảnh của chữ tràn hoặc nút khó bấm.
+3. Với backend đã áp dụng migration 014, chọn rồng sau tutorial, nhập lượng thức ăn, xem xác nhận và cho ăn. Ghi số dư trước/sau, lượng đã dùng, XP trong kết quả và cấp/độ no sau read. Cấp phải theo máy chủ; rồng đã no vẫn có thể ăn để nhận XP trong phạm vi được hỗ trợ. Chỉ dùng thức ăn khởi tạo/thu hoạch bình thường cho lượt nghiệm thu này.
+4. Giữ xác nhận chi phí qua một lần refresh; lựa chọn cũ phải bị chặn. Nếu thiếu số dư khả dụng đã biết (`amount - reserved`), xác nhận phải bị khóa và không tạo pending. Thử ô bị chiếm hoặc điều kiện chỉ server biết; ghi rejected receipt và trạng thái sau read.
+5. Sau TUT011, mở **Chẩn đoán** và bấm **Thử mất biên nhận: chuẩn bị cho lần cho ăn kế tiếp** (EN: **Lost-receipt test: arm the next manual feeding**). Quay về đảo, chọn rồng, nhập lượng, xem lại và xác nhận cho ăn. Bật probe chỉ chuẩn bị việc bỏ một phản hồi thành công; thao tác này chưa gửi lệnh hoặc trừ thức ăn. Reconnect/explicit takeover rồi retry đúng pending ID; kiểm thức ăn và XP chỉ ghi một lần. Probe chỉ tiêu thụ một phản hồi committed của lần cho ăn và không bỏ phản hồi retry. Ghi rõ đây là fault probe, không phải một lần ngắt mạng vật lý.
+6. Thử Back/Home, modal che input đảo, camera và VI/EN ở 100/150/200%, gồm form cho ăn và kết quả; ghi màn/scale/ảnh của chữ tràn hoặc nút khó bấm.
 
-Đây là lượt thử 15–30 phút, không yêu cầu chờ trưởng thành. 013 đã bỏ cutoff 900s cho lịch sử founder được hỗ trợ; enrollment vẫn 2h, tuổi sinh học không tự nâng Lv2 lên Lv5. Không ghi nhận thiết bị Android hay PvE thật từ các bước trên. Gửi ghi chú và ảnh/video manual riêng; runner không tự biến chúng thành PASS.
+Trường hợp lưu pending nhưng server chưa nhận lệnh, rồi một read làm checkpoint thay đổi, được kiểm riêng bằng C# `--care-e2e`: retry phải nhận terminal `VERSION_MISMATCH` và đồng bộ được mà không xóa lệnh thủ công. Kết quả CI của case này không phải bằng chứng Windows; probe giao diện ở bước 5 chỉ bỏ phản hồi sau commit.
+
+Đây là lượt thử 15–30 phút, không yêu cầu chờ trưởng thành. 013 đã bỏ cutoff 900s cho lịch sử founder được hỗ trợ; 014 thêm lịch sử cho ăn thủ công và XP. Enrollment vẫn 2h, tuổi sinh học không tự nâng cấp rồng. `git pull` không tự nâng DB đang chạy lên 014; dùng hướng dẫn doctor trong backend để kiểm tra và áp dụng đúng migration. Không ghi nhận thiết bị Android hay PvE thật từ các bước trên. Gửi ghi chú và ảnh/video manual riêng; runner không tự biến chúng thành PASS.
 
 Tham chiếu CLI: [Unity Test Framework 1.4.6](https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/reference-command-line.html), [Unity 6000.6 command line](https://docs.unity3d.com/6000.6/Documentation/Manual/EditorCommandLineArguments.html).

@@ -144,6 +144,206 @@ select is(pg_temp.step('37000000-0000-4000-8000-000000000028','tutorial.complete
 select is((select completed::integer from game.local_tutorial),11,'all eleven steps');
 select is((select count(*)::integer from game.reward_claims where claim_key like 'tutorial:%'),11,'one claim each');
 select is((select sum(delta) from game.ledger_entries where resource='food'),650::numeric,'food ledger reconciles');
+-- Ordinary manual care uses only the completed tutorial wallet. Keep this
+-- branch isolated so the construction/inventory unit cases below retain their
+-- original inputs. Every deferred care guard is flushed before rollback.
+set constraints all immediate;
+set constraints all deferred;
+savepoint before_manual_care;
+create function pg_temp.care(req uuid,qty bigint,expected bigint default null,dragon text default null)
+returns jsonb language plpgsql as $$
+declare p jsonb;
+begin
+ p:=jsonb_build_object('dragon_id',coalesce(dragon,(select dragon_id::text from game.local_starter_dragons)),'food_qty',qty);
+ return game.run_local_manual_feed('17000000-0000-4000-8000-000000000001','27000000-0000-4000-8000-000000000001',1,
+  req,'dragon.feed',encode(sha256(convert_to('dragon.feed'||coalesce(expected::text,'none')||p::text,'UTF8')),'hex'),1,expected,p);
+end;
+$$;
+create function pg_temp.care_assets() returns jsonb language sql as $$
+ select jsonb_build_object('revision',(select revision from game.accounts),
+  'dragon',(select to_jsonb(d) from game.local_starter_dragons d),
+  'food',(select amount from game.balances where resource='food'),
+  'ledger',(select count(*) from game.ledger_entries),'feeds',(select count(*) from game.local_manual_feeds))
+$$;
+-- Actual-handler fixed-point cases at two controlled biological ages. These
+-- rollback-only clocks do not claim an elapsed real-time adult play session.
+-- PL/pgSQL variables retain the observations after each subtransaction rolls
+-- back; no synthetic birth/feed clock or request escapes the function.
+create function pg_temp.stage_care_paths(stage text) returns jsonb language plpgsql as $$
+declare r jsonb:=game.local_care_rules();d game.local_starter_dragons%rowtype;outcomes jsonb:='[]';
+ now_at timestamptz;born timestamptz;fed timestamptz;checkpoint jsonb;receipt jsonb;future jsonb;
+ count_feeds int;quantity bigint;start_food bigint;actual_age text;
+begin
+ if stage not in ('juvenile','adult') then raise exception 'Test stage unsupported';end if;
+ for variant in 1..3 loop
+  begin
+   set constraints all deferred;
+   now_at:=date_trunc('milliseconds',clock_timestamp());
+   born:=now_at-case when stage='juvenile' then interval '4 hours' else interval '12 hours' end;
+   fed:=now_at-interval '2 hours';
+   update game.local_tutorial set hatch_end_at=born;
+   update game.local_starter_dragons set born_at=born,fed_at=fed,evaluated_at=fed,satiety_milli=100000,
+    juvenile_at=game.local_founder_transition(born,fed,'juvenile'),adult_at=game.local_founder_transition(born,fed,'adult');
+   select amount into start_food from game.balances where resource='food';
+   perform game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
+   count_feeds:=case when variant=1 then (r->'food_per_hunger_point'->>stage)::int else 1 end;
+   quantity:=case when variant=1 then 1 when variant=2 then (r->'food_per_hunger_point'->>stage)::bigint else 100 end;
+   for i in 1..count_feeds loop
+    receipt:=pg_temp.care(gen_random_uuid(),quantity);
+    if receipt->>'status' is distinct from 'committed' then raise exception 'Stage feed was not committed';end if;
+   end loop;
+   select * into strict d from game.local_starter_dragons;
+   checkpoint:=game.local_manual_care_state(d.uid,d.evaluated_at);
+   future:=game.local_manual_care_state(d.uid,d.evaluated_at+interval '1 hour');
+   actual_age:=case when d.adult_at is not null then 'adult' when d.juvenile_at is not null then 'juvenile' else 'baby' end;
+   outcomes:=outcomes||jsonb_build_array(jsonb_build_object('age',actual_age,'feeds',(select count(*) from game.local_manual_feeds),
+    'food',start_food-(select amount from game.balances where resource='food'),'xp',d.xp_total-(game.farm_rules()->>'feed_total_xp')::bigint,
+    'normalized_units',(checkpoint->>'hunger_units')::bigint+(extract(epoch from d.evaluated_at-fed)*1000000)::bigint,
+    'units',(checkpoint->>'hunger_units')::bigint,'one_hour_units',(future->>'hunger_units')::bigint));
+   set constraints all immediate;
+   raise exception 'Rollback completed stage probe' using errcode='PZ001';
+  exception when sqlstate 'PZ001' then null;
+  end;
+ end loop;
+ return outcomes;
+end;
+$$;
+create temp table care_stages as select stage,pg_temp.stage_care_paths(stage) paths from (values('juvenile'),('adult')) s(stage);
+select is(paths->0->>'age',stage,'manual feed uses actual controlled '||stage||' age') from care_stages;
+select is(paths->0->'normalized_units',paths->1->'normalized_units','split one-food feeds equal the grouped quantity for '||stage) from care_stages;
+select is((paths->0->>'feeds')::int,(game.local_care_rules()->'food_per_hunger_point'->>stage)::int,'split path records each real request for '||stage) from care_stages;
+select is(paths->0->'xp',paths->1->'xp','split/grouped XP agrees for '||stage) from care_stages;
+select is(paths->0->'food',paths->1->'food','split/grouped debit agrees for '||stage) from care_stages;
+select is((paths->2->>'units')::bigint,(game.local_care_rules()->>'max_units')::bigint,'overfeeding clamps hunger for '||stage) from care_stages;
+select is((paths->2->>'one_hour_units')::bigint,99000*(game.local_care_rules()->>'units_per_milli')::bigint,'overfill creates no hunger bank for '||stage) from care_stages;
+select is(paths->2->>'xp','100','overfill still grants all selected manual XP for '||stage) from care_stages;
+select is((select count(*) from game.local_manual_feeds),0::bigint,'stage math probes leave no durable feed history');
+select is((select amount from game.balances where resource='food'),650::bigint,'stage math probes restore the original earned food');
+create temp table care_start as select revision,(select fed_at from game.local_starter_dragons) tutorial_fed_at from game.accounts;
+create temp table care_first as select pg_temp.care('37000000-0000-4000-8000-000000000101',50,(select revision from care_start)) receipt;
+select is(receipt->>'status','committed','ordinary feed admitted after eleven tutorial steps') from care_first;
+select is(receipt->'result'->>'xp_granted','50','manual food grants one XP each, not tutorial bonus') from care_first;
+select is(receipt->'result'->>'consumed_food','50','manual feed consumes exact selected quantity') from care_first;
+select is((select xp_total from game.local_starter_dragons),150::bigint,'tutorial XP100 plus manual XP50');
+select is((select fed_at from game.local_starter_dragons),(select tutorial_fed_at from care_start),'manual journal does not rewrite tutorial feed time');
+select is((select sum(-delta) from game.ledger_entries where ref_type in ('tutorial_feed','dragon_feed')),100::numeric,'existing feed_food progress includes manual debit');
+select ok(exists(select 1 from game.local_reward_rights r join lateral jsonb_array_elements(game.farm_rules()->'p1'->'daily'->'tasks') t on r.source_id=t->>'id'
+ where t->>'trigger'='feed_food' and (t->>'threshold')::int=100),'earned daily feed milestone is issued');
+select is(pg_temp.care('37000000-0000-4000-8000-000000000101',50,(select revision from care_start)),receipt,'same manual request returns exact original receipt') from care_first;
+select is((select count(*) from game.local_manual_feeds),1::bigint,'replay adds no manual history');
+select throws_ok($q$select pg_temp.care('37000000-0000-4000-8000-000000000101',51,(select revision from care_start))$q$,'P0001','REQUEST_CONFLICT','same ID different food conflicts');
+create temp table care_second as select pg_temp.care('37000000-0000-4000-8000-000000000102',
+ (select (v->>'cumulative_xp')::bigint-150 from jsonb_array_elements(game.local_care_rules()->'levels') v where v->>'level'='3')) receipt;
+select is(receipt->>'status','committed','full or nearly full founder can be fed for XP') from care_second;
+select is((select level from game.local_starter_dragons),3,'actual manual feed reaches resolver level three');
+select is((select xp_total from game.local_starter_dragons),(select (v->>'cumulative_xp')::bigint from jsonb_array_elements(game.local_care_rules()->'levels') v where v->>'level'='3'),'cumulative XP uses pinned level table');
+select is((select array_agg(ordinal order by ordinal) from game.local_manual_feeds),array[1,2]::bigint[],'multiple manual events have contiguous order');
+select is((select count(*) from game.ledger_entries where ref_type='dragon_feed'),2::bigint,'each committed event has one debit');
+select is(pg_temp.step('37000000-0000-4000-8000-000000000027','tutorial.feed',(select (receipt->>'revision')::bigint-1 from feed_receipt),jsonb_build_object('dragon_id',dragon_id)),(select receipt from feed_receipt),'original tutorial receipt remains level two after manual level three') from game.local_starter_dragons;
+set constraints all immediate;
+set constraints all deferred;
+create temp table care_utc as select game.local_manual_care_state(uid,evaluated_at) state from game.local_starter_dragons;
+set local timezone='Asia/Ho_Chi_Minh';
+select is(game.local_manual_care_state(uid,evaluated_at),(select state from care_utc),'journal anchor and reconstruction are independent of session timezone') from game.local_starter_dragons;
+set local timezone='UTC';
+create temp table care_before_denials as select pg_temp.care_assets() state;
+select is(pg_temp.care('37000000-0000-4000-8000-000000000103',1,null,'foreign')->>'error_code','NOT_OWNED','foreign founder cannot spend food');
+select is(pg_temp.care('37000000-0000-4000-8000-000000000104',1000)->>'error_code','INSUFFICIENT_FOOD','food beyond current wallet is rejected');
+select is(pg_temp.care('37000000-0000-4000-8000-000000000105',
+ (game.local_care_rules()->>'unsupported_at_xp')::bigint-(select xp_total from game.local_starter_dragons))->>'error_code',
+ 'FEATURE_LOCKED','unresolved individual cap range blocks before debit');
+select is(pg_temp.care('37000000-0000-4000-8000-000000000112',9007199254740991)->>'error_code',
+ 'FEATURE_LOCKED','maximum safe wire quantity rejects before bigint debit or XP overflow');
+select is(pg_temp.care_assets(),state,'known denials do not alter revision, checkpoints, ledger or journal') from care_before_denials;
+savepoint care_reserved;
+-- Existing private battle reservation shape is a deny signal only; this test
+-- does not implement a battle endpoint or unlock an activity.
+create table game.local_battle_reservations(uid uuid,dragon_id uuid);
+insert into game.local_battle_reservations select uid,dragon_id from game.local_starter_dragons;
+select is(pg_temp.care('37000000-0000-4000-8000-000000000109',1)->>'error_code','DRAGON_BUSY','reserved founder cannot be fed');
+select is(pg_temp.care_assets(),state,'busy rejection does not alter assets') from care_before_denials;
+rollback to care_reserved;
+savepoint care_held_food;
+select game.admit_sync('17000000-0000-4000-8000-000000000001','27000000-0000-4000-8000-000000000001',1,
+ '37000000-0000-4000-8000-000000000110','building.create',repeat('e',64),1,null,1,true);
+select game.wallet_hold('17000000-0000-4000-8000-000000000001','37000000-0000-4000-8000-000000000110',
+ '47000000-0000-4000-8000-000000000110','57000000-0000-4000-8000-000000000110','food',amount) from game.balances where resource='food';
+select game.local_farm_journal('17000000-0000-4000-8000-000000000001',1,date_trunc('milliseconds',clock_timestamp()));
+select game.finish_sync('17000000-0000-4000-8000-000000000001','27000000-0000-4000-8000-000000000001',1,
+ '37000000-0000-4000-8000-000000000110','committed','{}',null,null);
+select is(pg_temp.care('37000000-0000-4000-8000-000000000111',1)->>'error_code','INSUFFICIENT_FOOD','manual feed never spends held food');
+set constraints all immediate;
+set constraints all deferred;
+rollback to care_held_food;
+savepoint care_expired;
+update game.local_tutorial set fixture_region_until=clock_timestamp()-interval '1 second';
+select is(pg_temp.care('37000000-0000-4000-8000-000000000101',50,(select revision from care_start)),receipt,'exact committed receipt wins even after fixture enrollment expiry') from care_first;
+select is(pg_temp.care('37000000-0000-4000-8000-000000000106',1)->>'status','blocked','expiry still blocks a new manual request');
+rollback to care_expired;
+-- A sealed request that never reached admission must terminate as stale after
+-- a real read catch-up, while keeping its original ID/hash and selected amount.
+create temp table care_unsent as select revision from game.accounts;
+select pg_sleep(3.7);
+select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
+select ok((select revision>(select revision from care_unsent) from game.accounts),'read catch-up advances revision after a missed command');
+create temp table care_stale as select pg_temp.care('37000000-0000-4000-8000-000000000107',1,(select revision from care_unsent)) receipt;
+select is(receipt->>'error_code','VERSION_MISMATCH','strictly stale unsent manual feed has durable terminal rejection') from care_stale;
+select is(pg_temp.care('37000000-0000-4000-8000-000000000107',1,(select revision from care_unsent)),receipt,'stale sealed retry returns exact rejection') from care_stale;
+select is((select count(*) from game.ledger_entries where request_id='37000000-0000-4000-8000-000000000107'),0::bigint,'stale manual request never debits');
+select is(pg_temp.care('37000000-0000-4000-8000-000000000108',1,(select revision from game.accounts))->>'status','committed','new command works after sealed stale rejection');
+set constraints all immediate;
+set constraints all deferred;
+-- These defective private writes each run inside throws_ok's rolled-back
+-- subtransaction; neither terminal immutability nor a domain guard is disabled.
+create function pg_temp.bad_care(kind text) returns void language plpgsql as $$
+declare d game.local_starter_dragons%rowtype;s jsonb;r jsonb:=game.local_care_rules();req uuid:=gen_random_uuid();after_units bigint;
+begin
+ select * into strict d from game.local_starter_dragons;
+ if kind='direct_xp' then
+  update game.local_starter_dragons set xp_total=xp_total+1;
+ else
+  s:=game.local_manual_care_state(d.uid,d.evaluated_at);
+  after_units:=least((r->>'max_units')::bigint,(s->>'hunger_units')::bigint+1000*(r->>'units_per_milli')::bigint);
+  perform game.admit_sync(d.uid,'27000000-0000-4000-8000-000000000001',1,req,'dragon.feed',repeat('c',64),1,null,1,true);
+  if kind<>'missing_ledger' then perform game.wallet_post(d.uid,req,'food',-1,'dragon_feed',d.dragon_id::text);end if;
+  insert into game.local_manual_feeds values(d.uid,req,d.dragon_id,1,(s->>'ordinal')::bigint+case when kind='gap' then 2 else 1 end,
+   d.evaluated_at,case when kind='anchor' then repeat('d',64) else s->>'anchor_hash' end,repeat('c',64),1,d.xp_total,
+   (s->>'hunger_units')::bigint,after_units+case when kind='remainder' then 1 else 0 end);
+  update game.local_starter_dragons set xp_total=xp_total+1,satiety_milli=ceil(after_units::numeric/(r->>'units_per_milli')::bigint)::int;
+  perform game.local_farm_journal(d.uid,1,d.evaluated_at);
+  if kind='missing_result' then
+   update game.request_registry set state='committed',terminal_at=clock_timestamp(),receipt=jsonb_build_object('status','committed','request_id',req)
+    where uid=d.uid and request_id=req;
+  else
+   perform game.finish_sync(d.uid,'27000000-0000-4000-8000-000000000001',1,req,'committed',jsonb_build_object('dragon_id',d.dragon_id,
+    'consumed_food',1,'xp_granted',1,'satiety_before_milli',(s->>'satiety_milli')::int,
+    'satiety_after_milli',ceil(after_units::numeric/(r->>'units_per_milli')::bigint)::int),null,null);
+  end if;
+ end if;
+ set constraints all immediate;
+end;
+$$;
+create temp table care_before_bad as select pg_temp.care_assets() state,(select count(*) from game.request_registry) requests;
+select throws_ok($q$select pg_temp.bad_care('missing_result')$q$,'23514','Manual care request provenance mismatch','missing receipt result fails closed rather than SQL NULL');
+select throws_ok('select pg_temp.bad_care('||quote_literal(kind)||')','23514',null,'care journal rejects '||kind)
+ from unnest(array['direct_xp','missing_ledger','gap','anchor','remainder']) kind;
+select throws_ok($q$update game.local_manual_feeds set food_qty=food_qty+1$q$,'23514','Asset history is append-only','manual history cannot be rewritten');
+select throws_ok($q$delete from game.local_manual_feeds$q$,'23514','Asset history is append-only','manual history cannot be deleted');
+select is(pg_temp.care_assets(),state,'failed private history writes leave no asset effects') from care_before_bad;
+select is((select count(*) from game.request_registry),requests,'failed history writes leave no pending or terminal request') from care_before_bad;
+-- Future evaluation here is a mathematical test only, rolled back below.
+-- Microsecond partitions keep the private remainder; displayed milli-hunger
+-- never becomes the source of a later settlement.
+create temp table care_math as select uid,evaluated_at,game.local_manual_care_state(uid,evaluated_at+interval '7.200001 seconds') direct from game.local_starter_dragons;
+select game.settle_local_founder_idle(uid,evaluated_at+interval '0.000001 seconds') from care_math;
+select game.settle_local_founder_idle(uid,evaluated_at+interval '3.6 seconds') from care_math;
+select game.settle_local_founder_idle(uid,evaluated_at+interval '7.200001 seconds') from care_math;
+select is(game.local_manual_care_state(uid,evaluated_at+interval '7.200001 seconds'),direct,'partitioned catch-up equals one exact evaluation') from care_math;
+select is((select satiety_milli from game.local_starter_dragons),99998,'microsecond remainder is preserved across visible rounding');
+set constraints all immediate;
+set constraints all deferred;
+rollback to before_manual_care;
+
 savepoint before_general_harvest;
 create temp table general_harvest as
  select pg_temp.step('37000000-0000-4000-8000-000000000029','building.collect',
@@ -205,10 +405,10 @@ select is(pg_temp.p1('quest.claim',jsonb_build_object('quest_id',source_id,'peri
  'committed','server-earned daily harvest claim') from game.local_reward_rights where source_id='DLY_04';
 select is(pg_temp.p1('quest.claim',jsonb_build_object('quest_id',source_id,'period_id',period_id))->>'error_code',
  'ALREADY_CLAIMED','new request cannot duplicate reward') from game.local_reward_rights where source_id='DLY_04';
--- Isolated high-level test actor. The outer pgTAP transaction rolls back this
--- temporary relaxation of the tutorial-only founder fixture.
+-- Rollback-only synthetic slot-boundary actor. CHECK remains installed; these
+-- direct level samples are not progression evidence and are restored below
+-- before the deferred XP/history guards run.
 set constraints all immediate;
-alter table game.local_starter_dragons drop constraint local_first_feed_state;
 set constraints all deferred;
 update game.local_starter_dragons set level=5;
 select is(pg_temp.p1('gear.equip',jsonb_build_object('dragon_id',d.dragon_id,'gear_id',g.id,'slot','attack'))->'result'->'gear_ids'->>0,
@@ -232,7 +432,7 @@ begin
  return ok->>'status'='committed';
 end;
 $$;
-select ok(pg_temp.slots(lvl,slots),'equip cap at level '||lvl) from(values(1,2),(10,3),(25,4),(40,5)) limits(lvl,slots);
+select ok(pg_temp.slots(lvl,slots),'equip cap at level '||lvl) from(values(2,2),(10,3),(25,4),(40,5)) limits(lvl,slots);
 -- A server-issued daily completion contributes once to the UTC week even if
 -- its collector retries. Five days issue only one five-book entitlement.
 do $$
@@ -273,6 +473,10 @@ select is((game.p1_quote(uid,'gear.enhance_preview',jsonb_build_object('gear_id'
  game.farm_rules()->'p1','{"hq_level":11}')->'cost'->'resources'->0->>'amount')::numeric,
  4000*(game.farm_rules()->'p1'->'equipment'->'era_multiplier'->>((game.farm_rules()->'hq_levels'->'11'->>'era')::int-1))::numeric,
  'HQ era multiplier applies to level-ten base gold') from game.local_gear;
+-- The synthetic slot-cap actor above never leaves this rollback-only test.
+-- Restore its canonical tutorial XP before validating all deferred guards.
+update game.local_starter_dragons set level=(game.farm_rules()->>'feed_level')::int,
+ xp_total=(game.farm_rules()->>'feed_total_xp')::bigint;
 set constraints all immediate;
 select * from finish();
 rollback;

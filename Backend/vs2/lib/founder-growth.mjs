@@ -34,17 +34,17 @@ function wellFed(r,elapsed){
  // Compare exact fractional satiety before projecting a display integer.
  return loss(r,elapsed)<=BigInt(r.full_milli-r.well_fed_milli)*milliPerHour;
 }
-function satiety(r,elapsed){
+function satiety(r,elapsed,initialLoss){
  // Match existing tutorial subtract-floor watermark convention. All times
  // measured from birth or proven full feed, not accumulated rounded ticks.
- return r.full_milli-Number(floor(loss(r,elapsed),milliPerHour));
+ return r.full_milli-Number(floor(initialLoss+loss(r,elapsed),milliPerHour));
 }
 function stageAt(r,elapsed){
  return elapsed<r.baby_ms?'baby':elapsed<r.baby_ms+r.juvenile_ms?'juvenile':'adult';
 }
 // Proof is supplied only by an eventual trusted history/DB adapter, never
 // a client request. Scope: born full, continuously idle active founder;
-// exactly one TUT010 full feed inside the proven well-fed interval, no other
+// one TUT010 full feed and optionally a verified manual feed checkpoint, no other
 // biology events, research/catalyst/other modifiers. The local feed rule
 // and checkpoint constraints need adapter verification. No assertion here
 // can establish provenance. Refuse any gap outside this narrow history.
@@ -57,8 +57,16 @@ export function projectIdleFounder(r,history,prior,asOfMs){
    history.first_feed_full!==true||feed-born>r.tutorial_checkpoint_limit_ms)
    return blocked('UNSUPPORTED_HISTORY');
  if(!wellFed(r,feed-born)||!wellFed(r,asOfMs-feed))return blocked('WELL_FED_INTERVAL_UNPROVEN');
+ // Manual feeds can only add hunger. Their exact remainder uses 3,600,000
+ // units per milli-point, the same denominator as the absolute idle loss.
+ const anchor=history.manual_checkpoint;
+ const from=anchor?anchor.at:feed;
+ const full=BigInt(r.full_milli)*milliPerHour;
+ if(anchor&&(!int(from,feed,prev)||!int(anchor.after,0,Number(full))||
+    BigInt(anchor.after)<full-loss(r,from-feed)))return blocked('UNSUPPORTED_HISTORY');
+ const deficit=anchor?full-BigInt(anchor.after):0n;
  const expectedStage=stageAt(r,prev-born);
- if(prior.age!==expectedStage||prior.satiety_milli!==satiety(r,prev-feed)||
+ if(prior.age!==expectedStage||prior.satiety_milli!==satiety(r,prev-from,deficit)||
     prior.energy_milli!==r.full_milli||prior.health_milli!==r.full_milli||
     !int(prior.level,2,64)||prior.activity!=='idle'||prior.active!==true)
    return blocked('CHECKPOINT_MISMATCH');
@@ -71,5 +79,5 @@ export function projectIdleFounder(r,history,prior,asOfMs){
    if(prev-born<offset&&asOfMs-born>=offset)transitions.push(Object.freeze({from,to,at_ms:born+offset}));
  }
  return Object.freeze({status:'projected',snapshot:Object.freeze({...prior,as_of_ms:asOfMs,age,
-    satiety_milli:satiety(r,asOfMs-feed)}),transitions:Object.freeze(transitions)});
+    satiety_milli:satiety(r,asOfMs-from,deficit)}),transitions:Object.freeze(transitions)});
 }

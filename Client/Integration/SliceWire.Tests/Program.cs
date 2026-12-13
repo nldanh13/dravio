@@ -39,6 +39,14 @@ Reject(()=>codec.Request("building.create",buildRequest));
 _=localP1Codec.Request("building.create",buildRequest);
 localP1Codec.ValidatePayload("building.create",Bytes(new{def_id="BLD_005",x=-15,y=-15,rotation=0}));
 Check(localP1Codec.LocalP1Enabled&&!codec.LocalP1Enabled&&!SliceCodec.Enabled("building.create"),"local instance scope");
+var feedRequest=Bytes(new{request_id="00000000-0000-4000-8000-000000000002",session_epoch=1,config_version=1,
+    expected_revision=0,payload=new{dragon_id="dragon",food_qty=17}});
+Reject(()=>codec.Request("dragon.feed",feedRequest));
+_=localP1Codec.Request("dragon.feed",feedRequest);
+localP1Codec.ValidatePayload("dragon.feed",Bytes(new{dragon_id="dragon",food_qty=9007199254740991L}));
+foreach(long quantity in new[]{0L,-1L,9007199254740992L})
+    Reject(()=>localP1Codec.ValidatePayload("dragon.feed",Bytes(new{dragon_id="dragon",food_qty=quantity})));
+Reject(()=>localP1Codec.ValidatePayload("dragon.feed_all",Bytes(new{})));
 Reject(()=>localP1Codec.Request("gear.equip",equipRequest));
 Reject(()=>localP1Codec.ValidatePayload("building.cancel_job",Bytes(new{job_id="job",preview_id="preview"})));
 Console.WriteLine("PASS opt-in local post-tutorial shapes and closed unsupported actions");

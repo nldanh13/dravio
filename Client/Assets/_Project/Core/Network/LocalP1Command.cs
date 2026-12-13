@@ -5,8 +5,9 @@ namespace Dravio.Core.Network
 {
     // Explicit disposable Editor capability. This is not a general endpoint
     // dispatcher and is never implemented by the Android transport.
-    public enum LocalP1Action { CollectBuilding, CreateBuilding, UpgradeBuilding, ClaimQuest }
-    public enum LocalP1Block { None, Unavailable, NeedTutorial, NotReady, StaleCheckpoint, MissingTarget, InvalidInput, NotClaimable, BusyTarget }
+    public enum LocalP1Action { CollectBuilding, CreateBuilding, UpgradeBuilding, ClaimQuest, FeedDragon }
+    public enum LocalP1Block { None, Unavailable, NeedTutorial, NotReady, StaleCheckpoint, MissingTarget, InvalidInput, NotClaimable, BusyTarget,
+        InvalidFoodQuantity, FoodUnavailable, InsufficientFood, DragonBusy }
 
     [Serializable]
     public sealed class LocalP1Command
@@ -14,6 +15,7 @@ namespace Dravio.Core.Network
         public LocalP1Action Action;
         public string Uid, TargetId, DefinitionId, PeriodId;
         public long Epoch, ConfigVersion, Revision, AsOfMilliseconds;
+        public long FoodQuantity;
         public int X, Y, Rotation;
         public LocalP1Command Copy() => (LocalP1Command)MemberwiseClone();
 
@@ -23,6 +25,7 @@ namespace Dravio.Core.Network
             LocalP1Action.CreateBuilding => "building.create",
             LocalP1Action.UpgradeBuilding => "building.upgrade",
             LocalP1Action.ClaimQuest => "quest.claim",
+            LocalP1Action.FeedDragon => "dragon.feed",
             _ => null
         };
         public string ActionId => Action switch
@@ -31,6 +34,7 @@ namespace Dravio.Core.Network
             LocalP1Action.CreateBuilding => "UI_building_build",
             LocalP1Action.UpgradeBuilding => "UI_building_upgrade",
             LocalP1Action.ClaimQuest => "UI_quest_claim",
+            LocalP1Action.FeedDragon => "UI_dragon_profile_feed",
             _ => null
         };
 
@@ -63,6 +67,17 @@ namespace Dravio.Core.Network
                 if (q == null) return LocalP1Block.MissingTarget;
                 return q.Claimable && !q.Claimed ? LocalP1Block.None : LocalP1Block.NotClaimable;
             }
+            if (Action == LocalP1Action.FeedDragon)
+            {
+                if (FoodQuantity < 1 || FoodQuantity > SessionBarrier.MaxWireInteger) return LocalP1Block.InvalidFoodQuantity;
+                var dragon = current.ActiveDragons?.FirstOrDefault(d => d.Id == TargetId);
+                if (dragon == null) return LocalP1Block.MissingTarget;
+                if (dragon.Activity != "idle") return LocalP1Block.DragonBusy;
+                var food = current.Wallet?.FirstOrDefault(w => w.Id == "food");
+                if (food == null || food.Amount < 0 || food.Amount > SessionBarrier.MaxWireInteger ||
+                    food.Reserved < 0 || food.Reserved > food.Amount) return LocalP1Block.FoodUnavailable;
+                return food.Amount - food.Reserved >= FoodQuantity ? LocalP1Block.None : LocalP1Block.InsufficientFood;
+            }
             var b = current.Buildings?.FirstOrDefault(x => x.Id == TargetId);
             if (b == null) return LocalP1Block.MissingTarget;
             if (Action == LocalP1Action.CollectBuilding)
@@ -77,9 +92,39 @@ namespace Dravio.Core.Network
     [Serializable]
     public sealed class LocalActionReceipt
     {
-        public string RequestId, Endpoint, ErrorCode;
-        public long Revision;
+        public string Uid, RequestId, Endpoint, ErrorCode;
+        public long Epoch, ConfigVersion, Revision;
         public bool Committed;
-        public LocalActionReceipt Copy() => (LocalActionReceipt)MemberwiseClone();
+        public LocalFeedResult Feed;
+        public LocalActionReceipt Copy()
+        {
+            var copy = (LocalActionReceipt)MemberwiseClone();
+            copy.Feed = Feed?.Copy();
+            return copy;
+        }
+
+        // A verified takeover may reconcile the same account's old terminal
+        // receipt. Another UID/configuration or an older epoch may never see it.
+        public bool Matches(SliceSnapshot s) => s != null && Uid == s.Uid && Epoch >= 1 && Epoch <= s.Epoch &&
+            ConfigVersion == s.ConfigVersion && Revision >= 0 && Revision <= s.Revision &&
+            Guid.TryParseExact(RequestId, "D", out var id) && id != Guid.Empty && id.ToString("D") == RequestId &&
+            (SessionBarrier.IsTutorialEndpoint(Endpoint) || SessionBarrier.IsLocalP1Endpoint(Endpoint)) &&
+            (Committed ? ErrorCode == null : !string.IsNullOrWhiteSpace(ErrorCode)) &&
+            (Committed && Endpoint == "dragon.feed" ? Feed != null && Feed.IsValid() : Feed == null);
+    }
+
+    // One confirmed event, never current XP, a prediction, or state to apply.
+    [Serializable]
+    public sealed class LocalFeedResult
+    {
+        public string DragonId;
+        public long ConsumedFood, XpGranted;
+        public int SatietyBeforeMilli, SatietyAfterMilli;
+        public LocalFeedResult Copy() => (LocalFeedResult)MemberwiseClone();
+        public bool IsValid() => !string.IsNullOrWhiteSpace(DragonId) && DragonId.Length <= 128 &&
+            ConsumedFood >= 0 && ConsumedFood <= SessionBarrier.MaxWireInteger &&
+            XpGranted == ConsumedFood &&
+            SatietyBeforeMilli >= 0 && SatietyBeforeMilli <= 100000 &&
+            SatietyAfterMilli >= SatietyBeforeMilli && SatietyAfterMilli <= 100000;
     }
 }

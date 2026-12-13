@@ -87,6 +87,9 @@ namespace Dravio.App
                 case LocalP1Action.ClaimQuest:
                     return Invoke("ClaimQuest", new object[] { command.Uid, command.Epoch, command.ConfigVersion, command.Revision,
                         command.AsOfMilliseconds, command.TargetId, command.PeriodId });
+                case LocalP1Action.FeedDragon:
+                    return Invoke("FeedDragon", new object[] { command.Uid, command.Epoch, command.ConfigVersion, command.Revision,
+                        command.AsOfMilliseconds, command.TargetId, command.FoodQuantity });
                 default: throw new ArgumentOutOfRangeException(nameof(command));
             }
         }

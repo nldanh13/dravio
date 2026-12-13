@@ -79,6 +79,7 @@ namespace Dravio.Domain.Presenters
         public static LocalActionFeedback Feedback(LocalActionReceipt receipt, Lang lang)
         {
             if (receipt == null) return null;
+            if (receipt.Endpoint == "dragon.feed") return LocalDragonCarePresentation.Feedback(receipt, lang);
             string action;
             switch (receipt.Endpoint)
             {

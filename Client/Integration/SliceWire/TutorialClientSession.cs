@@ -110,6 +110,7 @@ public sealed class TutorialClientSession
     {
         if(!gate.IsCurrent(ticket.Binding))return false;
         var receipt=codec.Response(ticket.Command.Endpoint,raw);
+        codec.ValidateResult(ticket.Command,receipt);
         if(!gate.AcceptTerminal(ticket,receipt.GetProperty("request_id").GetString()!,
             receipt.GetProperty("revision").GetInt64()))return false;
         outstanding=null;synchronized=false;

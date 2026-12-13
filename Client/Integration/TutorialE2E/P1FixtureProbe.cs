@@ -93,7 +93,7 @@ internal static class P1FixtureProbe
 
         if(gearOnly)
         {
-            Check(dragon.Level==Number(input,"equip_level"),"explicit synthetic equip-level fixture");
+            Check(dragon.Level==Number(input,"equip_level"),"explicit equip-level checkpoint");
             string gear=Text(input,"gear_id"),slot=Text(input,"gear_slot");
             long before=Gold();
             var equipped=(await Mutate("gear.equip",new{dragon_id=dragonId,gear_id=gear,slot})).Receipt.GetProperty("result");
@@ -176,6 +176,6 @@ internal static class P1FixtureProbe
         await Refresh();Check(Gold()==finalGold,"replays do not debit or grant");
         Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",scope="disposable_inventory_only",phase=gearOnly?"seeded_gear_equip":"tutorial_inventory",
             commits,rejections,exact_retries=exactRetries,epoch=checkpoint.Epoch,revision=checkpoint.Revision,
-            authoritative_wallet_and_skills=true,full_bag_projection=false,seeded_level=gearOnly,unity_or_production=false}));
+            authoritative_wallet_and_skills=true,full_bag_projection=false,gear_fixture=gearOnly,unity_or_production=false}));
     }
 }

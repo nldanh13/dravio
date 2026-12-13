@@ -1,0 +1,52 @@
+using System;
+using System.Linq;
+using Dravio.Core.Procedural;
+using NUnit.Framework;
+namespace Dravio.Tests
+{
+    public sealed class IslandLightingPlanTests
+    {
+        [TestCase("Very Low", IslandShadowTier.Blob, 0, 1)]
+        [TestCase("Low", IslandShadowTier.Blob, 0, 1)]
+        [TestCase("Medium", IslandShadowTier.Hard, 1024, 1)]
+        [TestCase("High", IslandShadowTier.Soft, 2048, 2)]
+        [TestCase("Ultra", IslandShadowTier.Soft, 2048, 2)]
+        [TestCase("unknown", IslandShadowTier.Blob, 0, 1)]
+        public void Tier_limits(string name, IslandShadowTier tier, int map, int cascades)
+        {
+            var p = IslandLightingPlan.Shadows(name);
+            Assert.AreEqual(tier, p.Tier); Assert.AreEqual(map, p.Resolution); Assert.AreEqual(cascades, p.Cascades);
+            Assert.AreEqual(0f, IslandLightingPlan.RealtimeWeight(p, 240f));
+            Assert.AreEqual(tier == IslandShadowTier.Blob ? 0f : 1f, IslandLightingPlan.RealtimeWeight(p, 28f));
+        }
+        [TestCase(28f)] [TestCase(64f)] [TestCase(240f)]
+        public void Fog_leaves_camera_focus_clear(float distance)
+        {
+            Assert.Greater(IslandLightingPlan.FogStart(distance), distance);
+            Assert.GreaterOrEqual(IslandLightingPlan.FogStart(distance), 140);
+            Assert.GreaterOrEqual(IslandLightingPlan.FogEnd(distance) - IslandLightingPlan.FogStart(distance), 220);
+        }
+        [TestCase(32)] [TestCase(64)]
+        public void Decoration_is_deterministic_bounded_and_clears_visual_footprints(int span)
+        {
+            var a = GroundDetailLayout.Create(64, span, 20261234);
+            var b = GroundDetailLayout.Create(64, span, 20261234);
+            Assert.AreEqual(GroundDetailLayout.Total, a.Length);
+            Assert.AreEqual(144, a.Count(x => x.Kind == GroundDetailKind.Grass));
+            Assert.AreEqual(40, a.Count(x => x.Kind == GroundDetailKind.Flower));
+            Assert.AreEqual(28, a.Count(x => x.Kind == GroundDetailKind.Pebble));
+            var bounds = new[] { new VisualClearance(32,32,6), new VisualClearance(26,32,3) };
+            int hidden = 0;
+            for (int i=0; i<a.Length; i++)
+            {
+                Assert.AreEqual(a[i].X,b[i].X); Assert.AreEqual(a[i].Z,b[i].Z);
+                Assert.That(a[i].X,Is.InRange(32-span/2f,32+span/2f));
+                Assert.That(a[i].Z,Is.InRange(32-span/2f,32+span/2f));
+                bool visible = GroundDetailLayout.Visible(a[i], bounds);
+                if (!visible) hidden++;
+                else foreach (var box in bounds) Assert.IsFalse(box.Covers(a[i]));
+            }
+            Assert.Greater(hidden,0); Assert.Less(hidden,a.Length);
+        }
+    }
+}

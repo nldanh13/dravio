@@ -19,7 +19,7 @@ namespace Dravio.Tests
     // or backend test, and not registered by the production bootstrap.
     public sealed class AuthoritativeStartupSmokeTests
     {
-        sealed class Mock : ITutorialCommandTransport, IApprovedBattleCommandTransport
+        class Mock : ITutorialCommandTransport, IApprovedBattleCommandTransport
         {
             const string Uid = "00000000-0000-4000-8000-000000000041";
             readonly string[] _endpoints = { "region.profile_confirm", "intro.complete_or_skip", "leader.create",
@@ -27,6 +27,9 @@ namespace Dravio.Tests
                 "tutorial.build_farm", "building.collect", "tutorial.feed", "tutorial.complete" };
             int _step;
             bool _connected;
+            bool _feeding, _fed;
+            TaskCompletionSource<LocalTransportFrame> _feedReply;
+            public LocalP1Command FeedSent { get; private set; }
             public bool Disposed, FailConnect;
             public readonly List<string> Calls = new List<string>();
             public TaskCompletionSource<LocalTransportFrame> BootstrapReply = new TaskCompletionSource<LocalTransportFrame>();
@@ -43,21 +46,22 @@ namespace Dravio.Tests
                 bool farm = _step >= 8;
                 return new LocalTransportFrame
                 {
-                    HasSnapshot = true, CanStart = ready && !BattlePending, Pending = BattlePending, Status = "mock checkpoint",
+                    HasSnapshot = true, CanStart = ready && !BattlePending && !_feeding, Pending = BattlePending || _feeding, Status = "mock checkpoint",
                     Snapshot = new SliceSnapshot
                     {
-                        Uid = Uid, Epoch = 1, ConfigVersion = 1, Revision = _step + 1, AsOfMilliseconds = 1800000000000L + _step,
+                        Uid = Uid, Epoch = 1, ConfigVersion = 1, Revision = _step + 1 + (_fed ? 1 : 0),
+                        AsOfMilliseconds = 1800000000000L + _step + (_fed ? 600000 : 0),
                         ServerReady = ready, HqLevel = 1,
                         CompletedSteps = Enumerable.Range(1, _step).Select(i => "TUT_" + i.ToString("D3")).ToArray(),
                         Wallet = new[] { "gold", "food", "wood", "stone", "crystal", "diamond" }
-                            .Select(id => new SliceSnapshot.WalletRow { Id = id, Amount = id == "food" ? 1000 : 0 }).ToArray(),
+                            .Select(id => new SliceSnapshot.WalletRow { Id = id, Amount = id == "food" ? (_fed ? 983 : 1000) : 0 }).ToArray(),
                         Buildings = new[] { new SliceSnapshot.BuildingRow { Id = "server-hq", DefinitionId = "BLD_001", Level = 1 },
                             new SliceSnapshot.BuildingRow { Id = "server-nest", DefinitionId = "BLD_003", Level = 1 },
                             farm ? new SliceSnapshot.BuildingRow { Id = "server-farm", DefinitionId = "BLD_004", Level = 1, X = 6 } : null }
                             .Where(b => b != null).ToArray(),
                         ActiveDragons = dragon ? new[] { new SliceSnapshot.DragonRow { Id = "server-dragon", SpeciesId = "DRG_001",
                             Age = "baby", Activity = "idle", Level = 2, HealthMilli = 100000,
-                            SatietyMilli = 100000, EnergyMilli = 100000, EquippedSkillIds = Array.Empty<string>() } } : Array.Empty<SliceSnapshot.DragonRow>(),
+                            SatietyMilli = _fed ? 99000 : 100000, EnergyMilli = 100000, EquippedSkillIds = Array.Empty<string>() } } : Array.Empty<SliceSnapshot.DragonRow>(),
                         OwnedCount = dragon ? 1 : 0, PreservedCount = 0,
                         Eggs = _step >= 4 && _step < 6 ? new[] { new SliceSnapshot.EggRow { Id = "server-egg", SpeciesId = "DRG_001" } } : Array.Empty<SliceSnapshot.EggRow>(),
                         Jobs = _step == 5 ? new[] { new SliceSnapshot.JobRow { Id = "server-job", Kind = "hatch", State = "started", TargetId = "server-egg",
@@ -79,6 +83,11 @@ namespace Dravio.Tests
             {
                 if (op == LocalOperation.Connect) { Calls.Add("session.bootstrap"); return BootstrapReply.Task; }
                 if (op == LocalOperation.Refresh) { Calls.Add("session.delta"); return Task.FromResult(Frame()); }
+                if (op == LocalOperation.LoseFeedReceipt)
+                {
+                    Assert.AreEqual(11, _step);
+                    Calls.Add("probe.arm"); return Task.FromResult(Frame());
+                }
                 throw new InvalidOperationException("Unexpected operation");
             }
             public Task<LocalTransportFrame> Submit(string endpoint)
@@ -96,19 +105,48 @@ namespace Dravio.Tests
                 selection.BuildPayload(Frame().Snapshot);
                 throw new InvalidOperationException("No eligible dragon in tutorial checkpoint");
             }
+            public Task<LocalTransportFrame> SubmitLocalP1(LocalP1Command command)
+            {
+                Assert.IsTrue(_connected);
+                Assert.AreEqual(LocalP1Action.FeedDragon, command.Action);
+                Assert.AreEqual(LocalP1Block.None, command.Check(Frame().Snapshot, !_feeding && !BattlePending));
+                FeedSent = command.Copy();
+                Calls.Add(command.Endpoint); _feeding = true;
+                _feedReply = new TaskCompletionSource<LocalTransportFrame>();
+                return _feedReply.Task;
+            }
+            public void CompleteFeed()
+            {
+                Assert.IsTrue(_feeding);
+                Assert.AreEqual(17, FeedSent.FoodQuantity);
+                _feeding = false; _fed = true;
+                // Independently scripted checkpoint and event. The event is
+                // full satiety; this later read has aged. No receipt arithmetic.
+                var frame = Frame();
+                frame.ActionReceipt = new LocalActionReceipt { Uid = Uid, Epoch = 1, ConfigVersion = 1,
+                    Revision = frame.Snapshot.Revision, RequestId = "50000000-0000-4000-8000-000000000041",
+                    Endpoint = "dragon.feed", Committed = true,
+                    Feed = new LocalFeedResult { DragonId = "server-dragon", ConsumedFood = 17, XpGranted = 17,
+                        SatietyBeforeMilli = 100000, SatietyAfterMilli = 100000 } };
+                _feedReply.SetResult(frame);
+            }
             public Task<LocalTransportFrame> RetryBattle() => throw new InvalidOperationException("No battle admitted");
             public void Suspend() { _connected = false; }
             public void Dispose() { Disposed = true; }
         }
+        // The local-only capability must not turn the ordinary approved battle
+        // mock into an Editor transport or change the existing startup tests.
+        sealed class LocalMock : Mock, ILocalP1CommandTransport { }
 
         GameObject _host;
         Mock _mock;
         GameContext _ctx;
         [SetUp]
-        public void Setup()
+        public void Setup() => CreateContext(new Mock());
+        void CreateContext(Mock mock)
         {
             _host = new GameObject("AuthoritativeSmoke");
-            _mock = new Mock();
+            _mock = mock;
             _ctx = new GameContext { GameState = new GameState(), Bus = _host.AddComponent<CommandBus>() };
             _ctx.Bus.Init(_ctx, _mock);
             _ctx.Startup = new AuthoritativeStartup(_ctx);
@@ -153,6 +191,49 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Manual_feed_waits_for_server_read_rejects_duplicate_and_retires_the_old_confirmation()
+        {
+            UnityEngine.Object.Destroy(_host); yield return null;
+            Assert.IsTrue(_mock.Disposed);
+            CreateContext(new LocalMock());
+            Assert.IsTrue(_ctx.Startup.Begin());
+            _mock.CompleteBootstrap(); yield return Idle();
+            Assert.IsFalse(_ctx.Bus.LocalAction(LocalOperation.LoseFeedReceipt), "Manual probe requires tutorial completion.");
+            for (int i = 0; i < 11; i++)
+            {
+                Assert.IsTrue(_ctx.Startup.NextTutorial()); yield return Idle();
+            }
+            Assert.IsTrue(_ctx.Bus.LocalAction(LocalOperation.LoseFeedReceipt)); yield return Idle();
+            Assert.AreEqual("probe.arm", _mock.Calls.Last());
+            Assert.AreEqual(0, _mock.Calls.Count(x => x == "dragon.feed"), "Arming must not choose a target or send food.");
+            var shown = _ctx.GameState.Snapshot;
+            Assert.AreEqual(LocalP1Block.None, Dravio.Domain.Presenters.LocalDragonCarePresentation.Draft(
+                shown, "server-dragon", "17", out var confirmation));
+            var stale = confirmation.Copy();
+            Assert.IsTrue(_ctx.Bus.SendLocalP1(confirmation));
+            Assert.IsTrue(_ctx.Bus.LocalBusy);
+            Assert.IsFalse(_ctx.Bus.SendLocalP1(confirmation));
+            confirmation.FoodQuantity = 999; confirmation.TargetId = "different-dragon";
+            Assert.AreEqual(17, _mock.FeedSent.FoodQuantity);
+            Assert.AreEqual("server-dragon", _mock.FeedSent.TargetId);
+            Assert.AreEqual(1, _mock.Calls.Count(x => x == "dragon.feed"));
+            Assert.AreEqual(1000, _ctx.GameState.Snapshot.Wallet.Single(w => w.Id == "food").Amount);
+            Assert.AreEqual(100000, _ctx.GameState.Snapshot.ActiveDragons.Single().SatietyMilli);
+            Assert.IsNull(_ctx.GameState.LastAction);
+            _mock.CompleteFeed(); yield return Idle();
+            Assert.IsTrue(_ctx.GameState.CanWrite);
+            Assert.AreEqual(983, _ctx.GameState.Snapshot.Wallet.Single(w => w.Id == "food").Amount);
+            Assert.AreEqual(99000, _ctx.GameState.Snapshot.ActiveDragons.Single().SatietyMilli);
+            Assert.AreEqual(2, _ctx.GameState.Snapshot.ActiveDragons.Single().Level);
+            Assert.AreEqual(100000, _ctx.GameState.LastAction.Feed.SatietyAfterMilli);
+            Assert.AreEqual(17, _ctx.GameState.LastAction.Feed.XpGranted);
+            Assert.AreEqual(LocalP1Block.StaleCheckpoint, _ctx.Bus.LocalP1Block(stale));
+            Assert.IsFalse(_ctx.Bus.SendLocalP1(stale));
+            Assert.AreEqual(1, _mock.Calls.Count(x => x == "dragon.feed"));
+            Assert.IsNull(_ctx.State); Assert.IsNull(_ctx.Root);
+        }
+
+        [UnityTest]
         public IEnumerator Authoritative_world_reuses_models_at_exact_display_anchors_without_demo_actors()
         {
             Dravio.UI.Theme.Skin.Init();
@@ -179,6 +260,10 @@ namespace Dravio.Tests
                 Assert.IsEmpty(world.GetComponentsInChildren<Dravio.UI.World.WorldDragon>());
                 Assert.IsNull(world.transform.Find("Grid"));
                 Assert.IsNull(world.transform.Find("Nature"));
+                Assert.IsNull(world.transform.Find("NatureContactShadows"));
+                Assert.IsNotNull(world.transform.Find("GroundDetails"));
+                Assert.IsNotNull(world.transform.Find("IslandWater"));
+                Assert.AreEqual(0f, world.DayNight.Level);
                 Assert.IsNotNull(world.transform.Find("OrganicSurface"));
                 Assert.IsNotNull(world.transform.Find("ShoreWaves"));
                 world.SetGridEmphasis(true);

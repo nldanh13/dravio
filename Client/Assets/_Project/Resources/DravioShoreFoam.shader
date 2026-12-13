@@ -15,12 +15,13 @@ Shader "Dravio/ShoreFoam"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_fog
             #include "UnityCG.cginc"
             fixed4 _Color;
             float _Phase;
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; };
-            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
-            v2f vert(appdata v) { v2f o; o.pos=UnityObjectToClipPos(v.vertex); o.uv=v.uv; return o; }
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; UNITY_FOG_COORDS(1) };
+            v2f vert(appdata v) { v2f o; o.pos=UnityObjectToClipPos(v.vertex); o.uv=v.uv; UNITY_TRANSFER_FOG(o,o.pos); return o; }
             fixed4 frag(v2f i) : SV_Target
             {
                 // Periodic alongshore UV distortion: no seam at u=0/1 and no square rings.
@@ -33,7 +34,8 @@ Shader "Dravio/ShoreFoam"
                 half wash = 1 - smoothstep(.035, .11, abs(u - .38 - .30 * travel));
                 half broken = smoothstep(-.65, .35, sin(13 * angle + cycle) + .4 * sin(31 * angle));
                 half edge = smoothstep(0, .07, i.uv.y) * (1 - smoothstep(.8, 1, i.uv.y));
-                return fixed4(_Color.rgb, _Color.a * edge * (.65 * nearFoam + .26 * wash * broken));
+                fixed4 c = fixed4(_Color.rgb, _Color.a * edge * (.65 * nearFoam + .26 * wash * broken));
+                UNITY_APPLY_FOG(i.fogCoord,c); return c;
             }
             ENDCG
         }

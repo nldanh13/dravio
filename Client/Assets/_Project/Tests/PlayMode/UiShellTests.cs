@@ -25,6 +25,8 @@ namespace Dravio.Tests
         GameObject _eventSystem;
         UiRoot _root;
         GameContext _ctx;
+        System.Action<string> _previousDisabledReason;
+        bool _capturedDisabledReason;
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -47,6 +49,8 @@ namespace Dravio.Tests
             _ctx.Bus.Init(_ctx, new FakeServer(state, P1Rules.Default, () => now));
             _ctx.Portraits = _services.AddComponent<PortraitService>();
             _ctx.Portraits.Init(new PngCodec(), System.IO.Path.Combine(Application.temporaryCachePath, "portraits-test"));
+            _previousDisabledReason = UiButton.ShowDisabledReason;
+            _capturedDisabledReason = true;
             _root = UiRoot.Create(_ctx);
             yield return null;
         }
@@ -54,10 +58,109 @@ namespace Dravio.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            Object.Destroy(_root.gameObject);
-            Object.Destroy(_services);
+            // Create assigns ctx.Root before building the scene. If it throws,
+            // _root has not been assigned, but that partial root still owns a world.
+            var root = _root;
+            if (root == null && _ctx != null) root = _ctx.Root;
+            if (root != null) Object.Destroy(root.gameObject);
+            if (_ctx != null) _ctx.Root = null;
+            if (_capturedDisabledReason)
+            {
+                UiButton.ShowDisabledReason = _previousDisabledReason;
+                _previousDisabledReason = null;
+                _capturedDisabledReason = false;
+            }
+            if (_services != null) Object.Destroy(_services);
             if (_eventSystem != null) Object.Destroy(_eventSystem);
+            _root = null;
+            _services = null;
+            _eventSystem = null;
+            _ctx = null;
             yield return null;
+        }
+
+        [UnityTest, Category("LQA")]
+        public IEnumerator Island_dragon_badges_keep_visibility_and_components_through_refresh()
+        {
+            var scene = _root.LayerRoot(UiRoot.Layer.Scene).GetComponentInChildren<Dravio.UI.Screens.IslandScene>();
+            var badges = UxId.All(scene.transform, true).Where(u => u.Value == "island.scene.dragon_icon").ToArray();
+            Assert.AreEqual(_ctx.State.Dragons.Count, badges.Length);
+            foreach (var badge in badges)
+            {
+                Assert.AreEqual(1, badge.GetComponents<CanvasGroup>().Length, "even an inactive badge owns its group at creation");
+                Assert.IsFalse(badge.GetComponent<CanvasGroup>().interactable);
+                Assert.IsFalse(badge.GetComponent<CanvasGroup>().blocksRaycasts);
+                Assert.IsTrue(badge.GetComponentsInChildren<UnityEngine.UI.Graphic>(true).All(g => !g.raycastTarget));
+            }
+            var hungry = badges.Single(u => u.name == "Drg_DRG_A2");
+            var group = hungry.GetComponent<CanvasGroup>();
+            Assert.IsTrue(hungry.gameObject.activeSelf);
+            _root.LayerRoot(UiRoot.Layer.Hud).gameObject.SetActive(false);
+            Canvas.ForceUpdateCanvases();
+            scene.Refresh();
+            Assert.AreEqual(1f, group.alpha, "an uncovered badge is visible");
+
+            var top = _root.World.DragonTop("DRG_A2");
+            Assert.IsTrue(top.HasValue);
+            var screen = _root.World.Camera.Cam.WorldToScreenPoint(top.Value);
+            var cover = Ui.Image(_root.LayerRoot(UiRoot.Layer.Panel), "BadgeCover", Color.black, raycast: true);
+            Ui.Stretch(cover.rectTransform);
+            Canvas.ForceUpdateCanvases();
+            Assert.IsTrue(_root.CoversScene(screen), "the test panel must cover the projected badge");
+            for (int refresh = 0; refresh < 3; refresh++) scene.Refresh();
+            Assert.AreEqual(0f, group.alpha, "HUD/panel coverage hides the badge without deleting it");
+            Assert.AreSame(group, hungry.GetComponent<CanvasGroup>());
+            Assert.AreEqual(1, hungry.GetComponents<CanvasGroup>().Length);
+            cover.gameObject.SetActive(false);
+            scene.Refresh();
+            Assert.AreEqual(1f, group.alpha);
+
+            var dragon = _ctx.State.Dragon("DRG_A2");
+            dragon.Satiety = 100;
+            scene.Refresh();
+            Assert.IsFalse(hungry.gameObject.activeSelf, "no status means no badge");
+            dragon.Satiety = 18;
+            scene.Refresh();
+            Assert.IsTrue(hungry.gameObject.activeSelf);
+            Assert.AreSame(group, hungry.GetComponent<CanvasGroup>(), "status changes reuse the existing group");
+
+            _root.RebuildAll();
+            yield return null;
+            Assert.IsTrue(group == null, "rebuild destroys the old group with its badge");
+            badges = UxId.All(scene.transform, true).Where(u => u.Value == "island.scene.dragon_icon").ToArray();
+            Assert.AreEqual(_ctx.State.Dragons.Count, badges.Length);
+            Assert.IsTrue(badges.All(u => u.GetComponents<CanvasGroup>().Length == 1));
+            hungry = badges.Single(u => u.name == "Drg_DRG_A2");
+            group = hungry.GetComponent<CanvasGroup>();
+            scene.Refresh();
+            Assert.AreSame(group, hungry.GetComponent<CanvasGroup>());
+
+            _ctx.State.Dragons.Remove(dragon);
+            _ctx.State.Preserved.Add(dragon);
+            scene.Refresh();
+            yield return null;
+            Assert.IsTrue(hungry == null && group == null, "a preserved dragon leaves no island badge or group");
+            Assert.AreEqual(_ctx.State.Dragons.Count,
+                UxId.All(scene.transform, true).Count(u => u.Value == "island.scene.dragon_icon"));
+        }
+
+        [UnityTest, Category("LQA")]
+        public IEnumerator Ui_teardown_recovers_context_root_before_create_returns()
+        {
+            var root = _ctx.Root;
+            var world = root.World;
+            var services = _services;
+            var context = _ctx;
+            var previousDisabledReason = _previousDisabledReason;
+            // The ownership state left when Create throws before assignment.
+            _root = null;
+            yield return TearDown();
+            yield return null; // Root.OnDestroy also destroys its separately created world.
+            Assert.IsTrue(root == null);
+            Assert.IsTrue(world == null);
+            Assert.IsTrue(services == null);
+            Assert.IsNull(context.Root);
+            Assert.AreSame(previousDisabledReason, UiButton.ShowDisabledReason);
         }
 
         // Real Unity layout probe; select category LQA to run the complete
@@ -640,19 +743,89 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Island_lighting_tiers_water_and_decoration_are_isolated()
+        {
+            var world = _root.World;
+            int original = QualitySettings.GetQualityLevel();
+            float? night = Dravio.UI.World.DayNightLight.Forced;
+            try
+            {
+                Dravio.UI.World.DayNightLight.Forced = 0f;
+                foreach (var name in new[] { "Low", "Medium", "High" })
+                {
+                    int index = System.Array.IndexOf(QualitySettings.names, name);
+                    Assert.GreaterOrEqual(index, 0);
+                    QualitySettings.SetQualityLevel(index, true);
+                    yield return null;
+                    yield return null;
+                    var sun = world.Atmosphere.Sun;
+                    Assert.AreEqual(name == "Low" ? LightShadows.None : name == "Medium" ? LightShadows.Hard : LightShadows.Soft, sun.shadows);
+                    Assert.AreEqual(48f, sun.transform.eulerAngles.x, .1f);
+                    Assert.AreEqual(1.15f, sun.intensity, .001f);
+                    Assert.AreEqual(UnityEngine.Rendering.AmbientMode.Trilight, RenderSettings.ambientMode);
+                }
+                var land = world.transform.Find("OrganicSurface").GetComponent<Renderer>();
+                var water = world.transform.Find("IslandWater").GetComponent<Renderer>();
+                var rocks = world.transform.Find("ShoreRocks").GetComponent<Renderer>();
+                var nature = world.transform.Find("Nature").GetComponent<Renderer>();
+                Assert.IsTrue(land.receiveShadows);
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, land.shadowCastingMode);
+                Assert.IsFalse(water.receiveShadows);
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, water.shadowCastingMode);
+                Assert.AreEqual("Dravio/IslandWater", water.sharedMaterial.shader.name);
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.On, rocks.shadowCastingMode);
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.On, nature.shadowCastingMode);
+                Assert.IsNotNull(world.transform.Find("NatureContactShadows"));
+                Assert.IsNotNull(world.transform.Find("ShoreRockContacts"));
+                var hq = world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().First(b => b.Id == "B_HQ");
+                Assert.IsTrue(hq.transform.Find("Model").GetComponentsInChildren<Renderer>().Any(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On));
+                world.ShowGhost(3, 20, 20, 0, true, 2f, "BLD_004");
+                Assert.IsTrue(world.transform.Find("Ghost").GetComponentsInChildren<Renderer>().All(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off));
+                world.HideGhost();
+                var details = world.transform.Find("GroundDetails");
+                Assert.IsNull(details.GetComponent<Collider>());
+                Assert.Greater(details.GetComponent<Dravio.UI.World.GroundDetails>().VisibleCount, 0);
+                var mesh = details.GetComponent<MeshFilter>().sharedMesh;
+                Assert.Less(mesh.triangles.Length / 3, 6000);
+                yield return null;
+                Assert.AreSame(mesh, details.GetComponent<MeshFilter>().sharedMesh);
+                world.SetGridEmphasis(true);
+                Assert.IsFalse(details.gameObject.activeSelf);
+                world.SetGridEmphasis(false);
+                Assert.IsTrue(details.gameObject.activeSelf);
+                world.Camera.MoveTo(world.Camera.Focus, Dravio.UI.World.IslandCamera.FarDistance, true);
+                yield return null;
+                yield return null;
+                Assert.Greater(RenderSettings.fogStartDistance, world.Camera.Distance);
+                Assert.IsTrue(RenderSettings.fog);
+                world.SetSceneVisible(false);
+                Assert.IsFalse(world.Atmosphere.Sun.enabled);
+                Assert.IsFalse(water.gameObject.activeInHierarchy);
+                world.SetSceneVisible(true);
+                Assert.IsTrue(world.Atmosphere.Sun.enabled);
+            }
+            finally
+            {
+                world.SetGridEmphasis(false); world.SetSceneVisible(true);
+                QualitySettings.SetQualityLevel(original, true);
+                Dravio.UI.World.DayNightLight.Forced = night;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Night_dims_island_light_and_shows_panel_border()
         {
             var world = Object.FindAnyObjectByType<Dravio.UI.World.IslandWorld>();
             Dravio.UI.World.DayNightLight.Forced = 0f;
             yield return null;
-            var dayAmbient = RenderSettings.ambientLight;
+            var dayAmbient = RenderSettings.ambientSkyColor;
             Dravio.UI.World.DayNightLight.Forced = 1f;
             yield return null;
             try
             {
                 Assert.AreEqual(1f, Dravio.UI.Kit.NightBorder.Level, 1e-4f);
-                Assert.Less(RenderSettings.ambientLight.grayscale, dayAmbient.grayscale, "đêm tối hơn");
-                Assert.Greater(RenderSettings.ambientLight.grayscale, 0.15f, "ART_BIBLE §4: đêm không tối đen");
+                Assert.Less(RenderSettings.ambientSkyColor.grayscale, dayAmbient.grayscale, "đêm tối hơn");
+                Assert.Greater(RenderSettings.ambientSkyColor.grayscale, 0.15f, "ART_BIBLE §4: đêm không tối đen");
                 Assert.AreEqual(1f, world.DayNight.Level, 1e-4f);
             }
             finally { Dravio.UI.World.DayNightLight.Forced = null; }

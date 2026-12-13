@@ -26,7 +26,7 @@ $manifest = [ordered]@{
     test_framework_version = $plan.test_framework_version; unity_executable = $UnityPath
     started_utc = [DateTime]::UtcNow.ToString('o'); finished_utc = $null
     powershell_version = $PSVersionTable.PSVersion.ToString(); timeout_minutes = $TimeoutMinutes
-    version_probe = $null; suites = @(); failure = $null
+    version_probe = $null; project_checks = @(); suites = @(); failure = $null
     archive = [ordered]@{ status = 'not_run'; path = ($plan.output + '.zip'); failure = $null }
 }
 $archiveFiles = @((Join-Path $plan.output 'plan.json'), $manifestPath)
@@ -43,9 +43,46 @@ function Quote-NativeArgument([string]$Value) {
     return '"' + [regex]::Replace($quoted, '(\\+)$', '$1$1') + '"'
 }
 
-function Assert-ProjectClosed {
-    if (Test-Path -LiteralPath (Join-Path $plan.project 'Temp\UnityLockfile')) {
-        throw 'Project is open or its UnityLockfile remains. Close that Editor normally and check it before retrying. No process or lock was removed.'
+function Get-ProjectLockState([string]$Project) {
+    $lockPath = Join-Path (Join-Path $Project 'Temp') 'UnityLockfile'
+    $state = [ordered]@{ status = 'unlocked'; native_error = $null; hresult = $null }
+    $stream = $null
+    try {
+        # Open only an existing file; never create, truncate, write or remove it.
+        # Existence alone does not tell us whether another process still owns it.
+        $stream = [IO.File]::Open($lockPath, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+    } catch {
+        $cause = $_.Exception.GetBaseException()
+        $state.hresult = $cause.HResult
+        if (($cause.HResult -band 0x7fff0000) -eq 0x00070000) {
+            $state.native_error = $cause.HResult -band 0xffff
+        }
+        if ($cause -is [IO.FileNotFoundException] -or $cause -is [IO.DirectoryNotFoundException]) {
+            $state.status = 'absent'
+        } elseif ($cause -is [IO.IOException] -and $state.native_error -in @(32, 33)) {
+            $state.status = 'locked'
+        } else {
+            $state.status = 'unavailable'
+        }
+    } finally {
+        if ($null -ne $stream) { $stream.Dispose() }
+    }
+    return $state
+}
+
+function Assert-ProjectClosed([string]$Phase) {
+    $state = Get-ProjectLockState $plan.project
+    $manifest.project_checks += ,[ordered]@{
+        phase = $Phase; checked_utc = [DateTime]::UtcNow.ToString('o')
+        status = $state.status; native_error = $state.native_error; hresult = $state.hresult
+    }
+    Save-Manifest
+    if ($state.status -eq 'locked') {
+        throw ('The project UnityLockfile is in use (Windows error ' + $state.native_error + '). Close that Editor normally and retry. No process or lock was removed.')
+    }
+    if ($state.status -eq 'unavailable') {
+        $detail = if ($null -ne $state.native_error) { 'Windows error ' + $state.native_error } else { 'HRESULT ' + $state.hresult }
+        throw ('Cannot verify the Unity project lock (' + $detail + '). Check file permissions and the project path before retrying. No process or lock was removed.')
     }
 }
 
@@ -168,7 +205,7 @@ try {
     try { $ownsMutex = $mutex.WaitOne(0) }
     catch [System.Threading.AbandonedMutexException] { $ownsMutex = $true }
     if (-not $ownsMutex) { throw 'Another Dravio validation runner owns this project.' }
-    Assert-ProjectClosed
+    Assert-ProjectClosed 'preflight'
     $manifest.version_probe = New-RunRecord 'version'
     Invoke-Unity @('-version') $manifest.version_probe 60
     $versions = @([regex]::Matches([IO.File]::ReadAllText($manifest.version_probe.stdout), '(?<![\w.])\d+\.\d+\.\d+[abfp]\d+(?![\w.])') | ForEach-Object { $_.Value } | Select-Object -Unique)
@@ -178,7 +215,7 @@ try {
     $manifest.actual_unity_version = $versions[0]
     $manifest.version_probe.status = 'passed'
     foreach ($suite in $plan.suites) {
-        Assert-ProjectClosed
+        Assert-ProjectClosed $suite.id
         $record = New-RunRecord $suite.id
         $manifest.suites += ,$record
         Write-Host ('Running ' + $suite.id + ' -> ' + $suite.log)

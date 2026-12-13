@@ -33,6 +33,7 @@ cat "$source_dir/../vs1/schema/011_local_build.sql" >> "${migrations[0]}"
 cat "$source_dir/../vs1/schema/012_local_inventory.sql" >> "${migrations[0]}"
 node "$source_dir/../vs1/lib/tutorial-farm-rules.mjs" >> "${migrations[0]}"
 node "$source_dir/../vs1/lib/founder-catchup-migration.mjs" >> "${migrations[0]}"
+node "$source_dir/../vs1/lib/manual-care-migration.mjs" >> "${migrations[0]}"
 cat "$source_dir/schema/battle-fixture.sql" "$source_dir/schema/stage2.sql" >> "${migrations[0]}"
 node "$source_dir/lib/stage2-rules.mjs" >> "${migrations[0]}"
 mkdir -p supabase/tests/database
