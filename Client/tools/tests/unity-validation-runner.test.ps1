@@ -6,7 +6,7 @@ $scriptPath = Join-Path $PSScriptRoot '..\run-unity-validation.ps1'
 $tokens = $null; $parseErrors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($scriptPath, [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count -ne 0) { throw ('Runner parse failed: ' + ($parseErrors | Out-String)) }
-foreach ($name in @('Quote-NativeArgument', 'Read-TestResult', 'Complete-EvidenceArchive')) {
+foreach ($name in @('Save-Manifest', 'Quote-NativeArgument', 'Get-ProjectLockState', 'Assert-ProjectClosed', 'Read-TestResult', 'Complete-EvidenceArchive')) {
     $definition = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $false) | Where-Object { $_.Name -eq $name })
     if ($definition.Count -ne 1) { throw ('Missing actual runner function: ' + $name) }
     . ([scriptblock]::Create($definition[0].Extent.Text))
@@ -33,6 +33,64 @@ try {
     Check ((Quote-NativeArgument 'a"b') -ceq '"a\"b"') 'embedded quote is escaped'
     Check ((Quote-NativeArgument 'a\"b') -ceq '"a\\\"b"') 'backslash before quote is doubled'
     Must-Throw { Quote-NativeArgument "line`nbreak" } 'newline rejected'
+
+    # Actual Windows file-sharing checks. Merely retaining the lock file after
+    # a child exits must not block the next suite; an open handle still must.
+    $lockProject = Join-Path $temp 'lock-project'
+    [IO.Directory]::CreateDirectory($lockProject) | Out-Null
+    $lockDirectory = Join-Path $lockProject 'Temp'
+    $lockPath = Join-Path $lockDirectory 'UnityLockfile'
+    $plan = [pscustomobject]@{ project = $lockProject }
+    $manifest = [ordered]@{ project_checks = @() }
+    $manifestPath = Join-Path $temp 'lock-manifest.json'
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    Check ((Get-ProjectLockState $lockProject).status -eq 'absent') 'missing Temp is absent'
+    Check (@(Assert-ProjectClosed 'preflight').Count -eq 0) 'guard emits no pipeline output'
+    Check (-not [IO.Directory]::Exists($lockDirectory)) 'probe does not create Temp'
+    $saved = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+    Check ($saved.project_checks.Count -eq 1 -and $saved.project_checks[0].phase -eq 'preflight' -and $saved.project_checks[0].status -eq 'absent') 'initial guard phase and result are persisted'
+
+    [IO.Directory]::CreateDirectory($lockDirectory) | Out-Null
+    Check ((Get-ProjectLockState $lockProject).status -eq 'absent') 'missing lock file is absent'
+    Check (-not [IO.File]::Exists($lockPath)) 'probe does not create a lock file'
+    $lockBytes = [byte[]]@(0, 1, 2, 13, 10, 255)
+    [IO.File]::WriteAllBytes($lockPath, $lockBytes)
+    $lastWrite = [IO.File]::GetLastWriteTimeUtc($lockPath)
+    Assert-ProjectClosed 'editmode'
+    Check ($manifest.project_checks[-1].status -eq 'unlocked') 'unlocked existing file allows the suite'
+    Check ([Convert]::ToBase64String([IO.File]::ReadAllBytes($lockPath)) -ceq [Convert]::ToBase64String($lockBytes)) 'probe preserves the exact lock bytes'
+    Check ([IO.File]::GetLastWriteTimeUtc($lockPath) -eq $lastWrite) 'probe does not rewrite the lock file'
+
+    # Opening immediately after the successful probe also verifies its handle
+    # was disposed before Unity would launch.
+    $held = [IO.File]::Open($lockPath, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+    try {
+        $state = Get-ProjectLockState $lockProject
+        Check ($state.status -eq 'locked' -and $state.native_error -in @(32, 33)) 'exclusive held lock is rejected with its native error'
+        Must-Throw { Assert-ProjectClosed 'startup' } 'active lock blocks the next suite'
+        $saved = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+        Check ($saved.project_checks[-1].phase -eq 'startup' -and $saved.project_checks[-1].status -eq 'locked' -and $saved.project_checks[-1].native_error -in @(32, 33)) 'blocking phase and lock error are persisted before throwing'
+        Check ($held.CanRead -and $held.CanWrite) 'guard leaves the held stream running'
+    } finally { $held.Dispose() }
+    Assert-ProjectClosed 'startup'
+    Check ($manifest.project_checks[-1].status -eq 'unlocked') 'released handle allows retry while the file remains'
+
+    $held = [IO.File]::Open($lockPath, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+    try {
+        Check ((Get-ProjectLockState $lockProject).status -eq 'locked') 'exclusive probe detects even a reader that permits read/write sharing'
+    } finally { $held.Dispose() }
+
+    $attributes = [IO.File]::GetAttributes($lockPath)
+    try {
+        [IO.File]::SetAttributes($lockPath, $attributes -bor [IO.FileAttributes]::ReadOnly)
+        $state = Get-ProjectLockState $lockProject
+        Check ($state.status -eq 'unavailable' -and $state.native_error -eq 5) 'read-only access denial is unavailable, never absent or unlocked'
+        Must-Throw { Assert-ProjectClosed 'lqa' } 'access denial fails closed'
+        $saved = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+        Check ($saved.project_checks[-1].phase -eq 'lqa' -and $saved.project_checks[-1].status -eq 'unavailable' -and $saved.project_checks[-1].native_error -eq 5) 'unavailable phase and access error are persisted'
+    } finally { [IO.File]::SetAttributes($lockPath, $attributes) }
+    Check ([Convert]::ToBase64String([IO.File]::ReadAllBytes($lockPath)) -ceq [Convert]::ToBase64String($lockBytes)) 'all denied probes preserve the file'
+
     $suite = [pscustomobject]@{ id = 'startup'; xml = (Join-Path $temp 'results.xml'); assembly = 'Dravio.Tests.PlayMode'; required_case = 'Dravio.Tests.AuthoritativeStartupSmokeTests.' }
     $record = [ordered]@{ exit_code = 0 }
     $case = '<test-case fullname="Dravio.Tests.AuthoritativeStartupSmokeTests.One" result="Passed" />'
@@ -93,7 +151,7 @@ try {
         Check ($packed.status -eq 'passed' -and $packed.archive.status -eq 'created') 'ZIP contains the completed manifest'
     } finally { $archive.Dispose() }
     Check ([IO.File]::ReadAllText($manifestPath) -ceq $packedText) 'loose manifest matches the archived result'
-    Write-Host ('PASS ' + $checks + ' runner guards (PowerShell ' + $PSVersionTable.PSVersion + '); no Unity or Windows runtime claim')
+    Write-Host ('PASS ' + $checks + ' runner guards (PowerShell ' + $PSVersionTable.PSVersion + '); no Unity Editor/runtime claim')
 } finally {
     Remove-Item -LiteralPath $temp -Recurse -Force
 }
