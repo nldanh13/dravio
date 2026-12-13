@@ -451,5 +451,25 @@ namespace Dravio.Tests
             Assert.IsTrue(state.Apply(new LocalTransportFrame { HasSnapshot = true, Snapshot = s, CanStart = true, ActionReceipt = action }));
             Assert.AreEqual(17, state.LastAction.Feed.XpGranted);
         }
+
+        [Test]
+        public void Feed_fault_probe_drops_only_one_committed_feed_and_clear_cancels_an_unconsumed_probe()
+        {
+            var probe = new Bridge.EditorFeedReceiptProbe();
+            Assert.IsFalse(probe.Consume("dragon.feed", "committed"));
+            foreach (var endpoint in new[] { "tutorial.feed", "dragon.feed" })
+            {
+                probe.Arm();
+                Assert.IsFalse(probe.Consume("building.collect", "committed"));
+                Assert.IsFalse(probe.Consume(endpoint, "rejected"));
+                Assert.IsFalse(probe.Consume(endpoint, "pending"));
+                Assert.IsTrue(probe.Armed);
+                Assert.IsTrue(probe.Consume(endpoint, "committed"));
+                Assert.IsFalse(probe.Armed);
+                Assert.IsFalse(probe.Consume(endpoint, "committed"), "Exact retry must receive its terminal receipt.");
+            }
+            probe.Arm(); probe.Clear();
+            Assert.IsFalse(probe.Consume("dragon.feed", "committed"), "A new binding cannot inherit a diagnostic probe.");
+        }
     }
 }
