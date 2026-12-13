@@ -18,15 +18,28 @@ static class FeedProcessProbe
     static long Number(JsonElement value,string field)=>value.GetProperty(field).GetInt64();
     public static async Task<JsonElement> Send(string origin,string uid,string token,long epoch,long config,
         IAccountPendingKey keys,IAtomicPendingBlobStore blobs,SliceCodec codec,bool terminateAfterCommit,
-        string endpoint="tutorial.feed")
+        string endpoint="tutorial.feed",ReadCheckpoint? verifiedParent=null)
     {
         Check(endpoint is "tutorial.feed" or "dragon.feed","allowed feed endpoint");
+        bool manual=endpoint=="dragon.feed";
+        Check(!manual||(verifiedParent!=null&&verifiedParent.Ready&&verifiedParent.Uid==uid&&
+            verifiedParent.Epoch==epoch&&verifiedParent.Config==config),"verified parent checkpoint");
+        // The manual-care child is transport-only. Reuse the authenticated
+        // parent's validated read; an extra bootstrap here could advance the
+        // server revision after the parent has already sealed the command.
+        object? parentRead=manual?new{
+            status="ready",
+            server_time=DateTimeOffset.FromUnixTimeMilliseconds(verifiedParent!.ServerTimeMilliseconds)
+                .ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'",System.Globalization.CultureInfo.InvariantCulture),
+            session_epoch=verifiedParent.Epoch,config_version=verifiedParent.Config,
+            revision=verifiedParent.Revision,snapshot=verifiedParent.Snapshot
+        }:null;
         var encrypted=blobs.Read(uid,Slot)??throw new InvalidOperationException("Missing encrypted command");
         var key=keys.CopyExistingKey(uid);
         byte[]? input=null;
         try
         {
-            input=Bytes(new{origin,uid,token,epoch,config,key,encrypted,endpoint,terminate=terminateAfterCommit});
+            input=Bytes(new{origin,uid,token,epoch,config,key,encrypted,endpoint,parent_read=parentRead,terminate=terminateAfterCommit});
             var info=new ProcessStartInfo("dotnet"){
                 UseShellExecute=false,RedirectStandardInput=true,RedirectStandardOutput=true,
                 RedirectStandardError=true,CreateNoWindow=true
@@ -92,7 +105,8 @@ static class FeedProcessProbe
             var gate=new SessionBarrier(store,allowLocalP1:manual);
             var binding=gate.InstallVerifiedBinding(uid,epoch);
             Check(gate.HasPending&&!gate.StorageBlocked&&!gate.CanStart,"reconstructed pending");
-            var ready=await http.Send("session.bootstrap",Bytes(new{protocol_version=1,app_version="csharp-local-test"}),token);
+            var ready=manual?input.GetProperty("parent_read"):
+                await http.Send("session.bootstrap",Bytes(new{protocol_version=1,app_version="csharp-local-test"}),token);
             var checkpoint=ReadCheckpoint.Accept(codec,uid,"session.bootstrap",Bytes(ready),epoch,config);
             Check(checkpoint.Ready&&gate.AcceptRead(binding,checkpoint.Config,checkpoint.Revision,true),"verified parent binding");
             Check(gate.TryDispatch(out var ticket),"dispatch restored command");

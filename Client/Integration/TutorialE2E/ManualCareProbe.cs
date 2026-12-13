@@ -58,7 +58,7 @@ static class ManualCareProbe
 
         var original=Start(new{dragon_id=dragon,food_qty=quantity});
         var committed=await FeedProcessProbe.Send(origin,uid,token,epoch,state.Config,key,blobs,codec,
-            terminateAfterCommit:true,endpoint:"dragon.feed");
+            terminateAfterCommit:true,endpoint:"dragon.feed",verifiedParent:state);
         var result=committed.GetProperty("result");
         Check(Text(result,"dragon_id")==dragon&&Number(result,"consumed_food")==quantity&&
             Number(result,"xp_granted")==quantity,"manual_receipt_matches_intent");
@@ -97,7 +97,7 @@ static class ManualCareProbe
             retry.Command.ExpectedRevision==original.Command.ExpectedRevision&&
             retry.Command.CopyPayload().SequenceEqual(original.Command.CopyPayload()),"sealed_identity_unchanged");
         var replay=await FeedProcessProbe.Send(origin,uid,token,epoch,state.Config,key,blobs,codec,
-            terminateAfterCommit:false,endpoint:"dragon.feed");
+            terminateAfterCommit:false,endpoint:"dragon.feed",verifiedParent:state);
         Check(replay.GetRawText()==committed.GetRawText(),"exact_committed_receipt");
         Check(gate.AcceptTerminal(retry,Bytes(replay)),"recovered_terminal_accepted");
         Check(gate.HasPending&&blobs.Count==1,"receipt_requires_read");
