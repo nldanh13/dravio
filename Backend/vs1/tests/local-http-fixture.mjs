@@ -30,8 +30,13 @@ export async function disposableDatabase(){
  // No response sent before successful commit, including deferred SQL constraints.
  const transact=(statement,validate)=>new Promise((resolve,reject)=>{
    const marker='END_'+randomUUID().replaceAll('-','');
+   // A private worker may need several locked reads before its final write.
+   // Each yield is one SQL statement returning a single JSON value.
+   const steps=typeof statement==='string'?null:statement;
+   const first=steps?steps.next().value:statement;
    const child=spawn('psql',args,{env,stdio:['pipe','pipe','pipe']});
    const lines=createInterface({input:child.stdout,crlfDelay:Infinity});
+   const send=query=>child.stdin.write(query+";\n\\echo "+marker+"\n");
    let raw='',stderr='',value,validationError,received=false,finished=false;
    const finish=(err,result)=>{if(finished)return;finished=true;clearTimeout(timer);lines.close();if(err)reject(err);else resolve(result);};
    const timer=setTimeout(()=>{child.kill();finish(fail(503,'FIXTURE_TIMEOUT'));},30000);
@@ -48,7 +53,18 @@ export async function disposableDatabase(){
      }
      received=true;
      try{
-       value=validate(Buffer.from(raw.trim(),'utf8'));
+       let body=Buffer.from(raw.trim(),'utf8');
+       if(steps){
+         const next=steps.next(JSON.parse(body));
+         if(!next.done){
+           received=false;
+           raw='';
+           send(next.value);
+           return;
+         }
+         body=Buffer.from(JSON.stringify(next.value));
+       }
+       value=validate(body);
        child.stdin.end('commit;\n');
      }catch(e){validationError=e;child.stdin.end('rollback;\n');}
    });
@@ -63,7 +79,8 @@ export async function disposableDatabase(){
      }
      finish(fail(500,'FIXTURE_DB_ERROR'));
    });
-   child.stdin.write("begin;\nset local statement_timeout='15s';\n"+statement+";\n\\echo "+marker+"\n");
+   child.stdin.write("begin;\nset local statement_timeout='15s';\n");
+   send(first);
  });
  return {auth:localAuthConfig(info),sql,transact};
 }

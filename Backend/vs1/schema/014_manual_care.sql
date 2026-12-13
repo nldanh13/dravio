@@ -34,6 +34,13 @@ begin
 end;
 $$;
 
+-- VS1 has no combat rewards. The disposable VS2 stack replaces this function
+-- with a read of committed results. A null revision includes the whole journal.
+create function game.local_battle_xp_before(p_uid uuid,p_dragon uuid,p_revision bigint)
+returns bigint language sql stable security invoker set search_path=pg_catalog as $$
+ select 0::bigint
+$$;
+
 -- Reconstruct from committed hatch/tutorial provenance and the immutable
 -- ordered committed feed journal. Clients cannot supply checkpoints, proof or
 -- event timestamps. Deferred constraints see the final receipt and asset state.
@@ -44,7 +51,7 @@ declare
  e game.local_manual_feeds%rowtype;q game.request_registry%rowtype;
  r jsonb:=game.local_care_rules();f jsonb:=game.founder_rules();tutorial_request uuid;
  anchor text;cursor_at timestamptz;units bigint;before_units bigint;after_units bigint;
- xp bigint;ordinal bigint:=0;cost integer;age text;next_level integer;expected_result jsonb;
+ xp bigint;feed_revision bigint;previous_revision bigint:=0;ordinal bigint:=0;cost integer;age text;next_level integer;expected_result jsonb;
 begin
  select * into strict d from game.local_starter_dragons where uid=p_uid;
  select * into strict s from game.local_tutorial where uid=p_uid;
@@ -69,10 +76,23 @@ begin
   'founder_private',d.founder_private,'hatch_request',d.grant_request_id,'tutorial_request',tutorial_request)::text,'UTF8')),'hex');
  cursor_at:=d.fed_at;units:=(r->>'max_units')::bigint;xp:=(game.farm_rules()->>'feed_total_xp')::bigint;
  for e in select j.* from game.local_manual_feeds j where j.uid=p_uid order by j.ordinal loop
+  select * into strict q from game.request_registry where uid=p_uid and request_id=e.request_id;
+  if jsonb_typeof(q.receipt->'result') is distinct from 'object'
+   or jsonb_typeof(q.receipt->'revision') is distinct from 'number'
+   or (q.receipt->>'revision') !~ '^[1-9][0-9]{0,15}$' then
+   raise exception 'Manual care request provenance mismatch' using errcode='23514';
+  end if;
+  feed_revision:=(q.receipt->>'revision')::bigint;
+  if feed_revision<=previous_revision or feed_revision is distinct from q.sync_revision_before+1 then
+   raise exception 'Invalid manual feed revision' using errcode='23514';
+  end if;
+  previous_revision:=feed_revision;
+  -- xp accumulates only feed XP. Compare against the battle prefix at this
+  -- receipt, so later battles never invalidate an earlier feed checkpoint.
   ordinal:=ordinal+1;
   if e.ordinal<>ordinal or e.dragon_id<>d.dragon_id or e.history_version<>(r->>'history_version')::int
-   or e.anchor_hash<>anchor or e.fed_at<cursor_at or e.fed_at>p_at or e.xp_before<>xp
-   or xp::numeric+e.food_qty>=(r->>'unsupported_at_xp')::bigint or s.completed<>11 then
+   or e.anchor_hash<>anchor or e.fed_at<cursor_at or e.fed_at>p_at or e.xp_before<>xp+game.local_battle_xp_before(p_uid,d.dragon_id,feed_revision)
+   or e.xp_before::numeric+e.food_qty>=(r->>'unsupported_at_xp')::bigint or s.completed<>11 then
    raise exception 'Manual care journal mismatch' using errcode='23514';
   end if;
   before_units:=units-(extract(epoch from e.fed_at-cursor_at)*1000000)::bigint*(r->>'idle_loss_units_per_microsecond')::bigint;
@@ -83,7 +103,6 @@ begin
   if before_units<0 or e.hunger_before_units<>before_units or e.hunger_after_units<>after_units then
    raise exception 'Manual care hunger divergence' using errcode='23514';
   end if;
-  select * into strict q from game.request_registry where uid=p_uid and request_id=e.request_id;
   expected_result:=jsonb_build_object('dragon_id',d.dragon_id,'consumed_food',e.food_qty,
    'satiety_before_milli',ceil(before_units::numeric/(r->>'units_per_milli')::bigint)::integer,
    'satiety_after_milli',ceil(after_units::numeric/(r->>'units_per_milli')::bigint)::integer,'xp_granted',e.food_qty);
@@ -100,6 +119,10 @@ begin
  units:=units-(extract(epoch from p_at-cursor_at)*1000000)::bigint*(r->>'idle_loss_units_per_microsecond')::bigint;
  if units<75000*(r->>'units_per_milli')::bigint then
   raise exception 'Manual care outside well-fed proof' using errcode='23514';
+ end if;
+ xp:=xp+game.local_battle_xp_before(p_uid,d.dragon_id,null);
+ if xp>=(r->>'unsupported_at_xp')::bigint then
+  raise exception 'Unsupported combined XP' using errcode='23514';
  end if;
  select max((v->>'level')::integer) into next_level from jsonb_array_elements(r->'levels') v
   where (v->>'cumulative_xp')::bigint<=xp;
@@ -141,7 +164,8 @@ language plpgsql security invoker set search_path=pg_catalog as $$
 declare d game.local_starter_dragons%rowtype;state jsonb;xp bigint;
 begin
  select * into strict d from game.local_starter_dragons where uid=new.uid;
- if not exists(select 1 from game.local_manual_feeds where uid=new.uid) then
+ if not exists(select 1 from game.local_manual_feeds where uid=new.uid)
+  and game.local_battle_xp_before(new.uid,d.dragon_id,null)=0 then
   xp:=case when d.fed_at is null then 0 else (game.farm_rules()->>'feed_total_xp')::bigint end;
   if d.xp_total<>xp or d.level<>(case when d.fed_at is null then 1 else (game.farm_rules()->>'feed_level')::int end) then
    raise exception 'Unreconciled founder XP' using errcode='23514';
