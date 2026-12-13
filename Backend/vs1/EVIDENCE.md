@@ -2,6 +2,32 @@
 
 Status: verified fixture baseline, NOT VS1 gate acceptance or production readiness.
 
+## PR #250 — manual care integrated checkpoint
+
+Tested PR [#250](https://github.com/nldanh13/dravio/pull/250) head `c01d094377bc7fde94975f720b052430c8604c02`, Actions merge checkout `eb17f80eab6965d02539446baecc978fc4f25466` over base `9bfe54810282ddb0ec9ad35c426b16822e75aaae`. All seven workflows completed successfully at this checkpoint. The completed raw logs below were read; these observations cover the disposable local Auth/HTTP/PostgreSQL/.NET fixture.
+
+### Ordinary-account care through C# and the database
+
+The [P1 inventory and manual-care log](https://github.com/nldanh13/dravio/actions/runs/49088959903/job/151000857551) reports a separately provisioned ordinary tutorial account, with no injected food, direct XP/level update or backdated birth. After the existing tutorial, harvest and construction/quest path it had 651 food. The resolver-derived manual feeding consumed 254, leaving **397 food**, and changed the founder from **Lv2 / total XP100 to Lv3 / total XP354**.
+
+The independent SQL reconciliation found **one committed manual receipt, one manual-feed journal row and one food debit of 254**, three rejected manual receipts, the original 11 tutorial claims and one tutorial-feed receipt, and zero wallet/ledger mismatches. The journal retained history version 1, ordinal 1 and XP-before 100. The C# report confirmed all of these fault boundaries:
+
+- An actual feed transport child was terminated after the server committed and before client reconciliation. A verified new login required explicit takeover; the old session was denied.
+- Reconstructing the encrypted pending command retained its request ID, config, original revision and payload. Retry returned the exact committed receipt and did not repeat the debit or XP grant.
+- Same ID with changed food quantity conflicted. Insufficient food and a non-owned dragon produced terminal rejections without asset changes.
+- A separately saved but never sent command became stale after a real read advanced the revision. Its original identity returned durable `VERSION_MISMATCH`, reconciled, and replayed the same rejection.
+- The original tutorial-feed receipt remained byte-equivalent after the manual level change.
+
+The parent retained an ephemeral key, ciphertext test store and validated read. This proves the stated process/transport boundary, not whole-app durable storage, Windows DPAPI, Unity or device behavior.
+
+### Separate synthetic-food gear probe and baseline regression
+
+The same job's separate inventory account reached the pinned equip level 5 by an actual manual-feed transaction using **1,343 explicitly injected food**, recorded in its ledger. It reported `equip_reached_by_manual_feed:true`, one manual-feed row, unchanged founder constraints and `ledger_mismatch:0`. The injected-food probe establishes equip/unequip behavior at the required checkpoint; it is not an ordinary player earning that food or reaching Lv5 during the care scenario above.
+
+The [VS1 DB/HTTP/restore/smoke log](https://github.com/nldanh13/dravio/actions/runs/49088959852/job/151000856651) reported **six pgTAP files / 230 tests, PASS** in both the `--race` and independently created `--serve-smoke` stacks. Doctor recognized `current_014` and both migrations as already applied, with no enrollment renewal. Logical restore recorded exact table hashes, unchanged receipt replay, RLS and `ledger_mismatch:0`; this checkpoint's restore list did **not** yet exercise nonempty manual-feed history. That later regression must be evaluated from its own run.
+
+The standalone freeze check passed with 91 source pins, 53 baseline catalogs, 15 contracts and `production_allowed:false`. The [current-checkout battle lifecycle](https://github.com/nldanh13/dravio/actions/runs/49088959903/job/151000857507) and [pinned/current tutorial compatibility](https://github.com/nldanh13/dravio/actions/runs/49088959903/job/151000857233) also passed. Draft PR #249 is not part of this checkpoint. Subsequent focused SQL, concurrency and nonempty-care restore results are recorded with their tested heads and logs in PR #250; the observations above refer only to `c01d094`.
+
 ## PR #242 — restricted founder catch-up verified in the disposable DB
 
 Tested PR [#242](https://github.com/nldanh13/dravio/pull/242) head `beec49882760072bb70d139af23f351e71a03547`, Actions merge checkout `910e51802bb55a2c8eeb947f28e81a76f46c3f5c` over base `0a78535af2f6d2f8172dce3aca4f3576c4254ddb`. The completed [raw DB job log](https://github.com/nldanh13/dravio/actions/runs/48916380792/job/150444325577) was read to establish these observations; the checkout SHA is printed by the checkout step.
