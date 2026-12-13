@@ -11,12 +11,12 @@ const source=name=>readFileSync(new URL('../schema/'+name+'.sql',import.meta.url
 const quote=value=>"'"+String(value).replaceAll("'","''")+"'";
 export function careMigration(){
  const expected={};
- for(const name of ['012_local_inventory','013_founder_catchup']){
+ for(const name of ['004_wallet','012_local_inventory','013_founder_catchup']){
   for(const match of source(name).matchAll(/create(?: or replace)? function game\.([a-z0-9_]+)\([\s\S]*?\bas \$\$([\s\S]*?)\$\$;/g))
    expected[match[1]]=createHash('sha256').update(match[2]).digest('hex');
  }
  const relevant=['settle_local_founder_idle','local_founder_transition','founder_snapshot','settle_local_farm_idle',
-  'admit_sync','finish_sync','p1_collection_rights','p1_lifetime_rights'];
+  'admit_sync','finish_sync','p1_collection_rights','p1_lifetime_rights','deny_asset_history_edit'];
  const hashes=Object.fromEntries(relevant.map(name=>[name,expected[name]]));
  if(Object.values(hashes).some(value=>!value))throw Error('Reviewed care migration dependencies changed');
  const hashSql=quote(JSON.stringify(hashes))+'::jsonb';

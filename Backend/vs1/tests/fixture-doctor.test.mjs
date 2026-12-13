@@ -122,6 +122,9 @@ test('014 is distinct from 013 and care proof/trigger drift blocks admission',()
  assert.equal(inspectFixture(fixture().meta,fixture().state).manual_care_migration,'available');
  for(const change of [v=>delete v.meta.care_tables.local_manual_feeds,
   v=>v.meta.care_tables.local_care_rules=false,v=>v.meta.care_triggers.manual_care_checkpoint.enabled='D',
+  v=>v.meta.care_triggers.manual_care_checkpoint.relation='local_manual_feeds',
+  v=>v.meta.care_triggers.manual_care_checkpoint.events=5,
+  v=>v.meta.care_triggers.manual_feeds_immutable.function_schema='public',
   v=>v.meta.care_triggers.manual_care_committed.function='other',v=>v.care.rules.history_version++,
   v=>v.care.rules.food_per_hunger_point.adult++,v=>v.care.feeds=-1]){
   const bad=fixture('care');change(bad);assert.equal(inspectFixture(bad.meta,bad.state,bad.care).schema,'incompatible');

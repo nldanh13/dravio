@@ -143,7 +143,7 @@ begin
  select * into strict d from game.local_starter_dragons where uid=new.uid;
  if not exists(select 1 from game.local_manual_feeds where uid=new.uid) then
   xp:=case when d.fed_at is null then 0 else (game.farm_rules()->>'feed_total_xp')::bigint end;
-  if d.xp_total<>xp or d.level<>case when d.fed_at is null then 1 else (game.farm_rules()->>'feed_level')::int end then
+  if d.xp_total<>xp or d.level<>(case when d.fed_at is null then 1 else (game.farm_rules()->>'feed_level')::int end) then
    raise exception 'Unreconciled founder XP' using errcode='23514';
   end if;
  else

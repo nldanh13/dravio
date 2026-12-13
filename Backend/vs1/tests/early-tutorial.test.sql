@@ -205,10 +205,10 @@ select is(pg_temp.p1('quest.claim',jsonb_build_object('quest_id',source_id,'peri
  'committed','server-earned daily harvest claim') from game.local_reward_rights where source_id='DLY_04';
 select is(pg_temp.p1('quest.claim',jsonb_build_object('quest_id',source_id,'period_id',period_id))->>'error_code',
  'ALREADY_CLAIMED','new request cannot duplicate reward') from game.local_reward_rights where source_id='DLY_04';
--- Isolated high-level test actor. The outer pgTAP transaction rolls back this
--- temporary relaxation of the tutorial-only founder fixture.
+-- Rollback-only synthetic slot-boundary actor. CHECK remains installed; these
+-- direct level samples are not progression evidence and are restored below
+-- before the deferred XP/history guards run.
 set constraints all immediate;
-alter table game.local_starter_dragons drop constraint local_first_feed_state;
 set constraints all deferred;
 update game.local_starter_dragons set level=5;
 select is(pg_temp.p1('gear.equip',jsonb_build_object('dragon_id',d.dragon_id,'gear_id',g.id,'slot','attack'))->'result'->'gear_ids'->>0,
@@ -232,7 +232,7 @@ begin
  return ok->>'status'='committed';
 end;
 $$;
-select ok(pg_temp.slots(lvl,slots),'equip cap at level '||lvl) from(values(1,2),(10,3),(25,4),(40,5)) limits(lvl,slots);
+select ok(pg_temp.slots(lvl,slots),'equip cap at level '||lvl) from(values(2,2),(10,3),(25,4),(40,5)) limits(lvl,slots);
 -- A server-issued daily completion contributes once to the UTC week even if
 -- its collector retries. Five days issue only one five-book entitlement.
 do $$
