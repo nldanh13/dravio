@@ -22,12 +22,14 @@ Runner xác nhận phiên bản bằng `Unity.exe -version`, rồi chạy lần 
 
 Không dùng `-quit`, `-nographics` hay `-runSynchronously`. Mỗi lượt có một Editor process riêng. Chỉ môi trường của process con được bỏ `DRAVIO_EDITOR_CONNECTION`/`DRAVIO_EDITOR_MODE`; môi trường terminal của bạn giữ nguyên. Runner không đọc descriptor, vault hoặc credential, không đóng Editor đang mở và không xóa lock. Nếu quá 30 phút/lượt, runner ghi PID và dừng các lượt sau; process đang chạy được để nguyên để bạn kiểm tra.
 
+Trước khi xác nhận phiên bản và trước mỗi suite, runner kiểm tra `Client\Temp\UnityLockfile` bằng cách thử mở tệp hiện có với quyền độc quyền rồi đóng ngay. Tệp không tồn tại hoặc mở độc quyền được thì cho phép tiếp tục; runner không tạo, sửa nội dung hoặc xóa tệp khóa. Tệp đang bị giữ hoặc lỗi quyền truy cập/I/O làm lượt chạy dừng và ghi chẩn đoán trong `manifest.json`. Tệp còn tồn tại sau khi một Editor process đã thoát không còn là lý do duy nhất để chặn suite kế tiếp. Đây là quan sát tại thời điểm kiểm tra; Unity vẫn tự kiểm soát khóa khi khởi động, nên giữ project đóng trong toàn bộ lượt chạy.
+
 ## Gửi kết quả
 
 Console in `Result`, đường `manifest.json` và **Evidence ZIP** khi đóng gói thành công. Mặc định chúng nằm trong `B:\Dravio\Dravio-evidence\unity-<UTC>-<commit>-<id>` và ZIP cùng tên bên cạnh.
 
 - `plan.json` ghi checkout SHA, trạng thái có sửa local, phiên bản project/framework và các tham số test.
-- `manifest.json` ghi phiên bản Unity thực tế, thời gian UTC, PID, exit code, số test, trạng thái từng lượt và kết quả đóng gói `archive`. HTTP manual, DPAPI, Android và native LQA vẫn là `not_run`.
+- `manifest.json` ghi phiên bản Unity thực tế, thời gian UTC, PID, exit code, số test, trạng thái từng lượt, kết quả kiểm tra khóa và kết quả đóng gói `archive`. HTTP manual, DPAPI, Android và native LQA vẫn là `not_run`.
 - Mỗi lượt có log Unity, stdout/stderr và NUnit XML. Chỉ PASS khi exit code 0, XML đúng assembly/case, có test thực thi và không failed/skipped/inconclusive. XML thiếu hoặc không parse được là chưa hoàn tất, không phải PASS.
 
 Exit code runner: `0` = cả ba lượt PASS và ZIP hoàn tất; `1` = có test không đạt; `2` = bị chặn/chưa hoàn tất, kể cả ZIP lỗi. Nếu đóng gói lỗi, `archive.status` là `failed`, các log/XML và kết quả từng suite vẫn còn trong thư mục output; gửi `manifest.json` cùng log liên quan, không dùng ZIP dở dang. Nếu ZIP đã hoàn tất thì gửi ZIP; không sửa XML hoặc bỏ các test lỗi để đổi kết quả. ZIP chỉ lấy các tên log/XML/manifest do runner tạo, không gom cả project. Xem lại log trước khi gửi; không thêm descriptor, vault, token hoặc credential.
@@ -47,6 +49,24 @@ Lượt chạy thực tế trên checkout sạch `f4660c7176108f2fac80af868975a1
 Lỗi đầu tiên là `MissingComponentException`: badge rồng chưa có `CanvasGroup` khi `IslandScene.LateUpdate()` đặt alpha. `UiRoot.Create()` dừng trước khi trả về, khiến `UiShellTests.TearDown()` phát sinh thêm `NullReferenceException` khi dọn root chưa được gán. Đây chưa phải kết quả tràn chữ hay kích thước vùng chạm.
 
 Bản sửa khởi tạo và lưu `CanvasGroup` cùng badge, bổ sung kiểm thử vòng đời/che HUD của badge, và dọn được root khởi tạo dở trong teardown. **Cần chạy lại trên commit chứa bản sửa để xác nhận Unity runtime và toàn bộ LQA**; kết quả CI hoặc kiểm thử .NET không thay cho lượt chạy này. HTTP manual, Windows DPAPI + HTTP, Android/device và native LQA vẫn là `not_run`. Không đưa log Unity thô vào repository vì log có thông tin môi trường máy kiểm thử.
+
+## Hai lượt dừng ở kiểm tra khóa ngày 12–13/12/2026
+
+Hai ZIP nhận tiếp theo đã được kiểm CRC và đối chiếu plan, manifest, XML và log có trong từng tệp:
+
+| Checkout được ghi trong manifest | Thời gian Việt Nam | Kết quả thực tế | Phần chưa chạy |
+|---|---|---|---|
+| `9bfe54810282ddb0ec9ad35c426b16822e75aaae` | 22:16–22:17, 12/12/2026 | Đúng Unity 6000.6.10f1; **261/261 EditMode PASS**, không bỏ qua, exit code 0 | Startup và LQA chưa được khởi động vì guard khóa chặn giữa các suite |
+| `023873bbe6399f045ec723c906a58cac326f5f6f` | 21:12:24, 13/12/2026 | `blocked_or_incomplete` ngay ở preflight; `version_probe: null`, `suites: []` | Chưa gọi Unity, chưa xác nhận phiên bản hoặc chạy suite nào |
+
+Cả hai ghi `dirty_at_start: true`; kết quả mô tả working checkout đã chạy, chưa chứng minh một checkout sạch đúng commit vì ZIP không kèm diff local. Log cũ xác nhận EditMode hoàn tất và thoát với code 0. Thông báo guard cũ chỉ cho biết tệp khóa tồn tại; các ZIP không đủ để kết luận tệp đang bị một Editor khác giữ hay chỉ còn lại sau khi thoát. Không ghi nhận đây là lỗi gameplay, compile hoặc LQA mới.
+
+SHA-256 của các tệp **đã nhận**:
+
+- ZIP ngày 12/12, `9bfe548`: `719ee0b42659c97d6f3df43b25f5c212919973f71361e48ba689970cb9ed9ede`.
+- ZIP ngày 13/12, `023873b`: `da0705301819a06333d31c04d27bb24d8697bde3fb4a85f248f75e0c3478c8c0`.
+
+ZIP cũ nhận được còn chứa một bản sao ZIP mới giống hoàn toàn về byte; không tính thành lượt chạy thứ ba. Bản sửa runner kiểm tra khả năng mở độc quyền của tệp và giữ nguyên việc chặn lỗi truy cập. Kiểm thử runner trên Windows không thay cho lượt chạy Unity tiếp theo. Lưu scene, đóng project bình thường, cập nhật mã rồi chạy lại lệnh ở đầu trang; gửi ZIP do runner tạo trực tiếp. Nếu vẫn bị chặn, gửi thêm kết quả `git status --short --branch` cùng ZIP để đối chiếu thay đổi local, không xóa khóa hoặc bỏ thay đổi local để ép kết quả PASS.
 
 ## Lượt chơi HTTP thật riêng sau đó
 
