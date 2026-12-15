@@ -162,6 +162,27 @@ namespace Dravio.Integration.SliceWire
                 throw new FormatException("Receipt identity mismatch");
             return r;
         }
+        // Fixture-only read of stored ENGINE_V1 replay bytes (Backend/vs2
+        // engine-http battle.replay). Not in the slice schema: checked here
+        // field by field; the caller decodes replay_v1 itself.
+        internal async Task<byte[]> SendReplayFixture(string battleId, string token, CancellationToken ct = default)
+        {
+            if (!Guid.TryParseExact(battleId, "D", out var id) || id == Guid.Empty || id.ToString("D") != battleId)
+                throw new ArgumentException("Invalid battle id");
+            var raw = await http.Send(new Uri(origin, "battle.replay"), HttpMethod.Post,
+                JsonSerializer.SerializeToUtf8Bytes(new { battle_id = battleId }), null, token, ct).ConfigureAwait(false);
+            var reply = SliceCodec.Raw(raw);
+            int fields = 0;
+            foreach (var _ in reply.EnumerateObject()) fields++;
+            if (reply.GetProperty("status").GetString() != "ok" || fields != 5 ||
+                reply.GetProperty("battle_id").GetString() != battleId ||
+                reply.GetProperty("codec_version").GetString() != "replay_v1")
+                throw new FormatException("Invalid replay reply");
+            long size = reply.GetProperty("bytes").GetInt64();
+            var bytes = Convert.FromBase64String(reply.GetProperty("replay_base64").GetString()!);
+            if (size < 1 || size > 65536 || bytes.Length != size) throw new FormatException("Invalid replay size");
+            return bytes;
+        }
         public void Dispose() => http.Dispose();
     }
 }

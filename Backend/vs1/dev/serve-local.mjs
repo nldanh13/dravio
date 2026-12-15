@@ -3,7 +3,7 @@ import { existsSync,readFileSync,realpathSync,statSync,writeFileSync,unlinkSync 
 import { basename,join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { disposableDatabase,startLocalHttp } from '../tests/local-http-fixture.mjs';
+import { disposableDatabase,literal,startLocalHttp } from '../tests/local-http-fixture.mjs';
 import { provisionLocalTutorial } from '../tests/local-tutorial-account.mjs';
 import { authCall } from '../lib/local-auth.mjs';
 
@@ -62,13 +62,22 @@ async function main(){
    // ENGINE_V1 PvE routes: only when run-local.sh --serve-pve installed the VS2 schema.
    const {createEngineBattleRoutes}=await import('../../vs2/lib/engine-http.mjs');
    const routes=createEngineBattleRoutes(db,{log:m=>console.log('PvE: '+m)});
-   server=await startLocalHttp(db,routes.battlePlan,routes.replayPlan);
+   // Controlled birth time, the same fixture technique as pve-http-local: the
+   // starter hatch is backdated in the hatch_complete transaction so the
+   // tutorial dragon is past juvenile (4860 s) and battle-eligible right away.
+   const aged=(identity,endpoint,raw,base)=>{
+    const command=base(identity,endpoint,raw);
+    if(endpoint!=='tutorial.hatch_complete'||typeof command.statement!=='string')return command;
+    const backdate=`update game.local_tutorial set hatch_end_at=hatch_end_at-interval '4900 seconds' where uid=${literal(identity.uid)} and completed=5 and hatch_end_at>clock_timestamp()-interval '4000 seconds'`;
+    return {...command,statement:backdate+';\n'+command.statement};
+   };
+   server=await startLocalHttp(db,routes.battlePlan,routes.replayPlan,aged);
   }else server=await startLocalHttp(db);
   if(mode[0]==='--smoke'){await smoke(server,db,account);return;}
   const path=join(root,'editor-connection.json');
   writeFileSync(path,JSON.stringify({scope:'disposable_editor_only',api_base:server.base,auth_base:db.auth.base,
    auth_public_key:db.auth.apiKey,email:account.credentials.email,password:account.credentials.password,
-   approved_name:account.approvedName,protocol_version:1,config_version:1},null,2)+'\n',{flag:'wx',mode:0o600});
+   approved_name:account.approvedName,protocol_version:1,config_version:1,...(mode[0]==='--pve'?{pve_engine:'ENGINE_V1'}:{})},null,2)+'\n',{flag:'wx',mode:0o600});
   descriptor=path;
   console.log('VS1 local Editor HTTP ready: '+server.base);
   console.log('Read connection descriptor locally: '+descriptor);

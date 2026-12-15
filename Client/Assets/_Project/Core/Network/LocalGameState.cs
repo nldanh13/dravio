@@ -127,6 +127,22 @@ namespace Dravio.Core.Network
         public LocalConnectionReason ConnectionReason;
         // Human-readable redacted diagnostic; never parsed to determine authority.
         public string Status;
+        // Disposable Editor PvE only. Projection of the bridge's battle flow
+        // and the last verified battle receipt; never a client prediction.
+        public bool HasBattle;
+        public LocalBattleFrame Battle;
+    }
+
+    [Serializable]
+    public sealed class LocalBattleFrame
+    {
+        public string Phase, BattleId, Outcome, ErrorCode, Reason, StageId;
+        public bool Pending, CanStart;
+        public long RetryRemainingMs, Ticks, ReplayBytes;
+        // replay_v1 bytes as fetched from the fixture replay read, base64; empty
+        // until the player asks for the replay of a committed battle.
+        public string ReplayBase64;
+        public LocalBattleFrame Copy() => (LocalBattleFrame)MemberwiseClone();
     }
 
     public enum LocalOperation { Connect, Refresh, Reconnect, NewSession, ConfirmTakeover, RetryPending, CheckStaleSession, LoseFeedReceipt }

@@ -20,7 +20,7 @@ assert.equal((source.match(/\bSliceCodec\(/g)||[]).length,2,'Reviewed codec cons
 source=source.replace(/\bSliceCodec\(/g,'BattleWireReviewCodec(');
 replaceOnce('public static bool Enabled(string endpoint) => SessionBarrier.IsTutorialEndpoint(endpoint) ||\n        endpoint is "session.bootstrap" or "session.delta" or "session.takeover";',
  'public static bool Enabled(string endpoint) => endpoint == "battle.resolve";');
-replaceOnce('internal bool MutationEnabled(string endpoint)=>SessionBarrier.IsTutorialEndpoint(endpoint)||(LocalP1Enabled&&LocalP1Endpoint(endpoint));',
+replaceOnce('internal bool MutationEnabled(string endpoint)=>SessionBarrier.IsTutorialEndpoint(endpoint)||(LocalP1Enabled&&LocalP1Endpoint(endpoint))||LocalBattleEndpoint(endpoint);',
  'internal bool MutationEnabled(string endpoint)=>Enabled(endpoint);');
 mkdirSync(dirname(target),{recursive:true});
 writeFileSync(target,'// Generated for tests only from Integration/SliceWire/SliceCodec.cs.\n'+source+'\n}\n');

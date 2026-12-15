@@ -110,6 +110,9 @@ export function localCommandSql(identity,endpoint,raw){
    validate:body=>{const r=decodeSliceResponse(endpoint,body);if(r.request_id!==e.request_id)throw Error('Takeover receipt identity mismatch');return r;}};
  throw fail(404,'FIXTURE_ROUTE_DISABLED');
 }
-export async function startLocalHttp({auth,transact},battleFixturePlan,replayPlan){
- return startLoopbackHttp({verify:token=>verifyLocalAccessToken(auth,token),plan:localCommandSql,transact,battleFixturePlan,replayPlan});
+// wrapPlan (fixture only) may decorate an ordinary command plan, e.g. the
+// --serve-pve controlled birth time; it receives the default planner.
+export async function startLocalHttp({auth,transact},battleFixturePlan,replayPlan,wrapPlan){
+ const plan=wrapPlan?(identity,endpoint,raw)=>wrapPlan(identity,endpoint,raw,localCommandSql):localCommandSql;
+ return startLoopbackHttp({verify:token=>verifyLocalAccessToken(auth,token),plan,transact,battleFixturePlan,replayPlan});
 }

@@ -1,6 +1,8 @@
 #if UNITY_EDITOR
 using System;
+using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Dravio.Core.Network;
@@ -11,14 +13,18 @@ namespace Dravio.App
 {
     /// <summary>Direct loopback adapter loaded only by the Editor. No DLL or
     /// credential is imported into Assets or distributed with a player.</summary>
-    public sealed class LocalEditorTransport : ILocalP1CommandTransport
+    public sealed class LocalEditorTransport : ILocalBattleCommandTransport
     {
         const string Connection = "DRAVIO_EDITOR_CONNECTION";
         static string _library;
         static bool _resolverInstalled;
         readonly object _controller;
         readonly Type _type;
-        bool _disposed;
+        readonly Stopwatch _clock = Stopwatch.StartNew();
+        bool _disposed, _battleServed;
+        LocalBattleFrame _battle;
+        SliceSnapshot _shown;
+        long _retryAt;
 
         LocalEditorTransport(object controller)
         {
@@ -65,8 +71,51 @@ namespace Dravio.App
             var raw = (string)_type.GetMethod("ExportFrame").Invoke(_controller, null);
             // Only plain field DTOs cross the assembly boundary, not tokens,
             // pending payloads or a second session implementation.
-            return JsonUtility.FromJson<LocalTransportFrame>(raw);
+            var frame = JsonUtility.FromJson<LocalTransportFrame>(raw);
+            Observe(frame);
+            return frame;
         }
+
+        static string Text(string s) => string.IsNullOrEmpty(s) ? null : s;
+
+        // JsonUtility turns null strings into "": restore nulls for receipt facts.
+        void Observe(LocalTransportFrame frame)
+        {
+            if (frame == null) return;
+            if (frame.HasSnapshot && frame.Snapshot != null) _shown = frame.Snapshot;
+            if (!frame.HasBattle || frame.Battle == null) { _battleServed = false; _battle = null; return; }
+            var b = frame.Battle.Copy();
+            b.Phase = Text(b.Phase); b.BattleId = Text(b.BattleId); b.Outcome = Text(b.Outcome);
+            b.ErrorCode = Text(b.ErrorCode); b.Reason = Text(b.Reason); b.StageId = Text(b.StageId);
+            b.ReplayBase64 = Text(b.ReplayBase64);
+            _battle = b; _battleServed = true;
+            _retryAt = _clock.ElapsedMilliseconds + Math.Max(0, b.RetryRemainingMs);
+        }
+
+        public bool BattleServed => !_disposed && _battleServed;
+        public LocalBattleFrame LastBattle => _battle?.Copy();
+        public BattlePhase Phase => _battle != null && Enum.TryParse(_battle.Phase, out BattlePhase p) ? p : BattlePhase.Idle;
+        public string BattleId => _battle?.BattleId;
+        public string Outcome => _battle?.Outcome;
+        public string ErrorCode => _battle?.ErrorCode;
+        public bool BattlePending => _battle?.Pending == true;
+        public bool CanStartBattle => BattleServed && _battle.CanStart && _shown != null;
+        public long RetryRemainingMs => Math.Max(0, _retryAt - _clock.ElapsedMilliseconds);
+
+        // Named selection against the displayed checkpoint; the bridge seals it
+        // in the shared gate, then polls the same request_id to a receipt.
+        public Task<LocalTransportFrame> SubmitBattle(BattleSelection selection)
+        {
+            if (selection?.Team == null || _shown == null) throw new ArgumentException("Battle selection unavailable");
+            var s = _shown;
+            return Invoke("StartBattle", new object[] { s.Uid, s.Epoch, s.ConfigVersion, s.Revision, selection.StageId,
+                selection.Team.Select(m => m.DragonId).ToArray(), selection.Team.Select(m => m.Position).ToArray(),
+                selection.Team.Select(m => m.TargetPriority).ToArray() });
+        }
+        public Task<LocalTransportFrame> RetryBattle() => Invoke("RetryBattle", null);
+        public Task<LocalTransportFrame> LoadReplay() => Invoke("LoadReplay", null);
+        // The bus blocks writes on pause; the bridge's next read re-fences.
+        public void Suspend() { }
 
         public Task<LocalTransportFrame> Submit(string endpoint) => Invoke("SendStep", new object[] { endpoint });
         public Task<LocalTransportFrame> SubmitLocalP1(LocalP1Command command)

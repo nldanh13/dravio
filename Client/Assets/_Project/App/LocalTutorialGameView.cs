@@ -23,12 +23,15 @@ namespace Dravio.App
         AuthoritativeIslandView _island;
         AuthoritativeSystemCanvas _system;
         int _screenIndex;
+        LocalPvePanel _pve;
+        bool _showPve;
         static readonly string[] P1Screens = P1ActionRouter.All.Where(r => r.Feature == "P1")
             .Select(r => r.Screen).Distinct().ToArray();
 
         public void Init(GameContext context, string blocked = null)
         {
             _ctx = context; _blocked = blocked;
+            _pve = new LocalPvePanel(context);
             _experience = new AuthoritativeExperience(context) { ReturnHome = () =>
                 { _diagnostics = false; _showP1 = false; _island?.ClearSelection(); } };
             if (blocked == null && context.Bus != null)
@@ -165,6 +168,11 @@ namespace Dravio.App
                     GUILayout.Label(Loc.Get("ui.local_diag.manual_feed_probe"));
                 }
                 GUI.enabled = true;
+            }
+            if (bus?.BattleAvailable == true)
+            {
+                _showPve = GUILayout.Toggle(_showPve, Loc.Get("ui.local_pve.open"));
+                if (_showPve) _pve.Draw();
             }
             _showP1 = GUILayout.Toggle(_showP1, Loc.Get("ui.local_diag.contracts"));
             if (_showP1)

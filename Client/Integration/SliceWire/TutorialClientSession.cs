@@ -25,6 +25,8 @@ public sealed class TutorialClientSession
     long config;
     object bindingIdentity=new();
     internal object BindingIdentity=>bindingIdentity;
+    // The Editor bridge's battle flow uses this same gate (one sealed command).
+    internal SessionBarrier Gate=>gate;
     bool synchronized;
     public ReadCheckpoint? Checkpoint {get;private set;}
     public TutorialReadView? View {get;private set;}
@@ -41,7 +43,7 @@ public sealed class TutorialClientSession
     public TutorialClientSession(SliceCodec codec,IPendingCommandStore store,ReadCheckpoint? retained=null)
     {
         this.codec=codec??throw new ArgumentNullException(nameof(codec));
-        gate=new SessionBarrier(store,allowLocalP1:codec.LocalP1Enabled);
+        gate=new SessionBarrier(store,allowBattle:codec.LocalBattleEnabled,allowLocalP1:codec.LocalP1Enabled);
         // An optional prior validated in-memory checkpoint is a continuity
         // baseline only. Never expose it until a new binding is accepted.
         Checkpoint=retained;

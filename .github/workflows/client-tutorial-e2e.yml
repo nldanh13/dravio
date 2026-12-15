@@ -4,6 +4,8 @@ on:
     paths:
       - 'Client/Assets/_Project/Core/Network/**'
       - 'Client/Integration/**'
+      - 'Client/tools/EditorBridge/**'
+      - 'Client/DotnetTests/**'
       - 'Backend/vs1/**'
       - 'Backend/vs2/**'
       - '.github/workflows/client-tutorial-e2e.yml'
@@ -147,3 +149,49 @@ jobs:
         env:
           DRAVIO_E2E_DLL: ${{ github.workspace }}/Client/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll
         run: bash Backend/vs1/run-local.sh --p1-e2e
+  editor-pve:
+    # Real Editor bridge controller (in-memory pending store; DPAPI is Windows
+    # only) against run-local.sh --serve-pve: tutorial, two ENGINE_V1 battles,
+    # replay_v1 fetch/decode, then a P1 command on the same shared gate.
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        id: sdk
+        with:
+          dotnet-version: '8.0.x'
+      - name: Select and report .NET 8 SDK
+        env:
+          SDK_VERSION: ${{ steps.sdk.outputs.dotnet-version }}
+        run: |
+          dotnet new globaljson --sdk-version "$SDK_VERSION"
+          dotnet --version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v3.2.0
+        with:
+          version: 2.122.1
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: dotnet build Client/DotnetTests/Dravio.ClientCore.Tests.csproj
+      - name: Editor bridge PvE (ENGINE_V1) against the disposable stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d)"
+          export TMPDIR="$root"
+          setsid bash Backend/vs1/run-local.sh --serve-pve >"$root/bridge.log" 2>&1 &
+          pid=$!
+          trap 'kill -TERM -- "-$pid" 2>/dev/null || true; wait "$pid" || true; rm -rf "$root"' EXIT
+          descriptor=""
+          for ((i=0;i<600;i++)); do
+            kill -0 "$pid" || { echo "Bridge exited before readiness"; exit 1; }
+            descriptor="$(find "$root" -name editor-connection.json -type f -print -quit)"
+            if [[ -n "$descriptor" && -s "$descriptor" ]] && grep -q "Keep this terminal open" "$root/bridge.log"; then break; fi
+            sleep 1
+          done
+          [[ -n "$descriptor" && -s "$descriptor" ]]
+          grep -q "Keep this terminal open" "$root/bridge.log"
+          DRAVIO_PVE_DESCRIPTOR="$descriptor" dotnet test Client/DotnetTests/Dravio.ClientCore.Tests.csproj --no-build \
+            --filter "Category=LocalPveLive" --logger "console;verbosity=detailed"

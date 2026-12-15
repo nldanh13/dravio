@@ -108,7 +108,7 @@ namespace Dravio.Core.Network
         public bool Matches(SliceSnapshot s) => s != null && Uid == s.Uid && Epoch >= 1 && Epoch <= s.Epoch &&
             ConfigVersion == s.ConfigVersion && Revision >= 0 && Revision <= s.Revision &&
             Guid.TryParseExact(RequestId, "D", out var id) && id != Guid.Empty && id.ToString("D") == RequestId &&
-            (SessionBarrier.IsTutorialEndpoint(Endpoint) || SessionBarrier.IsLocalP1Endpoint(Endpoint)) &&
+            (SessionBarrier.IsTutorialEndpoint(Endpoint) || SessionBarrier.IsLocalP1Endpoint(Endpoint) || Endpoint == "battle.resolve") &&
             (Committed ? ErrorCode == null : !string.IsNullOrWhiteSpace(ErrorCode)) &&
             (Committed && Endpoint == "dragon.feed" ? Feed != null && Feed.IsValid() : Feed == null);
     }
