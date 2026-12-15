@@ -38,6 +38,12 @@ namespace Dravio.UI.World
                     child.gameObject.SetActive(false);
                     Destroy(child.gameObject);
                 }
+                foreach (Transform child in _dragonRoot)
+                {
+                    if (child.GetComponent<Hearts>() == null) continue;
+                    child.gameObject.SetActive(false);
+                    Destroy(child.gameObject);
+                }
             }
             _buildingRoot.gameObject.SetActive(visible);
             _dragonRoot.gameObject.SetActive(visible);
@@ -319,6 +325,19 @@ namespace Dravio.UI.World
                 _dragons.Remove(id);
             }
         }
+
+        /// <summary>
+        /// Phản hồi sau khi máy chủ xác nhận cho ăn (GAME_FEEL_SPECS §3): rồng vui một lúc và tim bay trên đầu.
+        /// Không đổi chỉ số; rồng đang làm việc hay đang ngủ chỉ có tim.
+        /// </summary>
+        public bool Fed(string dragonId)
+        {
+            if (!SceneVisible || !_dragons.TryGetValue(dragonId, out var wd) || wd == null) return false;
+            wd.Fed(Fed_HappySeconds);
+            return Hearts.Burst(_dragonRoot, _dragonRoot.InverseTransformPoint(wd.Top)) != null;
+        }
+
+        public const float Fed_HappySeconds = 2.2f;
 
         /// <summary>Điểm trên đầu rồng để neo huy hiệu C-21.</summary>
         public Vector3? DragonTop(string dragonId) =>
@@ -886,6 +905,16 @@ namespace Dravio.UI.World
         {
             var fwd = transform.localRotation * Vector3.forward;
             return transform.localPosition + fwd * ((_headZ + 0.6f) * _scale);
+        }
+
+        /// <summary>Vừa được cho ăn: vui tại chỗ (nhún, vẫy đuôi), không quay mặt. Làm việc hay ban đêm thì giữ nguyên.</summary>
+        public void Fed(float seconds)
+        {
+            if (_working || Dravio.UI.Kit.NightBorder.Level > 0.6f || seconds <= 0) return;
+            _moving = false;
+            transform.localRotation = FaceCamera(0f);
+            _happy = Mathf.Max(_happy, seconds);
+            _hold = Mathf.Max(_hold, seconds + 0.5f);
         }
 
         /// <summary>Được thủ lĩnh vuốt ve: quay về phía thủ lĩnh và vui (nhún hai lần, model thật phát happy).</summary>

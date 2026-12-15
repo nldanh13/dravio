@@ -137,6 +137,27 @@ namespace Dravio.UI.Screens
         void LateUpdate()
         {
             if (_safe != null && _safe.rect.size != _layoutSize) Layout();
+            Pop();
+        }
+
+        // GAME_FEEL_SPECS §4: hộp mở phóng .92 → 1 trong 180 ms (EaseOutBack). Chỉ đổi scale hiển thị,
+        // không khóa input, bỏ qua khi giảm chuyển động.
+        public const float PopSeconds = 0.18f, PopFrom = 0.92f;
+        float _pop;
+
+        public static float EaseOutBack(float t)
+        {
+            const float c1 = 1.70158f, c3 = c1 + 1f;
+            float u = t - 1f;
+            return 1f + c3 * u * u * u + c1 * u * u;
+        }
+
+        void Pop()
+        {
+            if (_panel == null || _pop >= PopSeconds) return;
+            _pop = DisplaySettings.ReducedMotion ? PopSeconds : _pop + Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(_pop / PopSeconds);
+            _panel.localScale = Vector3.one * Mathf.LerpUnclamped(PopFrom, 1f, EaseOutBack(k));
         }
 
         void Layout()

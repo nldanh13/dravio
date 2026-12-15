@@ -37,6 +37,8 @@ namespace Dravio.UI.Screens
                     var resource = building == null ? null : ctx.Rules.Buildings.Get(building.TypeId)?.Produces;
                     if (resource != null) ctx.Root.PlayHarvest(collected.Key, resource, collected.Value / 1000);
                 }
+                // Feed feedback only for dragons the receipt actually fed.
+                if (r.SatietyAfter.Count > 0) ctx.Root.PlayFed(r.SatietyAfter.Keys);
                 if (r.QuestRewards != null && r.QuestRewards.Length > 0)
                     ctx.Root.ShowDialog(RewardPopup.Spec(RewardPresenter.Popup(ctx.State, r.QuestRewards, Loc.Current, ctx.Rules.Quests)));
                 if (r.SkillLearned != null)
