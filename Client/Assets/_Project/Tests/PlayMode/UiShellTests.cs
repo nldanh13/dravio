@@ -1020,6 +1020,33 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Confirmed_feed_floats_hearts_over_the_dragon()
+        {
+            yield return null;
+            var world = _root.World;
+            var id = _ctx.State.Dragons[0].Id;
+            Assert.AreEqual(0, _root.PlayFed(new string[] { null, "NO_SUCH_DRAGON" }), "chỉ rồng có trên đảo");
+            Assert.AreEqual(1, _root.PlayFed(new[] { id }), "tim sau receipt cho ăn");
+            yield return null;
+            Assert.IsNotNull(world.transform.Find("Dragons/Hearts"));
+            Assert.IsEmpty(world.transform.Find("Dragons/Hearts").GetComponentsInChildren<Collider>(), "tim không chặn chạm");
+            yield return new WaitForSeconds(Dravio.UI.World.Hearts.Life + 0.6f);
+            Assert.IsNull(world.transform.Find("Dragons/Hearts"), "tim tự dọn");
+        }
+
+        [UnityTest]
+        public IEnumerator Dialog_pops_in_without_blocking_input()
+        {
+            _root.ShowDialog(new Dravio.UI.Screens.DialogSpec { Id = "test_pop", Title = "Pop", Body = "…", Closable = true });
+            yield return null;
+            var box = Object.FindAnyObjectByType<Dravio.UI.Screens.DialogView>().transform.Find("Safe/Box");
+            Assert.Less(box.localScale.x, 1.01f);
+            yield return new WaitForSecondsRealtime(Dravio.UI.Screens.DialogView.PopSeconds + 0.1f);
+            Assert.AreEqual(1f, box.localScale.x, 1e-4f, "hộp về đúng kích thước");
+            _root.CloseDialog();
+        }
+
+        [UnityTest]
         public IEnumerator Island_grid_and_ghost_adapt_to_placement()
         {
             var world = _root.World;

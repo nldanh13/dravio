@@ -42,6 +42,8 @@ namespace Dravio.Core.Skin
         public static readonly string[] World = { "sea", "shallow", "sand", "ground", "lawn", "sun", "ambient", "sky", "place_ok", "place_bad", "glow", "leaves", "egg", "select", "pole",
             // Ngày đêm: trăng, ánh sáng nền và trời ban đêm, cửa sổ sáng đèn.
             "moon", "ambient_night", "sky_night", "window_glow", "foam",
+            // Tim bay lên khi rồng được cho ăn (Game Feel §3 Feed).
+            "heart",
             // Casual lighting and environment detail palette (skin-overridable).
             "ambient_sky", "ambient_equator", "ambient_equator_night", "ambient_ground", "ambient_ground_night", "fog", "fog_night",
             "detail_grass", "detail_grass_light", "detail_flower", "detail_petal", "detail_pebble",

@@ -725,6 +725,16 @@ namespace Dravio.UI.Navigation
             _hud.PlayHarvest(point, resourceId, amount);
         }
 
+        /// <summary>Tim và rồng vui trên đảo, chỉ sau receipt cho ăn đã xác nhận. Trả về số rồng có hiệu ứng.</summary>
+        public int PlayFed(System.Collections.Generic.IEnumerable<string> dragonIds)
+        {
+            if (_world == null || _system != null || _boot != null || DisplaySettings.ReducedMotion || dragonIds == null) return 0;
+            int n = 0;
+            foreach (var id in dragonIds)
+                if (id != null && _world.Fed(id)) n++;
+            return n;
+        }
+
         public void Toast(string text, ToastKind kind)
         {
             // Toast trên L5 phải nổi trên cả màn boot (vd. sao chép mã người chơi) và màn hệ thống.
