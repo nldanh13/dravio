@@ -151,3 +151,32 @@ test('manual care upgrade is separate, explicit, guarded and idempotent',async()
  const topLevel=sql.replace(/\$\$[\s\S]*?\$\$/g,'$$ function-or-guard-body $$');
  assert.ok(!/update game\.(accounts|balances|local_tutorial|request_registry)\s+set/i.test(topLevel));
 });
+
+test('renewal requires explicit exclusive opt-in and a single eligible expired account',async()=>{
+ const args=['--project',options.project,'--container',options.container,'--renew-expired'];
+ const opt=parseArguments(args);
+ for(const flag of ['--apply-manual-care','--apply-founder-catchup','--renew-expired']){
+  assert.throws(()=>parseArguments([...args,flag]));
+  assert.throws(()=>parseArguments([flag,...args]));
+ }
+ for(const change of [{pending_requests:1},{founders_beyond_proven_window:1},
+  {enrollment:{active:1,total:1,expired:0}},{enrollment:{active:0,total:2,expired:2}},{}]){
+  const h=harness('care'),f=fixture('care');
+  Object.assign(f.state,{pending_requests:0,enrollment:{active:0,total:1,expired:1}},change);
+  h.value=f;
+  let calls=0;
+  const command=async(exe,a,input)=>{
+   if(input?.includes('do $renew$')){
+    calls++;
+    assert.match(input,/begin;.*lock_timeout.*[\s\S]*commit;$/);
+    f.state.enrollment={active:1,total:1,expired:0};
+    return '';
+   }
+   return h.io.command(exe,a,input);
+  };
+  const run=()=>diagnose(opt,{...h.io,command});
+  if(Object.keys(change).length===0)assert.equal((await run()).renewed,true);
+  await assert.rejects(run(),{safeCode:'RENEWAL_NOT_ADMITTED'});
+  assert.equal(calls,Object.keys(change).length?0:1);
+ }
+});

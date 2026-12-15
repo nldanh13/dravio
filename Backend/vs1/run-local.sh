@@ -44,6 +44,24 @@ node "$source_dir/lib/founder-catchup-migration.mjs" >> "${migrations[0]}"
 node "$source_dir/lib/manual-care-migration.mjs" >> "${migrations[0]}"
 mkdir -p supabase/tests/database
 cp "$source_dir/tests/foundation.test.sql" "$source_dir/tests/sessions.test.sql" "$source_dir/tests/sync-commands.test.sql" "$source_dir/tests/wallet.test.sql" "$source_dir/tests/read-projection.test.sql" "$source_dir/tests/early-tutorial.test.sql" supabase/tests/database/
+# Exercise the operator SQL inside the rollback-only completed tutorial.
+probe="$work/renew-probe.sql"
+cat > "$probe" <<'SQL'
+savepoint renewal_test;
+create temp table before_dragon as select * from game.local_starter_dragons;
+update game.local_tutorial set fixture_region_until=clock_timestamp()-interval '1 minute';
+SQL
+cat "$source_dir/dev/renew.sql" >> "$probe"
+cat >> "$probe" <<'SQL'
+do $$begin
+ if not exists(select from game.local_tutorial where completed=11 and fixture_region_until>clock_timestamp()
+   and fixture_region_until<=clock_timestamp()+interval '2 hours')
+   or exists(select * from before_dragon except select * from game.local_starter_dragons)
+ then raise exception 'Renewal changed history or failed'; end if;
+end$$;
+rollback to renewal_test;
+SQL
+sed "/'all eleven steps'/r $probe" "$source_dir/tests/early-tutorial.test.sql" > supabase/tests/database/early-tutorial.test.sql
 docker network create -o com.docker.network.bridge.host_binding_ipv4=127.0.0.1 "$network" >/dev/null
 network_created=1
 supabase start --help >/dev/null
