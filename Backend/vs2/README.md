@@ -12,6 +12,15 @@ Run `node --test Backend/vs2/tests/*.test.mjs` under Node 22. For the private Po
 
 See [execution evidence](../vs1/EVIDENCE.md) and [remaining contract gaps](INTEGRATION_GAPS.md). The notes below record earlier component milestones and their original limitations.
 
+## ENGINE_V1 battle engine (pure)
+
+`lib/battle-engine.mjs` is the first complete deterministic PvE engine, built on the rules approved on 2026-12-15 (ENGINE_V1, recorded in [D13 Detail](../../Docs/GDD-2.0/01-Gameplay/D13-Combat-Detail.md) §§2–11 by PR #259). It compiles all 20 P1 stages, 49 combat skills (active, passive and reflect trigger), 9 statuses, 6 reactions and boss phases from the resolver, and reuses `combat-math`, `element-damage`, `seeded-rolls` and `combat-stat-components`. `lib/battle-replay.mjs` encodes `replay_v1`; `lib/battle-codec.mjs` provides `snapshot_v1` hashing and `seed_v1` derivation.
+
+- Input is a server-built snapshot (`BattleInput`); the engine does not read the DB, admit requests, persist or grant rewards. HTTP `battle.resolve` stays abort-only until the settlement PR wires it in.
+- `tests/battle-engine.test.mjs`: golden traces for the six ENGINE_V1 choices, all 20 stages, 1,000 random battles with byte-identical replays and team-order independence, CPU p99 and replay size bounds, seed privacy.
+- Engine-level choices not covered by a catalog value and recorded here for review: enemy skills use level 1; enemy basic attacks carry their primary element; status procs use the primary element with the existing 3 s per-source gap; root counts as hard control; burn ticks once per full second; ATK/DEF after passives and buffs floor to milli before the D13 step-1 rounding.
+- No balance or win-rate claim. Stats do not yet include gear or the age factor (the snapshot assembler still blocks on them).
+
 ## Component implementation notes
 
 Based on main 0ee75ab. Sources: CURRENT §§2–4, D13 Combat/Detail, D23 BATTLE_TX_V1, generated slice wire, resolver. No production, migrations, gates or frozen source changes. Only PVE_001–004 are in the slice wire, not all twenty stages. Six catalog pins verified (mutation_contract role contract). Checks new-candidate session/config/optional revision, policy, existing active battle, tutorial/HQ/previous stage, unique owned active idle juvenile/adult dragons with health >=40, equipped-skill tactics. Selected data copied/frozen; not full authoritative snapshot or admission. Raw request wrapper uses existing schema decoder. Exact-retry lookup, Auth/region/ownership provenance, locking and settlement must occur under transaction A; no route or rewards. Integer primitives implement ONLY D13 base damage (whole HP), ceil tick conversion and max shield cap. No RNG/clock/IO, no final hit or simulation.
