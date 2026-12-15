@@ -691,6 +691,8 @@
     "ui.local_connection.pending_retained",
     "ui.local_connection.read_required",
     "ui.local_connection.synchronizing",
+    "ui.local_connection.takeover_required_body",
+    "ui.local_connection.takeover_required_title",
     "ui.local_connection.title",
     "ui.local_connection.working",
     "ui.local_diag.arm_manual_feed",
