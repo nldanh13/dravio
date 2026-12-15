@@ -14,7 +14,7 @@ See [execution evidence](../vs1/EVIDENCE.md) and [remaining contract gaps](INTEG
 
 ## ENGINE_V1 battle engine (pure)
 
-`lib/battle-engine.mjs` is the first complete deterministic PvE engine, built on the rules approved on 2026-12-15 ([ENGINE_CONTRACT_PROPOSAL.md](ENGINE_CONTRACT_PROPOSAL.md), D13 Detail §§2–11). It compiles all 20 P1 stages, 49 combat skills (active, passive and reflect trigger), 9 statuses, 6 reactions and boss phases from the resolver, and reuses `combat-math`, `element-damage`, `seeded-rolls` and `combat-stat-components`. `lib/battle-replay.mjs` encodes `replay_v1`; `lib/battle-codec.mjs` provides `snapshot_v1` hashing and `seed_v1` derivation.
+`lib/battle-engine.mjs` is the first complete deterministic PvE engine, built on the rules approved on 2026-12-15 (ENGINE_V1, recorded in [D13 Detail](../../Docs/GDD-2.0/01-Gameplay/D13-Combat-Detail.md) §§2–11 by PR #259). It compiles all 20 P1 stages, 49 combat skills (active, passive and reflect trigger), 9 statuses, 6 reactions and boss phases from the resolver, and reuses `combat-math`, `element-damage`, `seeded-rolls` and `combat-stat-components`. `lib/battle-replay.mjs` encodes `replay_v1`; `lib/battle-codec.mjs` provides `snapshot_v1` hashing and `seed_v1` derivation.
 
 - Input is a server-built snapshot (`BattleInput`); the engine does not read the DB, admit requests, persist or grant rewards. HTTP `battle.resolve` stays abort-only until the settlement PR wires it in.
 - `tests/battle-engine.test.mjs`: golden traces for the six ENGINE_V1 choices, all 20 stages, 1,000 random battles with byte-identical replays and team-order independence, CPU p99 and replay size bounds, seed privacy.
