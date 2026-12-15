@@ -11,8 +11,8 @@ using UnityEngine.EventSystems;
 
 namespace Dravio.App
 {
-    // Restricted Play Mode surface for the actual slice. Do not mount the
-    // legacy full island HUD until all its required fields are available.
+    // Play Mode surface for the actual slice. The island HUD renderer is shared
+    // with Demo; its snapshot projection exposes only supported data/actions.
     public sealed class LocalTutorialGameView : MonoBehaviour
     {
         [System.NonSerialized] GameContext _ctx;

@@ -8,6 +8,7 @@ using Dravio.Domain.Presenters;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
+using Dravio.UI.Screens;
 using Dravio.UI.Theme;
 using Dravio.UI.World;
 using UnityEngine;
@@ -30,7 +31,7 @@ namespace Dravio.App
         IslandWorld _world;
         SliceSnapshot _shown;
         string _kind, _id, _uiKey, _sceneStyle, _receiptUid;
-        bool _visible, _dirty, _resetScroll = true, _disposed;
+        bool _visible, _dirty, _resetScroll = true, _disposed, _panelOpen;
         int _generation;
         WorldDragon _preview;
         GameObject _previewStage;
@@ -40,15 +41,16 @@ namespace Dravio.App
         string _previewKey;
         LocalP1Command _confirmAction;
         SliceSnapshot _confirmSnapshot;
-        enum PanelView { Overview, Build, Jobs, Quests, Dragons }
+        enum PanelView { Overview, Build, Jobs, Quests, Dragons, Wallet, Settings }
         PanelView _panelView;
-        string _selectionNotice;
+        string _selectionNotice, _dismissedReceipt;
         string _buildDefinition, _buildX = "", _buildY = "";
         int _buildRotation;
         string _feedQuantity = "1";
 
         public bool Prepared => !_disposed && _world != null && _shown != null && CanShow(_ctx.GameState.Snapshot);
-        public bool HasSelection => _id != null || _confirmAction != null || _panelView != PanelView.Overview;
+        public bool HasSelection => _id != null || _confirmAction != null || _panelOpen ||
+            _selectionNotice != null || HasUndismissedFeedback(_ctx.GameState.Snapshot);
         public bool HasConfirmation => _confirmAction != null;
         bool OwnsSurface => !_disposed && _visible && _isIslandSurface();
         public bool InputEnabled => OwnsSurface && _world?.Camera.InputEnabled == true;
@@ -62,20 +64,24 @@ namespace Dravio.App
             _ctx = ctx;
             _host = host;
             _isIslandSurface = isIslandSurface;
-            _canvas = new AuthoritativeIslandCanvas(host);
+            _canvas = new AuthoritativeIslandCanvas(host, NavigateHud);
         }
 
         public void ClearSelection()
         {
+            _generation++;
+            _dismissedReceipt = _ctx.GameState.Snapshot == null ? null : VisibleReceipt(_ctx.GameState.Snapshot)?.RequestId;
             _kind = _id = null;
             _dirty = true;
             ReleasePreview();
             _confirmAction = null;
             _confirmSnapshot = null;
             _panelView = PanelView.Overview;
+            _panelOpen = false;
             _selectionNotice = null;
             _feedQuantity = "1";
             _canvas.ShowConfirmation(false);
+            _canvas.ShowPanel(false);
             Invalidate(true);
             FenceInput();
         }
@@ -84,7 +90,6 @@ namespace Dravio.App
         {
             if (_disposed) return;
             if (_confirmAction != null) CancelConfirmation();
-            else if (_panelView != PanelView.Overview) OpenPanel(PanelView.Overview);
             else ClearSelection();
         }
 
@@ -104,10 +109,40 @@ namespace Dravio.App
 
         void OpenPanel(PanelView panel)
         {
+            _generation++;
             _panelView = panel;
+            _panelOpen = true;
             _selectionNotice = null;
             Invalidate(true);
+            _canvas.ShowPanel(true);
             FenceInput();
+        }
+
+        IslandHudCapabilities HudCapabilities => IslandHudCapabilities.Overview | IslandHudCapabilities.Wallet |
+            IslandHudCapabilities.Jobs | IslandHudCapabilities.Quests | IslandHudCapabilities.Dragons |
+            IslandHudCapabilities.Settings | (_ctx.Bus.LocalP1Available ? IslandHudCapabilities.Build : IslandHudCapabilities.None);
+
+        void NavigateHud(string target)
+        {
+            // HUD callbacks can outlive a frame. Recheck ownership before even
+            // read-only navigation; a queued modal/takeover owns the surface.
+            var snapshot = _ctx.GameState.Snapshot;
+            if (!OwnsSurface || _confirmAction != null || !CanShow(snapshot) ||
+                !SameCheckpoint(_shown, snapshot) || string.IsNullOrEmpty(target)) return;
+            switch (target)
+            {
+                case "island": OpenPanel(PanelView.Overview); return;
+                case "resource_ledger": OpenPanel(PanelView.Wallet); return;
+                case "settings": OpenPanel(PanelView.Settings); return;
+            }
+            if (snapshot.CompletedSteps.Length != 11) return;
+            switch (target)
+            {
+                case "build_catalog": if (_ctx.Bus.LocalP1Available) OpenPanel(PanelView.Build); break;
+                case "todo": OpenPanel(PanelView.Jobs); break;
+                case "quest": OpenPanel(PanelView.Quests); break;
+                case "dragon_list": OpenPanel(PanelView.Dragons); break;
+            }
         }
 
         void FenceInput()
@@ -145,7 +180,11 @@ namespace Dravio.App
             }
             _world.SetSceneVisible(visible);
             bool changed = !SameCheckpoint(_shown, snapshot);
-            if (_shown != null && (_shown.Uid != snapshot.Uid || _shown.Epoch != snapshot.Epoch)) ClearSelection();
+            if (_shown != null && (_shown.Uid != snapshot.Uid || _shown.Epoch != snapshot.Epoch))
+            {
+                if (_shown.Uid != snapshot.Uid) _canvas.Hud.Bind(null);
+                ClearSelection();
+            }
             if (_id != null && !AuthoritativeIslandProjection.HasSelection(snapshot, _kind, _id))
             {
                 bool wasJob = _kind == "job";
@@ -171,9 +210,9 @@ namespace Dravio.App
             var receipt = VisibleReceipt(snapshot);
             string key = string.Join("|", snapshot.Uid, snapshot.Epoch, snapshot.Revision, snapshot.AsOfMilliseconds,
                 snapshot.ConfigVersion, Loc.Current, DisplaySettings.TextScale, DisplaySettings.UiScale,
-                DisplaySettings.HighContrast, Skin.Id, _panelView, _kind, _id, _selectionNotice,
+                DisplaySettings.HighContrast, Skin.Id, _panelView, _panelOpen, _kind, _id, _selectionNotice, _dismissedReceipt,
                 _ctx.GameState.CanWrite, _ctx.Bus.LocalBusy, _ctx.GameState.Pending, _ctx.GameState.StorageBlocked,
-                _ctx.GameState.ConnectionReason, _confirmAction != null, receipt?.RequestId, receipt?.Committed, receipt?.ErrorCode);
+                _ctx.GameState.ConnectionReason, _confirmAction != null, HudCapabilities, receipt?.RequestId, receipt?.Committed, receipt?.ErrorCode);
             if (_uiKey != key)
             {
                 _uiKey = key;
@@ -277,42 +316,120 @@ namespace Dravio.App
             _generation++;
             _bindings.Clear();
             _previewImage = null;
-            AuthoritativeIslandCanvas.Clear(_canvas.Header);
             AuthoritativeIslandCanvas.Clear(_canvas.Body);
+            AuthoritativeIslandCanvas.Clear(_canvas.Jobs);
             AuthoritativeIslandCanvas.Clear(_canvas.Confirmation);
-            BuildHeader(snapshot);
-            var body = _canvas.Body;
-            BuildConnection(body);
-            BuildNavigation(body, snapshot);
-            if (_selectionNotice != null) Label(body, T(_selectionNotice));
-            if (_panelView != PanelView.Overview || _kind != "dragon") BuildFeedback(body, snapshot);
-            if (snapshot.CompletedSteps.Length < 11) BuildTutorial(body, snapshot);
-            switch (_panelView)
+            var hud = AuthoritativeIslandHudProjection.Build(_ctx.GameState, ServerNow, Loc.Current, _ctx.Rules, HudCapabilities);
+            _canvas.Hud.Bind(hud);
+            BuildJobsDock(snapshot, hud);
+            bool attention = snapshot.CompletedSteps.Length < 11 ||
+                LocalConnectionPresenter.MessageKey(_ctx.GameState, _ctx.Bus.LocalBusy) != null;
+            bool shown = _panelOpen || attention || HasUndismissedFeedback(snapshot) || _selectionNotice != null;
+            _canvas.ShowPanel(shown);
+            if (shown)
             {
-                case PanelView.Build: BuildConstruction(body, snapshot); break;
-                case PanelView.Jobs: BuildJobs(body, snapshot); break;
-                case PanelView.Quests: BuildQuests(body, snapshot); break;
-                case PanelView.Dragons: BuildDragons(body, snapshot); break;
-                default: BuildOverview(body, snapshot); break;
+                var body = _canvas.Body;
+                if (!attention) Button(body, Loc.Get("ui.wb.home"), "auth.panel.close", ClearSelection);
+                BuildConnection(body);
+                if (_selectionNotice != null) Label(body, T(_selectionNotice));
+                if (_panelView != PanelView.Overview || _kind != "dragon") BuildFeedback(body, snapshot);
+                if (snapshot.CompletedSteps.Length < 11) BuildTutorial(body, snapshot);
+                switch (_panelView)
+                {
+                    case PanelView.Build: BuildConstruction(body, snapshot); break;
+                    case PanelView.Jobs: BuildJobs(body, snapshot); break;
+                    case PanelView.Quests: BuildQuests(body, snapshot); break;
+                    case PanelView.Dragons: BuildDragons(body, snapshot); break;
+                    case PanelView.Wallet: BuildWallet(body, snapshot); break;
+                    case PanelView.Settings: BuildSettings(body); break;
+                    default: BuildOverview(body, snapshot); break;
+                }
+                BuildFooter(body, snapshot);
             }
-            BuildFooter(body, snapshot);
             _canvas.ShowConfirmation(_confirmAction != null);
             if (_confirmAction != null)
             {
                 BuildConfirmation(_canvas.Confirmation);
                 _canvas.ResetConfirmationScroll();
             }
+            _canvas.Reflow();
             _canvas.ScrollTo(position);
         }
 
-        void BuildHeader(SliceSnapshot snapshot)
+        void BuildJobsDock(SliceSnapshot snapshot, IslandHudVM hud)
         {
-            var header = _canvas.Header;
-            Label(header, T("title") + " · " + Loc.Format("ui.auth_island.hq", ("n", N(snapshot.HqLevel))), true, "auth.hud.hq");
-            // These are the received balances, not projected production or
-            // receipt deltas. Reserved funds remain visible and unavailable.
-            Label(header, string.Join("   ·   ", snapshot.Wallet.Select(w => Loc.Get("res." + w.Id) + " " + N(w.Amount) +
-                (w.Reserved == 0 ? "" : " · " + Loc.Format("ui.auth_island.reserved", ("n", N(w.Reserved)))))), id: "auth.hud.wallet");
+            _canvas.ShowJobs(hud.Builders.Count > 0 && !hud.TutorialMode);
+            int generation = _generation;
+            for (int i = 0; i < hud.Builders.Count; i++)
+            {
+                var model = hud.Builders[i];
+                var row = snapshot.Jobs.FirstOrDefault(j => j.Id == model.JobId);
+                var card = BuilderSlotView.Create(_canvas.Jobs, i, selected =>
+                {
+                    if (!OwnsSurface || _confirmAction != null || generation != _generation || _panelOpen ||
+                        !SameCheckpoint(snapshot, _ctx.GameState.Snapshot)) return;
+                    if (selected.JobId != null) OpenFocus("job", selected.JobId);
+                });
+                card.Bind(model);
+                if (row == null) continue;
+                _bindings.Add(() =>
+                {
+                    string detail = AuthoritativeIslandPresentation.JobTime(row, ServerNow, Loc.Current);
+                    if (model.DetailText == detail) return;
+                    model.DetailText = detail;
+                    card.Bind(model);
+                });
+            }
+        }
+
+        void BuildWallet(Transform body, SliceSnapshot snapshot)
+        {
+            Label(body, Loc.Get("ui.ledger.title"), true);
+            // All received rows remain inspectable here, including resources
+            // intentionally gated out of the compact shared HUD.
+            foreach (var wallet in snapshot.Wallet)
+            {
+                Label(body, Loc.Get("res." + wallet.Id) + " · " + N(wallet.Amount), true,
+                    "auth.wallet." + wallet.Id);
+                Label(body, Loc.Format("ui.auth_island.reserved", ("n", N(wallet.Reserved))));
+            }
+        }
+
+        void BuildSettings(Transform body)
+        {
+            Label(body, Loc.Get("ui.set.title"), true);
+            void Change(string key, string option = null)
+            {
+                SettingsStore.Set(SettingsPresenter.Apply(SettingsStore.Current, key, option));
+                Invalidate();
+            }
+            void Choices(string label, string key, IEnumerable<string> options, string selected,
+                Func<string, string> caption)
+            {
+                Label(body, Loc.Get(label));
+                var row = Ui.Node("Setting_" + key, body);
+                Ui.WrapRow(row, Tokens.TouchGap);
+                foreach (string value in options)
+                {
+                    string option = value;
+                    var button = Button(row, caption(option), "auth.settings." + key + "." + option,
+                        () => Change(key, option));
+                    button.SetSelected(option == selected);
+                    Ui.FitWidth(button, Tokens.TouchMin);
+                }
+            }
+            var settings = SettingsStore.Current;
+            Choices("ui.set.lang", "lang", new[] { "vi", "en" }, Loc.Current == Lang.Vi ? "vi" : "en",
+                value => Loc.Get("ui.set.lang." + value));
+            Choices("ui.set.text_scale", "text_scale", SettingsPresenter.TextScales.Select(v => v.ToString()),
+                settings.TextScalePct.ToString(), value => value + "%");
+            Choices("ui.set.ui_scale", "ui_scale", SettingsPresenter.UiScales.Select(v => v.ToString()),
+                settings.UiScalePct.ToString(), value => value + "%");
+            void Toggle(string key, string label, bool enabled)
+                => Button(body, Loc.Get(label) + " · " + Loc.Get(enabled ? "ui.set.on" : "ui.set.off"),
+                    "auth.settings." + key, () => Change(key));
+            Toggle("high_contrast", "ui.set.high_contrast", settings.HighContrast);
+            Toggle("reduce_motion", "ui.set.reduce_motion", settings.ReduceMotion);
         }
 
         void BuildFooter(Transform body, SliceSnapshot snapshot)
@@ -358,28 +475,10 @@ namespace Dravio.App
             if (_ctx.Bus.LocalAction(operation)) Invalidate();
         }
 
-        void BuildNavigation(Transform body, SliceSnapshot snapshot)
-        {
-            var row = Ui.Node("Navigation", body);
-            Ui.WrapRow(row, Tokens.TouchGap);
-            void Nav(string label, string id, PanelView panel)
-            {
-                var button = Button(row, label, id, () => OpenPanel(panel));
-                Ui.FitWidth(button, Tokens.TouchMin);
-            }
-            Nav(Loc.Get("ui.wb.home"), "auth.nav.overview", PanelView.Overview);
-            if (snapshot.CompletedSteps.Length == 11)
-            {
-                Nav(Loc.Get("ui.hud.main.build"), "auth.nav.build", PanelView.Build);
-                Nav(Loc.Format("ui.local_p1.jobs_count", ("n", N(snapshot.Jobs.Length))), "auth.nav.jobs", PanelView.Jobs);
-                Nav(Loc.Get("ui.hud.side.quest") + " (" + N(snapshot.Quests.Count(q => q.Claimable && !q.Claimed)) + ")",
-                    "auth.nav.quests", PanelView.Quests);
-                Nav(Loc.Get("ui.hud.main.dragons"), "auth.nav.dragons", PanelView.Dragons);
-            }
-        }
-
         void BuildOverview(Transform body, SliceSnapshot snapshot)
         {
+            Label(body, T("title"), true);
+            Label(body, Loc.Format("ui.auth_island.hq", ("n", N(snapshot.HqLevel))), id: "auth.hud.hq");
             if (_id != null) Button(body, T("clear_selection"), "auth.selection.clear", ClearSelection);
             else Label(body, T("select_hint"));
             if (_kind == "building") BuildBuilding(body, snapshot, snapshot.Buildings.FirstOrDefault(x => x.Id == _id));
@@ -730,6 +829,14 @@ namespace Dravio.App
             if (_ctx.Bus.LocalBusy || !_ctx.GameState.CanWrite || _ctx.GameState.Pending || !snapshot.ServerReady) return null;
             var receipt = _ctx.GameState.LastAction;
             return receipt != null && receipt.Matches(snapshot) ? receipt : null;
+        }
+
+        bool HasUndismissedFeedback(SliceSnapshot snapshot)
+        {
+            if (snapshot == null) return false;
+            var receipt = VisibleReceipt(snapshot);
+            return receipt != null && receipt.RequestId != _dismissedReceipt &&
+                LocalConstructionPresentation.Feedback(receipt, Loc.Current) != null;
         }
 
         void BuildFeedback(Transform body, SliceSnapshot snapshot)

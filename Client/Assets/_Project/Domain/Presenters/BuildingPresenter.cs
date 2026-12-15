@@ -240,6 +240,7 @@ namespace Dravio.Domain.Presenters
                         ? Loc.Get("ui.bld.job_done", lang)
                         : Loc.Format("ui.bld.job", lang, ("n", job.TargetLevel.ToString()), ("t", Fmt.Countdown(remaining, lang))),
                     RemainingSeconds = remaining,
+                    HasProgress = true,
                     Progress01 = 1f - (float)remaining / total,
                 };
                 // Hủy nằm trong ⋯ (S23 §3); việc đã tới giờ thì không hủy được (JOB_FINISHED).

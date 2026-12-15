@@ -8,6 +8,7 @@ using Dravio.Domain.State;
 using Dravio.UI.Kit;
 using Dravio.UI.Media;
 using Dravio.UI.Navigation;
+using Dravio.UI.Screens;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -371,9 +372,12 @@ namespace Dravio.Tests
             yield break;
         }
 
-        [UnityTest]
+        [UnityTest, Category("Gameplay")]
         public IEnumerator Hud_uses_semantic_icons_and_preserves_navigation()
         {
+            var huds = _root.GetComponentsInChildren<SharedIslandHud>(false);
+            Assert.AreEqual(1, huds.Length, "Demo must render the same shared HUD component used by the local server route");
+            var shared = huds[0];
             foreach (var id in new[] { "island.side.quest", "island.side.mail", "island.side.bag",
                 "island.side.codex", "island.side.settings", "island.main.todo", "island.main.dragons",
                 "island.main.pve", "island.main.build" })
@@ -383,10 +387,41 @@ namespace Dravio.Tests
                 Assert.IsNotNull(button.IconArt.sprite, id);
                 Assert.IsFalse(button.IconArt.raycastTarget, id);
                 Assert.IsEmpty(button.Label.text, id);
+                Assert.IsTrue(button.transform.IsChildOf(shared.transform), id);
             }
-            UxId.Find(_root.transform, "island.main.dragons").GetComponent<UiButton>().SimulateClick();
+            foreach (string resource in new[] { "gold", "food", "wood", "stone", "diamond" })
+            {
+                var chip = UxId.Find(_root.transform, "island.hud.res." + resource);
+                Assert.IsNotNull(chip, resource);
+                Assert.IsTrue(chip.gameObject.activeInHierarchy, resource);
+                Assert.IsTrue(chip.transform.IsChildOf(shared.transform));
+                var amount = chip.transform.Find("Amount").GetComponent<UnityEngine.UI.Text>();
+                Assert.IsNotEmpty(amount.text, resource);
+            }
+            Assert.IsFalse(Exists("island.hud.res.crystal"), "The shared Demo resource policy still hides crystal below HQ10");
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var dragons = UxId.Find(_root.transform, "island.main.dragons").GetComponent<UiButton>();
+            var rect = (RectTransform)dragons.transform;
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                button = PointerEventData.InputButton.Left,
+                position = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center))
+            };
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            Assert.IsNotEmpty(hits, "The actual shared Dragons control must be reachable");
+            Assert.IsTrue(hits[0].gameObject.transform == dragons.transform || hits[0].gameObject.transform.IsChildOf(dragons.transform),
+                "Another graphic covers the shared Dragons control: " + hits[0].gameObject.name);
+            ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, pointer, ExecuteEvents.pointerClickHandler);
             Assert.AreEqual("dragon_list", _root.Stack[0].ScreenId);
             yield return null;
+            Assert.IsFalse(Exists("island.main.dragons"), "The full-screen destination must suspend the island HUD");
+            _root.Back();
+            yield return null;
+            Assert.IsTrue(Exists("island.main.dragons"));
+            Assert.AreSame(shared, _root.GetComponentsInChildren<SharedIslandHud>(false).Single(),
+                "Returning to the Demo island must retain its shared HUD renderer");
         }
 
         [UnityTest]

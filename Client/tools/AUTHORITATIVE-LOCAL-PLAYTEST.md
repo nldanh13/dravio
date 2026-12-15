@@ -34,6 +34,10 @@ Chuẩn bị backend và giữ terminal `--serve` đang chạy theo [Editor Brid
 
 Mở scene Boot và Play ở Game view ngang. Boot phải đi tới đảo khi đã có dữ liệu sẵn sàng. Mất cấu hình vẫn phải báo lỗi local. HUD và các bảng chơi là Canvas; bảng kỹ thuật **Chẩn đoán kết nối** chỉ mở khi chủ động chọn.
 
+HUD đảo dùng cùng renderer với Demo: avatar trên trái, chip tài nguyên phía trên, thẻ job có thật ở trái và nút hành động bên phải. Sau tutorial và khi phiên sẵn sàng, bảng tổng quan không tự che đảo. Chạm avatar để mở danh sách công trình; chạm chip tài nguyên để xem số đầy đủ và phần giữ chỗ. **Xây**, **Rồng**, **Công việc**, **Nhiệm vụ** mở bảng tương ứng; **Về đảo** hoặc Back đóng bảng và trả lại nút dưới cùng. Bấm biểu tượng bánh răng để đổi VI/EN, cỡ chữ/giao diện, tương phản và giảm chuyển động. **Đồng bộ** và **Chẩn đoán kết nối** ở cuối mỗi bảng.
+
+Đối chiếu cùng bố cục khi chủ động chuyển sang Explicit Fake Demo, nhưng không yêu cầu số liệu/tính năng hai nguồn giống nhau. Local phải giữ số dư server; không có vòng XP/cấp thủ lĩnh giả, thợ rảnh/khóa giả hoặc thanh phần trăm job thiếu thời điểm bắt đầu. Tinh thể chưa tới cấp mở được ẩn ở HUD nhưng vẫn đọc được trong bảng tài nguyên nếu snapshot có dòng đó. Nhận read mới khi một nút cũ còn tồn tại không được mở bảng từ checkpoint cũ; modal/đổi phiên vẫn sở hữu input.
+
 Với tài khoản mới, hoàn tất 11 bước tutorial bằng nút hướng dẫn trên đảo. Chọn đúng đối tượng được yêu cầu; giữ các thời gian chờ server của cảnh cập đảo và ấp trứng. Nếu cần bước chi tiết hoặc tài khoản đang có pending, dùng [protocol bridge](EditorBridge/README.md#manual-editor-evidence-protocol-requires-unity-and-windows). Không xóa pending để bắt đầu lại.
 
 ## 3. Kiểm năm thao tác qua giao diện

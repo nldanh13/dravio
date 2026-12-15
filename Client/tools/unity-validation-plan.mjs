@@ -114,6 +114,7 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Reduced_motion_dialog_keeps_full_scale_and_interactive_controls',
           'Full_screen_suspends_island_without_losing_synced_models',
           'Leader_create_requires_model_and_name',
+          'Hud_uses_semantic_icons_and_preserves_navigation',
         ].map(name => 'Dravio.Tests.UiShellTests.' + name),
         ...[
           'Ui_display_camera_covers_an_empty_display_and_ignores_render_texture_cameras',
@@ -122,6 +123,7 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Local_blocked_view_has_display_output_before_any_island_exists',
         ].map(name => 'Dravio.Tests.UiDisplayCameraTests.' + name),
         ...[
+          'Canvas_shared_hud_routes_verified_panels_without_demo_state',
           'Canvas_collect_waits_for_authoritative_read_and_blocks_duplicate_taps',
           'Canvas_build_requires_review_and_sends_exact_signed_placement',
           'Canvas_upgrade_cancel_and_stale_confirmation_send_nothing',

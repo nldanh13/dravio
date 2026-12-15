@@ -101,6 +101,7 @@ namespace Dravio.UI.Kit
     public sealed class NightBorder : MonoBehaviour
     {
         Image _ring;
+        float _radius, _stroke;
 
         /// <summary>Mức đêm 0 (ngày) … 1 (đêm), do hệ thống ngày đêm của cảnh đặt. Mọi viền đọc chung giá trị này.</summary>
         public static float Level;
@@ -109,7 +110,9 @@ namespace Dravio.UI.Kit
         {
             var nb = panel.gameObject.AddComponent<NightBorder>();
             float width = DisplaySettings.HighContrast ? Tokens.HighContrastStrokeWidth : Tokens.NightStrokeWidth;
-            nb._ring = Ui.Ring(panel, "NightBorder", Tokens.NightStroke, Mathf.Max(radius, 1), width);
+            nb._radius = Mathf.Max(radius, 1);
+            nb._stroke = width;
+            nb._ring = Ui.Ring(panel, "NightBorder", Tokens.NightStroke, nb._radius, width);
             nb.Apply();
             return nb;
         }
@@ -119,6 +122,12 @@ namespace Dravio.UI.Kit
         void Apply()
         {
             if (_ring == null) return;
+            float stroke = DisplaySettings.HighContrast ? Tokens.HighContrastStrokeWidth : Tokens.NightStrokeWidth;
+            if (_stroke != stroke)
+            {
+                _stroke = stroke;
+                _ring.sprite = SpriteFactory.Ring(_radius, stroke);
+            }
             var c = DisplaySettings.HighContrast ? Tokens.TextSecondary : Tokens.NightStroke;
             float a = DisplaySettings.HighContrast ? 1f : Tokens.NightStroke.a * Mathf.Clamp01(Level);
             c.a = a;

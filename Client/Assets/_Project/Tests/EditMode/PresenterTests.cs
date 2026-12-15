@@ -54,12 +54,20 @@ namespace Dravio.Tests
         public void Builder_slots_show_running_idle_and_locked_with_reason()
         {
             var s = FakeIsland.Create(Now);
-            var slots = IslandPresenter.Hud(s, Now, Lang.Vi, R).Builders;
+            var hud = IslandPresenter.Hud(s, Now, Lang.Vi, R);
+            Assert.IsTrue(hud.HasXp);
+            Assert.AreEqual(s.Account.LeaderModel, hud.LeaderTemplate);
+            Assert.AreEqual("leader_profile", hud.AvatarTarget);
+            Assert.AreEqual("resource_ledger", hud.ResourceTarget);
+            var slots = hud.Builders;
             Assert.AreEqual(3, slots.Count);
             Assert.AreEqual(SlotState.Running, slots[0].State);
+            Assert.IsTrue(slots[0].HasProgress);
             StringAssert.Contains("4g 12p", slots[0].DetailText);
             Assert.AreEqual(SlotState.Idle, slots[1].State);
+            Assert.IsFalse(slots[1].HasProgress);
             Assert.AreEqual(SlotState.Locked, slots[2].State);
+            Assert.IsFalse(slots[2].HasProgress);
             Assert.AreEqual("Mở thợ ở Nhà chính 4", slots[2].TitleText);
             Assert.AreEqual("island.builder.slot[3]", slots[2].UxId);
         }

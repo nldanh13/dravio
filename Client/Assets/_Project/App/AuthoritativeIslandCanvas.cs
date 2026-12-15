@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Dravio.UI.Kit;
+using Dravio.UI.Screens;
 using Dravio.UI.Theme;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -16,16 +17,20 @@ namespace Dravio.App
         readonly CanvasScaler _scaler;
         readonly GraphicRaycaster _raycaster;
         readonly List<RaycastResult> _hits = new List<RaycastResult>();
-        readonly RectTransform _safe, _header, _panel, _modal, _dialog;
-        readonly CanvasGroup _headerGroup, _panelGroup;
+        readonly RectTransform _safe, _panel, _jobDock, _modal, _dialog;
+        readonly CanvasGroup _hudGroup, _panelGroup, _jobsGroup;
         readonly GameObject _ownedEvents;
-        readonly ScrollRect _headerScroll, _bodyScroll, _dialogScroll;
+        readonly ScrollRect _bodyScroll, _dialogScroll;
+        bool _panelShown, _hasJobs;
+        bool _highContrast;
+        object _skinManifest;
         public RectTransform Root { get; }
-        public RectTransform Header { get; }
+        public SharedIslandHud Hud { get; }
+        public RectTransform Jobs { get; }
         public RectTransform Body { get; }
         public RectTransform Confirmation { get; }
 
-        public AuthoritativeIslandCanvas(Transform parent)
+        public AuthoritativeIslandCanvas(Transform parent, Action<string> navigate)
         {
             Root = Ui.Node("AuthoritativeIslandCanvas", parent);
             UxId.Tag(Root.gameObject, "auth.canvas");
@@ -47,12 +52,19 @@ namespace Dravio.App
             _safe = Ui.Node("Safe", Root);
             Ui.Stretch(_safe);
             _safe.gameObject.AddComponent<SafeAreaFitter>();
-            _header = Ui.Panel(_safe, "WalletPanel").rectTransform;
-            _headerGroup = _header.gameObject.AddComponent<CanvasGroup>();
-            Header = Scroll(_header, "WalletScroll", out _headerScroll);
+            var hudRoot = Ui.Node("IslandHud", _safe);
+            Ui.Stretch(hudRoot);
+            _hudGroup = hudRoot.gameObject.AddComponent<CanvasGroup>();
+            Hud = SharedIslandHud.Create(hudRoot, navigate);
+            _jobDock = Ui.Node("JobsDock", _safe);
+            _jobsGroup = _jobDock.gameObject.AddComponent<CanvasGroup>();
+            Jobs = Ui.ScrollV(_jobDock, Tokens.Space2, out _);
             _panel = Ui.Panel(_safe, "IslandPanel").rectTransform;
+            UxId.Tag(_panel.gameObject, "auth.panel");
             _panelGroup = _panel.gameObject.AddComponent<CanvasGroup>();
             Body = Scroll(_panel, "IslandScroll", out _bodyScroll);
+            _panel.gameObject.SetActive(false);
+            _jobDock.gameObject.SetActive(false);
 
             // The raycast surface covers the entire display, including outside
             // the safe area. A confirmation must also fence the island camera.
@@ -80,29 +92,62 @@ namespace Dravio.App
 
         public void SetVisible(bool visible) => Root.gameObject.SetActive(visible);
 
+        public void ShowPanel(bool shown)
+        {
+            _panelShown = shown;
+            _panel.gameObject.SetActive(shown);
+            _jobDock.gameObject.SetActive(_hasJobs && !shown);
+            Hud.SetDetailFocus(shown);
+        }
+
+        public void ShowJobs(bool shown)
+        {
+            _hasJobs = shown;
+            _jobDock.gameObject.SetActive(shown && !_panelShown);
+        }
+
         public void ShowConfirmation(bool shown)
         {
             _modal.gameObject.SetActive(shown);
-            _headerGroup.interactable = _headerGroup.blocksRaycasts = !shown;
+            Hud.SetInteractable(!shown);
+            _hudGroup.interactable = _hudGroup.blocksRaycasts = !shown;
+            _jobsGroup.interactable = _jobsGroup.blocksRaycasts = !shown;
             _panelGroup.interactable = _panelGroup.blocksRaycasts = !shown;
         }
 
         public void Reflow()
         {
             _scaler.referenceResolution = Tokens.CanvasDp;
+            if (_highContrast != DisplaySettings.HighContrast || !ReferenceEquals(_skinManifest, Skin.Manifest))
+            {
+                _highContrast = DisplaySettings.HighContrast;
+                _skinManifest = Skin.Manifest;
+                foreach (var panel in new[] { _panel, _dialog })
+                {
+                    var background = panel.GetComponent<Image>();
+                    background.color = _highContrast ? Tokens.BgPanelOpaque : Tokens.BgPanel;
+                    Skin.Apply(background, "frame.panel");
+                }
+            }
             var size = _safe.rect.size;
-            float width = Mathf.Max(Tokens.TouchMin, size.x - Tokens.Space2 * 2);
-            float availableHeight = Mathf.Max(Tokens.TouchMin, size.y - Tokens.Space2 * 2);
-            // Both regions scroll. Their viewport bounds never act as text
-            // height limits, even with large text or a narrow safe area.
-            Ui.Place(_header, Ui.TopLeft, new Vector2(Tokens.Space2, -Tokens.Space2), new Vector2(width, _header.rect.height));
-            LayoutRebuilder.ForceRebuildLayoutImmediate(Header);
-            float headerHeight = Mathf.Min(availableHeight * .34f,
-                Mathf.Max(72, LayoutUtility.GetPreferredHeight(Header) + Tokens.Space3 * 2));
-            _header.sizeDelta = new Vector2(width, headerHeight);
-            float panelWidth = size.x < 500 ? width : Mathf.Min(380, width * .49f);
-            Ui.Place(_panel, Ui.TopLeft, new Vector2(Tokens.Space2, -Tokens.Space2 - headerHeight - Tokens.Space2),
-                new Vector2(panelWidth, Mathf.Max(Tokens.TouchMin, availableHeight - headerHeight - Tokens.Space2)));
+            float width = Mathf.Max(Tokens.TouchMin, size.x - Tokens.HudMargin * 2);
+            // Keep the upper shortcuts reachable beside a detail panel. Text
+            // grows inside the scroll viewport, never into the shared HUD.
+            float panelWidth = Mathf.Max(Tokens.TouchMin,
+                Mathf.Min(380, size.x < 500 ? width - Tokens.TouchMin - Tokens.Space4 : width * .49f));
+            float dockWidth = Mathf.Min(320, Mathf.Max(Tokens.TouchMin,
+                Mathf.Min(width * .42f, width - 3 * 64 - 2 * Tokens.Space4 - Tokens.HudMargin)));
+            Hud.Reflow(_panelShown ? panelWidth : _hasJobs ? dockWidth : 0);
+            float top = Hud.TopInset;
+            float availableHeight = Mathf.Max(Tokens.TouchMin, size.y - top - Tokens.HudMargin);
+            Ui.Place(_panel, Ui.TopLeft, new Vector2(Tokens.HudMargin, -top),
+                new Vector2(panelWidth, availableHeight));
+            float jobsHeight = 0;
+            foreach (var card in Jobs.GetComponentsInChildren<BuilderSlotView>(false))
+                jobsHeight += card.LayoutForWidth(dockWidth) + Tokens.Space2;
+            jobsHeight = Mathf.Max(0, jobsHeight - Tokens.Space2);
+            Ui.Place(_jobDock, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin),
+                new Vector2(dockWidth, Mathf.Min(jobsHeight, availableHeight)));
             var modalSize = ((RectTransform)_dialog.parent).rect.size;
             Ui.Place(_dialog, Ui.Center, Vector2.zero, new Vector2(
                 Mathf.Max(Tokens.TouchMin, Mathf.Min(600, modalSize.x - Tokens.Space4 * 2)),
