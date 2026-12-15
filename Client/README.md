@@ -15,9 +15,18 @@ Sau tutorial, chọn một rồng trong danh sách trên đảo → nhập lư�
 ## Mở và chạy
 
 1. Unity Hub → **Add project from disk** → chọn `Client/`. Dùng **6000.6.10f1** theo `ProjectSettings/ProjectVersion.txt`; review riêng mọi thay đổi phiên bản Editor hoặc package.
-2. Chọn **Dravio → Setup → Create and register boot scene**. Công cụ tạo `Assets/_Project/Scenes/Boot.unity` bằng serializer của Editor, đăng ký scene mà không thay các scene đã có và giữ nguyên scene đang mở. Scene trống; `Bootstrap` dựng đối tượng theo chế độ được chọn khi Play. Có thể gọi `Dravio.Editor.BootSceneSetup.Configure` bằng `-executeMethod` trong batch.
+2. Chọn **Dravio → Setup → Create and register boot scene**. Nếu cần tạo Boot nhưng đang mở scene `Untitled`, Unity yêu cầu lưu scene đó trước; **Cancel/Hủy** dừng thao tác và giữ các chỉnh sửa đang mở. Công cụ tạo `Assets/_Project/Scenes/Boot.unity` bằng serializer của Editor, đăng ký scene và giữ nguyên các scene đang mở. Boot đã có được dùng lại, kể cả khi vừa chọn đường dẫn đó trong hộp lưu. Boot mới tạo là scene trống; `Bootstrap` dựng đối tượng theo chế độ được chọn khi Play.
 3. Chuẩn bị backend/descriptor và Editor Bridge theo hướng dẫn integration; chọn **Dravio → Local Tutorial Bridge** để cấu hình local. Muốn xem dữ liệu mẫu, chủ động chọn **Dravio → Explicit Fake Demo**.
 4. Mở `Boot.unity`, bấm **Play**; đặt Game view ngang 1920 × 1080 hoặc 2400 × 1080. File scene và `.meta` mới được tạo trong bước setup cần được review trước khi commit; không commit `Library` hoặc descriptor.
+
+Có thể gọi `Dravio.Editor.BootSceneSetup.Configure` bằng `-executeMethod` trong batch khi Boot đã có hoặc các scene đang tải đã có đường dẫn lưu. Nếu Boot chưa có và vẫn còn `Untitled`, batch dừng với hướng dẫn chuẩn bị scene trong Editor; nó không mở hộp thoại hoặc đóng bỏ scene. Trên bản cũ gặp `Cannot create a new scene additively with an untitled scene unsaved`, lưu scene đang mở bằng **File → Save As…**, rồi chạy lại menu Setup.
+
+Kiểm tra hồi quy công cụ Setup trong một bản sao project dùng để thử, chưa có Boot:
+
+- Tạo một đối tượng trong `Untitled`, gọi Setup rồi chọn **Cancel**: scene, đối tượng và trạng thái chưa lưu phải còn nguyên; chưa có Boot mới hoặc mục build được thêm.
+- Gọi lại Setup và lưu scene vào một đường dẫn riêng: Boot được tạo trống và đăng ký một lần; scene vừa lưu vẫn mở và active. Scene có đường dẫn nhưng còn chỉnh sửa chưa lưu cũng phải được giữ nguyên khi tạo Boot.
+- Trong một bản sao khác chưa có Boot, lưu `Untitled` trực tiếp thành `Assets/_Project/Scenes/Boot.unity`: Setup dùng lại scene vừa lưu, giữ nguyên đối tượng thay vì ghi đè bằng scene trống. Gọi Setup lần nữa không tạo thêm mục build.
+- Kiểm tra batch với Boot đã có và với Boot còn thiếu cùng scene `Untitled`: trường hợp đầu dùng lại Boot, trường hợp sau dừng rõ lý do trước khi thay scene hoặc thiết lập build. Lưu log Unity riêng; kiểm tra source/CI không xác nhận các thao tác Editor này.
 
 ## Kiểm thử Unity trên Windows
 
@@ -33,7 +42,7 @@ Workflow `.github/workflows/unity-tests.yml` chạy EditMode và PlayMode trên 
 
 ## Build Android từ checkout sạch
 
-Cài Android Build Support cùng SDK/NDK/JDK qua Unity Hub, chọn build target Android rồi dùng **Dravio → Build → Android trial ARM64 (release)**. Đầu ra là APK ở đường dẫn tuyệt đối bên ngoài thư mục project. Nếu chưa có scene build nào được bật, script tự tạo và dùng scene boot; scene đã cấu hình được giữ nguyên. IL2CPP, ARM64 và landscape-only được áp dụng trong lần build, rồi khôi phục các thiết lập trước đó ngay cả khi build lỗi.
+Cài Android Build Support cùng SDK/NDK/JDK qua Unity Hub, chọn build target Android rồi dùng **Dravio → Build → Android trial ARM64 (release)**. Đầu ra là APK ở đường dẫn tuyệt đối bên ngoài thư mục project. Nếu chưa có scene build nào được bật, script chuẩn bị và dùng scene boot theo quy tắc lưu scene ở trên; scene đã cấu hình được giữ nguyên. Hủy hộp lưu `Untitled` dừng lần build trước khi thay `PlayerSettings`. Với batch từ checkout sạch, chuẩn bị Boot trong Editor trước nếu chưa có scene build đã lưu. IL2CPP, ARM64 và landscape-only được áp dụng trong lần build, rồi khôi phục các thiết lập trước đó ngay cả khi build lỗi.
 
 Ví dụ batch (thay đường dẫn bằng đường dẫn trên máy chạy Unity):
 
