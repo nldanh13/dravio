@@ -6,6 +6,8 @@ Bố cục theo [06-UX-UI](../Docs/GDD-2.0/06-UX-UI/README.md), bàn giao [H01�
 
 Local mode có tutorial 11 bước, đảo 3D đọc snapshot và năm thao tác sau tutorial: thu hoạch, xây, nâng cấp, nhận nhiệm vụ, cho một rồng ăn thủ công. Các lệnh có kiểu rõ ràng đi qua cùng cơ chế lưu pending/retry; lựa chọn và xác nhận bị chặn nếu checkpoint đã thay đổi. Báo giá xây/nâng dùng subset release config 1 đã đối chiếu catalog, còn vị trí signed-coordinate, footprint, thợ và điều kiện cuối do server kiểm tra. Xem [phạm vi Editor Bridge](tools/EditorBridge/README.md).
 
+Luồng local dùng giao diện Canvas riêng: HUD tài nguyên/nhà chính, bảng công trình, chăm rồng, công việc, nhiệm vụ và hộp xác nhận đều đọc trạng thái server. Boot, đổi phiên, hộp thưởng và Back dùng cùng thứ tự ưu tiên trước khi cho chạm đảo. Giao diện dùng lại UI kit, không dựng `IslandState` hoặc HUD đầy đủ của Demo. Bảng **Chẩn đoán kết nối** vẫn dùng IMGUI cho các probe kỹ thuật. Form xây giữ tọa độ signed và nút xoay; điểm hiển thị 3D không chứng minh ô trống. Công việc đến hạn vẫn chờ lần đọc server xác nhận hoàn tất.
+
 Backend có migration `013_founder_catchup` cho lịch sử DRG_001 active/idle đã được kiểm chứng qua mốc 900 giây và lưu thời điểm chuyển tuổi; `014_manual_care` tiếp tục lịch sử hẹp này bằng `dragon.feed`. Giới hạn toán 25 giờ không gia hạn enrollment của fixture: enrollment vẫn 2 giờ. Founder sau lần cho ăn tutorial vẫn Lv2; các lần cho ăn thủ công sau đó chỉ được nhận khi server xác nhận lịch sử và miền XP an toàn. Chưa có cho ăn/XP tổng quát, auto-feed, làm việc hoặc preserved; xem [integration gaps](../Backend/vs2/INTEGRATION_GAPS.md). `git pull` chỉ cập nhật mã; DB đang chạy cần được kiểm tra phiên bản riêng theo [hướng dẫn backend](../Backend/vs1/README.md#upgrade-an-existing-disposable-local-database).
 
 Sau tutorial, chọn một rồng trong danh sách trên đảo → nhập lượng thức ăn nguyên dương → **Xem lại lượng cho ăn** → **Xác nhận**. Form hiển thị chi phí và thức ăn khả dụng sau giữ chỗ, khóa lượng sai/thiếu thức ăn/đối tượng đã thay đổi. Rồng đang no vẫn có thể ăn để nhận XP; kết quả thực tế do server trả về. Biên nhận ghi thức ăn đã dùng, XP nhận được và độ no trước/sau của riêng lần cho ăn. Hồ sơ hiện độ no và cấp từ lần đọc server đã đối soát, không cộng số liệu biên nhận vào trạng thái và không dựng thanh tổng XP từ trường chưa có. `FEATURE_LOCKED` giải thích phạm vi local chưa hỗ trợ; nó không tự mở lịch sử hoặc giới hạn mới.
@@ -20,6 +22,8 @@ Sau tutorial, chọn một rồng trong danh sách trên đảo → nhập lư�
 ## Kiểm thử Unity trên Windows
 
 [Runner và cách lấy log](tools/UNITY-WINDOWS-VALIDATION.md) chạy EditMode, PlayMode smoke và LQA bằng Editor 6000.6.10f1, ghi SHA/version/exit/XML và ZIP bên ngoài repository. Smoke dùng checkpoint mock; lượt chơi Editor Bridge qua HTTP thật và thử thiết bị được ghi riêng.
+
+Runner có thêm nhóm **gameplay** cho thao tác Canvas local và hiệu ứng Demo, kiểm từng ca bắt buộc trong XML. Xem [kịch bản nghiệm thu giao diện local](tools/AUTHORITATIVE-LOCAL-PLAYTEST.md) để chạy năm thao tác, mất phản hồi và khôi phục qua HTTP thật. Test mock, CI và kiểm cú pháp không thay cho log Unity trên máy Windows.
 
 ## Build Android từ checkout sạch
 

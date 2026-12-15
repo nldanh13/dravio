@@ -6,6 +6,7 @@
         "Dravio.Core",
         "Dravio.Domain",
         "Dravio.UI",
+        "Dravio.App",
         "UnityEngine.UI"
     ],
     "includePlatforms": [],

@@ -6,6 +6,7 @@ using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
 using Dravio.UI.Navigation;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace Dravio.App
 {
@@ -14,13 +15,13 @@ namespace Dravio.App
     public sealed class LocalTutorialGameView : MonoBehaviour
     {
         [System.NonSerialized] GameContext _ctx;
-        [System.NonSerialized] bool _confirm;
         Vector2 _scroll;
         string _blocked;
         AuthoritativeExperience _experience;
         bool _showP1;
         bool _diagnostics;
         AuthoritativeIslandView _island;
+        AuthoritativeSystemCanvas _system;
         int _screenIndex;
         static readonly string[] P1Screens = P1ActionRouter.All.Where(r => r.Feature == "P1")
             .Select(r => r.Screen).Distinct().ToArray();
@@ -30,20 +31,53 @@ namespace Dravio.App
             _ctx = context; _blocked = blocked;
             _experience = new AuthoritativeExperience(context) { ReturnHome = () =>
                 { _diagnostics = false; _showP1 = false; _island?.ClearSelection(); } };
-            if (blocked == null && context.Bus != null) _island = new AuthoritativeIslandView(context, transform);
+            if (blocked == null && context.Bus != null)
+            {
+                // Local mode returns from Bootstrap before the demo creates an
+                // EventSystem. The actual Canvas must have its own input path.
+                if (Object.FindAnyObjectByType<EventSystem>() == null)
+                {
+                    var events = new GameObject("LocalEventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+                    events.transform.SetParent(transform, false);
+                }
+                _island = new AuthoritativeIslandView(context, transform)
+                {
+                    OpenDiagnostics = () => { _diagnostics = true; _island.Update(false); }
+                };
+                _system = new AuthoritativeSystemCanvas(context, _experience, transform, () => VisibleSurface, OpenSelection);
+            }
         }
 
         public AuthoritativeSurface VisibleSurface => _blocked != null || _ctx?.Bus == null
             ? AuthoritativeSurface.Diagnostics : _experience.Surface(_diagnostics, _island?.Prepared == true);
         public bool SceneInputEnabled => VisibleSurface == AuthoritativeSurface.Island && _island?.InputEnabled == true;
-        public bool OpenIslandFocus(string link) => _experience?.OpenIsland(link) == true;
+        public RectTransform CanvasRoot => _island?.CanvasRoot;
+        public RectTransform SystemCanvasRoot => _system?.Root;
+        public bool OpenIslandFocus(string link)
+        {
+            // A submitted link cannot replace an unsubmitted cost review. The
+            // player first cancels or confirms the modal that currently owns input.
+            if (_island?.HasConfirmation == true) return false;
+            bool accepted = _experience?.OpenIsland(link) == true;
+            if (accepted && _experience.TryGetFocus(out var kind, out var id)) OpenSelection(kind, id);
+            return accepted;
+        }
+        public bool OpenSelection(string kind, string id)
+        {
+            var surface = VisibleSurface;
+            if (surface == AuthoritativeSurface.Boot || surface == AuthoritativeSurface.SessionChallenge ||
+                surface == AuthoritativeSurface.Modal || _island?.OpenFocus(kind, id) != true) return false;
+            _experience.ClearFocus();
+            _diagnostics = false;
+            return true;
+        }
 
         public void HandleBack()
         {
             if (_ctx?.Bus == null) return;
             // A session challenge owns Back even if an earlier receipt dialog
             // is queued. Cancelling confirmation must never consume that dialog.
-            if (_ctx.Startup?.BootChallenge == true) { _confirm = false; return; }
+            if (_ctx.Startup?.BootChallenge == true) { _system?.CancelTakeover(); return; }
             _experience.Back(_ctx.Startup?.BootCompleted != true,
                 _showP1 || _diagnostics || _island?.HasSelection == true, () =>
                 {
@@ -59,32 +93,13 @@ namespace Dravio.App
             _experience.Observe();
             if (Input.GetKeyDown(KeyCode.Escape)) HandleBack();
             _island?.Update(VisibleSurface == AuthoritativeSurface.Island);
+            _system?.Update(VisibleSurface, _island?.Prepared == true);
         }
 
         void OnApplicationPause(bool paused) => _experience?.Pause(paused);
         void OnApplicationFocus(bool focused) { if (!focused) _experience?.LostFocus(); }
         void OnApplicationQuit() => _experience?.Quit();
-        void OnDestroy() { _island?.Dispose(); }
-
-        void DrawChallenge()
-        {
-            var vm = SystemPresenter.View(SystemKind.TakeoverRequired, 0, Loc.Current, _ => "", _ctx.Bus.LocalBusy);
-            GUILayout.Label(vm.TitleText);
-            GUILayout.Label(vm.BodyText);
-            GUI.enabled = !_ctx.Bus.LocalBusy;
-            if (!_confirm)
-            {
-                if (GUILayout.Button(vm.Primary.LabelText, GUILayout.MinHeight(48))) _confirm = true;
-                if (GUILayout.Button(vm.Secondary.LabelText, GUILayout.MinHeight(48))) UnityEditor.EditorApplication.isPlaying = false;
-            }
-            else
-            {
-                if (GUILayout.Button(Loc.Get("ui.btn.confirm"), GUILayout.MinHeight(48)))
-                { _confirm = false; _ctx.Bus.LocalAction(LocalOperation.ConfirmTakeover); }
-                if (GUILayout.Button(Loc.Get("ui.btn.cancel"), GUILayout.MinHeight(48))) _confirm = false;
-            }
-            GUI.enabled = true;
-        }
+        void OnDestroy() { _system?.Dispose(); _island?.Dispose(); }
 
         void OnGUI()
         {
@@ -92,8 +107,9 @@ namespace Dravio.App
             var state = _ctx.GameState;
             var bus = _ctx.Bus;
             var surface = VisibleSurface;
-            if (surface == AuthoritativeSurface.Island &&
-                _island.Draw(() => { _diagnostics = true; _island.Update(false); }, _experience.DrawIdentity)) return;
+            // Product surfaces use Canvas. Keep IMGUI only for the explicitly
+            // opened integration diagnostics and missing-bridge setup guidance.
+            if (surface != AuthoritativeSurface.Diagnostics) return;
             GUILayout.BeginArea(Dravio.UI.Kit.IntegrationSafeArea.Current(), GUI.skin.box);
             _scroll = GUILayout.BeginScrollView(_scroll);
             GUILayout.Label(Loc.Get("ui.local_diag.title"));
@@ -114,14 +130,6 @@ namespace Dravio.App
                 GUILayout.EndArea();
                 return;
             }
-            if (surface != AuthoritativeSurface.Diagnostics)
-            {
-                if (surface == AuthoritativeSurface.SessionChallenge) DrawChallenge();
-                else if (surface == AuthoritativeSurface.Boot) _experience.DrawBoot(_island?.Prepared == true);
-                else if (surface == AuthoritativeSurface.Modal) _experience.DrawModal();
-                else if (surface == AuthoritativeSurface.Focus) _experience.DrawFocus();
-                GUILayout.EndScrollView(); GUILayout.EndArea(); return;
-            }
             _experience.DrawIdentity();
             var s = state.Snapshot;
             if (_diagnostics && _island != null && GUILayout.Button(Dravio.Core.Text.Loc.Get("ui.auth_island.return"), GUILayout.MinHeight(48))) _diagnostics = false;
@@ -140,7 +148,7 @@ namespace Dravio.App
                 GUI.enabled = !bus.LocalBusy;
                 if (GUILayout.Button(Loc.Get("ui.local_diag.refresh"))) bus.LocalAction(LocalOperation.Refresh);
                 if (GUILayout.Button(Loc.Get("ui.local_diag.reconnect"))) bus.LocalAction(LocalOperation.Reconnect);
-                if (GUILayout.Button(Loc.Get("ui.local_diag.new_session"))) { _confirm = false; bus.LocalAction(LocalOperation.NewSession); }
+                if (GUILayout.Button(Loc.Get("ui.local_diag.new_session"))) { _system?.CancelTakeover(); bus.LocalAction(LocalOperation.NewSession); }
                 if (GUILayout.Button(Loc.Get("ui.local_diag.stale_probe"))) bus.LocalAction(LocalOperation.CheckStaleSession);
                 if (state.Pending && GUILayout.Button(Loc.Get("ui.local_diag.retry"))) bus.LocalAction(LocalOperation.RetryPending);
                 GUI.enabled = !bus.LocalBusy && state.CanWrite && state.NextEndpoint != null;

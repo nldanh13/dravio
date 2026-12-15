@@ -26,7 +26,7 @@ namespace Dravio.Core.Text
             add("ui.local_p1.cost", "Chi phí: {cost}", "Cost: {cost}");
             add("ui.local_p1.free", "Miễn phí", "Free");
             add("ui.local_p1.server_checks", "Máy chủ sẽ kiểm tra lại vị trí, thợ và điều kiện trước khi thực hiện. Giá trên là từ bảng release config 1.", "The server rechecks placement, builders and requirements before applying this action. The price shown comes from the config 1 release table.");
-            add("ui.local_p1.scope", "Thử local sau tân thủ: thu hoạch, xây, nâng cấp và nhận quest. Các thao tác khác vẫn khóa.", "Local post-tutorial trial: collect, build, upgrade and claim quests. Other actions remain locked.");
+            add("ui.local_p1.scope", "Sau hướng dẫn: thu hoạch, xây, nâng cấp, nhận nhiệm vụ và cho rồng ăn.", "After the tutorial: collect, build, upgrade, claim quests and feed dragons.");
             add("ui.local_p1.committed", "Máy chủ đã xác nhận; dữ liệu mới đã được đồng bộ.", "Server confirmed; the new state is synchronized.");
             add("ui.local_p1.rejected", "Máy chủ chưa chấp nhận thao tác. Làm mới dữ liệu rồi xem lại điều kiện.", "The server did not accept this action. Refresh state and review its requirements.");
             add("ui.local_p1.quests", "Nhiệm vụ", "Quests");
@@ -126,6 +126,7 @@ namespace Dravio.Core.Text
             add("ui.auth_island.diagnostics", "Chẩn đoán kết nối", "Connection diagnostics");
             add("ui.auth_island.return", "Về đảo 3D", "Return to 3D island");
             add("ui.auth_island.refresh", "Đồng bộ", "Refresh");
+            add("ui.auth_island.reconnect", "Kết nối lại", "Reconnect");
             add("ui.auth_island.buildings", "Công trình", "Buildings");
             add("ui.auth_island.dragons", "Rồng hoạt động", "Active dragons");
             add("ui.auth_island.jobs", "Công việc", "Jobs");

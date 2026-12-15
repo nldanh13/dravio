@@ -18,7 +18,10 @@ Runner xác nhận phiên bản bằng `Unity.exe -version`, rồi chạy lần 
 |---|---|---|
 | `editmode` | Assembly `Dravio.Tests.EditMode` | Compile và logic trong Unity Editor |
 | `startup` | `AuthoritativeStartupSmokeTests` | PlayMode với checkpoint mock; không HTTP thật |
+| `gameplay` | PlayMode category `Gameplay`: `AuthoritativeCanvasTests` và các case hiệu ứng được chọn của `UiShellTests` | Thao tác Canvas với checkpoint mock; feed → receipt → tim, từ chối, giảm chuyển động và input/raycast hộp thoại trên demo |
 | `lqa` | PlayMode category `LQA` | Đo layout demo VI/EN 100–200%; không thay native/device LQA |
+
+`gameplay` chọn category riêng; không chạy toàn bộ `UiShellTests` rồi lặp lại ma trận LQA. Plan ghi danh sách `required_cases` với tên đầy đủ của từng case startup/gameplay/LQA. Mỗi case phải xuất hiện **đúng một lần**, trong đúng assembly và PASS; chỉ một vài case của category được phát hiện không đủ để nghiệm thu. Khi thêm/đổi tên test, cập nhật danh sách bắt buộc trong planner; kiểm thử Node đối chiếu tên và category từ source để phát hiện lệch danh sách trước khi chạy Editor.
 
 Không dùng `-quit`, `-nographics` hay `-runSynchronously`. Mỗi lượt có một Editor process riêng. Chỉ môi trường của process con được bỏ `DRAVIO_EDITOR_CONNECTION`/`DRAVIO_EDITOR_MODE`; môi trường terminal của bạn giữ nguyên. Runner không đọc descriptor, vault hoặc credential, không đóng Editor đang mở và không xóa lock. Nếu quá 30 phút/lượt, runner ghi PID và dừng các lượt sau; process đang chạy được để nguyên để bạn kiểm tra.
 
@@ -29,11 +32,13 @@ Trước khi xác nhận phiên bản và trước mỗi suite, runner kiểm tr
 Console in `Result`, đường `manifest.json` và **Evidence ZIP** khi đóng gói thành công. Mặc định chúng nằm trong `B:\Dravio\Dravio-evidence\unity-<UTC>-<commit>-<id>` và ZIP cùng tên bên cạnh.
 
 - `plan.json` ghi checkout SHA, trạng thái có sửa local, phiên bản project/framework và các tham số test.
-- `manifest.json` ghi phiên bản Unity thực tế, thời gian UTC, PID, exit code, số test, trạng thái từng lượt, kết quả kiểm tra khóa và kết quả đóng gói `archive`. HTTP manual, DPAPI, Android và native LQA vẫn là `not_run`.
+- `manifest.json` ghi phiên bản Unity thực tế, thời gian UTC, PID, exit code, số test, `planned_suites`, trạng thái từng lượt, kết quả kiểm tra khóa và kết quả đóng gói `archive`. Mục `results.required_cases` ghi số lần tìm thấy và PASS của từng case bắt buộc; vì vậy có thể phân biệt thiếu discovery với test đã chạy nhưng bị lỗi/bỏ qua. HTTP manual, DPAPI, Android và native LQA vẫn là `not_run`.
 - `test_framework_version` giữ nghĩa cũ là bản khai báo trong `Client/Packages/manifest.json`, được chỉ rõ bằng `test_framework_version_source`. Mục `package_versions` ghi riêng bản khai báo và `resolved_from_lock` của Test Framework/uGUI, nguồn tệp và `lock_status`. Đây là snapshot **trước khi gọi Unity**; phiên bản thực tế Unity đăng ký phải đối chiếu trong log. Lock thiếu/không đọc được/không hợp lệ được ghi rõ, không tự thành kết quả package runtime hoặc một gate chạy mới.
-- Mỗi lượt có log Unity, stdout/stderr và NUnit XML. Chỉ PASS khi exit code 0, XML đúng assembly/case, có test thực thi và không failed/skipped/inconclusive. XML thiếu hoặc không parse được là chưa hoàn tất, không phải PASS.
+- Mỗi lượt có log Unity, stdout/stderr và NUnit XML. Chỉ PASS khi exit code 0, XML đúng assembly và đủ mọi case bắt buộc, có test thực thi và không failed/skipped/inconclusive. XML thiếu hoặc không parse được là chưa hoàn tất, không phải PASS.
 
-Exit code runner: `0` = cả ba lượt PASS và ZIP hoàn tất; `1` = có test không đạt; `2` = bị chặn/chưa hoàn tất, kể cả ZIP lỗi. Nếu đóng gói lỗi, `archive.status` là `failed`, các log/XML và kết quả từng suite vẫn còn trong thư mục output; gửi `manifest.json` cùng log liên quan, không dùng ZIP dở dang. Nếu ZIP đã hoàn tất thì gửi ZIP; không sửa XML hoặc bỏ các test lỗi để đổi kết quả. ZIP chỉ lấy các tên log/XML/manifest do runner tạo, không gom cả project. Xem lại log trước khi gửi; không thêm descriptor, vault, token hoặc credential.
+Exit code runner: `0` = đủ **bốn lượt trong plan** PASS và ZIP hoàn tất; `1` = có test không đạt; `2` = bị chặn/chưa hoàn tất, kể cả ZIP lỗi. Đếm đủ số lượt chưa đủ: runner đối chiếu đúng ID của từng suite, không cho suite lặp hoặc suite ngoài plan thay thế lượt còn thiếu. Nếu đóng gói lỗi, `archive.status` là `failed`, các log/XML và kết quả từng suite vẫn còn trong thư mục output; gửi `manifest.json` cùng log liên quan, không dùng ZIP dở dang. Nếu ZIP đã hoàn tất thì gửi ZIP; không sửa XML hoặc bỏ các test lỗi để đổi kết quả. ZIP chỉ lấy các tên log/XML/manifest do runner tạo, không gom cả project. Xem lại log trước khi gửi; không thêm descriptor, vault, token hoặc credential.
+
+Các trường mới bổ sung vào format 1. Reader vẫn hiểu `required_case` đơn của plan cũ, gồm prefix startup; plan mới luôn có danh sách exact. ZIP lịch sử ba suite bên dưới giữ nguyên ý nghĩa tại commit đã chạy; chúng không chứng minh suite `gameplay` mới đã PASS. Các test mới và Canvas cần kết quả Unity trên Windows; kiểm thử planner/PowerShell trong CI không phải bằng chứng runtime.
 
 ## Bằng chứng Windows ngày 12/12/2026
 
@@ -113,7 +118,7 @@ CI bổ sung guard source cho đúng các API này và kiểm thử bằng cách
 
 ## Lượt chơi HTTP thật riêng sau đó
 
-Mở lại Editor theo [Editor Bridge](EditorBridge/README.md#manual-editor-evidence-protocol-requires-unity-and-windows). `git pull` không cập nhật DB đang chạy; kiểm tra fixture theo [backend](../../Backend/vs1/README.md#upgrade-an-existing-disposable-local-database). Giữ backend foreground hoạt động trong lượt chơi. Ghi commit, phiên bản Editor, ngày giờ, ảnh/video và kết quả cho từng mục:
+Đối chiếu chi tiết thao tác Canvas, số dư và bằng chứng theo [AUTHORITATIVE-LOCAL-PLAYTEST.md](AUTHORITATIVE-LOCAL-PLAYTEST.md). Mở lại Editor theo [Editor Bridge](EditorBridge/README.md#manual-editor-evidence-protocol-requires-unity-and-windows). `git pull` không cập nhật DB đang chạy; kiểm tra fixture theo [backend](../../Backend/vs1/README.md#upgrade-an-existing-disposable-local-database). Giữ backend foreground hoạt động trong lượt chơi. Ghi commit, phiên bản Editor, ngày giờ, ảnh/video và kết quả cho từng mục:
 
 1. Hoàn thành TUT001–011 bằng trạng thái server; quan sát timer và đồng bộ, food chỉ đổi sau read xác nhận.
 2. Thu hoạch, xây, nâng một cấp và nhận quest đang claimable; công việc hoàn tất sau đồng bộ, không đổi level/vị trí/tài sản trước server.

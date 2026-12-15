@@ -6,6 +6,8 @@ Tutorial/Auth/HTTP/PostgreSQL/.NET integration is implemented and the historical
 
 `SliceCodec` keeps its ordinary tutorial/read allowlist by default. An explicit `allowLocalP1: true` instance accepts the already generated `building.create`, `building.upgrade`, `quest.claim` and `dragon.feed` shapes for the scoped local post-tutorial adapter; collect already shares the tutorial endpoint and the server checks progression. This option does not enable inventory, battle, feed-all or companion actions.
 
+The ordinary local Editor view presents those five operations through a snapshot-backed Canvas, using the same `CommandBus`, `LocalP1Command` and pending store. HUD and confirmations never reconstruct assets from a receipt. `AuthoritativeCanvasTests` cover the control-to-transport boundary with scripted frames; real Windows/HTTP verification follows the [local UI playtest](../tools/AUTHORITATIVE-LOCAL-PLAYTEST.md). Neither this presentation change nor the extra runner suite expands the codec or Android admission.
+
 Inventory integration tests use a separate internal constructor with the existing `design_candidate_not_runtime` P1 schema. Closed three-slot gear tuples are validated with draft 2020-12 `prefixItems`/`items:false`; ordinary codec methods remain closed for those actions. `P1FixtureProbe` covers actual local HTTP skill learn/upgrade/equip, craft preview/commit, enhance preview/commit, expired earned mail claim, exact/late replay, stale preview revision/epoch, takeover and authoritative wallet/skill deltas. Node separately checks items, gear and ledger/claim state because a full bag projection is still absent.
 
 ```sh

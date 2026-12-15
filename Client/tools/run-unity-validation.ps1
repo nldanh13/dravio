@@ -30,7 +30,7 @@ $manifest = [ordered]@{
     package_versions = $plan.package_versions; unity_executable = $UnityPath
     started_utc = [DateTime]::UtcNow.ToString('o'); finished_utc = $null
     powershell_version = $PSVersionTable.PSVersion.ToString(); timeout_minutes = $TimeoutMinutes
-    version_probe = $null; project_checks = @(); suites = @(); failure = $null
+    version_probe = $null; project_checks = @(); planned_suites = @($plan.suites | ForEach-Object { $_.id }); suites = @(); failure = $null
     archive = [ordered]@{ status = 'not_run'; path = ($plan.output + '.zip'); failure = $null }
 }
 $archiveFiles = @((Join-Path $plan.output 'plan.json'), $manifestPath)
@@ -158,12 +158,40 @@ function Read-TestResult($Suite, $Record) {
     if ($root.Name -ne 'test-run') { throw 'Unexpected NUnit result format.' }
     $cases = @($root.SelectNodes('.//test-case'))
     $assemblies = @($root.SelectNodes('.//test-suite[@type="Assembly"]'))
-    $hasAssembly = @($assemblies | Where-Object { $_.GetAttribute('name') -in @($Suite.assembly, ($Suite.assembly + '.dll')) }).Count -gt 0
-    $hasRequiredCase = -not $Suite.required_case -or @($cases | Where-Object {
-        $name = $_.GetAttribute('fullname')
-        if ($Suite.required_case.EndsWith('.')) { $name.StartsWith($Suite.required_case, [StringComparison]::Ordinal) }
-        else { $name.Equals($Suite.required_case, [StringComparison]::Ordinal) }
-    }).Count -gt 0
+    $selectedAssemblies = @($assemblies | Where-Object { $_.GetAttribute('name') -cin @($Suite.assembly, ($Suite.assembly + '.dll')) })
+    $hasAssembly = $selectedAssemblies.Count -eq 1
+    $assemblyCases = @($selectedAssemblies | ForEach-Object { $_.SelectNodes('.//test-case') })
+    # New plans require every exact case. Retain the old single-case/prefix
+    # reader for historical plans; a present but malformed list never falls back.
+    $hasCaseList = $null -ne $Suite.PSObject.Properties['required_cases']
+    $required = @()
+    if ($hasCaseList) {
+        if ($null -eq $Suite.required_cases -or $Suite.required_cases -is [string]) { throw 'Invalid required_cases list.' }
+        $required = @($Suite.required_cases)
+        foreach ($name in $required) {
+            if ($name -isnot [string] -or [string]::IsNullOrWhiteSpace($name) -or $name.EndsWith('.')) { throw 'Invalid exact required case.' }
+            if (@($required | Where-Object { $_ -ceq $name }).Count -ne 1) { throw 'Duplicate required case in plan.' }
+        }
+    } elseif ($null -ne $Suite.PSObject.Properties['required_case'] -and $Suite.required_case) {
+        $required = @($Suite.required_case)
+    }
+    $caseEvidence = @()
+    foreach ($requiredName in $required) {
+        $prefix = -not $hasCaseList -and $requiredName.EndsWith('.')
+        $matched = @($assemblyCases | Where-Object {
+            $name = $_.GetAttribute('fullname')
+            if ($prefix) { $name.StartsWith($requiredName, [StringComparison]::Ordinal) }
+            else { $name.Equals($requiredName, [StringComparison]::Ordinal) }
+        })
+        $found = if ($prefix) { $matched.Count -gt 0 } else { $matched.Count -eq 1 }
+        $caseEvidence += ,[ordered]@{
+            fullname = $requiredName; match = $(if ($prefix) { 'prefix' } else { 'exact' })
+            matched_count = $matched.Count; found = $found
+            passed = $found -and @($matched | Where-Object { $_.GetAttribute('result') -cne 'Passed' }).Count -eq 0
+        }
+    }
+    $hasRequiredCase = @($caseEvidence | Where-Object { -not $_.found }).Count -eq 0
+    $requiredPassed = @($caseEvidence | Where-Object { -not $_.passed }).Count -eq 0
     $counts = [ordered]@{}
     foreach ($name in @('total', 'passed', 'failed', 'skipped', 'inconclusive')) {
         $value = $root.GetAttribute($name)
@@ -174,8 +202,19 @@ function Read-TestResult($Suite, $Record) {
     $passed = $Record.exit_code -eq 0 -and $root.GetAttribute('result') -eq 'Passed' -and
         $counts.total -gt 0 -and $counts.total -eq $cases.Count -and $counts.passed -eq $counts.total -and
         $counts.failed -eq 0 -and $counts.skipped -eq 0 -and $counts.inconclusive -eq 0 -and
-        $allPassed -and $hasAssembly -and $hasRequiredCase
-    return [ordered]@{ passed = $passed; counts = $counts; required_assembly_found = $hasAssembly; required_case_found = $hasRequiredCase }
+        $allPassed -and $hasAssembly -and $requiredPassed
+    return [ordered]@{ passed = $passed; counts = $counts; required_assembly_found = $hasAssembly
+        required_case_found = $hasRequiredCase; required_cases_passed = $requiredPassed; required_cases = $caseEvidence }
+}
+
+function Get-ValidationStatus([object[]]$PlannedSuites, [object[]]$Records) {
+    if ($null -eq $PlannedSuites -or $PlannedSuites.Count -eq 0 -or $null -eq $Records -or $Records.Count -ne $PlannedSuites.Count) { return 'failed' }
+    foreach ($suite in $PlannedSuites) {
+        if ([string]::IsNullOrWhiteSpace($suite.id) -or @($PlannedSuites | Where-Object { $_.id -ceq $suite.id }).Count -ne 1) { return 'failed' }
+        $record = @($Records | Where-Object { $_.id -ceq $suite.id })
+        if ($record.Count -ne 1 -or $record[0].status -cne 'passed' -or $null -eq $record[0].results -or -not $record[0].results.passed) { return 'failed' }
+    }
+    return 'passed'
 }
 
 function Complete-EvidenceArchive([string[]]$Files, [string]$ManifestPath, $Manifest) {
@@ -229,7 +268,7 @@ try {
         Write-Host ($suite.id + ': ' + $record.status + '; tests: ' + $record.results.counts.total)
         Save-Manifest
     }
-    $manifest.status = if (@($manifest.suites | Where-Object { $_.status -ne 'passed' }).Count -eq 0 -and $manifest.suites.Count -eq 3) { 'passed' } else { 'failed' }
+    $manifest.status = Get-ValidationStatus $plan.suites $manifest.suites
     $runnerExit = if ($manifest.status -eq 'passed') { 0 } else { 1 }
 } catch {
     $manifest.status = 'blocked_or_incomplete'

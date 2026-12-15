@@ -1019,31 +1019,225 @@ namespace Dravio.Tests
             Assert.IsNull(world.transform.Find("Buildings/Confetti"), "pháo giấy tự dọn");
         }
 
-        [UnityTest]
+        [UnityTest, Category("Gameplay")]
         public IEnumerator Confirmed_feed_floats_hearts_over_the_dragon()
         {
-            yield return null;
-            var world = _root.World;
-            var id = _ctx.State.Dragons[0].Id;
-            Assert.AreEqual(0, _root.PlayFed(new string[] { null, "NO_SUCH_DRAGON" }), "chỉ rồng có trên đảo");
-            Assert.AreEqual(1, _root.PlayFed(new[] { id }), "tim sau receipt cho ăn");
-            yield return null;
-            Assert.IsNotNull(world.transform.Find("Dragons/Hearts"));
-            Assert.IsEmpty(world.transform.Find("Dragons/Hearts").GetComponentsInChildren<Collider>(), "tim không chặn chạm");
-            yield return new WaitForSeconds(Dravio.UI.World.Hearts.Life + 0.6f);
-            Assert.IsNull(world.transform.Find("Dragons/Hearts"), "tim tự dọn");
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                _ctx.Bus.FakeLatencySeconds = 0.15f;
+                // The contextual panel leaves the island visible. A full-screen
+                // profile intentionally suppresses island presentation.
+                _root.Open("dragon_panel?id=DRG_A2");
+                yield return null;
+                var world = _root.World;
+                var dragon = _ctx.State.Dragon("DRG_A2");
+                var feed = UxId.Find(_root.transform, "dpanel.feed").GetComponent<UiButton>();
+                long food = _ctx.State.Balance("food");
+                int satiety = dragon.Satiety;
+                Assert.IsTrue(world.SceneVisible);
+                Assert.IsTrue(feed.Interactable);
+                Assert.AreEqual(0, _root.PlayFed(new string[] { null, "NO_SUCH_DRAGON" }));
+                Assert.IsEmpty(world.GetComponentsInChildren<Dravio.UI.World.Hearts>());
+
+                // Exercise the real UI -> ActionBinder -> CommandBus -> fake
+                // receipt path; calling PlayFed directly cannot prove this gate.
+                feed.SimulateClick();
+                Assert.IsTrue(_ctx.State.Pending.Contains("feed:DRG_A2"));
+                Assert.IsFalse(feed.Interactable);
+                feed.SimulateClick();
+                Assert.AreEqual(food, _ctx.State.Balance("food"));
+                Assert.AreEqual(satiety, dragon.Satiety);
+                Assert.IsEmpty(world.GetComponentsInChildren<Dravio.UI.World.Hearts>(), "pending cannot celebrate");
+                yield return WaitForFeedReceipt("DRG_A2");
+
+                Assert.Less(_ctx.State.Balance("food"), food);
+                Assert.AreEqual(100, dragon.Satiety);
+                var bursts = world.GetComponentsInChildren<Dravio.UI.World.Hearts>();
+                Assert.AreEqual(1, bursts.Length, "one accepted UI request produces one burst");
+                var hearts = bursts[0];
+                Assert.AreEqual(Dravio.UI.World.Hearts.Count, hearts.transform.childCount);
+                Assert.AreSame(world.transform.Find("Dragons"), hearts.transform.parent);
+                Assert.IsTrue(world.DragonTop(dragon.Id).HasValue);
+                Assert.Less(Vector3.Distance(hearts.transform.position, world.DragonTop(dragon.Id).Value), 0.5f,
+                    "feedback belongs to the fed dragon, not an arbitrary island actor");
+                yield return null; // Destroy removes the decorative primitive colliders at frame end.
+                Assert.IsEmpty(hearts.GetComponentsInChildren<Collider>(), "hearts never intercept island input");
+                float deadline = Time.realtimeSinceStartup + 10f;
+                while (hearts != null && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.IsTrue(hearts == null, "the burst cleans itself up");
+                Assert.IsEmpty(world.GetComponentsInChildren<Dravio.UI.World.Hearts>());
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
         }
 
-        [UnityTest]
+        [UnityTest, Category("Gameplay")]
+        public IEnumerator Rejected_feed_does_not_create_hearts()
+        {
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                _ctx.Bus.FakeLatencySeconds = 0.15f;
+                _root.Open("dragon_panel?id=DRG_A2");
+                yield return null;
+                var feed = UxId.Find(_root.transform, "dpanel.feed").GetComponent<UiButton>();
+                int satiety = _ctx.State.Dragon("DRG_A2").Satiety;
+                Assert.IsTrue(feed.Interactable);
+                feed.SimulateClick();
+                Assert.IsTrue(_ctx.State.Pending.Contains("feed:DRG_A2"));
+                // The demo transport shares this fixture state. Exhaust food
+                // after admission to force a server rejection of a valid UI tap.
+                _ctx.State.Balances["food"] = 0;
+                Assert.IsEmpty(_root.World.GetComponentsInChildren<Dravio.UI.World.Hearts>());
+                yield return WaitForFeedReceipt("DRG_A2");
+                Assert.AreEqual(0, _ctx.State.Balance("food"));
+                Assert.AreEqual(satiety, _ctx.State.Dragon("DRG_A2").Satiety);
+                Assert.IsEmpty(_root.World.GetComponentsInChildren<Dravio.UI.World.Hearts>(), "a rejected receipt cannot celebrate");
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
+        }
+
+        [UnityTest, Category("Gameplay")]
+        public IEnumerator Reduced_motion_suppresses_and_cancels_feed_hearts()
+        {
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                _root.Open("dragon_panel?id=DRG_A2");
+                yield return null;
+                long food = _ctx.State.Balance("food");
+                UxId.Find(_root.transform, "dpanel.feed").GetComponent<UiButton>().SimulateClick();
+                Assert.AreEqual(food, _ctx.State.Balance("food"));
+                yield return WaitForFeedReceipt("DRG_A2");
+                Assert.Less(_ctx.State.Balance("food"), food, "reduced motion does not suppress the command");
+                Assert.AreEqual(100, _ctx.State.Dragon("DRG_A2").Satiety);
+                Assert.IsEmpty(_root.World.GetComponentsInChildren<Dravio.UI.World.Hearts>(), "no new moving feedback");
+
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                _root.Open("dragon_panel?id=DRG_A6");
+                yield return null;
+                UxId.Find(_root.transform, "dpanel.feed").GetComponent<UiButton>().SimulateClick();
+                yield return WaitForFeedReceipt("DRG_A6");
+                Assert.AreEqual(1, _root.World.GetComponentsInChildren<Dravio.UI.World.Hearts>().Length);
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                yield return null;
+                yield return null;
+                Assert.IsEmpty(_root.World.GetComponentsInChildren<Dravio.UI.World.Hearts>(), "changing the setting cancels an active burst");
+                Assert.AreEqual(100, _ctx.State.Dragon("DRG_A6").Satiety);
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
+        }
+
+        IEnumerator WaitForFeedReceipt(string dragonId)
+        {
+            string key = "feed:" + dragonId;
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while (_ctx.State.Pending.Contains(key) && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.IsFalse(_ctx.State.Pending.Contains(key), "demo receipt did not complete");
+        }
+
+        [UnityTest, Category("Gameplay")]
         public IEnumerator Dialog_pops_in_without_blocking_input()
         {
-            _root.ShowDialog(new Dravio.UI.Screens.DialogSpec { Id = "test_pop", Title = "Pop", Body = "…", Closable = true });
-            yield return null;
-            var box = Object.FindAnyObjectByType<Dravio.UI.Screens.DialogView>().transform.Find("Safe/Box");
-            Assert.Less(box.localScale.x, 1.01f);
-            yield return new WaitForSecondsRealtime(Dravio.UI.Screens.DialogView.PopSeconds + 0.1f);
-            Assert.AreEqual(1f, box.localScale.x, 1e-4f, "hộp về đúng kích thước");
-            _root.CloseDialog();
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = false;
+                int behindClicks = 0, primaryClicks = 0;
+                var behind = Ui.Button(_root.LayerRoot(UiRoot.Layer.Screen), ButtonKind.Secondary, "Behind", "test_pop.behind");
+                Ui.Stretch((RectTransform)behind.transform);
+                behind.Clicked += () => behindClicks++;
+                var first = new Dravio.UI.Screens.DialogSpec
+                {
+                    Id = "test_pop", Title = "Pop", Body = "Confirm", Closable = false,
+                    PrimaryLabel = "Confirm", OnPrimary = () => primaryClicks++,
+                };
+                var next = new Dravio.UI.Screens.DialogSpec { Id = "test_pop_next", Title = "Next", Body = "Ready", Closable = true };
+                _root.ShowDialog(first);
+                _root.ShowDialog(next);
+                yield return null; // Let the Graphics register; no arbitrary wait for the animation to finish.
+                Canvas.ForceUpdateCanvases();
+                var primary = UxId.Find(_root.transform, "test_pop.primary").GetComponent<UiButton>();
+                var box = UxId.Find(_root.transform, "test_pop").GetComponent<RectTransform>();
+                Assert.That(box.localScale.x, Is.InRange(Dravio.UI.Screens.DialogView.PopFrom - 0.0001f, 1.01f));
+                var scrim = box.parent.parent.Find("Scrim").gameObject;
+                var outside = new Vector2(Screen.width * 0.02f, Screen.height * 0.02f);
+                Assert.IsFalse(RectTransformUtility.RectangleContainsScreenPoint(box, outside));
+                RaycastClick(outside, scrim);
+                Assert.AreEqual(0, behindClicks, "the animated modal fences controls behind it");
+                Assert.AreSame(first, _root.CurrentDialog, "nonclosable scrim does not dismiss the dialog");
+                RaycastClick(ControlCenter(primary), primary.gameObject);
+                Assert.AreEqual(1, primaryClicks, "the first registered frame accepts the action");
+                Assert.AreSame(next, _root.CurrentDialog);
+                primary.SimulateClick(); // A stale callback must not close the newly queued dialog.
+                Assert.AreEqual(1, primaryClicks);
+                Assert.AreSame(next, _root.CurrentDialog);
+
+                yield return new WaitForSecondsRealtime(Dravio.UI.Screens.DialogView.PopSeconds + 0.1f);
+                Canvas.ForceUpdateCanvases();
+                box = UxId.Find(_root.transform, "test_pop_next").GetComponent<RectTransform>();
+                Assert.AreEqual(Vector3.one, box.localScale, "pop returns to the exact layout size");
+                var close = UxId.Find(_root.transform, "test_pop_next.close").GetComponent<UiButton>();
+                RaycastClick(ControlCenter(close), close.gameObject);
+                Assert.IsNull(_root.CurrentDialog);
+                RaycastClick(outside, behind.gameObject);
+                Assert.AreEqual(1, behindClicks, "closing the modal restores underlying input");
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
+        }
+
+        [UnityTest, Category("Gameplay")]
+        public IEnumerator Reduced_motion_dialog_keeps_full_scale_and_interactive_controls()
+        {
+            bool previous = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                int clicks = 0;
+                _root.ShowDialog(new Dravio.UI.Screens.DialogSpec
+                {
+                    Id = "test_reduced_pop", Title = "Confirm", Body = "Ready", Closable = true,
+                    PrimaryLabel = "Continue", OnPrimary = () => clicks++,
+                });
+                var box = UxId.Find(_root.transform, "test_reduced_pop").GetComponent<RectTransform>();
+                Assert.AreEqual(Vector3.one, box.localScale);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                Assert.AreEqual(Vector3.one, box.localScale, "reduced motion skips the pop");
+                var primary = UxId.Find(_root.transform, "test_reduced_pop.primary").GetComponent<UiButton>();
+                RaycastClick(ControlCenter(primary), primary.gameObject);
+                Assert.AreEqual(1, clicks);
+                Assert.IsNull(_root.CurrentDialog);
+            }
+            finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
+        }
+
+        static Vector2 ControlCenter(UiButton control)
+        {
+            var rect = (RectTransform)control.transform;
+            return RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
+        }
+
+        static void RaycastClick(Vector2 position, GameObject expectedHandler)
+        {
+            Assert.IsNotNull(EventSystem.current);
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                position = position, pressPosition = position,
+                button = PointerEventData.InputButton.Left, clickCount = 1, eligibleForClick = true,
+            };
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            Assert.IsNotEmpty(hits, "actual screen coordinates must hit a registered Graphic");
+            var target = hits[0].gameObject;
+            Assert.AreSame(expectedHandler, ExecuteEvents.GetEventHandler<IPointerClickHandler>(target), "the topmost hit owns this click");
+            pointer.pointerCurrentRaycast = pointer.pointerPressRaycast = hits[0];
+            ExecuteEvents.ExecuteHierarchy(target, pointer, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.ExecuteHierarchy(target, pointer, ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.ExecuteHierarchy(target, pointer, ExecuteEvents.pointerClickHandler);
         }
 
         [UnityTest]

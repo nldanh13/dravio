@@ -184,6 +184,7 @@
     "ui.auth_island.presentation_only",
     "ui.auth_island.preview",
     "ui.auth_island.read_only",
+    "ui.auth_island.reconnect",
     "ui.auth_island.refresh",
     "ui.auth_island.reserved",
     "ui.auth_island.return",
