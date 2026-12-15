@@ -40,7 +40,7 @@ namespace Dravio.App
                     var events = new GameObject("LocalEventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
                     events.transform.SetParent(transform, false);
                 }
-                _island = new AuthoritativeIslandView(context, transform)
+                _island = new AuthoritativeIslandView(context, transform, () => VisibleSurface == AuthoritativeSurface.Island)
                 {
                     OpenDiagnostics = () => { _diagnostics = true; _island.Update(false); }
                 };

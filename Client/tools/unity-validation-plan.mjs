@@ -139,6 +139,7 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Round_caption_and_badge_keep_the_scaled_text_inside_their_rects',
           'Wrapping_rows_keep_multiline_controls_inside_and_hit_the_expanded_button',
           'Wrapping_row_remeasures_long_then_short_labels_without_height_ratchet',
+          'Dragon_list_tabs_reflow_above_search_and_cards_at_large_text',
         ].map(name => 'Dravio.Tests.ResponsiveTextLayoutTests.' + name),
       ]},
   ];

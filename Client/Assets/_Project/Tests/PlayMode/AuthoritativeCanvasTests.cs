@@ -215,6 +215,34 @@ namespace Dravio.Tests
         }
         static Vector2 Center(RectTransform rect)
             => RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
+        static Rect ScreenBounds(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            var min = RectTransformUtility.WorldToScreenPoint(null, corners[0]);
+            var max = min;
+            foreach (var corner in corners)
+            {
+                var point = RectTransformUtility.WorldToScreenPoint(null, corner);
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+        static Vector2 OutsidePanel(RectTransform blocker, RectTransform panel)
+        {
+            Canvas.ForceUpdateCanvases();
+            var bounds = ScreenBounds(blocker);
+            float left = Mathf.Max(0, bounds.xMin) + 1, right = Mathf.Min(Screen.width, bounds.xMax) - 1;
+            float bottom = Mathf.Max(0, bounds.yMin) + 1, top = Mathf.Min(Screen.height, bounds.yMax) - 1;
+            foreach (var point in new[] { new Vector2(left, bottom), new Vector2(right, bottom),
+                new Vector2(left, top), new Vector2(right, top) })
+                if (RectTransformUtility.RectangleContainsScreenPoint(blocker, point, null) &&
+                    !RectTransformUtility.RectangleContainsScreenPoint(panel, point, null)) return point;
+            Assert.Fail("The fixture needs an actual scrim point outside the confirmation panel; blocker=" + bounds +
+                "; panel=" + ScreenBounds(panel) + "; screen=" + Screen.width + "x" + Screen.height);
+            return Vector2.zero;
+        }
         static List<RaycastResult> Hits(Vector2 point)
         {
             var hits = new List<RaycastResult>();
@@ -251,13 +279,27 @@ namespace Dravio.Tests
             Reveal((RectTransform)Node(id).transform);
             yield return null;
             var node = Node(id);
+            // A preceding state transition may replace the view during that
+            // frame. Scroll and measure the current control, not its retired
+            // predecessor; keep layout, hit testing and dispatch in one frame.
+            var rect = (RectTransform)node.transform;
+            Reveal(rect);
             var button = node.GetComponent<UiButton>();
             Assert.IsNotNull(button, "The tagged node must be the real UiButton: " + id);
             Assert.IsTrue(button.Interactable, "Disabled control: " + id + ": " + button.DisabledReason);
-            var point = Center((RectTransform)node.transform);
+            var point = Center(rect);
+            foreach (var scroll in node.GetComponentsInParent<ScrollRect>(false))
+            {
+                var viewport = scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform;
+                Assert.IsTrue(RectTransformUtility.RectangleContainsScreenPoint(viewport, point, null),
+                    id + " is outside its actual scroll viewport; control=" + ScreenBounds(rect) +
+                    "; viewport=" + ScreenBounds(viewport) + "; content=" + ScreenBounds(scroll.content));
+            }
             var hits = Hits(point);
             Assert.IsNotEmpty(hits, "Control is not reachable through its viewport: " + id);
-            Assert.IsTrue(Under(hits[0].gameObject.transform, node.transform), "Another graphic covers " + id + ": " + hits[0].gameObject.name);
+            Assert.IsTrue(Under(hits[0].gameObject.transform, node.transform), "Another graphic covers " + id + ": " +
+                hits[0].gameObject.name + "; control=" + ScreenBounds(rect) + "; point=" + point +
+                "; graphicDepth=" + button.Background.depth + "; culled=" + button.Background.canvasRenderer.cull);
             DispatchClick(hits[0].gameObject, point);
             if (twice) DispatchClick(node.gameObject, point);
             yield return Settle();
@@ -491,20 +533,45 @@ namespace Dravio.Tests
         public IEnumerator Canvas_modal_and_takeover_raycasts_fence_the_island()
         {
             yield return StartReady();
+            yield return Tap("auth.select.building:" + Farm);
+            var retiredCollect = Node("auth.building.collect");
+            _view.HandleBack(); // Clear selection, without a view rebuild yet.
+            _view.HandleBack(); // Queue exit confirmation immediately.
+            Assert.AreEqual(AuthoritativeSurface.Modal, _view.VisibleSurface);
+            DispatchClick(retiredCollect.gameObject, Center((RectTransform)retiredCollect.transform));
+            Assert.IsEmpty(_transport.Commands,
+                "A newly queued system modal must fence retained island callbacks before the next Update");
+            _view.HandleBack(); // Dismiss exit without choosing to quit.
+            yield return Settle();
+            Assert.AreEqual(AuthoritativeSurface.Island, _view.VisibleSurface);
             yield return Tap("auth.select.dragon:" + Dragon);
             yield return Tap("auth.care.review");
+            var retiredCancel = Node("auth.cancel");
+            var retainedReview = Node("auth.care.review");
+            _view.HandleBack();
+            Assert.IsNull(Find("auth.confirmation"));
+            DispatchClick(retainedReview.gameObject, Center((RectTransform)retainedReview.transform));
+            Assert.IsNotNull(Find("auth.confirmation"), "The next explicit review opens another confirmation");
+            DispatchClick(retiredCancel.gameObject, Center((RectTransform)retiredCancel.transform));
+            Assert.IsNotNull(Find("auth.confirmation"),
+                "A retired Cancel callback must not close the confirmation opened after it");
+            Assert.IsEmpty(_transport.Commands);
+            yield return Settle();
             Assert.IsFalse(_view.SceneInputEnabled);
             Assert.IsFalse(_view.OpenIslandFocus(DeepLink.IslandFocus("building", Farm)),
                 "A deep link must not hide an unsubmitted food confirmation");
             Assert.AreEqual(AuthoritativeSurface.Island, _view.VisibleSurface);
             Assert.IsNotNull(Find("auth.confirmation"));
-            var point = new Vector2(Screen.width * 0.85f, Screen.height * 0.5f);
-            var hits = Hits(point);
-            Assert.IsNotEmpty(hits);
             var blocker = Node("auth.confirmation.blocker");
             var confirmation = Node("auth.confirmation");
-            Assert.IsTrue(Under(hits[0].gameObject.transform, blocker.transform) ||
-                Under(hits[0].gameObject.transform, confirmation.transform), "The real confirmation must own raycasts outside its panel");
+            // A fixed screen percentage can land on Confirm at a 4:3 viewport.
+            // Verify real panel geometry before dispatching a background click.
+            var point = OutsidePanel((RectTransform)blocker.transform, (RectTransform)confirmation.transform);
+            Assert.IsFalse(RectTransformUtility.RectangleContainsScreenPoint((RectTransform)confirmation.transform, point, null));
+            var hits = Hits(point);
+            Assert.IsNotEmpty(hits);
+            Assert.AreSame(blocker.gameObject, hits[0].gameObject,
+                "The confirmation scrim itself must own raycasts outside the panel");
             DispatchClick(hits[0].gameObject, point);
             Assert.IsEmpty(_transport.Commands);
             var frame = Ready(_ctx.GameState.Snapshot);
@@ -632,8 +699,23 @@ namespace Dravio.Tests
                 Assert.IsTrue(_ctx.GameState.Apply(frame)); yield return Settle();
                 // A link received under a modal stays queued until that modal
                 // closes. The normal unblocked link opens selection directly.
+                var rewardButton = Node("local.system.reward.dismiss");
+                Reveal((RectTransform)rewardButton.transform);
+                var rewardScroll = rewardButton.GetComponentInParent<ScrollRect>();
+                Assert.IsNotNull(rewardScroll);
+                var rewardPosition = rewardScroll.content.anchoredPosition;
+                float rewardNormalizedPosition = rewardScroll.verticalNormalizedPosition;
                 Assert.IsTrue(_view.OpenIslandFocus(DeepLink.IslandFocus("building", Farm)));
                 Assert.AreEqual(AuthoritativeSurface.Modal, _view.VisibleSurface);
+                yield return Settle();
+                var retainedReward = Node("local.system.reward.dismiss");
+                Assert.AreSame(rewardButton, retainedReward,
+                    "Queuing navigation behind a modal must not replace its displayed controls");
+                Assert.AreSame(rewardScroll, retainedReward.GetComponentInParent<ScrollRect>(),
+                    "A hidden focus change must preserve the modal's current scroll view");
+                Assert.LessOrEqual(Vector2.Distance(rewardPosition, rewardScroll.content.anchoredPosition), 0.5f,
+                    "Queuing a focus link must not move the reward content");
+                Assert.AreEqual(rewardNormalizedPosition, rewardScroll.verticalNormalizedPosition, 0.001f);
                 Measure("reward", failures);
                 yield return Tap("local.system.reward.dismiss");
                 Assert.AreEqual(AuthoritativeSurface.Focus, _view.VisibleSurface);

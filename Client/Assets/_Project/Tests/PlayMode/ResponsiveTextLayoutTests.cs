@@ -2,8 +2,14 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Dravio.Core;
+using Dravio.Core.Navigation;
+using Dravio.Core.Text;
+using Dravio.Domain.Fixtures;
+using Dravio.Domain.State;
 using Dravio.UI.Dev;
 using Dravio.UI.Kit;
+using Dravio.UI.Media;
 using Dravio.UI.Navigation;
 using Dravio.UI.Screens;
 using Dravio.UI.Theme;
@@ -34,6 +40,166 @@ namespace Dravio.Tests
         {
             var corners = new Vector3[4]; rect.GetWorldCorners(corners);
             return corners[0].y;
+        }
+
+        [UnityTest, Category("LQA")]
+        public IEnumerator Dragon_list_tabs_reflow_above_search_and_cards_at_large_text()
+        {
+            var previousLanguage = Loc.Current;
+            float previousTextScale = DisplaySettings.TextScale;
+            float previousUiScale = DisplaySettings.UiScale;
+            var previousOrder = DragonListScreen.SessionOrder.ToArray();
+            // The screen intentionally remembers its tab across instances.
+            // Isolate this fixture without adding a product API just for tests.
+            var filterField = typeof(DragonListScreen).GetField("_filter",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.IsNotNull(filterField);
+            var previousFilter = (string)filterField.GetValue(null);
+            var canvas = CanvasRoot();
+            var routerObject = new GameObject("InactiveDragonListRouter", typeof(RectTransform));
+            var router = routerObject.AddComponent<UiRoot>();
+            router.enabled = false;
+            var portraits = routerObject.AddComponent<PortraitService>();
+            string cache = System.IO.Path.Combine(Application.temporaryCachePath,
+                "dragon-list-layout-" + System.Guid.NewGuid().ToString("N"));
+            portraits.Init(new PngCodec(), cache);
+            GameObject eventObject = null;
+            var events = EventSystem.current;
+            if (events == null)
+            {
+                eventObject = new GameObject("DragonListLayoutEvents", typeof(EventSystem));
+                events = eventObject.GetComponent<EventSystem>();
+            }
+            try
+            {
+                Loc.SetLang(Lang.Vi);
+                DisplaySettings.TextScale = 2;
+                DisplaySettings.UiScale = .85f;
+                // Reproduce the uploaded 640x480 / UI 85% content bounds in
+                // logical units, independently of the runner's Game view size.
+                const float narrowWidth = 640f * 432f / (480f * .85f);
+                const float height = 432f / .85f;
+                const float wideWidth = 1024;
+                float pixelScale = Mathf.Min(Screen.width / (wideWidth + 32), Screen.height / (height + 32));
+                canvas.GetComponent<Canvas>().scaleFactor = pixelScale;
+                var host = Ui.Node("DragonList", canvas.transform);
+                Ui.Place(host, Ui.TopLeft, new Vector2(16, -16), new Vector2(narrowWidth, height));
+                const long now = 1_800_000_000;
+                var state = FakeIsland.Create(now);
+                var context = new GameContext
+                {
+                    State = state, Clock = new FixedClock(now), Rules = P1Rules.Default,
+                    Root = router, Portraits = portraits, Uid = "dragon-list-layout"
+                };
+                var view = host.gameObject.AddComponent<DragonListScreen>();
+                view.Init(context, DeepLink.Parse("dragon_list?tab=preserved"));
+                yield return null; yield return null;
+                Canvas.ForceUpdateCanvases();
+
+                var tabs = (RectTransform)UxId.Find(host, "dlist.tabs").transform;
+                var active = UxId.Find(host, "dlist.tab.active").GetComponent<UiButton>();
+                var preserved = UxId.Find(host, "dlist.tab.preserved").GetComponent<UiButton>();
+                var grid = (RectTransform)host.GetComponentInChildren<ScrollRect>().transform;
+                var empty = (RectTransform)UxId.Find(host, "dlist.empty").transform;
+                float expandedHeight = tabs.rect.height;
+                Assert.AreEqual(32, active.Label.fontSize, "The original 200% font must remain in use");
+                Assert.Greater(active.Label.preferredHeight, Tokens.TabHeight,
+                    "This fixture must exercise the reported Vietnamese two-line tab");
+                Assert.Greater(expandedHeight, Tokens.TabHeight);
+
+                void AssertFlow()
+                {
+                    foreach (var button in tabs.GetComponentsInChildren<UiButton>())
+                    {
+                        var rect = (RectTransform)button.transform;
+                        Assert.GreaterOrEqual(rect.rect.width, Tokens.TouchMin);
+                        Assert.GreaterOrEqual(rect.rect.height, Tokens.TouchMin);
+                        Assert.GreaterOrEqual(button.Label.rectTransform.rect.height + 1, button.Label.preferredHeight);
+                        Assert.GreaterOrEqual(Bottom(rect) + pixelScale, Bottom(tabs));
+                    }
+                    Assert.LessOrEqual(Top(grid), Bottom(tabs) - 7 * pixelScale);
+                    Assert.LessOrEqual(Top(empty), Bottom(tabs) - 7 * pixelScale);
+                    Assert.IsEmpty(TextOverflowProbe.Run(host));
+                }
+
+                void Click(UiButton button, bool lowerEdge = false)
+                {
+                    var rect = (RectTransform)button.transform;
+                    var point = lowerEdge ? new Vector3(rect.rect.center.x, rect.rect.yMin + 4, 0) : (Vector3)rect.rect.center;
+                    var pointer = new PointerEventData(events)
+                    {
+                        position = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(point))
+                    };
+                    var hits = new List<RaycastResult>();
+                    events.RaycastAll(pointer, hits);
+                    Assert.IsNotEmpty(hits);
+                    Assert.AreSame(button.Background.gameObject, hits[0].gameObject,
+                        "Cards or another row must not cover the tab/search hit target");
+                    ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, pointer, ExecuteEvents.pointerClickHandler);
+                }
+
+                AssertFlow();
+                CollectionAssert.AreEqual(state.Preserved.Select(d => d.Id).ToArray(), DragonListScreen.SessionOrder);
+                // Click the part added below the old 56dp row through the real
+                // raycast path, then verify that the actual tab changed data.
+                Click(active, lowerEdge: true);
+                yield return null; yield return null;
+                Canvas.ForceUpdateCanvases();
+                CollectionAssert.AreEqual(state.Dragons.Select(d => d.Id).ToArray(), DragonListScreen.SessionOrder);
+                AssertFlow();
+                Click(preserved);
+                yield return null; yield return null;
+                Canvas.ForceUpdateCanvases();
+                CollectionAssert.AreEqual(state.Preserved.Select(d => d.Id).ToArray(), DragonListScreen.SessionOrder);
+
+                host.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, wideWidth);
+                yield return null; yield return null;
+                Canvas.ForceUpdateCanvases();
+                Assert.Less(tabs.rect.height, expandedHeight - 8, "The row must also shrink when all labels fit on one line");
+                AssertFlow();
+                host.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, narrowWidth);
+                yield return null; yield return null;
+                Canvas.ForceUpdateCanvases();
+                Assert.AreEqual(expandedHeight, tabs.rect.height, 1f);
+
+                Click(UxId.Find(host, "dlist.search").GetComponent<UiButton>());
+                yield return null; yield return null;
+                Canvas.ForceUpdateCanvases();
+                var field = UxId.Find(host, "dlist.search.field").GetComponent<InputField>();
+                var search = (RectTransform)field.transform.parent;
+                Assert.IsTrue(search.gameObject.activeInHierarchy);
+                Assert.LessOrEqual(Top(search), Bottom(tabs) - 7 * pixelScale);
+                Assert.LessOrEqual(Top(grid), Bottom(search) - 7 * pixelScale);
+                Assert.Greater(grid.rect.height, 0, "Opening search must retain a usable scroll viewport");
+                AssertFlow();
+                field.text = "zzzz";
+                yield return null; yield return null;
+                Canvas.ForceUpdateCanvases();
+                Assert.IsTrue(empty.gameObject.activeInHierarchy);
+                Assert.LessOrEqual(Top(empty), Bottom(search) - 7 * pixelScale);
+                AssertFlow();
+                Click(UxId.Find(host, "dlist.search.close").GetComponent<UiButton>());
+                yield return null; yield return null;
+                Canvas.ForceUpdateCanvases();
+                Assert.IsFalse(search.gameObject.activeInHierarchy);
+                Assert.AreEqual("", field.text);
+                CollectionAssert.AreEqual(state.Preserved.Select(d => d.Id).ToArray(), DragonListScreen.SessionOrder);
+                AssertFlow();
+            }
+            finally
+            {
+                DisplaySettings.TextScale = previousTextScale;
+                DisplaySettings.UiScale = previousUiScale;
+                Loc.SetLang(previousLanguage);
+                filterField.SetValue(null, previousFilter);
+                DragonListScreen.SessionOrder.Clear();
+                DragonListScreen.SessionOrder.AddRange(previousOrder);
+                Object.Destroy(canvas);
+                Object.Destroy(routerObject);
+                if (eventObject != null) Object.Destroy(eventObject);
+            }
+            yield return null;
+            if (System.IO.Directory.Exists(cache)) System.IO.Directory.Delete(cache, true);
         }
 
         [UnityTest, Category("LQA")]

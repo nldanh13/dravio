@@ -83,8 +83,14 @@ namespace Dravio.App
                 _ctx.GameState.StorageBlocked, _ctx.Startup?.ShowBootRetry,
                 _experience.CanvasBootProgress(presentationReady), _experience.DialogVersion,
                 snapshot?.Uid, snapshot?.Epoch, snapshot?.Revision, snapshot?.AsOfMilliseconds, snapshot?.ServerReady);
-            _experience.TryGetFocus(out var kind, out var id);
-            key += "|" + kind + "|" + id;
+            // A focus queued behind a receipt does not change that receipt.
+            // Keep its controls and scroll position alive until the modal is
+            // dismissed; the queued target matters only on the Focus surface.
+            if (surface == AuthoritativeSurface.Focus)
+            {
+                _experience.TryGetFocus(out var kind, out var id);
+                key += "|" + kind + "|" + id;
+            }
             if (_key != key)
             {
                 _key = key;
