@@ -319,7 +319,7 @@ namespace Dravio.App
             AuthoritativeIslandCanvas.Clear(_canvas.Body);
             AuthoritativeIslandCanvas.Clear(_canvas.Jobs);
             AuthoritativeIslandCanvas.Clear(_canvas.Confirmation);
-            var hud = AuthoritativeIslandHudProjection.Build(_ctx.GameState, ServerNow, Loc.Current, _ctx.Rules, HudCapabilities);
+            var hud = AuthoritativeIslandHudProjection.Build(_ctx.GameState, ServerNow, Loc.Current, HudCapabilities);
             _canvas.Hud.Bind(hud);
             BuildJobsDock(snapshot, hud);
             bool attention = snapshot.CompletedSteps.Length < 11 ||
