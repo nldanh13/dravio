@@ -1,6 +1,6 @@
-# Đề xuất chốt 6 nhóm luật engine trận PvE (P1)
+# ENGINE_V1: 6 nhóm luật engine trận PvE (P1)
 
-**Trạng thái: chờ chủ dự án duyệt.** Tài liệu này không đổi nguồn đã freeze, catalog, manifest hay lock. Nó trả lời bảng "Reviewable engine contract checklist" trong [INTEGRATION_GAPS.md](INTEGRATION_GAPS.md) bằng một giá trị cụ thể cho mỗi trường. Khi được duyệt, PR triển khai sẽ: ghi các giá trị này vào D13 Detail (bỏ nhãn **[Đề xuất]** tương ứng), thêm golden trace cho từng lựa chọn, rồi lắp engine từ các component đã có trong `lib/`.
+**Trạng thái: chủ dự án đã duyệt nguyên bộ ngày 2026-12-15 (ENGINE_V1).** Các giá trị đã được ghi vào D13 Detail cùng PR này và lock đã cập nhật; catalog và manifest không đổi. Nó trả lời bảng "Reviewable engine contract checklist" trong [INTEGRATION_GAPS.md](INTEGRATION_GAPS.md) bằng một giá trị cụ thể cho mỗi trường. Khi được duyệt, PR triển khai sẽ: ghi các giá trị này vào D13 Detail (bỏ nhãn **[Đề xuất]** tương ứng), thêm golden trace cho từng lựa chọn, rồi lắp engine từ các component đã có trong `lib/`.
 
 Nguyên tắc chọn: ưu tiên quy tắc **đã viết sẵn** trong [D13 Detail](../../Docs/GDD-2.0/01-Gameplay/D13-Combat-Detail.md) §2–§15; khi D13 im lặng, chọn phương án không phụ thuộc thứ tự duyệt và dễ kiểm bằng oracle số nguyên.
 
