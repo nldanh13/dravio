@@ -38,7 +38,33 @@ Console in `Result`, đường `manifest.json` và **Evidence ZIP** khi đóng g
 
 Exit code runner: `0` = đủ **bốn lượt trong plan** PASS và ZIP hoàn tất; `1` = có test không đạt; `2` = bị chặn/chưa hoàn tất, kể cả ZIP lỗi. Đếm đủ số lượt chưa đủ: runner đối chiếu đúng ID của từng suite, không cho suite lặp hoặc suite ngoài plan thay thế lượt còn thiếu. Nếu đóng gói lỗi, `archive.status` là `failed`, các log/XML và kết quả từng suite vẫn còn trong thư mục output; gửi `manifest.json` cùng log liên quan, không dùng ZIP dở dang. Nếu ZIP đã hoàn tất thì gửi ZIP; không sửa XML hoặc bỏ các test lỗi để đổi kết quả. ZIP chỉ lấy các tên log/XML/manifest do runner tạo, không gom cả project. Xem lại log trước khi gửi; không thêm descriptor, vault, token hoặc credential.
 
-Các trường mới bổ sung vào format 1. Reader vẫn hiểu `required_case` đơn của plan cũ, gồm prefix startup; plan mới luôn có danh sách exact. ZIP lịch sử ba suite bên dưới giữ nguyên ý nghĩa tại commit đã chạy; chúng không chứng minh suite `gameplay` mới đã PASS. Các test mới và Canvas cần kết quả Unity trên Windows; kiểm thử planner/PowerShell trong CI không phải bằng chứng runtime.
+Các trường mới bổ sung vào format 1. Reader vẫn hiểu `required_case` đơn của plan cũ, gồm prefix startup; plan mới luôn có danh sách exact. ZIP lịch sử ba suite bên dưới giữ nguyên ý nghĩa tại commit đã chạy; chúng không chứng minh suite `gameplay` mới đã PASS. Kết quả Canvas đã thực thi trong Unity được ghi riêng theo từng lượt Windows; kiểm thử planner/PowerShell trong CI không phải bằng chứng runtime.
+
+## Windows PASS trên `04f23aa3`, ngày 15/12/2026
+
+ZIP `unity-2026-12-15T15-14-07-159Z-04f23aa3-8dae4ef1-ba15-4cad-9d9e-9319cca95009.zip` đã kiểm CRC; SHA-256: `57aade7b3ae93191e74e869c478ab019c103a343fd8726b48d21d051a989349d`. Lượt chạy từ `2026-12-15T15:14:07.6678883Z` đến `2026-12-15T15:16:07.9411919Z` (**22:14–22:16 giờ Việt Nam**). Manifest ghi commit `04f23aa3c100153a954fb6cb002f9a004e0626c3`, `dirty_at_start: true`; ZIP không kèm danh sách hoặc diff các thay đổi local. Đây là bằng chứng của checkout Windows đã chạy, chưa xác nhận tree sạch của commit.
+
+Môi trường: Unity **6000.6.10f1**, Windows 11, PowerShell **5.1.26100.9818**. Log của cả bốn Editor process đăng ký uGUI **2.6.0**, Test Framework **1.8.0**, đều kết thúc với exit **0**. Manifest ghi `status: passed`, ZIP tạo thành công.
+
+| Suite | Test thực thi | PASS | FAIL / skipped / inconclusive |
+|---|---:|---:|---:|
+| EditMode | 285 | 285 | 0 / 0 / 0 |
+| Startup | 7 | 7 | 0 / 0 / 0 |
+| Gameplay | 13 | 13 | 0 / 0 / 0 |
+| LQA | 10 | 10 | 0 / 0 / 0 |
+| **Tổng** | **315** | **315** | **0 / 0 / 0** |
+
+Đã đọc trực tiếp cả bốn NUnit XML, đối chiếu assembly và tên case với planner tại `04f23aa3`: không có case trùng, thiếu hoặc mang trạng thái Skipped; mỗi case startup/gameplay/LQA bắt buộc xuất hiện đúng một lần và PASS. Kết quả không chỉ dựa vào trường tổng kết trong manifest. Ba suite PlayMode chọn **30 case** theo filter/category; không phải chạy toàn bộ assembly PlayMode.
+
+Riêng `ProcModelTests.Export_obj_when_asked` được NUnit ghi Passed với lý do “bỏ qua”: test chủ động gọi `Assert.Pass` khi không có biến `DRAVIO_WRITE_PROC_OBJ`. Lượt này không chứng minh xuất tệp OBJ; điều đó không làm thay đổi các số đếm NUnit hoặc kết quả các case Canvas/LQA bắt buộc.
+
+- Ba case từng lỗi trên `6d35f8b` đều PASS: lớp chặn/đổi phiên, ma trận Canvas VI/EN và ma trận tràn chữ P1. Case modal đã chạy qua phần takeover và các callback giữ từ frame trước; ma trận Canvas ghi đủ **Vi/En × 100/125/150/175/200%**, gồm hộp thưởng và focus.
+- Ma trận P1 ghi đủ **350 tổ hợp** (35 route × 2 ngôn ngữ × 5 mức chữ) và không báo lỗi layout/touch. Case mới `Dragon_list_tabs_reflow_above_search_and_cards_at_large_text` cũng PASS, kiểm tab lớn, thay đổi chiều rộng, vùng chạm và tìm kiếm.
+- Các log ma trận ghi viewport **640 × 480 px**, safe area toàn khung, UI scale **0,85**. Đây là một viewport Editor; phép đổi chiều rộng container trong test tab không phải bằng chứng chạy trên nhiều độ phân giải hoặc thiết bị.
+
+**Phạm vi đạt:** các suite tự động Editor đã chọn, gồm startup/Canvas dùng checkpoint và transport mock, hiệu ứng receipt trên demo, cùng đo layout/touch. Bằng chứng này xác nhận các ca UI đã thực thi trong Unity trên máy Windows đó. Các mục `manual_http_playtest`, `windows_dpapi_http`, `android_device`, `native_lqa` trong manifest vẫn là **`not_run`**; chưa mở gate Android, runtime/production hoặc nội dung đang tắt.
+
+Bước nghiệm thu còn lại cho đường local là [lượt chơi qua HTTP thật](AUTHORITATIVE-LOCAL-PLAYTEST.md), gồm tutorial, năm thao tác, khôi phục pending và ghi hình ở viewport thực tế. Giữ các thay đổi ProjectSettings local và ghi trạng thái Git của lượt đó; không đổi kết quả này thành checkout sạch khi chưa có bằng chứng đối chiếu.
 
 ## Bằng chứng Windows ngày 12/12/2026
 
@@ -137,7 +163,7 @@ Không có case skipped/inconclusive. Trạng thái tổng là `failed`; ZIP ho�
 
 Review mã cùng đợt còn bổ sung kiểm tra màn đang sở hữu input ngay khi callback chạy: callback đảo được giữ từ frame trước không gửi lệnh khi hộp thoại đã mở. Nút hủy xác nhận cũng gắn với đúng lệnh đã được xem lại, giống nút xác nhận. Đây là hai chỗ được tìm bằng review mã, không phải nguyên nhân đã chứng minh của lỗi tại điểm chạm cố định.
 
-**Bản sửa cần chạy lại bằng Unity trên Windows.** Lượt kế tiếp vẫn gồm bốn suite, trong đó LQA có **10 case bắt buộc**. Không bỏ case, giảm cỡ chữ, nới dung sai hoặc thay kết quả XML. Giữ các thay đổi ProjectSettings local hiện có; CI và kiểm tra cú pháp không thay kết quả Unity. HTTP manual, Windows DPAPI + HTTP, Android/device và native LQA vẫn là `not_run`.
+Tại thời điểm xử lý ZIP `6d35f8b`, bản sửa chưa có kết quả Unity. Lượt Windows `04f23aa3` được ghi ở mục **Windows PASS** phía trên đã chạy đủ bốn suite, gồm **10 case LQA bắt buộc**, và đạt 315/315. Không bỏ case, giảm cỡ chữ, nới dung sai hoặc thay kết quả XML. HTTP manual, Windows DPAPI + HTTP, Android/device và native LQA vẫn là `not_run`.
 
 ## Lượt chơi HTTP thật riêng sau đó
 

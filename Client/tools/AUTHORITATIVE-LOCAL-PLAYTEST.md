@@ -2,6 +2,8 @@
 
 Kịch bản cho Unity **6000.6.10f1 trên Windows**, backend Auth/HTTP/PostgreSQL disposable và năm thao tác đã có trong Editor Bridge. Đây là hướng dẫn chạy; chưa phải bằng chứng đã đạt. Nhóm `gameplay` của runner dùng mock và phải được ghi riêng với lượt chơi HTTP thật dưới đây.
 
+Đã có [bằng chứng tự động Windows ngày 15/12/2026](UNITY-WINDOWS-VALIDATION.md) trên checkout ghi `04f23aa3`: **315/315 test PASS**, gồm đầy đủ gameplay và LQA. ZIP ghi `dirty_at_start: true`; đây chưa phải kết quả tree sạch, HTTP thật hay DPAPI + HTTP. Bước tiếp theo là thực hiện các mục 2–5 dưới đây và ghi bằng chứng của lượt chơi server local.
+
 ## 1. Cập nhật và lấy kết quả tự động
 
 Đóng Unity của project trước khi cập nhật. Tại máy đang dùng Dravio:
