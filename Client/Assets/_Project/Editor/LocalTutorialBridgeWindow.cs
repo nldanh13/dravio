@@ -13,6 +13,7 @@ namespace Dravio.Editor
     {
         const string Mode = "DRAVIO_EDITOR_MODE", Connection = "DRAVIO_EDITOR_CONNECTION";
         object _controller;
+        PropertyInfo _tutorialCompleted, _canAdvanceTutorial;
         Task<string> _operation;
         string _status = "Chưa kết nối. Chọn descriptor bên ngoài repository.";
         string _path;
@@ -58,6 +59,7 @@ namespace Dravio.Editor
         {
             (_controller as IDisposable)?.Dispose();
             _controller = null;
+            _tutorialCompleted = _canAdvanceTutorial = null;
             _operation = null;
         }
 
@@ -88,6 +90,8 @@ namespace Dravio.Editor
                 var asm = Assembly.LoadFrom(Path.Combine(_library, "Dravio.LocalEditorBridge.dll"));
                 var type = asm.GetType("Dravio.LocalEditorBridge.EditorBridgeController", true);
                 _controller = Activator.CreateInstance(type, _path, repo);
+                _tutorialCompleted = type.GetProperty("TutorialCompleted", BindingFlags.Instance | BindingFlags.Public);
+                _canAdvanceTutorial = type.GetProperty("CanAdvanceTutorial", BindingFlags.Instance | BindingFlags.Public);
                 Invoke("Connect");
             }
             catch (Exception)
@@ -95,6 +99,13 @@ namespace Dravio.Editor
                 CloseController();
                 _status = "Không mở được adapter/descriptor. Đã khóa local mode; không fallback. Kiểm tra prepare-editor-bridge và file local.";
             }
+        }
+        bool ReadFlag(PropertyInfo property)
+        {
+            if (_operation != null || EditorApplication.isPlayingOrWillChangePlaymode ||
+                _controller == null || property?.PropertyType != typeof(bool)) return false;
+            try { return (bool)property.GetValue(_controller); }
+            catch (Exception) { return false; } // An older/unavailable adapter cannot enable Next.
         }
         void Invoke(string method)
         {
@@ -142,7 +153,9 @@ namespace Dravio.Editor
                             "Bạn đồng ý chuyển phiên sang Editor này? Nếu chưa có challenge, không có lệnh gửi.", "Xác nhận", "Hủy"))
                             Invoke("ConfirmTakeover");
                     }
-                    if (GUILayout.Button("Tutorial — bước tiếp theo")) Invoke("Next");
+                    using (new EditorGUI.DisabledScope(!ReadFlag(_canAdvanceTutorial)))
+                        if (GUILayout.Button(ReadFlag(_tutorialCompleted)
+                            ? "Tutorial — đã hoàn tất (11/11)" : "Tutorial — bước tiếp theo")) Invoke("Next");
                     if (GUILayout.Button("TUT_010 — thử mất biên nhận feed")) Invoke("LoseFeedReceipt");
                     if (GUILayout.Button("Thử lại pending đúng request_id")) Invoke("RetryPending");
                     if (GUILayout.Button("Kiểm tra phiên cũ bị từ chối")) Invoke("CheckStaleSession");

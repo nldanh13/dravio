@@ -10,8 +10,8 @@ using Dravio.Integration.SliceWire;
 
 namespace Dravio.LocalEditorBridge
 {
-    // Public reflection facade contains only strings/tasks, not Unity objects or
-    // credentials. One operation at a time; Editor reads Status after completion.
+    // Public reflection facade exposes redacted state and tasks, not Unity objects
+    // or credentials. One operation at a time; Editor reads state after completion.
     public sealed partial class EditorBridgeController : IDisposable
     {
         const string Version = "unity-editor-local";
@@ -44,8 +44,8 @@ namespace Dravio.LocalEditorBridge
         public EditorBridgeController(string descriptorPath, string repositoryRoot)
             : this(descriptorPath, repositoryRoot, (uid, c) => new WindowsPendingStore(uid, c)) { }
 
-        // Test seam for the Linux live PvE probe only (DotnetTests, in-memory
-        // store). The public Editor constructor always uses Windows DPAPI.
+        // DotnetTests can use an in-memory pending store. The public Editor
+        // constructor always uses Windows DPAPI.
         internal EditorBridgeController(string descriptorPath, string repositoryRoot,
             Func<string, SliceCodec, IPendingCommandStore> storeFactory)
         {
@@ -59,6 +59,11 @@ namespace Dravio.LocalEditorBridge
 
         CancellationToken Ct => lifetime.Token;
         LocalConnectionReason Reason => session?.StorageBlocked == true ? LocalConnectionReason.StorageUnavailable : connectionReason;
+        bool HasReadyCheckpoint => session?.CanStart == true && session.View != null && driver != null &&
+            challenge == null && confirmation == null && takeoverReceipt == null && Reason == LocalConnectionReason.None;
+        public bool TutorialCompleted => session?.View?.TutorialDone == true;
+        public bool CanAdvanceTutorial => !disposed && Volatile.Read(ref busy) == 0 &&
+            HasReadyCheckpoint && !TutorialCompleted;
         public string Status
         {
             get
@@ -82,8 +87,7 @@ namespace Dravio.LocalEditorBridge
             var frame = new LocalTransportFrame
             {
                 HasSnapshot = v != null, Snapshot = v == null ? null : EditorSnapshotMapper.Map(v),
-                CanStart = session?.CanStart == true && driver != null && challenge == null &&
-                    confirmation == null && takeoverReceipt == null && Reason == LocalConnectionReason.None,
+                CanStart = HasReadyCheckpoint,
                 Pending = session?.HasPending == true, StorageBlocked = session?.StorageBlocked == true,
                 TakeoverRequired = challenge != null,
                 CanRecoverTakeover = confirmation != null || takeoverReceipt != null,
@@ -371,7 +375,18 @@ namespace Dravio.LocalEditorBridge
             }
             finally { if (loseFeed) feedProbe.Clear(); }
         }
-        public Task<string> Next() => Run(() => Submit(false));
+        public Task<string> Next() => Run(async () =>
+        {
+            // Completion is not a new command or a recovery action. Preserve
+            // existing failures/pending state until their explicit recovery.
+            if (!HasReadyCheckpoint) return;
+            if (TutorialCompleted)
+            {
+                audit = "Tutorial complete (11/11).";
+                return;
+            }
+            await Submit(false);
+        });
         public Task<string> LoseFeedReceipt() => Run(async () =>
         {
             if (session?.CanStart != true || session.View == null || driver == null)
