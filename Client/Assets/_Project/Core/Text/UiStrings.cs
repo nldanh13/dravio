@@ -736,8 +736,10 @@ namespace Dravio.Core.Text
             add("ui.dev.skin", "Skin: {id}", "Skin: {id}");
             add("ui.dev.slots", "Slot", "Slots");
             add("ui.dev.skin_loaded", "Skin {id} · {n} ảnh chưa duyệt, dùng hình tạm", "Skin {id} · {n} unapproved images, using placeholders");
-            add("ui.sys.takeover_required_title", "Chuyển phiên chơi?", "Switch sessions?");
-            add("ui.sys.takeover_required_body", "Tiếp tục tại đây sẽ kết thúc phiên trước. Công việc và trận đang chờ vẫn được giữ lại.", "Continuing here ends the session currently in use. Running jobs and pending battles are kept.");
+            add("ui.sys.takeover_required_title", "Tài khoản mở ở máy khác", "Account open elsewhere");
+            add("ui.local_connection.takeover_required_title", "Chuyển phiên chơi?", "Switch sessions?");
+            add("ui.sys.takeover_required_body", "Tiếp tục ở máy này thì phiên trên máy kia sẽ dừng. Công việc và trận đang chờ không bị mất.", "Continuing here ends the session on the other device. Running jobs and pending battles are kept.");
+            add("ui.local_connection.takeover_required_body", "Tiếp tục tại đây sẽ kết thúc phiên trước. Công việc và trận đang chờ vẫn được giữ lại.", "Continuing here ends the session currently in use. Running jobs and pending battles are kept.");
             add("ui.sys.btn.takeover", "Dùng máy này", "Use this device");
             add("ui.battle.pending", "Đang xử lý trận…", "Resolving battle…");
             add("ui.banner.syncing", "Đang đồng bộ…", "Syncing…");

@@ -185,8 +185,8 @@ namespace Dravio.App
         void BuildChallenge()
         {
             var vm = SystemPresenter.View(SystemKind.TakeoverRequired, 0, Loc.Current, _ => "", _ctx.Bus.LocalBusy);
-            Label(vm.TitleText, true);
-            Label(vm.BodyText);
+            Label(Loc.Get("ui.local_connection.takeover_required_title"), true);
+            Label(Loc.Get("ui.local_connection.takeover_required_body"));
             if (_ctx.Bus.LocalBusy || _ctx.GameState.Pending || _ctx.GameState.StorageBlocked ||
                 _ctx.GameState.ConnectionReason != LocalConnectionReason.None) ConnectionNotice();
             bool idle = !_ctx.Bus.LocalBusy;
