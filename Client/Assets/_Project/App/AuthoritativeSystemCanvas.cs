@@ -73,9 +73,13 @@ namespace Dravio.App
             _surface = surface;
             _scaler.referenceResolution = Tokens.CanvasDp;
             var available = _safe.rect.size;
+            bool reward = surface == AuthoritativeSurface.Modal && _experience.DialogId == "reward_popup";
+            float height = available.y - Tokens.Space4 * 2;
+            if (reward && _body != null && _panel.rect.width > 0)
+                height = Mathf.Min(height, Mathf.Max(208, LayoutUtility.GetPreferredHeight(_body) + Tokens.Space4 * 2 + 8));
             Ui.Place(_panel, Ui.Center, Vector2.zero, new Vector2(
-                Mathf.Max(48, Mathf.Min(640, available.x - Tokens.Space5 * 2)),
-                Mathf.Max(48, available.y - Tokens.Space4 * 2)));
+                Mathf.Max(48, Mathf.Min(reward ? 420 : 640, available.x - Tokens.Space5 * 2)),
+                Mathf.Max(48, height)));
             var snapshot = _ctx.GameState.Snapshot;
             string key = string.Join("|", surface, Loc.Current, DisplaySettings.TextScale,
                 DisplaySettings.UiScale, DisplaySettings.HighContrast, _confirmTakeover,
@@ -120,7 +124,7 @@ namespace Dravio.App
                 case AuthoritativeSurface.Modal: BuildModal(); break;
                 case AuthoritativeSurface.Focus: BuildFocus(); break;
             }
-            BuildIdentity();
+            if (surface != AuthoritativeSurface.Modal || _experience.DialogId != "reward_popup") BuildIdentity();
         }
 
         void Label(string text, bool title = false)
@@ -161,7 +165,12 @@ namespace Dravio.App
 
         void BuildBoot(bool presentationReady)
         {
-            Label("DRAVIO", true);
+            if (Skin.Sprite("logo.dravio") != null)
+            {
+                var logo = Ui.Skinned(_body, "Logo", "logo.dravio", Color.white);
+                Ui.Size(logo, height: 96);
+            }
+            else Label("DRAVIO", true);
             float progress = _experience.CanvasBootProgress(presentationReady);
             var bar = Ui.Bar(_body, "BootProgress", Tokens.BrandPrimary, 18);
             Ui.Size(bar, height: 18);
@@ -218,9 +227,16 @@ namespace Dravio.App
                 var receipt = _experience.DisplayReward;
                 if (receipt != null)
                     foreach (var entry in receipt.Entries)
+                    {
+                        if (entry.Kind == "resource" && Skin.Sprite("icon.res." + entry.Id) != null)
+                        {
+                            var art = Ui.Skinned(_body, "Grant", "icon.res." + entry.Id, Color.white);
+                            Ui.Size(art, height: 56);
+                        }
                         Label((entry.Kind == "resource" ? Loc.Get("res." + entry.Id) : entry.Id) + " · " +
                             Fmt.Number(entry.Amount, NumberStyle.Full, Loc.Current));
-                Button(Loc.Get("ui.btn.claim"), "local.system.reward.dismiss",
+                    }
+                Button(Loc.Get("ui.btn.close"), "local.system.reward.dismiss",
                     () => _experience.CloseModal(expected, version), primary: true);
             }
             else if (expected == "exit_confirm")

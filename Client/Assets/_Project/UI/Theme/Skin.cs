@@ -47,7 +47,15 @@ namespace Dravio.UI.Theme
         }
 
         /// <summary>Gọi một lần lúc khởi động, trước khi dựng UI.</summary>
-        public static void Init() => Load(PlayerPrefs.GetString(PrefKey, SkinCatalog.Placeholder), save: false);
+        public static void Init()
+        {
+            string fallback = SkinCatalog.Placeholder;
+#if UNITY_EDITOR
+            // Preview only. Preserve explicit selections and the player default.
+            if (Available().Contains("dravio_go")) fallback = "dravio_go";
+#endif
+            Load(PlayerPrefs.GetString(PrefKey, fallback), save: false);
+        }
 
         public static void Load(string id, bool save = true)
         {
