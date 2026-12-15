@@ -18,7 +18,7 @@ Runner xác nhận phiên bản bằng `Unity.exe -version`, rồi chạy lần 
 |---|---|---|
 | `editmode` | Assembly `Dravio.Tests.EditMode` | Compile và logic trong Unity Editor |
 | `startup` | `AuthoritativeStartupSmokeTests` | PlayMode với checkpoint mock; không HTTP thật |
-| `gameplay` | PlayMode category `Gameplay`: `AuthoritativeCanvasTests` và các case hiệu ứng được chọn của `UiShellTests` | Thao tác Canvas với checkpoint mock; feed → receipt → tim, từ chối, giảm chuyển động và input/raycast hộp thoại trên demo |
+| `gameplay` | PlayMode category `Gameplay`: `AuthoritativeCanvasTests`, `UiDisplayCameraTests` và các case được chọn của `UiShellTests` | Canvas với checkpoint mock; camera Display 0 qua boot/màn toàn màn hình; chạm chọn mẫu, nhập và xác nhận tên thủ lĩnh; hiệu ứng và input/raycast hộp thoại trên demo |
 | `lqa` | PlayMode category `LQA` | Đo layout demo VI/EN 100–200%; không thay native/device LQA |
 
 `gameplay` chọn category riêng; không chạy toàn bộ `UiShellTests` rồi lặp lại ma trận LQA. Plan ghi danh sách `required_cases` với tên đầy đủ của từng case startup/gameplay/LQA. Mỗi case phải xuất hiện **đúng một lần**, trong đúng assembly và PASS; chỉ một vài case của category được phát hiện không đủ để nghiệm thu. Khi thêm/đổi tên test, cập nhật danh sách bắt buộc trong planner; kiểm thử Node đối chiếu tên và category từ source để phát hiện lệch danh sách trước khi chạy Editor.
@@ -39,6 +39,16 @@ Console in `Result`, đường `manifest.json` và **Evidence ZIP** khi đóng g
 Exit code runner: `0` = đủ **bốn lượt trong plan** PASS và ZIP hoàn tất; `1` = có test không đạt; `2` = bị chặn/chưa hoàn tất, kể cả ZIP lỗi. Đếm đủ số lượt chưa đủ: runner đối chiếu đúng ID của từng suite, không cho suite lặp hoặc suite ngoài plan thay thế lượt còn thiếu. Nếu đóng gói lỗi, `archive.status` là `failed`, các log/XML và kết quả từng suite vẫn còn trong thư mục output; gửi `manifest.json` cùng log liên quan, không dùng ZIP dở dang. Nếu ZIP đã hoàn tất thì gửi ZIP; không sửa XML hoặc bỏ các test lỗi để đổi kết quả. ZIP chỉ lấy các tên log/XML/manifest do runner tạo, không gom cả project. Xem lại log trước khi gửi; không thêm descriptor, vault, token hoặc credential.
 
 Các trường mới bổ sung vào format 1. Reader vẫn hiểu `required_case` đơn của plan cũ, gồm prefix startup; plan mới luôn có danh sách exact. ZIP lịch sử ba suite bên dưới giữ nguyên ý nghĩa tại commit đã chạy; chúng không chứng minh suite `gameplay` mới đã PASS. Kết quả Canvas đã thực thi trong Unity được ghi riêng theo từng lượt Windows; kiểm thử planner/PowerShell trong CI không phải bằng chứng runtime.
+
+## Camera và khả năng nhập tên thủ lĩnh: cần chạy lại Windows
+
+Ảnh màn `leader_create` sau lượt PASS dưới đây cho thấy cảnh báo **Display 1 / No cameras rendering**, đồng thời ô tên nằm dưới vùng đang nhìn thấy. Màn demo dùng Canvas overlay nhưng tắt camera đảo khi mở toàn màn hình; bố cục cũ luôn xếp cột tên sau hai thẻ mẫu. Hai case `Full_screen_suspends_island_without_losing_synced_models` và `Leader_create_requires_model_and_name` trước đó chưa thuộc category được runner chọn. Ma trận tràn chữ không kiểm tra camera của Game display hoặc việc bước nhập tên có hiện ngay sau khi chọn mẫu.
+
+Bản sửa thêm camera nền thuộc owner của UI, không mang tag `MainCamera`, không vẽ đối tượng cảnh và nhường lại đầu ra khi camera cảnh hoạt động. Camera render vào texture preview không được tính là đầu ra Display 0. Cả demo và local boot/diagnostics trước khi có đảo đều dùng helper này. Màn tạo thủ lĩnh đặt biểu mẫu cạnh hai thẻ khi đủ chiều rộng; khi hẹp vẫn cuộn được và chọn mẫu đưa ô tên vào vùng nhìn thấy mà không tự mở bàn phím.
+
+Plan hiện chọn **19 Gameplay + 11 LQA + 7 Startup**; EditMode vẫn chạy toàn assembly. Các ca mới/được chọn kiểm tra camera và vòng đời, local bị chặn trước khi có world, input/raycast của tạo thủ lĩnh, và bố cục rộng/hẹp có giữ nội dung đã nhập. Test bố cục thay kích thước container theo đơn vị UI; không dùng nó để tuyên bố đã kiểm nhiều độ phân giải hoặc thiết bị.
+
+**Chưa có ZIP Unity cho bản sửa này.** Lượt 315 PASS dưới đây giữ nguyên phạm vi tại checkout đã ghi, không chứng minh các ca mới hoặc mã camera/bố cục mới đã chạy trong Editor. Sau khi cập nhật mã, chạy lại lệnh ở đầu trang và gửi ZIP, `git status --short --branch`, cùng ảnh màn tạo thủ lĩnh sau khi chọn mẫu. Giữ nguyên các thay đổi local của `ProjectSettings`; không reset hoặc xóa chúng để tạo trạng thái sạch.
 
 ## Windows PASS trên `04f23aa3`, ngày 15/12/2026
 
