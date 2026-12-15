@@ -29,6 +29,8 @@ Lượt Windows mới nhất ngày **15/12/2026**, 22:53–22:55 giờ Việt Na
 
 Các regression camera nền và tạo thủ lĩnh **đã PASS trong lượt Unity này**: Display 0 qua boot/màn toàn màn hình, đường chạm chọn mẫu → focus/kiểm tên → xác nhận và bố cục rộng/hẹp có giữ nội dung. Test rộng/hẹp dùng container logic; ZIP chưa kèm ảnh mới hoặc bằng chứng nhiều độ phân giải/thiết bị. Các lượt lịch sử, gồm 315 PASS tại `04f23aa3`, vẫn được giữ riêng trong báo cáo.
 
+Workflow `.github/workflows/unity-tests.yml` chạy EditMode và PlayMode trên Linux bằng GameCI khi repository có secret `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`; thiếu secret thì job chỉ ghi chú và bỏ qua. Kết quả này bắt lỗi biên dịch và hồi quy sớm, không thay cho lượt Windows, HTTP thật hay thiết bị.
+
 ## Build Android từ checkout sạch
 
 Cài Android Build Support cùng SDK/NDK/JDK qua Unity Hub, chọn build target Android rồi dùng **Dravio → Build → Android trial ARM64 (release)**. Đầu ra là APK ở đường dẫn tuyệt đối bên ngoài thư mục project. Nếu chưa có scene build nào được bật, script tự tạo và dùng scene boot; scene đã cấu hình được giữ nguyên. IL2CPP, ARM64 và landscape-only được áp dụng trong lần build, rồi khôi phục các thiết lập trước đó ngay cả khi build lỗi.
