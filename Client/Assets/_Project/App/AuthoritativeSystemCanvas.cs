@@ -101,6 +101,9 @@ namespace Dravio.App
 
         void Build(AuthoritativeSurface surface, bool presentationReady)
         {
+            var background = _panel.GetComponent<Image>();
+            background.color = DisplaySettings.HighContrast ? Tokens.BgPanelOpaque : Tokens.BgPanel;
+            Skin.Apply(background, "frame.panel");
             if (_area != null)
             {
                 // Retire raycasts and callbacks immediately, before deferred destruction.

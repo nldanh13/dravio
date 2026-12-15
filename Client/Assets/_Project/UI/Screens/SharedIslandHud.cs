@@ -1,0 +1,633 @@
+using System;
+using System.Collections.Generic;
+using Dravio.Core.Text;
+using Dravio.Domain.ViewModels;
+using Dravio.UI.Kit;
+using Dravio.UI.Theme;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Dravio.UI.Screens
+{
+    /// <summary>
+    /// Shared island chrome. It only renders a supplied HUD view-model and emits navigation;
+    /// state, commands, clocks, tutorial cards and job ownership stay with its caller.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class SharedIslandHud : MonoBehaviour
+    {
+        Image _xpFill;
+        Text _level;
+        Text _leaderName;
+        RectTransform _levelChip;
+        Button _avatarButton;
+
+        sealed class ResourceView
+        {
+            public RectTransform Root;
+            public Text Amount;
+            public Button Button;
+        }
+
+        readonly Dictionary<string, ResourceView> _res = new Dictionary<string, ResourceView>();
+        readonly HashSet<string> _seenResources = new HashSet<string>();
+        readonly List<string> _resourceOrder = new List<string>();
+        readonly List<RectTransform> _ownedNodes = new List<RectTransform>();
+        readonly List<CanvasGroup> _groups = new List<CanvasGroup>();
+        RectTransform _resRow;
+        RectTransform _avatar, _mainRow, _mainAbove, _mainCorner, _side, _sideContent;
+        Action<string> _navigate;
+        bool _detailFocus, _interactable = true;
+        float _reservedLeftWidth, _textScale;
+        bool _highContrast, _slotNames;
+        object _skinManifest;
+        Vector2 _layoutSize;
+
+        /// <summary>Distance from the host's top to the clear area below avatar and wallet.</summary>
+        public float TopInset { get; private set; }
+
+        /// <summary>
+        /// Attach to the caller's safe-area host. Owned visual nodes are direct children;
+        /// panels, scene input and overlays remain owned by the caller.
+        /// </summary>
+        public static SharedIslandHud Create(RectTransform host, Action<string> navigate)
+        {
+            if (host == null) throw new ArgumentNullException(nameof(host));
+            var view = host.gameObject.AddComponent<SharedIslandHud>();
+            view._navigate = navigate;
+            view.Build();
+            view.Bind(null);
+            return view;
+        }
+
+        void Build()
+        {
+            var root = (RectTransform)transform;
+            BuildAvatar(root);
+            BuildResources(root);
+            BuildSide(root);
+            BuildMain(root);
+            _textScale = DisplaySettings.TextScale;
+            _highContrast = DisplaySettings.HighContrast;
+            _slotNames = Skin.ShowSlotNames;
+            _skinManifest = Skin.Manifest;
+        }
+
+        RectTransform Own(RectTransform node)
+        {
+            _ownedNodes.Add(node);
+            var group = node.gameObject.AddComponent<CanvasGroup>();
+            group.interactable = _interactable;
+            group.blocksRaycasts = _interactable;
+            _groups.Add(group);
+            return node;
+        }
+
+        void RefreshStyle()
+        {
+            if (_textScale == DisplaySettings.TextScale && _highContrast == DisplaySettings.HighContrast &&
+                _slotNames == Skin.ShowSlotNames && ReferenceEquals(_skinManifest, Skin.Manifest)) return;
+            // Rebuild only this renderer's children. Never remove the caller's dock,
+            // current form or confirmation, even when they share the same host.
+            for (int i = _flights.Count - 1; i >= 0; i--) RemoveFlight(i);
+            foreach (var node in _ownedNodes)
+                if (node != null)
+                {
+                    node.gameObject.SetActive(false);
+                    node.name += "_Retired";
+                    Destroy(node.gameObject);
+                }
+            _ownedNodes.Clear();
+            _groups.Clear();
+            _res.Clear();
+            _resourceOrder.Clear();
+            _buttons.Clear();
+            _balances.Clear();
+            Build();
+        }
+
+        public void Bind(IslandHudVM vm)
+        {
+            RefreshStyle();
+            _vm = vm;
+            bool hasLeader = vm != null && (!string.IsNullOrEmpty(vm.LeaderName) || !string.IsNullOrEmpty(vm.LevelText) ||
+                !string.IsNullOrEmpty(vm.AvatarTarget) || vm.HasXp);
+            _avatar.gameObject.SetActive(hasLeader && !vm.TutorialMode);
+            _leaderName.text = string.IsNullOrEmpty(vm?.LeaderName) ? "?" : vm.LeaderName.Substring(0, 1);
+            _level.text = vm?.LevelText ?? "";
+            _levelChip.gameObject.SetActive(!string.IsNullOrEmpty(vm?.LevelText));
+            _xpFill.gameObject.SetActive(vm != null && vm.HasXp);
+            _xpFill.fillAmount = vm != null && vm.HasXp ? Mathf.Clamp01(vm.Xp01) : 0;
+
+            _seenResources.Clear();
+            _resourceOrder.Clear();
+            if (vm != null)
+                foreach (var chip in vm.Resources)
+                {
+                    if (chip == null || string.IsNullOrEmpty(chip.ResourceId) || !_seenResources.Add(chip.ResourceId)) continue;
+                    if (!_res.TryGetValue(chip.ResourceId, out var resource)) resource = ResourceChip(chip.ResourceId);
+                    bool wasVisible = resource.Root.gameObject.activeInHierarchy;
+                    resource.Root.gameObject.SetActive(true);
+                    BindBalance(chip, resource.Amount, wasVisible);
+                    int index = _resourceOrder.Count;
+                    if (resource.Root.GetSiblingIndex() != index) resource.Root.SetSiblingIndex(index);
+                    _resourceOrder.Add(chip.ResourceId);
+                }
+            foreach (var resource in _res)
+                if (!_seenResources.Contains(resource.Key))
+                {
+                    resource.Value.Root.gameObject.SetActive(false);
+                    _balances.Remove(resource.Key);
+                }
+            for (int i = _flights.Count - 1; i >= 0; i--)
+                if (_flights[i].Destination == null || !_flights[i].Destination.gameObject.activeInHierarchy) RemoveFlight(i);
+            _resRow.gameObject.SetActive(_resourceOrder.Count > 0);
+            // Iterate existing controls as well as the new model, so removed
+            // capabilities cannot leave a previous action visible or clickable.
+            foreach (var pair in _buttons) ApplyButton(pair.Key, pair.Value);
+            ApplyDetailFocus();
+            ApplyInteraction();
+            Reflow(_reservedLeftWidth);
+        }
+
+        public void SetDetailFocus(bool focused)
+        {
+            _detailFocus = focused;
+            ApplyDetailFocus();
+            Reflow(_reservedLeftWidth);
+        }
+
+        void ApplyDetailFocus()
+        {
+            bool shown = _vm != null && !_detailFocus;
+            _mainRow.gameObject.SetActive(shown);
+            _mainAbove.gameObject.SetActive(shown);
+            _mainCorner.gameObject.SetActive(shown);
+        }
+
+        /// <summary>Block HUD navigation while a caller-owned confirmation or overlay has input.</summary>
+        public void SetInteractable(bool interactable)
+        {
+            _interactable = interactable;
+            ApplyInteraction();
+        }
+
+        void ApplyInteraction()
+        {
+            foreach (var group in _groups)
+            {
+                group.interactable = _interactable;
+                group.blocksRaycasts = _interactable;
+            }
+            _avatarButton.interactable = _interactable && !string.IsNullOrEmpty(_vm?.AvatarTarget);
+            foreach (var resource in _res.Values)
+                resource.Button.interactable = _interactable && !string.IsNullOrEmpty(_vm?.ResourceTarget);
+        }
+
+        // UiButton also supports direct keyboard/test invocation. Recheck the
+        // actual hierarchy at dispatch instead of relying solely on raycasting.
+        internal static bool AllowsNavigation(Behaviour source)
+        {
+            if (source == null || !source.isActiveAndEnabled) return false;
+            for (var node = source.transform; node != null; node = node.parent)
+            {
+                bool ignoreParents = false;
+                foreach (var group in node.GetComponents<CanvasGroup>())
+                {
+                    if (!group.enabled) continue;
+                    if (!group.interactable || !group.blocksRaycasts) return false;
+                    ignoreParents |= group.ignoreParentGroups;
+                }
+                if (ignoreParents) break;
+            }
+            return true;
+        }
+
+        bool CanNavigate(Behaviour source) => _interactable && isActiveAndEnabled && _vm != null && AllowsNavigation(source);
+
+        void NavigateAvatar(Button button)
+        {
+            if (CanNavigate(button) && button.IsInteractable() && !string.IsNullOrEmpty(_vm.AvatarTarget))
+                _navigate?.Invoke(_vm.AvatarTarget);
+        }
+
+        void NavigateResource(string id, Button button)
+        {
+            if (!CanNavigate(button) || !button.IsInteractable() || string.IsNullOrEmpty(_vm.ResourceTarget)) return;
+            foreach (var chip in _vm.Resources)
+                if (chip != null && chip.ResourceId == id) { _navigate?.Invoke(_vm.ResourceTarget); return; }
+        }
+
+        void NavigateButton(string uxId, UiButton button)
+        {
+            var vm = Find(uxId);
+            if (CanNavigate(button) && button.Interactable && vm != null && vm.Visible && vm.Enabled && !string.IsNullOrEmpty(vm.Target))
+                _navigate?.Invoke(vm.Target);
+        }
+
+        void ApplyButton(string uxId, (UiButton btn, Badge badge) pair)
+        {
+            var vm = Find(uxId);
+            // Unknown capabilities are absent. An explicitly disabled capability
+            // may remain visible when its presenter supplied a reason.
+            bool visible = vm != null && vm.Visible && (vm.Enabled
+                ? !string.IsNullOrEmpty(vm.Target) : !string.IsNullOrEmpty(vm.DisabledReasonText));
+            pair.btn.gameObject.SetActive(visible);
+            pair.badge.Set(vm?.BadgeCount ?? 0, vm != null && vm.Dot);
+            if (pair.btn.Caption != null) pair.btn.Caption.text = vm?.LabelText ?? "";
+            if (visible) pair.btn.SetEnabled(vm.Enabled, vm.DisabledReasonText);
+            else pair.btn.SetEnabled(true); // A retained hidden control must not display an obsolete disabled reason.
+        }
+
+        // Presentation only: targets come from the confirmed HUD VM, never from predicted rewards.
+        sealed class BalanceMotion
+        {
+            public Text Label;
+            public long Current, Start, Target;
+            public float Elapsed;
+            public Lang Language;
+        }
+
+        sealed class HarvestFlight
+        {
+            public RectTransform Node, Destination;
+            public CanvasGroup Group;
+            public Vector2 Start;
+            public float Elapsed;
+        }
+
+        readonly Dictionary<string, BalanceMotion> _balances = new Dictionary<string, BalanceMotion>();
+        readonly List<HarvestFlight> _flights = new List<HarvestFlight>();
+        const int MaxFlights = 6;
+        readonly Dictionary<string, (UiButton btn, Badge badge)> _buttons = new Dictionary<string, (UiButton, Badge)>();
+        void BuildAvatar(RectTransform root)
+        {
+            var holder = Own(Ui.Node("Avatar", root));
+            _avatar = holder;
+            Ui.Place(holder, Ui.TopLeft, new Vector2(Tokens.HudMargin, -Tokens.HudMargin), new Vector2(64, 64));
+            UxId.Tag(holder.gameObject, "island.hud.avatar");
+            var bg = Ui.Image(holder, "Portrait", Tokens.BgPanel, 32, raycast: true);
+            bg.sprite = SpriteFactory.Circle();
+            Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -4), new Vector2(56, 56));
+            _leaderName = Ui.Text(bg.rectTransform, "Initial", "", Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            Ui.Stretch(_leaderName.rectTransform);
+
+            // Vòng XP quanh viền: Image Filled kiểu Radial360.
+            var ring = Ui.Image(holder, "XpRing", Tokens.BrandPrimary);
+            ring.sprite = SpriteFactory.CircleRing(4);
+            ring.type = Image.Type.Filled;
+            ring.fillMethod = Image.FillMethod.Radial360;
+            ring.fillOrigin = (int)Image.Origin360.Top;
+            ring.fillClockwise = true;
+            Ui.Place(ring.rectTransform, Ui.TopCenter, Vector2.zero, new Vector2(64, 64));
+            _xpFill = ring;
+
+            var chip = Ui.Image(holder, "LevelChip", Tokens.BrandPrimary, 10);
+            _levelChip = chip.rectTransform;
+            Ui.Place(chip.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(44, 20));
+            _level = Ui.Text(chip.rectTransform, "Level", "", Tokens.TypeCaption, Tokens.TextOnBrand, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            Ui.Stretch(_level.rectTransform, 2, 2, 0, 0);
+
+            var btn = bg.gameObject.AddComponent<Button>();
+            _avatarButton = btn;
+            btn.targetGraphic = bg;
+            btn.transition = Selectable.Transition.None;
+            btn.onClick.AddListener(() => NavigateAvatar(btn));
+        }
+
+        void BuildResources(RectTransform root)
+        {
+            // Reserve the right shortcut column; resources wrap by measured size.
+            _resRow = Own(Ui.Node("Resources", root));
+            Ui.Place(_resRow, Ui.TopLeft, new Vector2(104, -Tokens.HudMargin), new Vector2(480, Tokens.TouchMin));
+        }
+
+        ResourceView ResourceChip(string id)
+        {
+            // Keep the common HUD compact: total amount and icon. Reservation
+            // details belong to the wallet panel and command cost review.
+            var bg = Ui.Panel(_resRow, "Res_" + id, 18, slot: "frame.chip");
+            UxId.Tag(bg.gameObject, "island.hud.res." + id);
+            var icon = ResourceIcon.Create(bg.rectTransform, id, 32);
+            Ui.Place(icon, Ui.MiddleLeft, new Vector2(4, 0), new Vector2(28, 28));
+            var amount = Ui.Text(bg.rectTransform, "Amount", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
+            Ui.Stretch(amount.rectTransform, 34, 6, 4, 4);
+            var btn = bg.gameObject.AddComponent<Button>();
+            btn.targetGraphic = bg;
+            btn.transition = Selectable.Transition.None;
+            btn.onClick.AddListener(() => NavigateResource(id, btn));
+            var resource = new ResourceView { Root = bg.rectTransform, Amount = amount, Button = btn };
+            _res[id] = resource;
+            return resource;
+        }
+
+        float LayoutResources(float rootWidth, float sideWidth)
+        {
+            if (_resourceOrder.Count == 0) return 0;
+            float left = Tokens.HudMargin + (_avatar.gameObject.activeSelf ? _avatar.sizeDelta.x : 64) + Tokens.Space5;
+            float available = Mathf.Max(84, rootWidth - left - Tokens.HudMargin - sideWidth - Tokens.TouchGap);
+            float width = 84;
+            foreach (var id in _resourceOrder)
+                width = Mathf.Max(width, _res[id].Amount.preferredWidth + 44);
+            int count = _resourceOrder.Count;
+            float gap = Tokens.Space2;
+            int columns = Mathf.Clamp(Mathf.FloorToInt((available + gap) / (width + gap)), 1, count);
+            width = Mathf.Min(width, (available - (columns - 1) * gap) / columns);
+            float height = Tokens.TouchMin;
+            foreach (var id in _resourceOrder)
+                height = Mathf.Max(height, Ui.TextHeight(_res[id].Amount, width - 40) + 8);
+            int rows = (count + columns - 1) / columns;
+            float totalHeight = rows * height + (rows - 1) * gap;
+            Ui.Place(_resRow, Ui.TopLeft, new Vector2(left, -Tokens.HudMargin), new Vector2(available, totalHeight));
+            for (int i = 0; i < count; i++)
+            {
+                var chip = _res[_resourceOrder[i]];
+                Ui.Place(chip.Root, Ui.TopLeft, new Vector2((i % columns) * (width + gap),
+                    -(i / columns) * (height + gap)), new Vector2(width, height));
+            }
+            return totalHeight;
+        }
+
+        void BuildSide(RectTransform root)
+        {
+            _side = Own(Ui.Node("Side", root));
+            Ui.Place(_side, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin), new Vector2(48, 5 * 48 + 4 * Tokens.TouchGap));
+            _sideContent = Ui.ScrollV(_side, Tokens.TouchGap, out _);
+            // Notification badges extend 6 dp above/right of their button.
+            // Keep that decoration inside the scroll viewport's clipping area.
+            _sideContent.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 8, 8, 0);
+            foreach (var id in new[] { "quest", "mail", "bag", "codex", "settings" })
+                AddHudButton(_sideContent, ButtonKind.Icon, "island.side." + id, SideGlyph(id), new Vector2(48, 48));
+        }
+
+        static string SideGlyph(string id)
+        {
+            switch (id)
+            {
+                case "quest": return "!";
+                case "mail": return "@";
+                case "bag": return "#";
+                case "codex": return "≡";
+                default: return "*";
+            }
+        }
+
+        void AddHudButton(RectTransform parent, ButtonKind kind, string uxId, string glyph, Vector2 size)
+        {
+            var b = Ui.Button(parent, kind, glyph, uxId, size);
+            Ui.Size(b, size.x, size.y);
+            var badge = Ui.Badge(b.transform);
+            _buttons[uxId] = (b, badge);
+            b.Clicked += () => NavigateButton(uxId, b);
+        }
+
+        void BuildMain(RectTransform root)
+        {
+            // DP: hàng [PvE · Rồng · Việc cần làm] sát góc; nút Xây nằm trên nút Rồng (UX08 B1).
+            var row = Own(Ui.Node("Main", root));
+            _mainRow = row;
+            Ui.Place(row, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin), new Vector2(3 * 64 + 2 * 16, 80));
+            Ui.Row(row, 16, TextAnchor.LowerRight).childForceExpandHeight = false;
+            AddHudButton(row, ButtonKind.Round, "island.main.pve", null, new Vector2(64, 80));
+            AddHudButton(row, ButtonKind.Round, "island.main.dragons", null, new Vector2(64, 80));
+            AddHudButton(row, ButtonKind.Round, "island.main.todo", null, new Vector2(64, 80));
+
+            var above = Own(Ui.Node("MainAbove", root));
+            _mainAbove = above;
+            Ui.Place(above, Ui.BottomRight, new Vector2(-Tokens.HudMargin - 64 - 16, Tokens.HudMargin + 80 + Tokens.Space2), new Vector2(64, 80));
+            AddHudButton(above, ButtonKind.Round, "island.main.build", null, new Vector2(64, 80));
+
+            // Quần đảo (bản xem trước, chỉ bản dev): góc phải trên Việc cần làm, như nút "ra thế giới" quen thuộc.
+            var corner = Own(Ui.Node("MainCorner", root));
+            _mainCorner = corner;
+            Ui.Place(corner, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin + 80 + Tokens.Space2), new Vector2(64, 80));
+            AddHudButton(corner, ButtonKind.Round, "island.main.world", null, new Vector2(64, 80));
+        }
+
+        IslandHudVM _vm;
+
+        HudButtonVM Find(string uxId)
+        {
+            if (_vm == null) return null;
+            foreach (var b in _vm.Side) if (b != null && b.UxId == uxId) return b;
+            foreach (var b in _vm.Main) if (b != null && b.UxId == uxId) return b;
+            return null;
+        }
+
+        void LateUpdate()
+        {
+            if (_vm != null && ((RectTransform)transform).rect.size != _layoutSize) Reflow(_reservedLeftWidth);
+        }
+
+        /// <summary>Lay out the common chrome while reserving room for the caller's left dock or panel.</summary>
+        public void Reflow(float reservedLeftWidth)
+        {
+            _reservedLeftWidth = Mathf.Max(0, reservedLeftWidth);
+            if (_avatar == null) return;
+            var root = (RectTransform)transform;
+            _layoutSize = root.rect.size;
+            if (_vm == null)
+            {
+                TopInset = Tokens.HudMargin;
+                _side.gameObject.SetActive(false);
+                return;
+            }
+            float rootWidth = root.rect.width > 0 ? root.rect.width : Tokens.CanvasDp.x;
+            float rootHeight = root.rect.height > 0 ? root.rect.height : Tokens.CanvasDp.y;
+
+            if (_levelChip.gameObject.activeSelf)
+            {
+                float levelWidth = Mathf.Max(44, Mathf.Ceil(_level.preferredWidth) + 8);
+                float levelHeight = Mathf.Max(20, Ui.TextHeight(_level, levelWidth - 4) + 4);
+                Ui.Place(_levelChip, Ui.BottomCenter, Vector2.zero, new Vector2(levelWidth, levelHeight));
+                _avatar.sizeDelta = new Vector2(Mathf.Max(64, levelWidth), 64 + levelHeight - 6);
+            }
+            else _avatar.sizeDelta = new Vector2(64, 64);
+
+            float sideWidth = Tokens.TouchMin;
+            foreach (var vm in _vm.Side)
+                if (vm != null && !string.IsNullOrEmpty(vm.UxId) && _buttons.TryGetValue(vm.UxId, out var entry) && entry.btn.gameObject.activeSelf)
+                    sideWidth = Mathf.Max(sideWidth, entry.btn.Label.preferredWidth + 24);
+            float resourcesHeight = LayoutResources(rootWidth, sideWidth + 8);
+
+            float mainWidth = Mathf.Max(3 * 64 + 2 * Tokens.Space4, rootWidth - _reservedLeftWidth - 3 * Tokens.HudMargin);
+            float tileWidth = 64;
+            foreach (var vm in _vm.Main)
+                if (vm != null && !string.IsNullOrEmpty(vm.UxId) && _buttons.TryGetValue(vm.UxId, out var entry) && entry.btn.Caption != null && entry.btn.gameObject.activeSelf)
+                    tileWidth = Mathf.Max(tileWidth, entry.btn.Caption.preferredWidth + 4);
+            tileWidth = Mathf.Min(tileWidth, Mathf.Min(144, (mainWidth - 2 * Tokens.Space4) / 3));
+            float tileHeight = 80;
+            foreach (var vm in _vm.Main)
+            {
+                if (vm == null || string.IsNullOrEmpty(vm.UxId) || !_buttons.TryGetValue(vm.UxId, out var entry) || entry.btn.Kind != ButtonKind.Round || !entry.btn.gameObject.activeSelf) continue;
+                var rt = (RectTransform)entry.btn.transform;
+                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, tileWidth);
+                tileHeight = Mathf.Max(tileHeight, entry.btn.preferredHeight);
+            }
+            float rowWidth = 0;
+            foreach (var id in new[] { "pve", "dragons", "todo", "build", "world" })
+            {
+                var button = _buttons["island.main." + id].btn;
+                var rt = (RectTransform)button.transform;
+                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, tileWidth);
+                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, tileHeight);
+                Ui.Size(button, tileWidth, tileHeight);
+                button.RefreshLayout();
+                if ((id == "pve" || id == "dragons" || id == "todo") && button.gameObject.activeSelf)
+                    rowWidth += tileWidth + Tokens.Space4;
+            }
+            rowWidth = Mathf.Max(0, rowWidth - Tokens.Space4);
+            Ui.Place(_mainRow, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin), new Vector2(rowWidth, tileHeight));
+            Ui.Place(_mainAbove, Ui.BottomRight, new Vector2(-Tokens.HudMargin - tileWidth - Tokens.Space4,
+                Tokens.HudMargin + tileHeight + Tokens.Space2), new Vector2(tileWidth, tileHeight));
+            Ui.Place(_mainCorner, Ui.BottomRight, new Vector2(-Tokens.HudMargin,
+                Tokens.HudMargin + tileHeight + Tokens.Space2), new Vector2(tileWidth, tileHeight));
+            Ui.Place((RectTransform)_buttons["island.main.build"].btn.transform, Ui.BottomRight, Vector2.zero, new Vector2(tileWidth, tileHeight));
+            Ui.Place((RectTransform)_buttons["island.main.world"].btn.transform, Ui.BottomRight, Vector2.zero, new Vector2(tileWidth, tileHeight));
+
+            float sideHeight = 0;
+            foreach (var vm in _vm.Side)
+            {
+                if (vm == null || string.IsNullOrEmpty(vm.UxId) || !_buttons.TryGetValue(vm.UxId, out var entry) || !entry.btn.gameObject.activeSelf) continue;
+                var rt = (RectTransform)entry.btn.transform;
+                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, sideWidth);
+                float height = Mathf.Max(Tokens.TouchMin, entry.btn.preferredHeight);
+                Ui.Size(entry.btn, sideWidth, height);
+                sideHeight += height + Tokens.TouchGap;
+            }
+            sideHeight = sideHeight > 0 ? sideHeight - Tokens.TouchGap + 8 : 0;
+            float sideBottom = !_detailFocus ? tileHeight + Tokens.Space2 : 0;
+            if (!_detailFocus && _buttons["island.main.world"].btn.gameObject.activeSelf)
+                sideBottom += tileHeight + Tokens.Space2;
+            float sideAvailable = Mathf.Max(Tokens.TouchMin, rootHeight - 2 * Tokens.HudMargin - sideBottom);
+            Ui.Place(_side, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin),
+                new Vector2(sideWidth + 8, Mathf.Min(sideHeight, sideAvailable)));
+            _side.gameObject.SetActive(sideHeight > 0);
+
+            TopInset = Tokens.HudMargin + Mathf.Max(_avatar.gameObject.activeSelf ? _avatar.sizeDelta.y : 0,
+                resourcesHeight) + Tokens.Space2;
+        }
+
+        void BindBalance(ResourceChipVM chip, Text label, bool wasVisible)
+        {
+            if (!_balances.TryGetValue(chip.ResourceId, out var motion))
+            {
+                motion = new BalanceMotion { Label = label };
+                _balances.Add(chip.ResourceId, motion);
+                wasVisible = false;
+            }
+            if (!wasVisible || !isActiveAndEnabled || DisplaySettings.ReducedMotion || motion.Language != Loc.Current)
+            {
+                motion.Current = motion.Start = motion.Target = chip.AmountExact;
+                motion.Elapsed = Tokens.MotionNumber;
+                motion.Language = Loc.Current;
+                label.text = chip.AmountText;
+                return;
+            }
+            if (motion.Target == chip.AmountExact) return; // A refresh/tick must not restart an in-flight number.
+            motion.Start = motion.Current;
+            motion.Target = chip.AmountExact;
+            motion.Elapsed = 0f;
+        }
+
+        void Update()
+        {
+            bool balanceChanged = false;
+            foreach (var motion in _balances.Values)
+            {
+                if (motion.Elapsed >= Tokens.MotionNumber) continue;
+                motion.Elapsed = DisplaySettings.ReducedMotion ? Tokens.MotionNumber
+                    : Mathf.Min(Tokens.MotionNumber, motion.Elapsed + Time.unscaledDeltaTime);
+                // Use decimal for interpolation so large integer balances do not lose precision as floats.
+                decimal t = (decimal)(motion.Elapsed / Tokens.MotionNumber);
+                long next = motion.Elapsed >= Tokens.MotionNumber ? motion.Target
+                    : (long)((decimal)motion.Start + ((decimal)motion.Target - motion.Start) * t);
+                if (next == motion.Current) continue;
+                motion.Current = next;
+                string text = Fmt.Number(next, NumberStyle.Hud, motion.Language);
+                if (motion.Label.text != text) { motion.Label.text = text; balanceChanged = true; }
+            }
+            if (balanceChanged) Reflow(_reservedLeftWidth);
+
+            for (int i = _flights.Count - 1; i >= 0; i--)
+            {
+                var flight = _flights[i];
+                if (DisplaySettings.ReducedMotion || flight.Destination == null || !flight.Destination.gameObject.activeInHierarchy)
+                {
+                    RemoveFlight(i);
+                    continue;
+                }
+                flight.Elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(flight.Elapsed / Tokens.MotionHarvest);
+                var end = (Vector2)transform.InverseTransformPoint(flight.Destination.TransformPoint(flight.Destination.rect.center));
+                // Ease into the resource chip, with a bounded arc that scales
+                // to short flights rather than crossing the entire HUD.
+                float eased = t * t * (3f - 2f * t);
+                float lift = Mathf.Min(40f, Vector2.Distance(flight.Start, end) * 0.20f);
+                flight.Node.anchoredPosition = Vector2.Lerp(flight.Start, end, eased) +
+                    Vector2.up * (lift * 4f * eased * (1f - eased));
+                flight.Node.localScale = Vector3.one * Mathf.Lerp(1f, 0.65f, Mathf.InverseLerp(0.65f, 1f, t));
+                flight.Group.alpha = 1f - Mathf.InverseLerp(0.72f, 1f, t);
+                if (t >= 1f) RemoveFlight(i);
+            }
+        }
+
+        /// <summary>C-20: a confirmed positive collection flies to its visible resource chip; never receives input.</summary>
+        public void PlayHarvest(Vector2 screenPoint, string resourceId, long amount)
+        {
+            if (amount <= 0 || !isActiveAndEnabled || DisplaySettings.ReducedMotion || _flights.Count >= MaxFlights) return;
+            if (string.IsNullOrEmpty(resourceId) || !_res.TryGetValue(resourceId, out var chip) || !chip.Root.gameObject.activeInHierarchy) return;
+            var root = (RectTransform)transform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screenPoint, null, out var start)) return;
+            var node = Ui.Node("HarvestFlight", root);
+            Ui.Place(node, Ui.Center, start, new Vector2(112, 32));
+            UxId.Tag(node.gameObject, "island.fx.harvest");
+            var group = node.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            var bg = Ui.Image(node, "GainBackground", Tokens.BgPanelOpaque, 12);
+            Ui.Stretch(bg.rectTransform);
+            var icon = ResourceIcon.Create(node, resourceId, 26);
+            Ui.Place(icon, Ui.MiddleLeft, new Vector2(6, 0), new Vector2(26, 26));
+            var label = Ui.Text(node, "Gain", "+" + Fmt.Number(amount, NumberStyle.Full, Loc.Current),
+                Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            // Use actual text width for the confirmed amount, within the canvas.
+            float width = Mathf.Clamp(label.preferredWidth + 46f, 112f, Mathf.Max(112f, root.rect.width - 16f));
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            float height = Mathf.Max(32, Ui.TextHeight(label, width - 46) + 8);
+            node.sizeDelta = new Vector2(width, height);
+            Ui.Stretch(label.rectTransform, 38, 8, 4, 4);
+            var bounds = root.rect;
+            float halfWidth = width * 0.5f;
+            start.x = Mathf.Clamp(start.x, bounds.xMin + halfWidth, bounds.xMax - halfWidth);
+            start.y = Mathf.Clamp(start.y, bounds.yMin + height * .5f, bounds.yMax - height * .5f);
+            node.anchoredPosition = start;
+            _flights.Add(new HarvestFlight { Node = node, Destination = chip.Root, Group = group, Start = start });
+        }
+
+        void RemoveFlight(int index)
+        {
+            var node = _flights[index].Node;
+            if (node != null)
+            {
+                node.gameObject.SetActive(false);
+                Destroy(node.gameObject);
+            }
+            _flights.RemoveAt(index);
+        }
+
+        void OnDisable()
+        {
+            // A hidden HUD must not resume stale numbers or leave orphaned flights on return.
+            foreach (var motion in _balances.Values)
+            {
+                motion.Current = motion.Start = motion.Target;
+                motion.Elapsed = Tokens.MotionNumber;
+                if (motion.Label != null)
+                    motion.Label.text = Fmt.Number(motion.Target, NumberStyle.Hud, motion.Language);
+            }
+            for (int i = _flights.Count - 1; i >= 0; i--) RemoveFlight(i);
+        }
+
+    }
+}

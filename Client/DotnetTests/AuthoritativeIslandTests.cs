@@ -1,8 +1,10 @@
 using System;
 using System.Linq;
+using Dravio.Core.Navigation;
 using Dravio.Core.Network;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using NUnit.Framework;
 
@@ -39,6 +41,194 @@ namespace Dravio.Tests
         static LocalTransportFrame ClockFrame(SliceSnapshot s, long sample, long serverTime)
             => new LocalTransportFrame { HasSnapshot = true, Snapshot = s, CanStart = true,
                 HasServerTime = true, ServerTimeSample = sample, ServerTimeMilliseconds = serverTime };
+
+        const IslandHudCapabilities HudRoutes = IslandHudCapabilities.Overview | IslandHudCapabilities.Wallet |
+            IslandHudCapabilities.Build | IslandHudCapabilities.Jobs | IslandHudCapabilities.Quests |
+            IslandHudCapabilities.Dragons | IslandHudCapabilities.Settings;
+
+        [Test]
+        public void Shared_hud_uses_verified_identity_and_wallet_without_inventing_leader_progression_or_builders()
+        {
+            var snapshot = Snapshot(11);
+            snapshot.HqLevel = 10;
+            snapshot.TutorialState.HasLeader = true;
+            snapshot.TutorialState.LeaderName = "Bạch Long";
+            snapshot.TutorialState.LeaderTemplate = "f";
+            snapshot.Jobs = Array.Empty<SliceSnapshot.JobRow>();
+            var gold = snapshot.Wallet.Single(w => w.Id == "gold"); gold.Amount = 10000; gold.Reserved = 125;
+            var food = snapshot.Wallet.Single(w => w.Id == "food"); food.Amount = 1000; food.Reserved = 100;
+            var state = State(snapshot);
+
+            var hud = AuthoritativeIslandHudProjection.Build(state, null, Lang.Vi, P1Rules.Default, HudRoutes);
+
+            Assert.AreEqual("Bạch Long", hud.LeaderName);
+            Assert.AreEqual("f", hud.LeaderTemplate);
+            Assert.AreEqual("island", hud.AvatarTarget);
+            Assert.AreEqual("resource_ledger", hud.ResourceTarget);
+            Assert.IsNull(hud.LevelText, "HQ10 is not evidence of leader level 10");
+            Assert.IsFalse(hud.HasXp);
+            Assert.AreEqual(0, hud.Builders.Count, "No jobs does not prove idle or locked builder capacity");
+            CollectionAssert.AreEqual(new[] { "gold", "food", "wood", "stone", "crystal", "diamond" },
+                hud.Resources.Select(r => r.ResourceId));
+            var shownGold = hud.Resources.Single(r => r.ResourceId == "gold");
+            Assert.AreEqual(10000, shownGold.AmountExact);
+            Assert.AreEqual("10K", shownGold.AmountText);
+            Assert.AreEqual(125, shownGold.ReservedExact);
+            Assert.AreEqual("Giữ chỗ: 125", shownGold.ReservedText);
+            Assert.AreEqual("1.000", hud.Resources.Single(r => r.ResourceId == "food").AmountText);
+            Assert.AreEqual("Giữ chỗ: 100", hud.Resources.Single(r => r.ResourceId == "food").ReservedText);
+            shownGold.AmountExact = 1;
+            Assert.AreEqual(10000, state.Snapshot.Wallet.Single(w => w.Id == "gold").Amount);
+            Assert.AreEqual(snapshot.Revision, state.Snapshot.Revision);
+        }
+
+        [Test]
+        public void Shared_hud_respects_resource_gates_and_does_not_publish_missing_leader_identity()
+        {
+            var snapshot = Snapshot(11);
+            snapshot.HqLevel = 9;
+            snapshot.TutorialState.HasLeader = false;
+            snapshot.TutorialState.LeaderName = "Unpublished name";
+            snapshot.TutorialState.LeaderTemplate = "m";
+            var hud = AuthoritativeIslandHudProjection.Build(State(snapshot), null, Lang.En, P1Rules.Default, HudRoutes);
+            Assert.IsNull(hud.LeaderName);
+            Assert.IsNull(hud.LeaderTemplate);
+            Assert.IsNull(hud.AvatarTarget);
+            CollectionAssert.AreEqual(new[] { "gold", "food", "wood", "stone", "diamond" }, hud.Resources.Select(r => r.ResourceId));
+
+            var tutorial = Snapshot(8); tutorial.HqLevel = 10;
+            hud = AuthoritativeIslandHudProjection.Build(State(tutorial), null, Lang.En, P1Rules.Default, HudRoutes);
+            Assert.IsTrue(hud.TutorialMode);
+            CollectionAssert.AreEqual(new[] { "gold", "food" }, hud.Resources.Select(r => r.ResourceId));
+            Assert.IsEmpty(hud.Side);
+            Assert.IsEmpty(hud.Main);
+        }
+
+        [Test]
+        public void Shared_hud_navigation_requires_host_capabilities_and_badges_use_received_rows()
+        {
+            var snapshot = Snapshot(11);
+            snapshot.TutorialState.HasLeader = true;
+            snapshot.TutorialState.LeaderName = "Mộc Long";
+            snapshot.TutorialState.LeaderTemplate = "m";
+            snapshot.Quests = new[] {
+                new SliceSnapshot.QuestRow { Id = "quest-one", PeriodId = "today", Claimable = true },
+                new SliceSnapshot.QuestRow { Id = "quest-one", PeriodId = "yesterday", Claimable = true, Claimed = true },
+                new SliceSnapshot.QuestRow { Id = "quest-two", PeriodId = "today" },
+                new SliceSnapshot.QuestRow { Id = "quest-three", PeriodId = "current", Claimable = true }
+            };
+            var state = State(snapshot);
+            var caps = IslandHudCapabilities.Jobs | IslandHudCapabilities.Quests | IslandHudCapabilities.Dragons;
+            var hud = AuthoritativeIslandHudProjection.Build(state, null, Lang.En, P1Rules.Default, caps);
+            CollectionAssert.AreEqual(new[] { "quest", "dragon_list", "todo" }, hud.Side.Concat(hud.Main).Select(b => b.Target));
+            Assert.AreEqual(2, hud.Side.Single(b => b.Target == "quest").BadgeCount);
+            Assert.AreEqual(1, hud.Main.Single(b => b.Target == "todo").BadgeCount);
+            Assert.AreEqual("Jobs", hud.Main.Single(b => b.Target == "todo").LabelText);
+            Assert.IsNull(hud.AvatarTarget);
+            Assert.IsNull(hud.ResourceTarget);
+            Assert.IsNull(hud.Builders.Single().Target);
+
+            hud = AuthoritativeIslandHudProjection.Build(state, null, Lang.En, P1Rules.Default, HudRoutes);
+            CollectionAssert.AreEquivalent(new[] { "quest", "settings", "build_catalog", "dragon_list", "todo" },
+                hud.Side.Concat(hud.Main).Select(b => b.Target));
+            Assert.IsTrue(hud.Side.Concat(hud.Main).All(b => b.Enabled));
+            Assert.IsFalse(hud.Side.Concat(hud.Main).Any(b => b.Target == "mail" || b.Target == "bag" ||
+                b.Target == "codex" || b.Target == "pve" || b.Target == "world_map"));
+            var focus = DeepLink.Parse(hud.Builders.Single().Target);
+            Assert.IsTrue(focus.TryIslandFocus(out var kind, out var id));
+            Assert.AreEqual("job", kind); Assert.AreEqual("hatch-server", id);
+        }
+
+        [Test]
+        public void Shared_hud_lists_real_jobs_without_progress_percent_or_inferred_completion()
+        {
+            var snapshot = Snapshot(11);
+            long server = snapshot.AsOfMilliseconds + 1000;
+            snapshot.Jobs = new[] {
+                new SliceSnapshot.JobRow { Id = "elapsed", Kind = "build", State = "started", TargetId = "unpublished-building",
+                    HasEndAt = true, EndAtMilliseconds = server - 1 },
+                new SliceSnapshot.JobRow { Id = "ready", Kind = "hatch", State = "ready", TargetId = "egg-server" },
+                new SliceSnapshot.JobRow { Id = "running", Kind = "build", State = "started", TargetId = "hq-server",
+                    HasEndAt = true, EndAtMilliseconds = server + 1001 },
+                new SliceSnapshot.JobRow { Id = "queued", Kind = "build", State = "queued", TargetId = "unpublished-other" }
+            };
+            var state = new GameState();
+            Assert.IsTrue(state.Apply(ClockFrame(snapshot, 1, server)));
+
+            var hud = AuthoritativeIslandHudProjection.Build(state, server, Lang.En, P1Rules.Default, HudRoutes);
+
+            CollectionAssert.AreEqual(new[] { "elapsed", "ready", "running", "queued" }, hud.Builders.Select(j => j.JobId));
+            Assert.IsTrue(hud.Builders.All(j => !j.HasProgress));
+            Assert.AreEqual(SlotState.Running, hud.Builders[0].State);
+            Assert.AreEqual("The expected time has arrived. Refresh to check completion.", hud.Builders[0].DetailText);
+            StringAssert.Contains("unpublished-building", hud.Builders[0].TitleText);
+            Assert.AreEqual(SlotState.Done, hud.Builders[1].State);
+            Assert.AreEqual("Server reports ready", hud.Builders[1].DetailText);
+            Assert.AreEqual(2, hud.Builders[2].RemainingSeconds);
+            Assert.AreEqual("About 00:02 remaining", hud.Builders[2].DetailText);
+            Assert.AreEqual("Queued", hud.Builders[3].DetailText);
+            Assert.AreEqual("started", state.Snapshot.Jobs[0].State);
+            Assert.AreEqual(snapshot.Revision, state.Snapshot.Revision);
+        }
+
+        [TestCase("error")]
+        [TestCase("pending")]
+        [TestCase("stale")]
+        public void Shared_hud_keeps_cached_assets_read_only_and_discards_stale_clock_estimates(string blockedBy)
+        {
+            var snapshot = Snapshot(11);
+            snapshot.Revision = 20;
+            long server = snapshot.AsOfMilliseconds + 1000;
+            snapshot.Jobs[0].State = "started";
+            snapshot.Jobs[0].HasEndAt = true;
+            snapshot.Jobs[0].EndAtMilliseconds = server + 60000;
+            var state = new GameState();
+            Assert.IsTrue(state.Apply(ClockFrame(snapshot, 1, server)));
+            var before = AuthoritativeIslandHudProjection.Build(state, server, Lang.En, P1Rules.Default, HudRoutes);
+            Assert.AreEqual("About 01:00 remaining", before.Builders.Single().DetailText);
+
+            if (blockedBy == "error") state.BlockWrites("Connection unavailable", LocalConnectionReason.BackendUnavailable);
+            else if (blockedBy == "pending") Assert.IsTrue(state.Apply(new LocalTransportFrame {
+                HasSnapshot = true, Snapshot = snapshot, Pending = true, Status = "Pending" }));
+            else
+            {
+                var stale = state.Snapshot; stale.Revision--;
+                stale.Wallet.Single(w => w.Id == "food").Amount++;
+                Assert.IsFalse(state.Apply(ClockFrame(stale, 2, server)));
+            }
+
+            var hud = AuthoritativeIslandHudProjection.Build(state, server, Lang.En, P1Rules.Default, HudRoutes);
+
+            Assert.IsFalse(state.CanWrite);
+            Assert.IsFalse(state.HasServerTime);
+            CollectionAssert.AreEqual(before.Resources.Select(r => (r.ResourceId, r.AmountExact, r.ReservedExact)),
+                hud.Resources.Select(r => (r.ResourceId, r.AmountExact, r.ReservedExact)));
+            Assert.AreEqual("Refresh to update the remaining time.", hud.Builders.Single().DetailText);
+            Assert.AreEqual(SlotState.Running, hud.Builders.Single().State);
+            Assert.IsFalse(hud.Builders.Single().HasProgress);
+            Assert.IsTrue(hud.Side.Concat(hud.Main).All(b => b.Enabled), "Read-only panel navigation does not authorize commands");
+            Assert.AreEqual(snapshot.Revision, state.Snapshot.Revision);
+        }
+
+        [Test]
+        public void Shared_hud_without_a_checkpoint_has_no_invented_identity_assets_or_navigation()
+        {
+            foreach (var state in new[] { null, new GameState() })
+            {
+                var hud = AuthoritativeIslandHudProjection.Build(state, 1800000000000, Lang.En, P1Rules.Default, HudRoutes);
+                Assert.IsTrue(hud.TutorialMode);
+                Assert.IsNull(hud.LeaderName);
+                Assert.IsNull(hud.LeaderTemplate);
+                Assert.IsNull(hud.LevelText);
+                Assert.IsFalse(hud.HasXp);
+                Assert.IsNull(hud.AvatarTarget);
+                Assert.IsNull(hud.ResourceTarget);
+                Assert.IsEmpty(hud.Resources);
+                Assert.IsEmpty(hud.Builders);
+                Assert.IsEmpty(hud.Side);
+                Assert.IsEmpty(hud.Main);
+            }
+        }
 
         [TestCase(0, "0%", "0%")]
         [TestCase(75750, "75,8%", "75.8%")]

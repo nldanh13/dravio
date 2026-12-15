@@ -18,10 +18,12 @@ Runner xác nhận phiên bản bằng `Unity.exe -version`, rồi chạy lần 
 |---|---|---|
 | `editmode` | Assembly `Dravio.Tests.EditMode` | Compile và logic trong Unity Editor |
 | `startup` | `AuthoritativeStartupSmokeTests` | PlayMode với checkpoint mock; không HTTP thật |
-| `gameplay` | PlayMode category `Gameplay`: `AuthoritativeCanvasTests`, `UiDisplayCameraTests` và các case được chọn của `UiShellTests` | Canvas với checkpoint mock; camera Display 0 qua boot/màn toàn màn hình; chạm chọn mẫu, nhập và xác nhận tên thủ lĩnh; hiệu ứng và input/raycast hộp thoại trên demo |
+| `gameplay` | PlayMode category `Gameplay`: `AuthoritativeCanvasTests`, `UiDisplayCameraTests` và các case được chọn của `UiShellTests` | HUD dùng chung ở Demo/local, chip số dư và điều hướng qua raycast; Canvas với checkpoint mock; camera Display 0 qua boot/màn toàn màn hình; chạm chọn mẫu, nhập và xác nhận tên thủ lĩnh; hiệu ứng và input/raycast hộp thoại trên demo |
 | `lqa` | PlayMode category `LQA` | Đo layout demo VI/EN 100–200%; không thay native/device LQA |
 
 `gameplay` chọn category riêng; không chạy toàn bộ `UiShellTests` rồi lặp lại ma trận LQA. Plan ghi danh sách `required_cases` với tên đầy đủ của từng case startup/gameplay/LQA. Mỗi case phải xuất hiện **đúng một lần**, trong đúng assembly và PASS; chỉ một vài case của category được phát hiện không đủ để nghiệm thu. Khi thêm/đổi tên test, cập nhật danh sách bắt buộc trong planner; kiểm thử Node đối chiếu tên và category từ source để phát hiện lệch danh sách trước khi chạy Editor.
+
+Planner hiện yêu cầu 21 case Gameplay, gồm `Canvas_shared_hud_routes_verified_panels_without_demo_state` và `Hud_uses_semantic_icons_and_preserves_navigation`. Ma trận Canvas đo caption thật của nút tròn, số dư trên chip và toàn cây HUD, đồng thời giữ kiểm pending, checkpoint cũ, hộp xác nhận và Back. Các ZIP 19 case Gameplay ở phần lịch sử chưa chứng minh hai case mới hoặc việc tách renderer này đã chạy trong Unity.
 
 Không dùng `-quit`, `-nographics` hay `-runSynchronously`. Mỗi lượt có một Editor process riêng. Chỉ môi trường của process con được bỏ `DRAVIO_EDITOR_CONNECTION`/`DRAVIO_EDITOR_MODE`; môi trường terminal của bạn giữ nguyên. Runner không đọc descriptor, vault hoặc credential, không đóng Editor đang mở và không xóa lock. Nếu quá 30 phút/lượt, runner ghi PID và dừng các lượt sau; process đang chạy được để nguyên để bạn kiểm tra.
 

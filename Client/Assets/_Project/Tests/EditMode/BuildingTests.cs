@@ -73,6 +73,7 @@ namespace Dravio.Tests
 
             var hq = BuildingPresenter.Panel(s, "B_HQ", Now, Lang.Vi, Cat);
             Assert.IsNotNull(hq.Job);
+            Assert.IsTrue(hq.Job.HasProgress, "The Demo job has both start and end times.");
             Assert.AreEqual("building?id=B_HQ&tab=up", hq.Primary.Target);
             Assert.AreEqual("Nhà chính · Cấp 4", hq.TitleText);
         }

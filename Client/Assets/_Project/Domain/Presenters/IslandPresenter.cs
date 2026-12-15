@@ -15,7 +15,11 @@ namespace Dravio.Domain.Presenters
             var vm = new IslandHudVM
             {
                 LeaderName = a.LeaderName,
+                LeaderTemplate = a.LeaderModel,
+                AvatarTarget = "leader_profile",
+                ResourceTarget = "resource_ledger",
                 LevelText = Loc.Format("ui.hud.level", lang, ("n", a.LeaderLevel.ToString())),
+                HasXp = true,
                 LevelMax = !a.LeaderNextXp.HasValue,
                 Online = s.Online,
             };
@@ -121,6 +125,7 @@ namespace Dravio.Domain.Presenters
                     slot.TitleText = j.BuildingName.Get(lang);
                     slot.RemainingSeconds = remaining;
                     slot.Progress01 = 1f - (float)remaining / total;
+                    slot.HasProgress = true;
                     if (remaining == 0)
                     {
                         slot.State = SlotState.Done;

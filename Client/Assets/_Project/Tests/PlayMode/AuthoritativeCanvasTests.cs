@@ -12,6 +12,7 @@ using Dravio.Domain.Fixtures;
 using Dravio.UI.Dev;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
+using Dravio.UI.Screens;
 using Dravio.UI.Theme;
 using NUnit.Framework;
 using UnityEngine;
@@ -203,7 +204,12 @@ namespace Dravio.Tests
             Assert.IsNotNull(_view.SystemCanvasRoot);
             Assert.IsNotNull(EventSystem.current);
             Assert.IsNull(_ctx.State, "The actual route must not create a demo IslandState");
-            Assert.IsNull(_ctx.Root, "The actual route must not mount the demo HUD");
+            Assert.IsNull(_ctx.Root, "The authoritative route must not create the demo navigation/state container");
+            var huds = _host.GetComponentsInChildren<SharedIslandHud>(false);
+            Assert.AreEqual(1, huds.Length,
+                "The actual local island must render the same shared HUD component used by Demo");
+            Assert.IsTrue(Under(huds[0].transform, _view.CanvasRoot),
+                "The measured authoritative Canvas must include the actual shared HUD hierarchy");
         }
 
         UxId Find(string id) => _host.GetComponentsInChildren<UxId>(false).SingleOrDefault(u => u.Value == id);
@@ -274,7 +280,9 @@ namespace Dravio.Tests
         static void DispatchClick(GameObject target, Vector2 point)
             => ExecuteEvents.ExecuteHierarchy(target, new PointerEventData(EventSystem.current)
                 { button = PointerEventData.InputButton.Left, position = point }, ExecuteEvents.pointerClickHandler);
-        IEnumerator Tap(string id, bool twice = false)
+        IEnumerator Tap(string id, bool twice = false) => TapControl(id, twice, true);
+        IEnumerator TapPlain(string id) => TapControl(id, false, false);
+        IEnumerator TapControl(string id, bool twice, bool requireUiButton)
         {
             Reveal((RectTransform)Node(id).transform);
             yield return null;
@@ -284,11 +292,29 @@ namespace Dravio.Tests
             // predecessor; keep layout, hit testing and dispatch in one frame.
             var rect = (RectTransform)node.transform;
             Reveal(rect);
-            var button = node.GetComponent<UiButton>();
-            Assert.IsNotNull(button, "The tagged node must be the real UiButton: " + id);
-            Assert.IsTrue(button.Interactable, "Disabled control: " + id + ": " + button.DisabledReason);
+            Graphic graphic;
+            if (requireUiButton)
+            {
+                var button = node.GetComponent<UiButton>();
+                Assert.IsNotNull(button, "The tagged node must be the real UiButton: " + id);
+                Assert.IsTrue(button.Interactable, "Disabled control: " + id + ": " + button.DisabledReason);
+                graphic = button.Background;
+            }
+            else
+            {
+                // Avatar identity belongs to its holder; the Portrait child is
+                // the actual Button. Resource chips keep their Button on the tag.
+                var buttons = node.GetComponentsInChildren<Button>(false);
+                Assert.AreEqual(1, buttons.Length, "The tagged shared HUD control must own one actual Button: " + id);
+                var button = buttons[0];
+                Assert.IsTrue(button.IsInteractable(), "Disabled shared HUD control: " + id);
+                rect = (RectTransform)button.transform;
+                Reveal(rect);
+                graphic = button.targetGraphic;
+            }
+            Assert.IsNotNull(graphic, "The control must have a rendered raycast surface: " + id);
             var point = Center(rect);
-            foreach (var scroll in node.GetComponentsInParent<ScrollRect>(false))
+            foreach (var scroll in rect.GetComponentsInParent<ScrollRect>(false))
             {
                 var viewport = scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform;
                 Assert.IsTrue(RectTransformUtility.RectangleContainsScreenPoint(viewport, point, null),
@@ -299,7 +325,7 @@ namespace Dravio.Tests
             Assert.IsNotEmpty(hits, "Control is not reachable through its viewport: " + id);
             Assert.IsTrue(Under(hits[0].gameObject.transform, node.transform), "Another graphic covers " + id + ": " +
                 hits[0].gameObject.name + "; control=" + ScreenBounds(rect) + "; point=" + point +
-                "; graphicDepth=" + button.Background.depth + "; culled=" + button.Background.canvasRenderer.cull);
+                "; graphicDepth=" + graphic.depth + "; culled=" + graphic.canvasRenderer.cull);
             DispatchClick(hits[0].gameObject, point);
             if (twice) DispatchClick(node.gameObject, point);
             yield return Settle();
@@ -330,14 +356,112 @@ namespace Dravio.Tests
             Assert.AreEqual(shown.Revision, command.Revision);
             Assert.AreEqual(shown.AsOfMilliseconds, command.AsOfMilliseconds);
         }
+        Text ResourceAmount(string resource)
+        {
+            var amount = Node("island.hud.res." + resource).transform.Find("Amount");
+            Assert.IsNotNull(amount, "The visible shared resource chip needs its amount label: " + resource);
+            var text = amount.GetComponent<Text>();
+            Assert.IsNotNull(text);
+            Assert.IsTrue(text.gameObject.activeInHierarchy);
+            return text;
+        }
         void AssertWalletDisplay(string resource, long amount)
-            => StringAssert.Contains(Loc.Get("res." + resource) + " " + Fmt.Number(amount, NumberStyle.Full, Loc.Current),
-                Node("auth.hud.wallet").GetComponent<Text>().text, "The actual HUD must render the current server balance");
+            => Assert.AreEqual(Fmt.Number(amount, NumberStyle.Hud, Loc.Current), ResourceAmount(resource).text,
+                "The shared HUD must display the accepted server total, without receipt arithmetic or subtracting reservations");
+
+        [UnityTest]
+        public IEnumerator Canvas_shared_hud_routes_verified_panels_without_demo_state()
+        {
+            _transport.Current.HqLevel = 4;
+            _transport.Current.Buildings.Single(b => b.Id == "server-hq").Level = 4;
+            yield return StartReady();
+            var shared = _host.GetComponentsInChildren<SharedIslandHud>(false).Single();
+            Assert.IsNull(Find("auth.panel"), "The ready island starts with the shared HUD, without an open overview panel");
+            Assert.AreEqual("10K", ResourceAmount("gold").text);
+            Assert.AreEqual("1,000", ResourceAmount("food").text,
+                "The verified total is 1000 even though 100 is reserved");
+            foreach (string resource in new[] { "gold", "food", "wood", "stone", "diamond" })
+                Assert.IsTrue(Under(Node("island.hud.res." + resource).transform, shared.transform));
+            Assert.IsNull(Find("island.hud.res.crystal"), "The shared resource policy hides crystal below HQ10");
+            foreach (string unsupported in new[] { "island.side.mail", "island.side.bag", "island.side.codex", "island.main.world" })
+                Assert.IsNull(Find(unsupported), "A local capability cannot fall through to a Demo route: " + unsupported);
+
+            var retainedBuild = Node("island.main.build");
+            var read = NewRead();
+            read.HqLevel = 10;
+            read.Buildings.Single(b => b.Id == "server-hq").Level = 10;
+            _transport.Current = read;
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(read)));
+            DispatchClick(retainedBuild.gameObject, Center((RectTransform)retainedBuild.transform));
+            yield return Settle();
+            Assert.IsNull(Find("auth.panel"), "A shared HUD callback from a retired checkpoint must not open a fresh panel");
+            Assert.IsNotNull(Find("island.hud.res.crystal"));
+            AssertWalletDisplay("crystal", 25000);
+
+            foreach (var route in new[] {
+                (Control: "island.main.build", Destination: "auth.build.definition:BLD_005"),
+                (Control: "island.main.todo", Destination: "auth.select.job:server-hatch"),
+                (Control: "island.side.quest", Destination: "auth.quest.claim:" + Quest + ":" + QuestPeriod),
+                (Control: "island.main.dragons", Destination: "auth.select.dragon:" + Dragon)
+            })
+            {
+                yield return Tap(route.Control);
+                Assert.IsNotNull(Find("auth.panel"));
+                Assert.IsNotNull(Find(route.Destination), route.Control + " must open its actual local content");
+                Assert.IsNull(Find("island.main.build"), "A detail panel owns the lower action area");
+                Assert.IsNotNull(Find("island.hud.avatar"));
+                AssertWalletDisplay("food", 1000);
+                Assert.IsEmpty(_transport.Commands, "Opening a shared HUD destination cannot send a gameplay mutation");
+                yield return Tap("auth.panel.close");
+                Assert.IsNull(Find("auth.panel"));
+                Assert.IsNotNull(Find("island.main.build"));
+                Assert.IsTrue(_view.SceneInputEnabled);
+            }
+
+            yield return TapPlain("island.hud.avatar");
+            Assert.IsNotNull(Find("auth.select.building:" + Farm));
+            _view.HandleBack();
+            yield return Settle();
+            Assert.IsNull(Find("auth.panel"), "Back must close the local panel before offering to exit");
+            Assert.AreEqual(AuthoritativeSurface.Island, _view.VisibleSurface);
+            yield return TapPlain("island.hud.res.gold");
+            Assert.IsNotNull(Find("auth.panel"));
+            Assert.IsTrue(Node("auth.panel").GetComponentsInChildren<Text>(false)
+                .Any(text => text.text.Contains("Reserved: 125")), "The wallet panel must disclose the server reservation");
+            yield return Tap("auth.panel.close");
+
+            yield return Tap("island.main.todo");
+            yield return Tap("auth.select.job:server-hatch");
+            Assert.IsNotNull(Find("auth.job.refresh"), "The actual job selection must be open before it disappears");
+            var withoutJob = NewRead();
+            withoutJob.Jobs = withoutJob.Jobs.Where(job => job.Id != "server-hatch").ToArray();
+            _transport.Current = withoutJob;
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(withoutJob)));
+            yield return Settle();
+            Assert.IsNotNull(Find("auth.panel"));
+            Assert.IsTrue(Node("auth.panel").GetComponentsInChildren<Text>(false)
+                .Any(text => text.text == Loc.Get("ui.auth_island.job_changed")),
+                "An accepted read that removes the selection must show the automatic job-change notice");
+            _view.HandleBack();
+            yield return Settle();
+            Assert.IsNull(Find("auth.panel"), "Back must dismiss an automatic selection notice before offering to exit");
+            Assert.AreEqual(AuthoritativeSurface.Island, _view.VisibleSurface);
+            Assert.IsNotNull(Find("island.main.build"));
+            Assert.IsTrue(_view.SceneInputEnabled);
+            Assert.IsEmpty(_transport.Commands);
+            CollectionAssert.AreEqual(new[] { LocalOperation.Connect }, _transport.Operations,
+                "HUD navigation must not reconnect or dispatch diagnostic operations");
+            Assert.IsNull(_ctx.State);
+            Assert.IsNull(_ctx.Root);
+            Assert.AreSame(shared, _host.GetComponentsInChildren<SharedIslandHud>(false).Single(),
+                "Opening local panels must keep the shared HUD renderer alive");
+        }
 
         [UnityTest]
         public IEnumerator Canvas_collect_waits_for_authoritative_read_and_blocks_duplicate_taps()
         {
             yield return StartReady();
+            yield return TapPlain("island.hud.avatar");
             yield return Tap("auth.select.building:" + Farm);
             var before = _ctx.GameState.Snapshot;
             yield return Tap("auth.building.collect", twice: true);
@@ -347,6 +471,7 @@ namespace Dravio.Tests
             Assert.AreEqual(Farm, _transport.Commands[0].TargetId);
             Assert.IsTrue(_ctx.Bus.LocalBusy);
             Assert.AreEqual(1000, Amount(_ctx.GameState.Snapshot, "food"));
+            AssertWalletDisplay("food", 1000);
             Assert.AreEqual(200, _ctx.GameState.Snapshot.Buildings.Single(b => b.Id == Farm).BufferAmount);
             Assert.IsNull(_ctx.GameState.LastAction);
 
@@ -371,7 +496,7 @@ namespace Dravio.Tests
         public IEnumerator Canvas_build_requires_review_and_sends_exact_signed_placement()
         {
             yield return StartReady();
-            yield return Tap("auth.nav.build");
+            yield return Tap("island.main.build");
             yield return Tap("auth.build.definition:BLD_005");
             yield return Type("auth.build.x", "-7");
             yield return Type("auth.build.y", "9");
@@ -408,6 +533,7 @@ namespace Dravio.Tests
         public IEnumerator Canvas_upgrade_cancel_and_stale_confirmation_send_nothing()
         {
             yield return StartReady();
+            yield return TapPlain("island.hud.avatar");
             yield return Tap("auth.select.building:" + Farm);
             yield return Tap("auth.building.upgrade.review");
             yield return Tap("auth.cancel");
@@ -453,7 +579,7 @@ namespace Dravio.Tests
         public IEnumerator Canvas_quest_claim_preserves_period_and_deduplicates_reward()
         {
             yield return StartReady();
-            yield return Tap("auth.nav.quests");
+            yield return Tap("island.side.quest");
             var before = _ctx.GameState.Snapshot;
             yield return Tap("auth.quest.claim:" + Quest + ":" + QuestPeriod, twice: true);
             Assert.AreEqual(1, _transport.Commands.Count);
@@ -484,6 +610,7 @@ namespace Dravio.Tests
         public IEnumerator Canvas_feed_pending_retry_keeps_original_command_and_server_stats()
         {
             yield return StartReady();
+            yield return Tap("island.main.dragons");
             yield return Tap("auth.select.dragon:" + Dragon);
             yield return Type("auth.care.quantity", "17");
             var shown = _ctx.GameState.Snapshot;
@@ -533,6 +660,17 @@ namespace Dravio.Tests
         public IEnumerator Canvas_modal_and_takeover_raycasts_fence_the_island()
         {
             yield return StartReady();
+            var retainedHudBuild = Node("island.main.build");
+            _view.HandleBack(); // Queue the exit modal while the shared button is still rendered.
+            Assert.AreEqual(AuthoritativeSurface.Modal, _view.VisibleSurface);
+            DispatchClick(retainedHudBuild.gameObject, Center((RectTransform)retainedHudBuild.transform));
+            Assert.IsEmpty(_transport.Commands);
+            _view.HandleBack();
+            yield return Settle();
+            Assert.AreEqual(AuthoritativeSurface.Island, _view.VisibleSurface);
+            Assert.IsNull(Find("auth.panel"), "A retained shared HUD callback cannot navigate behind a system modal");
+            Assert.IsTrue(_view.SceneInputEnabled);
+            yield return TapPlain("island.hud.avatar");
             yield return Tap("auth.select.building:" + Farm);
             var retiredCollect = Node("auth.building.collect");
             _view.HandleBack(); // Clear selection, without a view rebuild yet.
@@ -544,8 +682,15 @@ namespace Dravio.Tests
             _view.HandleBack(); // Dismiss exit without choosing to quit.
             yield return Settle();
             Assert.AreEqual(AuthoritativeSurface.Island, _view.VisibleSurface);
+            yield return Tap("island.main.dragons");
             yield return Tap("auth.select.dragon:" + Dragon);
+            var retainedHudQuest = Node("island.side.quest");
             yield return Tap("auth.care.review");
+            DispatchClick(retainedHudQuest.gameObject, Center((RectTransform)retainedHudQuest.transform));
+            yield return Settle();
+            Assert.IsNotNull(Find("auth.confirmation"));
+            Assert.IsNotNull(Find("auth.care.review"), "A retained shared shortcut cannot replace the panel under its food confirmation");
+            Assert.IsEmpty(_transport.Commands);
             var retiredCancel = Node("auth.cancel");
             var retainedReview = Node("auth.care.review");
             _view.HandleBack();
@@ -677,32 +822,40 @@ namespace Dravio.Tests
         {
             yield return StartReady();
             var failures = new List<string>();
-            int baseButtonFont = Node("auth.nav.build").GetComponent<UiButton>().Label.fontSize;
+            var initialCaption = Node("island.main.build").GetComponent<UiButton>().Caption;
+            Assert.IsNotNull(initialCaption, "The shared Round button must display its accessible caption");
+            int baseButtonFont = initialCaption.fontSize;
             Assert.Greater(baseButtonFont, 0);
             foreach (var language in new[] { Lang.Vi, Lang.En })
             foreach (float scale in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f })
             {
+                if (Find("auth.panel.close") != null) yield return Tap("auth.panel.close");
                 Loc.SetLang(language); DisplaySettings.TextScale = scale;
                 yield return Settle();
                 Assert.AreEqual(Mathf.RoundToInt(baseButtonFont * scale),
-                    Node("auth.nav.build").GetComponent<UiButton>().Label.fontSize,
+                    Node("island.main.build").GetComponent<UiButton>().Caption.fontSize,
                     "The actual Canvas must apply the requested text scale, without shrinking to pass geometry checks");
                 TestContext.WriteLine("Authoritative Canvas geometry: language=" + language + "; textScale=" + scale +
                     "; screenPx=" + Screen.width + "x" + Screen.height + "; safeAreaPx=" + Screen.safeArea +
                     "; uiScale=" + DisplaySettings.UiScale);
-                yield return Tap("auth.nav.overview"); Measure("overview", failures);
+                Measure("shared island HUD", failures);
+                yield return TapPlain("island.hud.avatar"); Measure("overview", failures);
                 yield return Tap("auth.select.building:" + Farm); Measure("building", failures);
                 yield return Tap("auth.building.upgrade.review"); Measure("upgrade confirmation", failures);
                 yield return Tap("auth.cancel");
-                yield return Tap("auth.nav.build");
+                yield return Tap("auth.panel.close");
+                yield return Tap("island.main.build");
                 yield return Tap("auth.build.definition:BLD_005");
                 yield return Type("auth.build.x", "-7"); yield return Type("auth.build.y", "9");
                 Measure("build", failures);
                 yield return Tap("auth.build.review"); Measure("build confirmation", failures);
                 yield return Tap("auth.cancel");
-                yield return Tap("auth.nav.jobs"); Measure("jobs", failures);
-                yield return Tap("auth.nav.quests"); Measure("quests", failures);
-                yield return Tap("auth.nav.dragons"); Measure("dragons", failures);
+                yield return Tap("auth.panel.close");
+                yield return Tap("island.main.todo"); Measure("jobs", failures);
+                yield return Tap("auth.panel.close");
+                yield return Tap("island.side.quest"); Measure("quests", failures);
+                yield return Tap("auth.panel.close");
+                yield return Tap("island.main.dragons"); Measure("dragons", failures);
                 yield return Tap("auth.select.dragon:" + Dragon);
                 yield return Type("auth.care.quantity", "17"); Measure("dragon care", failures);
                 yield return Tap("auth.care.review"); Measure("feed confirmation", failures);

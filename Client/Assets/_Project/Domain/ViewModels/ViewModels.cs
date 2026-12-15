@@ -31,6 +31,8 @@ namespace Dravio.Domain.ViewModels
         public string ResourceId;
         public string AmountText;
         public long AmountExact;
+        public long ReservedExact;
+        public string ReservedText;
         public string NameText;
     }
 
@@ -45,6 +47,8 @@ namespace Dravio.Domain.ViewModels
         public string DetailText;
         public long RemainingSeconds;
         public float Progress01;
+        /// <summary>Chỉ hiện tiến độ khi nguồn cung cấp đủ thời điểm bắt đầu và kết thúc.</summary>
+        public bool HasProgress;
         /// <summary>Chạm ô: mở công trình của việc (deeplink), null nếu việc không gắn công trình.</summary>
         public string Target;
     }
@@ -55,6 +59,8 @@ namespace Dravio.Domain.ViewModels
         public string LabelText;
         public string Icon;
         public bool Visible = true;
+        public bool Enabled = true;
+        public string DisabledReasonText;
         public int BadgeCount;
         public bool Dot;
         public string Target;
@@ -64,7 +70,12 @@ namespace Dravio.Domain.ViewModels
     {
         public string AvatarUxId = "island.hud.avatar";
         public string LeaderName;
+        public string LeaderTemplate;
+        public string AvatarTarget;
+        public string ResourceTarget;
+        /// <summary>Null khi nguồn chưa cung cấp cấp thủ lĩnh; không thay bằng cấp Nhà chính.</summary>
         public string LevelText;
+        public bool HasXp;
         public float Xp01;
         public bool LevelMax;
         public readonly List<ResourceChipVM> Resources = new List<ResourceChipVM>();
