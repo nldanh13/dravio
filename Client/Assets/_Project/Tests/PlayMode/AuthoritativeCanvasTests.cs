@@ -625,10 +625,17 @@ namespace Dravio.Tests
             yield return Settle();
             Assert.AreEqual(AuthoritativeSurface.Boot, _view.VisibleSurface);
             Assert.IsFalse(_view.SceneInputEnabled);
+            var display = _host.GetComponentInChildren<UiDisplayCamera>(true);
+            Assert.IsNotNull(display, "Local boot needs display output before an island camera exists");
+            Assert.IsNull(_host.GetComponentInChildren<Dravio.UI.World.IslandWorld>(true));
+            Assert.IsTrue(Camera.allCameras.Any(c => c.isActiveAndEnabled && c.cameraType == CameraType.Game &&
+                c.targetDisplay == 0 && c.targetTexture == null), "Boot Canvas must have an active Game display camera");
             _transport.Bootstrap.SetException(new InvalidOperationException("Scripted unavailable bootstrap"));
             yield return Idle();
             Assert.AreEqual(AuthoritativeSurface.Boot, _view.VisibleSurface);
             Assert.IsFalse(_ctx.GameState.CanWrite);
+            Assert.IsTrue(Camera.allCameras.Any(c => c.isActiveAndEnabled && c.cameraType == CameraType.Game &&
+                c.targetDisplay == 0 && c.targetTexture == null), "Failed boot must retain display output for Retry");
             CollectionAssert.AreEqual(new[] { LocalOperation.Connect }, _transport.Operations);
             yield return Tap("local.system.boot.retry", twice: true);
             CollectionAssert.AreEqual(new[] { LocalOperation.Connect, LocalOperation.NewSession }, _transport.Operations);
@@ -639,6 +646,12 @@ namespace Dravio.Tests
             Assert.AreEqual(AuthoritativeSurface.Island, _view.VisibleSurface);
             Assert.IsTrue(_ctx.GameState.CanWrite);
             Assert.IsEmpty(_transport.Commands);
+            yield return Settle();
+            var world = _host.GetComponentInChildren<Dravio.UI.World.IslandWorld>(true);
+            Assert.IsNotNull(world);
+            Assert.IsTrue(world.SceneVisible && world.Camera.Cam.isActiveAndEnabled);
+            Assert.IsFalse(display.GetComponent<Camera>().enabled,
+                "The clear-only camera must yield after the actual island starts rendering");
         }
 
         void Measure(string scenario, List<string> failures)

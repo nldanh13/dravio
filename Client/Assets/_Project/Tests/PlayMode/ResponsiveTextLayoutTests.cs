@@ -42,6 +42,177 @@ namespace Dravio.Tests
             return corners[0].y;
         }
 
+        static Rect BoundsIn(RectTransform parent, RectTransform target)
+        {
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            var minimum = (Vector2)parent.InverseTransformPoint(corners[0]);
+            var maximum = minimum;
+            foreach (var corner in corners)
+            {
+                var point = (Vector2)parent.InverseTransformPoint(corner);
+                minimum = Vector2.Min(minimum, point);
+                maximum = Vector2.Max(maximum, point);
+            }
+            return Rect.MinMaxRect(minimum.x, minimum.y, maximum.x, maximum.y);
+        }
+
+        [UnityTest, Category("LQA")]
+        public IEnumerator Leader_create_keeps_name_reachable_across_wide_and_narrow_layouts()
+        {
+            var previousLanguage = Loc.Current;
+            float previousTextScale = DisplaySettings.TextScale;
+            float previousUiScale = DisplaySettings.UiScale;
+            var canvas = CanvasRoot();
+            var routerObject = new GameObject("InactiveLeaderLayoutRouter", typeof(RectTransform));
+            var router = routerObject.AddComponent<UiRoot>();
+            router.enabled = false;
+            GameObject eventObject = null;
+            var events = EventSystem.current;
+            if (events == null)
+            {
+                eventObject = new GameObject("LeaderLayoutEvents", typeof(EventSystem));
+                events = eventObject.GetComponent<EventSystem>();
+            }
+            try
+            {
+                // Logical bounds from the wide screenshot and the earlier
+                // 640x480/UI85% run, without changing the Editor's Game view.
+                const float wideWidth = 900, wideHeight = 510, narrowWidth = 678, narrowHeight = 508;
+                canvas.GetComponent<Canvas>().scaleFactor = Mathf.Min(
+                    Screen.width / (wideWidth + 32), Screen.height / (wideHeight + 32));
+                DisplaySettings.UiScale = .85f;
+                foreach (var language in new[] { Lang.Vi, Lang.En })
+                foreach (float scale in new[] { 1f, 2f })
+                {
+                    Loc.SetLang(language);
+                    DisplaySettings.TextScale = scale;
+                    var host = Ui.Node("LeaderCreate", canvas.transform);
+                    Ui.Place(host, Ui.TopLeft, new Vector2(16, -16), new Vector2(wideWidth, wideHeight));
+                    const long now = 1_800_000_000;
+                    var state = FakeIsland.Create(now);
+                    state.Account.LeaderName = null;
+                    var context = new GameContext
+                    {
+                        State = state, Clock = new FixedClock(now), Rules = P1Rules.Default,
+                        Root = router, Uid = "leader-layout"
+                    };
+                    var view = host.gameObject.AddComponent<LeaderCreateScreen>();
+                    view.Init(context, DeepLink.Parse("leader_create"));
+                    yield return null; yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    var scroll = host.GetComponentInChildren<ScrollRect>();
+                    var models = (RectTransform)UxId.Find(host, "leader.models").transform;
+                    var form = (RectTransform)UxId.Find(host, "leader.name.form").transform;
+                    var male = UxId.Find(host, "leader.model_a").GetComponent<UiButton>();
+                    var female = UxId.Find(host, "leader.model_b").GetComponent<UiButton>();
+                    var input = UxId.Find(host, "leader.name").GetComponent<InputField>();
+                    var inputRect = (RectTransform)input.transform;
+                    var confirm = UxId.Find(host, "leader.confirm").GetComponent<UiButton>();
+
+                    void Visible(RectTransform target)
+                    {
+                        var rect = BoundsIn(scroll.viewport, target);
+                        var viewport = scroll.viewport.rect;
+                        Assert.GreaterOrEqual(rect.xMin, viewport.xMin - .5f, target.name + " left edge");
+                        Assert.LessOrEqual(rect.xMax, viewport.xMax + .5f, target.name + " right edge");
+                        Assert.GreaterOrEqual(rect.yMin, viewport.yMin - .5f, target.name + " bottom edge");
+                        Assert.LessOrEqual(rect.yMax, viewport.yMax + .5f, target.name + " top edge");
+                    }
+
+                    PointerEventData Reach(RectTransform target, GameObject expectedHit)
+                    {
+                        Visible(target);
+                        var pointer = new PointerEventData(events)
+                        {
+                            position = RectTransformUtility.WorldToScreenPoint(null, target.TransformPoint(target.rect.center))
+                        };
+                        var hits = new List<RaycastResult>();
+                        events.RaycastAll(pointer, hits);
+                        Assert.IsNotEmpty(hits);
+                        Assert.AreSame(expectedHit, hits[0].gameObject, target.name + " must be the topmost real hit");
+                        return pointer;
+                    }
+
+                    void ChooseFemale()
+                    {
+                        var pointer = Reach((RectTransform)female.transform, female.Background.gameObject);
+                        ExecuteEvents.ExecuteHierarchy(female.Background.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+                    }
+
+                    var modelsBounds = BoundsIn(scroll.content, models);
+                    var formBounds = BoundsIn(scroll.content, form);
+                    Assert.GreaterOrEqual(formBounds.xMin, modelsBounds.xMax + Tokens.Space4 - .5f,
+                        "A wide view must expose the name beside the two cards");
+                    Visible((RectTransform)male.transform);
+                    Visible((RectTransform)female.transform);
+                    Visible(form);
+                    Reach(inputRect, input.gameObject);
+                    Assert.IsEmpty(TextOverflowProbe.Run(host));
+                    Assert.IsFalse(confirm.Interactable, "The required template/name validation remains active");
+                    events.SetSelectedGameObject(null);
+                    ChooseFemale();
+                    yield return null;
+                    Assert.IsFalse(input.isFocused, "Choosing a model must not open the keyboard or steal focus");
+                    input.text = "Bảo Ngọc";
+                    yield return null; yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    Assert.IsTrue(confirm.Interactable);
+
+                    Ui.Place(host, Ui.TopLeft, new Vector2(16, -16), new Vector2(narrowWidth, narrowHeight));
+                    yield return null; yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    view.Refresh();
+                    Assert.AreSame(input, UxId.Find(host, "leader.name").GetComponent<InputField>());
+                    Assert.AreEqual("Bảo Ngọc", input.text);
+                    Assert.IsTrue(confirm.Interactable, "A resize must preserve the chosen template as well as the name");
+                    modelsBounds = BoundsIn(scroll.content, models);
+                    formBounds = BoundsIn(scroll.content, form);
+                    Assert.LessOrEqual(formBounds.yMax, modelsBounds.yMin - Tokens.Space4 + .5f);
+                    Reach(inputRect, input.gameObject);
+                    Assert.IsEmpty(TextOverflowProbe.Run(host));
+
+                    // The user can still revisit both choices through the real
+                    // scroll viewport. Choosing one reveals the field again.
+                    scroll.StopMovement();
+                    scroll.verticalNormalizedPosition = 1;
+                    yield return null; yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    Visible((RectTransform)male.transform);
+                    ChooseFemale();
+                    yield return null; yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    Reach(inputRect, input.gameObject);
+                    Assert.IsFalse(input.isFocused);
+                    Assert.AreEqual("Bảo Ngọc", input.text);
+                    Assert.IsTrue(view.OnBack(), "Leader creation remains a mandatory step");
+
+                    Ui.Place(host, Ui.TopLeft, new Vector2(16, -16), new Vector2(wideWidth, wideHeight));
+                    yield return null; yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    view.Refresh();
+                    Visible(form);
+                    Visible((RectTransform)female.transform);
+                    Assert.AreEqual("Bảo Ngọc", input.text);
+                    Assert.IsTrue(confirm.Interactable);
+                    Assert.IsEmpty(TextOverflowProbe.Run(host));
+                    host.gameObject.SetActive(false);
+                    Object.Destroy(host.gameObject);
+                    yield return null;
+                }
+            }
+            finally
+            {
+                DisplaySettings.TextScale = previousTextScale;
+                DisplaySettings.UiScale = previousUiScale;
+                Loc.SetLang(previousLanguage);
+                Object.Destroy(canvas);
+                Object.Destroy(routerObject);
+                if (eventObject != null) Object.Destroy(eventObject);
+            }
+            yield return null;
+        }
+
         [UnityTest, Category("LQA")]
         public IEnumerator Dragon_list_tabs_reflow_above_search_and_cards_at_large_text()
         {
