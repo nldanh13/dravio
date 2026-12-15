@@ -41,6 +41,8 @@ The executed HTTP lifecycle is abort-only: pending/retry, BUSY, lease/fence reco
 
 ### Reviewable engine contract checklist
 
+**Resolved 2026-12-15:** the owner approved concrete values for every field below as ENGINE_V1; see [ENGINE_CONTRACT_PROPOSAL.md](ENGINE_CONTRACT_PROPOSAL.md) and D13 Detail §§2–11. The golden traces remain required in the engine PR.
+
 One next contract PR should specify explicit values for these fields, with golden traces for each choice:
 
 | Field | Required decision / source | Required trace |
