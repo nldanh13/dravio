@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { disposableDatabase, localCommandSql, literal } from '../../vs1/tests/local-http-fixture.mjs';
 import { provisionLocalTutorial } from '../../vs1/tests/local-tutorial-account.mjs';
-import { readStage, prepareBattle, claimBattle, finalizeBattle } from '../lib/stage2-db.mjs';
+import { readStage, prepareBattle, claimBattle, finalizeBattle, runEngine } from '../lib/stage2-db.mjs';
 import { localFounderGrowth } from '../lib/local-founder-growth.mjs';
 
 const bytes=v=>Buffer.from(JSON.stringify(v));
@@ -156,6 +156,33 @@ try {
   await run(readStage(identity,1,1));
   assert.equal(await scalar(`select count(*) from game.local_battle_results where uid=${uid} and reward_kind='repeat_win'
     and (finalized_at at time zone 'UTC')::date=((receipt->>'server_time')::timestamptz at time zone 'UTC')::date`),'3');
+  // ENGINE_V1: the worker computes the outcome from the frozen snapshot and
+  // private seed; finalize recomputes it and stores replay_v1 once.
+  async function engineBattle(stage){
+    phase=stage+' ENGINE_V1';
+    const e=request(stage);
+    const pending=await run(prepareBattle(identity,bytes(e),{engineVersion:'ENGINE_V1'}));
+    assert.equal(pending.status,'pending');
+    const worker=await run(claimBattle(identity.uid,pending.battle_id));
+    assert.equal(worker.ticket.engine_version,'ENGINE_V1');
+    assert.equal(worker.snapshot.battle_input.team[0].dragon_id,dragon_id);
+    const result=runEngine(worker);
+    assert.deepEqual(runEngine(worker),result);
+    const flipped={...result,outcome:result.outcome==='win'?'loss':'win',reason:result.outcome==='win'?'team_defeated':'objective_complete'};
+    await assert.rejects(run(finalizeBattle(worker.ticket,flipped)),/Engine result mismatch/);
+    const [receipt,retry]=await Promise.all([run(finalizeBattle(worker.ticket,result)),run(finalizeBattle(worker.ticket,result))]);
+    assert.equal(receipt.status,'committed');
+    assert.deepEqual(receipt,retry);
+    assert.equal(receipt.result.outcome,result.outcome);
+    assert.deepEqual(receipt.result.summary,{ticks:result.ticks,reason:result.reason});
+    assert.deepEqual(receipt.result.replay,{codec_version:'replay_v1',bytes:result.replay_bytes,ref:pending.battle_id});
+    assert.equal(await scalar(`select encode(bytes,'base64') from game.local_battle_replays where uid=${uid} and battle_id=${literal(pending.battle_id)}`).then(x=>x.replaceAll('\n','').replaceAll('\n','')),result.replay_base64);
+    await assert.rejects(scalar(`update game.local_battle_replays set codec_version='replay_v1' where uid=${uid}`));
+    return {stage,outcome:result.outcome,ticks:result.ticks,replay_bytes:result.replay_bytes};
+  }
+  const engineRuns=[await engineBattle('PVE_001'),await engineBattle('PVE_002')];
+  assert.equal(await count('local_battle_replays'),2);
+  console.log(JSON.stringify({engine:'ENGINE_V1',runs:engineRuns}));
   console.log(JSON.stringify({status:'PASS',stages:4,first:4,repeat:3,loss:1,capped:1,ledger:14,
     eggs:4,xp:703,manual_feeds:2,busy_denied:true,rollback:true,stale_fenced:true,concurrent_finalize:true,worker_results:'synthetic',hq2:'fixture'}));
 }catch(error){
