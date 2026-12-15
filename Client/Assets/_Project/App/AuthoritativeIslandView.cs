@@ -22,6 +22,7 @@ namespace Dravio.App
     {
         readonly GameContext _ctx;
         readonly Transform _host;
+        readonly Func<bool> _isIslandSurface;
         readonly AuthoritativeIslandCanvas _canvas;
         readonly ReadPresentationClock _clock = new ReadPresentationClock(() => Time.realtimeSinceStartupAsDouble);
         readonly List<Action> _bindings = new List<Action>();
@@ -49,16 +50,18 @@ namespace Dravio.App
         public bool Prepared => !_disposed && _world != null && _shown != null && CanShow(_ctx.GameState.Snapshot);
         public bool HasSelection => _id != null || _confirmAction != null || _panelView != PanelView.Overview;
         public bool HasConfirmation => _confirmAction != null;
-        public bool InputEnabled => !_disposed && _visible && _world?.Camera.InputEnabled == true;
+        bool OwnsSurface => !_disposed && _visible && _isIslandSurface();
+        public bool InputEnabled => OwnsSurface && _world?.Camera.InputEnabled == true;
         public RectTransform CanvasRoot => _canvas.Root;
         public Action OpenDiagnostics { get; set; }
 
-        public AuthoritativeIslandView(GameContext ctx, Transform host)
+        public AuthoritativeIslandView(GameContext ctx, Transform host, Func<bool> isIslandSurface)
         {
-            if (ctx == null || ctx.GameState == null || ctx.State != null || ctx.Bus == null || host == null)
+            if (ctx == null || ctx.GameState == null || ctx.State != null || ctx.Bus == null || host == null || isIslandSurface == null)
                 throw new ArgumentException("Authoritative context required");
             _ctx = ctx;
             _host = host;
+            _isIslandSurface = isIslandSurface;
             _canvas = new AuthoritativeIslandCanvas(host);
         }
 
@@ -110,7 +113,7 @@ namespace Dravio.App
         void FenceInput()
         {
             if (_world != null)
-                _world.Camera.InputEnabled = _visible && _confirmAction == null && _panelView != PanelView.Build;
+                _world.Camera.InputEnabled = OwnsSurface && _confirmAction == null && _panelView != PanelView.Build;
         }
 
         bool CanShow(SliceSnapshot snapshot) => snapshot != null && !_ctx.GameState.TakeoverRequired &&
@@ -205,7 +208,7 @@ namespace Dravio.App
 
         void OnTap(Vector2 screen)
         {
-            if (!_visible || _confirmAction != null || _panelView == PanelView.Build || _canvas.ContainsPointer(screen)) return;
+            if (!OwnsSurface || _confirmAction != null || _panelView == PanelView.Build || _canvas.ContainsPointer(screen)) return;
             var id = _world.Pick(screen);
             if (id != null) Select("building", id); else ClearSelection();
         }
@@ -229,11 +232,23 @@ namespace Dravio.App
             var button = AuthoritativeIslandCanvas.Button(parent, text, id, primary);
             button.Clicked += () =>
             {
-                if (_disposed || !_visible || button == null || !button.gameObject.activeInHierarchy || generation != _generation ||
+                // A modal can take ownership before the next rendering Update
+                // retires this node. Check the live surface at dispatch time.
+                if (!OwnsSurface || button == null || !button.gameObject.activeInHierarchy || generation != _generation ||
                     (modal ? _confirmAction == null : _confirmAction != null)) return;
                 action();
             };
             return button;
+        }
+
+        void Input(Transform parent, string value, string id, int limit, Action<string> changed)
+        {
+            int generation = _generation;
+            AuthoritativeIslandCanvas.Input(parent, value, id, limit, next =>
+            {
+                if (!OwnsSurface || _confirmAction != null || generation != _generation) return;
+                changed(next);
+            });
         }
 
         void BindEnabled(UiButton button, Transform parent, Func<string> reason)
@@ -595,7 +610,10 @@ namespace Dravio.App
                 if (_ctx.Bus.SendLocalP1(command)) { CancelConfirmation(); OpenPanel(PanelView.Overview); }
             }, true, true);
             BindEnabled(confirm, body, () => CommandReason(snapshot, command, !care));
-            Button(body, Loc.Get("ui.btn.cancel"), "auth.cancel", CancelConfirmation, modal: true);
+            Button(body, Loc.Get("ui.btn.cancel"), "auth.cancel", () =>
+            {
+                if (ReferenceEquals(_confirmAction, command)) CancelConfirmation();
+            }, modal: true);
         }
 
         string CostsText(SliceSnapshot snapshot, LocalBuildingQuote quote)
@@ -626,9 +644,9 @@ namespace Dravio.App
             Label(body, Loc.Get("ui.local_p1.choose_position"));
             Label(body, Loc.Get("ui.local_p1.coordinates"));
             Label(body, Loc.Get("ui.local_p1.x"));
-            AuthoritativeIslandCanvas.Input(body, _buildX, "auth.build.x", 12, value => { _buildX = value; update?.Invoke(); });
+            Input(body, _buildX, "auth.build.x", 12, value => { _buildX = value; update?.Invoke(); });
             Label(body, Loc.Get("ui.local_p1.y"));
-            AuthoritativeIslandCanvas.Input(body, _buildY, "auth.build.y", 12, value => { _buildY = value; update?.Invoke(); });
+            Input(body, _buildY, "auth.build.y", 12, value => { _buildY = value; update?.Invoke(); });
             Label(body, Loc.Get("ui.local_p1.choose_rotation"));
             var row = Ui.Node("Rotation", body);
             Ui.WrapRow(row, Tokens.TouchGap);
@@ -679,7 +697,7 @@ namespace Dravio.App
             Label(body, Loc.Get("ui.local_care.title"), true);
             Label(body, Loc.Get("ui.local_care.quantity"));
             Action update = null;
-            AuthoritativeIslandCanvas.Input(body, _feedQuantity, "auth.care.quantity", 24, value => { _feedQuantity = value; update?.Invoke(); });
+            Input(body, _feedQuantity, "auth.care.quantity", 24, value => { _feedQuantity = value; update?.Invoke(); });
             var cost = LocalDragonCarePresentation.Cost(snapshot, 0);
             Label(body, Loc.Format("ui.local_care.available", ("n", cost.Known ? N(cost.Available) : T("value_unavailable"))));
             var quantity = Label(body, "", id: "auth.care.cost");

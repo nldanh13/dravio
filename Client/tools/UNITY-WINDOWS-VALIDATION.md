@@ -116,6 +116,29 @@ Bản sửa bổ sung hai getter bằng `LayoutUtility.DefaultMaxSize` để kh�
 
 CI bổ sung guard source cho đúng các API này và kiểm thử bằng cách bỏ getter hoặc đưa lời gọi về dạng bốn tham số trên nguồn thật. Các guard này không biên dịch toàn bộ Unity UI. **Cần chạy lại runner trên Windows sau sửa; chưa xác nhận Unity compilation, startup hoặc LQA sau bản sửa tương thích.** Giữ các thiết lập local hiện có; không cần đổi Unity/package hoặc xóa khóa để xử lý hai lỗi CS0535 này.
 
+## Lượt chạy đủ bốn suite trên `6d35f8b`, ngày 15/12/2026
+
+ZIP `unity-2026-12-15T14-40-05-349Z-6d35f8b1-8c7fc834-b856-4a4b-9ae1-88169bc50fb4.zip` đã kiểm CRC; SHA-256: `874ad85a93bc6bd18cee11559a7eb610fdf0571ab127b30621f7380efa4f95af`. Manifest ghi commit `6d35f8b1f57d43967ef0ee4cbbbd2cee06f20fdc`, `dirty_at_start: true`, từ `2026-12-15T14:40:05.8419842Z` đến `2026-12-15T14:41:39.4990803Z` (21:40–21:41 giờ Việt Nam). ZIP không có danh sách/diff thay đổi local; các kết quả dưới đây thuộc checkout đã chạy, chưa xác nhận tree sạch của commit.
+
+Unity **6000.6.10f1** đã qua bước giấy phép và tạo NUnit XML cho cả bốn suite. Log đăng ký uGUI **2.6.0**, Test Framework **1.8.0**; Windows PowerShell **5.1.26100.9818**. Không đổi các package theo phiên bản khai báo cũ trong manifest.
+
+| Suite | Kết quả quan sát |
+|---|---|
+| EditMode | **285/285 PASS**, exit 0 |
+| Startup | **7/7 PASS**, exit 0 |
+| Gameplay | **11/13 PASS**, 2 FAIL, exit 2 |
+| LQA | **8/9 PASS**, 1 FAIL, exit 2 |
+
+Không có case skipped/inconclusive. Trạng thái tổng là `failed`; ZIP hoàn tất không có nghĩa test đạt. Hai test gameplay và một test LQA chưa đạt được xử lý như sau:
+
+- `Canvas_modal_and_takeover_raycasts_fence_the_island`: điểm chạm cố định ở 85% chiều rộng có thể nằm trên nút Xác nhận trong cửa sổ **640 × 480**. Test cũ chấp nhận mọi node con của hộp thoại rồi bấm node đó; lệnh phát sinh không chứng minh chạm xuyên lớp chặn. Test sửa chọn điểm từ hình học thực, bắt buộc nằm ngoài hộp thoại và raycast đầu tiên đúng lớp chặn, rồi vẫn yêu cầu không phát sinh lệnh. Phần takeover phía sau chưa được chạy trong case lỗi này.
+- `Canvas_vi_en_text_scale_and_touch_targets_stay_usable`: điều hướng focus xếp sau hộp thưởng làm thay đổi khóa dựng UI dù hộp thưởng vẫn là màn đang hiển thị. Việc dựng lại thay nút/scroll giữa hai frame kiểm thử, khiến raycast ghi nhận `SystemPanel`. Chỉ đưa focus vào khóa khi hiển thị màn Focus; test kiểm nút và vị trí cuộn của hộp thưởng được giữ, đồng thời đo lại đúng control hiện hành trước khi bấm. Lượt cũ dừng ngay **Vi 100%**, nên chưa xác nhận các mức chữ/ngôn ngữ phía sau trong ma trận Canvas này.
+- `P1_text_overflow_matrix_vi_en_100_to_200`: chạy đủ **350 tổ hợp** (35 route × 2 ngôn ngữ × 5 mức chữ), ghi đúng hai lỗi: `dlist.tab.active` trên `dragon_list` và `dragon_list?tab=preserved` ở **Vi 200%**, chữ cần **71 dp** nhưng hàng tab chỉ cao **56 dp**. Hàng tab được cho tăng/giảm theo chữ thật, vùng lưới/rỗng đặt bên dưới chiều cao đó; ô tìm kiếm mở thành hàng riêng. Case hồi quy `Dragon_list_tabs_reflow_above_search_and_cards_at_large_text` kiểm resize, thu hồi chiều cao, vùng chạm và tìm kiếm, được thêm vào danh sách bắt buộc của suite LQA.
+
+Review mã cùng đợt còn bổ sung kiểm tra màn đang sở hữu input ngay khi callback chạy: callback đảo được giữ từ frame trước không gửi lệnh khi hộp thoại đã mở. Nút hủy xác nhận cũng gắn với đúng lệnh đã được xem lại, giống nút xác nhận. Đây là hai chỗ được tìm bằng review mã, không phải nguyên nhân đã chứng minh của lỗi tại điểm chạm cố định.
+
+**Bản sửa cần chạy lại bằng Unity trên Windows.** Lượt kế tiếp vẫn gồm bốn suite, trong đó LQA có **10 case bắt buộc**. Không bỏ case, giảm cỡ chữ, nới dung sai hoặc thay kết quả XML. Giữ các thay đổi ProjectSettings local hiện có; CI và kiểm tra cú pháp không thay kết quả Unity. HTTP manual, Windows DPAPI + HTTP, Android/device và native LQA vẫn là `not_run`.
+
 ## Lượt chơi HTTP thật riêng sau đó
 
 Đối chiếu chi tiết thao tác Canvas, số dư và bằng chứng theo [AUTHORITATIVE-LOCAL-PLAYTEST.md](AUTHORITATIVE-LOCAL-PLAYTEST.md). Mở lại Editor theo [Editor Bridge](EditorBridge/README.md#manual-editor-evidence-protocol-requires-unity-and-windows). `git pull` không cập nhật DB đang chạy; kiểm tra fixture theo [backend](../../Backend/vs1/README.md#upgrade-an-existing-disposable-local-database). Giữ backend foreground hoạt động trong lượt chơi. Ghi commit, phiên bản Editor, ngày giờ, ảnh/video và kết quả cho từng mục:

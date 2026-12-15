@@ -21,6 +21,7 @@ namespace Dravio.UI.Screens
         public static readonly List<string> SessionOrder = new List<string>();
 
         ScreenChrome _chrome;
+        RectTransform _gridArea;
         RectTransform _grid;
         RectTransform _pager;
         UiButton _prevPage, _nextPage;
@@ -49,8 +50,8 @@ namespace Dravio.UI.Screens
         readonly List<UiButton> _tabButtons = new List<UiButton>();
         UiButton _searchToggle, _clearSearch;
         SearchField _search;
+        Text _searchHint;
         string _query = "";
-        const float SearchW = 280;
 
         protected override void Build()
         {
@@ -68,6 +69,9 @@ namespace Dravio.UI.Screens
             _tabs.offsetMin = new Vector2(0, -Tokens.TabHeight);
             _tabs.offsetMax = Vector2.zero;
             Ui.Row(_tabs, Tokens.Space2, TextAnchor.MiddleLeft).childForceExpandWidth = false;
+            // TabHeight is a floor. At large text the row can compress tab
+            // widths, so its height must follow the labels after they wrap.
+            _tabs.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             UxId.Tag(_tabs.gameObject, "dlist.tabs");
             foreach (var id in new[] { "all", "active", "preserved" })
             {
@@ -86,12 +90,9 @@ namespace Dravio.UI.Screens
                 _tabButtons.Add(b);
             }
 
-            _search = SearchField.Build(_chrome.Body, Loc.Get("ui.dlist.search.hint"), "dlist.search");
-            var srt = _search.Root;
-            srt.anchorMin = srt.anchorMax = new Vector2(1, 1);
-            srt.pivot = new Vector2(1, 1);
-            srt.sizeDelta = new Vector2(SearchW, 44);
-            srt.anchoredPosition = new Vector2(0, -(Tokens.TabHeight - 44) * 0.5f);
+            _search = SearchField.Build(_chrome.Body, Loc.Get("ui.dlist.search.hint"), "dlist.search", Tokens.TouchMin);
+            _searchHint = (Text)_search.Input.placeholder;
+            _searchHint.horizontalOverflow = HorizontalWrapMode.Wrap;
             _search.Changed += q =>
             {
                 _query = q;
@@ -100,11 +101,11 @@ namespace Dravio.UI.Screens
                 _scroll.StopMovement();
                 _scroll.verticalNormalizedPosition = 1f;
             };
-            _search.Toggled += open => _searchToggle.SetSelected(open);
+            _search.Toggled += open => { _searchToggle.SetSelected(open); ReflowContent(); };
             _searchToggle.Clicked += () => _search.Show(!_search.Open);
 
-            var area = Ui.Node("Grid", _chrome.Body);
-            Ui.Stretch(area, 0, Tokens.TabHeight + Tokens.Space2, 0, Tokens.TouchPrimary + Tokens.Space2);
+            var area = _gridArea = Ui.Node("Grid", _chrome.Body);
+            Ui.Stretch(area, top: Tokens.TabHeight + Tokens.Space2, bottom: Tokens.TouchPrimary + Tokens.Space2);
             var scroll = _scroll = area.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
@@ -141,7 +142,7 @@ namespace Dravio.UI.Screens
             _feedAll.Clicked += () => ActionBinder.Run(Ctx, _vm?.FeedAll);
 
             _empty = Ui.Node("Empty", _chrome.Body);
-            Ui.Stretch(_empty, 0, Tokens.TabHeight + Tokens.Space2, 0, 0);
+            Ui.Stretch(_empty, top: Tokens.TabHeight + Tokens.Space2);
             UxId.Tag(_empty.gameObject, "dlist.empty");
             var col = Ui.Column(_empty, Tokens.Space3, TextAnchor.MiddleCenter);
             col.childForceExpandWidth = false;
@@ -165,6 +166,27 @@ namespace Dravio.UI.Screens
         }
 
         public override void Tick() { }
+
+        void LateUpdate() => ReflowContent();
+
+        void ReflowContent()
+        {
+            if (_tabs == null || _gridArea == null || _empty == null) return;
+            _chrome.RefreshLayout();
+            // Assign horizontal layout before the fitter reads preferred
+            // height. Repeating after a resize also lets a two-line row shrink.
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_tabs);
+            float top = _tabs.rect.height + Tokens.Space2;
+            float width = Mathf.Max(Tokens.TouchMin, _chrome.Body.rect.width);
+            float textWidth = Mathf.Max(1, width - Tokens.TouchMin - Tokens.Space1 - 24);
+            float searchHeight = Mathf.Max(Tokens.TouchMin, Ui.TextHeight(_searchHint, textWidth) + 8);
+            Ui.Place(_search.Root, Ui.TopLeft, new Vector2(0, -top), new Vector2(width, searchHeight));
+            if (_search.Open) top += searchHeight + Tokens.Space2;
+            // Search occupies its own row; neither its raycast target nor the
+            // card/empty regions may cover the tabs' expanded lower edge.
+            Ui.Stretch(_gridArea, top: top, bottom: Tokens.TouchPrimary + Tokens.Space2);
+            Ui.Stretch(_empty, top: top);
+        }
 
         public override void Refresh()
         {
@@ -230,6 +252,7 @@ namespace Dravio.UI.Screens
                 if (entry.Root.GetSiblingIndex() != index) entry.Root.SetSiblingIndex(index);
                 index++;
             }
+            ReflowContent();
         }
 
         void RemoveCard(string id)
