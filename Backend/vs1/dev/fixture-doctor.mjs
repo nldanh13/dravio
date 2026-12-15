@@ -1,5 +1,5 @@
 // Explicit operator tool for an existing disposable local fixture. It never
-// starts/resets a stack, renews enrollment, creates accounts or clears pending.
+// starts/resets a stack, creates accounts or clears pending.
 import {spawn} from 'node:child_process';
 import {lstat,readFile,realpath} from 'node:fs/promises';
 import {basename,isAbsolute,join,resolve} from 'node:path';
@@ -12,6 +12,8 @@ export function parseArguments(args){
  const options={apply:false};
  for(let i=0;i<args.length;i++){
   const key=args[i];
+  if(key==='--renew-expired'&&!options.renew&&!options.apply&&!options.applyCare){options.renew=true;continue;}
+  if(options.renew&&key.startsWith('--apply'))throw fail('ARGUMENTS_INVALID');
   if(key==='--apply-founder-catchup'&&!options.apply&&!options.applyCare){options.apply=true;continue;}
   if(key==='--apply-manual-care'&&!options.apply&&!options.applyCare){options.applyCare=true;continue;}
   if((key==='--project'||key==='--container')&&typeof args[i+1]==='string'&&!args[i+1].startsWith('--')&&!options[key.slice(2)]){
@@ -85,6 +87,16 @@ export async function diagnose(options,io={command,inspectProject}){
  };
  const report=await read();
  report.mode=options.apply||options.applyCare?'apply':'inspect';
+ if(options.renew){
+  if(options.apply||options.applyCare||report.schema!=='current_014'||report.enrollment_counts?.total!==1||
+     report.enrollment!=='expired'||report.pending_requests!==0||report.founders_beyond_proven_window!==0)
+   throw fail('RENEWAL_NOT_ADMITTED');
+  const body=await readFile(new URL('./renew.sql',import.meta.url),'utf8');
+  await sql("begin; set local lock_timeout='3s'; set local statement_timeout='8s';\n"+body+"\ncommit;");
+  const after=await read();
+  if(after.enrollment!=='active')throw fail('RENEWAL_VERIFY_STATE');
+  return {...after,mode:'renew',renewed:true};
+ }
  if(options.applyCare){
   if(report.manual_care_migration==='already_applied')return report;
   if(report.schema!=='current_013'||report.manual_care_migration!=='available')throw fail('MIGRATION_NOT_ADMITTED');
@@ -104,8 +116,8 @@ export async function diagnose(options,io={command,inspectProject}){
 
 export async function main(args){
  if(args.length===1&&args[0]==='--help'){
-  console.log('Usage: node Backend/vs1/dev/fixture-doctor.mjs --project /absolute/dravio-vs1.ID --container supabase_db_PROJECT [--apply-founder-catchup|--apply-manual-care]');
-  console.log('Default: read-only inspection. Each explicit apply upgrades one exact disposable schema (012 to 013, or 013 to 014); it never renews enrollment or resets progress.');
+  console.log('Usage: node Backend/vs1/dev/fixture-doctor.mjs --project /absolute/dravio-vs1.ID --container supabase_db_PROJECT [--apply-founder-catchup|--apply-manual-care|--renew-expired]');
+  console.log('Default: read-only inspection. --renew-expired renews one expired completed tutorial for up to 2h. Each explicit migration upgrades one exact disposable schema (012 to 013, or 013 to 014); it never renews enrollment or resets progress.');
   return;
  }
  try{console.log(JSON.stringify(await diagnose(parseArguments(args))));}

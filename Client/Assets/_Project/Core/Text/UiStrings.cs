@@ -1224,7 +1224,7 @@ namespace Dravio.Core.Text
             add("ui.local_connection.pending", "Có thao tác chưa xác định kết quả. Đồng bộ rồi thử lại đúng thao tác đang chờ.", "An action has an unknown result. Synchronize, then retry that same pending action.");
             add("ui.local_connection.pending_retained", "Yêu cầu đang chờ được giữ để đối soát với máy chủ.", "The pending request is retained for reconciliation with the server.");
             add("ui.local_connection.synchronizing", "Máy chủ đang đồng bộ trạng thái. Làm mới dữ liệu trước khi thao tác tiếp.", "The server is synchronizing state. Refresh before taking another action.");
-            add("ui.local_connection.read_required", "Cần đọc lại trạng thái máy chủ trước khi thao tác tiếp.", "A fresh server read is required before another action.");
+            add("ui.local_connection.read_required", "Nhấn Kết nối lại để đồng bộ. Nếu vẫn bị khóa, kiểm tra hạn chơi thử bằng fixture-doctor.", "Reconnect to sync. If still blocked, check trial expiry with fixture-doctor.");
             add("ui.local_connection.BackendUnavailable", "Chưa kết nối được backend local. Kiểm tra terminal backend còn chạy rồi kết nối lại.", "The local backend cannot be reached. Check that its terminal is still running, then reconnect.");
             add("ui.local_connection.NetworkFailure", "Kết nối bị gián đoạn. Kết nối lại để kiểm tra trạng thái máy chủ.", "The connection was interrupted. Reconnect to check server state.");
             add("ui.local_connection.Timeout", "Máy chủ chưa trả lời trong thời gian chờ. Kết nối lại để xác định kết quả.", "The server did not respond before the timeout. Reconnect to determine the result.");
@@ -1240,7 +1240,7 @@ namespace Dravio.Core.Text
             add("ui.local_connection.LocalConfiguration", "Cấu hình local hoặc Editor Bridge chưa sẵn sàng. Dừng Play và kiểm tra thiết lập kết nối.", "Local configuration or the Editor Bridge is not ready. Stop Play and check connection setup.");
             add("ui.local_connection.StorageUnavailable", "Chưa truy cập được kho yêu cầu đang chờ. Kiểm tra quyền truy cập và đúng tài khoản Windows trước khi tiếp tục.", "Pending-request storage is unavailable. Check access permissions and the Windows account before continuing.");
             add("ui.local_connection.Cancelled", "Lần kết nối đã dừng. Đọc lại trạng thái máy chủ trước khi tiếp tục.", "The connection attempt stopped. Read fresh server state before continuing.");
-            add("ui.local_connection.UnknownFailure", "Thao tác chưa hoàn tất. Kiểm tra chẩn đoán kết nối và đọc lại trạng thái máy chủ.", "The operation did not complete. Check connection diagnostics and read fresh server state.");
+            add("ui.local_connection.UnknownFailure", "Chưa rõ kết quả. Mở Chẩn đoán kết nối và kiểm tra hạn chơi thử bằng fixture-doctor trước khi thử lại.", "Outcome unknown. Check connection diagnostics and trial expiry with fixture-doctor before retrying.");
         }
     }
 }
