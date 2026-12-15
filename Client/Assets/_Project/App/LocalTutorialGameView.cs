@@ -4,6 +4,7 @@ using Dravio.Core.Navigation;
 using Dravio.Core.Network;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
+using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -32,6 +33,9 @@ namespace Dravio.App
         {
             _ctx = context; _blocked = blocked;
             _pve = new LocalPvePanel(context);
+            // Local mode returns before the demo creates a camera. Cover boot
+            // and blocked diagnostics as well as later full-screen Canvas UI.
+            UiDisplayCamera.Attach(transform);
             _experience = new AuthoritativeExperience(context) { ReturnHome = () =>
                 { _diagnostics = false; _showP1 = false; _island?.ClearSelection(); } };
             if (blocked == null && context.Bus != null)

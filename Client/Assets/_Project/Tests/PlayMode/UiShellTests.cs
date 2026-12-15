@@ -1215,7 +1215,7 @@ namespace Dravio.Tests
             finally { Dravio.UI.Theme.DisplaySettings.ReducedMotion = previous; }
         }
 
-        static Vector2 ControlCenter(UiButton control)
+        static Vector2 ControlCenter(Component control)
         {
             var rect = (RectTransform)control.transform;
             return RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
@@ -1547,11 +1547,15 @@ namespace Dravio.Tests
             }
         }
 
-        [UnityTest]
+        [UnityTest, Category("Gameplay")]
         public IEnumerator Full_screen_suspends_island_without_losing_synced_models()
         {
             var world = _root.World;
             var cam = world.Camera;
+            var output = _root.GetComponentInChildren<UiDisplayCamera>(true);
+            Assert.IsNotNull(output, "the UI owns its display fallback before opening a full screen");
+            var fallback = output.GetComponent<Camera>();
+            Assert.IsFalse(fallback.enabled, "the visible island already supplies display output");
             var focus = cam.Focus;
             var distance = cam.Distance;
             var host = world.transform.Find("Buildings");
@@ -1566,6 +1570,16 @@ namespace Dravio.Tests
             Assert.IsFalse(cam.Cam.enabled);
             Assert.IsFalse(cam.enabled);
             Assert.IsFalse(cam.InputEnabled);
+            Assert.IsTrue(fallback.isActiveAndEnabled, "suspending the island must retain an actual display camera");
+            Assert.IsTrue(Camera.allCameras.Contains(fallback));
+            Assert.AreEqual(CameraType.Game, fallback.cameraType);
+            Assert.IsNull(fallback.targetTexture, "a preview RenderTexture cannot supply Game display output");
+            Assert.AreEqual(0, fallback.targetDisplay);
+            Assert.AreEqual(new Rect(0, 0, 1, 1), fallback.rect);
+            Assert.AreEqual(CameraClearFlags.SolidColor, fallback.clearFlags);
+            Assert.AreEqual(0, fallback.cullingMask, "the hidden world must not render through the fallback");
+            Assert.IsFalse(fallback.CompareTag("MainCamera"));
+            Assert.IsNull(fallback.GetComponent<AudioListener>());
             Assert.IsFalse(host.gameObject.activeInHierarchy);
             Assert.IsFalse(dragon.gameObject.activeInHierarchy);
             Assert.IsFalse(world.Leader.gameObject.activeInHierarchy);
@@ -1581,6 +1595,7 @@ namespace Dravio.Tests
             yield return null;
             Assert.IsTrue(world.SceneVisible);
             Assert.IsTrue(cam.Cam.enabled && cam.enabled && cam.InputEnabled);
+            Assert.IsFalse(fallback.enabled, "the fallback yields as soon as the island owns display output again");
             Assert.IsTrue(dragon.gameObject.activeInHierarchy);
             Assert.IsTrue(world.Leader.gameObject.activeInHierarchy);
             Assert.AreEqual(focus, cam.Focus);
@@ -2167,25 +2182,101 @@ namespace Dravio.Tests
             Assert.IsNull(_root.CurrentDialog);
         }
 
-        [UnityTest]
+        [UnityTest, Category("Gameplay")]
         public IEnumerator Leader_create_requires_model_and_name()
         {
             _ctx.State.Account.LeaderName = null;
+            _ctx.State.Account.LeaderModel = null;
             _root.Open("leader_create");
-            yield return null;
+            yield return null; yield return null;
+            Canvas.ForceUpdateCanvases();
+            TestContext.WriteLine($"leader_create actual viewport={Screen.width}x{Screen.height}; " +
+                $"textScale={Dravio.UI.Theme.DisplaySettings.TextScale}; uiScale={Dravio.UI.Theme.DisplaySettings.UiScale}");
+            var fallback = _root.GetComponentInChildren<UiDisplayCamera>(true).GetComponent<Camera>();
+            Assert.IsTrue(fallback.isActiveAndEnabled && fallback.targetTexture == null && fallback.targetDisplay == 0,
+                "the mandatory leader screen must have real Game display output");
+            Assert.IsFalse(_root.World.Camera.Cam.enabled, "the full screen still suspends the island camera");
+            Assert.IsFalse(Exists("leader_create.top.back"), "bước bắt buộc: không có ‹");
             Assert.IsFalse(Exists("leader_create.top.close"), "bước bắt buộc: không có ×");
             _root.Back();
             Assert.AreEqual(1, _root.StackDepth, "Back không rời màn");
             var confirm = UxId.Find(_root.transform, "leader.confirm").GetComponent<UiButton>();
+            var model = UxId.Find(_root.transform, "leader.model_b").GetComponent<UiButton>();
+            var field = UxId.Find(_root.transform, "leader.name").GetComponent<UnityEngine.UI.InputField>();
+            var error = UxId.Find(_root.transform, "leader.name.error").GetComponent<UnityEngine.UI.Text>();
+            var scroll = field.GetComponentInParent<UnityEngine.UI.ScrollRect>();
+            Assert.IsNotNull(scroll);
+
+            void AssertOnDisplay(RectTransform rect)
+            {
+                var corners = new Vector3[4];
+                rect.GetWorldCorners(corners);
+                foreach (var corner in corners)
+                {
+                    var point = RectTransformUtility.WorldToScreenPoint(null, corner);
+                    Assert.GreaterOrEqual(point.x, -0.5f, rect.name + " must be inside the actual display");
+                    Assert.LessOrEqual(point.x, Screen.width + 0.5f, rect.name + " must be inside the actual display");
+                    Assert.GreaterOrEqual(point.y, -0.5f, rect.name + " must be inside the actual display");
+                    Assert.LessOrEqual(point.y, Screen.height + 0.5f, rect.name + " must be inside the actual display");
+                }
+            }
+
+            void AssertInViewport(RectTransform rect)
+            {
+                AssertOnDisplay(rect);
+                var corners = new Vector3[4];
+                rect.GetWorldCorners(corners);
+                foreach (var corner in corners)
+                {
+                    var point = scroll.viewport.InverseTransformPoint(corner);
+                    Assert.GreaterOrEqual(point.x, scroll.viewport.rect.xMin - 0.5f, rect.name + " clipped at left");
+                    Assert.LessOrEqual(point.x, scroll.viewport.rect.xMax + 0.5f, rect.name + " clipped at right");
+                    Assert.GreaterOrEqual(point.y, scroll.viewport.rect.yMin - 0.5f, rect.name + " clipped below viewport");
+                    Assert.LessOrEqual(point.y, scroll.viewport.rect.yMax + 0.5f, rect.name + " clipped above viewport");
+                }
+            }
+
             Assert.IsFalse(confirm.Interactable);
-            UxId.Find(_root.transform, "leader.model_b").GetComponent<UiButton>().SimulateClick();
-            UxId.Find(_root.transform, "leader.name").GetComponent<UnityEngine.UI.InputField>().text = "Bảo Ngọc";
-            yield return null;
+            Assert.IsTrue(new Rect(0, 0, Screen.width, Screen.height).Contains(ControlCenter(model)));
+            RaycastClick(ControlCenter(model), model.gameObject);
+            yield return null; yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.IsFalse(confirm.Interactable, "selecting a model alone cannot submit an empty name");
+            var inputRect = (RectTransform)field.transform;
+            Assert.GreaterOrEqual(inputRect.rect.width, Dravio.UI.Theme.Tokens.TouchMin);
+            Assert.GreaterOrEqual(inputRect.rect.height, Dravio.UI.Theme.Tokens.TouchMin);
+            // No test scrolling: selecting a model must make the next step
+            // reachable, including the narrow layout that places it below art.
+            AssertInViewport(inputRect);
+            RaycastClick(ControlCenter(field), field.gameObject);
+            yield return null; yield return null;
+            Assert.AreSame(field.gameObject, EventSystem.current.currentSelectedGameObject);
+            Assert.IsTrue(field.isFocused, "the real pointer path must focus the name input");
+            field.text = "An!";
+            yield return null; yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.IsFalse(confirm.Interactable, "a forbidden character must show validation before sending");
+            Assert.IsTrue(error.text.StartsWith("! "));
+            AssertInViewport(error.rectTransform);
+            Assert.IsNull(_ctx.State.Account.LeaderName);
+            Assert.IsFalse(_ctx.State.Pending.Contains("leader_create"));
+            field.text = "Bảo Ngọc";
+            yield return null; yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual("Bảo Ngọc", field.text);
+            Assert.IsEmpty(error.text);
             Assert.IsTrue(confirm.Interactable);
-            confirm.SimulateClick();
-            yield return new WaitForSecondsRealtime(0.2f);
+            AssertOnDisplay((RectTransform)confirm.transform);
+            RaycastClick(ControlCenter(confirm), confirm.gameObject);
+            Assert.IsTrue(_ctx.State.Pending.Contains("leader_create"));
+            float receiptDeadline = Time.realtimeSinceStartup + 3f;
+            while (_ctx.State.Pending.Contains("leader_create") && Time.realtimeSinceStartup < receiptDeadline)
+                yield return null;
+            Assert.IsFalse(_ctx.State.Pending.Contains("leader_create"), "the leader receipt must finish within the bounded wait");
             Assert.AreEqual("Bảo Ngọc", _ctx.State.Account.LeaderName);
+            Assert.AreEqual("f", _ctx.State.Account.LeaderModel, "the pointer-selected model reaches the accepted receipt");
             Assert.AreEqual(0, _root.StackDepth);
+            Assert.IsTrue(_root.World.Camera.Cam.enabled);
         }
 
         [UnityTest]

@@ -156,6 +156,7 @@ namespace Dravio.UI.Navigation
             root.BuildScene();
             root.BuildHud();
             root._tutorial = TutorialOverlay.Create(root._layers[(int)Layer.Dialog], ctx);
+            UiDisplayCamera.Attach(root.transform);
             ctx.State.Changed += root.OnStateChanged;
             Loc.Changed += root.OnLangChanged;
             return root;

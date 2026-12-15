@@ -8,8 +8,10 @@ Game nuôi rồng và xây đảo trên Android, màn hình ngang. Người chơ
 
 ## 2. Dự án đang ở đâu
 
-- **Đã có:** GDD, GameData JSON, mã Unity trong `Client/`, backend và kiểm thử cục bộ trong `Backend/`. Unity vẫn là demo dữ liệu giả; backend có fixture HTTP/Auth tutorial và các module PvE thử nghiệm.
-- **Chưa có:** bản game Alpha nối Unity với backend thật trên Android; chưa có bằng chứng playtest đầu-cuối hoặc bộ art đã duyệt. Mã và kiểm thử fixture không đồng nghĩa với sản phẩm đã sẵn sàng.
+- **Đã có:** GDD, GameData JSON, mã Unity trong `Client/`, backend và kiểm thử cục bộ trong `Backend/`.
+- **Unity có hai chế độ.** Chế độ *local authoritative* nối qua Editor Bridge tới Auth/HTTP/PostgreSQL chạy trên máy, có giao diện Canvas riêng: tutorial 11 bước và năm thao tác sau tutorial (thu hoạch, xây, nâng cấp, nhận nhiệm vụ, cho một rồng ăn thủ công). Chế độ *Explicit Fake Demo* chạy các màn còn lại (PvE, ấp, lai, kỹ năng, trang bị, chế tạo...) trên máy chủ giả `FakeServer`, nên các màn này chưa phải luật thật. Xem [Client README](../Client/README.md).
+- **Backend:** giao dịch tutorial, xây, túi đồ, cho ăn thủ công và quyết toán PvE riêng tư chạy trong fixture disposable. Trận đấu qua HTTP mới chỉ có vòng đời hủy (`engine:false`): engine trận thật còn chờ chốt luật, xem [integration gaps](../Backend/vs2/INTEGRATION_GAPS.md).
+- **Chưa có:** bản game Alpha nối Unity với backend thật trên Android (APK chưa có transport được duyệt); sinh học tổng quát ngoài lịch sử hẹp của rồng founder; chưa có bằng chứng playtest đầu-cuối hoặc bộ art đã duyệt (rồng và công trình vẫn là khối màu). Test Unity chạy tay trên Windows, chưa có trong CI. Mã và kiểm thử fixture không đồng nghĩa với sản phẩm đã sẵn sàng.
 - **Giai đoạn hiện tại:** phạm vi bản đầu tiên (P0 và P1) đã chốt ngày 07/12/2026. Việc cần làm tiếp theo là làm ra một bản chơi được nhỏ cho P1, không phải viết thêm thiết kế.
 
 ## 3. Bản đầu tiên có gì (P1)

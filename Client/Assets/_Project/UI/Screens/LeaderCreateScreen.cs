@@ -19,6 +19,8 @@ namespace Dravio.UI.Screens
         const float CardW = 240, CardH = 320;
 
         ScreenChrome _chrome;
+        ScrollRect _scroll;
+        RectTransform _content, _models, _nameColumn;
         readonly UiButton[] _cards = new UiButton[2];
         Text _nameLabel, _hint, _error;
         InputField _name;
@@ -26,6 +28,7 @@ namespace Dravio.UI.Screens
         string _template;
         string _serverError, _serverErrorFor;
         LeaderCreateVM _vm;
+        bool _revealName, _besideModels;
 
         protected override void Build()
         {
@@ -36,8 +39,11 @@ namespace Dravio.UI.Screens
                 if (b != null) b.gameObject.SetActive(false);
             }
 
-            var content = Ui.ScrollV(_chrome.Body, Tokens.Space4, out _);
-            var cards = Ui.Node("Models", content);
+            _content = Ui.ScrollV(_chrome.Body, Tokens.Space4, out _scroll);
+            var columns = Ui.Node("Columns", _content);
+            Ui.WrapRow(columns, Tokens.Space4);
+            var cards = _models = Ui.Node("Models", columns);
+            UxId.Tag(cards.gameObject, "leader.models");
             Ui.WrapRow(cards, Tokens.Space4);
             for (int i = 0; i < 2; i++)
             {
@@ -63,12 +69,14 @@ namespace Dravio.UI.Screens
                 c.Clicked += () =>
                 {
                     _template = t;
+                    _revealName = true;
                     Refresh();
                 };
                 _cards[i] = c;
             }
 
-            var col = Ui.Node("NameColumn", content);
+            var col = _nameColumn = Ui.Node("NameColumn", columns);
+            UxId.Tag(col.gameObject, "leader.name.form");
             Ui.Column(col, Tokens.Space2);
             _nameLabel = Ui.Text(col, "Label", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             _name = Input(col);
@@ -96,7 +104,7 @@ namespace Dravio.UI.Screens
             f.lineType = InputField.LineType.SingleLine;
             // Cho gõ dư vài ký tự để còn thấy lỗi độ dài thay vì bị cắt im lặng.
             f.characterLimit = LeaderCreatePresenter.NameMax + 4;
-            f.onValueChanged.AddListener(_ => Refresh());
+            f.onValueChanged.AddListener(_ => { _revealName = true; Refresh(); });
             return f;
         }
 
@@ -111,25 +119,67 @@ namespace Dravio.UI.Screens
             {
                 _cards[i].SetLabel(_vm.Models[i].LabelText);
                 _cards[i].SetSelected(_vm.Models[i].Selected);
-                float labelHeight = Ui.TextHeight(_cards[i].Label, CardW - 16);
-                Ui.Size(_cards[i], CardW, Mathf.Max(CardH, 292 + labelHeight));
-                Ui.Place(_cards[i].Label.rectTransform, Ui.BottomCenter, new Vector2(0, 16), new Vector2(CardW - 16, labelHeight));
             }
             _nameLabel.text = _vm.NameLabelText;
             _hint.text = _vm.NameHintText;
             _error.text = _vm.ErrorText != null ? "! " + _vm.ErrorText : "";
             ActionBinder.Apply(_confirm, _vm.Confirm);
             Ui.FitWidth(_confirm, 160);
+            Reflow();
         }
 
-        void LateUpdate()
+        void LateUpdate() => Reflow();
+
+        void Reflow()
         {
-            if (_name == null) return;
-            var rect = (RectTransform)_name.transform;
-            if (rect.rect.width <= 24) return;
-            float width = Mathf.Max(1, rect.rect.width - 24);
-            float height = Mathf.Max(56, Ui.TextHeight(_name.placeholder as Text, width) + 8);
-            Ui.Size(_name, null, height);
+            if (_name == null || _scroll == null) return;
+            _chrome.RefreshLayout();
+            float width = _scroll.viewport.rect.width;
+            if (width <= Tokens.TouchMin) return;
+            var placeholder = (Text)_name.placeholder;
+            float modelsWidth = CardW * _cards.Length + Tokens.Space4 * (_cards.Length - 1);
+            // Keep the user's font. The field gets at least four touch-target
+            // widths, or enough for its actual localized label and placeholder.
+            float formMinimum = Mathf.Max(Tokens.TouchMin * 4, _nameLabel.preferredWidth, placeholder.preferredWidth + 24);
+            bool besideModels = width >= modelsWidth + Tokens.Space4 + formMinimum;
+            if (besideModels != _besideModels && _template != null) _revealName = true;
+            _besideModels = besideModels;
+            float formWidth = besideModels ? width - modelsWidth - Tokens.Space4 : width;
+            Ui.Size(_models, besideModels ? modelsWidth : width);
+            Ui.Size(_nameColumn, formWidth);
+
+            float cardWidth = Mathf.Min(CardW, width);
+            foreach (var card in _cards)
+            {
+                float labelHeight = Ui.TextHeight(card.Label, cardWidth - 16);
+                Ui.Size(card, cardWidth, Mathf.Max(CardH, 292 + labelHeight));
+                Ui.Place(card.Label.rectTransform, Ui.BottomCenter, new Vector2(0, 16), new Vector2(cardWidth - 16, labelHeight));
+            }
+            Ui.Size(_name, height: Mathf.Max(56, Ui.TextHeight(placeholder, formWidth - 24) + 8));
+            // The nested wrapping groups assign widths before measuring the
+            // models and form. The same scroll content handles both layouts.
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_content);
+            if (!_revealName) return;
+            _revealName = false;
+            RevealName();
+        }
+
+        void RevealName()
+        {
+            var viewport = _scroll.viewport;
+            // Keep validation with the input whenever the form fits. For a
+            // longer message, keep the field reachable and let the user scroll.
+            var target = _nameColumn.rect.height <= viewport.rect.height - Tokens.Space2 * 2
+                ? _nameColumn : (RectTransform)_name.transform;
+            var visible = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, target);
+            if (visible.min.y >= viewport.rect.yMin && visible.max.y <= viewport.rect.yMax) return;
+            float hidden = _content.rect.height - viewport.rect.height;
+            if (hidden <= 0) return;
+            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(_content, target);
+            float offset = _content.rect.yMax - bounds.max.y - Tokens.Space2;
+            _scroll.StopMovement();
+            _scroll.verticalNormalizedPosition = 1 - Mathf.Clamp01(offset / hidden);
+            // Revealing a field does not focus it or open the software keyboard.
         }
 
         void Submit()
@@ -146,6 +196,7 @@ namespace Dravio.UI.Screens
                 }
                 _serverError = r.ErrorCode;
                 _serverErrorFor = sent;
+                _revealName = true;
                 Refresh();
             }, a.Payload);
         }

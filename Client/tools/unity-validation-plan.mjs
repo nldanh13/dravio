@@ -112,7 +112,15 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Reduced_motion_suppresses_and_cancels_feed_hearts',
           'Dialog_pops_in_without_blocking_input',
           'Reduced_motion_dialog_keeps_full_scale_and_interactive_controls',
+          'Full_screen_suspends_island_without_losing_synced_models',
+          'Leader_create_requires_model_and_name',
         ].map(name => 'Dravio.Tests.UiShellTests.' + name),
+        ...[
+          'Ui_display_camera_covers_an_empty_display_and_ignores_render_texture_cameras',
+          'Ui_display_camera_yields_without_mutating_an_existing_display_camera',
+          'Ui_display_camera_lifecycle_releases_only_its_owned_camera',
+          'Local_blocked_view_has_display_output_before_any_island_exists',
+        ].map(name => 'Dravio.Tests.UiDisplayCameraTests.' + name),
         ...[
           'Canvas_collect_waits_for_authoritative_read_and_blocks_duplicate_taps',
           'Canvas_build_requires_review_and_sends_exact_signed_placement',
@@ -140,6 +148,7 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Wrapping_rows_keep_multiline_controls_inside_and_hit_the_expanded_button',
           'Wrapping_row_remeasures_long_then_short_labels_without_height_ratchet',
           'Dragon_list_tabs_reflow_above_search_and_cards_at_large_text',
+          'Leader_create_keeps_name_reachable_across_wide_and_narrow_layouts',
         ].map(name => 'Dravio.Tests.ResponsiveTextLayoutTests.' + name),
       ]},
   ];
