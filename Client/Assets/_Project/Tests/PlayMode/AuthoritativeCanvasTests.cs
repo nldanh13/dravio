@@ -461,6 +461,19 @@ namespace Dravio.Tests
             Assert.IsNull(_ctx.Root);
             Assert.AreSame(shared, _host.GetComponentsInChildren<SharedIslandHud>(false).Single(),
                 "Opening local panels must keep the shared HUD renderer alive");
+
+            _ctx.Bus.SendMessage("OnApplicationPause", false);
+            Assert.AreEqual(1, _transport.Operations.Count);
+            _ctx.Bus.SendMessage("OnApplicationPause", true);
+            Assert.IsFalse(_ctx.GameState.CanWrite);
+            _ctx.Bus.SendMessage("OnApplicationPause", false);
+            _ctx.Bus.SendMessage("OnApplicationPause", false);
+            Assert.IsFalse(_ctx.GameState.CanWrite);
+            CollectionAssert.AreEqual(new[] { LocalOperation.Connect, LocalOperation.Reconnect }, _transport.Operations);
+            _transport.Recovery.SetResult(Ready(_ctx.GameState.Snapshot));
+            yield return Idle();
+            Assert.IsTrue(_ctx.GameState.CanWrite);
+            Assert.IsEmpty(_transport.Commands);
         }
 
         [UnityTest]
