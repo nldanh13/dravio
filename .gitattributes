@@ -6,3 +6,6 @@
 *.mjs  text eol=lf
 *.js   text eol=lf
 *.md   text eol=lf
+
+# Bash cần LF khi đọc script trong checkout Windows, kể cả qua WSL.
+*.sh   text eol=lf

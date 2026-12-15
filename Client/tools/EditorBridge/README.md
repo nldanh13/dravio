@@ -35,6 +35,37 @@ node GameData/check-all.mjs
 
 Set the environment variable `DRAVIO_EDITOR_CONNECTION` to the original absolute descriptor path outside the repository, before launching Unity (and `DRAVIO_EDITOR_MODE=local`, or leave mode unset). Alternatively use **Dravio / Local Tutorial Bridge** in Edit Mode to select the descriptor; close/disconnect the diagnostic before Play (the window also disconnects on exiting Edit Mode). Enter Play Mode: Bootstrap selects the authoritative CommandBus and displays the restricted local tutorial view. Incompatible/missing environment variables block local startup. No implicit demo fallback. If missing/invalid, unavailable assembly, non-Windows DPAPI or failed read, no fake state or new write. Only **Dravio / Explicit Fake Demo** permits the existing fake Play Mode. No local bridge included in a player build. Keep descriptor and privileged fixture isolated; no forwarding ports to external networks.
 
+## Windows checkout: Bash rejects `pipefail`
+
+If `bash Backend/vs1/run-local.sh --serve` stops at line 3 with `set: pipefail` and `invalid option name`, check the working file's line endings in PowerShell:
+
+```powershell
+Get-Command bash | Select-Object Source
+git ls-files --eol -- Backend/vs1/run-local.sh
+```
+
+`i/lf w/crlf` means Git stores LF but the working copy contains CRLF; Bash reads the extra carriage return as part of the option name. The repository pins `*.sh text eol=lf` for all three shell entry points. Pulling that attributes rule alone may leave an existing CRLF file in place. Convert that file once, preserving local script edits and saving a unique backup outside the checkout:
+
+```powershell
+# Run from the repository root in Windows PowerShell 5.1 or newer.
+& {
+    $ErrorActionPreference = 'Stop'
+    $dravioFile = (Resolve-Path -LiteralPath '.\Backend\vs1\run-local.sh').ProviderPath
+    $dravioBackup = Join-Path ([System.IO.Path]::GetTempPath()) ('dravio-run-local-' + [guid]::NewGuid().ToString('N') + '.bak')
+    [System.IO.File]::Copy($dravioFile, $dravioBackup, $false)
+    $dravioUtf8 = [System.Text.UTF8Encoding]::new($false, $true)
+    $dravioText = [System.IO.File]::ReadAllText($dravioFile, $dravioUtf8)
+    [System.IO.File]::WriteAllText($dravioFile, $dravioText.Replace("`r`n", "`n"), $dravioUtf8)
+    Write-Host "Backup: $dravioBackup"
+}
+git ls-files --eol -- Backend/vs1/run-local.sh
+bash Backend/vs1/run-local.sh --serve
+```
+
+The working file should now report `w/lf`. The repair keeps the current file's contents, writes UTF-8 without a BOM and leaves Git's global settings unchanged; do not replace a locally edited script with `git checkout` or `git reset` to fix line endings.
+
+When `Get-Command bash` reports `C:\Windows\system32\bash.exe`, this command uses WSL. The backend's Node 22, Supabase CLI, `psql` and Docker access must be available in that Linux environment; building the Windows Editor adapter does not install them there. If startup next reports a missing tool, address that prerequisite in the selected environment. A successful `--serve` prints `Read connection descriptor locally: ...`; keep that terminal open and select the generated file in **Dravio / Local Tutorial Bridge**. Line-ending validation alone does not prove backend startup or a Windows/WSL connection.
+
 ## Manual Editor evidence protocol (requires Unity and Windows)
 
 - Connect; verify ready and TUT 0/11 for a fresh account. Click next. Wait 3s after TUT001; after TUT005 wait 7s and refresh. Server may settle hatch via read. Never invent missing IDs. Confirm steps through TUT009.
