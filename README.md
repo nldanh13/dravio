@@ -7,7 +7,7 @@ Dự án game Dravio: thiết kế GDD 2.0, dữ liệu có phiên bản, client
 - [Sổ quyết định](Docs/GDD-2.0/DESIGN_DECISIONS.md)
 - [Nhật ký thay đổi](Docs/GDD-2.0/CHANGELOG.md)
 
-GDD 2.0 là tài liệu nền. Client đã có cầu nối C# tới Auth/HTTP/PostgreSQL local và chế độ demo riêng; backend có các giao dịch tutorial, xây dựng và inventory trong fixture disposable. Phạm vi đã chạy và commit được kiểm chứng nằm trong [bằng chứng backend](Backend/vs1/EVIDENCE.md). Các catalog và fixture chưa được duyệt triển khai production.
+GDD 2.0 là tài liệu nền. Client đã có cầu nối C# tới Auth/HTTP/PostgreSQL local với giao diện Canvas cho tutorial và năm thao tác sau tutorial, cùng chế độ demo dữ liệu giả cho các màn chưa tích hợp; backend có các giao dịch tutorial, xây dựng và inventory trong fixture disposable. Phạm vi đã chạy và commit được kiểm chứng nằm trong [bằng chứng backend](Backend/vs1/EVIDENCE.md). Các catalog và fixture chưa được duyệt triển khai production.
 
 **Người mới: đọc [Đọc nhanh Dravio](Docs/DOC-NHANH.md) trước** (5 phút, lời thường, có giải thích viết tắt và danh sách phần đang tạm dừng).
 
