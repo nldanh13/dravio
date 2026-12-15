@@ -97,8 +97,54 @@ namespace Dravio.UI.Navigation
         bool _copied;
         DeepLink _focus;
         bool _focusMissing;
+        int _canvasReadyFrame = -1;
+        long _dialogVersion;
         public Action ReturnHome { get; set; }
         public bool FocusOpen => _focus != null || _focusMissing;
+        // Presentation-only access for the local Canvas. Never expose the
+        // mutable receipt queue or let a retired button close its successor.
+        public string DialogId => _dialogs.Current;
+        public long DialogVersion => _dialogVersion;
+        public string WelcomeBody => _welcomeBody;
+        public RewardReceipt DisplayReward => _receipt?.Copy();
+        public bool TryGetFocus(out string kind, out string id)
+        {
+            kind = id = null;
+            return _focus != null && IslandPresenter.HasSnapshotFocus(_ctx.GameState.Snapshot, _focus) &&
+                _focus.TryIslandFocus(out kind, out id);
+        }
+        public bool CloseModal(string expected, long expectedVersion = -1)
+        {
+            if (expected == null || _dialogs.Current != expected ||
+                (expectedVersion >= 0 && expectedVersion != _dialogVersion) || _ctx.Startup?.BootChallenge == true) return false;
+            if (expected == "reward_popup") _receipt = null;
+            _dialogs.CloseCurrent();
+            _dialogVersion++;
+            return true;
+        }
+        void QueueDialog(string id) { if (_dialogs.Enqueue(id)) _dialogVersion++; }
+
+        public float CanvasBootProgress(bool presentationReady)
+        {
+            var startup = _ctx.Startup;
+            if (startup == null) return 0;
+            return startup.HasCheckpoint && !_ctx.Bus.LocalBusy && presentationReady &&
+                _canvasReadyFrame >= 0 && Time.frameCount > _canvasReadyFrame ? 1f : startup.BootProgress;
+        }
+
+        // Called only after the active boot Canvas has been populated. Keep a
+        // frame boundary before completion, just as the legacy Repaint path
+        // does; a ready checkpoint alone cannot skip presentation.
+        public void CanvasBootPresented(bool presentationReady)
+        {
+            var startup = _ctx.Startup;
+            if (startup == null || startup.BootCompleted || startup.BootChallenge) { _canvasReadyFrame = -1; return; }
+            startup.ObserveBoot();
+            if (!startup.HasCheckpoint || _ctx.Bus.LocalBusy || !presentationReady)
+            { _canvasReadyFrame = -1; _bootDonePainted = false; return; }
+            if (_canvasReadyFrame < 0) _canvasReadyFrame = Time.frameCount;
+            else if (Time.frameCount > _canvasReadyFrame) _bootDonePainted = true;
+        }
         public AuthoritativeSurface Surface(bool diagnostics, bool islandPrepared) =>
             AuthoritativeSurfacePolicy.Select(_ctx.Startup?.BootCompleted == true,
                 _ctx.Startup?.BootChallenge == true, ModalOpen, FocusOpen, diagnostics, islandPrepared);
@@ -124,9 +170,9 @@ namespace Dravio.UI.Navigation
             switch (BackPolicy.Decide(system, ModalOpen, true, 0, panel || FocusOpen))
             {
                 case BackTarget.Blocked: return true;
-                case BackTarget.Dialog: if (_dialogs.Current == "reward_popup") _receipt = null; _dialogs.CloseCurrent(); return true;
+                case BackTarget.Dialog: CloseModal(_dialogs.Current); return true;
                 case BackTarget.Panel: if (FocusOpen) ClearFocus(); else closePanel?.Invoke(); return true;
-                default: _dialogs.Enqueue("exit_confirm"); return true;
+                default: QueueDialog("exit_confirm"); return true;
             }
         }
 
@@ -190,7 +236,7 @@ namespace Dravio.UI.Navigation
             if (newVisit && !ModalOpen)
             {
                 var lines = SystemPresenter.SnapshotWelcome(s, _lastRecorded, Loc.Current, Dravio.Domain.State.P1Rules.Default.HungerNormalMin);
-                if (lines.Length > 0) { _welcomeBody = string.Join("\n", lines); _dialogs.Enqueue("welcome_back"); }
+                if (lines.Length > 0) { _welcomeBody = string.Join("\n", lines); QueueDialog("welcome_back"); }
             }
             _awaitFresh = false;
             if (_visitClock == null || s.AsOfMilliseconds > _lastCheckpoint)
@@ -204,7 +250,7 @@ namespace Dravio.UI.Navigation
             if (_receipt == null && !ModalOpen)
             {
                 _receipt = state.TakeReward();
-                if (_receipt != null) _dialogs.Enqueue("reward_popup");
+                if (_receipt != null) QueueDialog("reward_popup");
             }
         }
 
@@ -309,19 +355,19 @@ namespace Dravio.UI.Navigation
             if (_dialogs.Current == "welcome_back")
             {
                 GUILayout.Label(Loc.Get("ui.wb.title")); GUILayout.Label(_welcomeBody);
-                if (GUILayout.Button(Loc.Get("ui.wb.home"), GUILayout.MinHeight(48))) { _dialogs.CloseCurrent(); Home(); }
+                if (GUILayout.Button(Loc.Get("ui.wb.home"), GUILayout.MinHeight(48))) { CloseModal("welcome_back"); Home(); }
             }
             else if (_dialogs.Current == "reward_popup")
             {
                 GUILayout.Label(Loc.Get("ui.reward.title"));
                 foreach (var entry in _receipt.Entries)
                     GUILayout.Label((entry.Kind == "resource" ? Loc.Get("res." + entry.Id) : entry.Id) + " · " + Fmt.Number(entry.Amount, NumberStyle.Full, Loc.Current));
-                if (GUILayout.Button(Loc.Get("ui.btn.claim"), GUILayout.MinHeight(48))) { _dialogs.CloseCurrent(); _receipt = null; }
+                if (GUILayout.Button(Loc.Get("ui.btn.claim"), GUILayout.MinHeight(48))) CloseModal("reward_popup");
             }
             else
             {
                 GUILayout.Label(Loc.Get("ui.exit.title")); GUILayout.Label(Loc.Get("ui.exit.body"));
-                if (GUILayout.Button(Loc.Get("ui.btn.stay"), GUILayout.MinHeight(48))) _dialogs.CloseCurrent();
+                if (GUILayout.Button(Loc.Get("ui.btn.stay"), GUILayout.MinHeight(48))) CloseModal("exit_confirm");
                 if (GUILayout.Button(Loc.Get("ui.btn.quit"), GUILayout.MinHeight(48))) Application.Quit();
             }
             return true;

@@ -91,14 +91,62 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
   assert.ok(Number.isFinite(now.getTime()), 'Invalid run timestamp');
   const run = path.join(output, 'unity-' + now.toISOString().replaceAll(/[:.]/g, '-') + '-' + commit.slice(0, 8) + '-' + nonce);
   const definitions = [
-    {id: 'editmode', platform: 'EditMode', assembly: 'Dravio.Tests.EditMode', filter: [], required_case: null},
+    {id: 'editmode', platform: 'EditMode', assembly: 'Dravio.Tests.EditMode', filter: [], required_case: null, required_cases: []},
     {id: 'startup', platform: 'PlayMode', assembly: 'Dravio.Tests.PlayMode',
-      filter: ['-testFilter', 'Dravio.Tests.AuthoritativeStartupSmokeTests'], required_case: 'Dravio.Tests.AuthoritativeStartupSmokeTests.'},
+      filter: ['-testFilter', 'Dravio.Tests.AuthoritativeStartupSmokeTests'], required_case: 'Dravio.Tests.AuthoritativeStartupSmokeTests.',
+      required_cases: [
+        'Boot_bootstrap_tutorial_11_steps_then_pve_without_demo',
+        'Manual_feed_waits_for_server_read_rejects_duplicate_and_retires_the_old_confirmation',
+        'Authoritative_world_reuses_models_at_exact_display_anchors_without_demo_actors',
+        'Island_action_refuses_retired_checkpoint_and_wrong_nest_before_transport',
+        'Ready_scene_preserves_boot_reward_focus_and_takeover_priority',
+        'Failed_bootstrap_remains_blocked_and_cannot_start_tutorial_or_pve',
+        'Safe_area_flips_y_and_keeps_asymmetric_cutouts',
+      ].map(name => 'Dravio.Tests.AuthoritativeStartupSmokeTests.' + name)},
+    {id: 'gameplay', platform: 'PlayMode', assembly: 'Dravio.Tests.PlayMode',
+      filter: ['-testCategory', 'Gameplay'], required_case: 'Dravio.Tests.UiShellTests.Confirmed_feed_floats_hearts_over_the_dragon',
+      required_cases: [
+        ...[
+          'Confirmed_feed_floats_hearts_over_the_dragon',
+          'Rejected_feed_does_not_create_hearts',
+          'Reduced_motion_suppresses_and_cancels_feed_hearts',
+          'Dialog_pops_in_without_blocking_input',
+          'Reduced_motion_dialog_keeps_full_scale_and_interactive_controls',
+        ].map(name => 'Dravio.Tests.UiShellTests.' + name),
+        ...[
+          'Canvas_collect_waits_for_authoritative_read_and_blocks_duplicate_taps',
+          'Canvas_build_requires_review_and_sends_exact_signed_placement',
+          'Canvas_upgrade_cancel_and_stale_confirmation_send_nothing',
+          'Canvas_quest_claim_preserves_period_and_deduplicates_reward',
+          'Canvas_feed_pending_retry_keeps_original_command_and_server_stats',
+          'Canvas_modal_and_takeover_raycasts_fence_the_island',
+          'Canvas_boot_retry_requires_an_explicit_control',
+          'Canvas_vi_en_text_scale_and_touch_targets_stay_usable',
+        ].map(name => 'Dravio.Tests.AuthoritativeCanvasTests.' + name),
+      ]},
     {id: 'lqa', platform: 'PlayMode', assembly: 'Dravio.Tests.PlayMode',
-      filter: ['-testCategory', 'LQA'], required_case: 'Dravio.Tests.UiShellTests.P1_text_overflow_matrix_vi_en_100_to_200'},
+      filter: ['-testCategory', 'LQA'], required_case: 'Dravio.Tests.UiShellTests.P1_text_overflow_matrix_vi_en_100_to_200',
+      required_cases: [
+        ...[
+          'Island_dragon_badges_keep_visibility_and_components_through_refresh',
+          'Ui_teardown_recovers_context_root_before_create_returns',
+          'P1_text_overflow_matrix_vi_en_100_to_200',
+        ].map(name => 'Dravio.Tests.UiShellTests.' + name),
+        ...[
+          'Touch_probe_requires_the_minimum_on_each_axis',
+          'Text_height_floor_grows_the_row_and_moves_the_next_control',
+          'Chrome_reflows_actions_below_a_long_title_and_reserves_body_space',
+          'Round_caption_and_badge_keep_the_scaled_text_inside_their_rects',
+          'Wrapping_rows_keep_multiline_controls_inside_and_hit_the_expanded_button',
+          'Wrapping_row_remeasures_long_then_short_labels_without_height_ratchet',
+        ].map(name => 'Dravio.Tests.ResponsiveTextLayoutTests.' + name),
+      ]},
   ];
   const suites = definitions.map(d => ({
     id: d.id, platform: d.platform, assembly: d.assembly, required_case: d.required_case,
+    // Additive to the legacy field: every named case must appear exactly once
+    // and pass in this assembly. A partial category discovery is not success.
+    required_cases: d.required_cases,
     xml: path.join(run, d.id + '.xml'), log: path.join(run, d.id + '.log'),
     arguments: ['-batchmode', '-projectPath', project, '-runTests', '-testPlatform', d.platform,
       '-assemblyNames', d.assembly, ...d.filter, '-testResults', path.join(run, d.id + '.xml'), '-logFile', path.join(run, d.id + '.log')],
@@ -111,7 +159,7 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
     test_framework_version: packages.dependencies['com.unity.test-framework'],
     test_framework_version_source: 'Client/Packages/manifest.json',
     package_versions: packageVersionEvidence(project, packages),
-    scope: {automated: 'Editor EditMode, mock checkpoint smoke, demo-screen LQA; not live HTTP',
+    scope: {automated: 'Editor EditMode, mock checkpoint startup/Canvas gameplay, demo receipt effects and LQA; not live HTTP',
       manual_http_playtest: 'not_run', windows_dpapi_http: 'not_run', android_device: 'not_run', native_lqa: 'not_run'},
     suites,
   };

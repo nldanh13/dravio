@@ -27,7 +27,7 @@ function fixture(t) {
   return {root, repo, git, output: path.join(root, 'evidence with spaces')};
 }
 
-test('three exact Editor suites retain path arguments and exclude premature exit/headless rendering', t => {
+test('four exact Editor suites retain path arguments and keep gameplay separate from LQA', t => {
   const f = fixture(t), plan = makePlan(f.repo, f.output);
   assert.equal(plan.expected_unity_version, EDITOR_VERSION);
   assert.equal(plan.test_framework_version, '1.4.6');
@@ -42,7 +42,9 @@ test('three exact Editor suites retain path arguments and exclude premature exit
       'com.unity.ugui': {declared: '2.0.0', resolved_from_lock: '2.6.0', lock_package_source: 'builtin'},
     },
   });
-  assert.deepEqual(plan.suites.map(s => [s.id, s.platform]), [['editmode', 'EditMode'], ['startup', 'PlayMode'], ['lqa', 'PlayMode']]);
+  assert.deepEqual(plan.suites.map(s => [s.id, s.platform]), [
+    ['editmode', 'EditMode'], ['startup', 'PlayMode'], ['gameplay', 'PlayMode'], ['lqa', 'PlayMode'],
+  ]);
   for (const s of plan.suites) {
     assert.ok(s.arguments.includes('-runTests') && s.arguments.includes('-batchmode'));
     assert.ok(!s.arguments.includes('-quit') && !s.arguments.includes('-nographics'));
@@ -50,11 +52,44 @@ test('three exact Editor suites retain path arguments and exclude premature exit
     assert.equal(s.arguments[s.arguments.indexOf('-testResults') + 1], s.xml);
     assert.equal(s.arguments[s.arguments.indexOf('-logFile') + 1], s.log);
     assert.ok(!isWithin(f.repo, s.xml));
+    assert.ok(Array.isArray(s.required_cases));
+    assert.equal(new Set(s.required_cases).size, s.required_cases.length, 'required cases must not repeat');
+    assert.ok(s.required_cases.every(name => name.startsWith('Dravio.Tests.') && !name.endsWith('.')));
+    assert.equal(s.arguments.filter(a => a === '-testFilter' || a === '-testCategory').length, s.id === 'editmode' ? 0 : 1);
   }
   assert.equal(plan.suites[1].arguments[plan.suites[1].arguments.indexOf('-testFilter') + 1], 'Dravio.Tests.AuthoritativeStartupSmokeTests');
-  assert.equal(plan.suites[2].arguments[plan.suites[2].arguments.indexOf('-testCategory') + 1], 'LQA');
+  assert.equal(plan.suites[2].arguments[plan.suites[2].arguments.indexOf('-testCategory') + 1], 'Gameplay');
+  assert.equal(plan.suites[3].arguments[plan.suites[3].arguments.indexOf('-testCategory') + 1], 'LQA');
+  const selected = plan.suites.flatMap(s => s.required_cases);
+  assert.equal(new Set(selected).size, selected.length, 'each required case runs in only one suite');
   assert.equal(plan.scope.manual_http_playtest, 'not_run');
   assert.equal(plan.scope.android_device, 'not_run');
+});
+
+test('required case lists match the selected startup, gameplay and LQA methods in this checkout', t => {
+  const f = fixture(t), plan = makePlan(f.repo, f.output);
+  const selected = {startup: [], gameplay: [], lqa: []};
+  for (const name of ['AuthoritativeStartupSmokeTests', 'AuthoritativeCanvasTests', 'UiShellTests', 'ResponsiveTextLayoutTests']) {
+    const source = readFileSync(new URL('../../Assets/_Project/Tests/PlayMode/' + name + '.cs', import.meta.url), 'utf8');
+    const classOffset = source.indexOf('class ' + name);
+    assert.ok(classOffset >= 0, name);
+    const classGameplay = /\[Category\("Gameplay"\)\]/.test(source.slice(0, classOffset));
+    for (const method of source.matchAll(/((?:\[[^\]]+\]\s*)+)public\s+(?:IEnumerator|void)\s+(\w+)\s*\(/g)) {
+      if (!/\b(?:UnityTest|Test)\b/.test(method[1])) continue;
+      const full = 'Dravio.Tests.' + name + '.' + method[2];
+      const gameplay = classGameplay || /Category\("Gameplay"\)/.test(method[1]);
+      const lqa = /Category\("LQA"\)/.test(method[1]);
+      assert.ok(!(gameplay && lqa), full + ' must not run in both categories');
+      if (name === 'AuthoritativeStartupSmokeTests') selected.startup.push(full);
+      if (gameplay) selected.gameplay.push(full);
+      if (lqa) selected.lqa.push(full);
+    }
+  }
+  for (const id of Object.keys(selected)) {
+    assert.ok(selected[id].length > 0, id + ' selection must not be empty');
+    assert.deepEqual([...plan.suites.find(s => s.id === id).required_cases].sort(), selected[id].sort(),
+      id + ': update both selection and exact result requirements when adding/removing/renaming a case');
+  }
 });
 
 test('missing or malformed package lock remains explicit file evidence without changing suite selection', t => {

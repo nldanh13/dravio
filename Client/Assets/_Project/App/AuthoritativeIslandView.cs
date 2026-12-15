@@ -11,562 +11,786 @@ using Dravio.UI.Navigation;
 using Dravio.UI.Theme;
 using Dravio.UI.World;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Dravio.App
 {
-    // Editor-only presentation of the verified vertical slice. No legacy
-    // IslandState, no fake transport, no writes from selection/camera/rendering.
-    internal sealed class AuthoritativeIslandView : IDisposable
+    // Editor-only presentation of verified slice snapshots. Rendering, camera
+    // selection and drafts never write state; the existing named commands are
+    // the only route from a confirmed control to the authoritative transport.
+    public sealed class AuthoritativeIslandView : IDisposable
     {
         readonly GameContext _ctx;
         readonly Transform _host;
+        readonly AuthoritativeIslandCanvas _canvas;
         readonly ReadPresentationClock _clock = new ReadPresentationClock(() => Time.realtimeSinceStartupAsDouble);
+        readonly List<Action> _bindings = new List<Action>();
+        readonly HashSet<string> _seenFeedReceipts = new HashSet<string>(StringComparer.Ordinal);
         IslandWorld _world;
         SliceSnapshot _shown;
-        string _kind, _id;
-        bool _visible, _dirty;
-        Vector2 _scroll, _hudScroll;
+        string _kind, _id, _uiKey, _sceneStyle, _receiptUid;
+        bool _visible, _dirty, _resetScroll = true, _disposed;
+        int _generation;
         WorldDragon _preview;
         GameObject _previewStage;
         Camera _previewCamera;
         RenderTexture _previewTexture;
+        RawImage _previewImage;
         string _previewKey;
-        GUIStyle _label, _button, _header, _field;
-        float _styleScale;
         LocalP1Command _confirmAction;
         SliceSnapshot _confirmSnapshot;
-        enum PanelView { Overview, Build, Jobs, Quests }
+        enum PanelView { Overview, Build, Jobs, Quests, Dragons }
         PanelView _panelView;
         string _selectionNotice;
         string _buildDefinition, _buildX = "", _buildY = "";
         int _buildRotation;
         string _feedQuantity = "1";
 
-        internal bool Prepared => _world != null && _shown != null && CanShow(_ctx.GameState.Snapshot);
-        internal bool HasSelection => _id != null || _confirmAction != null || _panelView != PanelView.Overview;
-        internal bool InputEnabled => _visible && _world?.Camera.InputEnabled == true;
+        public bool Prepared => !_disposed && _world != null && _shown != null && CanShow(_ctx.GameState.Snapshot);
+        public bool HasSelection => _id != null || _confirmAction != null || _panelView != PanelView.Overview;
+        public bool HasConfirmation => _confirmAction != null;
+        public bool InputEnabled => !_disposed && _visible && _world?.Camera.InputEnabled == true;
+        public RectTransform CanvasRoot => _canvas.Root;
+        public Action OpenDiagnostics { get; set; }
 
-        internal AuthoritativeIslandView(GameContext ctx, Transform host)
+        public AuthoritativeIslandView(GameContext ctx, Transform host)
         {
-            if (ctx == null || ctx.GameState == null || ctx.State != null || ctx.Bus == null)
+            if (ctx == null || ctx.GameState == null || ctx.State != null || ctx.Bus == null || host == null)
                 throw new ArgumentException("Authoritative context required");
-            _ctx = ctx; _host = host;
+            _ctx = ctx;
+            _host = host;
+            _canvas = new AuthoritativeIslandCanvas(host);
         }
 
-        internal void ClearSelection()
+        public void ClearSelection()
         {
-            _kind = _id = null; _dirty = true; ReleasePreview();
-            _confirmAction = null; _confirmSnapshot = null; _panelView = PanelView.Overview; _selectionNotice = null;
-            _scroll = Vector2.zero; _feedQuantity = "1";
+            _kind = _id = null;
+            _dirty = true;
+            ReleasePreview();
+            _confirmAction = null;
+            _confirmSnapshot = null;
+            _panelView = PanelView.Overview;
+            _selectionNotice = null;
+            _feedQuantity = "1";
+            _canvas.ShowConfirmation(false);
+            Invalidate(true);
+            FenceInput();
         }
 
-        internal void Back()
+        public void Back()
         {
-            if (_confirmAction != null) { _confirmAction = null; _confirmSnapshot = null; }
+            if (_disposed) return;
+            if (_confirmAction != null) CancelConfirmation();
             else if (_panelView != PanelView.Overview) OpenPanel(PanelView.Overview);
             else ClearSelection();
         }
 
-        void OpenPanel(PanelView panel)
+        public bool OpenFocus(string kind, string id)
         {
-            _panelView = panel; _scroll = Vector2.zero; _selectionNotice = null;
-            if (_world != null) _world.Camera.InputEnabled = _visible && _confirmAction == null && panel != PanelView.Build;
+            if (_disposed || _confirmAction != null || !CanShow(_ctx.GameState.Snapshot) ||
+                !AuthoritativeIslandProjection.HasSelection(_ctx.GameState.Snapshot, kind, id)) return false;
+            Select(kind, id);
+            return true;
         }
 
-        bool CanShow(SliceSnapshot s) => s != null && !_ctx.GameState.TakeoverRequired &&
-            !_ctx.GameState.CanRecoverTakeover && (s.ServerReady || _world != null);
-
-        internal void Update(bool show)
+        void Invalidate(bool resetScroll = false)
         {
-            var s = _ctx.GameState.Snapshot;
+            _uiKey = null;
+            _resetScroll |= resetScroll;
+        }
+
+        void OpenPanel(PanelView panel)
+        {
+            _panelView = panel;
+            _selectionNotice = null;
+            Invalidate(true);
+            FenceInput();
+        }
+
+        void FenceInput()
+        {
+            if (_world != null)
+                _world.Camera.InputEnabled = _visible && _confirmAction == null && _panelView != PanelView.Build;
+        }
+
+        bool CanShow(SliceSnapshot snapshot) => snapshot != null && !_ctx.GameState.TakeoverRequired &&
+            !_ctx.GameState.CanRecoverTakeover && (snapshot.ServerReady || _world != null);
+
+        public void Update(bool show)
+        {
+            if (_disposed) return;
+            var snapshot = _ctx.GameState.Snapshot;
             _clock.TryNow(_ctx.GameState, out _);
-            _visible = show && CanShow(s);
-            if (!CanShow(s))
+            bool visible = show && CanShow(snapshot);
+            if (visible != _visible) Invalidate();
+            _visible = visible;
+            _canvas.SetVisible(visible);
+            if (!CanShow(snapshot))
             {
-                if (_world != null) _world.SetSceneVisible(false);
+                if (_world != null) { _world.SetSceneVisible(false); _world.Camera.InputEnabled = false; }
                 ReleasePreview();
-                if (s == null || _ctx.GameState.TakeoverRequired || _ctx.GameState.CanRecoverTakeover) ClearSelection();
+                if (snapshot == null || _ctx.GameState.TakeoverRequired || _ctx.GameState.CanRecoverTakeover) ClearSelection();
                 return;
             }
             if (_world == null)
             {
                 _world = IslandWorld.Create(authoritative: true);
                 _world.transform.SetParent(_host, false);
-                _world.Camera.ExternalUi = IsHud;
+                _world.Camera.ExternalUi = _canvas.ContainsPointer;
                 _world.Camera.Tapped += OnTap;
                 _dirty = true;
             }
-            // Build/sync the verified scene during boot, but keep its input
-            // fenced while any exclusive surface owns the screen.
-            _world.SetSceneVisible(_visible);
-            _world.Camera.InputEnabled = _visible && _confirmAction == null && _panelView != PanelView.Build;
-            bool changed = _shown == null || _shown.Uid != s.Uid || _shown.Epoch != s.Epoch ||
-                _shown.Revision != s.Revision || _shown.AsOfMilliseconds != s.AsOfMilliseconds ||
-                _shown.ConfigVersion != s.ConfigVersion;
-            if (_shown != null && (_shown.Uid != s.Uid || _shown.Epoch != s.Epoch)) ClearSelection();
-            if (_id != null && !AuthoritativeIslandProjection.HasSelection(s, _kind, _id))
+            _world.SetSceneVisible(visible);
+            bool changed = !SameCheckpoint(_shown, snapshot);
+            if (_shown != null && (_shown.Uid != snapshot.Uid || _shown.Epoch != snapshot.Epoch)) ClearSelection();
+            if (_id != null && !AuthoritativeIslandProjection.HasSelection(snapshot, _kind, _id))
             {
                 bool wasJob = _kind == "job";
                 ClearSelection();
                 _selectionNotice = wasJob ? "job_changed" : "selection_changed";
             }
-            _shown = s;
-            if (changed || _dirty)
+            _shown = snapshot;
+            string style = Loc.Current + "|" + Skin.Id;
+            if (changed || _dirty || _sceneStyle != style)
             {
                 var models = new List<SceneBuildingVM>();
-                foreach (var row in s.Buildings)
-                    if (AuthoritativeIslandProjection.TryBuilding(s, row, Loc.Current, out var vm)) models.Add(vm);
+                foreach (var row in snapshot.Buildings)
+                    if (AuthoritativeIslandProjection.TryBuilding(snapshot, row, Loc.Current, out var model)) models.Add(model);
                 _world.Sync(models, _kind == "building" ? _id : null);
-                // Active dragon models are displayed on a separate preview stage:
-                // no authoritative world coordinates are present in the snapshot.
+                _sceneStyle = style;
                 _dirty = false;
             }
-            if (_visible) SyncPreview(s); else ReleasePreview();
+            FenceInput();
+            if (visible) SyncPreview(snapshot); else ReleasePreview();
+            if (!visible) { ObserveFeedReceipt(snapshot); return; }
+
+            _canvas.Reflow();
+            var receipt = VisibleReceipt(snapshot);
+            string key = string.Join("|", snapshot.Uid, snapshot.Epoch, snapshot.Revision, snapshot.AsOfMilliseconds,
+                snapshot.ConfigVersion, Loc.Current, DisplaySettings.TextScale, DisplaySettings.UiScale,
+                DisplaySettings.HighContrast, Skin.Id, _panelView, _kind, _id, _selectionNotice,
+                _ctx.GameState.CanWrite, _ctx.Bus.LocalBusy, _ctx.GameState.Pending, _ctx.GameState.StorageBlocked,
+                _ctx.GameState.ConnectionReason, _confirmAction != null, receipt?.RequestId, receipt?.Committed, receipt?.ErrorCode);
+            if (_uiKey != key)
+            {
+                _uiKey = key;
+                BuildView(snapshot);
+            }
+            foreach (var binding in _bindings) binding();
+            if (_previewImage != null) _previewImage.texture = _previewTexture;
+            ObserveFeedReceipt(snapshot);
         }
+
+        static bool SameCheckpoint(SliceSnapshot a, SliceSnapshot b) => a != null && b != null &&
+            a.Uid == b.Uid && a.Epoch == b.Epoch && a.Revision == b.Revision &&
+            a.AsOfMilliseconds == b.AsOfMilliseconds && a.ConfigVersion == b.ConfigVersion;
 
         void Select(string kind, string id)
         {
-            var s = _ctx.GameState.Snapshot;
-            if (!_visible || !AuthoritativeIslandProjection.HasSelection(s, kind, id)) return;
-            if (_kind != kind || _id != id) { _kind = kind; _id = id; _dirty = true; _feedQuantity = "1"; }
-            OpenPanel(PanelView.Overview);
-            if (kind == "building")
+            if (!AuthoritativeIslandProjection.HasSelection(_ctx.GameState.Snapshot, kind, id)) return;
+            if (_kind != kind || _id != id)
             {
-                var p = _world.CenterOf(id);
-                if (p.HasValue) _world.FocusPoint(p.Value);
+                _kind = kind;
+                _id = id;
+                _dirty = true;
+                _feedQuantity = "1";
+            }
+            OpenPanel(PanelView.Overview);
+            if (kind == "building" && _world != null)
+            {
+                var point = _world.CenterOf(id);
+                if (point.HasValue) _world.FocusPoint(point.Value);
             }
         }
 
         void OnTap(Vector2 screen)
         {
-            if (!_visible || _confirmAction != null || _panelView == PanelView.Build || IsHud(screen)) return;
+            if (!_visible || _confirmAction != null || _panelView == PanelView.Build || _canvas.ContainsPointer(screen)) return;
             var id = _world.Pick(screen);
             if (id != null) Select("building", id); else ClearSelection();
         }
 
-        // Same UI geometry is used for drawing and camera input rejection.
-        float Scale => Mathf.Max(0.5f, Screen.height / 432f);
-        Rect Safe
-        {
-            get { var r = IntegrationSafeArea.Current(8f * Scale); return new Rect(r.x / Scale, r.y / Scale, r.width / Scale, r.height / Scale); }
-        }
-        float HeaderHeight => Mathf.Min(Safe.height * 0.38f, 84f * DisplaySettings.TextScale);
-        Rect Header { get { var r = Safe; return new Rect(r.x, r.y, r.width, HeaderHeight); } }
-        Rect Panel { get { var r = Safe; return new Rect(r.x, r.y + HeaderHeight + 4f, Mathf.Min(r.width * 0.47f, 310f),
-            Mathf.Max(0f, r.height - HeaderHeight - 4f)); } }
-        bool IsHud(Vector2 screen)
-        {
-            var p = new Vector2(screen.x / Scale, (Screen.height - screen.y) / Scale);
-            return Header.Contains(p) || Panel.Contains(p);
-        }
-
-        void Styles()
-        {
-            float t = DisplaySettings.TextScale;
-            if (_label != null && Mathf.Approximately(t, _styleScale)) return;
-            _styleScale = t;
-            _label = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = Mathf.RoundToInt(15 * t) };
-            _header = new GUIStyle(_label) { fontStyle = FontStyle.Bold };
-            _button = new GUIStyle(GUI.skin.button) { wordWrap = true, fontSize = Mathf.RoundToInt(15 * t) };
-            _field = new GUIStyle(GUI.skin.textField) { fontSize = Mathf.RoundToInt(15 * t) };
-        }
-        void Label(string text) => GUILayout.Label(text, _label);
-        bool Button(string text) => GUILayout.Button(text, _button, GUILayout.MinHeight(Mathf.Max(48, _button.CalcHeight(new GUIContent(text), Panel.width - 30))));
         string T(string suffix) => Loc.Get("ui.auth_island." + suffix);
-        string N(long n, NumberStyle style = NumberStyle.Full) => Fmt.Number(n, style, Loc.Current);
-        string BuildingName(SliceSnapshot s, SliceSnapshot.BuildingRow b)
-            => AuthoritativeIslandPresentation.BuildingName(s, b, Loc.Current);
-        string SpeciesName(SliceSnapshot s, string speciesId)
-            => AuthoritativeIslandPresentation.SpeciesName(s, speciesId, Loc.Current);
-        string LevelName(string name, long level)
-            => Loc.Format("ui.bld.title", ("name", name), ("n", N(level)));
+        string N(long value) => Fmt.Number(value, NumberStyle.Full, Loc.Current);
+        string BuildingName(SliceSnapshot snapshot, SliceSnapshot.BuildingRow row)
+            => AuthoritativeIslandPresentation.BuildingName(snapshot, row, Loc.Current);
+        string SpeciesName(SliceSnapshot snapshot, string speciesId)
+            => AuthoritativeIslandPresentation.SpeciesName(snapshot, speciesId, Loc.Current);
+        string LevelName(string name, long level) => Loc.Format("ui.bld.title", ("name", name), ("n", N(level)));
         string SelectedLabel(string kind, string id, string text)
             => _kind == kind && _id == id ? Loc.Format("ui.auth_island.selected_row", ("name", text)) : text;
-        void Identity(string id) => Label(Loc.Format("ui.auth_island.identity", ("id", id)));
+        Text Label(Transform parent, string text, bool title = false, string id = null)
+            => AuthoritativeIslandCanvas.Label(parent, text, id, title);
+        long? ServerNow => _clock.TryNow(_ctx.GameState, out var now) ? now : (long?)null;
 
-        internal bool Draw(Action openDiagnostics, Action drawIdentity = null)
+        UiButton Button(Transform parent, string text, string id, Action action, bool primary = false, bool modal = false)
         {
-            if (!_visible || !CanShow(_ctx.GameState.Snapshot) || _shown == null) return false;
-            var oldMatrix = GUI.matrix;
-            var oldEnabled = GUI.enabled;
-            GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1));
-            try
+            int generation = _generation;
+            var button = AuthoritativeIslandCanvas.Button(parent, text, id, primary);
+            button.Clicked += () =>
             {
-                Styles();
-                var s = _shown;
-                long? serverNow = _clock.TryNow(_ctx.GameState, out var clockNow) ? clockNow : (long?)null;
-                GUILayout.BeginArea(Header, GUI.skin.box);
-                _hudScroll = GUILayout.BeginScrollView(_hudScroll);
-                GUILayout.Label(T("title") + " · " + Loc.Format("ui.auth_island.hq", ("n", N(s.HqLevel))) +
-                    " · " + Loc.Format("ui.auth_island.step", ("n", N(s.CompletedSteps.Length))), _header);
-                // Wrap exact server wallet values, never add receipt deltas or infer production.
-                Label(string.Join("   ·   ", s.Wallet.Select(w => Loc.Get("res." + w.Id) + " " + N(w.Amount, NumberStyle.Hud))));
-                if (!_ctx.GameState.CanWrite || _ctx.Bus.LocalBusy) Label(T("read_only"));
-                LocalConnectionNotice.Draw(_ctx, _label);
-                drawIdentity?.Invoke();
-                GUILayout.EndScrollView();
-                GUILayout.EndArea();
-
-                GUILayout.BeginArea(Panel, GUI.skin.box);
-                _scroll = GUILayout.BeginScrollView(_scroll);
-                GUI.enabled = !_ctx.Bus.LocalBusy;
-                if (Button(T("refresh"))) _ctx.Bus.LocalAction(LocalOperation.Refresh);
-                if (_ctx.GameState.Pending && Button(Loc.Get("ui.btn.retry"))) _ctx.Bus.LocalAction(LocalOperation.RetryPending);
-                GUI.enabled = true;
-                if (Button(T("diagnostics"))) openDiagnostics?.Invoke();
-                Label("Epoch " + N(s.Epoch) + " · Revision " + N(s.Revision));
-                Label(T("presentation_only"));
-                if (!_ctx.GameState.CanWrite || _ctx.Bus.LocalBusy) Label(T("read_only"));
-                foreach (var w in s.Wallet.Where(w => w.Reserved > 0))
-                    Label(Loc.Get("res." + w.Id) + " · " + Loc.Format("ui.auth_island.reserved", ("n", N(w.Reserved))));
-                DrawTutorial(s);
-                DrawFeedback();
-                if (_confirmAction != null)
-                {
-                    DrawConfirmation();
-                    GUILayout.EndScrollView(); GUILayout.EndArea();
-                    return true;
-                }
-                if (_panelView != PanelView.Overview)
-                {
-                    if (Button(Loc.Get("ui.local_p1.back_overview"))) OpenPanel(PanelView.Overview);
-                    switch (_panelView)
-                    {
-                        case PanelView.Build: DrawBuild(s); break;
-                        case PanelView.Jobs: DrawJobs(s, serverNow); break;
-                        case PanelView.Quests: DrawQuests(s); break;
-                    }
-                    GUILayout.EndScrollView(); GUILayout.EndArea();
-                    return true;
-                }
-                if (s.CompletedSteps.Length == 11) DrawPostTutorialNavigation(s);
-                if (_selectionNotice != null) Label(T(_selectionNotice));
-                if (_id != null && Button(T("clear_selection"))) ClearSelection();
-                if (_id == null) Label(T("select_hint"));
-                if (_kind == "building")
-                {
-                    var row = s.Buildings.FirstOrDefault(x => x.Id == _id);
-                    if (row != null)
-                    {
-                        Label(T("selected_building"));
-                        GUILayout.Label(LevelName(BuildingName(s, row), row.Level), _header);
-                        Identity(row.Id);
-                        Label(Loc.Format("ui.auth_island.anchor", ("x", N(row.X)), ("y", N(row.Y)), ("r", N(row.Rotation))));
-                        if (row.BufferResource != null)
-                            Label(Loc.Format("ui.auth_island.stored_resource", ("resource", Loc.Get("res." + row.BufferResource)), ("n", N(row.BufferAmount))));
-                        if (!AuthoritativeIslandProjection.TryBuilding(s, row, Loc.Current, out _)) Label(T("unknown_model"));
-                        if (s.CompletedSteps.Length == 11)
-                        {
-                            if (row.BufferResource != null)
-                                ActionButton(LocalP1Command.At(s, LocalP1Action.CollectBuilding, row.Id), Loc.Get("ui.local_p1.collect"), false);
-                            ActionButton(LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, row.Id),
-                                Loc.Format("ui.local_p1.upgrade", ("n", N(row.Level + 1))), true);
-                        }
-                        foreach (var job in s.Jobs.Where(j => j.TargetId == row.Id))
-                            if (Button(Loc.Get("ui.local_p1.view_job") + " · " + AuthoritativeIslandPresentation.JobTime(job, serverNow, Loc.Current)))
-                                Select("job", job.Id);
-                    }
-                }
-                if (_kind == "dragon")
-                {
-                    var d = s.ActiveDragons.FirstOrDefault(x => x.Id == _id);
-                    if (d != null)
-                    {
-                        Label(T("selected_dragon"));
-                        GUILayout.Label(LevelName(SpeciesName(s, d.SpeciesId), d.Level), _header);
-                        Label(T("preview"));
-                        if (_previewTexture != null && _preview != null)
-                        {
-                            var rect = GUILayoutUtility.GetAspectRect(1.5f, GUILayout.ExpandWidth(true));
-                            GUI.DrawTexture(rect, _previewTexture, ScaleMode.ScaleToFit);
-                        }
-                        else Label(T("unknown_model"));
-                        Label(Loc.Format("ui.auth_island.dragon_stage", ("age", AuthoritativeIslandPresentation.Age(d.Age, Loc.Current))));
-                        Label(Loc.Format("ui.auth_island.dragon_activity", ("activity", AuthoritativeIslandPresentation.Activity(d.Activity, Loc.Current))));
-                        Label(Loc.Format("ui.auth_island.dragon_satiety", ("n", AuthoritativeIslandPresentation.Stat(d.SatietyMilli, Loc.Current))));
-                        Label(Loc.Format("ui.auth_island.dragon_energy", ("n", AuthoritativeIslandPresentation.Stat(d.EnergyMilli, Loc.Current))));
-                        Label(Loc.Format("ui.auth_island.dragon_health", ("n", AuthoritativeIslandPresentation.Stat(d.HealthMilli, Loc.Current))));
-                        Identity(d.Id);
-                        if (s.CompletedSteps.Length == 11) DrawCare(s, d);
-                    }
-                }
-                if (_kind == "job")
-                {
-                    var j = s.Jobs.FirstOrDefault(x => x.Id == _id);
-                    if (j != null)
-                    {
-                        Label(T("selected_job"));
-                        GUILayout.Label(AuthoritativeIslandPresentation.JobKind(j.Kind, Loc.Current), _header);
-                        Label(Loc.Format("ui.auth_island.job_target", ("name", AuthoritativeIslandPresentation.JobTarget(s, j, Loc.Current))));
-                        Label(AuthoritativeIslandPresentation.JobState(j.State, Loc.Current));
-                        Label(AuthoritativeIslandPresentation.JobTime(j, serverNow, Loc.Current));
-                        Identity(j.Id);
-                        if (s.Buildings.Any(b => b.Id == j.TargetId) && Button(Loc.Get("ui.local_p1.view_building")))
-                            Select("building", j.TargetId);
-                        else if (j.Kind == "build" && !s.Buildings.Any(b => b.Id == j.TargetId))
-                            Label(Loc.Get("ui.local_p1.job_unpublished"));
-                        GUI.enabled = !_ctx.Bus.LocalBusy;
-                        if (Button(Loc.Get("ui.local_p1.refresh_job"))) _ctx.Bus.LocalAction(LocalOperation.Refresh);
-                        GUI.enabled = true;
-                    }
-                }
-
-                DrawJobs(s, serverNow);
-                GUILayout.Label(T("buildings"), _header);
-                if (s.Buildings.Length == 0) Label(T("no_buildings"));
-                foreach (var row in s.Buildings)
-                    if (Button(SelectedLabel("building", row.Id, LevelName(BuildingName(s, row), row.Level) + " · (" + N(row.X) + ", " + N(row.Y) + ")")))
-                        Select("building", row.Id);
-                GUILayout.Label(T("dragons"), _header);
-                Label(Loc.Format("ui.auth_island.dragon_counts", ("active", N(s.ActiveDragons.Length)), ("owned", N(s.OwnedCount))));
-                if (s.ActiveDragons.Length == 0) Label(T("no_dragons"));
-                foreach (var row in s.ActiveDragons)
-                    if (Button(SelectedLabel("dragon", row.Id, LevelName(SpeciesName(s, row.SpeciesId), row.Level) + " · " +
-                        AuthoritativeIslandPresentation.Age(row.Age, Loc.Current)))) Select("dragon", row.Id);
-                GUILayout.Label(T("eggs") + " " + N(s.Eggs.Length), _header);
-                if (s.Eggs.Length == 0) Label(T("no_eggs"));
-                foreach (var row in s.Eggs)
-                {
-                    Label(Loc.Format("ui.auth_island.egg_name", ("name", SpeciesName(s, row.SpeciesId))));
-                    Identity(row.Id);
-                }
-                if (s.CompletedSteps.Length != 11) Label(T("no_write"));
-                GUILayout.EndScrollView();
-                GUILayout.EndArea();
-            }
-            finally { GUI.matrix = oldMatrix; GUI.enabled = oldEnabled; }
-            return true;
+                if (_disposed || !_visible || button == null || !button.gameObject.activeInHierarchy || generation != _generation ||
+                    (modal ? _confirmAction == null : _confirmAction != null)) return;
+                action();
+            };
+            return button;
         }
 
-        void ActionButton(LocalP1Command command, string label, bool confirm)
+        void BindEnabled(UiButton button, Transform parent, Func<string> reason)
+        {
+            var notice = Label(parent, "");
+            string previous = null;
+            bool initialized = false;
+            Action update = () =>
+            {
+                string value = reason();
+                if (initialized && previous == value) return;
+                initialized = true;
+                previous = value;
+                button.SetEnabled(value == null, value);
+                notice.gameObject.SetActive(value != null);
+                notice.text = value ?? "";
+            };
+            _bindings.Add(update);
+            update();
+        }
+
+        void BuildView(SliceSnapshot snapshot)
+        {
+            float position = _resetScroll ? 1 : _canvas.ScrollPosition;
+            _resetScroll = false;
+            _generation++;
+            _bindings.Clear();
+            _previewImage = null;
+            AuthoritativeIslandCanvas.Clear(_canvas.Header);
+            AuthoritativeIslandCanvas.Clear(_canvas.Body);
+            AuthoritativeIslandCanvas.Clear(_canvas.Confirmation);
+            BuildHeader(snapshot);
+            var body = _canvas.Body;
+            BuildConnection(body);
+            BuildNavigation(body, snapshot);
+            if (_selectionNotice != null) Label(body, T(_selectionNotice));
+            if (_panelView != PanelView.Overview || _kind != "dragon") BuildFeedback(body, snapshot);
+            if (snapshot.CompletedSteps.Length < 11) BuildTutorial(body, snapshot);
+            switch (_panelView)
+            {
+                case PanelView.Build: BuildConstruction(body, snapshot); break;
+                case PanelView.Jobs: BuildJobs(body, snapshot); break;
+                case PanelView.Quests: BuildQuests(body, snapshot); break;
+                case PanelView.Dragons: BuildDragons(body, snapshot); break;
+                default: BuildOverview(body, snapshot); break;
+            }
+            BuildFooter(body, snapshot);
+            _canvas.ShowConfirmation(_confirmAction != null);
+            if (_confirmAction != null)
+            {
+                BuildConfirmation(_canvas.Confirmation);
+                _canvas.ResetConfirmationScroll();
+            }
+            _canvas.ScrollTo(position);
+        }
+
+        void BuildHeader(SliceSnapshot snapshot)
+        {
+            var header = _canvas.Header;
+            Label(header, T("title") + " · " + Loc.Format("ui.auth_island.hq", ("n", N(snapshot.HqLevel))), true, "auth.hud.hq");
+            // These are the received balances, not projected production or
+            // receipt deltas. Reserved funds remain visible and unavailable.
+            Label(header, string.Join("   ·   ", snapshot.Wallet.Select(w => Loc.Get("res." + w.Id) + " " + N(w.Amount) +
+                (w.Reserved == 0 ? "" : " · " + Loc.Format("ui.auth_island.reserved", ("n", N(w.Reserved)))))), id: "auth.hud.wallet");
+        }
+
+        void BuildFooter(Transform body, SliceSnapshot snapshot)
+        {
+            var refresh = Button(body, T("refresh"), "auth.refresh", () => RunOperation(LocalOperation.Refresh));
+            BindEnabled(refresh, body, BusyReason);
+            Button(body, T("diagnostics"), "auth.diagnostics", () => OpenDiagnostics?.Invoke());
+            var identity = Button(body, Loc.Format("ui.boot.version", ("v", Application.version),
+                ("id", LeaderPresenter.ShortUid(snapshot.Uid))), "auth.identity", () => { });
+            identity.gameObject.AddComponent<AuthoritativeIdentityHold>().Init(identity, snapshot.Uid,
+                () => _ctx.GameState.Snapshot?.Uid);
+        }
+
+        void BuildConnection(Transform body)
+        {
+            var messageKey = LocalConnectionPresenter.MessageKey(_ctx.GameState, _ctx.Bus.LocalBusy);
+            if (messageKey != null)
+            {
+                Label(body, Loc.Get("ui.local_connection.title"), true);
+                Label(body, Loc.Get(messageKey), id: "auth.connection");
+                if (_ctx.GameState.Pending && messageKey != "ui.local_connection.pending")
+                    Label(body, Loc.Get("ui.local_connection.pending_retained"));
+            }
+            if (!_ctx.GameState.CanWrite || _ctx.GameState.ConnectionReason != LocalConnectionReason.None)
+            {
+                var reconnect = Button(body, T("reconnect"), "auth.reconnect", () => RunOperation(LocalOperation.Reconnect));
+                BindEnabled(reconnect, body, BusyReason);
+            }
+            if (_ctx.GameState.Pending)
+            {
+                var retry = Button(body, Loc.Get("ui.btn.retry"), "auth.retry", () =>
+                {
+                    if (_ctx.GameState.Pending) RunOperation(LocalOperation.RetryPending);
+                }, true);
+                BindEnabled(retry, body, BusyReason);
+            }
+        }
+
+        string BusyReason() => _ctx.Bus.LocalBusy ? Loc.Get("ui.local_connection.working") : null;
+        void RunOperation(LocalOperation operation)
+        {
+            if (_ctx.Bus.LocalBusy) return;
+            if (_ctx.Bus.LocalAction(operation)) Invalidate();
+        }
+
+        void BuildNavigation(Transform body, SliceSnapshot snapshot)
+        {
+            var row = Ui.Node("Navigation", body);
+            Ui.WrapRow(row, Tokens.TouchGap);
+            void Nav(string label, string id, PanelView panel)
+            {
+                var button = Button(row, label, id, () => OpenPanel(panel));
+                Ui.FitWidth(button, Tokens.TouchMin);
+            }
+            Nav(Loc.Get("ui.wb.home"), "auth.nav.overview", PanelView.Overview);
+            if (snapshot.CompletedSteps.Length == 11)
+            {
+                Nav(Loc.Get("ui.hud.main.build"), "auth.nav.build", PanelView.Build);
+                Nav(Loc.Format("ui.local_p1.jobs_count", ("n", N(snapshot.Jobs.Length))), "auth.nav.jobs", PanelView.Jobs);
+                Nav(Loc.Get("ui.hud.side.quest") + " (" + N(snapshot.Quests.Count(q => q.Claimable && !q.Claimed)) + ")",
+                    "auth.nav.quests", PanelView.Quests);
+                Nav(Loc.Get("ui.hud.main.dragons"), "auth.nav.dragons", PanelView.Dragons);
+            }
+        }
+
+        void BuildOverview(Transform body, SliceSnapshot snapshot)
+        {
+            if (_id != null) Button(body, T("clear_selection"), "auth.selection.clear", ClearSelection);
+            else Label(body, T("select_hint"));
+            if (_kind == "building") BuildBuilding(body, snapshot, snapshot.Buildings.FirstOrDefault(x => x.Id == _id));
+            if (_kind == "dragon") BuildDragon(body, snapshot, snapshot.ActiveDragons.FirstOrDefault(x => x.Id == _id));
+            if (_kind == "job") BuildJob(body, snapshot, snapshot.Jobs.FirstOrDefault(x => x.Id == _id));
+            BuildJobs(body, snapshot);
+            Label(body, T("buildings"), true);
+            if (snapshot.Buildings.Length == 0) Label(body, T("no_buildings"));
+            foreach (var row in snapshot.Buildings)
+                Button(body, SelectedLabel("building", row.Id, LevelName(BuildingName(snapshot, row), row.Level) + " · (" +
+                    N(row.X) + ", " + N(row.Y) + ")"), "auth.select.building:" + row.Id, () => Select("building", row.Id));
+            BuildDragons(body, snapshot);
+            Label(body, T("eggs") + " " + N(snapshot.Eggs.Length), true);
+            if (snapshot.Eggs.Length == 0) Label(body, T("no_eggs"));
+            foreach (var row in snapshot.Eggs)
+            {
+                Label(body, Loc.Format("ui.auth_island.egg_name", ("name", SpeciesName(snapshot, row.SpeciesId))));
+            }
+            Label(body, T("presentation_only"));
+            if (snapshot.CompletedSteps.Length != 11) Label(body, T("no_write"));
+        }
+
+        void BuildBuilding(Transform body, SliceSnapshot snapshot, SliceSnapshot.BuildingRow row)
+        {
+            if (row == null) return;
+            Label(body, T("selected_building"));
+            Label(body, LevelName(BuildingName(snapshot, row), row.Level), true);
+            Label(body, Loc.Format("ui.auth_island.anchor", ("x", N(row.X)), ("y", N(row.Y)), ("r", N(row.Rotation))));
+            if (row.BufferResource != null)
+                Label(body, Loc.Format("ui.auth_island.stored_resource", ("resource", Loc.Get("res." + row.BufferResource)),
+                    ("n", N(row.BufferAmount))));
+            if (!AuthoritativeIslandProjection.TryBuilding(snapshot, row, Loc.Current, out _)) Label(body, T("unknown_model"));
+            if (snapshot.CompletedSteps.Length == 11)
+            {
+                if (row.BufferResource != null)
+                    CommandButton(body, snapshot, LocalP1Command.At(snapshot, LocalP1Action.CollectBuilding, row.Id),
+                        Loc.Get("ui.local_p1.collect"), "auth.building.collect", false);
+                CommandButton(body, snapshot, LocalP1Command.At(snapshot, LocalP1Action.UpgradeBuilding, row.Id),
+                    Loc.Format("ui.local_p1.upgrade", ("n", N(row.Level + 1))), "auth.building.upgrade.review", true);
+            }
+            foreach (var job in snapshot.Jobs.Where(j => j.TargetId == row.Id))
+            {
+                var button = Button(body, "", "auth.building.job:" + job.Id, () => Select("job", job.Id));
+                BindLabel(button, () => Loc.Get("ui.local_p1.view_job") + " · " + AuthoritativeIslandPresentation.JobTime(job, ServerNow, Loc.Current));
+            }
+        }
+
+        void BuildDragon(Transform body, SliceSnapshot snapshot, SliceSnapshot.DragonRow dragon)
+        {
+            if (dragon == null) return;
+            Label(body, T("selected_dragon"));
+            Label(body, LevelName(SpeciesName(snapshot, dragon.SpeciesId), dragon.Level), true);
+            Label(body, T("preview"));
+            if (_previewTexture != null && _preview != null)
+            {
+                var frame = Ui.Node("DragonPreview", body);
+                Ui.Size(frame, height: 180, flexW: 1);
+                var image = Ui.Node("Image", frame);
+                Ui.Stretch(image);
+                _previewImage = image.gameObject.AddComponent<RawImage>();
+                _previewImage.texture = _previewTexture;
+                _previewImage.raycastTarget = false;
+                var aspect = image.gameObject.AddComponent<AspectRatioFitter>();
+                aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                aspect.aspectRatio = 1.5f;
+                UxId.Tag(image.gameObject, "auth.dragon.preview");
+            }
+            else Label(body, T("unknown_model"));
+            BuildFeedback(body, snapshot);
+            Label(body, Loc.Format("ui.auth_island.dragon_stage", ("age", AuthoritativeIslandPresentation.Age(dragon.Age, Loc.Current))));
+            Label(body, Loc.Format("ui.auth_island.dragon_activity", ("activity", AuthoritativeIslandPresentation.Activity(dragon.Activity, Loc.Current))));
+            Label(body, Loc.Format("ui.auth_island.dragon_satiety", ("n", AuthoritativeIslandPresentation.Stat(dragon.SatietyMilli, Loc.Current))));
+            Label(body, Loc.Format("ui.auth_island.dragon_energy", ("n", AuthoritativeIslandPresentation.Stat(dragon.EnergyMilli, Loc.Current))));
+            Label(body, Loc.Format("ui.auth_island.dragon_health", ("n", AuthoritativeIslandPresentation.Stat(dragon.HealthMilli, Loc.Current))));
+            if (snapshot.CompletedSteps.Length == 11) BuildCare(body, snapshot, dragon);
+        }
+
+        void BuildDragons(Transform body, SliceSnapshot snapshot)
+        {
+            Label(body, T("dragons"), true);
+            Label(body, Loc.Format("ui.auth_island.dragon_counts", ("active", N(snapshot.ActiveDragons.Length)), ("owned", N(snapshot.OwnedCount))));
+            if (snapshot.ActiveDragons.Length == 0) Label(body, T("no_dragons"));
+            foreach (var row in snapshot.ActiveDragons)
+                Button(body, SelectedLabel("dragon", row.Id, LevelName(SpeciesName(snapshot, row.SpeciesId), row.Level) + " · " +
+                    AuthoritativeIslandPresentation.Age(row.Age, Loc.Current)), "auth.select.dragon:" + row.Id, () => Select("dragon", row.Id));
+        }
+
+        void BuildJob(Transform body, SliceSnapshot snapshot, SliceSnapshot.JobRow row)
+        {
+            if (row == null) return;
+            Label(body, T("selected_job"));
+            Label(body, AuthoritativeIslandPresentation.JobKind(row.Kind, Loc.Current), true);
+            Label(body, Loc.Format("ui.auth_island.job_target", ("name", AuthoritativeIslandPresentation.JobTarget(snapshot, row, Loc.Current))));
+            Label(body, AuthoritativeIslandPresentation.JobState(row.State, Loc.Current));
+            var time = Label(body, "");
+            _bindings.Add(() => time.text = AuthoritativeIslandPresentation.JobTime(row, ServerNow, Loc.Current));
+            if (snapshot.Buildings.Any(b => b.Id == row.TargetId))
+                Button(body, Loc.Get("ui.local_p1.view_building"), "auth.job.building:" + row.TargetId, () => Select("building", row.TargetId));
+            else if (row.Kind == "build") Label(body, Loc.Get("ui.local_p1.job_unpublished"));
+            var refresh = Button(body, Loc.Get("ui.local_p1.refresh_job"), "auth.job.refresh", () => RunOperation(LocalOperation.Refresh));
+            BindEnabled(refresh, body, BusyReason);
+        }
+
+        void BuildJobs(Transform body, SliceSnapshot snapshot)
+        {
+            Label(body, T("jobs"), true);
+            if (snapshot.Jobs.Length == 0) Label(body, T("no_jobs"));
+            foreach (var row in snapshot.Jobs)
+            {
+                var button = Button(body, "", "auth.select.job:" + row.Id, () => Select("job", row.Id));
+                BindLabel(button, () => SelectedLabel("job", row.Id, AuthoritativeIslandPresentation.JobKind(row.Kind, Loc.Current) + " · " +
+                    AuthoritativeIslandPresentation.JobTarget(snapshot, row, Loc.Current) + "\n" + AuthoritativeIslandPresentation.JobTime(row, ServerNow, Loc.Current)));
+            }
+        }
+
+        void BindLabel(UiButton button, Func<string> value)
+        {
+            string previous = null;
+            Action update = () =>
+            {
+                string text = value();
+                if (text != previous) { previous = text; button.SetLabel(text); }
+            };
+            _bindings.Add(update);
+            update();
+        }
+
+        void BuildQuests(Transform body, SliceSnapshot snapshot)
+        {
+            Label(body, Loc.Get("ui.local_p1.quests"), true);
+            if (snapshot.Quests.Length == 0) Label(body, Loc.Get("ui.local_p1.no_quests"));
+            foreach (var row in snapshot.Quests.OrderBy(q => q.Claimed ? 2 : q.Claimable ? 0 : 1)
+                .ThenBy(q => q.Id, StringComparer.Ordinal).ThenBy(q => q.PeriodId, StringComparer.Ordinal))
+            {
+                Label(body, LocalConstructionPresentation.QuestName(snapshot, row, Loc.Current), true);
+                Label(body, LocalConstructionPresentation.QuestState(row, Loc.Current));
+                Label(body, Loc.Format("ui.local_p1.quest_progress", ("n", N(row.Progress))));
+                Label(body, Loc.Format("ui.local_p1.quest_period", ("period", LocalConstructionPresentation.QuestPeriod(row.PeriodId, Loc.Current))));
+                if (!row.Claimable || row.Claimed) continue;
+                var command = LocalP1Command.At(snapshot, LocalP1Action.ClaimQuest, row.Id);
+                command.PeriodId = row.PeriodId;
+                CommandButton(body, snapshot, command, Loc.Get("ui.btn.claim"), "auth.quest.claim:" + row.Id + ":" + row.PeriodId, false);
+            }
+        }
+
+        string CommandReason(SliceSnapshot snapshot, LocalP1Command command, bool quote)
         {
             var block = _ctx.Bus.LocalP1Block(command);
-            var quoteBlock = LocalQuoteBlock.None;
-            bool quote = !confirm || LocalBuildingQuote.TryGet(_shown, command, out _, out quoteBlock);
-            GUI.enabled = block == LocalP1Block.None && quote;
-            if (Button(label))
-            {
-                if (confirm) { _confirmAction = command.Copy(); _confirmSnapshot = _shown; _scroll = Vector2.zero; _world.Camera.InputEnabled = false; }
-                else _ctx.Bus.SendLocalP1(command);
-            }
-            GUI.enabled = true;
-            if (block != LocalP1Block.None) Label(Loc.Get("ui.local_p1.block." + block));
-            else if (!quote) Label(Loc.Get("ui.local_p1.quote." + quoteBlock));
+            if (block != LocalP1Block.None) return Loc.Get("ui.local_p1.block." + block);
+            if (!quote) return null;
+            if (!LocalBuildingQuote.TryGet(snapshot, command, out var price, out var quoteBlock))
+                return Loc.Get("ui.local_p1.quote." + quoteBlock);
+            return LocalConstructionPresentation.CanAfford(snapshot, price) ? null : Loc.Get("ui.local_p1.budget_blocked");
         }
 
-        void DrawConfirmation()
+        void CommandButton(Transform parent, SliceSnapshot snapshot, LocalP1Command command, string label, string id, bool confirm)
+        {
+            var button = Button(parent, label, id, () =>
+            {
+                if (CommandReason(snapshot, command, confirm) != null) return;
+                if (confirm) Review(snapshot, command);
+                else if (_ctx.Bus.SendLocalP1(command)) Invalidate();
+            }, true);
+            BindEnabled(button, parent, () => CommandReason(snapshot, command, confirm));
+        }
+
+        void Review(SliceSnapshot snapshot, LocalP1Command command)
+        {
+            if (_confirmAction != null || _ctx.Bus.LocalP1Block(command) != LocalP1Block.None) return;
+            _confirmAction = command.Copy();
+            // GameState.Snapshot already returned this detached deep copy.
+            // Keep the exact read the player reviewed; never mutate or replace
+            // it when a newer checkpoint arrives behind the confirmation.
+            _confirmSnapshot = snapshot;
+            _canvas.ShowConfirmation(true);
+            Invalidate();
+            FenceInput();
+        }
+
+        void CancelConfirmation()
+        {
+            _confirmAction = null;
+            _confirmSnapshot = null;
+            _canvas.ShowConfirmation(false);
+            Invalidate();
+            FenceInput();
+        }
+
+        void BuildConfirmation(Transform body)
         {
             var command = _confirmAction;
-            if (command.Action == LocalP1Action.FeedDragon) { DrawCareConfirmation(command); return; }
-            bool quoted = LocalBuildingQuote.TryGet(_confirmSnapshot, command, out var quote, out var quoteBlock);
-            GUILayout.Label(Loc.Get(command.Action == LocalP1Action.CreateBuilding ? "ui.local_p1.confirm_build" : "ui.local_p1.confirm_upgrade"), _header);
-            if (quoted)
+            var snapshot = _confirmSnapshot;
+            bool care = command.Action == LocalP1Action.FeedDragon;
+            Label(body, Loc.Get(care ? "ui.local_care.confirm" : command.Action == LocalP1Action.CreateBuilding
+                ? "ui.local_p1.confirm_build" : "ui.local_p1.confirm_upgrade"), true);
+            if (care)
             {
-                Label(LevelName(quote.Definition.Name.Get(Loc.Current), quote.TargetLevel));
-                DrawCosts(_confirmSnapshot, quote);
-                if (command.Action == LocalP1Action.CreateBuilding)
-                    Label(Loc.Format("ui.auth_island.anchor", ("x", N(command.X)), ("y", N(command.Y)), ("r", N(command.Rotation))));
-                else Identity(command.TargetId);
+                var dragon = snapshot.ActiveDragons.FirstOrDefault(d => d.Id == command.TargetId);
+                if (dragon != null) Label(body, LevelName(SpeciesName(snapshot, dragon.SpeciesId), dragon.Level));
+                Label(body, Loc.Format("ui.local_care.cost", ("n", N(command.FoodQuantity))));
+                var cost = LocalDragonCarePresentation.Cost(snapshot, command.FoodQuantity);
+                Label(body, Loc.Format("ui.local_care.available", ("n", cost.Known ? N(cost.Available) : T("value_unavailable"))));
+                Label(body, Loc.Get("ui.local_care.full"));
+                Label(body, Loc.Get("ui.local_care.scope"));
             }
-            else Label(Loc.Get("ui.local_p1.quote." + quoteBlock));
-            Label(Loc.Get("ui.local_p1.server_checks"));
-            var block = _ctx.Bus.LocalP1Block(command);
-            bool afford = quoted && LocalConstructionPresentation.CanAfford(_confirmSnapshot, quote);
-            GUI.enabled = block == LocalP1Block.None && quoted && afford;
-            if (Button(Loc.Get("ui.btn.confirm")) && _ctx.Bus.SendLocalP1(command))
-            { _confirmAction = null; _confirmSnapshot = null; OpenPanel(PanelView.Overview); }
-            GUI.enabled = true;
-            if (block != LocalP1Block.None) Label(Loc.Get("ui.local_p1.block." + block));
-            else if (quoted && !afford) Label(Loc.Get("ui.local_p1.budget_blocked"));
-            if (Button(Loc.Get("ui.btn.cancel"))) { _confirmAction = null; _confirmSnapshot = null; }
-        }
-
-        void DrawCare(SliceSnapshot s, SliceSnapshot.DragonRow dragon)
-        {
-            GUILayout.Label(Loc.Get("ui.local_care.title"), _header);
-            Label(Loc.Get("ui.local_care.quantity"));
-            _feedQuantity = GUILayout.TextField(_feedQuantity, 24, _field, GUILayout.MinHeight(48));
-            var input = LocalDragonCarePresentation.Draft(s, dragon.Id, _feedQuantity, out var command);
-            var cost = LocalDragonCarePresentation.Cost(s, command?.FoodQuantity ?? 0);
-            Label(Loc.Format("ui.local_care.available", ("n", cost.Known ? N(cost.Available) : T("value_unavailable"))));
-            if (command != null) Label(Loc.Format("ui.local_care.cost", ("n", N(command.FoodQuantity))));
-            Label(Loc.Get("ui.local_care.full"));
-            Label(Loc.Get("ui.local_care.scope"));
-            Label(Loc.Get("ui.local_care.read_state"));
-            var block = input == LocalP1Block.None ? _ctx.Bus.LocalP1Block(command) : input;
-            GUI.enabled = block == LocalP1Block.None;
-            if (Button(Loc.Get("ui.local_care.review")))
+            else
             {
-                _confirmAction = command.Copy(); _confirmSnapshot = s;
-                _scroll = Vector2.zero; _world.Camera.InputEnabled = false;
-            }
-            GUI.enabled = true;
-            if (block != LocalP1Block.None) Label(Loc.Get("ui.local_p1.block." + block));
-        }
-
-        void DrawCareConfirmation(LocalP1Command command)
-        {
-            GUILayout.Label(Loc.Get("ui.local_care.confirm"), _header);
-            var dragon = _confirmSnapshot?.ActiveDragons.FirstOrDefault(d => d.Id == command.TargetId);
-            if (dragon != null)
-                Label(LevelName(SpeciesName(_confirmSnapshot, dragon.SpeciesId), dragon.Level));
-            Identity(command.TargetId);
-            Label(Loc.Format("ui.local_care.cost", ("n", N(command.FoodQuantity))));
-            var cost = LocalDragonCarePresentation.Cost(_confirmSnapshot, command.FoodQuantity);
-            Label(Loc.Format("ui.local_care.available", ("n", cost.Known ? N(cost.Available) : T("value_unavailable"))));
-            Label(Loc.Get("ui.local_care.full"));
-            Label(Loc.Get("ui.local_care.scope"));
-            var block = _ctx.Bus.LocalP1Block(command);
-            GUI.enabled = block == LocalP1Block.None;
-            if (Button(Loc.Get("ui.btn.confirm")) && _ctx.Bus.SendLocalP1(command))
-            { _confirmAction = null; _confirmSnapshot = null; OpenPanel(PanelView.Overview); }
-            GUI.enabled = true;
-            if (block != LocalP1Block.None) Label(Loc.Get("ui.local_p1.block." + block));
-            if (Button(Loc.Get("ui.btn.cancel"))) { _confirmAction = null; _confirmSnapshot = null; }
-        }
-
-        void DrawCosts(SliceSnapshot s, LocalBuildingQuote quote)
-        {
-            Label(Loc.Format("ui.local_p1.cost", ("cost", quote.Cost.Count == 0 ? Loc.Get("ui.local_p1.free") :
-                string.Join(" · ", quote.Cost.Select(c => Loc.Get("res." + c.res) + " " + N(c.amount))))));
-            foreach (var cost in LocalConstructionPresentation.Costs(s, quote))
-                Label(Loc.Format(cost.Enough ? "ui.local_p1.budget" : "ui.local_p1.budget_short",
-                    ("resource", Loc.Get("res." + cost.Resource)), ("need", N(cost.Needed)),
-                    ("available", cost.Known ? N(cost.Available) : T("value_unavailable"))));
-        }
-
-        void DrawFeedback()
-        {
-            var feedback = LocalConstructionPresentation.Feedback(_ctx.GameState.LastAction, Loc.Current);
-            if (feedback == null) return;
-            GUILayout.Label(Loc.Get("ui.local_p1.last_result") + " · " + feedback.Title, _header);
-            Label(feedback.Body);
-            if (feedback.Hint != null) Label(feedback.Hint);
-            // Navigation only; a committed receipt is not authority to start or
-            // finish another job, identify a new target, or add any reward.
-            if (_confirmAction != null) return;
-            var feed = _ctx.GameState.LastAction?.Feed;
-            if (feed != null && _shown.ActiveDragons.Any(d => d.Id == feed.DragonId) &&
-                Button(Loc.Get("ui.local_care.view_dragon"))) Select("dragon", feed.DragonId);
-            if (feedback.Destination == LocalActionDestination.Jobs && _panelView != PanelView.Jobs && Button(Loc.Get("ui.local_p1.view_jobs")))
-                OpenPanel(PanelView.Jobs);
-            if (feedback.Destination == LocalActionDestination.Quests && _panelView != PanelView.Quests && Button(Loc.Get("ui.local_p1.view_quests")))
-                OpenPanel(PanelView.Quests);
-            if (feedback.Destination == LocalActionDestination.Build && _panelView != PanelView.Build && Button(Loc.Get("ui.local_p1.edit_build")))
-                OpenPanel(PanelView.Build);
-        }
-
-        void DrawPostTutorialNavigation(SliceSnapshot s)
-        {
-            Label(Loc.Get("ui.local_p1.scope"));
-            if (Button(Loc.Get("ui.local_p1.build"))) OpenPanel(PanelView.Build);
-            if (Button(Loc.Format("ui.local_p1.jobs_count", ("n", N(s.Jobs.Length))))) OpenPanel(PanelView.Jobs);
-            if (Button(Loc.Format("ui.local_p1.quests_count", ("n", N(s.Quests.Count(q => q.Claimable && !q.Claimed))))))
-                OpenPanel(PanelView.Quests);
-        }
-
-        void DrawJobs(SliceSnapshot s, long? serverNow)
-        {
-            GUILayout.Label(T("jobs"), _header);
-            if (s.Jobs.Length == 0) Label(T("no_jobs"));
-            foreach (var row in s.Jobs)
-                if (Button(SelectedLabel("job", row.Id, AuthoritativeIslandPresentation.JobKind(row.Kind, Loc.Current) + " · " +
-                    AuthoritativeIslandPresentation.JobTarget(s, row, Loc.Current) + "\n" +
-                    AuthoritativeIslandPresentation.JobTime(row, serverNow, Loc.Current)))) Select("job", row.Id);
-        }
-
-        void DrawQuests(SliceSnapshot s)
-        {
-            GUILayout.Label(Loc.Get("ui.local_p1.quests"), _header);
-            if (s.Quests.Length == 0) Label(Loc.Get("ui.local_p1.no_quests"));
-            foreach (var q in s.Quests.OrderBy(q => q.Claimed ? 2 : q.Claimable ? 0 : 1).ThenBy(q => q.Id, StringComparer.Ordinal).ThenBy(q => q.PeriodId, StringComparer.Ordinal))
-            {
-                GUILayout.Label(LocalConstructionPresentation.QuestName(s, q, Loc.Current), _header);
-                Label(LocalConstructionPresentation.QuestState(q, Loc.Current));
-                Label(Loc.Format("ui.local_p1.quest_progress", ("n", N(q.Progress))));
-                Label(Loc.Format("ui.local_p1.quest_period", ("period", LocalConstructionPresentation.QuestPeriod(q.PeriodId, Loc.Current))));
-                Identity(q.Id);
-                var command = LocalP1Command.At(s, LocalP1Action.ClaimQuest, q.Id); command.PeriodId = q.PeriodId;
-                if (q.Claimable && !q.Claimed) ActionButton(command, Loc.Get("ui.btn.claim"), false);
-            }
-        }
-
-        void DrawBuild(SliceSnapshot s)
-        {
-            GUILayout.Label(Loc.Get("ui.local_p1.build"), _header);
-            if (s.ConfigVersion != 1) { Label(Loc.Get("ui.local_p1.quote.UnsupportedVersion")); return; }
-            Label(Loc.Get("ui.local_p1.choose_building"));
-            foreach (var def in Dravio.Domain.State.BuildingCatalog.P1.All.Where(d => !d.Prebuilt).OrderBy(d => d.TypeId))
-                if (Button((def.TypeId == _buildDefinition ? "✓ " : "") + def.Name.Get(Loc.Current) + " · " +
-                    Loc.Format("ui.bld.req_hq", ("n", N(def.UnlockHq))))) _buildDefinition = def.TypeId;
-            Label(Loc.Get("ui.local_p1.choose_position"));
-            Label(Loc.Get("ui.local_p1.coordinates"));
-            Label(Loc.Get("ui.local_p1.x")); _buildX = GUILayout.TextField(_buildX, 12, _field, GUILayout.MinHeight(48));
-            Label(Loc.Get("ui.local_p1.y")); _buildY = GUILayout.TextField(_buildY, 12, _field, GUILayout.MinHeight(48));
-            Label(Loc.Get("ui.local_p1.choose_rotation"));
-            for (int row = 0; row < 2; row++)
-            {
-                GUILayout.BeginHorizontal();
-                for (int col = 0; col < 2; col++)
+                if (LocalBuildingQuote.TryGet(snapshot, command, out var quote, out var quoteBlock))
                 {
-                    int rotation = (row * 2 + col) * 90;
-                    if (Button((rotation == _buildRotation ? "✓ " : "") + N(rotation) + "°")) _buildRotation = rotation;
+                    Label(body, LevelName(quote.Definition.Name.Get(Loc.Current), quote.TargetLevel));
+                    Label(body, CostsText(snapshot, quote));
+                    if (command.Action == LocalP1Action.CreateBuilding)
+                        Label(body, Loc.Format("ui.auth_island.anchor", ("x", N(command.X)), ("y", N(command.Y)), ("r", N(command.Rotation))));
+                    else
+                    {
+                        var building = snapshot.Buildings.FirstOrDefault(b => b.Id == command.TargetId);
+                        if (building != null)
+                            Label(body, Loc.Format("ui.auth_island.anchor", ("x", N(building.X)),
+                                ("y", N(building.Y)), ("r", N(building.Rotation))));
+                    }
                 }
-                GUILayout.EndHorizontal();
+                else Label(body, Loc.Get("ui.local_p1.quote." + quoteBlock));
+                Label(body, Loc.Get("ui.local_p1.server_checks"));
             }
-            var input = LocalConstructionPresentation.Draft(s, _buildDefinition, _buildX, _buildY, _buildRotation, out var command);
-            if (input == LocalBuildInput.None)
+            var confirm = Button(body, Loc.Get("ui.btn.confirm"), "auth.confirm", () =>
             {
-                if (LocalBuildingQuote.TryGet(s, command, out var quote)) DrawCosts(s, quote);
-                ActionButton(command, Loc.Get("ui.local_p1.review_build"), true);
-            }
-            else Label(Loc.Get("ui.local_p1.input." + input));
-            if (Button(Loc.Get("ui.btn.cancel"))) OpenPanel(PanelView.Overview);
+                if (!ReferenceEquals(_confirmAction, command) || CommandReason(snapshot, command, !care) != null) return;
+                if (_ctx.Bus.SendLocalP1(command)) { CancelConfirmation(); OpenPanel(PanelView.Overview); }
+            }, true, true);
+            BindEnabled(confirm, body, () => CommandReason(snapshot, command, !care));
+            Button(body, Loc.Get("ui.btn.cancel"), "auth.cancel", CancelConfirmation, modal: true);
         }
 
-        void DrawTutorial(SliceSnapshot s)
+        string CostsText(SliceSnapshot snapshot, LocalBuildingQuote quote)
         {
-            int step = s.CompletedSteps.Length;
-            if (step >= 11) { Label(T("complete")); return; }
-            if (step == 1) Label(T("intro_timer"));
-            if (step == 5) Label(T("hatch_timer"));
+            var lines = new List<string> { Loc.Format("ui.local_p1.cost", ("cost", quote.Cost.Count == 0 ? Loc.Get("ui.local_p1.free") :
+                string.Join(" · ", quote.Cost.Select(c => Loc.Get("res." + c.res) + " " + N(c.amount))))) };
+            foreach (var cost in LocalConstructionPresentation.Costs(snapshot, quote))
+                lines.Add(Loc.Format(cost.Enough ? "ui.local_p1.budget" : "ui.local_p1.budget_short", ("resource", Loc.Get("res." + cost.Resource)),
+                    ("need", N(cost.Needed)), ("available", cost.Known ? N(cost.Available) : T("value_unavailable"))));
+            return string.Join("\n", lines);
+        }
+
+        void BuildConstruction(Transform body, SliceSnapshot snapshot)
+        {
+            Label(body, Loc.Get("ui.local_p1.build"), true);
+            if (snapshot.ConfigVersion != 1) { Label(body, Loc.Get("ui.local_p1.quote.UnsupportedVersion")); return; }
+            Label(body, Loc.Get("ui.local_p1.choose_building"));
+            var choices = new List<(UiButton Button, string Id, string Name)>();
+            var rotations = new List<(UiButton Button, int Value)>();
+            Action update = null;
+            foreach (var definition in Dravio.Domain.State.BuildingCatalog.P1.All.Where(d => !d.Prebuilt).OrderBy(d => d.TypeId))
+            {
+                var def = definition;
+                string label = def.Name.Get(Loc.Current) + " · " + Loc.Format("ui.bld.req_hq", ("n", N(def.UnlockHq)));
+                var button = Button(body, label, "auth.build.definition:" + def.TypeId, () => { _buildDefinition = def.TypeId; update?.Invoke(); });
+                choices.Add((button, def.TypeId, label));
+            }
+            Label(body, Loc.Get("ui.local_p1.choose_position"));
+            Label(body, Loc.Get("ui.local_p1.coordinates"));
+            Label(body, Loc.Get("ui.local_p1.x"));
+            AuthoritativeIslandCanvas.Input(body, _buildX, "auth.build.x", 12, value => { _buildX = value; update?.Invoke(); });
+            Label(body, Loc.Get("ui.local_p1.y"));
+            AuthoritativeIslandCanvas.Input(body, _buildY, "auth.build.y", 12, value => { _buildY = value; update?.Invoke(); });
+            Label(body, Loc.Get("ui.local_p1.choose_rotation"));
+            var row = Ui.Node("Rotation", body);
+            Ui.WrapRow(row, Tokens.TouchGap);
+            foreach (int angle in new[] { 0, 90, 180, 270 })
+            {
+                int rotation = angle;
+                var button = Button(row, N(rotation) + "°", "auth.build.rotate:" + rotation,
+                    () => { _buildRotation = rotation; update?.Invoke(); });
+                Ui.FitWidth(button, Tokens.TouchMin);
+                rotations.Add((button, rotation));
+            }
+            var costs = Label(body, "", id: "auth.build.cost");
+            var reason = Label(body, "", id: "auth.build.reason");
+            var review = Button(body, Loc.Get("ui.local_p1.review_build"), "auth.build.review", () =>
+            {
+                var input = LocalConstructionPresentation.Draft(snapshot, _buildDefinition, _buildX, _buildY, _buildRotation, out var command);
+                if (input == LocalBuildInput.None && CommandReason(snapshot, command, true) == null) Review(snapshot, command);
+            }, true);
+            update = () =>
+            {
+                foreach (var choice in choices)
+                {
+                    string text = (choice.Id == _buildDefinition ? "✓ " : "") + choice.Name;
+                    if (choice.Button.Label.text != text) choice.Button.SetLabel(text);
+                }
+                foreach (var rotation in rotations)
+                {
+                    string text = (rotation.Value == _buildRotation ? "✓ " : "") + N(rotation.Value) + "°";
+                    if (rotation.Button.Label.text != text) rotation.Button.SetLabel(text);
+                }
+                var input = LocalConstructionPresentation.Draft(snapshot, _buildDefinition, _buildX, _buildY, _buildRotation, out var command);
+                string blocked = input == LocalBuildInput.None ? CommandReason(snapshot, command, true) : Loc.Get("ui.local_p1.input." + input);
+                string costText = input == LocalBuildInput.None && LocalBuildingQuote.TryGet(snapshot, command, out var quote)
+                    ? CostsText(snapshot, quote) : "";
+                costs.text = costText;
+                costs.gameObject.SetActive(costText.Length != 0);
+                reason.text = blocked ?? "";
+                reason.gameObject.SetActive(blocked != null);
+                review.SetEnabled(blocked == null, blocked);
+            };
+            _bindings.Add(update);
+            update();
+            Button(body, Loc.Get("ui.btn.cancel"), "auth.build.cancel", () => OpenPanel(PanelView.Overview));
+        }
+
+        void BuildCare(Transform body, SliceSnapshot snapshot, SliceSnapshot.DragonRow dragon)
+        {
+            Label(body, Loc.Get("ui.local_care.title"), true);
+            Label(body, Loc.Get("ui.local_care.quantity"));
+            Action update = null;
+            AuthoritativeIslandCanvas.Input(body, _feedQuantity, "auth.care.quantity", 24, value => { _feedQuantity = value; update?.Invoke(); });
+            var cost = LocalDragonCarePresentation.Cost(snapshot, 0);
+            Label(body, Loc.Format("ui.local_care.available", ("n", cost.Known ? N(cost.Available) : T("value_unavailable"))));
+            var quantity = Label(body, "", id: "auth.care.cost");
+            var reason = Label(body, "", id: "auth.care.reason");
+            var review = Button(body, Loc.Get("ui.local_care.review"), "auth.care.review", () =>
+            {
+                var block = LocalDragonCarePresentation.Draft(snapshot, dragon.Id, _feedQuantity, out var command);
+                if (block == LocalP1Block.None && _ctx.Bus.LocalP1Block(command) == LocalP1Block.None) Review(snapshot, command);
+            }, true);
+            update = () =>
+            {
+                var block = LocalDragonCarePresentation.Draft(snapshot, dragon.Id, _feedQuantity, out var command);
+                if (block == LocalP1Block.None) block = _ctx.Bus.LocalP1Block(command);
+                string blocked = block == LocalP1Block.None ? null : Loc.Get("ui.local_p1.block." + block);
+                quantity.text = command == null ? "" : Loc.Format("ui.local_care.cost", ("n", N(command.FoodQuantity)));
+                quantity.gameObject.SetActive(command != null);
+                reason.text = blocked ?? "";
+                reason.gameObject.SetActive(blocked != null);
+                review.SetEnabled(block == LocalP1Block.None, blocked);
+            };
+            _bindings.Add(update);
+            update();
+            Label(body, Loc.Get("ui.local_care.full"));
+            Label(body, Loc.Get("ui.local_care.scope"));
+            Label(body, Loc.Get("ui.local_care.read_state"));
+        }
+
+        LocalActionReceipt VisibleReceipt(SliceSnapshot snapshot)
+        {
+            if (_ctx.Bus.LocalBusy || !_ctx.GameState.CanWrite || _ctx.GameState.Pending || !snapshot.ServerReady) return null;
+            var receipt = _ctx.GameState.LastAction;
+            return receipt != null && receipt.Matches(snapshot) ? receipt : null;
+        }
+
+        void BuildFeedback(Transform body, SliceSnapshot snapshot)
+        {
+            var receipt = VisibleReceipt(snapshot);
+            var feedback = LocalConstructionPresentation.Feedback(receipt, Loc.Current);
+            if (feedback == null) return;
+            Label(body, Loc.Get("ui.local_p1.last_result") + " · " + feedback.Title, true, "auth.receipt.title");
+            Label(body, feedback.Body, id: "auth.receipt.body");
+            if (feedback.Hint != null) Label(body, feedback.Hint);
+            if (receipt.Feed != null && snapshot.ActiveDragons.Any(d => d.Id == receipt.Feed.DragonId))
+                Button(body, Loc.Get("ui.local_care.view_dragon"), "auth.receipt.dragon", () => Select("dragon", receipt.Feed.DragonId));
+            if (feedback.Destination == LocalActionDestination.Jobs && _panelView != PanelView.Jobs)
+                Button(body, Loc.Get("ui.local_p1.view_jobs"), "auth.receipt.jobs", () => OpenPanel(PanelView.Jobs));
+            if (feedback.Destination == LocalActionDestination.Quests && _panelView != PanelView.Quests)
+                Button(body, Loc.Get("ui.local_p1.view_quests"), "auth.receipt.quests", () => OpenPanel(PanelView.Quests));
+            if (feedback.Destination == LocalActionDestination.Build && _panelView != PanelView.Build)
+                Button(body, Loc.Get("ui.local_p1.edit_build"), "auth.receipt.build", () => OpenPanel(PanelView.Build));
+        }
+
+        void ObserveFeedReceipt(SliceSnapshot snapshot)
+        {
+            if (_receiptUid != snapshot.Uid) { _receiptUid = snapshot.Uid; _seenFeedReceipts.Clear(); }
+            var receipt = VisibleReceipt(snapshot);
+            if (receipt == null || !receipt.Committed || receipt.Endpoint != "dragon.feed" || receipt.Feed == null ||
+                !_seenFeedReceipts.Add(receipt.RequestId)) return;
+            // Observe even while hidden or reduced-motion: reopening a profile
+            // or reconciling the same request is not another feeding event.
+            if (!_visible || _panelView != PanelView.Overview || DisplaySettings.ReducedMotion || _kind != "dragon" || _id != receipt.Feed.DragonId ||
+                _preview == null || _previewStage == null || _previewCamera == null || _previewImage == null) return;
+            _canvas.Reveal(_previewImage.rectTransform);
+            var burst = Hearts.Burst(_previewStage.transform, _previewStage.transform.InverseTransformPoint(_preview.Top));
+            if (burst != null) burst.gameObject.AddComponent<AuthoritativePreviewHearts>().PreviewCamera = _previewCamera;
+        }
+
+        void BuildTutorial(Transform body, SliceSnapshot snapshot)
+        {
+            int step = snapshot.CompletedSteps.Length;
+            Label(body, Loc.Format("ui.auth_island.step", ("n", N(step))));
+            if (step == 1) Label(body, T("intro_timer"));
+            if (step == 5) Label(body, T("hatch_timer"));
             var last = _ctx.GameState.LastAction;
-            if (last != null && !last.Committed && last.Endpoint == _ctx.GameState.NextEndpoint)
-                Label(Loc.Has("error." + last.ErrorCode) ? Loc.Get("error." + last.ErrorCode) : Loc.Get("ui.local_p1.rejected"));
-            if (step == 2) Label(T("server_name"));
-            if (step == 3) Label(T("no_position"));
-            if (step == 7) Label(T("server_build"));
-            var block = AuthoritativeIslandProjection.PresentedAction(_ctx.GameState, s, _kind, _id);
-            GUI.enabled = !_ctx.Bus.LocalBusy && block == IslandActionBlock.None;
-            if (Button("TUT_" + (step + 1).ToString("D3") + " · " + T("step." + (step + 1))))
-                _ctx.Startup.NextIslandTutorial(s, _kind, _id);
-            GUI.enabled = true;
-            if (block == IslandActionBlock.SelectTarget)
+            if (last != null && last.Matches(snapshot) && !last.Committed && last.Endpoint == _ctx.GameState.NextEndpoint)
+                Label(body, Loc.Has("error." + last.ErrorCode) ? Loc.Get("error." + last.ErrorCode) : Loc.Get("ui.local_p1.rejected"));
+            if (step == 2) Label(body, T("server_name"));
+            if (step == 3) Label(body, T("no_position"));
+            if (step == 7) Label(body, T("server_build"));
+            var button = Button(body, T("step." + (step + 1)), "auth.tutorial.next", () =>
             {
-                string hint = step == 4 ? "select_nest" : step == 5 ? "select_job" :
-                    step == 8 ? "select_farm" : "select_dragon";
-                Label(T(hint));
-            }
-            else if (block == IslandActionBlock.MissingTarget) Label(T("missing_target"));
-            else if (block == IslandActionBlock.WaitRead) Label(T("wait_read"));
-            else if (block == IslandActionBlock.NotReady) Label(T("read_only"));
+                if (!_ctx.Bus.LocalBusy && AuthoritativeIslandProjection.PresentedAction(_ctx.GameState, snapshot, _kind, _id) == IslandActionBlock.None)
+                    _ctx.Startup.NextIslandTutorial(snapshot, _kind, _id);
+            }, true);
+            BindEnabled(button, body, () =>
+            {
+                if (_ctx.Bus.LocalBusy) return BusyReason();
+                var block = AuthoritativeIslandProjection.PresentedAction(_ctx.GameState, snapshot, _kind, _id);
+                if (block == IslandActionBlock.SelectTarget)
+                    return T(step == 4 ? "select_nest" : step == 5 ? "select_job" : step == 8 ? "select_farm" : "select_dragon");
+                if (block == IslandActionBlock.MissingTarget) return T("missing_target");
+                if (block == IslandActionBlock.WaitRead) return T("wait_read");
+                return block == IslandActionBlock.None ? null : T("read_only");
+            });
         }
 
-        void SyncPreview(SliceSnapshot s)
+        void SyncPreview(SliceSnapshot snapshot)
         {
-            var d = _kind == "dragon" ? s.ActiveDragons.FirstOrDefault(x => x.Id == _id) : null;
-            if (!AuthoritativeIslandProjection.TryDragonPreview(s, d, out var vm)) { ReleasePreview(); return; }
-            string key = d.Id + "|" + d.SpeciesId + "|" + d.Age + "|" + Skin.Id;
+            var dragon = _kind == "dragon" ? snapshot.ActiveDragons.FirstOrDefault(x => x.Id == _id) : null;
+            if (!AuthoritativeIslandProjection.TryDragonPreview(snapshot, dragon, out var model)) { ReleasePreview(); return; }
+            string key = dragon.Id + "|" + dragon.SpeciesId + "|" + dragon.Age + "|" + Skin.Id;
             if (_preview != null && _previewKey == key) return;
             ReleasePreview();
             _previewKey = key;
-            // Isolated display stage far beyond the island camera. No collision,
-            // walking, working assignment, or server position is represented.
+            // The read supplies no dragon coordinates. This is an isolated
+            // display stage, never a walking dragon or assignment on the island.
             _previewStage = new GameObject("DragonModelPreview");
             _previewStage.transform.SetParent(_host, false);
             _previewStage.transform.localPosition = new Vector3(10000, 0, 10000);
-            _preview = WorldDragon.Create(_previewStage.transform, vm);
-            _preview.Bind(vm, false);
+            _preview = WorldDragon.Create(_previewStage.transform, model);
+            _preview.Bind(model, false);
             _preview.enabled = false;
             _preview.transform.localRotation = Quaternion.Euler(0, 155, 0);
             var go = new GameObject("DragonPreviewCamera");
@@ -576,9 +800,10 @@ namespace Dravio.App
             _previewCamera.backgroundColor = Tokens.Pal("world.sky", "#2E7FB8");
             _previewCamera.orthographic = true;
             _previewCamera.orthographicSize = Mathf.Max(1.35f, _preview.HeadHeight * 1.15f);
-            _previewCamera.nearClipPlane = 0.1f; _previewCamera.farClipPlane = 20f;
+            _previewCamera.nearClipPlane = .1f;
+            _previewCamera.farClipPlane = 20;
             go.transform.localPosition = new Vector3(3.5f, 2.1f, -5f);
-            go.transform.LookAt(_previewStage.transform.position + Vector3.up * (_preview.HeadHeight * 0.5f));
+            go.transform.LookAt(_previewStage.transform.position + Vector3.up * (_preview.HeadHeight * .5f));
             _previewTexture = new RenderTexture(384, 256, 16);
             _previewTexture.Create();
             _previewCamera.targetTexture = _previewTexture;
@@ -586,21 +811,34 @@ namespace Dravio.App
 
         void ReleasePreview()
         {
+            if (_previewImage != null) _previewImage.texture = null;
             if (_previewCamera != null) { _previewCamera.enabled = false; _previewCamera.targetTexture = null; }
             if (_previewStage != null) { _previewStage.SetActive(false); UnityEngine.Object.Destroy(_previewStage); }
             if (_previewTexture != null) { _previewTexture.Release(); UnityEngine.Object.Destroy(_previewTexture); }
-            _preview = null; _previewStage = null; _previewCamera = null; _previewTexture = null; _previewKey = null;
+            _preview = null;
+            _previewStage = null;
+            _previewCamera = null;
+            _previewTexture = null;
+            _previewKey = null;
         }
 
         public void Dispose()
         {
+            if (_disposed) return;
+            _disposed = true;
+            _visible = false;
+            _bindings.Clear();
             ReleasePreview();
             if (_world != null)
             {
-                if (_world.Camera != null) { _world.Camera.Tapped -= OnTap; _world.Camera.ExternalUi = null; }
+                _world.Camera.InputEnabled = false;
+                _world.Camera.Tapped -= OnTap;
+                _world.Camera.ExternalUi = null;
+                _world.SetSceneVisible(false);
                 UnityEngine.Object.Destroy(_world.gameObject);
             }
             _world = null;
+            _canvas.Dispose();
         }
     }
 }

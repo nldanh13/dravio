@@ -1,0 +1,64 @@
+# Nghiệm thu giao diện local với server
+
+Kịch bản cho Unity **6000.6.10f1 trên Windows**, backend Auth/HTTP/PostgreSQL disposable và năm thao tác đã có trong Editor Bridge. Đây là hướng dẫn chạy; chưa phải bằng chứng đã đạt. Nhóm `gameplay` của runner dùng mock và phải được ghi riêng với lượt chơi HTTP thật dưới đây.
+
+## 1. Cập nhật và lấy kết quả tự động
+
+Đóng Unity của project trước khi cập nhật. Tại máy đang dùng Dravio:
+
+```powershell
+Set-Location 'B:\Dravio\Dravio'
+git status --short --branch
+git pull --ff-only
+node .\Client\tools\prepare-editor-bridge.mjs
+powershell -NoProfile -File .\Client\tools\run-unity-validation.ps1 -UnityPath 'B:\Dravio\6000.6.10f1\Editor\Unity.exe'
+```
+
+Giữ các thay đổi ProjectSettings local và ghi lại `git status`; không xóa chúng để làm báo cáo thành checkout sạch. Nếu Git báo xung đột, giữ nguyên và xử lý đúng file bị chặn trước khi chạy tiếp. Bridge cần Node 22 và .NET 8 SDK như [hướng dẫn hiện có](EditorBridge/README.md).
+
+Runner tạo thư mục mới và ZIP trong `B:\Dravio\Dravio-evidence`, gồm `manifest.json`, `plan.json`, log và NUnit XML cho `editmode`, `startup`, `gameplay`, `lqa`. `manifest.status=passed` chỉ xác nhận các suite tự động đã được chạy đủ và đạt. Xem [mô tả runner](UNITY-WINDOWS-VALIDATION.md) khi cần chẩn đoán một suite thiếu hoặc bị lỗi.
+
+Để tìm ZIP vừa tạo:
+
+```powershell
+Get-ChildItem 'B:\Dravio\Dravio-evidence' -Filter '*.zip' |
+    Sort-Object LastWriteTime -Descending |
+    Select-Object -First 1 FullName, Length, LastWriteTime
+```
+
+## 2. Mở đúng luồng server local
+
+Chuẩn bị backend và giữ terminal `--serve` đang chạy theo [Editor Bridge](EditorBridge/README.md#run-on-the-disposable-developer-machine). Dùng đường dẫn descriptor được runner đó in ra, chọn **Dravio → Local Tutorial Bridge** trong Edit Mode. Đóng/ngắt cửa sổ chẩn đoán trước khi bấm Play. Descriptor chứa thông tin truy cập thử nghiệm; chỉ chọn đường dẫn trên máy, không đưa nội dung vào log/ZIP/chat.
+
+Mở scene Boot và Play ở Game view ngang. Boot phải đi tới đảo khi đã có dữ liệu sẵn sàng. Mất cấu hình vẫn phải báo lỗi local. HUD và các bảng chơi là Canvas; bảng kỹ thuật **Chẩn đoán kết nối** chỉ mở khi chủ động chọn.
+
+Với tài khoản mới, hoàn tất 11 bước tutorial bằng nút hướng dẫn trên đảo. Chọn đúng đối tượng được yêu cầu; giữ các thời gian chờ server của cảnh cập đảo và ấp trứng. Nếu cần bước chi tiết hoặc tài khoản đang có pending, dùng [protocol bridge](EditorBridge/README.md#manual-editor-evidence-protocol-requires-unity-and-windows). Không xóa pending để bắt đầu lại.
+
+## 3. Kiểm năm thao tác qua giao diện
+
+| Thao tác | Cách kiểm | Kết quả cần ghi |
+|---|---|---|
+| Thu hoạch | Chọn producer có dữ liệu buffer, bấm **Thu hoạch**, thử bấm lần nữa trong lúc đang gửi. | Một lệnh được nhận. Số tài nguyên mới theo lần đọc server; hộp thưởng không tự cộng vào ví. |
+| Xây | Mở **Xây dựng**, chọn công trình đủ điều kiện, nhập X/Y signed và hướng xoay, xem lại chi phí rồi xác nhận. | Server duyệt vị trí/chi phí/thợ; biên nhận thành công thể hiện bắt đầu job, chưa phải công trình đã hoàn tất. Ô bận hoặc thiếu tài nguyên hiện lỗi thật. |
+| Nâng cấp | Chọn công trình hợp lệ, xem cấp kế và chi phí. Thử Hủy/Back, sau đó xem lại và xác nhận. | Hủy không gửi lệnh. Xác nhận tăng đúng một cấp qua job; cấp đang hiển thị chỉ đổi khi server đã quyết toán và đọc lại. |
+| Nhiệm vụ | Mở **Nhiệm vụ**, chọn mục server báo có thể nhận. | Nhận đúng nhiệm vụ/kỳ; bấm lặp và đọc lại không mở thưởng hoặc cấp tài nguyên thêm lần nữa. |
+| Chăm rồng | Chọn rồng phù hợp, nhập lượng nhỏ như `1`, bấm **Xem lại lượng cho ăn**, xác nhận. | Hiện thức ăn đã dùng, XP của lần ăn và độ no trước/sau; cấp/độ no hiện tại lấy từ server. Sai lượng, thiếu thức ăn, rồng bận hoặc checkpoint cũ không được gửi mới. |
+
+Sau khi job tới thời điểm dự kiến, bấm **Đồng bộ**. Đồng hồ giao diện chỉ hiển thị thời gian; cần lần đọc server để xác nhận đã hoàn tất. Nếu dữ liệu thiếu định nghĩa công trình hoặc báo giá, ghi rõ trạng thái bị khóa; không tự thay model hay suy ra chi phí.
+
+## 4. Mất phản hồi, khôi phục và ưu tiên giao diện
+
+1. Thử Hủy/Back ở hộp xác nhận, đồng bộ rồi mở lại để kiểm giá và đối tượng mới. Nếu một lần đọc server về khi hộp cũ còn mở, xác nhận cũ phải bị từ chối cho tới khi xem lại. Suite `gameplay` chủ động tái hiện cả lần đọc mới và nút cũ được gọi trong cùng frame; không cần bấm xuyên hộp hoặc thay dữ liệu server để làm lại ca này bằng tay.
+2. Khi mất kết nối, giao diện giữ trạng thái đã đọc và nói rõ đang chờ/không thể ghi. **Kết nối lại** và **Thử lại** dùng cơ chế đang có; không tạo một thao tác thay thế cho lệnh đang chờ.
+3. Để tái hiện mất biên nhận sau commit, dùng probe **Thử mất biên nhận: chuẩn bị cho lần cho ăn kế tiếp** trong chẩn đoán, rồi quay về đảo và tự xác nhận lần ăn. Probe không mô phỏng mất mạng trước khi server nhận lệnh.
+4. Dừng/mở lại Editor, chọn cùng descriptor, xác nhận đổi phiên nếu bị hỏi, đồng bộ rồi thử lại lệnh đã lưu. Ghi lại cùng request và một lần trừ thức ăn/XP bằng bằng chứng backend. Hình chụp ví một mình không chứng minh ledger đúng.
+5. Mở hộp thưởng hoặc hộp thoát: chạm nút phải thao tác đúng hộp; chạm vùng che không được chọn công trình phía dưới. Back đóng lớp đang có quyền ưu tiên. Thử thách đổi phiên phải che mọi hộp đang chờ, và Back chỉ hủy bước xác nhận đổi phiên.
+6. Kiểm VI/EN, chữ 100–200%, hai kích thước ngang 1920 × 1080 và 2400 × 1080. Ghi rõ viewport thực tế, UI scale, vùng an toàn; bảng dài phải cuộn được, chữ không chồng và nút không nhỏ hơn 48 × 48 dp.
+
+Phạm vi cho ăn vẫn là lịch sử DRG_001 đã được backend hỗ trợ. Fixture hết enrollment hoặc lịch sử không được hỗ trợ phải giữ lỗi tương ứng. Không gia hạn timer, cấp thức ăn/XP hay thay tuổi để làm ca kiểm đạt.
+
+## 5. Gửi bằng chứng
+
+Gửi ZIP tự động cùng ghi chú ngắn của lượt HTTP: commit, `git status --short --branch`, thời điểm, viewport/UI scale, đã hoàn tất tutorial hay chưa, năm thao tác nào đạt/lỗi, các bước tái hiện và ảnh giao diện khi có lỗi. Dùng log đã loại credential theo quy trình bridge. Ghi riêng trường hợp bị chặn do fixture hết hạn, thiếu dữ liệu được công bố hoặc server từ chối hợp lệ.
+
+Kết quả tự động, HTTP/DPAPI trên Windows, LQA bản xứ và kiểm thiết bị là các bằng chứng khác nhau. Không đổi trạng thái Android, runtime/production hoặc nội dung đang tắt từ kết quả của kịch bản này.
