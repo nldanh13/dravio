@@ -26,6 +26,15 @@ bash Backend/vs1/run-local.sh --serve
 
 The runner prints the **path** of an owner-only `editor-connection.json` outside Unity Assets. It contains synthetic account credentials and local Auth/API configuration. Keep it on the same isolated computer; do not commit it, log its contents or send it in chat. The foreground process owns its disposable database and descriptor; Ctrl+C shuts both down. Restarting creates a new fixture, rather than resetting an existing player.
 
+### PvE with ENGINE_V1
+
+```sh
+bash Backend/vs1/run-local.sh --pve-e2e    # disposable end-to-end check, then exits
+bash Backend/vs1/run-local.sh --serve-pve  # Editor bridge with battle.resolve enabled
+```
+
+These modes install the private VS2 battle and Stage 2 schema after the baseline tests, then enable two loopback-only routes: `battle.resolve` (transaction A answers `pending`; an in-process worker claims, runs ENGINE_V1 and finalizes; the same request returns the stored receipt once settled) and the fixture-only `battle.replay` (`{battle_id}` → stored `replay_v1` as base64 for the same UID). `battle.replay` is not part of the slice contract. The founder must be juvenile (about 81 minutes after hatching in real time) before PVE_001 admits it.
+
 The client performs local Auth password login and verifies UID before game bootstrap. A second session must explicitly take over. New gameplay commands wait for a coherent read; a retry keeps its original request ID, payload, config and optional expected revision. Only transport epoch changes after verified rebinding. The bridge has no plaintext/PlayerPrefs fallback and no Android login or platform keystore implementation.
 
 ## Available post-tutorial scope
