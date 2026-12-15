@@ -75,8 +75,33 @@ namespace Dravio.UI.Navigation
             return StartLocal(() => BattleTransport.RetryBattle());
         }
 
+        bool _resumeLocalRead;
         void OnApplicationPause(bool paused)
         {
+#if UNITY_EDITOR
+            // Only restore a previously writable idle Editor session. Never
+            // replay a mutation, retry a failed read or take over a session.
+            if (_local is ILocalP1CommandTransport)
+            {
+                var state = _ctx.GameState;
+                if (paused)
+                {
+                    if (_resumeLocalRead) return;
+                    _resumeLocalRead = !LocalBusy && state.CanWrite && !state.Pending && !BattlePending;
+                    BattleTransport?.Suspend();
+                    if (_resumeLocalRead) state.BlockWrites("Paused; refresh before retry");
+                }
+                else if (_resumeLocalRead)
+                {
+                    _resumeLocalRead = false;
+                    if (!LocalBusy && !state.CanWrite && !state.Pending && !BattlePending &&
+                        !state.StorageBlocked && !state.TakeoverRequired && !state.CanRecoverTakeover &&
+                        state.ConnectionReason == LocalConnectionReason.None)
+                        LocalAction(LocalOperation.Reconnect);
+                }
+                return;
+            }
+#endif
             if (!paused || BattleTransport == null) return;
             BattleTransport.Suspend();
             _ctx.GameState.BlockWrites("Paused; refresh before retry");
