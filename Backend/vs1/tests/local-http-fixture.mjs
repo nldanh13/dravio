@@ -110,6 +110,6 @@ export function localCommandSql(identity,endpoint,raw){
    validate:body=>{const r=decodeSliceResponse(endpoint,body);if(r.request_id!==e.request_id)throw Error('Takeover receipt identity mismatch');return r;}};
  throw fail(404,'FIXTURE_ROUTE_DISABLED');
 }
-export async function startLocalHttp({auth,transact},battleFixturePlan){
- return startLoopbackHttp({verify:token=>verifyLocalAccessToken(auth,token),plan:localCommandSql,transact,battleFixturePlan});
+export async function startLocalHttp({auth,transact},battleFixturePlan,replayPlan){
+ return startLoopbackHttp({verify:token=>verifyLocalAccessToken(auth,token),plan:localCommandSql,transact,battleFixturePlan,replayPlan});
 }

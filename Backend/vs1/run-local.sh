@@ -2,7 +2,7 @@
 # Run only in a fresh disposable directory. Never link or use a hosted project.
 set -euo pipefail
 source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-case "${1:-}" in ""|--race|--serve|--serve-smoke|--battle-e2e|--p1-e2e|--care-e2e) ;; *) echo "Usage: run-local.sh [--race|--serve|--serve-smoke|--battle-e2e|--p1-e2e|--care-e2e]" >&2; exit 2;; esac
+case "${1:-}" in ""|--race|--serve|--serve-smoke|--serve-pve|--battle-e2e|--pve-e2e|--p1-e2e|--care-e2e) ;; *) echo "Usage: run-local.sh [--race|--serve|--serve-smoke|--serve-pve|--battle-e2e|--pve-e2e|--p1-e2e|--care-e2e]" >&2; exit 2;; esac
 [[ $# -le 1 ]] || exit 2
 command -v supabase >/dev/null || { echo 'Install Supabase CLI first.' >&2; exit 1; }
 command -v docker >/dev/null || { echo 'Docker is required.' >&2; exit 1; }
@@ -81,6 +81,22 @@ elif [[ "${1:-}" == "--battle-e2e" ]]; then
   supabase migration up --local
   supabase db lint --local --level warning --fail-on warning
   node "$source_dir/../vs2/tests/battle-http-csharp-local.mjs"
+elif [[ "${1:-}" == "--pve-e2e" || "${1:-}" == "--serve-pve" ]]; then
+  # ENGINE_V1 PvE over loopback HTTP. Install the private VS2 battle and Stage 2
+  # schema only AFTER baseline DB tests and lint pass, exactly as run-local-db.sh.
+  command -v psql >/dev/null || { echo 'psql is required for PvE.' >&2; exit 1; }
+  supabase migration new vs2_pve_engine
+  pve_migrations=(supabase/migrations/*_vs2_pve_engine.sql)
+  [[ ${#pve_migrations[@]} == 1 ]] || exit 1
+  cat "$source_dir/../vs2/schema/battle-fixture.sql" "$source_dir/../vs2/schema/stage2.sql" > "${pve_migrations[0]}"
+  node "$source_dir/../vs2/lib/stage2-rules.mjs" >> "${pve_migrations[0]}"
+  supabase migration up --local
+  supabase db lint --local --level warning --fail-on warning
+  if [[ "$1" == "--pve-e2e" ]]; then
+    node "$source_dir/../vs2/tests/pve-http-local.mjs"
+  else
+    node "$source_dir/dev/serve-local.mjs" --pve
+  fi
 elif [[ "${1:-}" == "--serve" || "${1:-}" == "--serve-smoke" ]]; then
   command -v psql >/dev/null || { echo "psql is required for the local Editor bridge." >&2; exit 1; }
   if [[ "$1" == "--serve-smoke" ]]; then

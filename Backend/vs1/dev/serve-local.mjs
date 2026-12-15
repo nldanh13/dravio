@@ -49,7 +49,7 @@ async function smoke(server,db,account){
 }
 async function main(){
  const mode=process.argv.slice(2);
- if(mode.length>1||(mode.length===1&&mode[0]!=='--smoke'))throw Error('Unexpected mode');
+ if(mode.length>1||(mode.length===1&&!['--smoke','--pve'].includes(mode[0])))throw Error('Unexpected mode');
  const root=requireDisposableRoot();
  const db=await disposableDatabase();
  let server,descriptor;
@@ -58,7 +58,12 @@ async function main(){
   // Sign-up session has not been bound to game state. Revoke it so the
   // Editor starts with its own real login. No token in handoff.
   await authCall(db.auth,'/logout?scope=local',{token:account.signup.access_token});
-  server=await startLocalHttp(db);
+  if(mode[0]==='--pve'){
+   // ENGINE_V1 PvE routes: only when run-local.sh --serve-pve installed the VS2 schema.
+   const {createEngineBattleRoutes}=await import('../../vs2/lib/engine-http.mjs');
+   const routes=createEngineBattleRoutes(db,{log:m=>console.log('PvE: '+m)});
+   server=await startLocalHttp(db,routes.battlePlan,routes.replayPlan);
+  }else server=await startLocalHttp(db);
   if(mode[0]==='--smoke'){await smoke(server,db,account);return;}
   const path=join(root,'editor-connection.json');
   writeFileSync(path,JSON.stringify({scope:'disposable_editor_only',api_base:server.base,auth_base:db.auth.base,
