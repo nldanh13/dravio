@@ -27,6 +27,8 @@ Runner có thêm nhóm **gameplay** cho thao tác Canvas local và hiệu ứng 
 
 Lượt Windows ngày **15/12/2026** ghi nhận commit `04f23aa3` có **315/315 kết quả NUnit PASS**: EditMode 285, Startup 7, Gameplay 13, LQA 10; không có trạng thái Failed/Skipped/Inconclusive. Ma trận chữ VI/EN 100–200% đạt tại viewport 640 × 480, UI scale 0,85. ZIP ghi checkout có thay đổi local, nên chưa xác nhận tree sạch; xem [bằng chứng và phạm vi](tools/UNITY-WINDOWS-VALIDATION.md), gồm lưu ý về case xuất OBJ tùy chọn. Lượt UI qua HTTP thật, DPAPI + HTTP và kiểm thiết bị vẫn cần nghiệm thu riêng.
 
+Workflow `.github/workflows/unity-tests.yml` chạy EditMode và PlayMode trên Linux bằng GameCI khi repository có secret `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`; thiếu secret thì job chỉ ghi chú và bỏ qua. Kết quả này bắt lỗi biên dịch và hồi quy sớm, không thay cho lượt Windows, HTTP thật hay thiết bị.
+
 ## Build Android từ checkout sạch
 
 Cài Android Build Support cùng SDK/NDK/JDK qua Unity Hub, chọn build target Android rồi dùng **Dravio → Build → Android trial ARM64 (release)**. Đầu ra là APK ở đường dẫn tuyệt đối bên ngoài thư mục project. Nếu chưa có scene build nào được bật, script tự tạo và dùng scene boot; scene đã cấu hình được giữ nguyên. IL2CPP, ARM64 và landscape-only được áp dụng trong lần build, rồi khôi phục các thiết lập trước đó ngay cả khi build lỗi.
