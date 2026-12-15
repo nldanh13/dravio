@@ -1,5 +1,6 @@
 extern alias editorbridge;
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -289,6 +290,278 @@ namespace Dravio.Tests
             Assert.AreEqual(0, frame.ServerTimeSample);
             clock.Attach(frame, next, true);
             Assert.AreEqual(second, frame.ServerTimeSample, "repeated checkpoint is still the same sample");
+        }
+
+        // Exercise the public controller operations over real HTTP, with only
+        // the Windows-only pending store replaced by the existing test seam.
+        [Test]
+        public async Task Completed_tutorial_next_preserves_ready_checkpoint_without_http_or_store_writes()
+        {
+            using var fixture = new TutorialControllerFixture(11);
+            using var bridge = fixture.CreateBridge();
+            await bridge.Connect();
+            var before = ControllerFrame(bridge);
+            Assert.IsTrue(before.CanStart, before.Status);
+            Assert.AreEqual(11, before.Snapshot.CompletedSteps.Length);
+            Assert.IsTrue(bridge.TutorialCompleted);
+            Assert.IsFalse(bridge.CanAdvanceTutorial);
+            string snapshot = JsonSerializer.Serialize(before.Snapshot, Fields);
+            int requests = fixture.Requests.Count;
+
+            for (int i = 0; i < 2; i++)
+            {
+                await bridge.Next();
+                var after = ControllerFrame(bridge);
+                Assert.IsTrue(after.CanStart, after.Status);
+                Assert.IsTrue(bridge.TutorialCompleted);
+                Assert.IsFalse(bridge.CanAdvanceTutorial);
+                Assert.AreEqual(BridgeCore.LocalConnectionReason.None, after.ConnectionReason);
+                Assert.IsFalse(after.Pending || after.StorageBlocked);
+                Assert.AreEqual(snapshot, JsonSerializer.Serialize(after.Snapshot, Fields),
+                    "Completion must retain the verified epoch, revision and all resource balances");
+                Assert.AreEqual(before.ServerTimeSample, after.ServerTimeSample);
+                Assert.AreEqual(requests, fixture.Requests.Count, "No read or mutation is needed after completion");
+                Assert.AreEqual(0, fixture.Store.Writes);
+                Assert.AreEqual(0, fixture.Store.Deletes);
+                Assert.IsNull(fixture.Store.Saved);
+            }
+        }
+
+        [Test]
+        public async Task Incomplete_tutorial_next_submits_final_step_and_publishes_verified_completion()
+        {
+            using var fixture = new TutorialControllerFixture(10);
+            using var bridge = fixture.CreateBridge();
+            Assert.IsFalse(bridge.TutorialCompleted || bridge.CanAdvanceTutorial);
+            await bridge.Connect();
+            var before = ControllerFrame(bridge);
+            Assert.IsTrue(before.CanStart, before.Status);
+            Assert.AreEqual(10, before.Snapshot.CompletedSteps.Length);
+            Assert.IsFalse(bridge.TutorialCompleted);
+            Assert.IsTrue(bridge.CanAdvanceTutorial);
+            int requests = fixture.Requests.Count;
+
+            await bridge.Next();
+
+            var after = ControllerFrame(bridge);
+            Assert.IsTrue(after.CanStart, after.Status);
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.None, after.ConnectionReason);
+            Assert.AreEqual(11, after.Snapshot.CompletedSteps.Length);
+            Assert.IsTrue(bridge.TutorialCompleted);
+            Assert.IsFalse(bridge.CanAdvanceTutorial);
+            Assert.AreEqual(before.Snapshot.Epoch, after.Snapshot.Epoch);
+            Assert.AreEqual(before.Snapshot.Revision + 1, after.Snapshot.Revision);
+            CollectionAssert.AreEqual(new[] { "/tutorial.complete", "/session.delta" },
+                fixture.Requests.ToArray().Skip(requests).ToArray());
+            Assert.AreEqual(before.Snapshot.Revision, fixture.LastMutation.GetProperty("expected_revision").GetInt64());
+            Assert.AreEqual(before.Snapshot.Epoch, fixture.LastMutation.GetProperty("session_epoch").GetInt64());
+            Assert.AreEqual(0, fixture.LastMutation.GetProperty("payload").EnumerateObject().Count());
+            Assert.AreEqual(1, fixture.Store.Writes, "The unfinished tutorial still seals its final command");
+            Assert.AreEqual(1, fixture.Store.Deletes, "Only the receipt plus accepted read clears pending");
+            Assert.IsFalse(after.Pending);
+        }
+
+        [Test]
+        public async Task Completed_tutorial_next_preserves_read_failure_until_explicit_reconnect()
+        {
+            using var fixture = new TutorialControllerFixture(11);
+            using var bridge = fixture.CreateBridge();
+            await bridge.Connect();
+            fixture.DenyReads = true;
+            await bridge.Refresh();
+            var blocked = ControllerFrame(bridge);
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.FixtureDenied, blocked.ConnectionReason);
+            Assert.IsFalse(blocked.CanStart);
+            Assert.AreEqual(11, blocked.Snapshot.CompletedSteps.Length);
+            Assert.IsTrue(bridge.TutorialCompleted, "A retained completed checkpoint is independent of connection readiness");
+            Assert.IsFalse(bridge.CanAdvanceTutorial);
+            int requests = fixture.Requests.Count;
+
+            await bridge.Next();
+
+            var after = ControllerFrame(bridge);
+            Assert.AreEqual(blocked.ConnectionReason, after.ConnectionReason, "Next must preserve the actionable failure reason");
+            Assert.AreEqual(blocked.Status, after.Status);
+            Assert.IsFalse(after.CanStart || after.HasServerTime || after.Pending);
+            Assert.IsTrue(bridge.TutorialCompleted);
+            Assert.IsFalse(bridge.CanAdvanceTutorial);
+            Assert.AreEqual(requests, fixture.Requests.Count);
+            Assert.AreEqual(0, fixture.Store.Writes);
+            Assert.AreEqual(0, fixture.Store.Deletes);
+
+            fixture.DenyReads = false;
+            await bridge.Reconnect();
+            var recovered = ControllerFrame(bridge);
+            Assert.IsTrue(recovered.CanStart, recovered.Status);
+            Assert.IsTrue(bridge.TutorialCompleted);
+            Assert.IsFalse(bridge.CanAdvanceTutorial);
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.None, recovered.ConnectionReason);
+            Assert.AreEqual(blocked.Snapshot.Epoch, recovered.Snapshot.Epoch);
+            Assert.AreEqual(blocked.Snapshot.Revision, recovered.Snapshot.Revision);
+            CollectionAssert.AreEqual(new[] { "/session.bootstrap" }, fixture.Requests.ToArray().Skip(requests).ToArray());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public async Task Completed_tutorial_next_cannot_clear_pending_or_storage_barrier(bool storageBlocked)
+        {
+            using var fixture = new TutorialControllerFixture(11, storageBlocked: storageBlocked, pending: !storageBlocked);
+            using var bridge = fixture.CreateBridge();
+            await bridge.Connect();
+            var before = ControllerFrame(bridge);
+            Assert.IsTrue(before.HasSnapshot, before.Status);
+            Assert.AreEqual(11, before.Snapshot.CompletedSteps.Length);
+            Assert.IsFalse(before.CanStart);
+            Assert.IsTrue(bridge.TutorialCompleted);
+            Assert.IsFalse(bridge.CanAdvanceTutorial);
+            Assert.AreEqual(storageBlocked, before.StorageBlocked);
+            Assert.AreEqual(!storageBlocked, before.Pending);
+            var pending = fixture.Store.Saved;
+            int requests = fixture.Requests.Count;
+
+            await bridge.Next();
+
+            var after = ControllerFrame(bridge);
+            Assert.IsFalse(after.CanStart);
+            Assert.IsTrue(bridge.TutorialCompleted);
+            Assert.IsFalse(bridge.CanAdvanceTutorial);
+            Assert.AreEqual(before.ConnectionReason, after.ConnectionReason);
+            Assert.AreEqual(before.Status, after.Status);
+            Assert.AreEqual(before.Pending, after.Pending);
+            Assert.AreEqual(before.StorageBlocked, after.StorageBlocked);
+            Assert.AreSame(pending, fixture.Store.Saved, "Completion is not a receipt and cannot discard a sealed request");
+            Assert.AreEqual(requests, fixture.Requests.Count);
+            Assert.AreEqual(0, fixture.Store.Writes);
+            Assert.AreEqual(0, fixture.Store.Deletes);
+        }
+
+        static readonly JsonSerializerOptions Fields = new JsonSerializerOptions { IncludeFields = true };
+        static BridgeCore.LocalTransportFrame ControllerFrame(Bridge.EditorBridgeController bridge) =>
+            JsonSerializer.Deserialize<BridgeCore.LocalTransportFrame>(bridge.ExportFrame(), Fields);
+
+        sealed class TutorialPendingStore : BridgeCore.IPendingCommandStore
+        {
+            public BridgeCore.PendingCommand Saved;
+            public int Writes, Deletes;
+            public bool BlockLoad;
+            public BridgeCore.PendingCommand Load(string uid) => BlockLoad
+                ? throw new IOException("Synthetic unavailable pending store") : Saved;
+            public void Save(BridgeCore.PendingCommand command)
+            {
+                if (Saved != null) throw new InvalidOperationException("One sealed command only");
+                Saved = command; Writes++;
+            }
+            public void Delete(string uid, string requestId)
+            {
+                if (Saved?.Uid != uid || Saved.RequestId != requestId) throw new InvalidOperationException("Pending identity changed");
+                Saved = null; Deletes++;
+            }
+        }
+
+        sealed class TutorialControllerFixture : IDisposable
+        {
+            const string Uid = "00000000-0000-4000-8000-000000000001";
+            const string Timestamp = "2026-12-11T00:00:00Z";
+            readonly TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+            readonly CancellationTokenSource deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            readonly string directory, descriptor;
+            readonly Task serving;
+            int completedSteps;
+            public bool DenyReads;
+            public JsonElement LastMutation;
+            public readonly ConcurrentQueue<string> Requests = new ConcurrentQueue<string>();
+            public readonly TutorialPendingStore Store = new TutorialPendingStore();
+
+            public TutorialControllerFixture(int completedSteps, bool storageBlocked = false, bool pending = false)
+            {
+                this.completedSteps = completedSteps;
+                Store.BlockLoad = storageBlocked;
+                if (pending) Store.Saved = new BridgeCore.PendingCommand(Uid,
+                    "00000000-0000-4000-8000-000000000002", "tutorial.complete", 1, 10, Bytes("{}"));
+                listener.Start();
+                int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+                directory = Path.Combine(Path.GetTempPath(), "dravio-tutorial-test-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(directory);
+                descriptor = Path.Combine(directory, "editor-connection.json");
+                File.WriteAllText(descriptor, Descriptor.Replace(":35000", ":" + port).Replace(":54321", ":" + port));
+                serving = Task.Run(Serve);
+            }
+
+            public Bridge.EditorBridgeController CreateBridge() => new Bridge.EditorBridgeController(descriptor, Repo(), (uid, codec) => Store);
+
+            async Task Serve()
+            {
+                while (!deadline.IsCancellationRequested)
+                {
+                    using var client = await listener.AcceptTcpClientAsync(deadline.Token);
+                    using var stream = client.GetStream();
+                    using var reader = new StreamReader(stream, Encoding.UTF8, false, 4096, leaveOpen: true);
+                    string first = await reader.ReadLineAsync(deadline.Token);
+                    string path = first.Split(' ')[1];
+                    int length = 0;
+                    string header;
+                    while (!string.IsNullOrEmpty(header = await reader.ReadLineAsync(deadline.Token)))
+                        if (header.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
+                            length = int.Parse(header.Substring("Content-Length:".Length));
+                    // All requests in this synthetic fixture contain ASCII JSON.
+                    var body = new char[length];
+                    if (length > 0 && await reader.ReadBlockAsync(body.AsMemory(), deadline.Token) != length)
+                        throw new EndOfStreamException("Incomplete synthetic request");
+                    Requests.Enqueue(path);
+                    int status = 200;
+                    string response;
+                    if (path == "/auth/v1/token?grant_type=password") response = "{\"access_token\":\"synthetic.test.token\"}";
+                    else if (path == "/auth/v1/user") response = "{\"id\":\"" + Uid + "\"}";
+                    else if (path == "/session.bootstrap" || path == "/session.delta")
+                    {
+                        status = DenyReads ? 403 : 200;
+                        response = DenyReads ? "{\"error\":\"FIXTURE_DENIED\"}" : ReadyResponse();
+                    }
+                    else if (path == "/tutorial.complete")
+                    {
+                        using var request = JsonDocument.Parse(new string(body));
+                        LastMutation = request.RootElement.Clone();
+                        completedSteps = 11;
+                        response = JsonSerializer.Serialize(new {
+                            status = "committed", request_id = LastMutation.GetProperty("request_id").GetString(),
+                            server_time = Timestamp, revision = 11,
+                            result = new { step_id = "TUT_011", tutorial_done = true }, ledger_ids = Array.Empty<string>() });
+                    }
+                    else { status = 404; response = "{}"; }
+                    byte[] bytes = Bytes(response);
+                    byte[] headers = Bytes("HTTP/1.1 " + status + " Fixture\r\nContent-Type: application/json\r\nContent-Length: " + bytes.Length + "\r\nConnection: close\r\n\r\n");
+                    await stream.WriteAsync(headers.AsMemory(), deadline.Token);
+                    await stream.WriteAsync(bytes.AsMemory(), deadline.Token);
+                }
+            }
+
+            string ReadyResponse()
+            {
+                var snapshot = new {
+                    revision = completedSteps, as_of = Timestamp,
+                    tutorial_completed = Enumerable.Range(1, completedSteps).Select(n => "TUT_" + n.ToString("D3")).ToArray(),
+                    hq_level = 1,
+                    wallet = new[] { "gold", "food", "wood", "stone", "crystal", "diamond" }
+                        .Select(resource_id => new { resource_id, amount = resource_id == "food" ? 650 : 1000, reserved = 0 }).ToArray(),
+                    buildings = new[] {
+                        new { building_id = "server-nest", def_id = "BLD_003", level = 1, x = 6, y = 0, rotation = 0, buffer_amount = 0, buffer_resource = (string)null },
+                        new { building_id = "server-farm", def_id = "BLD_004", level = 1, x = -6, y = 6, rotation = 0, buffer_amount = 0, buffer_resource = "food" } },
+                    active_dragons = new[] { new { dragon_id = "server-dragon", species_id = "DRG_001", level = 2, age = "baby",
+                        satiety_milli = 90000, energy_milli = 100000, health_milli = 100000, activity = "idle", equipped_skill_ids = Array.Empty<string>() } },
+                    owned_count = 1, preserved_count = 0, eggs = Array.Empty<object>(), jobs = Array.Empty<object>(), quests = Array.Empty<object>(),
+                    tutorial_state = new { leader = new { template = "m", name = "Moc Long" }, intro_started_at = Timestamp,
+                        starter_egg_id = "server-egg", starter_hatch_job_id = "server-job", starter_dragon_id = "server-dragon", starter_farm_id = "server-farm" } };
+                return JsonSerializer.Serialize(new { status = "ready", server_time = Timestamp,
+                    session_epoch = 3, config_version = 1, revision = completedSteps, snapshot });
+            }
+
+            public void Dispose()
+            {
+                deadline.Cancel(); listener.Stop();
+                try { serving.GetAwaiter().GetResult(); }
+                catch (OperationCanceledException) when (deadline.IsCancellationRequested) { }
+                finally { deadline.Dispose(); Directory.Delete(directory, true); }
+            }
         }
 
         [Test]
