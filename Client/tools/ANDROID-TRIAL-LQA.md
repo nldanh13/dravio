@@ -10,6 +10,8 @@ Use Unity 6000.6.10f1 with Android Build Support, SDK/NDK and OpenJDK installed.
 Unity -batchmode -quit -projectPath /absolute/path/dravio/Client -buildTarget Android -executeMethod Dravio.Editor.AndroidTrialBuild.Batch -dravioAndroidOutput /absolute/path/Dravio-trial.apk -logFile /absolute/path/android-build.log
 ```
 
+If no enabled build scene exists, prepare Boot with **Dravio / Setup / Create and register boot scene** before a fresh batch build. Interactive setup asks to save an Untitled scene and stops cleanly on Cancel. Batch mode reuses an existing Boot or creates one only when the loaded scenes already have saved paths; an Untitled scene causes an actionable preparation error without a dialog or discarded edits. See [the Setup regression checks](../README.md) for the Save/Cancel and existing-scene cases.
+
 The explicit command temporarily sets IL2CPP, ARM64 only, landscape-only autorotation and non-development build; restores settings in finally (a killed Editor may require manual restoration). The Android preprocess guard rejects incompatible settings and known fixture artifacts. Runtime uses Screen.safeArea converted to IMGUI coordinates; old UI already has SafeAreaFitter. The entire DevOverlay is Editor-only; player WorldCatalog.PreviewEnabled / Skin.ShowSlotNames cannot be enabled. Editor demo no longer turns world preview on automatically. Other player platforms block; CommandBus rejects demo and local fixture transports in players. Android still has no approved backend profile, so the APK will show a blocked connection, not a playable P1 game. Do not add fixture/descriptor to Assets. Static source/asset checks cannot certify APK contents or secret absence.
 
 ## Localization

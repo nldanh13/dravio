@@ -53,7 +53,12 @@ namespace Dravio.Editor
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
                 throw new BuildFailedException("Switch active build target to Android first (or -buildTarget Android).");
             string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
-            if (scenes.Length == 0) scenes = new[] { BootSceneSetup.EnsureBootScene() };
+            if (scenes.Length == 0)
+            {
+                string boot = BootSceneSetup.EnsureBootScene();
+                if (boot == null) return; // Interactive save cancelled; no build or settings changes.
+                scenes = new[] { boot };
+            }
             foreach (string scene in scenes)
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scene) == null)
                     throw new BuildFailedException("Enabled build scene is missing or invalid: " + scene);
