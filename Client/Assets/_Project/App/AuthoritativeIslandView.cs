@@ -614,9 +614,9 @@ namespace Dravio.App
                 .ThenBy(q => q.Id, StringComparer.Ordinal).ThenBy(q => q.PeriodId, StringComparer.Ordinal))
             {
                 Label(body, LocalConstructionPresentation.QuestName(snapshot, row, Loc.Current), true);
-                Label(body, LocalConstructionPresentation.QuestState(row, Loc.Current));
-                Label(body, Loc.Format("ui.local_p1.quest_progress", ("n", N(row.Progress))));
-                Label(body, Loc.Format("ui.local_p1.quest_period", ("period", LocalConstructionPresentation.QuestPeriod(row.PeriodId, Loc.Current))));
+                if (!row.Claimable || row.Claimed) Label(body, LocalConstructionPresentation.QuestState(row, Loc.Current));
+                Label(body, Loc.Format("ui.local_p1.quest_progress", ("n", N(row.Progress))) +
+                    " · " + LocalConstructionPresentation.QuestPeriod(row.PeriodId, Loc.Current));
                 if (!row.Claimable || row.Claimed) continue;
                 var command = LocalP1Command.At(snapshot, LocalP1Action.ClaimQuest, row.Id);
                 command.PeriodId = row.PeriodId;

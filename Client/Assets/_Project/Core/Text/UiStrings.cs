@@ -79,7 +79,7 @@ namespace Dravio.Core.Text
             add("ui.local_p1.no_quests", "Chưa có nhiệm vụ trong dữ liệu đã đồng bộ.", "No quests in the synchronized state yet.");
             add("ui.local_p1.quest_claimable", "Máy chủ xác nhận có thể nhận", "Server confirms this is claimable");
             add("ui.local_p1.quest_in_progress", "Chưa đủ điều kiện nhận", "Not yet eligible to claim");
-            add("ui.local_p1.quest_progress", "Tiến độ máy chủ đã ghi nhận: {n}", "Progress recorded by the server: {n}");
+            add("ui.local_p1.quest_progress", "Tiến độ: {n}", "Progress: {n}");
             add("ui.local_p1.quest_period", "Kỳ nhận: {period}", "Claim period: {period}");
             add("ui.local_p1.quest_lifetime", "Trọn đời", "Lifetime");
             add("ui.local_p1.choose_building", "1. Chọn loại công trình", "1. Choose a building");
@@ -736,8 +736,8 @@ namespace Dravio.Core.Text
             add("ui.dev.skin", "Skin: {id}", "Skin: {id}");
             add("ui.dev.slots", "Slot", "Slots");
             add("ui.dev.skin_loaded", "Skin {id} · {n} ảnh chưa duyệt, dùng hình tạm", "Skin {id} · {n} unapproved images, using placeholders");
-            add("ui.sys.takeover_required_title", "Tài khoản mở ở máy khác", "Account open elsewhere");
-            add("ui.sys.takeover_required_body", "Tiếp tục ở máy này thì phiên trên máy kia sẽ dừng. Công việc và trận đang chờ không bị mất.", "Continuing here ends the session on the other device. Running jobs and pending battles are kept.");
+            add("ui.sys.takeover_required_title", "Chuyển phiên chơi?", "Switch sessions?");
+            add("ui.sys.takeover_required_body", "Tiếp tục tại đây sẽ kết thúc phiên trước. Công việc và trận đang chờ vẫn được giữ lại.", "Continuing here ends the session currently in use. Running jobs and pending battles are kept.");
             add("ui.sys.btn.takeover", "Dùng máy này", "Use this device");
             add("ui.battle.pending", "Đang xử lý trận…", "Resolving battle…");
             add("ui.banner.syncing", "Đang đồng bộ…", "Syncing…");

@@ -75,10 +75,10 @@ namespace Dravio.App
             var available = _safe.rect.size;
             bool reward = surface == AuthoritativeSurface.Modal && _experience.DialogId == "reward_popup";
             float height = available.y - Tokens.Space4 * 2;
-            if (reward && _body != null && _panel.rect.width > 0)
+            if ((reward || surface == AuthoritativeSurface.SessionChallenge) && _body != null && _panel.rect.width > 0)
                 height = Mathf.Min(height, Mathf.Max(208, LayoutUtility.GetPreferredHeight(_body) + Tokens.Space4 * 2 + 8));
             Ui.Place(_panel, Ui.Center, Vector2.zero, new Vector2(
-                Mathf.Max(48, Mathf.Min(reward ? 420 : 640, available.x - Tokens.Space5 * 2)),
+                Mathf.Max(48, Mathf.Min(reward ? 420 : surface == AuthoritativeSurface.SessionChallenge ? 480 : 640, available.x - Tokens.Space5 * 2)),
                 Mathf.Max(48, height)));
             var snapshot = _ctx.GameState.Snapshot;
             string key = string.Join("|", surface, Loc.Current, DisplaySettings.TextScale,
@@ -124,7 +124,7 @@ namespace Dravio.App
                 case AuthoritativeSurface.Modal: BuildModal(); break;
                 case AuthoritativeSurface.Focus: BuildFocus(); break;
             }
-            if (surface != AuthoritativeSurface.Modal || _experience.DialogId != "reward_popup") BuildIdentity();
+            if (surface != AuthoritativeSurface.SessionChallenge && (surface != AuthoritativeSurface.Modal || _experience.DialogId != "reward_popup")) BuildIdentity();
         }
 
         void Label(string text, bool title = false)
@@ -187,7 +187,8 @@ namespace Dravio.App
             var vm = SystemPresenter.View(SystemKind.TakeoverRequired, 0, Loc.Current, _ => "", _ctx.Bus.LocalBusy);
             Label(vm.TitleText, true);
             Label(vm.BodyText);
-            ConnectionNotice();
+            if (_ctx.Bus.LocalBusy || _ctx.GameState.Pending || _ctx.GameState.StorageBlocked ||
+                _ctx.GameState.ConnectionReason != LocalConnectionReason.None) ConnectionNotice();
             bool idle = !_ctx.Bus.LocalBusy;
             if (!_confirmTakeover)
             {

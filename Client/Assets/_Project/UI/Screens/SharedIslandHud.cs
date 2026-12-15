@@ -16,7 +16,7 @@ namespace Dravio.UI.Screens
     [DisallowMultipleComponent]
     public sealed class SharedIslandHud : MonoBehaviour
     {
-        Image _xpFill;
+        Image _xpFill, _leaderArt;
         Text _level;
         Text _leaderName;
         RectTransform _levelChip;
@@ -113,6 +113,10 @@ namespace Dravio.UI.Screens
             bool hasLeader = vm != null && (!string.IsNullOrEmpty(vm.LeaderName) || !string.IsNullOrEmpty(vm.LevelText) ||
                 !string.IsNullOrEmpty(vm.AvatarTarget) || vm.HasXp);
             _avatar.gameObject.SetActive(hasLeader && !vm.TutorialMode);
+            string model = vm?.LeaderTemplate;
+            _leaderArt.sprite = model == "f" || model == "m" ? Skin.Sprite("portrait.leader." + model) : null;
+            _leaderArt.gameObject.SetActive(_leaderArt.sprite != null);
+            _leaderName.gameObject.SetActive(_leaderArt.sprite == null);
             _leaderName.text = string.IsNullOrEmpty(vm?.LeaderName) ? "?" : vm.LeaderName.Substring(0, 1);
             _level.text = vm?.LevelText ?? "";
             _levelChip.gameObject.SetActive(!string.IsNullOrEmpty(vm?.LevelText));
@@ -269,6 +273,10 @@ namespace Dravio.UI.Screens
             var bg = Ui.Image(holder, "Portrait", Tokens.BgPanel, 32, raycast: true);
             bg.sprite = SpriteFactory.Circle();
             Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -4), new Vector2(56, 56));
+            bg.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            _leaderArt = Ui.Image(bg.rectTransform, "LeaderArt", Color.white);
+            _leaderArt.preserveAspect = true;
+            Ui.Stretch(_leaderArt.rectTransform);
             _leaderName = Ui.Text(bg.rectTransform, "Initial", "", Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(_leaderName.rectTransform);
 
@@ -309,9 +317,9 @@ namespace Dravio.UI.Screens
             var bg = Ui.Panel(_resRow, "Res_" + id, 18, slot: "frame.chip");
             UxId.Tag(bg.gameObject, "island.hud.res." + id);
             var icon = ResourceIcon.Create(bg.rectTransform, id, 32);
-            Ui.Place(icon, Ui.MiddleLeft, new Vector2(4, 0), new Vector2(28, 28));
+            Ui.Place(icon, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(28, 28));
             var amount = Ui.Text(bg.rectTransform, "Amount", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
-            Ui.Stretch(amount.rectTransform, 34, 6, 4, 4);
+            Ui.Stretch(amount.rectTransform, 42, 12, 4, 4);
             var btn = bg.gameObject.AddComponent<Button>();
             btn.targetGraphic = bg;
             btn.transition = Selectable.Transition.None;
@@ -328,14 +336,14 @@ namespace Dravio.UI.Screens
             float available = Mathf.Max(84, rootWidth - left - Tokens.HudMargin - sideWidth - Tokens.TouchGap);
             float width = 84;
             foreach (var id in _resourceOrder)
-                width = Mathf.Max(width, _res[id].Amount.preferredWidth + 44);
+                width = Mathf.Max(width, _res[id].Amount.preferredWidth + 58);
             int count = _resourceOrder.Count;
             float gap = Tokens.Space2;
             int columns = Mathf.Clamp(Mathf.FloorToInt((available + gap) / (width + gap)), 1, count);
             width = Mathf.Min(width, (available - (columns - 1) * gap) / columns);
             float height = Tokens.TouchMin;
             foreach (var id in _resourceOrder)
-                height = Mathf.Max(height, Ui.TextHeight(_res[id].Amount, width - 40) + 8);
+                height = Mathf.Max(height, Ui.TextHeight(_res[id].Amount, width - 54) + 8);
             int rows = (count + columns - 1) / columns;
             float totalHeight = rows * height + (rows - 1) * gap;
             Ui.Place(_resRow, Ui.TopLeft, new Vector2(left, -Tokens.HudMargin), new Vector2(available, totalHeight));
