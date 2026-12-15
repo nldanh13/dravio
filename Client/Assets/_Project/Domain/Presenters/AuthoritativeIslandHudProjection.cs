@@ -24,12 +24,15 @@ namespace Dravio.Domain.Presenters
     public static class AuthoritativeIslandHudProjection
     {
         public static IslandHudVM Build(GameState state, long? serverNowMilliseconds,
-            Lang lang, P1Rules rules, IslandHudCapabilities caps)
+            Lang lang, IslandHudCapabilities caps)
         {
-            if (rules == null) throw new ArgumentNullException(nameof(rules));
             var vm = new IslandHudVM { TutorialMode = true };
             var snapshot = state?.Snapshot;
             if (snapshot == null) return vm;
+            // The authoritative host does not populate the Demo GameContext's
+            // Rules field. Use the same existing P1 display policy as Demo;
+            // only the accepted read supplies balances, levels and job rows.
+            var rules = P1Rules.Default;
 
             bool tutorialDone = snapshot.CompletedSteps.Length == 11;
             vm.TutorialMode = !tutorialDone;

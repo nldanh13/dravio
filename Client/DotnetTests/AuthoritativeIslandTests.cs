@@ -4,7 +4,6 @@ using Dravio.Core.Navigation;
 using Dravio.Core.Network;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using NUnit.Framework;
 
@@ -59,7 +58,7 @@ namespace Dravio.Tests
             var food = snapshot.Wallet.Single(w => w.Id == "food"); food.Amount = 1000; food.Reserved = 100;
             var state = State(snapshot);
 
-            var hud = AuthoritativeIslandHudProjection.Build(state, null, Lang.Vi, P1Rules.Default, HudRoutes);
+            var hud = AuthoritativeIslandHudProjection.Build(state, null, Lang.Vi, HudRoutes);
 
             Assert.AreEqual("Bạch Long", hud.LeaderName);
             Assert.AreEqual("f", hud.LeaderTemplate);
@@ -82,22 +81,23 @@ namespace Dravio.Tests
             Assert.AreEqual(snapshot.Revision, state.Snapshot.Revision);
         }
 
-        [Test]
-        public void Shared_hud_respects_resource_gates_and_does_not_publish_missing_leader_identity()
+        [TestCase(1)]
+        [TestCase(9)]
+        public void Shared_hud_respects_resource_gates_and_does_not_publish_missing_leader_identity(int hq)
         {
             var snapshot = Snapshot(11);
-            snapshot.HqLevel = 9;
+            snapshot.HqLevel = hq;
             snapshot.TutorialState.HasLeader = false;
             snapshot.TutorialState.LeaderName = "Unpublished name";
             snapshot.TutorialState.LeaderTemplate = "m";
-            var hud = AuthoritativeIslandHudProjection.Build(State(snapshot), null, Lang.En, P1Rules.Default, HudRoutes);
+            var hud = AuthoritativeIslandHudProjection.Build(State(snapshot), null, Lang.En, HudRoutes);
             Assert.IsNull(hud.LeaderName);
             Assert.IsNull(hud.LeaderTemplate);
             Assert.IsNull(hud.AvatarTarget);
             CollectionAssert.AreEqual(new[] { "gold", "food", "wood", "stone", "diamond" }, hud.Resources.Select(r => r.ResourceId));
 
             var tutorial = Snapshot(8); tutorial.HqLevel = 10;
-            hud = AuthoritativeIslandHudProjection.Build(State(tutorial), null, Lang.En, P1Rules.Default, HudRoutes);
+            hud = AuthoritativeIslandHudProjection.Build(State(tutorial), null, Lang.En, HudRoutes);
             Assert.IsTrue(hud.TutorialMode);
             CollectionAssert.AreEqual(new[] { "gold", "food" }, hud.Resources.Select(r => r.ResourceId));
             Assert.IsEmpty(hud.Side);
@@ -119,7 +119,7 @@ namespace Dravio.Tests
             };
             var state = State(snapshot);
             var caps = IslandHudCapabilities.Jobs | IslandHudCapabilities.Quests | IslandHudCapabilities.Dragons;
-            var hud = AuthoritativeIslandHudProjection.Build(state, null, Lang.En, P1Rules.Default, caps);
+            var hud = AuthoritativeIslandHudProjection.Build(state, null, Lang.En, caps);
             CollectionAssert.AreEqual(new[] { "quest", "dragon_list", "todo" }, hud.Side.Concat(hud.Main).Select(b => b.Target));
             Assert.AreEqual(2, hud.Side.Single(b => b.Target == "quest").BadgeCount);
             Assert.AreEqual(1, hud.Main.Single(b => b.Target == "todo").BadgeCount);
@@ -128,7 +128,7 @@ namespace Dravio.Tests
             Assert.IsNull(hud.ResourceTarget);
             Assert.IsNull(hud.Builders.Single().Target);
 
-            hud = AuthoritativeIslandHudProjection.Build(state, null, Lang.En, P1Rules.Default, HudRoutes);
+            hud = AuthoritativeIslandHudProjection.Build(state, null, Lang.En, HudRoutes);
             CollectionAssert.AreEquivalent(new[] { "quest", "settings", "build_catalog", "dragon_list", "todo" },
                 hud.Side.Concat(hud.Main).Select(b => b.Target));
             Assert.IsTrue(hud.Side.Concat(hud.Main).All(b => b.Enabled));
@@ -155,7 +155,7 @@ namespace Dravio.Tests
             var state = new GameState();
             Assert.IsTrue(state.Apply(ClockFrame(snapshot, 1, server)));
 
-            var hud = AuthoritativeIslandHudProjection.Build(state, server, Lang.En, P1Rules.Default, HudRoutes);
+            var hud = AuthoritativeIslandHudProjection.Build(state, server, Lang.En, HudRoutes);
 
             CollectionAssert.AreEqual(new[] { "elapsed", "ready", "running", "queued" }, hud.Builders.Select(j => j.JobId));
             Assert.IsTrue(hud.Builders.All(j => !j.HasProgress));
@@ -184,7 +184,7 @@ namespace Dravio.Tests
             snapshot.Jobs[0].EndAtMilliseconds = server + 60000;
             var state = new GameState();
             Assert.IsTrue(state.Apply(ClockFrame(snapshot, 1, server)));
-            var before = AuthoritativeIslandHudProjection.Build(state, server, Lang.En, P1Rules.Default, HudRoutes);
+            var before = AuthoritativeIslandHudProjection.Build(state, server, Lang.En, HudRoutes);
             Assert.AreEqual("About 01:00 remaining", before.Builders.Single().DetailText);
 
             if (blockedBy == "error") state.BlockWrites("Connection unavailable", LocalConnectionReason.BackendUnavailable);
@@ -197,7 +197,7 @@ namespace Dravio.Tests
                 Assert.IsFalse(state.Apply(ClockFrame(stale, 2, server)));
             }
 
-            var hud = AuthoritativeIslandHudProjection.Build(state, server, Lang.En, P1Rules.Default, HudRoutes);
+            var hud = AuthoritativeIslandHudProjection.Build(state, server, Lang.En, HudRoutes);
 
             Assert.IsFalse(state.CanWrite);
             Assert.IsFalse(state.HasServerTime);
@@ -215,7 +215,7 @@ namespace Dravio.Tests
         {
             foreach (var state in new[] { null, new GameState() })
             {
-                var hud = AuthoritativeIslandHudProjection.Build(state, 1800000000000, Lang.En, P1Rules.Default, HudRoutes);
+                var hud = AuthoritativeIslandHudProjection.Build(state, 1800000000000, Lang.En, HudRoutes);
                 Assert.IsTrue(hud.TutorialMode);
                 Assert.IsNull(hud.LeaderName);
                 Assert.IsNull(hud.LeaderTemplate);

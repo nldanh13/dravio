@@ -198,18 +198,24 @@ namespace Dravio.Tests
             yield return Idle();
             for (int i = 0; i < 120 && _view.VisibleSurface != AuthoritativeSurface.Island; i++) yield return null;
             Assert.AreEqual(AuthoritativeSurface.Island, _view.VisibleSurface, "A fresh fixture has no welcome-back interval");
+            yield return Settle();
             Assert.IsTrue(_ctx.Startup.BootCompleted);
             Assert.IsTrue(_view.SceneInputEnabled);
             Assert.IsNotNull(_view.CanvasRoot);
             Assert.IsNotNull(_view.SystemCanvasRoot);
             Assert.IsNotNull(EventSystem.current);
             Assert.IsNull(_ctx.State, "The actual route must not create a demo IslandState");
+            Assert.IsNull(_ctx.Rules, "Local startup has no Demo rules injection; HUD display policy must be self-contained");
             Assert.IsNull(_ctx.Root, "The authoritative route must not create the demo navigation/state container");
             var huds = _host.GetComponentsInChildren<SharedIslandHud>(false);
             Assert.AreEqual(1, huds.Length,
                 "The actual local island must render the same shared HUD component used by Demo");
             Assert.IsTrue(Under(huds[0].transform, _view.CanvasRoot),
                 "The measured authoritative Canvas must include the actual shared HUD hierarchy");
+            // A constructed but empty HUD would otherwise pass all the
+            // startup assertions even when the first view binding throws.
+            AssertWalletDisplay("gold", Amount(_transport.Current, "gold"));
+            AssertWalletDisplay("food", Amount(_transport.Current, "food"));
         }
 
         UxId Find(string id) => _host.GetComponentsInChildren<UxId>(false).SingleOrDefault(u => u.Value == id);
