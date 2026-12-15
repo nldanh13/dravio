@@ -3,6 +3,17 @@ begin;
 create table game.local_stage_rules(checksum text primary key, rules jsonb not null);
 alter table game.local_stage_rules enable row level security;
 
+-- ENGINE_V1 replay_v1 bytes, written once with the terminal receipt.
+create table game.local_battle_replays(
+ uid uuid not null, battle_id uuid not null, codec_version text not null check(codec_version='replay_v1'),
+ bytes bytea not null check(octet_length(bytes) between 1 and 65536),
+ sha256 text not null check(sha256=encode(sha256(bytes),'hex')),
+ primary key(uid,battle_id), foreign key(uid,battle_id) references game.local_battle_jobs(uid,battle_id)
+);
+alter table game.local_battle_replays enable row level security;
+create trigger immutable_battle_replay before update or delete on game.local_battle_replays
+ for each row execute function game.deny_asset_history_edit();
+
 -- A fixed record of each accepted biology event. The only supported history is
 -- one active, idle founder, with one tutorial feed and journaled manual feeds.
 create table game.local_founder_events(
@@ -135,12 +146,13 @@ declare
  cfg jsonb; catalog jsonb; prize jsonb; entry jsonb; species jsonb; room boolean;
  reward_egg game.local_reward_eggs%rowtype; attachments jsonb:='[]'::jsonb; ledgers jsonb:='[]'::jsonb;
  ledger_id uuid; line int:=0; xp bigint; next_level int; revision_after bigint; body jsonb;
+ replay jsonb:='null'::jsonb; replay_bytes bytea;
 begin
  perform game.lock_active_account(p_uid);
  select * into strict j from game.local_battle_jobs where uid=p_uid and battle_id=p_battle for update;
  select * into strict r from game.request_registry where uid=j.uid and request_id=j.request_id;
  if r.receipt is not null then return r.receipt;end if;
- if j.engine_version<>'local-worker-v1' or game.local_battle_check_fence_fixture(
+ if j.engine_version not in ('local-worker-v1','ENGINE_V1') or game.local_battle_check_fence_fixture(
    p_uid,p_battle,(p_ticket->>'attempt')::int,p_ticket->>'snapshot_hash',p_ticket->>'engine_version',
    (p_ticket->>'config_version')::bigint,p_ticket->>'config_checksum')<>'fence_valid'
    or p_ticket->>'battle_id' is distinct from p_battle::text or p_ticket->>'uid' is distinct from p_uid::text
@@ -155,7 +167,10 @@ begin
  reward_day:=(tick at time zone 'UTC')::date;
  if p_plan->>'utc_day' is distinct from reward_day::text then raise exception 'Retry after UTC rollover';end if;
  select rules into strict cfg from game.local_stage_rules where checksum=j.config_checksum;
- if (p_result->'replay_bytes'='0'::jsonb and jsonb_typeof(p_result->'ticks')='number'
+ -- local-worker-v1 is scripted (no replay); ENGINE_V1 results were recomputed by the worker adapter.
+ if ((case when j.engine_version='ENGINE_V1' then jsonb_typeof(p_result->'replay_bytes')='number'
+        and (p_result->>'replay_bytes')::int between 1 and 65536 else p_result->'replay_bytes'='0'::jsonb end)
+     and jsonb_typeof(p_result->'ticks')='number'
      and (p_result->>'ticks')::int between 1 and (cfg->>'max_ticks')::int and
      ((p_result->>'outcome'='win' and p_result->>'reason'='objective_complete') or
       (p_result->>'outcome'='loss' and (p_result->>'reason'='team_defeated' or
@@ -227,12 +242,20 @@ begin
    if p_plan->'grants' is distinct from '{"resources":[],"items":[],"egg_species_id":null,"xp":[]}'::jsonb
      then raise exception 'Unexpected grant';end if;
  end if;
+ if j.engine_version='ENGINE_V1' then
+   replay_bytes:=decode(p_result->>'replay_base64','base64');
+   if octet_length(replay_bytes) is distinct from (p_result->>'replay_bytes')::int
+     or encode(sha256(convert_to(p_result->>'replay_base64','UTF8')),'hex') is distinct from p_result->>'replay_sha256'
+   then raise exception 'Replay mismatch';end if;
+   insert into game.local_battle_replays values(p_uid,p_battle,'replay_v1',replay_bytes,encode(sha256(replay_bytes),'hex'));
+   replay:=jsonb_build_object('codec_version','replay_v1','bytes',octet_length(replay_bytes),'ref',p_battle::text);
+ end if;
  perform game.local_farm_journal(p_uid,r.config_version::bigint,tick);
  select revision into strict revision_after from game.accounts where uid=p_uid;
  body:=jsonb_build_object('status','committed','request_id',j.request_id,'server_time',game.wire_time(tick),
    'revision',revision_after,'ledger_ids',ledgers,'result',jsonb_build_object('battle_id',p_battle,
    'outcome',p_result->'outcome','summary',jsonb_build_object('ticks',p_result->'ticks','reason',p_result->'reason'),
-   'replay',null,'contributions',jsonb_build_object('state','unavailable','reason','engine_not_supported'),
+   'replay',replay,'contributions',jsonb_build_object('state','unavailable','reason','engine_not_supported'),
    'grants',jsonb_build_object('resources',prize->'resources','items',prize->'items',
      'gear_instance_ids','[]'::jsonb,'entitlement_ids',attachments)));
  insert into game.local_battle_results values(p_uid,p_battle,stage,tick,kind,body,p_plan->'grants'->'xp');
