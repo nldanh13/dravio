@@ -40,15 +40,32 @@ Exit code runner: `0` = đủ **bốn lượt trong plan** PASS và ZIP hoàn t�
 
 Các trường mới bổ sung vào format 1. Reader vẫn hiểu `required_case` đơn của plan cũ, gồm prefix startup; plan mới luôn có danh sách exact. ZIP lịch sử ba suite bên dưới giữ nguyên ý nghĩa tại commit đã chạy; chúng không chứng minh suite `gameplay` mới đã PASS. Kết quả Canvas đã thực thi trong Unity được ghi riêng theo từng lượt Windows; kiểm thử planner/PowerShell trong CI không phải bằng chứng runtime.
 
-## Camera và khả năng nhập tên thủ lĩnh: cần chạy lại Windows
+## Windows PASS camera và tạo thủ lĩnh trên `7132be48`, ngày 15/12/2026
 
-Ảnh màn `leader_create` sau lượt PASS dưới đây cho thấy cảnh báo **Display 1 / No cameras rendering**, đồng thời ô tên nằm dưới vùng đang nhìn thấy. Màn demo dùng Canvas overlay nhưng tắt camera đảo khi mở toàn màn hình; bố cục cũ luôn xếp cột tên sau hai thẻ mẫu. Hai case `Full_screen_suspends_island_without_losing_synced_models` và `Leader_create_requires_model_and_name` trước đó chưa thuộc category được runner chọn. Ma trận tràn chữ không kiểm tra camera của Game display hoặc việc bước nhập tên có hiện ngay sau khi chọn mẫu.
+Ảnh màn `leader_create` sau lượt 315 PASS trên `04f23aa3` cho thấy cảnh báo **Display 1 / No cameras rendering**, đồng thời ô tên nằm dưới vùng đang nhìn thấy. Màn demo dùng Canvas overlay nhưng tắt camera đảo khi mở toàn màn hình; bố cục cũ luôn xếp cột tên sau hai thẻ mẫu. Hai case `Full_screen_suspends_island_without_losing_synced_models` và `Leader_create_requires_model_and_name` trước đó chưa thuộc category được runner chọn. Ma trận tràn chữ không kiểm tra camera của Game display hoặc việc bước nhập tên có hiện ngay sau khi chọn mẫu.
 
 Bản sửa thêm camera nền thuộc owner của UI, không mang tag `MainCamera`, không vẽ đối tượng cảnh và nhường lại đầu ra khi camera cảnh hoạt động. Camera render vào texture preview không được tính là đầu ra Display 0. Cả demo và local boot/diagnostics trước khi có đảo đều dùng helper này. Màn tạo thủ lĩnh đặt biểu mẫu cạnh hai thẻ khi đủ chiều rộng; khi hẹp vẫn cuộn được và chọn mẫu đưa ô tên vào vùng nhìn thấy mà không tự mở bàn phím.
 
-Plan hiện chọn **19 Gameplay + 11 LQA + 7 Startup**; EditMode vẫn chạy toàn assembly. Các ca mới/được chọn kiểm tra camera và vòng đời, local bị chặn trước khi có world, input/raycast của tạo thủ lĩnh, và bố cục rộng/hẹp có giữ nội dung đã nhập. Test bố cục thay kích thước container theo đơn vị UI; không dùng nó để tuyên bố đã kiểm nhiều độ phân giải hoặc thiết bị.
+ZIP `unity-2026-12-15T15-53-37-154Z-7132be48-16cebb4f-8064-4a9e-935c-889945eb7825.zip` có 20 entry, đã kiểm CRC; SHA-256: `c4a27e0c2daa7ca9eff91a83cbf2a018a1522bb0110176d02294d779915e92ff`. Lượt chạy từ `2026-12-15T15:53:37.5891358Z` đến `2026-12-15T15:55:59.1982400Z` (**22:53–22:55 giờ Việt Nam**). Manifest và plan cùng ghi commit `7132be48647dd4a9d74a7e2014d8ed5d0f619601`, `dirty_at_start: true`. ZIP không kèm danh sách/diff thay đổi local, nên kết quả thuộc working checkout Windows đã chạy; chưa xác nhận tree sạch của commit.
 
-**Chưa có ZIP Unity cho bản sửa này.** Lượt 315 PASS dưới đây giữ nguyên phạm vi tại checkout đã ghi, không chứng minh các ca mới hoặc mã camera/bố cục mới đã chạy trong Editor. Sau khi cập nhật mã, chạy lại lệnh ở đầu trang và gửi ZIP, `git status --short --branch`, cùng ảnh màn tạo thủ lĩnh sau khi chọn mẫu. Giữ nguyên các thay đổi local của `ProjectSettings`; không reset hoặc xóa chúng để tạo trạng thái sạch.
+Môi trường: Unity **6000.6.10f1**, Windows 11, PowerShell **5.1.26100.9818**. Cả bốn log đăng ký uGUI **2.6.0** và Test Framework **1.8.0**, ghi hoàn tất test và thoát với code **0**; các tệp stderr rỗng. Đây là phiên bản thực tế được nạp, khác các bản khai báo 2.0.0/1.4.6 trong manifest package. Runner ghi `status: passed`, đóng gói thành công.
+
+| Suite | Test thực thi | PASS | FAIL / skipped / inconclusive |
+|---|---:|---:|---:|
+| EditMode | 285 | 285 | 0 / 0 / 0 |
+| Startup | 7 | 7 | 0 / 0 / 0 |
+| Gameplay | 19 | 19 | 0 / 0 / 0 |
+| LQA | 11 | 11 | 0 / 0 / 0 |
+| **Tổng** | **322** | **322** | **0 / 0 / 0** |
+
+Đã đọc trực tiếp bốn NUnit XML và đối chiếu plan với planner tại `7132be48`: **322 tên case duy nhất**, đúng assembly, không thiếu hoặc trùng case. Mỗi ca bắt buộc xuất hiện đúng một lần và PASS. Runner chọn **37 ca PlayMode** trong assembly có inventory 108 ca; EditMode chạy toàn assembly. Như lượt trước, `ProcModelTests.Export_obj_when_asked` có result Passed với reason “bỏ qua” do `Assert.Pass` khi thiếu biến `DRAVIO_WRITE_PROC_OBJ`; lượt này chưa chứng minh xuất OBJ.
+
+- **Camera:** bốn ca `UiDisplayCameraTests` PASS, gồm đầu ra display khi chưa có world, bỏ qua RenderTexture preview, nhường/khôi phục camera và thu hồi đúng owner. `Full_screen_suspends_island_without_losing_synced_models` PASS với camera đảo/input tạm dừng nhưng camera nền vẫn xuất Display 0. `Canvas_boot_retry_requires_an_explicit_control` cũng PASS qua boot lỗi, Retry và trở lại camera đảo.
+- **Tạo thủ lĩnh:** `Leader_create_requires_model_and_name` PASS qua raycast/pointer trên cùng, focus ô tên, tên sai có lỗi và chưa gửi lệnh, rồi receipt giữ đúng tên và mẫu đã chọn. Output ghi viewport thực **640 × 480 px**, text scale **100%**, UI scale **0,85**.
+- **Bố cục rộng/hẹp:** `Leader_create_keeps_name_reachable_across_wide_and_narrow_layouts` PASS ở VI/EN, chữ 100% và 200%, với container logic **900 × 510** và **678 × 508**. Case kiểm form nhìn thấy, cuộn chọn lại mẫu và giữ dữ liệu khi đổi chiều rộng. Đây là thay kích thước container trong Editor, chưa phải chạy hai độ phân giải vật lý hoặc thiết bị.
+- **Ma trận hiện hành:** P1 có đủ **350 tổ hợp duy nhất** (35 route × VI/EN × 100/125/150/175/200%); Canvas có đủ **10 tổ hợp** ngôn ngữ/cỡ chữ, không finding. Output ghi viewport **640 × 480**, safe area toàn khung, UI scale **0,85**.
+
+**Phạm vi đạt:** các ca tự động Unity Editor được chọn, bao gồm regression camera và thao tác/bố cục tạo thủ lĩnh. ZIP không chứa ảnh màn hình mới hoặc lượt chơi thủ công. Các mục `manual_http_playtest`, `windows_dpapi_http`, `android_device`, `native_lqa` vẫn là `not_run`; bước nghiệm thu tiếp theo nằm trong [kịch bản server local](AUTHORITATIVE-LOCAL-PLAYTEST.md). Log còn cảnh báo CS0618 và UAC0020; kết quả mock không xác nhận việc nạp adapter và giao tiếp HTTP thật. Giữ nguyên các thay đổi local của `ProjectSettings`, ghi nhận chúng khi kiểm thử tiếp.
 
 ## Windows PASS trên `04f23aa3`, ngày 15/12/2026
 
