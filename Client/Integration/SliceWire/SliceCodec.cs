@@ -25,13 +25,18 @@ public sealed class SliceCodec
     readonly JsonElement endpoints;
     readonly JsonElement inventoryFixtures;
     public bool LocalP1Enabled {get;}
+    // Disposable Editor PvE (ENGINE_V1 loopback). Shares the P1 gate; the
+    // default codec still rejects battle.resolve everywhere.
+    public bool LocalBattleEnabled {get;}
     static bool LocalP1Endpoint(string endpoint)=>SessionBarrier.IsLocalP1Endpoint(endpoint);
-    internal bool MutationEnabled(string endpoint)=>SessionBarrier.IsTutorialEndpoint(endpoint)||(LocalP1Enabled&&LocalP1Endpoint(endpoint));
+    bool LocalBattleEndpoint(string endpoint)=>LocalBattleEnabled&&endpoint=="battle.resolve";
+    internal bool MutationEnabled(string endpoint)=>SessionBarrier.IsTutorialEndpoint(endpoint)||(LocalP1Enabled&&LocalP1Endpoint(endpoint))||LocalBattleEndpoint(endpoint);
     internal static readonly string[] InventoryFixtureEndpoints={"skill.learn","skill.upgrade","skill.equip",
         "gear.equip","gear.unequip","gear.enhance_preview","gear.enhance","craft.preview","craft.commit","mail.claim"};
-    public SliceCodec(byte[] generatedSchema,bool allowLocalP1=false)
+    public SliceCodec(byte[] generatedSchema,bool allowLocalP1=false,bool allowLocalBattle=false)
     {
-        LocalP1Enabled=allowLocalP1;
+        if(allowLocalBattle&&!allowLocalP1)throw new ArgumentException("Local battle is an Editor P1 capability");
+        LocalP1Enabled=allowLocalP1;LocalBattleEnabled=allowLocalBattle;
         var schema = Raw(generatedSchema);
         if (schema.GetProperty("id").GetString() != "VERTICAL_SLICE_WIRE_V1" ||
             schema.GetProperty("status").GetString() != "integration_contract_for_local_review" ||
@@ -214,7 +219,7 @@ public sealed class SliceCodec
     }
     JsonElement Decode(string endpoint,string kind,byte[] raw)
     {
-        if((!Enabled(endpoint)&&!(LocalP1Enabled&&LocalP1Endpoint(endpoint)))||!endpoints.TryGetProperty(endpoint,out var schema))throw Invalid();
+        if((!Enabled(endpoint)&&!(LocalP1Enabled&&LocalP1Endpoint(endpoint))&&!LocalBattleEndpoint(endpoint))||!endpoints.TryGetProperty(endpoint,out var schema))throw Invalid();
         var value=Raw(raw);
         if(!Valid(schema.GetProperty(kind),value))throw Invalid();
         return value;

@@ -76,10 +76,11 @@ namespace Dravio.Core.Network
         PendingCommand _pending;
 
         // Defaults stay tutorial-only. Each provider opts into its own exact
-        // capability; a battle provider never inherits the Editor P1 scope.
+        // capability. The disposable Editor bridge may enable battle and P1
+        // together (decision 2026-12-15): they still share this one gate, so at
+        // most one sealed command of either kind exists or is in flight.
         public SessionBarrier(IPendingCommandStore store, bool allowBattle = false, bool allowLocalP1 = false)
         {
-            if (allowBattle && allowLocalP1) throw new ArgumentException("Transport scopes must remain separate");
             _store = store ?? throw new ArgumentNullException(nameof(store));
             _allowBattle = allowBattle; _allowLocalP1 = allowLocalP1;
         }

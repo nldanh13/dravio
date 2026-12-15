@@ -12,7 +12,7 @@ namespace Dravio.LocalEditorBridge
 {
     // Public reflection facade contains only strings/tasks, not Unity objects or
     // credentials. One operation at a time; Editor reads Status after completion.
-    public sealed class EditorBridgeController : IDisposable
+    public sealed partial class EditorBridgeController : IDisposable
     {
         const string Version = "unity-editor-local";
         readonly EditorConnection descriptor;
@@ -20,7 +20,8 @@ namespace Dravio.LocalEditorBridge
         readonly LocalPasswordAuth auth;
         readonly LocalSliceHttp http;
         readonly CancellationTokenSource lifetime = new CancellationTokenSource();
-        WindowsPendingStore? store;
+        IPendingCommandStore? store;
+        readonly Func<string, SliceCodec, IPendingCommandStore> storeFactory;
         TutorialClientSession? session;
         LocalPasswordAuth.VerifiedLogin? login, boundLogin, staleLogin;
         LocalSessionHandshake? handshake;
@@ -41,10 +42,17 @@ namespace Dravio.LocalEditorBridge
         string audit = "Local Editor bridge: not connected.";
 
         public EditorBridgeController(string descriptorPath, string repositoryRoot)
+            : this(descriptorPath, repositoryRoot, (uid, c) => new WindowsPendingStore(uid, c)) { }
+
+        // Test seam for the Linux live PvE probe only (DotnetTests, in-memory
+        // store). The public Editor constructor always uses Windows DPAPI.
+        internal EditorBridgeController(string descriptorPath, string repositoryRoot,
+            Func<string, SliceCodec, IPendingCommandStore> storeFactory)
         {
+            this.storeFactory = storeFactory;
             descriptor = EditorConnection.Load(descriptorPath, repositoryRoot);
             codec = new SliceCodec(File.ReadAllBytes(Path.Combine(repositoryRoot, "GameData",
-                "contracts", "vertical-slice-v1", "schema.json")), allowLocalP1: true);
+                "contracts", "vertical-slice-v1", "schema.json")), allowLocalP1: true, allowLocalBattle: descriptor.PveEngine);
             auth = new LocalPasswordAuth(descriptor.Auth, descriptor.Key);
             http = new LocalSliceHttp(descriptor.Api, codec);
         }
@@ -82,6 +90,7 @@ namespace Dravio.LocalEditorBridge
                 Status = Status, ConnectionReason = Reason
             };
             readClock.Attach(frame, session?.Checkpoint, session?.IsSynchronized == true);
+            AttachBattle(frame);
             return receipts.Export(frame);
         }
 
@@ -210,7 +219,7 @@ namespace Dravio.LocalEditorBridge
             login = next;
             if (store == null)
             {
-                try { store = new WindowsPendingStore(next.Uid, codec); }
+                try { store = storeFactory(next.Uid, codec); }
                 catch (Exception error) { RecordFailure(error, LocalConnectionReason.StorageUnavailable); throw; }
             }
             if (session == null) session = new TutorialClientSession(codec, store);
@@ -268,6 +277,7 @@ namespace Dravio.LocalEditorBridge
             long observed = failureVersion;
             var r = await driver.Refresh(full, Ct);
             ObserveOutcome(r.Status, observed);
+            battle?.ObserveRead();
             audit = "Read " + r.Status + (full ? " (bootstrap)" : " (delta)");
         }
         public Task<string> Refresh() => Run(() => Read(false));
@@ -310,7 +320,7 @@ namespace Dravio.LocalEditorBridge
             bool committed = receipt.GetProperty("status").GetString() == "committed";
             var action = EditorActionReceipt.Project(session!.View!, endpoint, receipt, payload, requestConfigVersion);
             receipts.RecordAction(action);
-            if (!committed || (endpoint != "building.collect" && endpoint != "quest.claim")) return;
+            if (!committed || (endpoint != "building.collect" && endpoint != "quest.claim" && endpoint != "battle.resolve")) return;
             var result = receipt.GetProperty("result");
             RewardReceipt.Entry[] entries;
             if (endpoint == "building.collect")
@@ -378,6 +388,9 @@ namespace Dravio.LocalEditorBridge
         {
             if (session == null || driver == null || !session.HasPending)
                 throw new InvalidOperationException("No unresolved mutation");
+            // A sealed battle is recovered by its own flow (pending/poll aware),
+            // never by the tutorial driver's terminal-only dispatch.
+            if (session.Gate.HasBattlePending) { await ResumeBattle(); return; }
             await Read(false);
             if (!session.IsSynchronized) return;
             if (!session.HasPending) { audit = "Known terminal reconciled; no resend."; return; }
@@ -419,7 +432,7 @@ namespace Dravio.LocalEditorBridge
 
         void Release()
         {
-            store?.Dispose(); http.Dispose(); auth.Dispose(); lifetime.Dispose();
+            (store as IDisposable)?.Dispose(); http.Dispose(); auth.Dispose(); lifetime.Dispose();
         }
         public void Dispose()
         {

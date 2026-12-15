@@ -40,6 +40,20 @@ namespace Dravio.Domain.Fixtures
         void Suspend();
     }
 
+    // Disposable Editor PvE only (run-local.sh --serve-pve, ENGINE_V1 loopback).
+    // Battle and P1 share the bridge's single SessionBarrier, so a sealed battle
+    // blocks P1 writes and vice versa (decision 2026-12-15). Not an Android or
+    // production provider.
+    public interface ILocalBattleCommandTransport : ILocalP1CommandTransport, IApprovedBattleCommandTransport
+    {
+        // True only when the descriptor declares the ENGINE_V1 PvE routes.
+        bool BattleServed { get; }
+        // Copy of the last verified battle receipt projection (null until one).
+        LocalBattleFrame LastBattle { get; }
+        // Fetch the stored replay_v1 bytes of the last committed battle.
+        Task<LocalTransportFrame> LoadReplay();
+    }
+
     // This class is used only by a separately reviewed non-fixture provider.
     // All methods and continuations must run on its owning main thread.
     // One gate covers the entire admitted mutation scope of this transport;

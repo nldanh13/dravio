@@ -24,7 +24,17 @@ namespace Dravio.UI.Navigation
         float _advanceTimer;
         public bool LocalBusy { get; private set; }
         IApprovedBattleCommandTransport BattleTransport => _local as IApprovedBattleCommandTransport;
-        public bool BattleAvailable => BattleTransport != null && !(_local is ILocalTutorialCommandTransport);
+        ILocalBattleCommandTransport LocalBattle => _local as ILocalBattleCommandTransport;
+        // The Editor fixture offers battle only when its descriptor serves ENGINE_V1;
+        // it then shares one gate with P1 (one sealed command at a time).
+        public bool BattleAvailable => BattleTransport != null &&
+            (!(_local is ILocalTutorialCommandTransport) || LocalBattle?.BattleServed == true);
+        public LocalBattleFrame LastBattle => LocalBattle?.LastBattle;
+        public bool LoadReplay()
+        {
+            if (LocalBattle == null || LocalBusy || string.IsNullOrEmpty(LastBattle?.Outcome)) return false;
+            return StartLocal(() => LocalBattle.LoadReplay());
+        }
         public bool TutorialAvailable => _local is ITutorialCommandTransport;
         public bool LocalP1Available => _local is ILocalP1CommandTransport;
         public LocalP1Block LocalP1Block(LocalP1Command command)

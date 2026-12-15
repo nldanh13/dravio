@@ -21,6 +21,8 @@
     <Compile Include="AuthoritativeIslandTests.cs" />
     <Compile Include="AndroidPendingAndRoutesTests.cs" />
     <Compile Include="BattleTransportWireTests.cs" />
+    <Compile Include="BattleReplayV1Tests.cs" />
+    <Compile Include="LocalPveLiveTests.cs" />
     <ProjectReference Include="../tools/EditorBridge/Dravio.EditorBridge.csproj" Aliases="editorbridge" />
   </ItemGroup>
   <ItemGroup>

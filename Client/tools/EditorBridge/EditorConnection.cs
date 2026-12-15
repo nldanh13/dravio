@@ -17,6 +17,9 @@ namespace Dravio.LocalEditorBridge
         internal string Email { get; }
         internal string Password { get; }
         public string ApprovedName { get; }
+        // Optional, written only by run-local.sh --serve-pve: the loopback stack
+        // serves ENGINE_V1 battle.resolve and the fixture replay read.
+        public bool PveEngine { get; }
 
         static FormatException Invalid() => new FormatException("Invalid disposable Editor connection");
         static string Text(JsonElement e, string k)
@@ -56,12 +59,15 @@ namespace Dravio.LocalEditorBridge
         {
             string[] keys = { "scope", "api_base", "auth_base", "auth_public_key", "email",
                 "password", "approved_name", "protocol_version", "config_version" };
-            if (e.EnumerateObject().Count() != keys.Length || keys.Any(k => !e.TryGetProperty(k, out _)) ||
+            bool pve = e.TryGetProperty("pve_engine", out var engine);
+            if (pve && (engine.ValueKind != JsonValueKind.String || engine.GetString() != "ENGINE_V1")) throw Invalid();
+            if (e.EnumerateObject().Count() != keys.Length + (pve ? 1 : 0) || keys.Any(k => !e.TryGetProperty(k, out _)) ||
                 Text(e, "scope") != "disposable_editor_only" ||
                 !e.GetProperty("protocol_version").TryGetInt64(out var protocol) || protocol != 1 ||
                 !e.GetProperty("config_version").TryGetInt64(out var config) || config < 1 ||
                 config > Dravio.Core.Network.SessionBarrier.MaxWireInteger) throw Invalid();
             Config = config;
+            PveEngine = pve;
             Api = Origin(Text(e, "api_base"), false);
             Auth = Origin(Text(e, "auth_base"), true);
             Key = Text(e, "auth_public_key");

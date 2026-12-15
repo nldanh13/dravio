@@ -217,7 +217,16 @@ namespace Dravio.Tests
                 Assert.IsTrue(other.AcceptRead(stamp, 1, 11, true));
                 Assert.IsFalse(other.TryDispatch(out _)); Assert.IsFalse(other.TryStart(plan.Endpoint, plan.Payload));
             }
-            Assert.Throws<ArgumentException>(() => new BridgeCore.SessionBarrier(store, allowBattle: true, allowLocalP1: true));
+            // Editor bridge decision 2026-12-15: battle and P1 share ONE gate.
+            // The sealed P1 command is recovered and still blocks any new battle.
+            var shared = new BridgeCore.SessionBarrier(store, allowBattle: true, allowLocalP1: true);
+            var sharedStamp = shared.InstallVerifiedBinding(Uid, 1);
+            Assert.IsFalse(shared.StorageBlocked);
+            Assert.IsTrue(shared.HasPending); Assert.IsFalse(shared.HasBattlePending);
+            Assert.IsTrue(shared.AcceptRead(sharedStamp, 1, 11, true));
+            Assert.IsFalse(shared.CanStart);
+            Assert.IsFalse(shared.TryStart("battle.resolve", Raw(new { stage_id = "PVE_001" })));
+            Assert.IsFalse(shared.CanDispatchBattle);
         }
 
         static SliceSnapshot Snapshot() => JsonSerializer.Deserialize<SliceSnapshot>(
