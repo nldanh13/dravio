@@ -195,6 +195,9 @@ begin
  if p_plan->>'kind' is distinct from kind or p_plan->>'battle_id' is distinct from p_battle::text
    or p_plan->>'stage_id' is distinct from stage or p_plan->>'uid' is distinct from p_uid::text
  then raise exception 'Reward classification mismatch';end if;
+ -- An upgrade can finish while the worker runs. Transfer the starter farm
+ -- at its deadline before advancing idle production to the battle tick.
+ perform game.settle_builds(p_uid,tick);
  perform game.settle_local_farm_idle(p_uid,tick);
  if kind<>'none' then
    prize:=cfg->'stages'->stage->kind;

@@ -41,6 +41,88 @@ namespace Dravio.Tests
             => new LocalTransportFrame { HasSnapshot = true, Snapshot = s, CanStart = true,
                 HasServerTime = true, ServerTimeSample = sample, ServerTimeMilliseconds = serverTime };
 
+        [Test]
+        public void Due_builds_share_one_read_without_local_completion_or_polling()
+        {
+            var snapshot = Snapshot(11);
+            long end = snapshot.AsOfMilliseconds + 5000;
+            var create = new SliceSnapshot.JobRow { Id = "create", Kind = "build", State = "started",
+                HasEndAt = true, EndAtMilliseconds = end, TargetId = "not-published" };
+            var upgrade = new SliceSnapshot.JobRow { Id = "upgrade", Kind = "build", State = "started",
+                HasEndAt = true, EndAtMilliseconds = end, TargetId = "farm-server" };
+            snapshot.Jobs = new[] { create, upgrade };
+            var refresh = new LocalBuildRefresh();
+            Assert.IsFalse(refresh.TakeDue(snapshot, null));
+            Assert.IsFalse(refresh.TakeDue(snapshot, end - 1));
+            Assert.IsTrue(refresh.TakeDue(snapshot, end));
+            Assert.AreEqual("started", create.State);
+            Assert.IsFalse(snapshot.Buildings.Any(b => b.Id == create.TargetId));
+            Assert.AreEqual(1, snapshot.Buildings.Single(b => b.Id == upgrade.TargetId).Level);
+            snapshot.Revision++;
+            snapshot.Jobs = new[] { upgrade, create };
+            Assert.IsFalse(refresh.TakeDue(snapshot, end - 1));
+            Assert.IsFalse(refresh.TakeDue(snapshot, end + 60000), "Unchanged deadlines must not loop");
+            upgrade.EndAtMilliseconds += 100000;
+            Assert.IsFalse(refresh.TakeDue(snapshot, end + 60001));
+            Assert.IsTrue(refresh.TakeDue(snapshot, upgrade.EndAtMilliseconds));
+            Assert.IsFalse(refresh.TakeDue(snapshot, upgrade.EndAtMilliseconds));
+            snapshot.Epoch++;
+            Assert.IsTrue(refresh.TakeDue(snapshot, upgrade.EndAtMilliseconds));
+        }
+
+        [Test]
+        public void Build_read_requires_a_ready_post_tutorial_build_with_a_verified_deadline()
+        {
+            var snapshot = Snapshot(10);
+            var job = snapshot.Jobs.Single();
+            long now = snapshot.AsOfMilliseconds;
+            job.HasEndAt = true;
+            job.EndAtMilliseconds = now;
+            job.State = "started";
+            job.Kind = "build";
+            var refresh = new LocalBuildRefresh();
+            Assert.IsFalse(refresh.TakeDue(snapshot, now));
+            snapshot.CompletedSteps = Snapshot(11).CompletedSteps;
+            snapshot.ServerReady = false;
+            Assert.IsFalse(refresh.TakeDue(snapshot, now));
+            snapshot.ServerReady = true;
+            job.Kind = "hatch";
+            Assert.IsFalse(refresh.TakeDue(snapshot, now));
+            job.Kind = "build";
+            job.State = "queued";
+            Assert.IsFalse(refresh.TakeDue(snapshot, now));
+            job.State = "started";
+            job.HasEndAt = false;
+            Assert.IsFalse(refresh.TakeDue(snapshot, now));
+            job.HasEndAt = true;
+            Assert.IsFalse(refresh.TakeDue(snapshot, long.MaxValue));
+            Assert.IsTrue(refresh.TakeDue(snapshot, now));
+        }
+
+        [Test]
+        public void Collection_needs_a_real_buffer_and_the_same_checkpoint()
+        {
+            var snapshot = Snapshot(11);
+            var hq = snapshot.Buildings.First();
+            var collect = LocalP1Command.At(snapshot, LocalP1Action.CollectBuilding, hq.Id);
+            foreach (string value in new[] { null, "", "  ", "unknown" })
+            {
+                hq.BufferResource = value;
+                Assert.IsFalse(LocalP1Command.HasProductionBuffer(snapshot, hq));
+                Assert.AreEqual(LocalP1Block.InvalidInput, collect.Check(snapshot, true));
+            }
+            var farm = snapshot.Buildings.Single(b => b.Id == "farm-server");
+            collect = LocalP1Command.At(snapshot, LocalP1Action.CollectBuilding, farm.Id);
+            Assert.AreEqual(LocalP1Block.None, collect.Check(snapshot, true));
+            farm.BufferAmount = -1;
+            Assert.AreEqual(LocalP1Block.InvalidInput, collect.Check(snapshot, true));
+            farm.BufferAmount = 0;
+            Assert.AreEqual(LocalP1Block.None, collect.Check(snapshot, true), "Server settles elapsed production on collection");
+            Assert.AreEqual(LocalP1Block.NotReady, collect.Check(snapshot, false));
+            snapshot.Revision++;
+            Assert.AreEqual(LocalP1Block.StaleCheckpoint, collect.Check(snapshot, true));
+        }
+
         const IslandHudCapabilities HudRoutes = IslandHudCapabilities.Overview | IslandHudCapabilities.Wallet |
             IslandHudCapabilities.Build | IslandHudCapabilities.Jobs | IslandHudCapabilities.Quests |
             IslandHudCapabilities.Dragons | IslandHudCapabilities.Settings;
