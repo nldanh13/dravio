@@ -14,6 +14,7 @@ using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
 using Dravio.UI.Screens;
 using Dravio.UI.Theme;
+using Dravio.UI.World;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -481,7 +482,27 @@ namespace Dravio.Tests
         {
             _transport.Current.Buildings.Single(b => b.Id == "server-hq").BufferResource = "";
             yield return StartReady();
+            const string markerId = "auth.map.collect:" + Farm;
+            var world = _host.GetComponentInChildren<IslandWorld>();
+            world.Camera.MoveTo(world.CenterOf(Farm).Value, IslandCamera.MidDistance, instant: true);
+            yield return Settle();
+            var marker = Node(markerId).GetComponent<UiButton>();
+            var rect = (RectTransform)marker.transform;
+            Assert.AreEqual("200", marker.Label.text);
+            Assert.IsNotNull(rect.Find("Icon_food"));
+            Assert.GreaterOrEqual(rect.rect.height, Tokens.TouchMin);
+            Assert.IsTrue(world.Camera.ExternalUi(Center(rect)), "The shortcut must intercept map taps");
+            Assert.IsNull(Find("auth.map.collect:server-hq"));
+            world.Camera.InputEnabled = false;
+            marker.SimulateClick();
+            world.Camera.InputEnabled = true;
+            Assert.IsEmpty(_transport.Commands, "A fenced map cannot collect");
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(NewRead())));
+            marker.SimulateClick();
+            Assert.IsEmpty(_transport.Commands, "An old rendered marker cannot act on a newer checkpoint");
+            yield return Settle();
             yield return TapPlain("island.hud.avatar");
+            Assert.IsNull(Find(markerId), "Retire shortcuts while the details panel owns the island");
             yield return Tap("auth.select.building:server-hq");
             Assert.IsNull(Find("auth.building.collect"), "Empty Unity strings cannot turn HQ into a producer");
             yield return Tap("auth.select.building:" + Farm);
@@ -532,6 +553,41 @@ namespace Dravio.Tests
             yield return Idle();
             Assert.IsNull(Find("auth.jobs.collect:" + Farm));
             AssertWalletDisplay("food", 1304);
+            yield return Tap("auth.panel.close");
+            Assert.IsNull(Find(markerId), "Zero production must not create a map shortcut");
+            var mismatch = NewRead();
+            var farm = mismatch.Buildings.Single(b => b.Id == Farm);
+            farm.BufferAmount = 23;
+            farm.BufferResource = "gold";
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(mismatch)));
+            yield return Settle();
+            Assert.IsNull(Find(markerId), "A known wallet resource alone cannot turn a farm into a gold producer");
+            yield return Tap("island.main.todo");
+            Assert.IsNull(Find("auth.jobs.collect:" + Farm));
+            yield return Tap("auth.panel.close");
+            Assert.IsTrue(_view.OpenSelection("building", Farm));
+            yield return Settle();
+            Assert.IsNull(Find("auth.building.collect"));
+            yield return Tap("auth.panel.close");
+            var production = NewRead();
+            production.Buildings.Single(b => b.Id == Farm).BufferResource = "food";
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(production)));
+            yield return Settle();
+            Assert.AreEqual("23", Node(markerId).GetComponent<UiButton>().Label.text);
+            Assert.AreEqual(2, _transport.Commands.Count, "Fresh production must never auto-collect");
+            yield return Tap(markerId, twice: true);
+            Assert.AreEqual(3, _transport.Commands.Count);
+            AssertCommand(_transport.Commands[2], LocalP1Action.CollectBuilding, production);
+            Assert.AreEqual(Farm, _transport.Commands[2].TargetId);
+            Assert.IsNull(Find(markerId));
+            AssertWalletDisplay("food", 1304);
+            var received = NewRead();
+            received.Buildings.Single(b => b.Id == Farm).BufferAmount = 0;
+            received.Wallet.Single(w => w.Id == "food").Amount = 1331;
+            CompleteCommand(Ready(received));
+            yield return Idle();
+            AssertWalletDisplay("food", 1331);
+            Assert.IsNull(Find(markerId));
         }
 
         [UnityTest]
@@ -540,6 +596,21 @@ namespace Dravio.Tests
             yield return StartReady();
             yield return Tap("island.main.build");
             yield return Tap("auth.build.definition:BLD_005");
+            var world = _host.GetComponentInChildren<IslandWorld>(true);
+            var pointer = world.Camera.PointerOverride;
+            Assert.IsNotNull(pointer);
+            var spot = world.Camera.Cam.WorldToScreenPoint(new Vector3(40, 0, 28));
+            world.Camera.SendMessage("Begin", (Vector2)spot);
+            world.Camera.SendMessage("End");
+            Assert.AreEqual("8", Node("auth.build.x").GetComponent<InputField>().text);
+            Assert.AreEqual("-4", Node("auth.build.y").GetComponent<InputField>().text);
+            Assert.AreEqual(40f, world.GhostTop.Value.x);
+            Assert.AreEqual(28f, world.GhostTop.Value.z);
+            Assert.IsEmpty(_transport.Commands);
+            yield return Tap("auth.build.pan");
+            Assert.IsNull(world.Camera.PointerOverride);
+            yield return Tap("auth.build.pan");
+            Assert.IsNotNull(world.Camera.PointerOverride);
             yield return Type("auth.build.x", "-7");
             yield return Type("auth.build.y", "9");
             yield return Tap("auth.build.rotate:270");
@@ -547,6 +618,10 @@ namespace Dravio.Tests
             Assert.IsEmpty(_transport.Commands, "Choosing a definition, anchor and rotation cannot admit a job");
             yield return Tap("auth.build.review");
             Assert.IsNotNull(Node("auth.confirmation"));
+            Assert.IsNull(world.Camera.PointerOverride);
+            Assert.IsNull(world.GhostTop);
+            pointer(spot);
+            Assert.IsNull(world.GhostTop, "A retired gesture cannot revive the preview behind the confirmation");
             Assert.IsEmpty(_transport.Commands, "Opening a quote cannot spend resources");
             Assert.IsFalse(_view.SceneInputEnabled);
             yield return Tap("auth.confirm", twice: true);
@@ -614,6 +689,8 @@ namespace Dravio.Tests
             Assert.AreEqual(1, _ctx.GameState.Snapshot.Buildings.Single(b => b.Id == Farm).Level,
                 "Admission is not completion; only the server's later read may raise the level");
             Assert.AreEqual(Farm, _ctx.GameState.Snapshot.Jobs.Single(j => j.Id == "server-upgrade").TargetId);
+            var farm = _host.GetComponentsInChildren<WorldBuilding>().Single(b => b.Id == Farm);
+            Assert.IsTrue(farm.Busy);
             AssertWalletDisplay("gold", 9123);
             // Move the verified clock past the deadline. A read returning the
             // same job must not trigger another read per frame.
@@ -628,6 +705,7 @@ namespace Dravio.Tests
             CollectionAssert.AreEqual(new[] { LocalOperation.Connect, LocalOperation.Refresh }, _transport.Operations);
             Assert.AreEqual(1, _transport.Commands.Count);
             Assert.AreEqual(1, _ctx.GameState.Snapshot.Buildings.Single(b => b.Id == Farm).Level);
+            Assert.IsTrue(farm.Busy, "The clock cannot settle a job");
             var settled = NewRead();
             settled.Jobs = settled.Jobs.Where(j => j.Id != "server-upgrade").ToArray();
             settled.Buildings.Single(b => b.Id == Farm).Level = 2;
@@ -635,13 +713,22 @@ namespace Dravio.Tests
             Assert.IsTrue(_ctx.Bus.LocalAction(LocalOperation.Refresh));
             yield return Idle();
             Assert.AreEqual(2, _ctx.GameState.Snapshot.Buildings.Single(b => b.Id == Farm).Level);
+            Assert.IsFalse(farm.Busy);
             Assert.AreEqual(1, _transport.Commands.Count);
         }
 
         [UnityTest]
         public IEnumerator Canvas_quest_claim_preserves_period_and_deduplicates_reward()
         {
+            _transport.Current.Jobs = Array.Empty<SliceSnapshot.JobRow>();
+            _transport.Current.HqLevel = 1;
+            _transport.Current.Buildings.Single(b => b.Id == "server-hq").Level = 1;
             yield return StartReady();
+            yield return Tap("auth.goal.hq");
+            Assert.IsNotNull(Find("auth.building.upgrade.review"));
+            Assert.IsNull(Find("auth.confirmation"));
+            Assert.IsEmpty(_transport.Commands, "Goal guidance is navigation only");
+            yield return Tap("auth.panel.close");
             yield return Tap("island.side.quest");
             var before = _ctx.GameState.Snapshot;
             yield return Tap("auth.quest.claim:" + Quest + ":" + QuestPeriod, twice: true);
@@ -673,8 +760,16 @@ namespace Dravio.Tests
         public IEnumerator Canvas_feed_pending_retry_keeps_original_command_and_server_stats()
         {
             yield return StartReady();
-            yield return Tap("island.main.dragons");
-            yield return Tap("auth.select.dragon:" + Dragon);
+            var world = _host.GetComponentInChildren<IslandWorld>();
+            var actor = world.GetComponentsInChildren<WorldDragon>().Single();
+            var screen = world.DragonScreen(Dragon).Value;
+            Assert.AreEqual(Dragon, world.PickDragon(screen));
+            world.Camera.SendMessage("Begin", screen);
+            world.Camera.SendMessage("End");
+            yield return Settle();
+            Assert.IsNull(Find("auth.dragon.preview"), "An on-island dragon should have a single model");
+            Assert.IsEmpty(_transport.Commands);
+            Assert.IsFalse(actor.Happy, "Reduced motion disables tap animation");
             yield return Type("auth.care.quantity", "17");
             var shown = _ctx.GameState.Snapshot;
             yield return Tap("auth.care.review");
@@ -717,6 +812,19 @@ namespace Dravio.Tests
             Assert.AreEqual(17, _ctx.GameState.LastAction.Feed.XpGranted);
             Assert.AreEqual(1, _transport.Commands.Count);
             AssertWalletDisplay("food", 963);
+            Assert.IsEmpty(world.GetComponentsInChildren<Hearts>());
+            var mature = NewRead();
+            mature.ActiveDragons.Single().Age = "juvenile";
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(mature)));
+            yield return Settle();
+            Assert.AreNotSame(actor, world.GetComponentsInChildren<WorldDragon>().Single());
+            var away = NewRead();
+            away.ActiveDragons.Single().Activity = "away_mission";
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(away)));
+            yield return Settle();
+            Assert.IsNull(world.DragonScreen(Dragon));
+            Assert.IsNotNull(Find("auth.dragon.preview"));
+            Assert.AreEqual(1, _transport.Commands.Count);
         }
 
         [UnityTest]

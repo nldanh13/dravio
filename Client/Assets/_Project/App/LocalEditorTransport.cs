@@ -82,6 +82,7 @@ namespace Dravio.App
         void Observe(LocalTransportFrame frame)
         {
             if (frame == null) return;
+            if (frame.ActionReceipt != null) frame.ActionReceipt.ErrorCode = Text(frame.ActionReceipt.ErrorCode);
             if (frame.HasSnapshot && frame.Snapshot != null) _shown = frame.Snapshot;
             if (!frame.HasBattle || frame.Battle == null) { _battleServed = false; _battle = null; return; }
             var b = frame.Battle.Copy();

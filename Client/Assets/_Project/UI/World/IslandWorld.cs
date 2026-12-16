@@ -302,7 +302,7 @@ namespace Dravio.UI.World
         {
             if (_dragonSkin != Skin.Id)
             {
-                foreach (var d in _dragons.Values) Destroy(d.gameObject);
+                foreach (var d in _dragons.Values) { d.gameObject.SetActive(false); Destroy(d.gameObject); }
                 _dragons.Clear();
                 _dragonSkin = Skin.Id;
             }
@@ -310,8 +310,9 @@ namespace Dravio.UI.World
             foreach (var vm in vms)
             {
                 seen.Add(vm.DragonId);
-                if (!_dragons.TryGetValue(vm.DragonId, out var wd))
+                if (!_dragons.TryGetValue(vm.DragonId, out var wd) || !wd.MatchesAppearance(vm))
                 {
+                    if (wd != null) { wd.gameObject.SetActive(false); Destroy(wd.gameObject); }
                     wd = WorldDragon.Create(_dragonRoot, vm);
                     _dragons[vm.DragonId] = wd;
                 }
@@ -321,6 +322,7 @@ namespace Dravio.UI.World
             foreach (var kv in _dragons) if (!seen.Contains(kv.Key)) gone.Add(kv.Key);
             foreach (var id in gone)
             {
+                _dragons[id].gameObject.SetActive(false);
                 Destroy(_dragons[id].gameObject);
                 _dragons.Remove(id);
             }
@@ -377,6 +379,13 @@ namespace Dravio.UI.World
             if (!_dragons.TryGetValue(dragonId, out var wd)) return;
             float d = Mathf.Min(Camera.Distance, IslandCamera.MidDistance);
             var forward = Quaternion.Euler(0, IslandCamera.Yaw, 0) * Vector3.forward;
+            if (_authoritative)
+            {
+                if (!DisplaySettings.ReducedMotion && !wd.Happy)
+                    wd.Petted(wd.transform.localPosition - forward, 0.65f);
+                FocusBesidePanel(wd.transform.localPosition, Mathf.Min(d, 32f));
+                return;
+            }
             Camera.MoveTo(wd.Home - forward * (0.12f * d), d);
         }
 
@@ -420,6 +429,7 @@ namespace Dravio.UI.World
                     model.sharedMaterials = mats;
                     _ghostHeight = mesh.bounds.max.y;
                 }
+                else if (_authoritative) _ghostHeight = 0f; // Anchor ring only when no model is available.
                 else
                 {
                     var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -434,9 +444,10 @@ namespace Dravio.UI.World
                 }
                 _plateMat = plate.GetComponent<Renderer>().sharedMaterial;
             }
-            _ghost.transform.localPosition = new Vector3(x + footprint / 2f, 0, y + footprint / 2f);
+            _ghost.transform.localPosition = _authoritative ? new Vector3(x, 0, y)
+                : new Vector3(x + footprint / 2f, 0, y + footprint / 2f);
             _ghost.transform.localRotation = Quaternion.Euler(0, rotation, 0);
-            var c = valid ? WorldKit.Pal("place_ok", "#6FD39A") : WorldKit.Pal("place_bad", "#FF8A73");
+            var c = _authoritative ? new Color(0.42f, 0.82f, 1f) : valid ? WorldKit.Pal("place_ok", "#6FD39A") : WorldKit.Pal("place_bad", "#FF8A73");
             _ghostMat.color = new Color(c.r, c.g, c.b, 0.55f);
             _plateMat.color = new Color(c.r, c.g, c.b, 0.95f);
             _ghost.SetActive(SceneVisible);
@@ -488,7 +499,17 @@ namespace Dravio.UI.World
         /// <summary>Đưa một điểm vào giữa khung ở mức vừa.</summary>
         public void FocusPoint(Vector3 point)
         {
-            Camera.MoveTo(point, Mathf.Min(Camera.Distance, IslandCamera.MidDistance));
+            float distance = Mathf.Min(Camera.Distance, IslandCamera.MidDistance);
+            if (_authoritative) FocusBesidePanel(point, distance);
+            else Camera.MoveTo(point, distance);
+        }
+
+        void FocusBesidePanel(Vector3 point, float distance)
+        {
+            // Aim at ~66% of screen width so the left-hand panel leaves the target visible.
+            var right = Quaternion.Euler(0, IslandCamera.Yaw, 0) * Vector3.right;
+            float width = 2f * distance * Mathf.Tan(IslandCamera.FieldOfView * Mathf.Deg2Rad / 2) * Camera.Cam.aspect;
+            Camera.MoveTo(point - right * (width * .16f), distance, instant: DisplaySettings.ReducedMotion);
         }
 
         GameObject _bush;
@@ -568,7 +589,10 @@ namespace Dravio.UI.World
         ModelView _builderModel;
         BoxCollider _hit;
         GameObject _scaffold;
-        Transform _builder;
+        Transform _builder, _builderShadow;
+        Vector3 _workSpot, _shadowSpot;
+        float _arrival;
+        const float WalkSeconds = 1.1f;
         GameObject _select;
         Color _wall, _roof;
         int _level = -1;
@@ -625,6 +649,9 @@ namespace Dravio.UI.World
             wb._builder.localRotation = FaceCamera;
             var builderShadow = WorldKit.ContactShadow(wb._scaffold.transform, new Vector2(-e + .35f, -e - .05f), new Vector2(.7f, .85f));
             builderShadow.name = "BuilderShadow";
+            wb._workSpot = wb._builder.localPosition;
+            wb._builderShadow = builderShadow.transform;
+            wb._shadowSpot = wb._builderShadow.localPosition;
             return wb;
         }
 
@@ -700,7 +727,15 @@ namespace Dravio.UI.World
             if (Busy != vm.Busy)
             {
                 ResetBuilderPose();
-                if (vm.Busy) _builderModel?.Play("hammer");
+                if (vm.Busy)
+                {
+                    // Short walk along this building's own frontage. No travel
+                    // or work timer is inferred from the worker's position.
+                    if (vm.ServerAnchor && gameObject.activeInHierarchy && !DisplaySettings.ReducedMotion &&
+                        (_builderModel == null || !_builderModel.HasClips || _builderModel.Play("walk")))
+                        _arrival = WalkSeconds;
+                    else _builderModel?.Play("hammer");
+                }
             }
             _scaffold.SetActive(vm.Busy);
             Busy = vm.Busy;
@@ -728,7 +763,25 @@ namespace Dravio.UI.World
                 _model.localScale = new Vector3(1f - k * 0.4f, 1f + k, 1f - k * 0.4f);
                 if (_pop <= 0) _model.localScale = Vector3.one;
             }
-            if (!_scaffold.activeSelf || (_builderModel != null && _builderModel.HasClips)) return;
+            if (!_scaffold.activeSelf) return;
+            if (_arrival > 0)
+            {
+                _arrival = DisplaySettings.ReducedMotion ? 0 : Mathf.Max(0, _arrival - Time.deltaTime);
+                if (_arrival > 0)
+                {
+                    float progress = 1f - _arrival / WalkSeconds;
+                    var offset = Vector3.right * (1.5f * (1f - progress));
+                    float step = _builderModel == null ? Mathf.Abs(Mathf.Sin(6 * Mathf.PI * progress)) * .06f : 0;
+                    _builder.localPosition = _workSpot + offset + Vector3.up * step;
+                    _builderShadow.localPosition = _shadowSpot + offset;
+                    _builder.localRotation = Quaternion.Slerp(Quaternion.LookRotation(Vector3.left), FaceCamera,
+                        Mathf.InverseLerp(.78f, 1f, progress));
+                    return;
+                }
+                ResetBuilderPose();
+                _builderModel?.Play("hammer");
+            }
+            if (_builderModel != null && _builderModel.HasClips) return;
             if (DisplaySettings.ReducedMotion) { ResetBuilderPose(); return; }
             // A small lean and rebound suggest a hammer stroke in the static mesh.
             float cycle = (Mathf.Sin(Time.time * 5f + _phase) + 1f) * 0.5f;
@@ -748,7 +801,10 @@ namespace Dravio.UI.World
         void ResetBuilderPose()
         {
             if (_builder == null) return;
-            _builder.localPosition = new Vector3(_builder.localPosition.x, 0, _builder.localPosition.z);
+            if (_arrival > 0) _builderModel?.Play("hammer");
+            _arrival = 0;
+            _builder.localPosition = _workSpot;
+            if (_builderShadow != null) _builderShadow.localPosition = _shadowSpot;
             _builder.localRotation = FaceCamera;
         }
     }
@@ -795,11 +851,19 @@ namespace Dravio.UI.World
         float _phase;
         bool _working, _selected;
 
+        AgeSize _size;
+        string _family, _element;
+        internal bool MatchesAppearance(SceneDragonVM vm)
+            => _size == vm.Size && _family == vm.FamilyId && _element == vm.ElementId;
+
         public static WorldDragon Create(Transform parent, SceneDragonVM vm)
         {
             var go = new GameObject("Drg_" + vm.DragonId);
             go.transform.SetParent(parent, false);
             var wd = go.AddComponent<WorldDragon>();
+            wd._size = vm.Size;
+            wd._family = vm.FamilyId;
+            wd._element = vm.ElementId;
             int age = vm.Size == AgeSize.Small ? 0 : vm.Size == AgeSize.Medium ? 1 : 2;
             wd._scale = vm.Size == AgeSize.Small ? 0.55f : vm.Size == AgeSize.Medium ? 0.78f : 1f;
             wd._phase = (vm.DragonId.GetHashCode() & 0xFF) / 40f;
