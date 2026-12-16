@@ -45,10 +45,16 @@ Với tài khoản mới, hoàn tất 11 bước tutorial bằng nút hướng d
 | Thao tác | Cách kiểm | Kết quả cần ghi |
 |---|---|---|
 | Thu hoạch | Chạm số lượng trên mái công trình có sản lượng hai lần liên tiếp. Thử thu qua **Công việc** ở lần sau. Kiểm tra cả Nhà chính. | Một lệnh cho đúng công trình. Ví theo lần đọc mới. Lối tắt biến mất khi lượng chờ thu về 0. Nhà chính không hiện nút thu hoặc dòng `res.`. |
-| Xây | Mở **Xây**, chọn công trình, kéo trên đảo và kiểm tra X/Y. Đổi qua **Di chuyển bản đồ**, quay lại **Tiếp tục đặt**. Nhập X/Y và xoay. Hủy một lần trước khi xem lại và xác nhận. | Vòng xanh dương theo đúng vị trí, mất khi hủy hoặc xác nhận. Chỉ khi xác nhận mới gửi lệnh để máy chủ duyệt. Công trình chưa hoàn thành chỉ có thẻ việc. Ô bận hoặc thiếu tài nguyên hiện lỗi thật. |
+| Xây | Mở **Xây**, chọn công trình, kéo trên đảo và kiểm tra X/Y. Đổi qua **Di chuyển bản đồ**, quay lại **Tiếp tục đặt**. Nhập X/Y và xoay. Hủy một lần trước khi xem lại và xác nhận. | Lưới chỉ hiện khi đặt. Công trình hoàn thành khớp vị trí xem trước, kể cả khi đã xoay. Chỉ khi xác nhận mới gửi lệnh để máy chủ duyệt. Công trình chưa hoàn thành chỉ có thẻ việc. Ô bận hoặc thiếu tài nguyên hiện lỗi thật. |
 | Nâng cấp | Khi không có việc và đủ tiền, chạm gợi ý nâng Nhà chính. Kiểm tra đúng công trình, cấp kế và chi phí. Thử Hủy/Back, sau đó xem lại và xác nhận. | Chạm gợi ý và hủy đều không gửi lệnh. Khi máy chủ ghi nhận nâng cấp, thợ đến làm việc. Cấp chỉ thay đổi và thợ chỉ rời đi sau khi đọc kết quả hoàn thành. |
 | Nhiệm vụ | Mở **Nhiệm vụ**, chọn mục server báo có thể nhận. | Nhận đúng nhiệm vụ/kỳ; bấm lặp và đọc lại không mở thưởng hoặc cấp tài nguyên thêm lần nữa. |
-| Chăm rồng | Chạm rồng rảnh gần Nhà chính, kiểm tra ba chỉ số và nhập lượng nhỏ như `1`, bấm **Xem lại lượng cho ăn**, xác nhận. | Rồng trên đảo có một mô hình duy nhất. Tim hiện một lần sau khi xác nhận thành công, tắt khi giảm chuyển động. Kiểm tra thức ăn đã dùng, XP và độ no trước/sau. cấp/độ no hiện tại lấy từ server. Sai lượng, thiếu thức ăn, rồng bận hoặc checkpoint cũ không được gửi mới. |
+| Chăm rồng | Chạm rồng rảnh gần Nhà chính, kiểm tra ba chỉ số và nhập lượng nhỏ như `1`, bấm **Xem lại lượng cho ăn**, xác nhận. | Rồng trên đảo có một mô hình duy nhất. Tim hiện một lần sau khi xác nhận thành công, tắt khi giảm chuyển động. Kiểm tra thức ăn đã dùng, XP và độ no trước/sau. Cấp và độ no hiện tại lấy từ server. Sai lượng, thiếu thức ăn, rồng bận hoặc checkpoint cũ không được gửi mới. |
+
+**Kiểm tra vị trí trên dữ liệu khởi đầu**
+
+- Chọn Xưởng gỗ 3×3. Thử X = 0, Y = 0 tại Nhà thợ xây. Thử X = 14, Y = 0 ở mép phải. Cả hai lần, khung đỏ và lý do phải hiện, nút xem lại bị khóa. Bấm **Tìm ô trống** để chọn vị trí khác. Ví giữ nguyên cho tới khi xác nhận và máy chủ trả kết quả.
+- Chọn rồng rảnh và bấm **Chọn chỗ nghỉ**. Thử cạnh Nhà chính rồi chạm một bãi cỏ trống và bấm **Đặt chỗ nghỉ**. Mở lại Play Mode với cùng tài khoản. Rồng phải về chỗ đã lưu nếu còn trống. Thử **Đổi chỗ nghỉ → Tự chọn gần Nhà chính**. Kiểm tra khi chỉ chạm rồi hủy thì vị trí cũ, XP và thức ăn giữ nguyên.
+- Kiểm tra thanh sức chứa ở nông trại cấp 1 với lượng chờ thu trong lần đồng bộ cuối. Chi tiết phải ghi sản lượng cơ bản 180 mỗi giờ và sức chứa 1.440. Khi đã đầy, thẻ hiện **Đầy**. Đổi VI/EN rồi thử lại ở cỡ chữ lớn.
 
 Sau tutorial, để mở đảo hoặc **Công việc** cho đến khi việc xây hoặc nâng cấp hết giờ. Game tự đọc lại một lần cho các việc cùng đến hạn. Cấp và công trình chỉ thay đổi theo dữ liệu máy chủ. Thử giữ hộp xác nhận hoặc nhập lượng thức ăn qua thời điểm này. Đóng bảng để tiếp tục đồng bộ, kiểm tra không có lệnh chi tài nguyên tự gửi. Nếu máy chủ vẫn trả cùng công việc, dùng **Đồng bộ** để kiểm tra lại. Việc ấp trứng vẫn theo bước tutorial.
 

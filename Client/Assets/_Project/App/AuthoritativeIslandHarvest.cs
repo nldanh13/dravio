@@ -17,6 +17,30 @@ namespace Dravio.App
         RectTransform MapMarkerLayer;
         readonly List<Rect> _mapObstacles = new List<Rect>();
 
+        void BuildProductionDetails(Transform body, SliceSnapshot snapshot, SliceSnapshot.BuildingRow row)
+        {
+            var production = LocalProductionPresentation.Build(snapshot, row);
+            string amount = N(row.BufferAmount);
+            if (production != null) amount += " / " + N(production.Capacity);
+            Label(body, Loc.Format("ui.auth_island.stored_resource", ("resource", Loc.Get("res." + row.BufferResource)),
+                ("n", amount)), id: "auth.building.production.amount");
+            if (production == null) return;
+
+            var bar = ProductionBar(body, production, 8);
+            Ui.Size(bar, height: 8, flexW: 1);
+            Label(body, Loc.Format("ui.local_p1.production_rate", ("n", N(production.BasePerHour))),
+                id: "auth.building.production.rate");
+            if (production.Full)
+                Label(body, Loc.Get("ui.local_p1.production_full"), id: "auth.building.production.full");
+        }
+
+        static ProgressBar ProductionBar(Transform parent, LocalProductionPresentation production, float height)
+        {
+            var bar = Ui.Bar(parent, "Production", production.Full ? Tokens.BrandPrimary : Tokens.Info, height);
+            bar.Set(production.Fill01);
+            return bar;
+        }
+
         void BuildHarvestMarkers(SliceSnapshot snapshot, bool shown)
         {
             if (MapMarkerLayer == null)
@@ -34,8 +58,8 @@ namespace Dravio.App
                 !_ctx.Bus.LocalP1Available || !_ctx.GameState.CanWrite || _ctx.Bus.LocalBusy) return;
             foreach (var row in snapshot.Buildings.OrderBy(b => b?.Id, StringComparer.Ordinal))
             {
-                // This shortcut reports just the published amount. No extrapolation
-                // from elapsed time, implied capacity or inferred production.
+                // Positive published buffers remain collectible even when this
+                // client lacks the level data to draw a progress meter.
                 if (row == null || row.BufferAmount <= 0 || !LocalConstructionPresentation.IsProducer(snapshot, row) ||
                     !AuthoritativeIslandProjection.TryBuilding(snapshot, row, Loc.Current, out _)) continue;
                 var command = LocalP1Command.At(snapshot, LocalP1Action.CollectBuilding, row.Id);
@@ -54,7 +78,7 @@ namespace Dravio.App
                     }
                 });
                 var marker = (RectTransform)button.transform;
-                var tip = StyleHarvest(button, row.BufferResource);
+                var tip = StyleHarvest(button, row.BufferResource, LocalProductionPresentation.Build(snapshot, row));
                 _bindings.Add(() =>
                 {
                     // The camera is already fenced for this frame. Resolve live
@@ -66,7 +90,7 @@ namespace Dravio.App
             }
         }
 
-        static RectTransform StyleHarvest(UiButton button, string resource)
+        static RectTransform StyleHarvest(UiButton button, string resource, LocalProductionPresentation production)
         {
             var marker = (RectTransform)button.transform;
             if (Skin.Sprite("frame.chip") != null)
@@ -78,18 +102,32 @@ namespace Dravio.App
             tip.sizeDelta = new Vector2(10, 10);
             tip.localRotation = Quaternion.Euler(0, 0, 45);
             tip.SetAsFirstSibling();
-            Ui.Place(ResourceIcon.Create(marker, resource, 28), Ui.MiddleLeft, new Vector2(10, 0), new Vector2(28, 28));
+            float lift = production == null ? 0 : 3;
+            Ui.Place(ResourceIcon.Create(marker, resource, 28), Ui.MiddleLeft, new Vector2(10, lift), new Vector2(28, 28));
             var label = button.Label;
             label.fontStyle = FontStyle.Bold;
             label.alignment = TextAnchor.MiddleLeft;
             var caption = Ui.Text(marker, "Collect", Loc.Get("ui.local_p1.collect"), Tokens.TypeCaption,
                 Tokens.BrandPrimary, style: FontStyle.Bold);
-            float width = Mathf.Ceil(Mathf.Max(caption.preferredWidth, label.preferredWidth)) + 2;
+            var full = production?.Full == true
+                ? Ui.Text(marker, "Full", Loc.Get("ui.dlist.full"), Tokens.TypeCaption, Tokens.BrandPrimary, style: FontStyle.Bold)
+                : null;
+            float numberWidth = Mathf.Ceil(label.preferredWidth) + 2;
+            float width = Mathf.Max(Mathf.Ceil(caption.preferredWidth) + 2,
+                numberWidth + (full != null ? Mathf.Ceil(full.preferredWidth) + 6 : 0));
             float top = Ui.TextHeight(caption, width);
-            float bottom = Ui.TextHeight(label, width);
-            marker.sizeDelta = new Vector2(42 + width + 12, Mathf.Max(Tokens.TouchMin, top + bottom + 12));
-            Ui.Place(caption.rectTransform, Ui.MiddleLeft, new Vector2(42, bottom / 2), new Vector2(width, top));
-            Ui.Place(label.rectTransform, Ui.MiddleLeft, new Vector2(42, -top / 2), new Vector2(width, bottom));
+            float bottom = Ui.TextHeight(label, numberWidth);
+            marker.sizeDelta = new Vector2(42 + width + 12, Mathf.Max(Tokens.TouchMin, top + bottom + 12 + lift * 2));
+            Ui.Place(caption.rectTransform, Ui.MiddleLeft, new Vector2(42, lift + bottom / 2), new Vector2(width, top));
+            Ui.Place(label.rectTransform, Ui.MiddleLeft, new Vector2(42, lift - top / 2), new Vector2(numberWidth, bottom));
+            if (full != null)
+                Ui.Place(full.rectTransform, Ui.MiddleLeft, new Vector2(46 + numberWidth, lift - top / 2),
+                    new Vector2(width - numberWidth - 4, bottom));
+            if (production != null)
+            {
+                var bar = ProductionBar(marker, production, 4);
+                Ui.Place((RectTransform)bar.transform, Ui.BottomCenter, new Vector2(0, 6), new Vector2(marker.sizeDelta.x - 24, 4));
+            }
             return tip;
         }
 

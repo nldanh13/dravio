@@ -280,6 +280,14 @@ namespace Dravio.UI.World
             return t;
         }
 
+        // The arrow marks the front edge even if this type has no 3D mesh.
+        public static Texture2D PlacementTexture() => Make("placement_square", 128, (u, v) =>
+        {
+            float edge = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v));
+            bool arrow = v > .035f && v < .18f && Mathf.Abs(u - .5f) < v - .035f;
+            return edge < .032f || arrow ? 1f : .25f;
+        });
+
         static Texture2D Make(string key, int size, System.Func<float, float, float> alpha)
         {
             if (Textures.TryGetValue(key, out var t) && t != null) return t;

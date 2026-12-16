@@ -45,7 +45,7 @@ namespace Dravio.App
         string _previewKey;
         LocalP1Command _confirmAction;
         SliceSnapshot _confirmSnapshot;
-        enum PanelView { Overview, Build, Jobs, Quests, Dragons, Wallet, Settings }
+        enum PanelView { Overview, Build, Jobs, Quests, Dragons, Wallet, Settings, Rest }
         PanelView _panelView;
         string _selectionNotice, _dismissedReceipt;
         string _buildDefinition, _buildX = "", _buildY = "";
@@ -73,6 +73,9 @@ namespace Dravio.App
 
         public void ClearSelection()
         {
+            if (_panelView == PanelView.Rest && _world != null) _world.Camera.InputEnabled = false;
+            ClearRestDraft();
+            _focusAfterRest = false;
             _generation++;
             _dismissedReceipt = _ctx.GameState.Snapshot == null ? null : VisibleReceipt(_ctx.GameState.Snapshot)?.RequestId;
             _kind = _id = null;
@@ -89,6 +92,8 @@ namespace Dravio.App
             _panelView = PanelView.Overview;
             _panelOpen = false;
             _selectionNotice = null;
+            _buildDefinition = _buildX = _buildY = "";
+            _buildRotation = 0;
             _feedQuantity = "1";
             _canvas.ShowConfirmation(false);
             _canvas.ShowPanel(false);
@@ -100,6 +105,7 @@ namespace Dravio.App
         {
             if (_disposed) return;
             if (_confirmAction != null) CancelConfirmation();
+            else if (_panelView == PanelView.Rest) CancelRest();
             else ClearSelection();
         }
 
@@ -119,6 +125,11 @@ namespace Dravio.App
 
         void OpenPanel(PanelView panel)
         {
+            // A pointer held across a mode change cannot select a different target on release.
+            if (_panelView == PanelView.Build && panel != PanelView.Build) EndPlacement();
+            if ((_panelView == PanelView.Rest || panel == PanelView.Rest) && _world != null)
+                _world.Camera.InputEnabled = false;
+            if (panel != PanelView.Rest) ClearRestDraft();
             _generation++;
             _panelView = panel;
             _panelOpen = true;
@@ -167,7 +178,11 @@ namespace Dravio.App
             bool clockReady = _clock.TryNow(_ctx.GameState, out var serverNow);
             if (!_ctx.Bus.LocalBusy) _refreshingBuilds = false;
             bool visible = show && CanShow(snapshot);
-            if (visible != _visible) Invalidate();
+            if (visible != _visible)
+            {
+                if (!visible) ClearRestDraft();
+                Invalidate();
+            }
             _visible = visible;
             _canvas.SetVisible(visible);
             if (!CanShow(snapshot))
@@ -199,6 +214,7 @@ namespace Dravio.App
                 ClearSelection();
                 _selectionNotice = wasJob ? "job_changed" : "selection_changed";
             }
+            if (changed) ClearRestDraft();
             _shown = snapshot;
             string style = Loc.Current + "|" + Skin.Id;
             if (changed || _dirty || _sceneStyle != style)
@@ -207,8 +223,14 @@ namespace Dravio.App
                 foreach (var row in snapshot.Buildings)
                     if (AuthoritativeIslandProjection.TryBuilding(snapshot, row, Loc.Current, out var model)) models.Add(model);
                 _world.Sync(models, _kind == "building" ? _id : null);
-                _islandDragons = AuthoritativeIslandProjection.IslandDragons(snapshot, models, Loc.Current);
+                _visibleBuildings = models;
+                ReadRestPreferences(snapshot);
+                _islandDragons = AuthoritativeIslandProjection.IslandDragons(snapshot, models, Loc.Current, _preferredHomes);
                 _world.SyncDragons(_islandDragons, _kind == "dragon" ? _id : null);
+                if (_panelView == PanelView.Rest && !_islandDragons.Any(d => d.DragonId == _id))
+                    OpenPanel(PanelView.Overview);
+                if (_focusAfterRest && _kind == "dragon" && _id != null) _world.FocusDragon(_id);
+                _focusAfterRest = false;
                 _sceneStyle = style;
                 _dirty = false;
             }
@@ -280,6 +302,7 @@ namespace Dravio.App
         {
             if (!OwnsSurface || _confirmAction != null || _panelView == PanelView.Build || _canvas.ContainsPointer(screen)) return;
             if (!SameCheckpoint(_shown, _ctx.GameState.Snapshot)) return;
+            if (_panelView == PanelView.Rest) { PickRest(screen); return; }
             var dragon = _world.PickDragon(screen);
             if (dragon != null) { Select("dragon", dragon); return; }
             var id = _world.Pick(screen);
@@ -373,6 +396,7 @@ namespace Dravio.App
                 switch (_panelView)
                 {
                     case PanelView.Build: BuildConstruction(body, snapshot); break;
+                    case PanelView.Rest: BuildRestPanel(body, snapshot); break;
                     case PanelView.Jobs: BuildJobs(body, snapshot); BuildHarvests(body, snapshot); break;
                     case PanelView.Quests: BuildQuests(body, snapshot); break;
                     case PanelView.Dragons: BuildDragons(body, snapshot); break;
@@ -561,9 +585,7 @@ namespace Dravio.App
             Label(body, LevelName(BuildingName(snapshot, row), row.Level), true);
             Label(body, Loc.Format("ui.auth_island.anchor", ("x", N(row.X)), ("y", N(row.Y)), ("r", N(row.Rotation))));
             bool producer = LocalConstructionPresentation.IsProducer(snapshot, row);
-            if (producer)
-                Label(body, Loc.Format("ui.auth_island.stored_resource", ("resource", Loc.Get("res." + row.BufferResource)),
-                    ("n", N(row.BufferAmount))));
+            if (producer) BuildProductionDetails(body, snapshot, row);
             if (!AuthoritativeIslandProjection.TryBuilding(snapshot, row, Loc.Current, out _)) Label(body, T("unknown_model"));
             if (snapshot.CompletedSteps.Length == 11)
             {
@@ -608,6 +630,7 @@ namespace Dravio.App
             DragonStat(body, "ui.auth_island.dragon_satiety", dragon.SatietyMilli, Tokens.BrandPrimary);
             DragonStat(body, "ui.auth_island.dragon_energy", dragon.EnergyMilli, Tokens.Info);
             DragonStat(body, "ui.auth_island.dragon_health", dragon.HealthMilli, Tokens.SuccessBg);
+            if (inWorld) RestControl(body, snapshot, dragon.Id);
             if (snapshot.CompletedSteps.Length == 11) BuildCare(body, snapshot, dragon);
         }
 
@@ -723,6 +746,11 @@ namespace Dravio.App
             var block = _ctx.Bus.LocalP1Block(command);
             if (block != LocalP1Block.None) return Loc.Get("ui.local_p1.block." + block);
             if (!quote) return null;
+            if (command.Action == LocalP1Action.CreateBuilding)
+            {
+                var problem = PlacementProblem(snapshot, command);
+                if (problem != null) return problem;
+            }
             if (!LocalBuildingQuote.TryGet(snapshot, command, out var price, out var quoteBlock))
                 return Loc.Get("ui.local_p1.quote." + quoteBlock);
             return LocalConstructionPresentation.CanAfford(snapshot, price) ? null : Loc.Get("ui.local_p1.budget_blocked");
@@ -986,6 +1014,7 @@ namespace Dravio.App
         {
             if (_disposed) return;
             _disposed = true;
+            ClearRestDraft();
             _visible = false;
             EndPlacement();
             _bindings.Clear();

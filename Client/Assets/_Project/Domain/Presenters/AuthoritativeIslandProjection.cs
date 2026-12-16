@@ -60,25 +60,24 @@ namespace Dravio.Domain.Presenters
             return true;
         }
 
-        // A decorative home exists only in the view-model. It is never used
-        // for building placement, navigation rules or a command payload.
-        public static List<SceneDragonVM> IslandDragons(SliceSnapshot snapshot, List<SceneBuildingVM> buildings, Lang lang)
+        // A decorative home exists only in the view-model. Preferences are
+        // world points, never building anchors, navigation rules or commands.
+        public static List<SceneDragonVM> IslandDragons(SliceSnapshot snapshot, List<SceneBuildingVM> buildings, Lang lang,
+            IReadOnlyDictionary<string, (int X, int Z)> preferred = null)
         {
             var models = new List<SceneDragonVM>();
-            if (snapshot == null || !snapshot.ServerReady || snapshot.ConfigVersion != 1 ||
-                snapshot.CompletedSteps?.Length != 11 || snapshot.ActiveDragons == null || buildings == null)
-                return models;
-            var hq = buildings.Find(b => b.ServerAnchor && b.TypeId == BuildingCatalog.Hq);
+            var hq = RestArea(snapshot, buildings);
             if (hq == null) return models;
 
-            using var homes = RestSpots(hq, buildings).GetEnumerator();
+            // Reserve valid choices first so an automatic spot cannot displace
+            // another dragon's home. Ordinal ID breaks ties on conflicting saves.
+            var obstacles = Obstacles(snapshot, buildings);
             foreach (var row in snapshot.ActiveDragons.OrderBy(d => d?.Id, StringComparer.Ordinal))
             {
-                if (row?.Activity != "idle" || string.IsNullOrWhiteSpace(row.Id) ||
-                    row.HealthMilli < 0 || row.HealthMilli > 100000 || row.SatietyMilli < 0 || row.SatietyMilli > 100000 ||
-                    row.EnergyMilli < 0 || row.EnergyMilli > 100000 || !TryDragonPreview(snapshot, row, out var vm)) continue;
-                if (!homes.MoveNext()) break;
-                (vm.X, vm.Z) = homes.Current;
+                if (!TryIdleDragon(snapshot, row, out var vm)) continue;
+                if (preferred != null && preferred.TryGetValue(row.Id, out var point) &&
+                    Clear(obstacles, models, row.Id, point.X, point.Z))
+                    (vm.X, vm.Z) = point;
 
                 // H04 §1, using the last verified values at full milli precision.
                 var rules = P1Rules.Default;
@@ -89,24 +88,96 @@ namespace Dravio.Domain.Presenters
                 if (key != null) vm.BadgeText = Loc.Get(key, lang);
                 models.Add(vm);
             }
+            // Unassigned previews still have their stage origin (0,0). Reserve
+            // a free spot for each or leave it available in the roster only.
+            using var homes = RestSpots(hq).GetEnumerator();
+            foreach (var vm in models)
+            {
+                if (vm.X != 0) continue;
+                while (homes.MoveNext())
+                {
+                    var p = homes.Current;
+                    if (!Clear(obstacles, models, vm.DragonId, p.X, p.Z)) continue;
+                    (vm.X, vm.Z) = p;
+                    break;
+                }
+            }
+            models.RemoveAll(vm => vm.X == 0);
             return models;
         }
 
-        static IEnumerable<(int X, int Z)> RestSpots(SceneBuildingVM hq, List<SceneBuildingVM> buildings)
+        public static bool CanRestAt(SliceSnapshot snapshot, List<SceneBuildingVM> buildings, List<SceneDragonVM> dragons,
+            string dragonId, int x, int z)
         {
-            // Leave 3 m for the 1.2 m wander radius plus the adult silhouette.
-            // The square island boundary is always inside the visual shoreline.
-            const int margin = 3, spacing = 2 * margin;
-            var spots = new List<(int X, int Z)>();
-            for (int z = hq.Y % spacing; z <= BuildingCatalog.IslandSize - margin; z += spacing)
-                for (int x = hq.X % spacing; x <= BuildingCatalog.IslandSize - margin; x += spacing)
-                    if (x >= margin && z >= margin) spots.Add((x, z));
+            if (RestArea(snapshot, buildings) == null || dragons == null || string.IsNullOrWhiteSpace(dragonId) ||
+                !dragons.Any(d => d?.DragonId == dragonId) ||
+                !TryIdleDragon(snapshot, snapshot.ActiveDragons.FirstOrDefault(d => d?.Id == dragonId), out _)) return false;
+            return Clear(Obstacles(snapshot, buildings), dragons, dragonId, x, z);
+        }
 
-            // Stable ordering gives the nearest camera-facing spot to the first
-            // dragon, independent of snapshot row order and localization.
-            return spots.OrderBy(p => (p.X - hq.X) * (p.X - hq.X) + (p.Z - hq.Y) * (p.Z - hq.Y))
-                .Where(p => !buildings.Any(b => Math.Abs(p.X - b.X) < b.Footprint * .5f + margin &&
-                                               Math.Abs(p.Z - b.Y) < b.Footprint * .5f + margin));
+        static SceneBuildingVM RestArea(SliceSnapshot snapshot, List<SceneBuildingVM> buildings)
+        {
+            if (snapshot == null || !snapshot.ServerReady || snapshot.ConfigVersion != 1 ||
+                snapshot.CompletedSteps?.Length != 11 || snapshot.ActiveDragons == null || snapshot.Buildings == null)
+                return null;
+            return buildings?.Find(b => b != null && b.ServerAnchor && b.TypeId == BuildingCatalog.Hq);
+        }
+
+        static bool TryIdleDragon(SliceSnapshot snapshot, SliceSnapshot.DragonRow row, out SceneDragonVM vm)
+        {
+            vm = null;
+            return row?.Activity == "idle" && !string.IsNullOrWhiteSpace(row.Id) &&
+                row.HealthMilli >= 0 && row.HealthMilli <= 100000 && row.SatietyMilli >= 0 && row.SatietyMilli <= 100000 &&
+                row.EnergyMilli >= 0 && row.EnergyMilli <= 100000 && TryDragonPreview(snapshot, row, out vm);
+        }
+
+        // Keep 3 m for the 1.2 m wander radius plus the adult silhouette.
+        const int Margin = 3, Spacing = 2 * Margin;
+        const int Origin = BuildingCatalog.IslandSize / 2;
+        const int MinHome = Origin - LocalBuildPlacement.GridSize / 2 + Margin;
+        const int MaxHome = Origin + LocalBuildPlacement.GridSize / 2 - Margin;
+
+        static HashSet<(int X, int Z, int Size)> Obstacles(SliceSnapshot snapshot, List<SceneBuildingVM> buildings)
+        {
+            var occupied = new HashSet<(int X, int Z, int Size)>();
+            foreach (var b in buildings)
+                if (b != null) occupied.Add((b.X, b.Y, b.Footprint));
+            // Even a structure without a 3D mesh (e.g. BLD_002) occupies land.
+            foreach (var row in snapshot.Buildings)
+                if (row != null && LocalBuildPlacement.TryFootprint(row.DefinitionId, out int size))
+                    occupied.Add((row.X + Origin, row.Y + Origin, size));
+            return occupied;
+        }
+
+        static bool Clear(HashSet<(int X, int Z, int Size)> obstacles, List<SceneDragonVM> dragons, string id, int x, int z)
+        {
+            if (x < MinHome || x > MaxHome || z < MinHome || z > MaxHome) return false;
+            // Both server and scene anchors are lower-left corners.
+            foreach (var b in obstacles)
+                if (x > b.X - Margin && x < b.X + b.Size + Margin &&
+                    z > b.Z - Margin && z < b.Z + b.Size + Margin) return false;
+            foreach (var d in dragons)
+                if (d != null && d.DragonId != id && Math.Abs(x - d.X) < Spacing && Math.Abs(z - d.Z) < Spacing) return false;
+            return true;
+        }
+
+        static IEnumerable<(int X, int Z)> RestSpots(SceneBuildingVM hq)
+        {
+            // Keep the small HQ-aligned lattice first. Only search the gaps
+            // if custom homes or dense construction have exhausted that lattice.
+            var spots = new List<(int X, int Z)>();
+            for (int pass = 0; pass < 2; pass++)
+            {
+                spots.Clear();
+                for (int z = MinHome; z <= MaxHome; z++)
+                    for (int x = MinHome; x <= MaxHome; x++)
+                    {
+                        bool aligned = (x - hq.X) % Spacing == 0 && (z - hq.Y) % Spacing == 0;
+                        if (aligned == (pass == 0)) spots.Add((x, z));
+                    }
+                foreach (var p in spots.OrderBy(p => (p.X - hq.X) * (p.X - hq.X) + (p.Z - hq.Y) * (p.Z - hq.Y)))
+                    yield return p;
+            }
         }
 
         public static bool HasSelection(SliceSnapshot s, string kind, string id)
