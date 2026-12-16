@@ -119,6 +119,7 @@ test('CLI failure output is bounded and never echoes paths, credentials or tool 
 test('014 is distinct from 013 and care proof/trigger drift blocks admission',()=>{
  const f=fixture('care'),report=inspectFixture(f.meta,f.state,f.care);
  assert.equal(report.schema,'current_014');assert.equal(report.manual_care_migration,'already_applied');assert.equal(report.manual_feeds,2);
+ assert.equal(report.build_settlement,'ordered');
  assert.equal(inspectFixture(fixture().meta,fixture().state).manual_care_migration,'available');
  for(const change of [v=>delete v.meta.care_tables.local_manual_feeds,
   v=>v.meta.care_tables.local_care_rules=false,v=>v.meta.care_triggers.manual_care_checkpoint.enabled='D',
@@ -128,6 +129,25 @@ test('014 is distinct from 013 and care proof/trigger drift blocks admission',()
   v=>v.meta.care_triggers.manual_care_committed.function='other',v=>v.care.rules.history_version++,
   v=>v.care.rules.food_per_hunger_point.adult++,v=>v.care.feeds=-1]){
   const bad=fixture('care');change(bad);assert.equal(inspectFixture(bad.meta,bad.state,bad.care).schema,'incompatible');
+ }
+});
+test('the exact original 014 feed stays identifiable without accepting other drift or rewriting it',async()=>{
+ const f=fixture('care'),h=harness('care');
+ const feed=f.meta.functions.find(row=>row.name==='run_local_manual_feed');
+ feed.hash='04c2b682ca54c0d2a85c33a698714fd37c24c4c535a504374aa41bfdc3d79237';
+ h.value=f;
+ const report=await diagnose({...options,applyCare:true},h.io);
+ assert.equal(report.schema,'current_014');assert.equal(report.build_settlement,'legacy');
+ assert.equal(report.manual_care_migration,'already_applied');assert.equal(h.writes,0);
+ for(const change of [
+  rows=>rows.find(row=>row.name===feed.name).hash='0'.repeat(64),
+  rows=>rows.find(row=>row.name===feed.name).invoker=false,
+  rows=>rows.find(row=>row.name!==feed.name).hash='0'.repeat(64),
+  rows=>rows.push(feed)
+ ]){
+  const bad=structuredClone(f);change(bad.meta.functions);
+  const rejected=inspectFixture(bad.meta,bad.state,bad.care);
+  assert.equal(rejected.schema,'incompatible');assert.equal(rejected.build_settlement,undefined);
  }
 });
 test('manual care upgrade is separate, explicit, guarded and idempotent',async()=>{

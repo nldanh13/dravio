@@ -37,6 +37,10 @@ const revised=new Set(['deny_asset_history_edit',...Object.keys(declarations(sou
 export const functionNames=[...revised].sort();
 const select=all=>Object.fromEntries(functionNames.filter(name=>all[name]).map(name=>[name,all[name]]));
 const legacyFunctions=select(legacyAll),founderFunctions=select(founderAll),careFunctions=select(careAll);
+// Existing 014 fixtures keep the original feed body until recreated. Only
+// this exact pre-fix body is recognized alongside the reviewed current one.
+const legacyFeedFunctions={...careFunctions,
+ run_local_manual_feed:'04c2b682ca54c0d2a85c33a698714fd37c24c4c535a504374aa41bfdc3d79237'};
 export function expectedInspection(){
  return {legacy:{rules:founderRules(),functions:{...legacyFunctions}},
   current:{rules:catchupRules(),functions:{...founderFunctions}},
@@ -111,11 +115,15 @@ export function inspectFixture(meta,state,care){
  const current=isDeepStrictEqual(state.rules,catchupRules())&&
   isDeepStrictEqual(meta.stage_columns,{juvenile_at:true,adult_at:true})&&meta.stage_constraint===true&&
   functionsMatch(meta.functions,founderFunctions)&&isDeepStrictEqual(meta.care_tables,{})&&isDeepStrictEqual(meta.care_triggers,{});
+ const orderedBuilds=functionsMatch(meta.functions,careFunctions);
  const currentCare=isDeepStrictEqual(state.rules,catchupRules())&&
   isDeepStrictEqual(meta.stage_columns,{juvenile_at:true,adult_at:true})&&meta.stage_constraint===true&&
-  functionsMatch(meta.functions,careFunctions)&&careTables.every(name=>meta.care_tables?.[name]===true)&&
+  (orderedBuilds||functionsMatch(meta.functions,legacyFeedFunctions))&&careTables.every(name=>meta.care_tables?.[name]===true)&&
   isDeepStrictEqual(meta.care_triggers,careTriggerState)&&isDeepStrictEqual(care?.rules,manualCareRules())&&count(care?.feeds);
- if(currentCare){out.schema='current_014';out.migration='already_applied';out.manual_care_migration='already_applied';out.manual_feeds=care.feeds;}
+ if(currentCare){
+  out.schema='current_014';out.migration='already_applied';out.manual_care_migration='already_applied';out.manual_feeds=care.feeds;
+  out.build_settlement=orderedBuilds?'ordered':'legacy';
+ }
  else if(current){out.schema='current_013';out.migration='already_applied';out.manual_care_migration='available';}
  else if(legacy){out.schema='legacy_012';out.migration=state.legacy_history_exceeded===0?'available':'history_unsupported';}
  return out;

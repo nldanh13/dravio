@@ -159,6 +159,43 @@ begin
   req,'dragon.feed',encode(sha256(convert_to('dragon.feed'||coalesce(expected::text,'none')||p::text,'UTF8')),'hex'),1,expected,p);
 end;
 $$;
+-- Let the first farm upgrade finish while away. Feed before the next read.
+-- Only the disposable clocks move. Both jobs use the normal command and wallet.
+savepoint feed_after_upgrade;
+select is(pg_temp.step(gen_random_uuid(),'building.upgrade',(select revision from game.accounts),
+ '{"building_id":"hq","target_level":2,"target_step":1}')->>'status','committed','start HQ upgrade for farm test');
+update game.local_build_jobs set ready_at=clock_timestamp()-interval '1 second';
+select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
+select is(pg_temp.step(gen_random_uuid(),'building.upgrade',(select revision from game.accounts),
+ jsonb_build_object('building_id',building_id,'target_level',2,'target_step',1))->>'status','committed',
+ 'start first upgrade of the tutorial farm') from game.local_tutorial_farms;
+update game.local_tutorial_farms set created_at=created_at-interval '270 seconds',evaluated_at=evaluated_at-interval '270 seconds';
+update game.local_build_jobs set ready_at=ready_at-interval '270 seconds';
+create temp table farm_due as select j.job_id,j.ready_at,a.revision,gen_random_uuid() req
+ from game.local_build_jobs j join game.accounts a using(uid);
+select is(pg_temp.care(gen_random_uuid(),1,null,'foreign')->>'error_code','NOT_OWNED','invalid feed rejected before settlement');
+select is((select count(*) from game.local_build_jobs),1::bigint,'rejected feed leaves due job untouched');
+create temp table feed_after_job as select pg_temp.care(req,1,revision) receipt from farm_due;
+select is((select receipt->>'status' from feed_after_job),'committed','feed resolves pending farm upgrade before idle');
+select is(pg_temp.care(req,1,revision),(select receipt from feed_after_job),'retry returns original feed receipt') from farm_due;
+select is((select revision from game.accounts),(select revision+1 from farm_due),'job completion and feed share one revision');
+select is((select count(*) from game.local_build_events join farm_due using(job_id)),1::bigint,'farm completes exactly once');
+select is((select amount from game.balances where resource='food'),649::bigint,'feed replay debits food only once');
+select is((select origin_at from game.local_producers where level=2),(select ready_at from farm_due),
+ 'new production clock starts at the upgrade deadline');
+select is((select buffer from game.local_producers),(
+ select f.buffer_amount-f.produced_total+
+  floor(extract(epoch from j.ready_at-f.created_at)*(game.farm_rules()->>'rate_per_hour')::int/3600)::bigint+
+  floor(extract(epoch from m.fed_at-j.ready_at)*(game.farm_rules()->'build_levels'->'BLD_004_2'->>'rate_per_hour')::int/3600)::bigint
+ from game.local_tutorial_farms f cross join farm_due j join game.local_manual_feeds m on m.request_id=j.req),
+ 'old uncollected food survives and each level accrues only over its own interval');
+select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
+select is((select jsonb_array_length(snapshot->'jobs') from game.read_projections),0,'refresh after feed has no stale job');
+select is(pg_temp.step(gen_random_uuid(),'building.collect',(select revision from game.accounts),
+ jsonb_build_object('building_id',building_id))->>'status','committed','upgraded farm can be harvested') from game.local_tutorial_farms;
+select is((select buffer from game.local_producers),0::bigint,'harvest drains upgraded farm');
+set constraints all immediate;
+rollback to feed_after_upgrade;
 create function pg_temp.care_assets() returns jsonb language sql as $$
  select jsonb_build_object('revision',(select revision from game.accounts),
   'dragon',(select to_jsonb(d) from game.local_starter_dragons d),

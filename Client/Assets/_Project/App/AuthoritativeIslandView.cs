@@ -26,6 +26,8 @@ namespace Dravio.App
         readonly Func<bool> _isIslandSurface;
         readonly AuthoritativeIslandCanvas _canvas;
         readonly ReadPresentationClock _clock = new ReadPresentationClock(() => Time.realtimeSinceStartupAsDouble);
+        readonly LocalBuildRefresh _buildRefresh = new LocalBuildRefresh();
+        bool _refreshingBuilds;
         readonly List<Action> _bindings = new List<Action>();
         readonly HashSet<string> _seenFeedReceipts = new HashSet<string>(StringComparer.Ordinal);
         IslandWorld _world;
@@ -158,7 +160,8 @@ namespace Dravio.App
         {
             if (_disposed) return;
             var snapshot = _ctx.GameState.Snapshot;
-            _clock.TryNow(_ctx.GameState, out _);
+            bool clockReady = _clock.TryNow(_ctx.GameState, out var serverNow);
+            if (!_ctx.Bus.LocalBusy) _refreshingBuilds = false;
             bool visible = show && CanShow(snapshot);
             if (visible != _visible) Invalidate();
             _visible = visible;
@@ -221,6 +224,18 @@ namespace Dravio.App
             foreach (var binding in _bindings) binding();
             if (_previewImage != null) _previewImage.texture = _previewTexture;
             ObserveFeedReceipt(snapshot);
+            if (clockReady && CanRefreshBuilds(receipt) && _buildRefresh.TakeDue(snapshot, serverNow))
+                _refreshingBuilds = _ctx.Bus.LocalAction(LocalOperation.Refresh);
+        }
+
+        bool CanRefreshBuilds(LocalActionReceipt receipt)
+        {
+            if (!OwnsSurface || !_ctx.Bus.LocalP1Available || _ctx.Bus.LocalBusy || _ctx.Bus.BattlePending ||
+                _confirmAction != null) return false;
+            // Leave placement, care input, other panels and unrelated results intact.
+            if (_panelView != PanelView.Jobs && (_panelView != PanelView.Overview || _kind == "dragon")) return false;
+            return receipt == null || receipt.RequestId == _dismissedReceipt ||
+                (receipt.Committed && (receipt.Endpoint == "building.create" || receipt.Endpoint == "building.upgrade"));
         }
 
         static bool SameCheckpoint(SliceSnapshot a, SliceSnapshot b) => a != null && b != null &&
@@ -323,7 +338,7 @@ namespace Dravio.App
             _canvas.Hud.Bind(hud);
             BuildJobsDock(snapshot, hud);
             bool attention = snapshot.CompletedSteps.Length < 11 ||
-                LocalConnectionPresenter.MessageKey(_ctx.GameState, _ctx.Bus.LocalBusy) != null;
+                (!_refreshingBuilds && LocalConnectionPresenter.MessageKey(_ctx.GameState, _ctx.Bus.LocalBusy) != null);
             bool shown = _panelOpen || attention || HasUndismissedFeedback(snapshot) || _selectionNotice != null;
             _canvas.ShowPanel(shown);
             if (shown)
@@ -337,7 +352,7 @@ namespace Dravio.App
                 switch (_panelView)
                 {
                     case PanelView.Build: BuildConstruction(body, snapshot); break;
-                    case PanelView.Jobs: BuildJobs(body, snapshot); break;
+                    case PanelView.Jobs: BuildJobs(body, snapshot); BuildHarvests(body, snapshot); break;
                     case PanelView.Quests: BuildQuests(body, snapshot); break;
                     case PanelView.Dragons: BuildDragons(body, snapshot); break;
                     case PanelView.Wallet: BuildWallet(body, snapshot); break;
@@ -507,13 +522,14 @@ namespace Dravio.App
             Label(body, T("selected_building"));
             Label(body, LevelName(BuildingName(snapshot, row), row.Level), true);
             Label(body, Loc.Format("ui.auth_island.anchor", ("x", N(row.X)), ("y", N(row.Y)), ("r", N(row.Rotation))));
-            if (row.BufferResource != null)
+            bool producer = LocalP1Command.HasProductionBuffer(snapshot, row);
+            if (producer)
                 Label(body, Loc.Format("ui.auth_island.stored_resource", ("resource", Loc.Get("res." + row.BufferResource)),
                     ("n", N(row.BufferAmount))));
             if (!AuthoritativeIslandProjection.TryBuilding(snapshot, row, Loc.Current, out _)) Label(body, T("unknown_model"));
             if (snapshot.CompletedSteps.Length == 11)
             {
-                if (row.BufferResource != null)
+                if (producer)
                     CommandButton(body, snapshot, LocalP1Command.At(snapshot, LocalP1Action.CollectBuilding, row.Id),
                         Loc.Get("ui.local_p1.collect"), "auth.building.collect", false);
                 CommandButton(body, snapshot, LocalP1Command.At(snapshot, LocalP1Action.UpgradeBuilding, row.Id),
@@ -591,6 +607,19 @@ namespace Dravio.App
                 var button = Button(body, "", "auth.select.job:" + row.Id, () => Select("job", row.Id));
                 BindLabel(button, () => SelectedLabel("job", row.Id, AuthoritativeIslandPresentation.JobKind(row.Kind, Loc.Current) + " · " +
                     AuthoritativeIslandPresentation.JobTarget(snapshot, row, Loc.Current) + "\n" + AuthoritativeIslandPresentation.JobTime(row, ServerNow, Loc.Current)));
+            }
+        }
+
+        void BuildHarvests(Transform body, SliceSnapshot snapshot)
+        {
+            if (snapshot.CompletedSteps.Length != 11 || !_ctx.Bus.LocalP1Available) return;
+            foreach (var row in snapshot.Buildings)
+            {
+                if (row.BufferAmount <= 0 || !LocalP1Command.HasProductionBuffer(snapshot, row)) continue;
+                Label(body, BuildingName(snapshot, row) + " · (" + N(row.X) + ", " + N(row.Y) + ")");
+                var label = Loc.Get("ui.local_p1.collect") + " · " + N(row.BufferAmount) + " " + Loc.Get("res." + row.BufferResource);
+                CommandButton(body, snapshot, LocalP1Command.At(snapshot, LocalP1Action.CollectBuilding, row.Id),
+                    label, "auth.jobs.collect:" + row.Id, false);
             }
         }
 

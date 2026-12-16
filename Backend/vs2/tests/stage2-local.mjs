@@ -79,7 +79,7 @@ try {
   assert.equal(fed.result.xp_granted,1);
   phase='stage gates';
   assert.equal((await prepare(request('PVE_002'))).error_code,'STAGE_LOCKED');
-  async function battle(stage,outcome='win',fault=false){
+  async function battle(stage,outcome='win',fault=false,dueUpgrade){
     phase=stage+' prepare';
     const e=request(stage);
     const pending=await prepare(e);
@@ -91,6 +91,16 @@ try {
     if(fault){
       assert.equal((await feed(await feedRequest(1))).error_code,'DRAGON_BUSY');
       assert.deepEqual(await feed(firstFeed),fed);
+    }
+    if(dueUpgrade){
+      // Controlled time between prepare and finalize, with no intervening read.
+      // Preserve all previous production, then run 60s at L1 and at least 120s at L2.
+      await scalar(`begin;select game.lock_active_account(${uid});
+        update game.local_tutorial_farms set created_at=created_at-interval '180 seconds',
+          evaluated_at=evaluated_at-interval '180 seconds' where uid=${uid};
+        update game.local_build_jobs j set ready_at=f.evaluated_at+interval '60 seconds'
+          from game.local_tutorial_farms f where f.uid=j.uid and j.uid=${uid} and j.job_id=${literal(dueUpgrade)};
+        commit`);
     }
     phase=stage+' claim';
     const worker=await run(claimBattle(identity.uid,pending.battle_id));
@@ -135,7 +145,25 @@ try {
   await scalar(`begin;select game.lock_active_account(${uid});
     update game.local_tutorial set starter_buildings=jsonb_set(starter_buildings,'{0,level}','2') where uid=${uid};
     select game.local_farm_journal(${uid},1,date_trunc('milliseconds',clock_timestamp()));commit`);
-  await battle('PVE_003');
+  const upgrade=await step('building.upgrade',{building_id:farm.building_id,target_level:2,target_step:1});
+  const stage3=await battle('PVE_003','win',false,upgrade.job.job_id);
+  phase='farm upgrade during battle';
+  assert.equal(await count('local_build_jobs'),0);
+  assert.equal(await count('local_build_events'),1);
+  // Inspect the battle publication itself. A later refresh must not be needed
+  // to transfer the farm, settle both levels, or remove the job from the delta.
+  assert.equal(await scalar(`select p.level=2 and p.origin_at=f.evaluated_at+interval '60 seconds'
+    and p.produced=floor(extract(epoch from r.as_of-p.origin_at)*
+      (game.farm_rules()->'build_levels'->'BLD_004_2'->>'rate_per_hour')::int/3600)
+    and p.buffer=f.buffer_amount-f.produced_total+p.produced+
+      floor(extract(epoch from p.origin_at-f.created_at)*(game.farm_rules()->>'rate_per_hour')::int/3600)
+    and r.as_of=${literal(stage3.server_time)}::timestamptz and r.revision=${stage3.revision}
+    and d.delta->'jobs_removed' ? ${literal(upgrade.job.job_id)}
+    and r.snapshot->'buildings' @> jsonb_build_array(jsonb_build_object(
+      'building_id',p.building_id,'level',2,'buffer_amount',p.buffer))
+    from game.local_producers p join game.local_tutorial_farms f on f.uid=p.uid and f.building_id::text=p.building_id
+    join game.read_projections r on r.uid=p.uid join game.revision_log d on d.uid=r.uid and d.revision=r.revision
+    where p.uid=${uid}`),'t');
   await battle('PVE_004');
   for(const stage of ['PVE_001','PVE_002','PVE_003'])assert.equal((await battle(stage)).ledger_ids.length,2);
   const capped=await battle('PVE_004');

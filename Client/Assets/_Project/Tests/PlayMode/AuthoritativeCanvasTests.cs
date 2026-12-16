@@ -479,8 +479,11 @@ namespace Dravio.Tests
         [UnityTest]
         public IEnumerator Canvas_collect_waits_for_authoritative_read_and_blocks_duplicate_taps()
         {
+            _transport.Current.Buildings.Single(b => b.Id == "server-hq").BufferResource = "";
             yield return StartReady();
             yield return TapPlain("island.hud.avatar");
+            yield return Tap("auth.select.building:server-hq");
+            Assert.IsNull(Find("auth.building.collect"), "Empty Unity strings cannot turn HQ into a producer");
             yield return Tap("auth.select.building:" + Farm);
             var before = _ctx.GameState.Snapshot;
             yield return Tap("auth.building.collect", twice: true);
@@ -509,6 +512,26 @@ namespace Dravio.Tests
             Assert.AreEqual(1, _transport.Commands.Count);
             Assert.AreEqual(1287, Amount(_ctx.GameState.Snapshot, "food"));
             AssertWalletDisplay("food", 1287);
+            yield return Tap("auth.panel.close");
+            yield return Tap("island.main.todo");
+            Assert.IsNull(Find("auth.jobs.collect:" + Farm), "Hide empty buffers until a fresh read reports production");
+            var replenished = NewRead();
+            replenished.Buildings.Single(b => b.Id == Farm).BufferAmount = 17;
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(replenished)));
+            yield return Settle();
+            Assert.IsNull(Find("auth.jobs.collect:server-hq"));
+            yield return Tap("auth.jobs.collect:" + Farm, twice: true);
+            Assert.AreEqual(2, _transport.Commands.Count);
+            AssertCommand(_transport.Commands[1], LocalP1Action.CollectBuilding, replenished);
+            Assert.AreEqual(Farm, _transport.Commands[1].TargetId);
+            Assert.AreEqual(1287, Amount(_ctx.GameState.Snapshot, "food"));
+            var collected = NewRead();
+            collected.Buildings.Single(b => b.Id == Farm).BufferAmount = 0;
+            collected.Wallet.Single(w => w.Id == "food").Amount = 1304;
+            CompleteCommand(Ready(collected));
+            yield return Idle();
+            Assert.IsNull(Find("auth.jobs.collect:" + Farm));
+            AssertWalletDisplay("food", 1304);
         }
 
         [UnityTest]
@@ -592,6 +615,25 @@ namespace Dravio.Tests
                 "Admission is not completion; only the server's later read may raise the level");
             Assert.AreEqual(Farm, _ctx.GameState.Snapshot.Jobs.Single(j => j.Id == "server-upgrade").TargetId);
             AssertWalletDisplay("gold", 9123);
+            // Move the verified clock past the deadline. A read returning the
+            // same job must not trigger another read per frame.
+            var due = NewRead();
+            due.AsOfMilliseconds = admitted.AsOfMilliseconds + 151000;
+            _transport.Current = due;
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(due)));
+            yield return Settle();
+            yield return Idle();
+            CollectionAssert.AreEqual(new[] { LocalOperation.Connect, LocalOperation.Refresh }, _transport.Operations);
+            Assert.AreEqual(1, _transport.Commands.Count);
+            Assert.AreEqual(1, _ctx.GameState.Snapshot.Buildings.Single(b => b.Id == Farm).Level);
+            var settled = NewRead();
+            settled.Jobs = settled.Jobs.Where(j => j.Id != "server-upgrade").ToArray();
+            settled.Buildings.Single(b => b.Id == Farm).Level = 2;
+            _transport.Current = settled;
+            Assert.IsTrue(_ctx.Bus.LocalAction(LocalOperation.Refresh));
+            yield return Idle();
+            Assert.AreEqual(2, _ctx.GameState.Snapshot.Buildings.Single(b => b.Id == Farm).Level);
+            Assert.AreEqual(1, _transport.Commands.Count);
         }
 
         [UnityTest]
