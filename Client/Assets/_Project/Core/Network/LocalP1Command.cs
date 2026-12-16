@@ -46,6 +46,13 @@ namespace Dravio.Core.Network
                 TargetId = targetId };
         }
 
+        // Unity can deserialize a null resource as "". A genuine producer may
+        // have a zero buffer here and accrue more before the server collects.
+        public static bool HasProductionBuffer(SliceSnapshot snapshot, SliceSnapshot.BuildingRow row)
+            => !string.IsNullOrWhiteSpace(row?.BufferResource) &&
+                row.BufferAmount >= 0 && row.BufferAmount <= SessionBarrier.MaxWireInteger &&
+                snapshot?.Wallet?.Any(w => w.Id == row.BufferResource) == true;
+
         // Only validates facts actually present in the checkpoint and the wire
         // shape. Server rules decide costs, free builders, footprint, HQ and gates.
         public LocalP1Block Check(SliceSnapshot current, bool canWrite)
@@ -81,7 +88,7 @@ namespace Dravio.Core.Network
             var b = current.Buildings?.FirstOrDefault(x => x.Id == TargetId);
             if (b == null) return LocalP1Block.MissingTarget;
             if (Action == LocalP1Action.CollectBuilding)
-                return b.BufferResource != null ? LocalP1Block.None : LocalP1Block.InvalidInput;
+                return HasProductionBuffer(current, b) ? LocalP1Block.None : LocalP1Block.InvalidInput;
             if (b.Level < 1 || b.Level >= 25) return LocalP1Block.InvalidInput;
             if (current.Jobs?.Any(j => j.TargetId == b.Id && (j.State == "started" || j.State == "ready")) == true)
                 return LocalP1Block.BusyTarget;

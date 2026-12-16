@@ -223,6 +223,8 @@ begin
   if busy then err:='DRAGON_BUSY';end if;
  end if;
  if err is not null then return game.finish_sync(p_uid,p_session,p_epoch,p_request,'rejected',null,err,'{}');end if;
+ -- Transfer a due starter farm at ready_at before advancing its old clock past that boundary.
+ perform game.settle_builds(p_uid,at_time);
  perform game.settle_local_farm_idle(p_uid,at_time);
  state:=game.local_manual_care_state(p_uid,at_time);
  if d.xp_total<>(state->>'xp_total')::bigint or d.level<>(state->>'level')::int then

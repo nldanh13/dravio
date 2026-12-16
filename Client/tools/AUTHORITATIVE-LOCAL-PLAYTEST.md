@@ -44,13 +44,15 @@ Với tài khoản mới, hoàn tất 11 bước tutorial bằng nút hướng d
 
 | Thao tác | Cách kiểm | Kết quả cần ghi |
 |---|---|---|
-| Thu hoạch | Chọn producer có dữ liệu buffer, bấm **Thu hoạch**, thử bấm lần nữa trong lúc đang gửi. | Một lệnh được nhận. Số tài nguyên mới theo lần đọc server; hộp thưởng không tự cộng vào ví. |
+| Thu hoạch | Vào **Công việc**, chọn **Thu hoạch** ở công trình đã có sản lượng và thử bấm hai lần. Kiểm tra cả Nhà chính. | Một lệnh cho đúng công trình. Ví theo lần đọc mới. Lối tắt biến mất khi lượng chờ thu về 0. Nhà chính không hiện nút thu hoặc dòng `res.`. |
 | Xây | Mở **Xây dựng**, chọn công trình đủ điều kiện, nhập X/Y signed và hướng xoay, xem lại chi phí rồi xác nhận. | Server duyệt vị trí/chi phí/thợ; biên nhận thành công thể hiện bắt đầu job, chưa phải công trình đã hoàn tất. Ô bận hoặc thiếu tài nguyên hiện lỗi thật. |
 | Nâng cấp | Chọn công trình hợp lệ, xem cấp kế và chi phí. Thử Hủy/Back, sau đó xem lại và xác nhận. | Hủy không gửi lệnh. Xác nhận tăng đúng một cấp qua job; cấp đang hiển thị chỉ đổi khi server đã quyết toán và đọc lại. |
 | Nhiệm vụ | Mở **Nhiệm vụ**, chọn mục server báo có thể nhận. | Nhận đúng nhiệm vụ/kỳ; bấm lặp và đọc lại không mở thưởng hoặc cấp tài nguyên thêm lần nữa. |
 | Chăm rồng | Chọn rồng phù hợp, nhập lượng nhỏ như `1`, bấm **Xem lại lượng cho ăn**, xác nhận. | Hiện thức ăn đã dùng, XP của lần ăn và độ no trước/sau; cấp/độ no hiện tại lấy từ server. Sai lượng, thiếu thức ăn, rồng bận hoặc checkpoint cũ không được gửi mới. |
 
-Sau khi job tới thời điểm dự kiến, bấm **Đồng bộ**. Đồng hồ giao diện chỉ hiển thị thời gian; cần lần đọc server để xác nhận đã hoàn tất. Nếu dữ liệu thiếu định nghĩa công trình hoặc báo giá, ghi rõ trạng thái bị khóa; không tự thay model hay suy ra chi phí.
+Sau tutorial, để mở đảo hoặc **Công việc** cho đến khi việc xây hoặc nâng cấp hết giờ. Game tự đọc lại một lần cho các việc cùng đến hạn. Cấp và công trình chỉ thay đổi theo dữ liệu máy chủ. Thử giữ hộp xác nhận hoặc nhập lượng thức ăn qua thời điểm này. Đóng bảng để tiếp tục đồng bộ, kiểm tra không có lệnh chi tài nguyên tự gửi. Nếu máy chủ vẫn trả cùng công việc, dùng **Đồng bộ** để kiểm tra lại. Việc ấp trứng vẫn theo bước tutorial.
+
+Lối tắt thu hoạch hiển thị số lượng trong lần đọc gần nhất. Vẫn có thể thu từ trang chi tiết của công trình sản xuất vì máy chủ tính thêm sản lượng đến lúc thu. Nếu dữ liệu thiếu định nghĩa công trình hoặc báo giá, ghi rõ trạng thái bị khóa.
 
 ## 4. Mất phản hồi, khôi phục và ưu tiên giao diện
 
