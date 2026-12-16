@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Dravio.Core.Network;
 using Dravio.Core.Procedural;
@@ -19,7 +20,7 @@ namespace Dravio.Domain.Presenters
         public static bool TryBuilding(SliceSnapshot s, SliceSnapshot.BuildingRow row, Lang lang, out SceneBuildingVM model)
         {
             model = null;
-            if (s == null || s.ConfigVersion != 1 || row == null || string.IsNullOrEmpty(row.DefinitionId) ||
+            if (s == null || s.ConfigVersion != 1 || row == null || string.IsNullOrWhiteSpace(row.Id) || string.IsNullOrEmpty(row.DefinitionId) ||
                 row.X < -32 || row.X > 31 || row.Y < -32 || row.Y > 31 ||
                 (row.Rotation != 0 && row.Rotation != 90 && row.Rotation != 180 && row.Rotation != 270) ||
                 row.Level < 1 || row.Level > 25) return false;
@@ -29,10 +30,13 @@ namespace Dravio.Domain.Presenters
                 BuildingId = row.Id, TypeId = row.DefinitionId, NameText = def.Name.Get(lang),
                 LevelText = row.Level.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 X = row.X + BuildingCatalog.IslandSize / 2, Y = row.Y + BuildingCatalog.IslandSize / 2,
-                Footprint = def.Footprint, ServerAnchor = true, ServerRotation = row.Rotation
+                Footprint = def.Footprint, ServerAnchor = true, ServerRotation = row.Rotation,
+                // Only upgrades have an existing building to attach a worker to.
+                // A deadline never ends the animation without a server update.
+                Busy = s.ServerReady && s.CompletedSteps?.Length == 11 &&
+                    s.Jobs?.Any(j => j?.Kind == "build" && j.State == "started" &&
+                        !string.IsNullOrWhiteSpace(j.Id) && j.TargetId == row.Id) == true
             };
-            // No busy scaffold, buffer-percent bubble, production, or job progress:
-            // they require a reviewed scene/occupancy mapping and capacity fields.
             return true;
         }
 
@@ -41,7 +45,7 @@ namespace Dravio.Domain.Presenters
             model = null;
             if (s == null || s.ConfigVersion != 1 || row == null) return false;
             var def = SpeciesCatalog.P1.Get(row.SpeciesId);
-            if (def == null || string.IsNullOrEmpty(def.FamilyId) || string.IsNullOrEmpty(def.Element)) return false;
+            if (def == null || !DragonShapes.Families.Contains(def.FamilyId) || string.IsNullOrEmpty(def.Element)) return false;
             AgeSize size;
             switch (row.Age)
             {
@@ -54,6 +58,55 @@ namespace Dravio.Domain.Presenters
             model = new SceneDragonVM { DragonId = row.Id, FamilyId = def.FamilyId, ElementId = def.Element,
                 Size = size, X = 0, Z = 0 };
             return true;
+        }
+
+        // A decorative home exists only in the view-model. It is never used
+        // for building placement, navigation rules or a command payload.
+        public static List<SceneDragonVM> IslandDragons(SliceSnapshot snapshot, List<SceneBuildingVM> buildings, Lang lang)
+        {
+            var models = new List<SceneDragonVM>();
+            if (snapshot == null || !snapshot.ServerReady || snapshot.ConfigVersion != 1 ||
+                snapshot.CompletedSteps?.Length != 11 || snapshot.ActiveDragons == null || buildings == null)
+                return models;
+            var hq = buildings.Find(b => b.ServerAnchor && b.TypeId == BuildingCatalog.Hq);
+            if (hq == null) return models;
+
+            using var homes = RestSpots(hq, buildings).GetEnumerator();
+            foreach (var row in snapshot.ActiveDragons.OrderBy(d => d?.Id, StringComparer.Ordinal))
+            {
+                if (row?.Activity != "idle" || string.IsNullOrWhiteSpace(row.Id) ||
+                    row.HealthMilli < 0 || row.HealthMilli > 100000 || row.SatietyMilli < 0 || row.SatietyMilli > 100000 ||
+                    row.EnergyMilli < 0 || row.EnergyMilli > 100000 || !TryDragonPreview(snapshot, row, out var vm)) continue;
+                if (!homes.MoveNext()) break;
+                (vm.X, vm.Z) = homes.Current;
+
+                // H04 §1, using the last verified values at full milli precision.
+                var rules = P1Rules.Default;
+                if (row.HealthMilli < rules.HealthLowBelow * 1000) vm.Badge = DragonBadge.Sick;
+                else if (row.SatietyMilli < rules.HungerNormalMin * 1000) vm.Badge = DragonBadge.Hungry;
+                else if (row.EnergyMilli == 0) vm.Badge = DragonBadge.Tired;
+                var key = DragonPresenter.BadgeKey(vm.Badge);
+                if (key != null) vm.BadgeText = Loc.Get(key, lang);
+                models.Add(vm);
+            }
+            return models;
+        }
+
+        static IEnumerable<(int X, int Z)> RestSpots(SceneBuildingVM hq, List<SceneBuildingVM> buildings)
+        {
+            // Leave 3 m for the 1.2 m wander radius plus the adult silhouette.
+            // The square island boundary is always inside the visual shoreline.
+            const int margin = 3, spacing = 2 * margin;
+            var spots = new List<(int X, int Z)>();
+            for (int z = hq.Y % spacing; z <= BuildingCatalog.IslandSize - margin; z += spacing)
+                for (int x = hq.X % spacing; x <= BuildingCatalog.IslandSize - margin; x += spacing)
+                    if (x >= margin && z >= margin) spots.Add((x, z));
+
+            // Stable ordering gives the nearest camera-facing spot to the first
+            // dragon, independent of snapshot row order and localization.
+            return spots.OrderBy(p => (p.X - hq.X) * (p.X - hq.X) + (p.Z - hq.Y) * (p.Z - hq.Y))
+                .Where(p => !buildings.Any(b => Math.Abs(p.X - b.X) < b.Footprint * .5f + margin &&
+                                               Math.Abs(p.Z - b.Y) < b.Footprint * .5f + margin));
         }
 
         public static bool HasSelection(SliceSnapshot s, string kind, string id)

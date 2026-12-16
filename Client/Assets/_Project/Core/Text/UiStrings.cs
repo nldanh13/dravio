@@ -31,8 +31,9 @@ namespace Dravio.Core.Text
             add("ui.local_p1.rejected", "Máy chủ chưa chấp nhận thao tác. Làm mới dữ liệu rồi xem lại điều kiện.", "The server did not accept this action. Refresh state and review its requirements.");
             add("ui.local_p1.quests", "Nhiệm vụ", "Quests");
             add("ui.local_p1.claimed", "Đã nhận", "Claimed");
-            add("ui.local_p1.build", "Xây công trình (local)", "Build a structure (local)");
-            add("ui.local_p1.coordinates", "Nhập ô góc trái dưới theo tọa độ server −32…31. Chưa có bản đồ ô trống để duyệt vị trí tại client.", "Enter the lower-left cell in server coordinates −32…31. This client has no occupancy map to approve the position.");
+            add("ui.local_p1.build", "Xây công trình", "Build a structure");
+            add("ui.local_p1.hq_goal", "Gợi ý · Nâng Nhà chính lên cấp {n}", "Next goal · Upgrade HQ to level {n}");
+            add("ui.local_p1.coordinates", "Chạm hoặc kéo trên đảo, hoặc nhập ô góc trái dưới (−32…31). Máy chủ sẽ kiểm tra vị trí.", "Tap or drag on the island, or enter the lower-left cell (−32…31). The server checks placement.");
             add("ui.local_p1.x", "Ô X", "Cell X");
             add("ui.local_p1.y", "Ô Y", "Cell Y");
             add("ui.local_p1.rotation", "Góc xoay {n}° · Chạm để đổi", "Rotation {n}° · Tap to change");
@@ -83,7 +84,9 @@ namespace Dravio.Core.Text
             add("ui.local_p1.quest_period", "Kỳ nhận: {period}", "Claim period: {period}");
             add("ui.local_p1.quest_lifetime", "Trọn đời", "Lifetime");
             add("ui.local_p1.choose_building", "1. Chọn loại công trình", "1. Choose a building");
-            add("ui.local_p1.choose_position", "2. Nhập vị trí", "2. Enter a position");
+            add("ui.local_p1.choose_position", "2. Chọn vị trí", "2. Choose a position");
+            add("ui.local_p1.pan_map", "Di chuyển bản đồ", "Pan the map");
+            add("ui.local_p1.place_map", "Tiếp tục đặt", "Resume placement");
             add("ui.local_p1.choose_rotation", "3. Chọn góc xoay", "3. Choose a rotation");
             add("ui.local_p1.input.ChooseDefinition", "Chọn một loại công trình trước.", "Choose a building type first.");
             add("ui.local_p1.input.InvalidX", "Ô X phải là số nguyên từ −32 đến 31.", "Cell X must be an integer from −32 to 31.");

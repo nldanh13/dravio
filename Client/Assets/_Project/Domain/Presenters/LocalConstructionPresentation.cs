@@ -66,8 +66,38 @@ namespace Dravio.Domain.Presenters
         public static bool CanAfford(SliceSnapshot shown, LocalBuildingQuote quote)
             => shown != null && quote != null && Costs(shown, quote).All(c => c.Known && c.Needed >= 0 && c.Enough);
 
+        // Detail can still collect an empty producer after time has passed.
+        // All three routes must agree on what the reviewed building produces.
+        public static bool IsProducer(SliceSnapshot s, SliceSnapshot.BuildingRow row)
+            => LocalP1Command.HasProductionBuffer(s, row) && (s.ConfigVersion != 1 ||
+                (!string.IsNullOrEmpty(row.DefinitionId) && BuildingCatalog.P1.Get(row.DefinitionId)?.Produces == row.BufferResource));
+
         public static string QuestName(SliceSnapshot s, SliceSnapshot.QuestRow row, Lang lang)
-            => s?.ConfigVersion == 1 ? QuestCatalog.P1.Get(row?.Id)?.Name?.Get(lang) ?? row?.Id : row?.Id;
+        {
+            if (s?.ConfigVersion != 1 || string.IsNullOrEmpty(row?.Id)) return row?.Id;
+            var quest = QuestCatalog.P1.Get(row.Id);
+            if (quest == null) return row.Id;
+            if (quest.Name.HasValue) return quest.Name.Value.Get(lang);
+            string key = "ui.quest.trig." + quest.Event;
+            return Loc.Has(key) ? Loc.Format(key, lang, ("n", Fmt.Number(quest.Threshold, NumberStyle.Full, lang))) : row.Id;
+        }
+
+        // This suggestion only navigates to a building. It never creates a
+        // quest, promises a reward or bypasses the ordinary upgrade review.
+        public static bool TryHqGoal(SliceSnapshot s, out string buildingId, out long targetLevel)
+        {
+            buildingId = null;
+            targetLevel = 0;
+            if (s == null || !s.ServerReady || s.ConfigVersion != 1 || s.CompletedSteps?.Length != 11 ||
+                s.Buildings == null || s.Jobs?.Length != 0) return false;
+            var hq = s.Buildings.FirstOrDefault(b => b?.DefinitionId == BuildingCatalog.Hq);
+            if (hq == null || hq.Level != s.HqLevel || string.IsNullOrEmpty(hq.Id)) return false;
+            var command = LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, hq.Id);
+            if (!LocalBuildingQuote.TryGet(s, command, out var quote) || !CanAfford(s, quote)) return false;
+            buildingId = hq.Id;
+            targetLevel = quote.TargetLevel;
+            return true;
+        }
 
         public static string QuestState(SliceSnapshot.QuestRow row, Lang lang)
             => Loc.Get(row?.Claimed == true ? "ui.local_p1.claimed" : row?.Claimable == true
