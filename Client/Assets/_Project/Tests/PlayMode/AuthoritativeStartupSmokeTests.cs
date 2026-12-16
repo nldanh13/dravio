@@ -254,7 +254,7 @@ namespace Dravio.Tests
                 var rows = new List<Dravio.Domain.ViewModels.SceneBuildingVM> { vm };
                 world.Sync(rows, known.Id);
                 yield return null;
-                Assert.AreEqual(new Vector3(26, 0, 32), world.CenterOf(known.Id).Value);
+                Assert.AreEqual(new Vector3(28.5f, 0, 34.5f), world.CenterOf(known.Id).Value);
                 Assert.IsNull(world.CenterOf(missing.Id));
                 Assert.IsNull(world.Leader);
                 Assert.IsEmpty(world.GetComponentsInChildren<Dravio.UI.World.WorldDragon>());
@@ -275,7 +275,7 @@ namespace Dravio.Tests
                 world.Sync(rows, null);
                 yield return null;
                 var model = world.GetComponentsInChildren<Dravio.UI.World.WorldBuilding>().Single();
-                Assert.AreEqual(new Vector3(35, 0, 28), model.Center);
+                Assert.AreEqual(new Vector3(37.5f, 0, 30.5f), model.Center);
                 Assert.Less(Quaternion.Angle(Quaternion.Euler(0, 180, 0), model.transform.localRotation), 0.1f);
                 rows.Clear(); world.Sync(rows, null);
                 yield return null;

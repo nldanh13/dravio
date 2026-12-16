@@ -12,7 +12,7 @@ namespace Dravio.Core.Text
         internal static void Register(Action<string, string, string> add)
         {
             // Client-only draft: restricted authoritative island presentation, pending native LQA.
-            add("ui.auth_island.presentation_only", "Bản xem 3D local · vị trí minh họa, không phải lưới đặt công trình.", "Local 3D view · display anchors, not placement grid.");
+            add("ui.auth_island.presentation_only", "Chọn Xây để xem lưới và các ô đã có công trình.", "Choose Build to see the grid and occupied cells.");
             add("ui.auth_island.select_nest", "Chọn Tổ rồng trong danh sách hoặc trên đảo.", "Select the Dragon Nest in the list or on the island.");
             add("ui.auth_island.select_job", "Chọn công việc ấp trứng đã sẵn sàng.", "Select the ready hatch job.");
             add("ui.auth_island.select_farm", "Chọn nông trại hướng dẫn.", "Select the tutorial farm.");
@@ -25,7 +25,7 @@ namespace Dravio.Core.Text
             add("ui.local_p1.level", "Cấp {n}", "Level {n}");
             add("ui.local_p1.cost", "Chi phí: {cost}", "Cost: {cost}");
             add("ui.local_p1.free", "Miễn phí", "Free");
-            add("ui.local_p1.server_checks", "Máy chủ sẽ kiểm tra lại vị trí, thợ và điều kiện trước khi thực hiện. Giá trên là từ bảng release config 1.", "The server rechecks placement, builders and requirements before applying this action. The price shown comes from the config 1 release table.");
+            add("ui.local_p1.server_checks", "Máy chủ sẽ kiểm tra lại đất, thợ và chi phí khi bạn xác nhận.", "The server rechecks space, builders and cost when you confirm.");
             add("ui.local_p1.scope", "Sau hướng dẫn: thu hoạch, xây, nâng cấp, nhận nhiệm vụ và cho rồng ăn.", "After the tutorial: collect, build, upgrade, claim quests and feed dragons.");
             add("ui.local_p1.committed", "Máy chủ đã xác nhận; dữ liệu mới đã được đồng bộ.", "Server confirmed; the new state is synchronized.");
             add("ui.local_p1.rejected", "Máy chủ chưa chấp nhận thao tác. Làm mới dữ liệu rồi xem lại điều kiện.", "The server did not accept this action. Refresh state and review its requirements.");
@@ -33,7 +33,27 @@ namespace Dravio.Core.Text
             add("ui.local_p1.claimed", "Đã nhận", "Claimed");
             add("ui.local_p1.build", "Xây công trình", "Build a structure");
             add("ui.local_p1.hq_goal", "Gợi ý · Nâng Nhà chính lên cấp {n}", "Next goal · Upgrade HQ to level {n}");
-            add("ui.local_p1.coordinates", "Chạm hoặc kéo trên đảo, hoặc nhập ô góc trái dưới (−32…31). Máy chủ sẽ kiểm tra vị trí.", "Tap or drag on the island, or enter the lower-left cell (−32…31). The server checks placement.");
+            add("ui.local_p1.coordinates", "Kéo công trình trên lưới hoặc nhập ô góc trái dưới. Máy chủ sẽ kiểm tra lại khi xây.", "Drag on the grid or enter the lower-left cell. The server checks again when you build.");
+            add("ui.local_p1.production_rate", "Sản lượng cơ bản {n}/giờ", "Base output {n}/h");
+            add("ui.local_p1.production_full", "Đã đầy · Thu hoạch để sản xuất tiếp", "Full · Collect to resume production");
+            add("ui.local_p1.builder_hut", "Nhà thợ xây", "Builder’s hut");
+            add("ui.local_p1.change_building", "{name} · Đổi loại", "{name} · Change type");
+            add("ui.local_p1.find_space", "Tìm ô trống", "Find space");
+            add("ui.local_p1.no_space", "Chưa tìm thấy chỗ trống phù hợp.", "No suitable open space found.");
+            add("ui.local_p1.space_clear", "Còn trống · {size}×{size} ô", "Open space · {size}×{size} cells");
+            add("ui.local_p1.space_occupied", "Vướng {name}. Kéo sang ô trống.", "{name} is in the way. Drag to an open space.");
+            add("ui.local_p1.space_outside", "Công trình phải nằm trọn trong lưới {n}×{n}.", "The entire structure must fit inside the {n}×{n} grid.");
+            add("ui.local_p1.space_unknown", "Chưa đủ dữ liệu để kiểm tra vị trí. Hãy đồng bộ lại.", "Placement data is incomplete. Sync the island again.");
+            add("ui.local_p1.rest_choose", "Chọn chỗ nghỉ", "Choose resting spot");
+            add("ui.local_p1.rest_change", "Đổi chỗ nghỉ", "Move resting spot");
+            add("ui.local_p1.rest_hint", "Chạm vào bãi cỏ trên đảo để chọn nơi rồng đi dạo. Chỗ nghỉ được lưu trên máy này.", "Tap the grass to choose where your dragon roams. This spot is saved on this device.");
+            add("ui.local_p1.rest_blocked", "Chọn chỗ xa công trình, mép đất và các rồng khác hơn.", "Leave more room around buildings, the edge of the land and other dragons.");
+            add("ui.local_p1.rest_save", "Đặt chỗ nghỉ", "Set resting spot");
+            add("ui.local_p1.rest_auto", "Tự chọn gần Nhà chính", "Choose automatically near HQ");
+            add("ui.local_p1.rest_ready", "Có đủ chỗ để rồng đi dạo.", "Your dragon has room to roam here.");
+            add("ui.local_p1.rest_saved", "Đã lưu chỗ nghỉ trên máy này.", "Resting spot saved on this device.");
+            add("ui.local_p1.rest_failed", "Chưa lưu được chỗ nghỉ. Hãy thử lại.", "Could not save this resting spot. Please try again.");
+            add("ui.local_p1.rest_fallback", "Chỗ nghỉ cũ đã vướng. Rồng đang nghỉ ở vị trí khác.", "The old spot is blocked. Your dragon is resting nearby.");
             add("ui.local_p1.x", "Ô X", "Cell X");
             add("ui.local_p1.y", "Ô Y", "Cell Y");
             add("ui.local_p1.rotation", "Góc xoay {n}° · Chạm để đổi", "Rotation {n}° · Tap to change");
@@ -89,8 +109,8 @@ namespace Dravio.Core.Text
             add("ui.local_p1.place_map", "Tiếp tục đặt", "Resume placement");
             add("ui.local_p1.choose_rotation", "3. Chọn góc xoay", "3. Choose a rotation");
             add("ui.local_p1.input.ChooseDefinition", "Chọn một loại công trình trước.", "Choose a building type first.");
-            add("ui.local_p1.input.InvalidX", "Ô X phải là số nguyên từ −32 đến 31.", "Cell X must be an integer from −32 to 31.");
-            add("ui.local_p1.input.InvalidY", "Ô Y phải là số nguyên từ −32 đến 31.", "Cell Y must be an integer from −32 to 31.");
+            add("ui.local_p1.input.InvalidX", "Nhập số nguyên cho X trong vùng xây.", "Enter a whole number for X inside the build area.");
+            add("ui.local_p1.input.InvalidY", "Nhập số nguyên cho Y trong vùng xây.", "Enter a whole number for Y inside the build area.");
             add("ui.local_p1.input.InvalidRotation", "Chọn một góc xoay: 0°, 90°, 180° hoặc 270°.", "Choose a rotation: 0°, 90°, 180° or 270°.");
             add("ui.local_p1.input.Unavailable", "Đồng bộ dữ liệu đảo trước khi chọn vị trí xây.", "Refresh the island state before choosing a build position.");
             add("ui.local_p1.quote.InvalidSelection", "Lựa chọn chưa hợp lệ trên dữ liệu đang hiển thị. Chọn lại đối tượng.", "This selection is not valid for the displayed state. Select the target again.");

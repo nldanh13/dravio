@@ -18,7 +18,8 @@ namespace Dravio.Domain.Presenters
 
         public static string BuildingName(SliceSnapshot s, SliceSnapshot.BuildingRow row, Lang lang)
             => s?.ConfigVersion == 1 && row != null && !string.IsNullOrEmpty(row.DefinitionId)
-                ? BuildingCatalog.P1.Get(row.DefinitionId)?.Name.Get(lang) ?? row.DefinitionId
+                ? row.DefinitionId == "BLD_002" ? Loc.Get("ui.local_p1.builder_hut", lang)
+                    : BuildingCatalog.P1.Get(row.DefinitionId)?.Name.Get(lang) ?? row.DefinitionId
                 : row?.DefinitionId ?? Text("value_unavailable", lang);
 
         public static string SpeciesName(SliceSnapshot s, string speciesId, Lang lang)

@@ -402,7 +402,7 @@ namespace Dravio.UI.World
         bool _gridEmphasis;
 
         /// <summary>Hiện khối bán trong suốt tại ô (x, y): lục khi hợp lệ, đỏ khi không (UX08 B7).</summary>
-        public void ShowGhost(int footprint, int x, int y, int rotation, bool valid, float height, string typeId = null)
+        public void ShowGhost(int footprint, int x, int y, int rotation, bool valid, float height, string typeId = null, Color? previewTint = null)
         {
             if (_ghost == null || _ghostFootprint != footprint || _ghostType != typeId)
             {
@@ -412,7 +412,8 @@ namespace Dravio.UI.World
                 _ghost = new GameObject("Ghost");
                 _ghost.transform.SetParent(transform, false);
                 _plateMat = null;
-                var plate = WorldKit.Flat("Plate", _ghost.transform, new Vector3(0, 0.04f, 0), footprint, Color.white, WorldKit.RingTexture());
+                var plate = WorldKit.Flat("Plate", _ghost.transform, new Vector3(0, 0.04f, 0), footprint, Color.white,
+                    _authoritative ? WorldKit.PlacementTexture() : WorldKit.RingTexture());
                 _ghostPlate = plate;
                 _ghostMat = WorldKit.TransparentMaterial(Color.white);
                 // Use the same cached procedural geometry as the placed
@@ -444,10 +445,11 @@ namespace Dravio.UI.World
                 }
                 _plateMat = plate.GetComponent<Renderer>().sharedMaterial;
             }
-            _ghost.transform.localPosition = _authoritative ? new Vector3(x, 0, y)
-                : new Vector3(x + footprint / 2f, 0, y + footprint / 2f);
+            // Both routes supply the lower-left cell. Models pivot at the centre.
+            _ghost.transform.localPosition = new Vector3(x + footprint / 2f, 0, y + footprint / 2f);
             _ghost.transform.localRotation = Quaternion.Euler(0, rotation, 0);
-            var c = _authoritative ? new Color(0.42f, 0.82f, 1f) : valid ? WorldKit.Pal("place_ok", "#6FD39A") : WorldKit.Pal("place_bad", "#FF8A73");
+            var c = _authoritative ? (previewTint ?? new Color(0.42f, 0.82f, 1f))
+                : valid ? WorldKit.Pal("place_ok", "#6FD39A") : WorldKit.Pal("place_bad", "#FF8A73");
             _ghostMat.color = new Color(c.r, c.g, c.b, 0.55f);
             _plateMat.color = new Color(c.r, c.g, c.b, 0.95f);
             _ghost.SetActive(SceneVisible);
@@ -622,7 +624,7 @@ namespace Dravio.UI.World
             wb._roof = roof;
             wb._phase = (vm.BuildingId.GetHashCode() & 0xFF) / 40f;
             float f = vm.Footprint;
-            wb.Center = vm.ServerAnchor ? new Vector3(vm.X, 0, vm.Y) : new Vector3(vm.X + f / 2f, 0, vm.Y + f / 2f);
+            wb.Center = new Vector3(vm.X + f / 2f, 0, vm.Y + f / 2f);
             go.transform.localPosition = wb.Center;
 
             // Bóng đĩa rộng hơn chân một chút, lệch theo hướng nắng.
@@ -717,7 +719,7 @@ namespace Dravio.UI.World
             if (level != _level || _model == null) Rebuild(level);
             if (vm.ServerAnchor)
             {
-                Center = new Vector3(vm.X, 0, vm.Y);
+                Center = new Vector3(vm.X + vm.Footprint / 2f, 0, vm.Y + vm.Footprint / 2f);
                 transform.localPosition = Center;
                 // Relative to existing model-facing convention; presentation only.
                 transform.localRotation = Quaternion.Euler(0, vm.ServerRotation, 0);
