@@ -50,6 +50,13 @@ Với tài khoản mới, hoàn tất 11 bước tutorial bằng nút hướng d
 | Nhiệm vụ | Mở **Nhiệm vụ**, chọn mục server báo có thể nhận. | Nhận đúng nhiệm vụ/kỳ; bấm lặp và đọc lại không mở thưởng hoặc cấp tài nguyên thêm lần nữa. |
 | Chăm rồng | Chạm rồng rảnh gần Nhà chính, kiểm tra ba chỉ số và nhập lượng nhỏ như `1`, bấm **Xem lại lượng cho ăn**, xác nhận. | Rồng trên đảo có một mô hình duy nhất. Tim hiện một lần sau khi xác nhận thành công, tắt khi giảm chuyển động. Kiểm tra thức ăn đã dùng, XP và độ no trước/sau. Cấp và độ no hiện tại lấy từ server. Sai lượng, thiếu thức ăn, rồng bận hoặc checkpoint cũ không được gửi mới. |
 
+**Kiểm tra chuyển động trên đảo**
+
+- Bật chuyển động, thu ở nông trại rồi đồng bộ. Số cộng phải khớp biên nhận và chỉ bay về ô thức ăn một lần. Lặp lại khi bật giảm chuyển động, kiểm tra hộp thưởng. Nhận thưởng nhiệm vụ vẫn dùng hộp riêng.
+- Nâng cấp một nông trại đang có sản lượng. Khi có đường đi, quan sát thợ di chuyển từ Nhà thợ xây rồi gõ búa. Thử kéo bản đồ, đổi mức thu phóng và chạm đồng hồ. Nút thu và đồng hồ cần tách nhau. Khi thiếu chỗ, mở **Công việc** để xem chi tiết.
+- Khi có biên nhận đúng công việc, thanh thời gian đo từ lúc xác nhận đến hạn dự kiến. Đổi phiên để kiểm tra đồng hồ vẫn đếm khi có giờ máy chủ và thanh thời gian cũ biến mất. Kiểm tra trường hợp hết giờ nhưng chưa có dữ liệu hoàn thành.
+- Quan sát rồng khỏe, rồng đói và rồng cần nghỉ khi có dữ liệu tương ứng. Thử hủy trước khi cho ăn, rồi xác nhận một lần và đồng bộ lại. Chỉ giao dịch thành công mới có động tác nhai. Bật giảm chuyển động giữa hoạt ảnh để kiểm tra tư thế tĩnh.
+
 **Kiểm tra vị trí trên dữ liệu khởi đầu**
 
 - Chọn Xưởng gỗ 3×3. Thử X = 0, Y = 0 tại Nhà thợ xây. Thử X = 14, Y = 0 ở mép phải. Cả hai lần, khung đỏ và lý do phải hiện, nút xem lại bị khóa. Bấm **Tìm ô trống** để chọn vị trí khác. Ví giữ nguyên cho tới khi xác nhận và máy chủ trả kết quả.

@@ -84,6 +84,11 @@ namespace Dravio.Domain.Presenters
                 if (row.HealthMilli < rules.HealthLowBelow * 1000) vm.Badge = DragonBadge.Sick;
                 else if (row.SatietyMilli < rules.HungerNormalMin * 1000) vm.Badge = DragonBadge.Hungry;
                 else if (row.EnergyMilli == 0) vm.Badge = DragonBadge.Tired;
+                // AN02–03 use the work-stop threshold for tired motion. H04
+                // reserves the tired badge for zero energy. Neither ticks biology.
+                vm.IdleStyle = vm.Badge == DragonBadge.Sick || row.EnergyMilli < rules.EnergyStopBelow * 1000 ||
+                    row.SatietyMilli < (rules.HungerStarvingMax + 1) * 1000 ? DragonIdleStyle.Rest :
+                    vm.Badge == DragonBadge.Hungry ? DragonIdleStyle.Hungry : DragonIdleStyle.Playful;
                 var key = DragonPresenter.BadgeKey(vm.Badge);
                 if (key != null) vm.BadgeText = Loc.Get(key, lang);
                 models.Add(vm);

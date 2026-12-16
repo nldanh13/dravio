@@ -103,10 +103,14 @@ namespace Dravio.Core.Network
         public long Epoch, ConfigVersion, Revision;
         public bool Committed;
         public LocalFeedResult Feed;
+#nullable enable annotations
+        public LocalBuildConfirmation? Build;
+#nullable restore annotations
         public LocalActionReceipt Copy()
         {
             var copy = (LocalActionReceipt)MemberwiseClone();
             copy.Feed = Feed?.Copy();
+            copy.Build = Build?.Copy();
             return copy;
         }
 
@@ -118,6 +122,16 @@ namespace Dravio.Core.Network
             (SessionBarrier.IsTutorialEndpoint(Endpoint) || SessionBarrier.IsLocalP1Endpoint(Endpoint) || Endpoint == "battle.resolve") &&
             (Committed ? ErrorCode == null : !string.IsNullOrWhiteSpace(ErrorCode)) &&
             (Committed && Endpoint == "dragon.feed" ? Feed != null && Feed.IsValid() : Feed == null);
+    }
+
+    // Times on a committed build receipt. ConfirmedAt is the receipt timestamp,
+    // not the job start. Neither value may be used as a game clock.
+    [Serializable]
+    public sealed class LocalBuildConfirmation
+    {
+        public string JobId = "", BuildingId = "", CreatedDefinition = "";
+        public long ConfirmedAt, DueAt;
+        public LocalBuildConfirmation Copy() => (LocalBuildConfirmation)MemberwiseClone();
     }
 
     // One confirmed event, never current XP, a prediction, or state to apply.

@@ -69,7 +69,8 @@ test('four exact Editor suites retain path arguments and keep gameplay separate 
 test('required case lists match the selected startup, gameplay and LQA methods in this checkout', t => {
   const f = fixture(t), plan = makePlan(f.repo, f.output);
   const selected = {startup: [], gameplay: [], lqa: []};
-  for (const name of ['AuthoritativeStartupSmokeTests', 'AuthoritativeCanvasTests', 'UiDisplayCameraTests', 'UiShellTests', 'ResponsiveTextLayoutTests']) {
+  for (const name of ['AuthoritativeStartupSmokeTests', 'AuthoritativeCanvasTests', 'IslandBuilderMotionTests', 'IslandDragonMotionTests',
+    'UiDisplayCameraTests', 'UiShellTests', 'ResponsiveTextLayoutTests']) {
     const source = readFileSync(new URL('../../Assets/_Project/Tests/PlayMode/' + name + '.cs', import.meta.url), 'utf8');
     const classOffset = source.indexOf('class ' + name);
     assert.ok(classOffset >= 0, name);

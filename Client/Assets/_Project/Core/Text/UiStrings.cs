@@ -32,6 +32,8 @@ namespace Dravio.Core.Text
             add("ui.local_p1.quests", "Nhiệm vụ", "Quests");
             add("ui.local_p1.claimed", "Đã nhận", "Claimed");
             add("ui.local_p1.build", "Xây công trình", "Build a structure");
+            add("ui.local_p1.new_building", "Công trình mới", "New building");
+            add("ui.local_p1.waiting_read", "Chờ xác nhận", "Verifying");
             add("ui.local_p1.hq_goal", "Gợi ý · Nâng Nhà chính lên cấp {n}", "Next goal · Upgrade HQ to level {n}");
             add("ui.local_p1.coordinates", "Kéo công trình trên lưới hoặc nhập ô góc trái dưới. Máy chủ sẽ kiểm tra lại khi xây.", "Drag on the grid or enter the lower-left cell. The server checks again when you build.");
             add("ui.local_p1.production_rate", "Sản lượng cơ bản {n}/giờ", "Base output {n}/h");

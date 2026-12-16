@@ -328,9 +328,7 @@ namespace Dravio.LocalEditorBridge
             var result = receipt.GetProperty("result");
             RewardReceipt.Entry[] entries;
             if (endpoint == "building.collect")
-                entries = result.GetProperty("entries").EnumerateArray()
-                    .Select(e => new RewardReceipt.Entry { Kind = "resource", Id = e.GetProperty("resource_id").GetString()!,
-                        Amount = e.GetProperty("collected").GetInt64() }).Where(e => e.Amount > 0).ToArray();
+                entries = EditorActionReceipt.Collected(result);
             else
             {
                 var grants = result.GetProperty("grants");

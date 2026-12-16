@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Dravio.Core.Procedural;
 using Dravio.Core.Skin;
+using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Theme;
@@ -176,7 +177,8 @@ namespace Dravio.UI.World
 
         string _buildingSkin, _dragonSkin, _builtLeader;
 
-        public void Sync(List<SceneBuildingVM> vms, string selectedId)
+        public void Sync(List<SceneBuildingVM> vms, string selectedId,
+            IReadOnlyDictionary<string, LocalBuilderRoute> routes = null)
         {
             // Đổi skin (thanh Dev) hoặc mẫu thủ lĩnh thì dựng lại để dùng model mới.
             if (_buildingSkin != Skin.Id || _builtLeader != LeaderModel)
@@ -205,7 +207,10 @@ namespace Dravio.UI.World
                     _buildings[vm.BuildingId] = wb;
                     wb.Finished += b => { if (Leader != null) Leader.Cheer(b.Center); };
                 }
-                wb.Bind(vm, vm.BuildingId == selectedId);
+                LocalBuilderRoute route = null;
+                if (_authoritative && vm.Busy && vm.ServerAnchor && routes != null)
+                    routes.TryGetValue(vm.BuildingId, out route);
+                wb.Bind(vm, vm.BuildingId == selectedId, route);
             }
             var gone = new List<string>();
             foreach (var kv in _buildings) if (!seen.Contains(kv.Key)) gone.Add(kv.Key);
@@ -592,9 +597,13 @@ namespace Dravio.UI.World
         BoxCollider _hit;
         GameObject _scaffold;
         Transform _builder, _builderShadow;
-        Vector3 _workSpot, _shadowSpot;
-        float _arrival;
-        const float WalkSeconds = 1.1f;
+        Vector3 _workSpot, _shadowSpot, _shadowSize;
+        Quaternion _workFacing;
+        BuilderRig _rig;
+        LocalBuilderRoute _route;
+        float _walkTime;
+        bool _walking;
+        public bool BuilderWalking => _walking;
         GameObject _select;
         Color _wall, _roof;
         int _level = -1;
@@ -645,15 +654,23 @@ namespace Dravio.UI.World
                 p.transform.localPosition = new Vector3(x, 0, z);
                 Object.Destroy(p.GetComponent<Collider>());
             }
-            // Thợ xây đứng ở góc gần camera, nhìn ra ngoài.
-            wb._builderModel = Person(wb._scaffold.transform, "Builder", Skin.Model("model.hum.builder"), "hum:builder", CharacterShapes.Builder, true, "hammer", out wb._builder);
+            var skin = Skin.Model("model.hum.builder");
+            if (vm.ServerAnchor && skin == null)
+            {
+                // Build the articulated fallback only once work actually starts.
+                wb._builder = new GameObject("Builder").transform;
+                wb._builder.SetParent(wb._scaffold.transform, false);
+            }
+            else wb._builderModel = Person(wb._scaffold.transform, "Builder", skin, "hum:builder", CharacterShapes.Builder, true, "hammer", out wb._builder);
             wb._builder.localPosition = new Vector3(-e + 0.35f, 0, -e - 0.05f);
             wb._builder.localRotation = FaceCamera;
             var builderShadow = WorldKit.ContactShadow(wb._scaffold.transform, new Vector2(-e + .35f, -e - .05f), new Vector2(.7f, .85f));
             builderShadow.name = "BuilderShadow";
             wb._workSpot = wb._builder.localPosition;
+            wb._workFacing = FaceCamera;
             wb._builderShadow = builderShadow.transform;
             wb._shadowSpot = wb._builderShadow.localPosition;
+            wb._shadowSize = wb._builderShadow.localScale;
             return wb;
         }
 
@@ -710,7 +727,7 @@ namespace Dravio.UI.World
             return _selected ? MeshKit.Highlight(c) : c;
         }
 
-        public void Bind(SceneBuildingVM vm, bool selected)
+        public void Bind(SceneBuildingVM vm, bool selected, LocalBuilderRoute route = null)
         {
             int level = int.TryParse(vm.LevelText, out var l) ? l : 1;
             bool repaint = selected != _selected;
@@ -726,17 +743,26 @@ namespace Dravio.UI.World
             }
             if (levelUp) Celebrate();
             else if (repaint && _procModel != null) MeshKit.Paint(_procModel, Tint);
-            if (Busy != vm.Busy)
+            if (Busy != vm.Busy || (_route == null ? route != null : !_route.SameWalk(route)))
             {
-                ResetBuilderPose();
-                if (vm.Busy)
+                _route = route;
+                if (vm.ServerAnchor && vm.Busy)
                 {
-                    // Short walk along this building's own frontage. No travel
-                    // or work timer is inferred from the worker's position.
-                    if (vm.ServerAnchor && gameObject.activeInHierarchy && !DisplaySettings.ReducedMotion &&
-                        (_builderModel == null || !_builderModel.HasClips || _builderModel.Play("walk")))
-                        _arrival = WalkSeconds;
-                    else _builderModel?.Play("hammer");
+                    if (_builderModel == null && _rig == null) _rig = new BuilderRig(_builder);
+                    // Without a confirmed path keep the worker at this scaffold.
+                    _workSpot = route == null
+                        ? new Vector3(-_footprint * .5f + .35f, 0, -_footprint * .5f + .05f)
+                        : LocalPoint(route.Destination);
+                    _shadowSpot = _workSpot + Vector3.up * _shadowSpot.y;
+                    _workFacing = Quaternion.LookRotation(-_workSpot);
+                }
+                ResetBuilderPose();
+                if (vm.Busy && route?.Depart == true && gameObject.activeInHierarchy && !DisplaySettings.ReducedMotion &&
+                    (_builderModel == null || !_builderModel.HasClips ||
+                        (_builderModel.Play("hammer") && (_builderModel.Play("carry") || _builderModel.Play("walk")))))
+                {
+                    _walking = true;
+                    Walk(0);
                 }
             }
             _scaffold.SetActive(vm.Busy);
@@ -766,30 +792,41 @@ namespace Dravio.UI.World
                 if (_pop <= 0) _model.localScale = Vector3.one;
             }
             if (!_scaffold.activeSelf) return;
-            if (_arrival > 0)
-            {
-                _arrival = DisplaySettings.ReducedMotion ? 0 : Mathf.Max(0, _arrival - Time.deltaTime);
-                if (_arrival > 0)
-                {
-                    float progress = 1f - _arrival / WalkSeconds;
-                    var offset = Vector3.right * (1.5f * (1f - progress));
-                    float step = _builderModel == null ? Mathf.Abs(Mathf.Sin(6 * Mathf.PI * progress)) * .06f : 0;
-                    _builder.localPosition = _workSpot + offset + Vector3.up * step;
-                    _builderShadow.localPosition = _shadowSpot + offset;
-                    _builder.localRotation = Quaternion.Slerp(Quaternion.LookRotation(Vector3.left), FaceCamera,
-                        Mathf.InverseLerp(.78f, 1f, progress));
-                    return;
-                }
-                ResetBuilderPose();
-                _builderModel?.Play("hammer");
-            }
-            if (_builderModel != null && _builderModel.HasClips) return;
             if (DisplaySettings.ReducedMotion) { ResetBuilderPose(); return; }
+            if (_walking)
+            {
+                _walkTime += Time.deltaTime;
+                if (_walkTime < _route.Seconds) { Walk(_walkTime); return; }
+                ResetBuilderPose();
+            }
+            if (_rig != null) { _rig.Hammer(Mathf.Repeat(Time.time + _phase, 1f)); return; }
+            if (_builderModel != null && _builderModel.HasClips) return;
             // A small lean and rebound suggest a hammer stroke in the static mesh.
             float cycle = (Mathf.Sin(Time.time * 5f + _phase) + 1f) * 0.5f;
             float y = 0.05f * cycle;
             _builder.localPosition = new Vector3(_builder.localPosition.x, y, _builder.localPosition.z);
-            _builder.localRotation = FaceCamera * Quaternion.Euler(12f * (1f - cycle), 0, 0);
+            _builder.localRotation = _workFacing * Quaternion.Euler(12f * (1f - cycle), 0, 0);
+        }
+
+        // Route coordinates are in island space. The scaffold is a child of a
+        // translated and potentially rotated building.
+        Vector3 LocalPoint(V3 p) => Quaternion.Inverse(transform.localRotation) *
+            (new Vector3(p.X, 0, p.Z) - Center);
+
+        void Walk(float elapsed)
+        {
+            float scale = _route.Sample(elapsed, out var p, out var forward);
+            var foot = LocalPoint(p);
+            var facing = Quaternion.Inverse(transform.localRotation) *
+                Quaternion.LookRotation(new Vector3(forward.X, 0, forward.Z));
+            float lift = _rig != null ? .03f * Mathf.Abs(Mathf.Sin(elapsed * (2 * Mathf.PI / .8f))) : 0;
+            _builder.localPosition = foot + Vector3.up * lift;
+            _builder.localScale = Vector3.one * scale;
+            _builderShadow.localPosition = foot + Vector3.up * _shadowSpot.y;
+            _builderShadow.localScale = _shadowSize * scale;
+            _builder.localRotation = Quaternion.Slerp(facing, _workFacing,
+                Mathf.InverseLerp(.22f, 0, _route.Seconds - elapsed));
+            _rig?.Walk(elapsed);
         }
 
         void OnDisable()
@@ -803,11 +840,18 @@ namespace Dravio.UI.World
         void ResetBuilderPose()
         {
             if (_builder == null) return;
-            if (_arrival > 0) _builderModel?.Play("hammer");
-            _arrival = 0;
+            if (_walking) _builderModel?.Play("hammer");
+            _walking = false;
+            _walkTime = 0;
+            _rig?.Reset();
             _builder.localPosition = _workSpot;
-            if (_builderShadow != null) _builderShadow.localPosition = _shadowSpot;
-            _builder.localRotation = FaceCamera;
+            _builder.localScale = Vector3.one;
+            if (_builderShadow != null)
+            {
+                _builderShadow.localPosition = _shadowSpot;
+                _builderShadow.localScale = _shadowSize;
+            }
+            _builder.localRotation = _workFacing;
         }
     }
 }
@@ -838,16 +882,22 @@ namespace Dravio.UI.World
         static readonly Dictionary<string, DragonModel> Shapes = new Dictionary<string, DragonModel>();
 
         float _middleY, _headY, _headZ, _sleep, _hold, _happy;
+        const float EatSeconds = 0.8f, BegSeconds = 1.6f, PlaySeconds = 1.5f;
+        DragonIdleStyle _style;
+        float _eat, _beg, _play, _playIn;
         string _visualClip;
         float _motionPhase, _poseHop, _poseTail, _poseWing;
         public bool Moving => _moving;
-        public bool Happy => _happy > 0;
-        /// <summary>Mức ngủ 0 … 1 (ban đêm, rồng rảnh).</summary>
+        public bool Eating => _eat > 0;
+        public bool Playing => _play > 0;
+        public bool Happy => _happy > 0 && !Eating;
+        /// <summary>Mức nằm nghỉ 0 … 1 (ban đêm hoặc khi mệt).</summary>
         public float Sleep => _sleep;
         ModelView _view;
-        Transform _model, _wingL, _wingR, _tail;
+        Transform _model, _wingL, _wingR, _tail, _head, _jaw;
         MeshRenderer[] _renderers;
         GameObject _select;
+        Material _selectionMaterial;
         Color _main;
         float _scale = 1f;
         float _phase;
@@ -855,8 +905,10 @@ namespace Dravio.UI.World
 
         AgeSize _size;
         string _family, _element;
+        bool _poseable, _useClips, _islandShadow;
         internal bool MatchesAppearance(SceneDragonVM vm)
-            => _size == vm.Size && _family == vm.FamilyId && _element == vm.ElementId;
+            => _size == vm.Size && _family == vm.FamilyId && _element == vm.ElementId &&
+                _poseable == (vm.IdleStyle != DragonIdleStyle.Default);
 
         public static WorldDragon Create(Transform parent, SceneDragonVM vm)
         {
@@ -866,6 +918,8 @@ namespace Dravio.UI.World
             wd._size = vm.Size;
             wd._family = vm.FamilyId;
             wd._element = vm.ElementId;
+            wd._poseable = vm.IdleStyle != DragonIdleStyle.Default;
+            wd._islandShadow = parent.GetComponentInParent<IslandWorld>(true) != null;
             int age = vm.Size == AgeSize.Small ? 0 : vm.Size == AgeSize.Medium ? 1 : 2;
             wd._scale = vm.Size == AgeSize.Small ? 0.55f : vm.Size == AgeSize.Medium ? 0.78f : 1f;
             wd._phase = (vm.DragonId.GetHashCode() & 0xFF) / 40f;
@@ -875,7 +929,6 @@ namespace Dravio.UI.World
 
             float s = wd._scale;
             WorldKit.ContactShadow(go.transform, Vector2.zero, new Vector2(1.4f * s, 1.75f * s));
-            wd._select = WorldKit.Flat("Select", go.transform, new Vector3(0, 0.03f, 0), 1.9f * s, WorldKit.Pal("select", "#F2C94C", 0.85f), WorldKit.RingTexture());
 
             wd._model = new GameObject("Model").transform;
             wd._model.SetParent(go.transform, false);
@@ -885,7 +938,10 @@ namespace Dravio.UI.World
             if (skin != null)
             {
                 // Model thật: một mesh skin theo rig của họ; tuổi chỉ thu nhỏ đều (đầu to hơn là BlendShape trong model).
-                wd._view = ModelView.Spawn(skin, wd._model, "Body", ModelFit.Length, SkinCatalog.Get(skin.Slot).SizeM, islandShadow: parent.GetComponentInParent<IslandWorld>() != null);
+                wd._view = ModelView.Spawn(skin, wd._model, "Body", ModelFit.Length, SkinCatalog.Get(skin.Slot).SizeM, islandShadow: wd._islandShadow);
+                // Play() loops the previous clip on a miss. Do not start one-shot
+                // gestures on an incomplete rig without an idle clip to return to.
+                wd._useClips = wd._view.HasClips && (!wd._poseable || skin.Clip("idle") != null);
                 wd._headY = wd._view.Height;
                 wd._middleY = wd._view.Height * 0.5f;
                 wd._headZ = SkinCatalog.Get(skin.Slot).SizeM * 0.45f;
@@ -893,11 +949,17 @@ namespace Dravio.UI.World
             else
             {
                 string key = "drg:" + fam + ":" + age;
-                if (!Shapes.TryGetValue(key, out var shape)) Shapes[key] = shape = DragonShapes.Build(fam, age);
+                string shapeKey = wd._poseable ? key + ":pose" : key;
+                if (!Shapes.TryGetValue(shapeKey, out var shape)) Shapes[shapeKey] = shape = DragonShapes.Build(fam, age, wd._poseable);
                 wd._headY = shape.HeadTop.Y;
                 wd._middleY = shape.Middle.Y;
                 wd._headZ = shape.HeadTop.Z;
-                rs.Add(MeshKit.Spawn("Body", wd._model, key + ":body", () => shape.Body, wd.Tint, islandShadow: parent.GetComponentInParent<IslandWorld>() != null));
+                rs.Add(MeshKit.Spawn("Body", wd._model, shapeKey + ":body", () => shape.Body, wd.Tint, islandShadow: wd._islandShadow));
+                if (shape.Head != null)
+                {
+                    wd._head = wd.Part("Head", shapeKey + ":head", shape.Head, shape.HeadPivot, rs);
+                    wd._jaw = wd.Part("Jaw", shapeKey + ":jaw", shape.Jaw, shape.JawPivot, rs, wd._head);
+                }
                 wd._tail = wd.Part("Tail", key + ":tail", shape.Tail, shape.TailPivot, rs);
                 if (shape.WingL != null)
                 {
@@ -909,9 +971,9 @@ namespace Dravio.UI.World
             return wd;
         }
 
-        Transform Part(string name, string cacheKey, ProcMesh mesh, V3 pivot, List<MeshRenderer> rs)
+        Transform Part(string name, string cacheKey, ProcMesh mesh, V3 pivot, List<MeshRenderer> rs, Transform parent = null)
         {
-            var r = MeshKit.Spawn(name, _model, cacheKey, () => mesh, Tint, islandShadow: GetComponentInParent<IslandWorld>() != null);
+            var r = MeshKit.Spawn(name, parent ?? _model, cacheKey, () => mesh, Tint, islandShadow: _islandShadow);
             r.transform.localPosition = new Vector3(pivot.X, pivot.Y, pivot.Z);
             rs.Add(r);
             return r.transform;
@@ -930,13 +992,21 @@ namespace Dravio.UI.World
             Home = home;
             _working = vm.Working;
             if (_rng == null) _rng = new System.Random(vm.DragonId.GetHashCode());
+            if (_style != vm.IdleStyle || moved)
+            {
+                _style = vm.IdleStyle;
+                _beg = _play = 0;
+                if (_style == DragonIdleStyle.Playful) _playIn = 5f + (float)_rng.NextDouble() * 4f;
+                if (_style == DragonIdleStyle.Rest) _moving = false;
+                if (moved) _eat = 0;
+            }
 
             if (selected != _selected)
             {
                 _selected = selected;
                 foreach (var r in _renderers) MeshKit.Paint(r, Tint);
+                SyncSelectionRing();
             }
-            _select.SetActive(selected);
             if (!moved) return;
             // Chỗ nghỉ mới hoặc đổi việc: về đúng chỗ, quay mặt về phía camera (xuống–trái màn) để thấy đầu;
             // rồng có việc quay về công trình (trái).
@@ -973,10 +1043,18 @@ namespace Dravio.UI.World
             return transform.localPosition + fwd * ((_headZ + 0.6f) * _scale);
         }
 
-        /// <summary>Vừa được cho ăn: vui tại chỗ (nhún, vẫy đuôi), không quay mặt. Làm việc hay ban đêm thì giữ nguyên.</summary>
+        /// <summary>Chỉ phát động tác ăn trên đảo local sau khi xác nhận. Làm việc hay ban đêm thì giữ nguyên.</summary>
         public void Fed(float seconds)
         {
             if (_working || Dravio.UI.Kit.NightBorder.Level > 0.6f || seconds <= 0) return;
+            // The local island calls Fed only on a new committed feed receipt.
+            // A tap, a change of appetite or an idle gesture cannot start eating.
+            if (_poseable)
+            {
+                if (DisplaySettings.ReducedMotion || !isActiveAndEnabled) return;
+                _eat = Mathf.Min(seconds, EatSeconds);
+                _beg = _play = 0;
+            }
             _moving = false;
             transform.localRotation = FaceCamera(0f);
             _happy = Mathf.Max(_happy, seconds);
@@ -987,13 +1065,50 @@ namespace Dravio.UI.World
         public void Petted(Vector3 leaderPos, float seconds)
         {
             if (_working || Dravio.UI.Kit.NightBorder.Level > 0.6f || seconds <= 0) return;
+            if (_poseable && (DisplaySettings.ReducedMotion || Eating || _style == DragonIdleStyle.Rest)) return;
             _moving = false;
             var to = leaderPos - transform.localPosition;
             to.y = 0;
             if (to.sqrMagnitude > 0.01f) transform.localRotation = Quaternion.LookRotation(to);
+            _play = 0;
+            if (_style == DragonIdleStyle.Hungry)
+            {
+                _beg = BegSeconds;
+                _hold = Mathf.Max(_hold, BegSeconds);
+                return;
+            }
             _happy = seconds;
             _hold = Mathf.Max(_hold, seconds + 1f);
+        }
 
+        void SyncSelectionRing()
+        {
+            // Flat creates a private material. Never allocate one for a hidden
+            // or never-selected actor. Body materials and meshes remain shared.
+            if (_selected && _select == null && isActiveAndEnabled)
+            {
+                _select = WorldKit.Flat("Select", transform, new Vector3(0, 0.03f, 0), 1.9f * _scale,
+                    WorldKit.Pal("select", "#F2C94C", 0.85f), WorldKit.RingTexture());
+                _selectionMaterial = _select.GetComponent<Renderer>().sharedMaterial;
+            }
+            if (_select != null) _select.SetActive(_selected);
+        }
+
+        void OnEnable() => SyncSelectionRing();
+
+        void OnDestroy()
+        {
+            if (_selectionMaterial != null) Destroy(_selectionMaterial);
+        }
+
+        void OnDisable()
+        {
+            // Do not resume the tail of a feed celebration after a full-screen visit.
+            if (!_poseable) return;
+            _hold = _happy = _eat = _beg = _play = 0;
+            _poseHop = _poseWing = _poseTail = 0;
+            if (_head != null) _head.localRotation = Quaternion.identity;
+            if (_jaw != null) _jaw.localRotation = Quaternion.identity;
         }
 
         void Wander()
@@ -1002,7 +1117,7 @@ namespace Dravio.UI.World
             bool night = Dravio.UI.Kit.NightBorder.Level > 0.6f;
             if (_working || night || DisplaySettings.ReducedMotion)
             {
-                if (_working || night) _hold = _happy = 0;
+                if (_working || night || _poseable) _hold = _happy = _eat = _beg = _play = 0;
                 if (_moving || (transform.localPosition - Home).sqrMagnitude > 1e-4f)
                 {
                     _moving = false;
@@ -1021,6 +1136,18 @@ namespace Dravio.UI.World
                 }
                 return;
             }
+            if (_style == DragonIdleStyle.Rest) return;
+            if (_style == DragonIdleStyle.Playful)
+            {
+                _playIn -= Time.deltaTime;
+                if (_playIn <= 0 && !_moving)
+                {
+                    // A short pair of hops in place. Never add horizontal root motion.
+                    _play = _hold = PlaySeconds;
+                    _playIn = 8f + (float)_rng.NextDouble() * 6f;
+                    return;
+                }
+            }
             if (!_moving)
             {
                 _wait -= Time.deltaTime;
@@ -1035,6 +1162,7 @@ namespace Dravio.UI.World
             var pos = transform.localPosition;
             var to = _target - pos;
             float step = WalkSpeed * _scale * Time.deltaTime + 0.15f * Time.deltaTime;
+            if (_style == DragonIdleStyle.Hungry) step *= 0.75f;
             if (to.magnitude <= step)
             {
                 transform.localPosition = _target;
@@ -1055,17 +1183,23 @@ namespace Dravio.UI.World
             Wander();
             float dt = Time.deltaTime;
             bool reduced = DisplaySettings.ReducedMotion;
-            bool sleep = !_working && Dravio.UI.Kit.NightBorder.Level > 0.6f;
-            _sleep = reduced ? (sleep ? 1f : 0f) : Mathf.MoveTowards(_sleep, sleep ? 1f : 0f, dt * 0.8f);
             // Advance transient state even when an approved skin owns animation.
             _happy = Mathf.Max(0, _happy - dt);
-            if (_view != null && _view.HasClips)
+            _eat = Mathf.Max(0, _eat - dt);
+            _beg = Mathf.Max(0, _beg - dt);
+            _play = Mathf.Max(0, _play - dt);
+            bool tired = !_working && _style == DragonIdleStyle.Rest && !Eating && !Happy;
+            bool sleep = !_working && Dravio.UI.Kit.NightBorder.Level > 0.6f;
+            float lying = sleep || tired ? 1f : 0f;
+            _sleep = reduced ? lying : Mathf.MoveTowards(_sleep, lying, dt * (Eating ? 5f : 0.8f));
+            if (_view != null && _useClips)
             {
-                string desired = _working ? "work" : sleep ? "sleep" : Happy ? "happy" : _moving ? "walk" : "idle";
+                string desired = _working ? "work" : sleep ? "sleep" : Eating ? "eat" : tired ? "tired" :
+                    _beg > 0 ? "beg_food" : Happy || Playing ? "happy" : _moving ? "walk" : "idle";
                 if (_visualClip != desired)
                 {
                     _visualClip = desired;
-                    if (!_view.Play(desired)) _view.Play("idle");
+                    if (!_view.Play(desired) && !(tired && _view.Play("sleep"))) _view.Play("idle");
                 }
                 return;
             }
@@ -1079,8 +1213,18 @@ namespace Dravio.UI.World
                 (_working ? 0.12f : _moving ? 0.045f : Happy ? 0.14f : 0.035f);
             float tail = Mathf.Sin(t * (_working ? 3f : Happy ? 8f : 1.3f)) * (Happy ? 25f : 14f);
             float wing = 10f + Mathf.Sin(t * (_working ? 7f : 2.2f)) * (_working ? 28f : 14f);
+            if (Playing)
+            {
+                // Launch, land, pause and repeat. Body height follows a ballistic arc.
+                float u = Mathf.Clamp01((Mathf.Repeat(PlaySeconds - _play, PlaySeconds * 0.5f) - 0.12f) / 0.46f);
+                float arc = 4f * u * (1f - u);
+                hop = 0.29f * arc;
+                wing = 8f + 42f * arc;
+                tail = Mathf.Sin(_play * 12f) * 30f;
+            }
             if (reduced) { hop = tail = wing = 0; }
             float blend = reduced ? 1f : 1f - Mathf.Exp(-dt * 10f);
+            if (_head != null) PoseHead(t, reduced, blend);
             _poseHop = Mathf.Lerp(_poseHop, hop, blend);
             _poseTail = Mathf.Lerp(_poseTail, tail, blend);
             _poseWing = Mathf.Lerp(_poseWing, wing, blend);
@@ -1098,6 +1242,44 @@ namespace Dravio.UI.World
                 _wingL.localRotation = Quaternion.Euler(0, 0, angle);
                 _wingR.localRotation = Quaternion.Euler(0, 0, -angle);
             }
+        }
+
+        // The feet and selection ring stay grounded. Each actor turns its own
+        // head and jaw around their pivots, leaving the shared meshes intact.
+        void PoseHead(float t, bool reduced, float blend)
+        {
+            float pitch = 0, yaw = 0, jaw = 0;
+            if (Eating)
+            {
+                // AN02 bite at 0.3s, then two smaller chews before the happy pose.
+                float time = EatSeconds - _eat;
+                if (time <= 0.3f)
+                {
+                    pitch = Mathf.SmoothStep(-10f, 38f, time / 0.3f);
+                    jaw = 30f * Mathf.Sin(Mathf.PI * time / 0.3f);
+                }
+                else
+                {
+                    float chew = (time - 0.3f) / (EatSeconds - 0.3f);
+                    jaw = 16f * Mathf.Abs(Mathf.Sin(chew * Mathf.PI * 2f));
+                    pitch = Mathf.SmoothStep(38f, -12f, chew) + 0.45f * jaw;
+                }
+            }
+            else if (_beg > 0)
+            {
+                float pulse = Mathf.Sin((BegSeconds - _beg) * Mathf.PI * 2f / BegSeconds);
+                jaw = 22f * pulse * pulse;
+                pitch = -20f - 0.5f * jaw;
+                yaw = 10f * pulse;
+            }
+            else if (!reduced)
+            {
+                pitch = _sleep * 22f + (Happy || Playing ? -16f :
+                    _style == DragonIdleStyle.Hungry ? 16f + 7f * Mathf.Sin(4f * t) : 3f * Mathf.Sin(t));
+                if (!_moving) yaw = 13f * Mathf.Sin(t * 0.9f) * (1f - _sleep);
+            }
+            _head.localRotation = Quaternion.Slerp(_head.localRotation, Quaternion.Euler(pitch, yaw, 0), blend);
+            _jaw.localRotation = Quaternion.Euler(jaw, 0, 0);
         }
     }
 }
