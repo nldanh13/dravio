@@ -234,7 +234,7 @@ namespace Dravio.App
                 _confirmAction != null) return false;
             // Leave placement, care input, other panels and unrelated results intact.
             if (_panelView != PanelView.Jobs && (_panelView != PanelView.Overview || _kind == "dragon")) return false;
-            return receipt == null || receipt.RequestId == _dismissedReceipt ||
+            return receipt == null || receipt.RequestId == _dismissedReceipt || receipt.Endpoint == "battle.resolve" ||
                 (receipt.Committed && (receipt.Endpoint == "building.create" || receipt.Endpoint == "building.upgrade"));
         }
 

@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {mkdtemp,mkdir,writeFile,chmod,rm,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {tables,careTables,careTriggerState,expectedInspection,inspectFixture,metadataSql,stateSql,careStateSql,guardedMigration,guardedCareMigration} from '../lib/fixture-inspection.mjs';
+import {tables,careTables,careTriggerState,expectedInspection,inspectFixture,metadataSql,stateSql,careStateSql,guardedMigration,guardedCareMigration,guardedBuildSettlement} from '../lib/fixture-inspection.mjs';
 import {parseArguments,inspectProject,localDockerHost,checkedContainer,diagnose} from '../dev/fixture-doctor.mjs';
 
+const oldFeedHash=readFileSync(new URL('../schema/014_manual_care.sql',import.meta.url),'utf8').includes('\r\n')
+ ?'83e61706fd30a97f6716ab38f79c3a0f6c2da2978d6ae1770778316126fd1e63'
+ :'04c2b682ca54c0d2a85c33a698714fd37c24c4c535a504374aa41bfdc3d79237';
 const id='a'.repeat(64),project='fixture_test';
 const container={id,name:'/supabase_db_'+project,running:true,networks:{['supabase_network_'+project]:{}}};
 const options={project:'/tmp/dravio-vs1.test',container:container.name.slice(1),apply:false};
@@ -32,6 +36,7 @@ function harness(kind='current'){
    if(input===metadataSql)return JSON.stringify(current.meta);
    if(input===stateSql)return JSON.stringify(current.state);
    if(input===careStateSql)return JSON.stringify(current.care);
+   if(input===guardedBuildSettlement()){writes++;current=fixture('care');return '';}
    if(input===guardedCareMigration()){writes++;current=fixture('care');return '';}
    assert.equal(input,guardedMigration());writes++;current=fixture('current');return '';
   }}};
@@ -134,7 +139,7 @@ test('014 is distinct from 013 and care proof/trigger drift blocks admission',()
 test('the exact original 014 feed stays identifiable without accepting other drift or rewriting it',async()=>{
  const f=fixture('care'),h=harness('care');
  const feed=f.meta.functions.find(row=>row.name==='run_local_manual_feed');
- feed.hash='04c2b682ca54c0d2a85c33a698714fd37c24c4c535a504374aa41bfdc3d79237';
+ feed.hash=oldFeedHash;
  h.value=f;
  const report=await diagnose({...options,applyCare:true},h.io);
  assert.equal(report.schema,'current_014');assert.equal(report.build_settlement,'legacy');
@@ -150,6 +155,34 @@ test('the exact original 014 feed stays identifiable without accepting other dri
   assert.equal(rejected.schema,'incompatible');assert.equal(rejected.build_settlement,undefined);
  }
 });
+test('ordered settlement upgrades only an idle, unmodified old 014 and is idempotent',async()=>{
+ const args=['--project',options.project,'--container',options.container,'--apply-build-settlement'];
+ const opt=parseArguments(args);
+ for(const flag of ['--apply-manual-care','--apply-founder-catchup','--renew-expired','--apply-build-settlement']){
+  assert.throws(()=>parseArguments([...args,flag]));
+  assert.throws(()=>parseArguments([flag,...args]));
+ }
+ const h=harness('care'),f=fixture('care');
+ f.meta.functions.find(row=>row.name==='run_local_manual_feed').hash=oldFeedHash;
+ h.value=f;
+ await assert.rejects(diagnose(opt,h.io),{safeCode:'MIGRATION_NOT_ADMITTED'});
+ assert.equal(h.writes,0);
+ f.state.pending_requests=0;
+ const result=await diagnose(opt,h.io);
+ assert.equal(result.build_settlement,'ordered');
+ assert.equal(result.build_settlement_applied,true);
+ assert.equal((await diagnose(opt,h.io)).build_settlement_applied,undefined);
+ assert.equal(h.writes,1);
+ for(const kind of ['legacy','current']){
+  const older=harness(kind);
+  await assert.rejects(diagnose(opt,older.io),{safeCode:'MIGRATION_NOT_ADMITTED'});
+  assert.equal(older.writes,0);
+ }
+ const sql=guardedBuildSettlement();
+ assert.match(sql,/create or replace function game\.run_local_manual_feed/);
+ assert.doesNotMatch(sql.replace(/\$\$[\s\S]*?\$\$/g,''),/\b(update|delete|insert|truncate|drop)\b/i);
+});
+
 test('manual care upgrade is separate, explicit, guarded and idempotent',async()=>{
  const args=['--project',options.project,'--container',options.container,'--apply-manual-care'];
  assert.deepEqual(parseArguments(args),{...options,applyCare:true});

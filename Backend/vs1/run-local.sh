@@ -61,6 +61,7 @@ do $$begin
 end$$;
 rollback to renewal_test;
 SQL
+node "$source_dir/tests/build-settlement-probe.mjs" >> "$probe"
 sed "/'all eleven steps'/r $probe" "$source_dir/tests/early-tutorial.test.sql" > supabase/tests/database/early-tutorial.test.sql
 docker network create -o com.docker.network.bridge.host_binding_ipv4=127.0.0.1 "$network" >/dev/null
 network_created=1

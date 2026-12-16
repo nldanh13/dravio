@@ -110,7 +110,7 @@ The fresh runner emits `founder-catchup-migration.mjs` and then `manual-care-mig
 
 For `current_014`, `build_settlement: ordered` means a successful manual feed resolves due construction before advancing the farm clock. A starter farm earns at its old rate through the upgrade deadline and at the new rate afterward, even if feeding is the first action after that deadline. The feed and completed jobs share one revision.
 
-`build_settlement: legacy` identifies the original 014 feed function. The doctor leaves that function and the island intact. On that fixture, refresh the island after an upgrade is due and before feeding. Fresh fixtures and new upgrades from 013 get the fix. Starting a fresh fixture creates a separate island, and stopping the original serve process destroys its disposable data.
+`build_settlement: legacy` identifies the original 014 feed function. Keep the original VS1 `--serve` process open. Stopping it destroys the disposable island. Finish pending operations, stop Play, disconnect Editor diagnostics, and append `--apply-build-settlement` to the inspection command above. Check for `build_settlement: ordered`. Repeating it on an ordered fixture is a no-op. The transaction verifies the old functions and replaces only the manual feed function. It cannot repair already inconsistent production history, renew enrollment or patch a running VS2 battle stack. Fresh fixtures and new upgrades from 013 include the fix.
 
 ### Explicit recovery of an expired disposable Editor island
 

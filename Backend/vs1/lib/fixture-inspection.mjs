@@ -37,10 +37,12 @@ const revised=new Set(['deny_asset_history_edit',...Object.keys(declarations(sou
 export const functionNames=[...revised].sort();
 const select=all=>Object.fromEntries(functionNames.filter(name=>all[name]).map(name=>[name,all[name]]));
 const legacyFunctions=select(legacyAll),founderFunctions=select(founderAll),careFunctions=select(careAll);
-// Existing 014 fixtures keep the original feed body until recreated. Only
+// Existing 014 fixtures keep the original feed body until upgraded. Only
 // this exact pre-fix body is recognized alongside the reviewed current one.
 const legacyFeedFunctions={...careFunctions,
- run_local_manual_feed:'04c2b682ca54c0d2a85c33a698714fd37c24c4c535a504374aa41bfdc3d79237'};
+ run_local_manual_feed:source('014_manual_care').includes('\r\n')
+  ?'83e61706fd30a97f6716ab38f79c3a0f6c2da2978d6ae1770778316126fd1e63'
+  :'04c2b682ca54c0d2a85c33a698714fd37c24c4c535a504374aa41bfdc3d79237'};
 export function expectedInspection(){
  return {legacy:{rules:founderRules(),functions:{...legacyFunctions}},
   current:{rules:catchupRules(),functions:{...founderFunctions}},
@@ -169,4 +171,43 @@ do $$ begin
 end $$;
 `;
  return 'begin;\n'+guard+original.slice('begin;\n'.length);
+}
+
+// Replace only the original 014 manual feed, preserving its OID, grants and
+// all player rows. Both the source and result are verified inside the lock.
+export function guardedBuildSettlement(){
+ const definitions=source('014_manual_care').match(/^create function game\.run_local_manual_feed\([\s\S]*?^\$\$;/gm);
+ if(definitions?.length!==1)throw Error('Reviewed feed declaration changed');
+ const definition=definitions[0].replace(/^create function /,'create or replace function ');
+ const signature='game.run_local_manual_feed(uuid,uuid,bigint,uuid,text,text,bigint,bigint,jsonb)';
+ const expected={...legacyFeedFunctions,settle_builds:careAll.settle_builds,settle_producer:careAll.settle_producer};
+ const functions=Object.keys(expected).map(quote).join(',');
+ return `begin;
+set local lock_timeout='3s';
+set local statement_timeout='15s';
+lock table game.accounts,game.request_registry,game.local_care_rules,game.local_founder_rules in share row exclusive mode;
+do $$ begin
+ if current_user<>'postgres' or current_database()<>'postgres'
+  or to_regclass('game.local_founder_events') is not null
+  or to_regprocedure(${quote(signature)}) is null
+  or exists(select 1 from game.request_registry where state='pending')
+  or (select rules from game.local_founder_rules where singleton) is distinct from ${quote(JSON.stringify(catchupRules()))}::jsonb
+  or (select rules from game.local_care_rules where singleton) is distinct from ${quote(JSON.stringify(manualCareRules()))}::jsonb
+  or (select count(*) from pg_proc p where p.pronamespace='game'::regnamespace and p.proname in (${functions}))<>${Object.keys(expected).length}
+  or (select jsonb_object_agg(p.proname,encode(sha256(convert_to(p.prosrc,'UTF8')),'hex')) from pg_proc p
+      where p.pronamespace='game'::regnamespace and p.proname in (${functions}) and not p.prosecdef)
+      is distinct from ${quote(JSON.stringify(expected))}::jsonb then
+  raise exception 'Unexpected or busy disposable 014 source';
+ end if;
+end $$;
+${definition}
+do $$ begin
+ if (select encode(sha256(convert_to(prosrc,'UTF8')),'hex') from pg_proc
+     where oid=to_regprocedure(${quote(signature)}) and not prosecdef)
+     is distinct from ${quote(careFunctions.run_local_manual_feed)} then
+  raise exception 'Build settlement verification failed';
+ end if;
+end $$;
+commit;
+`;
 }

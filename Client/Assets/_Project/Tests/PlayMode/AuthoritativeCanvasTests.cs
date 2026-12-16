@@ -620,7 +620,9 @@ namespace Dravio.Tests
             var due = NewRead();
             due.AsOfMilliseconds = admitted.AsOfMilliseconds + 151000;
             _transport.Current = due;
-            Assert.IsTrue(_ctx.GameState.Apply(Ready(due)));
+            var afterBattle = Ready(due);
+            afterBattle.ActionReceipt = Receipt("battle.resolve", due);
+            Assert.IsTrue(_ctx.GameState.Apply(afterBattle));
             yield return Settle();
             yield return Idle();
             CollectionAssert.AreEqual(new[] { LocalOperation.Connect, LocalOperation.Refresh }, _transport.Operations);
